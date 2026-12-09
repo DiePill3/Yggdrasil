@@ -57,6 +57,8 @@ export interface PapierkorbEintrag {
   /** ursprünglicher Pfad ohne Endung */
   pfad: string;
   titel: string;
+  /** Werkzeugart, nur bei Dokumenten */
+  dokArt?: string;
   geloescht: string | null;
   anzahl?: number;
 }

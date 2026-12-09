@@ -20,18 +20,30 @@ export function useAutoSpeichern(
   speichernRef.current = onSpeichern;
   const dokRef = useRef(dokument);
   dokRef.current = dokument;
+  /** noch nicht gespeicherter Stand – wird beim Schließen sofort gesichert */
+  const offen = useRef<Dokument | null>(null);
+
+  useEffect(
+    () => () => {
+      if (offen.current) speichernRef.current(offen.current).catch(() => {});
+    },
+    [],
+  );
 
   useEffect(() => {
     const stand = JSON.stringify([titel.trim(), daten]);
     if (zuletzt.current === null) zuletzt.current = stand;
     if (stand === zuletzt.current) {
+      offen.current = null;
       setStatus('gespeichert');
       return;
     }
     setStatus('ungespeichert');
+    offen.current = titel.trim() ? { ...dokRef.current, titel: titel.trim(), daten } : null;
     const t = setTimeout(async () => {
       if (!titel.trim()) return;
       setStatus('speichert');
+      offen.current = null;
       try {
         await speichernRef.current({ ...dokRef.current, titel: titel.trim(), daten });
         zuletzt.current = stand;

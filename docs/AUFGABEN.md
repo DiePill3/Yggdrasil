@@ -100,8 +100,11 @@ Bekannt, nicht geändert: Dicht beieinander liegende Ereignisse in derselben Spu
 
 Die Zeitstrahl-Sitzung hat Einstellungsdialog, Kalenderansicht, Ziehen von Einträgen und den Abschnitt auf den Karten nicht im Browser getestet. Durchtesten und Fehler beheben.
 
-## K3 · Gesamttest der Arbeitsfläche mit allen Werkzeugen
-Durchspielen und Fehler beheben: jedes Werkzeug über „Neue Karte → Werkzeuge“ anlegen; Kontextmenü auf Dokumenten (Umbenennen, Duplizieren, Verschieben, Löschen + Rückgängig, Papierkorb); Werkzeuge in Tabs und in der geteilten Ansicht; Welt-Graph mit Beziehungsbaum-Kanten; Wiki-Export; schmales Fenster.
+## K3 · Gesamttest der Arbeitsfläche mit allen Werkzeugen ✅
+Erledigt: alle acht Werkzeuge über „Neue Karte → Werkzeuge“ angelegt, Kontextmenü (Umbenennen, Duplizieren, Verschieben, Löschen + Rückgängig, Papierkorb), Tabs und geteilte Ansicht, Welt-Graph mit Baum-Kanten, Wiki-Export (Links, GM-Abschnitt ausgeblendet) und Fensterbreiten 600/800/1300 px im Browser getestet. Behoben: dasselbe Dokument links und rechts in der geteilten Ansicht überschrieb sich gegenseitig (rechts steht jetzt ein Hinweis), Tabwechsel innerhalb von 0,7 s nach einer Änderung verwarf sie (`useAutoSpeichern` sichert beim Schließen sofort, gelöschte Dokumente ausgenommen), Kopfzeilen der Werkzeuge und die schwebende Werkzeugleiste liefen bei schmalen Flächen aus dem Bild (brechen jetzt um), App-Kopfzeile zwischen 760 und 1000 px ließ die Seite seitlich rollen, Rückgängig-Leiste blieb nach Wiederherstellen aus der Papierkorb-Ansicht stehen, Papierkorb zeigt das Symbol des Werkzeugs, Welt-Graph zeichnete Link+Baum-Kanten bei ausgeblendeten Links weiter als Link.
+Bekannt, nicht geändert: Bei schmalen Fenstern verdecken Gelände- und Ebenen-Panel des Kartenmalers sowie das Ebenen-Panel der Bildkarte einen Großteil der Fläche. Neu hinzugefügte Personen im Beziehungsbaum landen übereinander.
+
+Ursprüngliche Aufgabe: Durchspielen und Fehler beheben: jedes Werkzeug über „Neue Karte → Werkzeuge“ anlegen; Kontextmenü auf Dokumenten (Umbenennen, Duplizieren, Verschieben, Löschen + Rückgängig, Papierkorb); Werkzeuge in Tabs und in der geteilten Ansicht; Welt-Graph mit Beziehungsbaum-Kanten; Wiki-Export; schmales Fenster.
 
 ## K4 · Ladezeit: Werkzeuge nachladen
 Der Build warnt vor einem 590-kB-Bundle. Werkzeug-Komponenten, Welt-Graph und Wiki mit `React.lazy` + `Suspense` nachladen, so dass der Start-Chunk deutlich kleiner wird.

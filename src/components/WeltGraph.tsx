@@ -67,7 +67,10 @@ export default function WeltGraph({ cards, dokumente, ordner, resolve, fokus, on
       )
       .map((c) => c.id);
     let erlaubt = new Set(ids);
-    let kanten = netz.kanten.filter((k) => erlaubt.has(k.a) && erlaubt.has(k.b) && [...k.quellen].some((q) => quellen.has(q)));
+    // nur eingeschaltete Quellen behalten – sonst zeichnet eine Link+Baum-Kante bei ausgeblendeten Links als Link
+    let kanten = netz.kanten
+      .filter((k) => erlaubt.has(k.a) && erlaubt.has(k.b) && [...k.quellen].some((q) => quellen.has(q)))
+      .map((k) => ([...k.quellen].every((q) => quellen.has(q)) ? k : { ...k, quellen: new Set([...k.quellen].filter((q) => quellen.has(q))) }));
     const nachbarn = new Map<string, Set<string>>(ids.map((id) => [id, new Set<string>()]));
     for (const k of kanten) {
       nachbarn.get(k.a)!.add(k.b);

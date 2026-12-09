@@ -40,14 +40,18 @@ export async function inPapierkorb(world, rel) {
   return { papierkorb: name };
 }
 
-async function titelVon(datei, art) {
+/** Titel und – bei Dokumenten – Werkzeugart einer Datei im Papierkorb. */
+async function kopfVon(datei, art) {
   try {
-    if (art === 'karte') return parseCard(await fs.readFile(datei, 'utf8')).meta.titel || null;
-    if (art === 'dokument') return JSON.parse(await fs.readFile(datei, 'utf8')).titel || null;
+    if (art === 'karte') return { titel: parseCard(await fs.readFile(datei, 'utf8')).meta.titel || null };
+    if (art === 'dokument') {
+      const d = JSON.parse(await fs.readFile(datei, 'utf8'));
+      return { titel: d.titel || null, dokArt: typeof d.art === 'string' ? d.art : undefined };
+    }
   } catch {
     /* unlesbar */
   }
-  return null;
+  return { titel: null };
 }
 
 export async function listePapierkorb(world) {
@@ -75,11 +79,13 @@ export async function listePapierkorb(world) {
       };
       await zaehle(path.join(trash, e.name));
     }
+    const kopf = await kopfVon(path.join(trash, e.name), art);
     out.push({
       name: e.name,
       art,
       pfad: ohneEndung,
-      titel: (await titelVon(path.join(trash, e.name), art)) ?? ohneEndung.split('/').pop(),
+      titel: kopf.titel ?? ohneEndung.split('/').pop(),
+      ...(kopf.dokArt ? { dokArt: kopf.dokArt } : {}),
       geloescht,
       ...(anzahl !== undefined ? { anzahl } : {}),
     });

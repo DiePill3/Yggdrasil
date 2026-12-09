@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from './api';
 import { buildBacklinks, buildIndex } from './links';
 import type { Card, DokArt, Dokument, Meta, Typ, Welt } from './types';
@@ -87,6 +87,8 @@ export default function App() {
   const [umbenennen, setUmbenennen] = useState<string | null>(null);
   const [verschieben, setVerschieben] = useState<Ziel[] | null>(null);
   const [rueckgaengig, setRueckgaengig] = useState<{ text: string; namen: string[] } | null>(null);
+  /** Dokument-IDs bzw. Ordner (mit „/“), die gerade gelöscht werden */
+  const wirdGeloescht = useRef(new Set<string>());
   const [papierkorbStand, setPapierkorbStand] = useState(0);
   const [zuletzt, setZuletzt] = useState<string[]>([]);
 
@@ -440,6 +442,10 @@ export default function App() {
 
   /** Speichert ein Werkzeug-Dokument, ohne die Ansicht neu aufzubauen. */
   const dokSpeichern = async (d: Dokument) => {
+    // Sofort-Speichern beim Schließen eines gerade gelöschten Dokuments würde es neu anlegen
+    if ([...wirdGeloescht.current].some((w) => (w.endsWith('/') ? d.id.startsWith(w) : d.id === w))) return;
+    // sofort übernehmen: ein gleich danach geöffneter Tab mit demselben Dokument sieht schon den neuen Stand
+    setDaten((alt) => ({ ...alt, dokumente: alt.dokumente.map((x) => (x.id === d.id ? d : x)) }));
     try {
       const neu = await api.dokumentSpeichern(welt, d);
       setDaten((alt) => ({ ...alt, dokumente: [...alt.dokumente.filter((x) => x.id !== d.id), neu] }));
@@ -630,6 +636,8 @@ export default function App() {
     const namen: string[] = [];
     const weg: string[] = [];
     setAuswahl(new Set());
+    const sperre = liste.filter((z) => z.art !== 'karte').map((z) => (z.art === 'ordner' ? z.pfad + '/' : z.id));
+    for (const s of sperre) wirdGeloescht.current.add(s);
     try {
       for (const z of liste) {
         const r =
@@ -656,7 +664,16 @@ export default function App() {
     }
     setPapierkorbStand((n) => n + 1);
     await ladeWelt(welt);
+    for (const s of sperre) wirdGeloescht.current.delete(s);
   };
+
+  /** Ein Eintrag hat den Papierkorb anders verlassen – die Rückgängig-Leiste vergisst ihn (ohne Namen: alle). */
+  const vergissImPapierkorb = (name?: string) =>
+    setRueckgaengig((r) => {
+      if (!r || !name) return null;
+      const namen = r.namen.filter((n) => n !== name);
+      return namen.length === r.namen.length ? r : namen.length ? { ...r, namen } : null;
+    });
 
   const rueckgaengigMachen = async () => {
     if (!rueckgaengig) return;
@@ -763,6 +780,22 @@ export default function App() {
     const card = a.art === 'card' ? daten.cards.find((c) => c.id === a.id) : undefined;
     const dok = a.art === 'dok' ? daten.dokumente.find((d) => d.id === a.id) : undefined;
     const fokus = seite === arbeit.fokus || arbeit.rechts === null;
+    // dasselbe Dokument links und rechts bearbeitbar hieße: zwei Stände, die sich gegenseitig überschreiben
+    const links = arbeit.tabs.find((t) => t.nr === arbeit.links)?.ansicht;
+    const doppelt = seite === 'rechts' && a.art === 'dok' && links?.art === 'dok' && links.id === a.id;
+    if (doppelt) {
+      return (
+        <main key={seite} className={['inhalt', fokus ? 'fokus' : ''].join(' ').trim()} onMouseDownCapture={() => setFokus(seite)}>
+          <div className="leer">
+            <p>
+              „{dok?.titel ?? a.id}“ ist schon in der linken Hälfte geöffnet. Zwei bearbeitbare Ansichten desselben Dokuments würden
+              sich gegenseitig überschreiben.
+            </p>
+            <button onClick={teilenUmschalten}>Geteilte Ansicht beenden</button>
+          </div>
+        </main>
+      );
+    }
     return (
       <main
         key={seite}
@@ -787,7 +820,9 @@ export default function App() {
             welt={welt}
             stand={papierkorbStand}
             onFehler={melde}
-            onWiederhergestellt={async (z) => {
+            onEndgueltig={vergissImPapierkorb}
+            onWiederhergestellt={async (z, name) => {
+              vergissImPapierkorb(name);
               await ladeWelt(welt);
               if (z.art !== 'ordner') oeffneZiel(z);
             }}

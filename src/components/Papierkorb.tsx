@@ -2,13 +2,17 @@ import { useCallback, useEffect, useState } from 'react';
 import type { PapierkorbEintrag } from '../api';
 import { api } from '../api';
 import type { Ziel } from '../arbeitsflaeche';
+import { DOK_ARTEN, type DokArt } from '../types';
 import '../styles/arbeitsflaeche.css';
 
 interface Props {
   welt: string;
   /** ändert sich, wenn woanders gelöscht oder wiederhergestellt wurde */
   stand: number;
-  onWiederhergestellt: (z: Ziel) => void;
+  /** `name` ist der Papierkorb-Eintrag, damit die Rückgängig-Leiste ihn vergessen kann */
+  onWiederhergestellt: (z: Ziel, name: string) => void;
+  /** Eintrag endgültig gelöscht; ohne Namen der ganze Papierkorb */
+  onEndgueltig?: (name?: string) => void;
   onFehler: (e: unknown) => void;
 }
 
@@ -22,7 +26,7 @@ function datum(iso: string | null) {
 }
 
 /** Papierkorb der Welt: wiederherstellen oder endgültig löschen. */
-export default function Papierkorb({ welt, stand, onWiederhergestellt, onFehler }: Props) {
+export default function Papierkorb({ welt, stand, onWiederhergestellt, onEndgueltig, onFehler }: Props) {
   const [liste, setListe] = useState<PapierkorbEintrag[] | null>(null);
 
   const laden = useCallback(() => {
@@ -35,7 +39,7 @@ export default function Papierkorb({ welt, stand, onWiederhergestellt, onFehler 
     try {
       const r = await api.wiederherstellen(welt, e.name);
       laden();
-      onWiederhergestellt(r.art === 'karte' ? { art: 'karte', id: r.id } : r.art === 'dokument' ? { art: 'dok', id: r.id } : { art: 'ordner', pfad: r.id });
+      onWiederhergestellt(r.art === 'karte' ? { art: 'karte', id: r.id } : r.art === 'dokument' ? { art: 'dok', id: r.id } : { art: 'ordner', pfad: r.id }, e.name);
     } catch (err) {
       onFehler(err);
     }
@@ -48,6 +52,7 @@ export default function Papierkorb({ welt, stand, onWiederhergestellt, onFehler 
     if (!confirm(frage)) return;
     try {
       await api.endgueltigLoeschen(welt, e?.name);
+      onEndgueltig?.(e?.name);
       laden();
     } catch (err) {
       onFehler(err);
@@ -75,12 +80,12 @@ export default function Papierkorb({ welt, stand, onWiederhergestellt, onFehler 
           {liste.map((e) => (
             <li key={e.name}>
               <span className="papierkorb-icon" title={ART[e.art]}>
-                {ICON[e.art]}
+                {(e.dokArt && DOK_ARTEN[e.dokArt as DokArt]?.icon) || ICON[e.art]}
               </span>
               <span className="papierkorb-text">
                 <b>{e.titel}</b>
                 <small className="leise">
-                  {ART[e.art]}
+                  {(e.dokArt && DOK_ARTEN[e.dokArt as DokArt]?.label) || ART[e.art]}
                   {e.anzahl !== undefined && ` mit ${e.anzahl} Dateien`} · {e.pfad.includes('/') ? e.pfad.split('/').slice(0, -1).join('/') : 'oberste Ebene'}
                   {e.geloescht && ` · gelöscht ${datum(e.geloescht)}`}
                 </small>
