@@ -12,13 +12,24 @@ import NeueKarteDialog from './components/NeueKarteDialog';
 import VorlagenDialog from './components/VorlagenDialog';
 import Beziehungsbaum from './components/Beziehungsbaum';
 import BaumEinrichten from './components/BaumEinrichten';
+import KontextMenue from './components/KontextMenue';
+import type { MenuePunkt } from './components/KontextMenue';
+import OrdnerWaehlen from './components/OrdnerWaehlen';
+import Startseite from './components/Startseite';
+import Papierkorb from './components/Papierkorb';
+import TabLeiste from './components/TabLeiste';
 import { baumDaten, bezuegeFuerKarte, neuerBaum } from './baum';
-
-type Ansicht =
-  | { art: 'leer' }
-  | { art: 'card'; id: string }
-  | { art: 'bearbeiten'; card: Partial<Card> }
-  | { art: 'dok'; id: string; schluessel: string };
+import type { Ansicht, Arbeit, Seite, Ziel } from './arbeitsflaeche';
+import {
+  ansichtFuerZiel,
+  ladeArbeit,
+  ladeZuletzt,
+  merkeZuletzt,
+  neueArbeit,
+  speichereArbeit,
+  zielAusSchluessel,
+  zielSchluessel,
+} from './arbeitsflaeche';
 
 /** Adresse: #/<Welt>/<Karten-ID> oder #/<Welt>/~/<Dokument-ID> */
 function readHash() {
@@ -30,32 +41,77 @@ function readHash() {
 const ansichtAusHash = (h: ReturnType<typeof readHash>): Ansicht =>
   !h.id ? { art: 'leer' } : h.dok ? { art: 'dok', id: h.id, schluessel: h.id } : { art: 'card', id: h.id };
 
+const fokusTab = (a: Arbeit) => (a.fokus === 'rechts' && a.rechts !== null ? a.rechts : a.links);
+const SCHMAL = '(max-width: 760px)';
+const istSchmal = () => window.matchMedia(SCHMAL).matches;
+
 export default function App() {
   const [welten, setWelten] = useState<string[]>([]);
   const [welt, setWelt] = useState('');
   const [daten, setDaten] = useState<Welt>({ ordner: [], cards: [], dokumente: [] });
   const [eigeneVorlagen, setEigeneVorlagen] = useState<Vorlage[]>([]);
-  const [ansicht, setAnsicht] = useState<Ansicht>({ art: 'leer' });
+  const [arbeit, setArbeit] = useState<Arbeit>(neueArbeit);
   const [suche, setSuche] = useState('');
   const [typFilter, setTypFilter] = useState<Typ | ''>('');
   const [fehler, setFehler] = useState('');
   const [neueKarte, setNeueKarte] = useState<{ ordner: string } | null>(null);
   const [baumNeu, setBaumNeu] = useState<{ ordner: string } | null>(null);
   const [vorlagenFuer, setVorlagenFuer] = useState<((v: Vorlage) => void) | null>(null);
+  // Arbeitsfläche
+  const [seiteOffen, setSeiteOffen] = useState(() => !istSchmal());
+  const [auswahl, setAuswahl] = useState<Set<string>>(new Set());
+  const [menue, setMenue] = useState<{ x: number; y: number; punkte: MenuePunkt[] } | null>(null);
+  const [umbenennen, setUmbenennen] = useState<string | null>(null);
+  const [verschieben, setVerschieben] = useState<Ziel[] | null>(null);
+  const [rueckgaengig, setRueckgaengig] = useState<{ text: string; namen: string[] } | null>(null);
+  const [papierkorbStand, setPapierkorbStand] = useState(0);
+  const [zuletzt, setZuletzt] = useState<string[]>([]);
 
-  const melde = (e: unknown) => setFehler(e instanceof Error ? e.message : String(e));
+  const melde = useCallback((e: unknown) => setFehler(e instanceof Error ? e.message : String(e)), []);
 
-  const ladeWelt = useCallback(async (name: string) => {
-    if (!name) return;
-    try {
-      const [d, v] = await Promise.all([api.welt(name), api.vorlagen(name)]);
-      setDaten(d);
-      setEigeneVorlagen(v.map((x) => ({ ...x, eigene: true })));
-      setFehler('');
-    } catch (e) {
-      melde(e);
+  const ansicht: Ansicht = arbeit.tabs.find((t) => t.nr === fokusTab(arbeit))?.ansicht ?? { art: 'leer' };
+
+  /** Setzt die Ansicht des Tabs in der Fläche, die gerade den Fokus hat. */
+  const setAnsicht = useCallback(
+    (a: Ansicht | ((alt: Ansicht) => Ansicht)) =>
+      setArbeit((alt) => {
+        const nr = fokusTab(alt);
+        return { ...alt, tabs: alt.tabs.map((t) => (t.nr === nr ? { ...t, ansicht: typeof a === 'function' ? a(t.ansicht) : a } : t)) };
+      }),
+    [],
+  );
+
+  /** Ändert alle Tabs (z. B. wenn eine Karte umbenannt oder gelöscht wurde). */
+  const alleTabs = (f: (a: Ansicht) => Ansicht) => setArbeit((alt) => ({ ...alt, tabs: alt.tabs.map((t) => ({ ...t, ansicht: f(t.ansicht) })) }));
+
+  const setFokus = (seite: Seite) => setArbeit((alt) => (alt.fokus === seite || (seite === 'rechts' && alt.rechts === null) ? alt : { ...alt, fokus: seite }));
+
+  const wechsleWelt = useCallback((name: string, start?: Ansicht) => {
+    const a = ladeArbeit(name);
+    if (start) {
+      const nr = fokusTab(a);
+      a.tabs = a.tabs.map((t) => (t.nr === nr ? { ...t, ansicht: start } : t));
     }
+    setWelt(name);
+    setArbeit(a);
+    setZuletzt(ladeZuletzt(name));
+    setAuswahl(new Set());
   }, []);
+
+  const ladeWelt = useCallback(
+    async (name: string) => {
+      if (!name) return;
+      try {
+        const [d, v] = await Promise.all([api.welt(name), api.vorlagen(name)]);
+        setDaten(d);
+        setEigeneVorlagen(v.map((x) => ({ ...x, eigene: true })));
+        setFehler('');
+      } catch (e) {
+        melde(e);
+      }
+    },
+    [melde],
+  );
 
   useEffect(() => {
     api
@@ -64,21 +120,28 @@ export default function App() {
         setWelten(liste);
         const h = readHash();
         const start = liste.includes(h.welt) ? h.welt : liste[0] || '';
-        setWelt(start);
-        if (h.id && start === h.welt) setAnsicht(ansichtAusHash(h));
+        if (start) wechsleWelt(start, h.id && start === h.welt ? ansichtAusHash(h) : undefined);
       })
       .catch(melde);
-  }, []);
+  }, [wechsleWelt, melde]);
 
   useEffect(() => {
     void ladeWelt(welt);
   }, [welt, ladeWelt]);
 
-  // Beim Wechsel der Ansicht nach oben scrollen
+  useEffect(() => {
+    if (welt) speichereArbeit(welt, arbeit);
+  }, [welt, arbeit]);
+
+  // Beim Wechsel der Ansicht nach oben scrollen; zuletzt Geöffnetes merken
   const ansichtSchluessel = ansicht.art === 'card' || ansicht.art === 'dok' ? ansicht.id : ansicht.art;
   useEffect(() => {
-    document.querySelector('.inhalt')?.scrollTo(0, 0);
-  }, [ansichtSchluessel]);
+    document.querySelector('.inhalt.fokus')?.scrollTo(0, 0);
+    if (welt && (ansicht.art === 'card' || ansicht.art === 'dok')) {
+      const s = zielSchluessel(ansicht.art === 'card' ? { art: 'karte', id: ansicht.id } : { art: 'dok', id: ansicht.id });
+      setZuletzt((z) => (z[0] === s ? z : merkeZuletzt(welt, z, s)));
+    }
+  }, [ansichtSchluessel]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!welt) return;
@@ -89,12 +152,19 @@ export default function App() {
   useEffect(() => {
     const onPop = () => {
       const h = readHash();
-      if (h.welt && h.welt !== welt) setWelt(h.welt);
-      setAnsicht(ansichtAusHash(h));
+      if (h.welt && h.welt !== welt) wechsleWelt(h.welt, ansichtAusHash(h));
+      else setAnsicht(ansichtAusHash(h));
     };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
-  }, [welt]);
+  }, [welt, wechsleWelt, setAnsicht]);
+
+  // Rückgängig-Leiste verschwindet nach einer Weile
+  useEffect(() => {
+    if (!rueckgaengig) return;
+    const t = setTimeout(() => setRueckgaengig(null), 12000);
+    return () => clearTimeout(t);
+  }, [rueckgaengig]);
 
   const resolve = useMemo(() => buildIndex(daten.cards), [daten.cards]);
   const backlinks = useMemo(() => buildBacklinks(daten.cards, resolve), [daten.cards, resolve]);
@@ -107,13 +177,10 @@ export default function App() {
         .map((d) => ({ id: d.id, titel: d.titel, daten: baumDaten(d.daten) })),
     [daten.dokumente],
   );
-  const baumBezuege = useMemo(
-    () => (aktiveCard ? bezuegeFuerKarte(aktiveCard.meta.titel, baeume, (name) => resolve(name)?.id === aktiveCard.id) : []),
-    [aktiveCard, baeume, resolve],
-  );
+  const baumBezuegeFuer = (card: Card) => bezuegeFuerKarte(card.meta.titel, baeume, (name) => resolve(name)?.id === card.id);
   const alleVorlagen = useMemo(() => [...eigeneVorlagen, ...EINGEBAUTE_VORLAGEN], [eigeneVorlagen]);
 
-  // Taste E öffnet die angezeigte Karte zum Bearbeiten, N legt eine neue an
+  // Taste E öffnet die angezeigte Karte zum Bearbeiten, N legt eine neue an, Esc hebt die Auswahl auf
   useEffect(() => {
     const taste = (e: KeyboardEvent) => {
       const ziel = e.target as HTMLElement;
@@ -126,10 +193,68 @@ export default function App() {
         e.preventDefault();
         setNeueKarte({ ordner: aktiveCard?.ordner ?? '' });
       }
+      if (e.key === 'Escape' && auswahl.size) setAuswahl(new Set());
     };
     window.addEventListener('keydown', taste);
     return () => window.removeEventListener('keydown', taste);
-  }, [aktiveCard, welt, ansicht.art]);
+  }, [aktiveCard, welt, ansicht.art, auswahl.size, setAnsicht]);
+
+  // ---------- Tabs und geteilte Ansicht ----------
+
+  const neuerTab = (a: Ansicht = { art: 'leer' }) =>
+    setArbeit((alt) => {
+      const nr = alt.naechste;
+      const tabs = [...alt.tabs, { nr, ansicht: a }];
+      return { ...alt, tabs, naechste: nr + 1, ...(alt.fokus === 'rechts' && alt.rechts !== null ? { rechts: nr } : { links: nr }) };
+    });
+
+  const geteiltOeffnen = (a: Ansicht) =>
+    setArbeit((alt) => {
+      const nr = alt.naechste;
+      return { ...alt, tabs: [...alt.tabs, { nr, ansicht: a }], naechste: nr + 1, rechts: nr, fokus: 'rechts' };
+    });
+
+  const tabWaehlen = (nr: number) =>
+    setArbeit((alt) => {
+      if (nr === alt.links) return { ...alt, fokus: 'links' };
+      if (nr === alt.rechts) return { ...alt, fokus: 'rechts' };
+      return alt.fokus === 'rechts' && alt.rechts !== null ? { ...alt, rechts: nr } : { ...alt, links: nr };
+    });
+
+  const tabSchliessen = (nr: number) =>
+    setArbeit((alt) => {
+      const i = alt.tabs.findIndex((t) => t.nr === nr);
+      const tabs = alt.tabs.filter((t) => t.nr !== nr);
+      if (tabs.length === 0) return { ...neueArbeit(), naechste: alt.naechste + 1, tabs: [{ nr: alt.naechste, ansicht: { art: 'leer' } }], links: alt.naechste };
+      if (nr === alt.rechts) return { ...alt, tabs, rechts: null, fokus: 'links' };
+      if (nr === alt.links) {
+        if (alt.rechts !== null) return { ...alt, tabs, links: alt.rechts, rechts: null, fokus: 'links' };
+        const nachbar = tabs[Math.min(i, tabs.length - 1)];
+        return { ...alt, tabs, links: nachbar.nr };
+      }
+      return { ...alt, tabs };
+    });
+
+  const teilenUmschalten = () =>
+    setArbeit((alt) => {
+      if (alt.rechts !== null) return { ...alt, rechts: null, fokus: 'links' };
+      const andere = alt.tabs.filter((t) => t.nr !== alt.links);
+      if (andere.length) return { ...alt, rechts: andere[andere.length - 1].nr, fokus: 'rechts' };
+      const nr = alt.naechste;
+      return { ...alt, tabs: [...alt.tabs, { nr, ansicht: { art: 'leer' } }], naechste: nr + 1, rechts: nr, fokus: 'rechts' };
+    });
+
+  /** Nach dem Öffnen aus der Seitenleiste: auf schmalen Fenstern die Leiste einklappen. */
+  const oeffneZiel = (z: Ziel, wie: 'hier' | 'tab' | 'geteilt' = 'hier') => {
+    if (z.art === 'ordner') return;
+    const a = ansichtFuerZiel(z);
+    if (wie === 'tab') neuerTab(a);
+    else if (wie === 'geteilt') geteiltOeffnen(a);
+    else setAnsicht(a);
+    if (istSchmal()) setSeiteOffen(false);
+  };
+
+  // ---------- Karten und Dokumente ----------
 
   const oeffneName = (name: string, vorlage?: Partial<Card>) => {
     const c = resolve(name);
@@ -154,6 +279,7 @@ export default function App() {
       const gespeichert = await api.speichern(welt, card);
       await ladeWelt(welt);
       setAnsicht({ art: 'card', id: gespeichert.id });
+      if (card.id && card.id !== gespeichert.id) idsErsetzen((id) => (id === card.id ? gespeichert.id : id), 'karte');
     } catch (e) {
       melde(e);
     }
@@ -164,21 +290,10 @@ export default function App() {
       const kopie = await api.speichern(welt, {
         ordner: card.ordner,
         text: card.text,
-        meta: { ...card.meta, titel: `${card.meta.titel} (Kopie)` },
+        meta: { ...card.meta, titel: `${card.meta.titel} (Kopie)`, angeheftet: undefined },
       });
       await ladeWelt(welt);
       setAnsicht({ art: 'bearbeiten', card: kopie });
-    } catch (e) {
-      melde(e);
-    }
-  };
-
-  const loeschen = async (card: Card) => {
-    if (!confirm(`„${card.meta.titel}“ in den Papierkorb der Welt verschieben?`)) return;
-    try {
-      await api.loeschen(welt, card.id);
-      await ladeWelt(welt);
-      setAnsicht({ art: 'leer' });
     } catch (e) {
       melde(e);
     }
@@ -210,21 +325,10 @@ export default function App() {
     try {
       const neu = await api.dokumentSpeichern(welt, d);
       setDaten((alt) => ({ ...alt, dokumente: [...alt.dokumente.filter((x) => x.id !== d.id), neu] }));
-      if (neu.id !== d.id) setAnsicht((a) => (a.art === 'dok' && a.id === d.id ? { ...a, id: neu.id } : a));
+      if (neu.id !== d.id) alleTabs((a) => (a.art === 'dok' && a.id === d.id ? { ...a, id: neu.id } : a));
     } catch (e) {
       melde(e);
       throw e;
-    }
-  };
-
-  const dokLoeschen = async (d: Dokument) => {
-    if (!confirm(`„${d.titel}“ in den Papierkorb der Welt verschieben?`)) return;
-    try {
-      await api.dokumentLoeschen(welt, d.id);
-      await ladeWelt(welt);
-      setAnsicht({ art: 'leer' });
-    } catch (e) {
-      melde(e);
     }
   };
 
@@ -255,36 +359,387 @@ export default function App() {
     try {
       const { name: angelegt } = await api.weltAnlegen(name);
       setWelten(await api.welten());
-      setWelt(angelegt);
-      setAnsicht({ art: 'leer' });
+      wechsleWelt(angelegt);
     } catch (e) {
       melde(e);
     }
   };
 
-  const ordnerAnlegen = async () => {
-    const pfad = prompt('Name des neuen Ordners (Unterordner mit „/“ trennen):')?.trim();
-    if (!pfad) return;
+  const ordnerAnlegen = async (eltern = '') => {
+    const name = prompt(
+      eltern ? `Neuer Unterordner in „${eltern}“:` : 'Name des neuen Ordners (Unterordner mit „/“ trennen):',
+    )?.trim();
+    if (!name) return;
     try {
-      await api.ordnerAnlegen(welt, pfad);
+      await api.ordnerAnlegen(welt, eltern ? `${eltern}/${name}` : name);
       await ladeWelt(welt);
     } catch (e) {
       melde(e);
     }
   };
 
+  // ---------- Arbeitsfläche: Umbenennen, Verschieben, Anheften, Verbergen, Löschen ----------
+
+  const karte = (id: string) => daten.cards.find((c) => c.id === id);
+  const dokument = (id: string) => daten.dokumente.find((d) => d.id === id);
+  const zielTitel = (z: Ziel) =>
+    z.art === 'karte' ? (karte(z.id)?.meta.titel ?? z.id) : z.art === 'dok' ? (dokument(z.id)?.titel ?? z.id) : z.pfad.split('/').pop()!;
+
+  /** Passt geöffnete Tabs an geänderte IDs an (Umbenennen, Verschieben). */
+  function idsErsetzen(f: (id: string) => string, nur?: 'karte' | 'dok', neuAufbauen = false) {
+    alleTabs((a) => {
+      if (a.art === 'card' && nur !== 'dok') return { ...a, id: f(a.id) };
+      if (a.art === 'dok' && nur !== 'karte') {
+        const id = f(a.id);
+        return id === a.id ? a : { ...a, id, schluessel: neuAufbauen ? id : a.schluessel };
+      }
+      if (a.art === 'bearbeiten' && a.card.id && nur !== 'dok') return { ...a, card: { ...a.card, id: f(a.card.id) } };
+      return a;
+    });
+    setZuletzt((z) => {
+      const neu = z.map((s) => {
+        const ziel = zielAusSchluessel(s);
+        if (ziel.art === 'ordner' || (nur && (ziel.art === 'karte') !== (nur === 'karte'))) return s;
+        return zielSchluessel({ ...ziel, id: f(ziel.id) });
+      });
+      return neu.every((s, i) => s === z[i]) ? z : (merkeZuletzt(welt, neu.slice(1), neu[0]), neu);
+    });
+  }
+
+  const ordnerPrefix = (von: string, nach: string) => (id: string) => (id.startsWith(von + '/') ? nach + id.slice(von.length) : id);
+
+  const umbenennenFertig = async (z: Ziel, name: string | null) => {
+    setUmbenennen(null);
+    if (!name) return;
+    try {
+      if (z.art === 'karte') {
+        const c = karte(z.id);
+        if (!c) return;
+        // Der alte Titel bleibt als Alias erhalten, damit bestehende [[Links]] weiter funktionieren
+        const aliase = [...(c.meta.aliase ?? [])];
+        if (!aliase.includes(c.meta.titel) && c.meta.titel.toLowerCase() !== name.toLowerCase()) aliase.push(c.meta.titel);
+        const neu = await api.speichern(welt, { ...c, meta: { ...c.meta, titel: name, aliase } });
+        idsErsetzen((id) => (id === c.id ? neu.id : id), 'karte');
+      } else if (z.art === 'dok') {
+        const d = dokument(z.id);
+        if (!d) return;
+        const neu = await api.dokumentSpeichern(welt, { ...d, titel: name });
+        idsErsetzen((id) => (id === d.id ? neu.id : id), 'dok', true);
+      } else {
+        const eltern = z.pfad.split('/').slice(0, -1).join('/');
+        const nach = await api.ordnerUmbenennen(welt, z.pfad, eltern ? `${eltern}/${name}` : name);
+        idsErsetzen(ordnerPrefix(z.pfad, nach.pfad), undefined, true);
+      }
+      await ladeWelt(welt);
+    } catch (e) {
+      melde(e);
+    }
+  };
+
+  /** Entfernt Ziele, die in einem ebenfalls gewählten Ordner liegen (die wandern mit). */
+  const ohneEnthaltene = (ziele: Ziel[]) => {
+    const ordner = ziele.filter((z) => z.art === 'ordner').map((z) => (z as { pfad: string }).pfad);
+    const pfadVon = (z: Ziel) => (z.art === 'ordner' ? z.pfad : z.id);
+    return ziele.filter((z) => !ordner.some((o) => pfadVon(z).startsWith(o + '/')));
+  };
+
+  const verschiebenNach = async (ziel: string) => {
+    const ziele = ohneEnthaltene(verschieben ?? []);
+    setVerschieben(null);
+    setAuswahl(new Set());
+    try {
+      for (const z of ziele) {
+        if (z.art === 'karte') {
+          const c = karte(z.id);
+          if (!c || c.ordner === ziel) continue;
+          const neu = await api.speichern(welt, { ...c, ordner: ziel });
+          idsErsetzen((id) => (id === c.id ? neu.id : id), 'karte');
+        } else if (z.art === 'dok') {
+          const d = dokument(z.id);
+          if (!d || d.ordner === ziel) continue;
+          const neu = await api.dokumentSpeichern(welt, { ...d, ordner: ziel });
+          idsErsetzen((id) => (id === d.id ? neu.id : id), 'dok', true);
+        } else {
+          const name = z.pfad.split('/').pop()!;
+          const nach = ziel ? `${ziel}/${name}` : name;
+          if (nach === z.pfad) continue;
+          const r = await api.ordnerUmbenennen(welt, z.pfad, nach);
+          idsErsetzen(ordnerPrefix(z.pfad, r.pfad), undefined, true);
+        }
+      }
+    } catch (e) {
+      melde(e);
+    }
+    await ladeWelt(welt);
+  };
+
+  const merkerSetzen = async (ziele: Ziel[], feld: 'angeheftet' | 'verborgen', wert: boolean) => {
+    try {
+      for (const z of ziele) {
+        if (z.art === 'karte') {
+          const c = karte(z.id);
+          if (c && !!c.meta[feld] !== wert) await api.speichern(welt, { ...c, meta: { ...c.meta, [feld]: wert || undefined } });
+        } else if (z.art === 'dok') {
+          const d = dokument(z.id);
+          if (d && !!d[feld] !== wert) await api.dokumentSpeichern(welt, { ...d, [feld]: wert || undefined });
+        }
+      }
+    } catch (e) {
+      melde(e);
+    }
+    await ladeWelt(welt);
+  };
+
+  /** Verschiebt in den Papierkorb und bietet „Rückgängig“ an. */
+  const loeschen = async (ziele: Ziel[]) => {
+    const liste = ohneEnthaltene(ziele);
+    const namen: string[] = [];
+    const weg: string[] = [];
+    setAuswahl(new Set());
+    try {
+      for (const z of liste) {
+        const r =
+          z.art === 'karte'
+            ? await api.loeschen(welt, z.id)
+            : z.art === 'dok'
+              ? await api.dokumentLoeschen(welt, z.id)
+              : await api.ordnerLoeschen(welt, z.pfad);
+        namen.push(r.papierkorb);
+        weg.push(z.art === 'ordner' ? z.pfad + '/' : z.id);
+      }
+    } catch (e) {
+      melde(e);
+    }
+    const betroffen = (id: string) => weg.some((w) => (w.endsWith('/') ? id.startsWith(w) : id === w));
+    alleTabs((a) =>
+      (a.art === 'card' || a.art === 'dok') && betroffen(a.id) ? { art: 'leer' } : a.art === 'bearbeiten' && a.card.id && betroffen(a.card.id) ? { art: 'leer' } : a,
+    );
+    if (namen.length) {
+      setRueckgaengig({
+        text: namen.length === 1 ? `„${zielTitel(liste[0])}“ liegt im Papierkorb.` : `${namen.length} Einträge liegen im Papierkorb.`,
+        namen,
+      });
+    }
+    setPapierkorbStand((n) => n + 1);
+    await ladeWelt(welt);
+  };
+
+  const rueckgaengigMachen = async () => {
+    if (!rueckgaengig) return;
+    setRueckgaengig(null);
+    try {
+      for (const n of [...rueckgaengig.namen].reverse()) await api.wiederherstellen(welt, n);
+    } catch (e) {
+      melde(e);
+    }
+    setPapierkorbStand((n) => n + 1);
+    await ladeWelt(welt);
+  };
+
+  /** Kontextmenü für ein Element der Seitenleiste oder für die ganze Auswahl. */
+  const kontext = (z: Ziel, x: number, y: number) => {
+    const s = zielSchluessel(z);
+    const punkte: MenuePunkt[] = [];
+    if (auswahl.has(s) && auswahl.size > 1) {
+      const ziele = [...auswahl].map(zielAusSchluessel);
+      const ohneOrdner = ziele.filter((x) => x.art !== 'ordner');
+      punkte.push(
+        { kopf: `${ziele.length} ausgewählt` },
+        { icon: '📂', label: 'In Ordner verschieben …', onClick: () => setVerschieben(ziele) },
+        { icon: '📌', label: 'Alle anheften', aus: !ohneOrdner.length, onClick: () => merkerSetzen(ohneOrdner, 'angeheftet', true) },
+        { icon: '📍', label: 'Alle lösen', aus: !ohneOrdner.length, onClick: () => merkerSetzen(ohneOrdner, 'angeheftet', false) },
+        { icon: '⦸', label: 'Alle vor Wiki verbergen', aus: !ohneOrdner.length, onClick: () => merkerSetzen(ohneOrdner, 'verborgen', true) },
+        { icon: '👁', label: 'Alle im Wiki zeigen', aus: !ohneOrdner.length, onClick: () => merkerSetzen(ohneOrdner, 'verborgen', false) },
+        { trenner: true },
+        { icon: '✕', label: 'Auswahl aufheben', tastatur: 'Esc', onClick: () => setAuswahl(new Set()) },
+        { icon: '🗑️', label: `${ziele.length} Einträge löschen`, gefahr: true, onClick: () => loeschen(ziele) },
+      );
+    } else if (z.art === 'ordner') {
+      punkte.push(
+        { kopf: z.pfad.split('/').pop()! },
+        { icon: '➕', label: 'Neue Karte hier', onClick: () => setNeueKarte({ ordner: z.pfad }) },
+        { icon: '📁', label: 'Neuer Unterordner …', onClick: () => ordnerAnlegen(z.pfad) },
+        { trenner: true },
+        { icon: '✏️', label: 'Umbenennen', tastatur: 'F2', onClick: () => setUmbenennen(s) },
+        { icon: '📂', label: 'In Ordner verschieben …', onClick: () => setVerschieben([z]) },
+        { trenner: true },
+        { icon: '🗑️', label: 'Ordner löschen', gefahr: true, onClick: () => loeschen([z]) },
+      );
+    } else {
+      const c = z.art === 'karte' ? karte(z.id) : undefined;
+      const d = z.art === 'dok' ? dokument(z.id) : undefined;
+      if (!c && !d) return;
+      const angeheftet = !!(c ? c.meta.angeheftet : d?.angeheftet);
+      const verborgen = !!(c ? c.meta.verborgen : d?.verborgen);
+      punkte.push(
+        { icon: '📄', label: 'Öffnen', onClick: () => oeffneZiel(z) },
+        { icon: '🗂️', label: 'In neuem Tab öffnen', tastatur: 'Mittelklick', onClick: () => oeffneZiel(z, 'tab') },
+        { icon: '◫', label: 'In geteilter Ansicht öffnen', onClick: () => oeffneZiel(z, 'geteilt') },
+        { trenner: true },
+        { icon: '✏️', label: 'Umbenennen', tastatur: 'F2', onClick: () => setUmbenennen(s) },
+        ...(c ? [{ icon: '📝', label: 'Bearbeiten', tastatur: 'E', onClick: () => setAnsicht({ art: 'bearbeiten', card: c }) }] : []),
+        {
+          icon: '⧉',
+          label: 'Duplizieren',
+          onClick: async () => {
+            if (c) return duplizieren(c);
+            try {
+              const kopie = await api.dokumentSpeichern(welt, { art: d!.art, titel: `${d!.titel} (Kopie)`, ordner: d!.ordner, daten: d!.daten });
+              await ladeWelt(welt);
+              setAnsicht({ art: 'dok', id: kopie.id, schluessel: kopie.id });
+            } catch (e) {
+              melde(e);
+            }
+          },
+        },
+        { icon: '📂', label: 'In Ordner verschieben …', onClick: () => setVerschieben([z]) },
+        { trenner: true },
+        { icon: angeheftet ? '📍' : '📌', label: angeheftet ? 'Lösen' : 'Anheften', onClick: () => merkerSetzen([z], 'angeheftet', !angeheftet) },
+        { icon: verborgen ? '👁' : '⦸', label: verborgen ? 'Im Wiki zeigen' : 'Vor Wiki verbergen', onClick: () => merkerSetzen([z], 'verborgen', !verborgen) },
+        { trenner: true },
+        { icon: '🗑️', label: 'Löschen', tastatur: 'Entf', gefahr: true, onClick: () => loeschen([z]) },
+      );
+    }
+    setMenue({ x, y, punkte });
+  };
+
+  // F2 benennt um, Entf löscht – bezogen auf Auswahl oder geöffnetes Element in der Seitenleiste
+  useEffect(() => {
+    const taste = (e: KeyboardEvent) => {
+      const ziel = e.target as HTMLElement;
+      if (ziel.closest('input, textarea, select, [contenteditable]') || !ziel.closest('.seite')) return;
+      const gewaehlt = [...auswahl].map(zielAusSchluessel);
+      if (e.key === 'Delete' && gewaehlt.length) {
+        e.preventDefault();
+        void loeschen(gewaehlt);
+      }
+      if (e.key === 'F2' && gewaehlt.length === 1) {
+        e.preventDefault();
+        setUmbenennen(zielSchluessel(gewaehlt[0]));
+      }
+    };
+    window.addEventListener('keydown', taste);
+    return () => window.removeEventListener('keydown', taste);
+  });
+
+  // ---------- Darstellung einer Fläche ----------
+
+  const flaeche = (seite: Seite, nr: number) => {
+    const a = arbeit.tabs.find((t) => t.nr === nr)?.ansicht ?? ({ art: 'leer' } as Ansicht);
+    const card = a.art === 'card' ? daten.cards.find((c) => c.id === a.id) : undefined;
+    const dok = a.art === 'dok' ? daten.dokumente.find((d) => d.id === a.id) : undefined;
+    const fokus = seite === arbeit.fokus || arbeit.rechts === null;
+    return (
+      <main
+        key={seite}
+        className={['inhalt', a.art === 'dok' ? 'voll' : '', fokus ? 'fokus' : ''].join(' ').trim()}
+        onMouseDownCapture={() => setFokus(seite)}
+        onFocusCapture={() => setFokus(seite)}
+      >
+        {a.art === 'leer' && (
+          <Startseite
+            welt={welt}
+            daten={daten}
+            zuletzt={zuletzt}
+            onOeffnen={(z, tab) => oeffneZiel(z, tab ? 'tab' : 'hier')}
+            onKontext={kontext}
+            onNeueKarte={(t) => neueCardAnlegen(t)}
+            onWerkzeug={werkzeugAnlegen}
+            onPapierkorb={() => setAnsicht({ art: 'papierkorb' })}
+          />
+        )}
+        {a.art === 'papierkorb' && (
+          <Papierkorb
+            welt={welt}
+            stand={papierkorbStand}
+            onFehler={melde}
+            onWiederhergestellt={async (z) => {
+              await ladeWelt(welt);
+              if (z.art !== 'ordner') oeffneZiel(z);
+            }}
+          />
+        )}
+        {a.art === 'card' && !card && (
+          <div className="leer">
+            <p>Diese Karte gibt es nicht (mehr).</p>
+          </div>
+        )}
+        {card && (
+          <CardView
+            welt={welt}
+            card={card}
+            resolve={resolve}
+            backlinks={backlinks.get(card.id) ?? []}
+            onLink={(name) => oeffneName(name, card)}
+            onOeffnen={(id) => setAnsicht({ art: 'card', id })}
+            onBearbeiten={() => setAnsicht({ art: 'bearbeiten', card })}
+            onLoeschen={() => loeschen([{ art: 'karte', id: card.id }])}
+            onDuplizieren={() => duplizieren(card)}
+            baumBezuege={baumBezuegeFuer(card)}
+            onDokOeffnen={(id) => setAnsicht({ art: 'dok', id, schluessel: id })}
+          />
+        )}
+        {a.art === 'dok' && !dok && (
+          <div className="leer">
+            <p>Dieses Dokument gibt es nicht (mehr).</p>
+          </div>
+        )}
+        {a.art === 'dok' && dok?.art === 'beziehungsbaum' && (
+          <Beziehungsbaum
+            key={a.schluessel}
+            welt={welt}
+            dokument={dok}
+            cards={daten.cards}
+            resolve={resolve}
+            onSpeichern={dokSpeichern}
+            onKarteOeffnen={(name) => oeffneName(name)}
+            onLoeschen={() => loeschen([{ art: 'dok', id: dok.id }])}
+          />
+        )}
+        {a.art === 'bearbeiten' && (
+          <CardEditor
+            key={a.card.id ?? 'neu-' + a.card.meta?.typ + a.card.meta?.untertyp + a.card.meta?.titel}
+            welt={welt}
+            card={a.card}
+            ordner={daten.ordner}
+            alleCards={daten.cards}
+            vorlagen={alleVorlagen}
+            onSpeichern={speichern}
+            onAbbrechen={() => setAnsicht(a.card.id ? { art: 'card', id: a.card.id } : { art: 'leer' })}
+            onVorlagenOeffnen={(anwenden) => setVorlagenFuer(() => anwenden)}
+            onAlsVorlage={alsVorlageSpeichern}
+            onFehler={melde}
+          />
+        )}
+      </main>
+    );
+  };
+
+  const verschiebeOrdner = (verschieben ?? []).filter((z) => z.art === 'ordner').map((z) => (z as { pfad: string }).pfad);
+  const einzelnerOrdner =
+    verschieben?.length === 1
+      ? verschieben[0].art === 'karte'
+        ? karte(verschieben[0].id)?.ordner
+        : verschieben[0].art === 'dok'
+          ? dokument(verschieben[0].id)?.ordner
+          : verschieben[0].pfad.split('/').slice(0, -1).join('/')
+      : undefined;
+
   return (
     <div className="app">
       <header className="kopf">
+        {welt && (
+          <button
+            className="seite-knopf"
+            onClick={() => setSeiteOffen((o) => !o)}
+            title={seiteOffen ? 'Seitenleiste einklappen' : 'Seitenleiste ausklappen'}
+            aria-expanded={seiteOffen}
+          >
+            ☰
+          </button>
+        )}
         <span className="logo">📖 Weltenbuch</span>
-        <select
-          value={welt}
-          onChange={(e) => {
-            setWelt(e.target.value);
-            setAnsicht({ art: 'leer' });
-          }}
-          aria-label="Welt wählen"
-        >
+        <select value={welt} onChange={(e) => wechsleWelt(e.target.value)} aria-label="Welt wählen">
           {welten.length === 0 && <option value="">– keine Welt –</option>}
           {welten.map((w) => (
             <option key={w}>{w}</option>
@@ -296,7 +751,10 @@ export default function App() {
           type="search"
           placeholder="Suchen …"
           value={suche}
-          onChange={(e) => setSuche(e.target.value)}
+          onChange={(e) => {
+            setSuche(e.target.value);
+            if (e.target.value) setSeiteOffen(true);
+          }}
         />
         <select value={typFilter} onChange={(e) => setTypFilter(e.target.value as Typ | '')} aria-label="Typ-Filter">
           <option value="">Alle Typen</option>
@@ -315,7 +773,7 @@ export default function App() {
         </div>
       )}
 
-      <div className="rumpf">
+      <div className={seiteOffen ? 'rumpf' : 'rumpf seite-zu'}>
         {welt ? (
           <Sidebar
             daten={daten}
@@ -323,98 +781,52 @@ export default function App() {
             typFilter={typFilter}
             aktivId={aktiveCard?.id}
             aktivDokId={aktivesDok?.id}
-            onOeffnen={(id) => setAnsicht({ art: 'card', id })}
-            onDokOeffnen={(id) => setAnsicht({ art: 'dok', id, schluessel: id })}
+            onOeffnen={(id) => oeffneZiel({ art: 'karte', id })}
+            onDokOeffnen={(id) => oeffneZiel({ art: 'dok', id })}
             onNeuerBaum={(ordner = '') => setBaumNeu({ ordner })}
             onNeueCard={(ordner = '') => setNeueKarte({ ordner })}
-            onNeuerOrdner={ordnerAnlegen}
+            onNeuerOrdner={() => ordnerAnlegen()}
+            auswahl={auswahl}
+            onAuswahl={setAuswahl}
+            onKontext={kontext}
+            onNeuerTab={(z) => oeffneZiel(z, 'tab')}
+            umbenennen={umbenennen}
+            onUmbenennen={umbenennenFertig}
+            onStart={() => {
+              setAnsicht({ art: 'leer' });
+              if (istSchmal()) setSeiteOffen(false);
+            }}
+            onPapierkorb={() => {
+              setAnsicht({ art: 'papierkorb' });
+              if (istSchmal()) setSeiteOffen(false);
+            }}
           />
         ) : null}
 
-        <main className={ansicht.art === 'dok' ? 'inhalt voll' : 'inhalt'}>
-          {!welt && (
+        {!welt ? (
+          <main className="inhalt">
             <div className="leer">
               <h2>Willkommen im Weltenbuch</h2>
               <p>Lege eine erste Welt an, um loszulegen.</p>
               <button onClick={weltAnlegen}>+ Welt anlegen</button>
             </div>
-          )}
-          {welt && ansicht.art === 'leer' && (
-            <div className="leer">
-              <h2>{welt}</h2>
-              <p>
-                {daten.cards.length} Karten in {daten.ordner.length} Ordnern.
-              </p>
-              <div className="start-knoepfe">
-                {(Object.keys(TYPEN) as Typ[]).map((t) => (
-                  <button key={t} className="typ-knopf" onClick={() => neueCardAnlegen(t)}>
-                    <span className="gross">{TYPEN[t].icon}</span>
-                    {TYPEN[t].label}
-                  </button>
-                ))}
-                <button className="typ-knopf" onClick={() => setBaumNeu({ ordner: '' })}>
-                  <span className="gross">🌳</span>
-                  Beziehungsbaum
-                </button>
-              </div>
-              <p className="leise">
-                Tastenkürzel: <kbd>N</kbd> neue Karte · <kbd>E</kbd> bearbeiten · <kbd>Strg</kbd>+<kbd>S</kbd> speichern
-              </p>
-            </div>
-          )}
-          {ansicht.art === 'card' && !aktiveCard && welt && (
-            <div className="leer">
-              <p>Diese Karte gibt es nicht (mehr).</p>
-            </div>
-          )}
-          {aktiveCard && (
-            <CardView
-              welt={welt}
-              card={aktiveCard}
-              resolve={resolve}
-              backlinks={backlinks.get(aktiveCard.id) ?? []}
-              onLink={(name) => oeffneName(name, aktiveCard)}
-              onOeffnen={(id) => setAnsicht({ art: 'card', id })}
-              onBearbeiten={() => setAnsicht({ art: 'bearbeiten', card: aktiveCard })}
-              onLoeschen={() => loeschen(aktiveCard)}
-              onDuplizieren={() => duplizieren(aktiveCard)}
-              baumBezuege={baumBezuege}
-              onDokOeffnen={(id) => setAnsicht({ art: 'dok', id, schluessel: id })}
+          </main>
+        ) : (
+          <div className="arbeitsbereich">
+            <TabLeiste
+              arbeit={arbeit}
+              daten={daten}
+              onWaehlen={tabWaehlen}
+              onSchliessen={tabSchliessen}
+              onNeu={() => neuerTab()}
+              onTeilen={teilenUmschalten}
             />
-          )}
-          {ansicht.art === 'dok' && !aktivesDok && welt && (
-            <div className="leer">
-              <p>Dieses Dokument gibt es nicht (mehr).</p>
+            <div className={arbeit.rechts !== null ? 'flaechen geteilt' : 'flaechen'}>
+              {flaeche('links', arbeit.links)}
+              {arbeit.rechts !== null && flaeche('rechts', arbeit.rechts)}
             </div>
-          )}
-          {ansicht.art === 'dok' && aktivesDok?.art === 'beziehungsbaum' && (
-            <Beziehungsbaum
-              key={ansicht.schluessel}
-              welt={welt}
-              dokument={aktivesDok}
-              cards={daten.cards}
-              resolve={resolve}
-              onSpeichern={dokSpeichern}
-              onKarteOeffnen={(name) => oeffneName(name)}
-              onLoeschen={() => dokLoeschen(aktivesDok)}
-            />
-          )}
-          {ansicht.art === 'bearbeiten' && (
-            <CardEditor
-              key={ansicht.card.id ?? 'neu-' + ansicht.card.meta?.typ + ansicht.card.meta?.untertyp + ansicht.card.meta?.titel}
-              welt={welt}
-              card={ansicht.card}
-              ordner={daten.ordner}
-              alleCards={daten.cards}
-              vorlagen={alleVorlagen}
-              onSpeichern={speichern}
-              onAbbrechen={() => setAnsicht(ansicht.card.id ? { art: 'card', id: ansicht.card.id } : { art: 'leer' })}
-              onVorlagenOeffnen={(anwenden) => setVorlagenFuer(() => anwenden)}
-              onAlsVorlage={alsVorlageSpeichern}
-              onFehler={melde}
-            />
-          )}
-        </main>
+          </div>
+        )}
       </div>
 
       {neueKarte && (
@@ -431,6 +843,29 @@ export default function App() {
           onLoeschen={vorlageLoeschen}
           onSchliessen={() => setVorlagenFuer(null)}
         />
+      )}
+      {menue && <KontextMenue x={menue.x} y={menue.y} punkte={menue.punkte} onSchliessen={() => setMenue(null)} />}
+      {verschieben && (
+        <OrdnerWaehlen
+          titel={verschieben.length === 1 ? `„${zielTitel(verschieben[0])}“ verschieben` : `${verschieben.length} Einträge verschieben`}
+          ordner={daten.ordner}
+          aktuell={einzelnerOrdner}
+          gesperrt={(o) => verschiebeOrdner.some((v) => o === v || o.startsWith(v + '/'))}
+          onWaehlen={verschiebenNach}
+          onSchliessen={() => setVerschieben(null)}
+        />
+      )}
+      {rueckgaengig && (
+        <div className="rueckgaengig-leiste" role="status">
+          <span>🗑️ {rueckgaengig.text}</span>
+          <button className="primaer" onClick={rueckgaengigMachen}>
+            ↩ Rückgängig
+          </button>
+          <button onClick={() => setAnsicht({ art: 'papierkorb' })}>Papierkorb</button>
+          <button onClick={() => setRueckgaengig(null)} title="Schließen">
+            ✕
+          </button>
+        </div>
       )}
     </div>
   );

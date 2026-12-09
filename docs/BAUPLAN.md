@@ -14,11 +14,12 @@ Legende: ✅ fertig · 🚧 in Arbeit · ⬜ geplant · ➖ bewusst weggelassen 
 | Mehrere Welten, Welt wechseln | Weltauswahl oben links | ✅ |
 | Seitenleiste mit Ordnern, aufklappbar | ja | ✅ |
 | Dokumentsuche | ja | ✅ |
-| Kontextmenü: Öffnen, Umbenennen, Duplizieren, In Ordner verschieben, Anheften, Vor Wiki verbergen, Löschen | ja | ⬜ |
-| Löschen = Archiv mit „Rückgängig“ | ja | ✅ Papierkorb · ⬜ Rückgängig-Knopf |
-| Mehrfachauswahl („Auswählen“) | ja | ⬜ |
-| Mehrere Dokumente nebeneinander (geteilte Ansicht), Tabs | ja | ⬜ |
-| Startseite mit Schnellzugriff auf die Werkzeuge | ja | ⬜ |
+| Kontextmenü: Öffnen, Umbenennen, Duplizieren, In Ordner verschieben, Anheften, Vor Wiki verbergen, Löschen | ja | ✅ (auch Ordner umbenennen/verschieben/löschen) |
+| Löschen = Archiv mit „Rückgängig“ | ja | ✅ Papierkorb mit eigener Ansicht · ✅ Rückgängig-Leiste |
+| Mehrfachauswahl („Auswählen“) | ja | ✅ Strg-/Umschalt-Klick |
+| Mehrere Dokumente nebeneinander (geteilte Ansicht), Tabs | ja | ✅ |
+| Startseite mit Schnellzugriff auf die Werkzeuge | ja | ✅ angeheftet, zuletzt geöffnet |
+| Seitenleiste ein-/ausklappbar (schmale Fenster) | – | ✅ |
 | Import „von überall“ | ja | ✅ Markdown-Anleitung · ⬜ weitere Formate |
 | Wiki-Ansicht (Lesemodus für Spieler) | ja | ⬜ |
 | Veröffentlichen, Mitspieler einladen, Konten | ja | ➖ |
