@@ -13,22 +13,31 @@ import VorlagenDialog from './components/VorlagenDialog';
 import Beziehungsbaum from './components/Beziehungsbaum';
 import BaumEinrichten from './components/BaumEinrichten';
 import { baumDaten, bezuegeFuerKarte, neuerBaum } from './baum';
+import WeltGraph from './components/WeltGraph';
 
 type Ansicht =
   | { art: 'leer' }
   | { art: 'card'; id: string }
   | { art: 'bearbeiten'; card: Partial<Card> }
-  | { art: 'dok'; id: string; schluessel: string };
+  | { art: 'dok'; id: string; schluessel: string }
+  | { art: 'graph'; fokus?: string };
 
-/** Adresse: #/<Welt>/<Karten-ID> oder #/<Welt>/~/<Dokument-ID> */
+/** Adresse: #/<Welt>/<Karten-ID>, #/<Welt>/~/<Dokument-ID> oder #/<Welt>/~graph[/<Karten-ID>] */
 function readHash() {
   const [, welt, ...rest] = decodeURIComponent(location.hash.slice(1)).split('/');
   const dok = rest[0] === '~';
-  return { welt: welt || '', id: (dok ? rest.slice(1) : rest).join('/'), dok };
+  const graph = rest[0] === '~graph';
+  return { welt: welt || '', id: (dok || graph ? rest.slice(1) : rest).join('/'), dok, graph };
 }
 
 const ansichtAusHash = (h: ReturnType<typeof readHash>): Ansicht =>
-  !h.id ? { art: 'leer' } : h.dok ? { art: 'dok', id: h.id, schluessel: h.id } : { art: 'card', id: h.id };
+  h.graph
+    ? { art: 'graph', fokus: h.id || undefined }
+    : !h.id
+      ? { art: 'leer' }
+      : h.dok
+        ? { art: 'dok', id: h.id, schluessel: h.id }
+        : { art: 'card', id: h.id };
 
 export default function App() {
   const [welten, setWelten] = useState<string[]>([]);
@@ -65,7 +74,7 @@ export default function App() {
         const h = readHash();
         const start = liste.includes(h.welt) ? h.welt : liste[0] || '';
         setWelt(start);
-        if (h.id && start === h.welt) setAnsicht(ansichtAusHash(h));
+        if ((h.id || h.graph) && start === h.welt) setAnsicht(ansichtAusHash(h));
       })
       .catch(melde);
   }, []);
@@ -82,7 +91,15 @@ export default function App() {
 
   useEffect(() => {
     if (!welt) return;
-    const ziel = `#/${welt}${ansicht.art === 'card' ? '/' + ansicht.id : ansicht.art === 'dok' ? '/~/' + ansicht.id : ''}`;
+    const ziel = `#/${welt}${
+      ansicht.art === 'card'
+        ? '/' + ansicht.id
+        : ansicht.art === 'dok'
+          ? '/~/' + ansicht.id
+          : ansicht.art === 'graph'
+            ? '/~graph' + (ansicht.fokus ? '/' + ansicht.fokus : '')
+            : ''
+    }`;
     if (decodeURIComponent(location.hash) !== ziel) history.pushState(null, '', ziel);
   }, [welt, ansicht]);
 
@@ -307,6 +324,15 @@ export default function App() {
           ))}
         </select>
         <span className="zaehler">{daten.cards.length} Karten</span>
+        {welt && (
+          <button
+            className={ansicht.art === 'graph' ? 'primaer' : ''}
+            onClick={() => setAnsicht(ansicht.art === 'graph' ? { art: 'leer' } : { art: 'graph', fokus: aktiveCard?.id })}
+            title="Welt-Graph: alle Karten und ihre Verbindungen"
+          >
+            🕸️ Graph
+          </button>
+        )}
       </header>
 
       {fehler && (
@@ -331,7 +357,7 @@ export default function App() {
           />
         ) : null}
 
-        <main className={ansicht.art === 'dok' ? 'inhalt voll' : 'inhalt'}>
+        <main className={ansicht.art === 'dok' || ansicht.art === 'graph' ? 'inhalt voll' : 'inhalt'}>
           {!welt && (
             <div className="leer">
               <h2>Willkommen im Weltenbuch</h2>
@@ -397,6 +423,17 @@ export default function App() {
               onSpeichern={dokSpeichern}
               onKarteOeffnen={(name) => oeffneName(name)}
               onLoeschen={() => dokLoeschen(aktivesDok)}
+            />
+          )}
+          {welt && ansicht.art === 'graph' && (
+            <WeltGraph
+              cards={daten.cards}
+              dokumente={daten.dokumente}
+              ordner={daten.ordner}
+              resolve={resolve}
+              fokus={ansicht.fokus}
+              onFokus={(fokus) => setAnsicht({ art: 'graph', fokus })}
+              onOeffnen={(id) => setAnsicht({ art: 'card', id })}
             />
           )}
           {ansicht.art === 'bearbeiten' && (
