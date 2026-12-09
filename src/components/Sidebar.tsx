@@ -1,0 +1,115 @@
+import { useMemo, useState } from 'react';
+import type { Card, Typ, Welt } from '../types';
+import { TYPEN } from '../types';
+
+interface Props {
+  daten: Welt;
+  suche: string;
+  typFilter: Typ | '';
+  aktivId?: string;
+  onOeffnen: (id: string) => void;
+  onNeueCard: (ordner?: string) => void;
+  onNeuerOrdner: () => void;
+}
+
+const nachTitel = (a: Card, b: Card) => a.meta.titel.localeCompare(b.meta.titel, 'de');
+
+function trifft(c: Card, q: string) {
+  const heuhaufen = [c.meta.titel, ...(c.meta.aliase ?? []), ...(c.meta.tags ?? []), c.text].join('\n').toLowerCase();
+  return q
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean)
+    .every((wort) => heuhaufen.includes(wort));
+}
+
+function Eintrag({ c, aktiv, onOeffnen }: { c: Card; aktiv: boolean; onOeffnen: (id: string) => void }) {
+  return (
+    <li>
+      <button className={aktiv ? 'eintrag aktiv' : 'eintrag'} onClick={() => onOeffnen(c.id)} title={c.meta.titel}>
+        <span className="icon">{TYPEN[c.meta.typ]?.icon ?? '📝'}</span>
+        {c.meta.titel}
+      </button>
+    </li>
+  );
+}
+
+export default function Sidebar({ daten, suche, typFilter, aktivId, onOeffnen, onNeueCard, onNeuerOrdner }: Props) {
+  const [zu, setZu] = useState<Set<string>>(new Set());
+
+  const gefiltert = useMemo(
+    () => daten.cards.filter((c) => (!typFilter || c.meta.typ === typFilter) && (!suche || trifft(c, suche))),
+    [daten.cards, suche, typFilter],
+  );
+
+  const toggle = (o: string) =>
+    setZu((alt) => {
+      const neu = new Set(alt);
+      if (neu.has(o)) neu.delete(o);
+      else neu.add(o);
+      return neu;
+    });
+
+  // Bei Suche oder Filter: flache Trefferliste
+  if (suche || typFilter) {
+    return (
+      <nav className="seite">
+        <div className="seite-titel">{gefiltert.length} Treffer</div>
+        <ul>
+          {[...gefiltert].sort(nachTitel).map((c) => (
+            <Eintrag key={c.id} c={c} aktiv={c.id === aktivId} onOeffnen={onOeffnen} />
+          ))}
+        </ul>
+      </nav>
+    );
+  }
+
+  const ordnerListe = ['', ...daten.ordner];
+  const proOrdner = new Map<string, Card[]>();
+  for (const c of gefiltert) proOrdner.set(c.ordner, [...(proOrdner.get(c.ordner) ?? []), c]);
+
+  // Ein Ordner ist versteckt, wenn einer seiner Elternordner zugeklappt ist
+  const versteckt = (o: string) => {
+    const teile = o.split('/');
+    for (let i = 1; i < teile.length; i++) if (zu.has(teile.slice(0, i).join('/'))) return true;
+    return false;
+  };
+
+  return (
+    <nav className="seite">
+      <div className="seite-aktionen">
+        <button onClick={() => onNeueCard()}>+ Card</button>
+        <button onClick={onNeuerOrdner}>+ Ordner</button>
+      </div>
+      {ordnerListe.map((o) => {
+        if (o && versteckt(o)) return null;
+        const cards = (proOrdner.get(o) ?? []).sort(nachTitel);
+        if (!o && cards.length === 0) return null;
+        const tiefe = o ? o.split('/').length - 1 : 0;
+        const offen = !zu.has(o);
+        return (
+          <div key={o || '(oben)'} className="ordner" style={{ marginLeft: tiefe * 12 }}>
+            {o && (
+              <div className="ordner-kopf">
+                <button className="ordner-name" onClick={() => toggle(o)}>
+                  {offen ? '▾' : '▸'} 📁 {o.split('/').pop()}
+                  <span className="anzahl">{cards.length}</span>
+                </button>
+                <button className="mini" title="Neue Card in diesem Ordner" onClick={() => onNeueCard(o)}>
+                  +
+                </button>
+              </div>
+            )}
+            {offen && (
+              <ul>
+                {cards.map((c) => (
+                  <Eintrag key={c.id} c={c} aktiv={c.id === aktivId} onOeffnen={onOeffnen} />
+                ))}
+              </ul>
+            )}
+          </div>
+        );
+      })}
+    </nav>
+  );
+}
