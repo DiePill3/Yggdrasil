@@ -13,6 +13,8 @@ import VorlagenDialog from './components/VorlagenDialog';
 import Beziehungsbaum from './components/Beziehungsbaum';
 import BaumEinrichten from './components/BaumEinrichten';
 import { baumDaten, bezuegeFuerKarte, neuerBaum } from './baum';
+import Bildkarte from './components/Bildkarte';
+import { bildkartenDaten, bildkartenFokusSetzen, bildkartenFuerKarte, neueBildkarte } from './bildkarte';
 
 type Ansicht =
   | { art: 'leer' }
@@ -112,6 +114,13 @@ export default function App() {
     [aktiveCard, baeume, resolve],
   );
   const alleVorlagen = useMemo(() => [...eigeneVorlagen, ...EINGEBAUTE_VORLAGEN], [eigeneVorlagen]);
+  const bildkartenBezuege = useMemo(() => {
+    if (!aktiveCard) return [];
+    const bildkarten = daten.dokumente
+      .filter((d) => d.art === 'bildkarte')
+      .map((d) => ({ id: d.id, titel: d.titel, daten: bildkartenDaten(d.daten) }));
+    return bildkartenFuerKarte(bildkarten, (name) => resolve(name)?.id === aktiveCard.id);
+  }, [aktiveCard, daten.dokumente, resolve]);
 
   // Taste E öffnet die angezeigte Karte zum Bearbeiten, N legt eine neue an
   useEffect(() => {
@@ -186,7 +195,18 @@ export default function App() {
 
   const werkzeugAnlegen = (art: DokArt) => {
     if (art === 'beziehungsbaum') setBaumNeu({ ordner: neueKarte?.ordner ?? '' });
+    if (art === 'bildkarte') void bildkarteAnlegen(neueKarte?.ordner ?? '');
     setNeueKarte(null);
+  };
+
+  const bildkarteAnlegen = async (ordner: string) => {
+    try {
+      const d = await api.dokumentSpeichern(welt, { art: 'bildkarte', titel: 'Neue Bildkarte', ordner, daten: neueBildkarte() });
+      await ladeWelt(welt);
+      setAnsicht({ art: 'dok', id: d.id, schluessel: d.id });
+    } catch (e) {
+      melde(e);
+    }
   };
 
   const baumAnlegen = async (arten: Parameters<typeof neuerBaum>[0]) => {
@@ -380,6 +400,11 @@ export default function App() {
               onDuplizieren={() => duplizieren(aktiveCard)}
               baumBezuege={baumBezuege}
               onDokOeffnen={(id) => setAnsicht({ art: 'dok', id, schluessel: id })}
+              bildkartenBezuege={bildkartenBezuege}
+              onBildkarteOeffnen={(id, markId) => {
+                bildkartenFokusSetzen(id, markId);
+                setAnsicht({ art: 'dok', id, schluessel: id + '#' + markId });
+              }}
             />
           )}
           {ansicht.art === 'dok' && !aktivesDok && welt && (
@@ -397,6 +422,19 @@ export default function App() {
               onSpeichern={dokSpeichern}
               onKarteOeffnen={(name) => oeffneName(name)}
               onLoeschen={() => dokLoeschen(aktivesDok)}
+            />
+          )}
+          {ansicht.art === 'dok' && aktivesDok?.art === 'bildkarte' && (
+            <Bildkarte
+              key={ansicht.schluessel}
+              welt={welt}
+              dokument={aktivesDok}
+              cards={daten.cards}
+              resolve={resolve}
+              onSpeichern={dokSpeichern}
+              onKarteOeffnen={(name) => oeffneName(name)}
+              onLoeschen={() => dokLoeschen(aktivesDok)}
+              onFehler={melde}
             />
           )}
           {ansicht.art === 'bearbeiten' && (

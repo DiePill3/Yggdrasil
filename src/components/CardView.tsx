@@ -1,4 +1,5 @@
 import type { BaumBezug } from '../baum';
+import type { BildkartenBezug } from '../bildkarte';
 import type { MouseEvent } from 'react';
 import type { Card, Eigenschaft } from '../types';
 import { typInfo } from '../types';
@@ -19,6 +20,8 @@ interface Props {
   onDuplizieren: () => void;
   baumBezuege?: BaumBezug[];
   onDokOeffnen?: (id: string) => void;
+  bildkartenBezuege?: BildkartenBezug[];
+  onBildkarteOeffnen?: (dokId: string, markId: string) => void;
 }
 
 export function NameLink({ name, resolve, onLink }: { name: string; resolve: Resolve; onLink: (n: string) => void }) {
@@ -97,6 +100,23 @@ export default function CardView(p: Props) {
                 <span key={'t' + t} className="chip tag">
                   #{t}
                 </span>
+              ))}
+            </div>
+          )}
+
+          {p.bildkartenBezuege && p.bildkartenBezuege.length > 0 && (
+            <div className="bk-hinweis-zeile">
+              <span className="leise">Auf Karte</span>
+              {p.bildkartenBezuege.map((b) => (
+                <button
+                  key={b.dokId + b.markId}
+                  className="chip link"
+                  onClick={() => p.onBildkarteOeffnen?.(b.dokId, b.markId)}
+                  title={`${b.art === 'pin' ? 'Pin' : 'Zone'} „${b.name}“ auf der Bildkarte zeigen`}
+                >
+                  🗺️ {b.dokTitel}
+                  {b.name && b.name !== meta.titel ? ` · ${b.name}` : ''}
+                </button>
               ))}
             </div>
           )}

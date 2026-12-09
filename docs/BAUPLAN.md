@@ -56,7 +56,7 @@ Magiesystem, Kultur, Historisches Ereignis, Quest, Sitzung, Beziehung, Charakter
 | **Beziehungsbaum:** Personen-Knoten (mit Karten verknüpft), Notizen, Text, Schlagworte, mehrere Blätter | ja | ✅ (Vorlagen Familie, Kampagne, Gilde, Militär, Königshof; eigene Beziehungsarten mit Farbe, Linienart, Richtung; automatisch anordnen) |
 | Beziehungsarten mit Farbe und Linienstil; Vorlagen Familie / Unternehmen / Militär / Königshof / leer | ja | ✅ |
 | **Leinwand:** unendliches Whiteboard mit Stift, Notizzetteln, Bildern, Karten-Kacheln, Formen, Pfeilen, Text, Rahmen | ja | ⬜ |
-| **Bildkarte:** eigenes Bild hochladen, Orte (Pins) und Zonen markieren, mit Karten verknüpfen | ja | ⬜ |
+| **Bildkarte:** eigenes Bild hochladen, Orte (Pins) und Zonen markieren, mit Karten verknüpfen | ja | ✅ (Zoomen/Verschieben, Pins mit Symbol, Farbe, Beschriftung; Zonen als Polygone; Ebenen; Markierungsliste; „Auf Karte …“ in der Kartenansicht) |
 | **Kartenmaler:** Gelände malen (Meer, Grasland, Acker, Wüste, Ödland, Wald, Nadelwald, Dschungel, Sumpf, Tundra, Gebirge), Pinselgröße in km, Flüsse, Wege, Pins, Regionen, Beschriftung, Ebenen, Maßstab, Größenvorgaben (Insel/Land/Kontinent/eigene) | ja (Beta) | ⬜ (vereinfacht, 2D) |
 | 3D-Ansicht des Kartenmalers | ja | ➖ vorerst |
 | **Notizen:** schnelle Notizzettel | ja | ⬜ |
@@ -74,7 +74,7 @@ Magiesystem, Kultur, Historisches Ereignis, Quest, Sitzung, Beziehung, Charakter
 2. **Arbeitsfläche** – Startseite, Kontextmenü, Rückgängig, geteilte Ansicht mit Tabs.
 3. **Zeitstrahl** mit eigenem Kalender.
 4. **Beziehungsbaum** ✅ und **Welt-Graph** ⬜.
-5. **Bildkarte** mit Pins und Zonen.
+5. **Bildkarte** mit Pins und Zonen. ✅
 6. **Leinwand** und **Notizen**.
 7. **5e Charakterbogen** und **Wertblock**.
 8. **Blöcke in Karten** (Werkzeuge in eine Karte einbetten).
