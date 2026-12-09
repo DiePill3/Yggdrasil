@@ -19,6 +19,7 @@ Lokales, quelloffenes Worldbuilding-Werkzeug (Vorbild: vvd.world). UI und Code-B
 - `src/baum.ts` – Datenmodell Beziehungsbaum, Vorlagen, Auto-Anordnen, `bezuegeFuerKarte`.
 - `src/vorlagen.ts`, `src/abschnitte.ts`, `src/links.ts` – Kartenvorlagen, `## `-Abschnitte, `[[Wikilinks]]`.
 - `docs/BAUPLAN.md` – Funktionsliste mit Status und Reihenfolge der Ausbaustufen.
+- `docs/AUFGABEN.md` – offene Aufgaben A–J mit gemeinsamen Regeln für parallele Sitzungen.
 
 ## Regeln
 - Private Kampagnendaten (`welten/`, `transkripte/`, `sitzungen/`, `*_Kompendium.md`, `vvd_Eingabe.md`) nie committen – stehen in `.gitignore`.

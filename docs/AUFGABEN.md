@@ -1,0 +1,80 @@
+# Offene Aufgaben – Projektübersicht
+
+Stand: Grundversion, Karten 2.0 und Beziehungsbaum sind fertig (Branch `feat/grundversion`).
+Jede Aufgabe unten wird in einer eigenen Sitzung auf einem eigenen Branch gebaut.
+Gesamtüberblick über alle Funktionen: [BAUPLAN.md](BAUPLAN.md). Projektaufbau: [../CLAUDE.md](../CLAUDE.md).
+
+## Gemeinsame Regeln für alle Aufgaben-Sitzungen
+
+- **Eigener Branch**, Basis `feat/grundversion`. Nicht mergen, nicht pushen – das Zusammenführen passiert danach gesammelt.
+- **Konflikte klein halten:** Neues in eigene Dateien legen. CSS in eine eigene Datei
+  (z. B. `src/styles/zeitstrahl.css`), die die Komponente selbst importiert – `src/styles.css` nur wenn unvermeidbar.
+  In geteilten Dateien (`App.tsx`, `types.ts`, `Sidebar.tsx`, `NeueKarteDialog.tsx`, `server/*.mjs`) nur kurze, angehängte Ergänzungen.
+- **Werkzeug-Dokumente** nutzen den vorhandenen Speicher: `DokArt` in `src/types.ts` und `DOK_ARTEN` erweitern,
+  Daten in `dokument.daten`, Speichern über `onSpeichern` wie in `src/components/Beziehungsbaum.tsx`
+  (Autospeichern, Titel im Kopf editierbar). Einhängen in `App.tsx` bei `ansicht.art === 'dok'`.
+  Anlegen über den Dialog „Neue Karte“ → „Werkzeuge“ (erscheint dort automatisch aus `DOK_ARTEN`).
+- **Testen** mit eigenem Port und eigener Testwelt, nie mit den echten Kampagnendaten:
+  `PORT=518x WELTENBUCH_DATA=<scratch-ordner> npm run dev`. Vorher `npm install` (Worktrees haben kein `node_modules`).
+- Fertig heißt: `npx tsc --noEmit -p .` und `npm run build` ohne Fehler, im Browser ausprobiert, eigene Zeilen in
+  `docs/BAUPLAN.md` auf ✅ gesetzt, Commit mit Co-Authored-By-Zeile.
+- Keine Texte, Vorlagen oder Marken von vvd übernehmen. UI und Bezeichner auf Deutsch.
+- Gemeinsam vereinbarte Felder: `meta.verborgen?: boolean` (Karte nicht im Wiki), `meta.angeheftet?: boolean` (oben in der Seitenleiste).
+
+## A · Arbeitsfläche  (Port 5181)
+- Kontextmenü (Rechtsklick) auf Karten, Dokumente und Ordner in der Seitenleiste: Öffnen, In neuem Tab öffnen,
+  Umbenennen, Duplizieren, In Ordner verschieben, Anheften (`meta.angeheftet`), Vor Wiki verbergen (`meta.verborgen`), Löschen.
+- Ordner umbenennen und löschen (Server-Route nötig).
+- Löschen mit „Rückgängig“-Leiste (Wiederherstellen aus `.papierkorb`, Server-Route nötig) und Papierkorb-Ansicht.
+- Mehrfachauswahl (Strg/Umschalt-Klick) für Verschieben und Löschen.
+- Tabs oben im Inhaltsbereich und geteilte Ansicht (zwei Dokumente nebeneinander).
+- Startseite der Welt: zuletzt geöffnet, angeheftet, Schnellzugriff auf Werkzeuge.
+- Schmale Fenster: Seitenleiste ein-/ausklappbar.
+
+## B · Zeitstrahl  (Port 5182)
+- Neues Werkzeug `zeitstrahl`. Einträge: Ereignis (Zeitpunkt) und Zeitraum (Epoche), optional mit Karte verknüpft
+  (Ereignis-Karten mit Datum-Eigenschaft können übernommen werden), Farbe, Spur/Zeile.
+- Zoombar und verschiebbar, Auswahl- und Handwerkzeug, Einträge ziehen.
+- Einstellungen: Genauigkeit (Jahr/Monat/Tag), Datumsbereich, eigene Jahreszählung und Zeitalter, eigene Monate
+  (Name, Tage), Wochentage, Monde (Zyklus), Banner/Epochen-Bänder.
+- Kalenderansicht für einen Monat des eigenen Kalenders.
+- Karten zeigen, auf welchem Zeitstrahl sie vorkommen.
+
+## C · Welt-Graph  (Port 5183)
+- Neue Ansicht (kein Dokument, z. B. Knopf in der Kopfzeile): alle Karten als Knoten, Kanten aus `[[Links]]`,
+  Verweis-Eigenschaften und Beziehungsbäumen. Kraftbasiertes Layout ohne neue schwere Abhängigkeit.
+- Farbe nach Kartentyp, Filter nach Typ/Ordner/Tag, Suche, Klick öffnet Karte, Fokus auf Nachbarn einer Karte.
+
+## D · Bildkarte  (Port 5184)
+- Neues Werkzeug `bildkarte`: eigenes Bild hochladen (vorhandene Route `bilder`), zoomen/verschieben.
+- Pins (Symbol, Farbe, Beschriftung) und Zonen (Polygone, halbtransparent), jeweils mit Karte verknüpfbar.
+- Ebenen ein-/ausblenden, Liste aller Markierungen, Klick öffnet Karte. Ort-Karten zeigen „Auf Karte …“.
+
+## E · Leinwand und Notizen  (Port 5185)
+- Neues Werkzeug `leinwand`: unendliches Whiteboard mit Stift, Notizzetteln, Text, Formen, Pfeilen/Verbindern,
+  Rahmen, Bildern und Karten-Kacheln (Vorschau einer Karte). Auswahl, Verschieben, Größe ändern, Rückgängig.
+- Werkzeug `notizen`: schnelle Notizzettel-Sammlung (Liste/Raster, Farben, anheften).
+
+## F · 5e Charakterbogen und Wertblock  (Port 5186)
+- Werkzeug `charakterbogen5e`: Attribute mit Modifikatoren, Übungsbonus, Rettungswürfe, Fertigkeiten, TP, RK,
+  Initiative, Bewegung, Angriffe, Zauber (Plätze, Liste), Ausrüstung, Merkmale. Automatisch berechnete Werte.
+- Werkzeug `wertblock5e`: klassischer Monster-Wertblock (Eigenschaften, Aktionen, Reaktionen, legendäre Aktionen),
+  Ansicht im Wertblock-Stil plus Bearbeiten. Nur eigene Texte, keine SRD-Monster kopieren.
+- Optional mit einer Charakter-Karte verknüpfen.
+
+## G · Kartenmaler (2D)  (Port 5187)
+- Werkzeug `kartenmaler`: Raster/Canvas, Gelände-Pinsel (Meer, Grasland, Acker, Wüste, Ödland, Wald, Nadelwald,
+  Dschungel, Sumpf, Tundra, Gebirge), Pinselgröße, Radierer, Füllen.
+- Flüsse und Wege als Linien, Pins und Regionen mit Beschriftung, Ebenen, Maßstab, Größenvorgaben (Insel/Land/Kontinent/eigene).
+- Speicherung kompakt (z. B. lauflängenkodiertes Raster in `daten`). Export als PNG. Keine 3D-Ansicht.
+
+## H · Wiki-Ansicht und Karten-Extras  (Port 5188)
+- Lesemodus für Mitspieler: eigene Route (z. B. `#/wiki/<Welt>`), nur Karten ohne `meta.verborgen`, Navigation,
+  Suche, keine Bearbeitungsknöpfe. Abschnitte einzeln verbergbar (z. B. Abschnittstitel mit Markierung „GM“).
+- Auge-Symbol in der Kartenansicht zum Umschalten von `meta.verborgen`.
+- Eigene Kartentypen pro Welt (Name, Symbol, Untertypen), gespeichert z. B. in `.typen.json`.
+- Statischer HTML-Export des Wikis in einen Ordner.
+
+## J · Blöcke in Karten einbetten  (später, nach A–G)
+- In einer Karte Blöcke einfügen, die Werkzeug-Dokumente anzeigen (Zeitstrahl, Beziehungsbaum, Bildkarte,
+  Leinwand, Wertblock …) sowie Medien- und Notizblöcke. Setzt voraus, dass die Werkzeuge zusammengeführt sind.
