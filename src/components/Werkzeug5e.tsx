@@ -1,38 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import type { Card, Dokument } from '../types';
+import type { Card } from '../types';
 import type { Resolve } from '../links';
 import '../styles/fuenfe.css';
+import { useAutoSpeichern } from './useAutoSpeichern';
+import type { SpeicherStatus } from './useAutoSpeichern';
 
-export type Status = 'gespeichert' | 'ungespeichert' | 'speichert';
-
-/** Gemeinsames Autospeichern der 5e-Werkzeuge (wie im Beziehungsbaum: kurz nach der letzten Änderung). */
-export function useAutoSpeichern<T>(dokument: Dokument, titel: string, daten: T, onSpeichern: (d: Dokument) => Promise<void>) {
-  const [status, setStatus] = useState<Status>('gespeichert');
-  const zuletzt = useRef(JSON.stringify([dokument.titel, dokument.daten]));
-  const speichernRef = useRef(onSpeichern);
-  speichernRef.current = onSpeichern;
-  const dokRef = useRef(dokument);
-  dokRef.current = dokument;
-  useEffect(() => {
-    const stand = JSON.stringify([titel.trim(), daten]);
-    if (stand === zuletzt.current) return;
-    setStatus('ungespeichert');
-    const t = setTimeout(async () => {
-      if (!titel.trim()) return;
-      setStatus('speichert');
-      try {
-        await speichernRef.current({ ...dokRef.current, titel: titel.trim(), daten });
-        zuletzt.current = stand;
-        setStatus('gespeichert');
-      } catch {
-        setStatus('ungespeichert');
-      }
-    }, 700);
-    return () => clearTimeout(t);
-  }, [daten, titel]);
-  return status;
-}
+export type Status = SpeicherStatus;
+export { useAutoSpeichern };
 
 export function WerkzeugKopf(p: {
   badge: string;

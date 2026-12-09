@@ -7,6 +7,7 @@ import { api } from '../api';
 import type { BaumDaten, Blatt, Kante, Knoten, KnotenArt } from '../baum';
 import { KNOTEN_GROESSE, STRICH, anordnen, baumDaten, knotenName, neueId } from '../baum';
 import BaumEinrichten from './BaumEinrichten';
+import { useAutoSpeichern } from './useAutoSpeichern';
 
 interface Props {
   welt: string;
@@ -52,40 +53,19 @@ export default function Beziehungsbaum(p: Props) {
   const [aktArt, setAktArt] = useState(daten.arten[0]?.id ?? '');
   const [auswahl, setAuswahl] = useState<Auswahl>(null);
   const [verbindenVon, setVerbindenVon] = useState<string | null>(null);
-  const [einstellungen, setEinstellungen] = useState(false);
+  // Ohne Beziehungsarten (z. B. leere `daten`) lässt sich nichts verbinden → gleich den Einrichtungsdialog zeigen
+  const [einstellungen, setEinstellungen] = useState(() => !daten.arten.length);
   const [personWahl, setPersonWahl] = useState(false);
-  const [status, setStatus] = useState<'gespeichert' | 'ungespeichert' | 'speichert'>('gespeichert');
   const flaeche = useRef<SVGSVGElement>(null);
   const zug = useRef<
     { art: 'pan'; sx: number; sy: number; x0: number; y0: number } | { art: 'knoten'; id: string; dx: number; dy: number } | null
   >(null);
-  const zuletztGespeichert = useRef(JSON.stringify([p.dokument.titel, p.dokument.daten]));
 
   const blatt = daten.blaetter.find((b) => b.id === blattId) ?? daten.blaetter[0];
   const knotenMap = useMemo(() => new Map(blatt.knoten.map((k) => [k.id, k])), [blatt]);
 
   // ---------- Speichern (automatisch, kurz nach der letzten Änderung) ----------
-  const speichernRef = useRef(p.onSpeichern);
-  speichernRef.current = p.onSpeichern;
-  const dokRef = useRef(p.dokument);
-  dokRef.current = p.dokument;
-  useEffect(() => {
-    const stand = JSON.stringify([titel.trim(), daten]);
-    if (stand === zuletztGespeichert.current) return;
-    setStatus('ungespeichert');
-    const t = setTimeout(async () => {
-      if (!titel.trim()) return;
-      setStatus('speichert');
-      try {
-        await speichernRef.current({ ...dokRef.current, titel: titel.trim(), daten });
-        zuletztGespeichert.current = stand;
-        setStatus('gespeichert');
-      } catch {
-        setStatus('ungespeichert');
-      }
-    }, 700);
-    return () => clearTimeout(t);
-  }, [daten, titel]);
+  const status = useAutoSpeichern(p.dokument, titel, daten, p.onSpeichern);
 
   const setBlatt = useCallback(
     (f: (b: Blatt) => Blatt) => setDaten((d) => ({ ...d, blaetter: d.blaetter.map((b) => (b.id === blattId ? f(b) : b)) })),
@@ -181,6 +161,7 @@ export default function Beziehungsbaum(p: Props) {
     setAuswahl({ art: 'kante', id: k.id });
   };
 
+  const ohneArten = !daten.arten.length;
   useEffect(() => {
     const taste = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement).closest('input, textarea, select')) return;
@@ -192,7 +173,7 @@ export default function Beziehungsbaum(p: Props) {
         setAuswahl(null);
         setWerkzeug('auswahl');
       } else if (!e.ctrlKey && !e.metaKey && !e.altKey) {
-        const aktion = { v: () => setWerkzeug('auswahl'), h: () => setWerkzeug('hand'), c: () => setWerkzeug('verbinden'), p: () => setPersonWahl(true) }[e.key];
+        const aktion = { v: () => setWerkzeug('auswahl'), h: () => setWerkzeug('hand'), c: () => (ohneArten ? setEinstellungen(true) : setWerkzeug('verbinden')), p: () => setPersonWahl(true) }[e.key];
         if (aktion) {
           e.preventDefault();
           aktion();
@@ -201,7 +182,7 @@ export default function Beziehungsbaum(p: Props) {
     };
     window.addEventListener('keydown', taste);
     return () => window.removeEventListener('keydown', taste);
-  }, [entfernen]);
+  }, [entfernen, ohneArten]);
 
   // ---------- Zeiger ----------
   const flaecheDown = (e: RPointerEvent<SVGSVGElement>) => {
@@ -453,7 +434,7 @@ export default function Beziehungsbaum(p: Props) {
           <span className="trenner" />
           <button
             className={werkzeug === 'verbinden' ? 'aktiv' : ''}
-            onClick={() => setWerkzeug(werkzeug === 'verbinden' ? 'auswahl' : 'verbinden')}
+            onClick={() => (daten.arten.length ? setWerkzeug(werkzeug === 'verbinden' ? 'auswahl' : 'verbinden') : setEinstellungen(true))}
             title="Verbinden (C)"
           >
             🔗
@@ -636,7 +617,7 @@ export default function Beziehungsbaum(p: Props) {
 
       {einstellungen && (
         <BaumEinrichten
-          arten={daten.arten}
+          arten={daten.arten.length ? daten.arten : undefined}
           onFertig={(arten) => {
             setDaten((d) => {
               const ids = new Set(arten.map((a) => a.id));
@@ -646,6 +627,7 @@ export default function Beziehungsbaum(p: Props) {
               };
             });
             if (!arten.some((a) => a.id === aktArt)) setAktArt(arten[0]?.id ?? '');
+            if (!arten.length) setWerkzeug('auswahl');
             setEinstellungen(false);
           }}
           onSchliessen={() => setEinstellungen(false)}

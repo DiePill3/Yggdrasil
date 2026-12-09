@@ -3,7 +3,11 @@ import type { Dokument } from '../types';
 
 export type SpeicherStatus = 'gespeichert' | 'ungespeichert' | 'speichert';
 
-/** Speichert Titel und Daten eines Werkzeug-Dokuments kurz nach der letzten Änderung. */
+/**
+ * Speichert Titel und Daten eines Werkzeug-Dokuments kurz nach der letzten Änderung.
+ * Vergleichsstand ist der erste Stand nach dem Öffnen (also die bereits normalisierten Daten),
+ * damit ein Dokument mit leeren oder alten `daten` nicht schon beim Öffnen als geändert gilt.
+ */
 export function useAutoSpeichern(
   dokument: Dokument,
   titel: string,
@@ -11,7 +15,7 @@ export function useAutoSpeichern(
   onSpeichern: (d: Dokument) => Promise<void>,
 ): SpeicherStatus {
   const [status, setStatus] = useState<SpeicherStatus>('gespeichert');
-  const zuletzt = useRef(JSON.stringify([dokument.titel, dokument.daten]));
+  const zuletzt = useRef<string | null>(null);
   const speichernRef = useRef(onSpeichern);
   speichernRef.current = onSpeichern;
   const dokRef = useRef(dokument);
@@ -19,7 +23,11 @@ export function useAutoSpeichern(
 
   useEffect(() => {
     const stand = JSON.stringify([titel.trim(), daten]);
-    if (stand === zuletzt.current) return;
+    if (zuletzt.current === null) zuletzt.current = stand;
+    if (stand === zuletzt.current) {
+      setStatus('gespeichert');
+      return;
+    }
     setStatus('ungespeichert');
     const t = setTimeout(async () => {
       if (!titel.trim()) return;

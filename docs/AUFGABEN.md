@@ -88,7 +88,8 @@ A–H sind in `feat/grundversion` zusammengeführt. Typprüfung und Build laufen
 Sie arbeiten **direkt auf `feat/grundversion` im Hauptordner** – deshalb **nacheinander** ausführen, nicht gleichzeitig.
 Testen immer mit `PORT=519x WELTENBUCH_DATA=<Scratch-Ordner> npm run dev`, nie mit `welten/Panax` schreiben.
 
-## K1 · Kleinfehler
+## K1 · Kleinfehler ✅
+Erledigt: Fenstertitel folgt der Ansicht (App.tsx), leerer Beziehungsbaum öffnet den Einrichtungsdialog, alle Werkzeuge nutzen `useAutoSpeichern` mit dem normalisierten Anfangsstand als Vergleich – kein Speichern beim bloßen Öffnen.
 - Nach dem Wiki (`#/wiki/<Welt>`) bleibt der Fenstertitel „<Welt> – Wiki“ stehen, auch in der normalen Ansicht → Titel zurücksetzen bzw. passend zur Ansicht setzen.
 - Ein Beziehungsbaum ohne Beziehungsarten (z. B. leere `daten`) lässt sich nicht verbinden → in `baumDaten` Standardarten ergänzen oder Einrichtungsdialog anbieten.
 - Prüfen, ob die anderen Werkzeuge beim Öffnen mit leeren `daten` sofort speichern, obwohl nichts geändert wurde („● ungespeichert“ direkt nach dem Öffnen) – nur speichern, wenn sich etwas geändert hat.

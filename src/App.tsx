@@ -204,6 +204,15 @@ export default function App() {
   const backlinks = useMemo(() => buildBacklinks(daten.cards, resolve), [daten.cards, resolve]);
   const aktiveCard = ansicht.art === 'card' ? daten.cards.find((c) => c.id === ansicht.id) : undefined;
   const aktivesDok = ansicht.art === 'dok' ? daten.dokumente.find((d) => d.id === ansicht.id) : undefined;
+
+  // Fenstertitel passend zur Ansicht (überschreibt auch „<Welt> – Wiki“ nach dem Lesemodus)
+  const titelTeil =
+    aktiveCard?.meta.titel ??
+    aktivesDok?.titel ??
+    (ansicht.art === 'graph' ? 'Welt-Graph' : ansicht.art === 'papierkorb' ? 'Papierkorb' : '');
+  useEffect(() => {
+    document.title = [titelTeil, welt, 'Weltenbuch'].filter(Boolean).join(' – ');
+  }, [titelTeil, welt]);
   const baeume = useMemo(
     () =>
       daten.dokumente

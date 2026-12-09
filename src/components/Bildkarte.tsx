@@ -15,6 +15,7 @@ import {
   zonenMitte,
 } from '../bildkarte';
 import '../styles/bildkarte.css';
+import { useAutoSpeichern } from './useAutoSpeichern';
 
 interface Props {
   welt: string;
@@ -63,36 +64,14 @@ export default function Bildkarte(p: Props) {
   const [laedt, setLaedt] = useState(false);
   /** Gerade angelegte Markierung – nur dann springt der Fokus ins Beschriftungsfeld */
   const [neuId, setNeuId] = useState<string | null>(null);
-  const [status, setStatus] = useState<'gespeichert' | 'ungespeichert' | 'speichert'>('gespeichert');
   const flaeche = useRef<SVGSVGElement>(null);
   const dateiWahl = useRef<HTMLInputElement>(null);
   const zug = useRef<Zug | null>(null);
-  const zuletztGespeichert = useRef(JSON.stringify([p.dokument.titel, p.dokument.daten]));
 
   const sichtbar = useMemo(() => new Set(daten.ebenen.filter((e) => e.sichtbar).map((e) => e.id)), [daten.ebenen]);
 
   // ---------- Speichern (automatisch, kurz nach der letzten Änderung) ----------
-  const speichernRef = useRef(p.onSpeichern);
-  speichernRef.current = p.onSpeichern;
-  const dokRef = useRef(p.dokument);
-  dokRef.current = p.dokument;
-  useEffect(() => {
-    const stand = JSON.stringify([titel.trim(), daten]);
-    if (stand === zuletztGespeichert.current) return;
-    setStatus('ungespeichert');
-    const t = setTimeout(async () => {
-      if (!titel.trim()) return;
-      setStatus('speichert');
-      try {
-        await speichernRef.current({ ...dokRef.current, titel: titel.trim(), daten });
-        zuletztGespeichert.current = stand;
-        setStatus('gespeichert');
-      } catch {
-        setStatus('ungespeichert');
-      }
-    }, 700);
-    return () => clearTimeout(t);
-  }, [daten, titel]);
+  const status = useAutoSpeichern(p.dokument, titel, daten, p.onSpeichern);
 
   // ---------- Ansicht ----------
   const einpassen = useCallback(() => {

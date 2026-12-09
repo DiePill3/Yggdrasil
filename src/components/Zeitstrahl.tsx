@@ -26,6 +26,7 @@ import { neueId } from '../baum';
 import { DatumEingabe, KartenUebernehmen, ZeitstrahlEinstellungen } from './ZeitstrahlTeile';
 import ZeitstrahlKalender from './ZeitstrahlKalender';
 import '../styles/zeitstrahl.css';
+import { useAutoSpeichern } from './useAutoSpeichern';
 
 interface Props {
   welt: string;
@@ -94,37 +95,15 @@ export default function Zeitstrahl(p: Props) {
   const [einstellungen, setEinstellungen] = useState(false);
   const [kartenWahl, setKartenWahl] = useState(false);
   const [kalMonat, setKalMonat] = useState<{ j: number; m: number } | null>(null);
-  const [status, setStatus] = useState<'gespeichert' | 'ungespeichert' | 'speichert'>('gespeichert');
   const flaeche = useRef<HTMLDivElement>(null);
   const zug = useRef<Zug | null>(null);
-  const zuletztGespeichert = useRef(JSON.stringify([p.dokument.titel, p.dokument.daten]));
 
   const k = daten.kalender;
   const tpj = tageProJahr(k);
   const g = k.genauigkeit;
 
   // ---------- Speichern (automatisch, kurz nach der letzten Änderung) ----------
-  const speichernRef = useRef(p.onSpeichern);
-  speichernRef.current = p.onSpeichern;
-  const dokRef = useRef(p.dokument);
-  dokRef.current = p.dokument;
-  useEffect(() => {
-    const stand = JSON.stringify([titel.trim(), daten]);
-    if (stand === zuletztGespeichert.current) return;
-    setStatus('ungespeichert');
-    const t = setTimeout(async () => {
-      if (!titel.trim()) return;
-      setStatus('speichert');
-      try {
-        await speichernRef.current({ ...dokRef.current, titel: titel.trim(), daten });
-        zuletztGespeichert.current = stand;
-        setStatus('gespeichert');
-      } catch {
-        setStatus('ungespeichert');
-      }
-    }, 700);
-    return () => clearTimeout(t);
-  }, [daten, titel]);
+  const status = useAutoSpeichern(p.dokument, titel, daten, p.onSpeichern);
 
   // ---------- Größe der Fläche ----------
   useLayoutEffect(() => {
