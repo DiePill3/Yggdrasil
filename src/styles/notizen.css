@@ -1,0 +1,42 @@
+/* ---------- Notizen ---------- */
+.nz-rumpf { flex: 1; overflow: auto; padding: 18px 22px 60px; display: flex; flex-direction: column; gap: 12px; }
+.nz-umschalter { display: flex; }
+.nz-umschalter button { border-radius: 0; }
+.nz-umschalter button:first-child { border-radius: 6px 0 0 6px; }
+.nz-umschalter button:last-child { border-radius: 0 6px 6px 0; margin-left: -1px; }
+.nz-umschalter button.aktiv { background: var(--akzent-hell); border-color: var(--akzent); }
+
+.nz-neu { max-width: 640px; width: 100%; margin: 0 auto; border-radius: 6px; padding: 10px 12px; box-shadow: 0 2px 8px #0002; color: #2b2620; }
+.nz-neu textarea { width: 100%; box-sizing: border-box; border: none; background: transparent; resize: none; font: inherit; color: inherit; outline: none; }
+.nz-neu textarea::placeholder { color: #0008; }
+.nz-neu-leiste { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+.nz-filter { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.nz-filter input[type=search] { flex: 1; min-width: 160px; max-width: 320px; }
+.nz-alle.aktiv { background: var(--akzent-hell); border-color: var(--akzent); }
+.nz-zahl { margin-left: auto; font-size: .85em; }
+.nz-farben { display: inline-flex; gap: 4px; }
+.nz-farben button { width: 20px; height: 20px; min-width: 0; padding: 0; border-color: #0002; }
+.nz-farben button.aktiv { border-color: var(--akzent); }
+.nz-neu .nz-farben button.aktiv, .nz-zettel .nz-farben button.aktiv { border-color: #2b2620; }
+.nz-gruppe { margin: 6px 0 0; font-size: .85em; color: var(--leise); text-transform: uppercase; letter-spacing: .05em; }
+
+.nz-raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; align-items: start; }
+.nz-liste { display: flex; flex-direction: column; gap: 8px; max-width: 760px; }
+.nz-zettel { position: relative; border-radius: 4px; padding: 10px 12px 8px; color: #2b2620; box-shadow: 0 2px 6px #0003; display: flex; flex-direction: column; gap: 6px; }
+.nz-zettel.angeheftet { box-shadow: 0 2px 6px #0003, 0 0 0 2px #8a4b2a55; }
+.nz-text { width: 100%; box-sizing: border-box; border: none; background: transparent; resize: none; font: inherit; color: inherit; line-height: 1.4; outline: none; overflow: hidden; padding: 0; padding-right: 64px; min-height: 1.4em; }
+.nz-liste .nz-text { padding-right: 84px; }
+.nz-knoepfe { position: absolute; top: 4px; right: 4px; display: flex; gap: 0; opacity: 0; transition: opacity .15s; }
+.nz-zettel:hover .nz-knoepfe, .nz-zettel:focus-within .nz-knoepfe, .nz-knoepfe .aktiv { opacity: 1; }
+.nz-knoepfe button { background: none; border: none; padding: 2px 5px; color: #2b2620; font-size: .85em; }
+.nz-knoepfe button.aktiv { opacity: 1; }
+.nz-zettel.angeheftet .nz-knoepfe { opacity: 1; }
+.nz-zettel:not(:hover):not(:focus-within) .nz-knoepfe button:not(.aktiv) { visibility: hidden; }
+.nz-fuss { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: .8em; }
+.nz-fuss .chip { background: #fff8; color: #2b2620; border-color: #0002; padding: 0 8px; }
+.nz-fuss .chip.fehlt { color: #b23b3b; }
+.nz-datum { margin-left: auto; color: #0008; }
+
+.nz-rueckgaengig { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 8px 10px 8px 16px; border-radius: 10px; display: flex; gap: 12px; align-items: center; box-shadow: 0 4px 14px #0004; }
+.nz-rueckgaengig button { background: none; color: inherit; border-color: currentColor; }

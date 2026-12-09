@@ -24,6 +24,7 @@ import {
   saveTypes,
   exportWiki,
 } from './store.mjs';
+import { listePapierkorb, wiederherstellen, endgueltigLoeschen, ordnerUmbenennen, ordnerLoeschen } from './arbeitsflaeche.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DEV = process.argv.includes('--dev');
@@ -85,8 +86,7 @@ async function handleApi(req, res, url) {
       return send(res, 200, await saveCard(world, card || {}));
     }
     if (req.method === 'DELETE') {
-      await deleteCard(world, url.searchParams.get('id'));
-      return send(res, 200, { ok: true });
+      return send(res, 200, { ok: true, ...(await deleteCard(world, url.searchParams.get('id'))) });
     }
   } else if (sub === 'dokumente') {
     if (req.method === 'PUT') {
@@ -94,8 +94,7 @@ async function handleApi(req, res, url) {
       return send(res, 200, await saveDokument(world, dokument || {}));
     }
     if (req.method === 'DELETE') {
-      await deleteDokument(world, url.searchParams.get('id'));
-      return send(res, 200, { ok: true });
+      return send(res, 200, { ok: true, ...(await deleteDokument(world, url.searchParams.get('id'))) });
     }
   } else if (sub === 'bilder') {
     if (req.method === 'POST' && !datei) {
@@ -106,6 +105,21 @@ async function handleApi(req, res, url) {
       const bild = await readImage(world, datei);
       res.writeHead(200, { 'Content-Type': bild.mime, 'Cache-Control': 'max-age=31536000, immutable' });
       return res.end(bild.daten);
+    }
+  } else if (sub === 'ordner' && req.method === 'PATCH') {
+    const { von, nach } = await readBody(req);
+    return send(res, 200, { pfad: await ordnerUmbenennen(world, von, nach) });
+  } else if (sub === 'ordner' && req.method === 'DELETE') {
+    return send(res, 200, { ok: true, ...(await ordnerLoeschen(world, url.searchParams.get('pfad'))) });
+  } else if (sub === 'papierkorb') {
+    if (req.method === 'GET') return send(res, 200, await listePapierkorb(world));
+    if (req.method === 'POST') {
+      const { name } = await readBody(req);
+      return send(res, 200, await wiederherstellen(world, name));
+    }
+    if (req.method === 'DELETE') {
+      await endgueltigLoeschen(world, url.searchParams.get('name'));
+      return send(res, 200, { ok: true });
     }
   } else if (sub === 'vorlagen') {
     if (req.method === 'GET') return send(res, 200, await listTemplates(world));

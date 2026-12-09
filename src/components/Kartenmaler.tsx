@@ -1,0 +1,1042 @@
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { PointerEvent as RPointerEvent } from 'react';
+import type { Card, Dokument } from '../types';
+import type { Resolve } from '../links';
+import type { Beschriftung, Ebene, KarteDaten, Linie, LinienArt, Pin, Region, Vorgabe } from '../kartenmaler';
+import {
+  FARBEN,
+  GELAENDE,
+  MAX_SEITE,
+  MEER,
+  PIN_SYMBOLE,
+  VORGABEN,
+  ZELLE,
+  dekodieren,
+  fuellen,
+  glatterPfad,
+  karteDaten,
+  kodieren,
+  neueId,
+  rasterAnpassen,
+  schoeneLaenge,
+  schwerpunkt,
+  stempeln,
+  zellenZeichnen,
+  zufallsLand,
+} from '../kartenmaler';
+import { statusText, useAutoSpeichern } from './useAutoSpeichern';
+import '../styles/kartenmaler.css';
+
+interface Props {
+  welt: string;
+  dokument: Dokument;
+  cards: Card[];
+  resolve: Resolve;
+  onSpeichern: (d: Dokument) => Promise<void>;
+  onKarteOeffnen: (name: string) => void;
+  onLoeschen: () => void;
+}
+
+type Werkzeug = 'auswahl' | 'hand' | 'pinsel' | 'radierer' | 'fuellen' | 'fluss' | 'weg' | 'pin' | 'region' | 'text';
+const LISTE = { linie: 'linien', pin: 'pins', region: 'regionen', text: 'beschriftungen' } as const;
+type ObjArt = keyof typeof LISTE;
+type Auswahl = { art: ObjArt; id: string } | null;
+type Objekt = Linie | Pin | Region | Beschriftung;
+type Sicht = { x: number; y: number; k: number };
+type Punkt = { x: number; y: number };
+
+const WERKZEUGE: { id: Werkzeug; icon: string; name: string; taste: string }[] = [
+  { id: 'auswahl', icon: '↖', name: 'Auswählen und verschieben', taste: 'v' },
+  { id: 'hand', icon: '✋', name: 'Ansicht verschieben', taste: 'h' },
+  { id: 'pinsel', icon: '🖌️', name: 'Gelände malen', taste: 'b' },
+  { id: 'radierer', icon: '🧽', name: 'Radierer (zurück zu Meer)', taste: 'e' },
+  { id: 'fuellen', icon: '🪣', name: 'Fläche füllen', taste: 'g' },
+  { id: 'fluss', icon: '〰️', name: 'Fluss zeichnen', taste: 'f' },
+  { id: 'weg', icon: '🥾', name: 'Weg zeichnen', taste: 'w' },
+  { id: 'pin', icon: '📍', name: 'Pin setzen', taste: 'p' },
+  { id: 'region', icon: '⬠', name: 'Region (Punkte anklicken, Doppelklick oder Enter schließt)', taste: 'r' },
+  { id: 'text', icon: '🔤', name: 'Beschriftung', taste: 't' },
+];
+
+const PAPIER = '#efe6d2';
+const r1 = (v: number) => Math.round(v * 10) / 10;
+
+function flaecheInhalt(p: number[]) {
+  let s = 0;
+  const n = p.length / 2;
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n;
+    s += p[i * 2] * p[j * 2 + 1] - p[j * 2] * p[i * 2 + 1];
+  }
+  return Math.abs(s / 2);
+}
+
+function verschoben<T extends Objekt>(o: T, dx: number, dy: number): T {
+  if ('punkte' in o) return { ...o, punkte: o.punkte.map((v, i) => r1(v + (i % 2 ? dy : dx))) };
+  return { ...o, x: r1((o as Pin).x + dx), y: r1((o as Pin).y + dy) };
+}
+
+export default function Kartenmaler(p: Props) {
+  const [daten, setDaten] = useState<KarteDaten>(() => karteDaten(p.dokument.daten));
+  const [titel, setTitel] = useState(p.dokument.titel);
+  const [werkzeug, setWerkzeug] = useState<Werkzeug>('pinsel');
+  const [gelaendeWahl, setGelaendeWahl] = useState(1);
+  const [pinsel, setPinsel] = useState(6);
+  const [sicht, setSicht] = useState<Sicht>({ x: 0, y: 0, k: 1 });
+  const [auswahl, setAuswahl] = useState<Auswahl>(null);
+  /** '' = automatisch: jede Art landet in ihrer Standard-Ebene */
+  const [aktiveEbene, setAktiveEbene] = useState('');
+  const [rasterLinien, setRasterLinien] = useState(false);
+  const [entwurf, setEntwurf] = useState<number[] | null>(null);
+  const [zeiger, setZeiger] = useState<Punkt | null>(null);
+  const [einstellungen, setEinstellungen] = useState(false);
+  const status = useAutoSpeichern(p.dokument, titel, daten, p.onSpeichern);
+
+  const rumpf = useRef<HTMLDivElement>(null);
+  const leinwand = useRef<HTMLCanvasElement>(null);
+  const svg = useRef<SVGSVGElement>(null);
+  const raster = useRef<Uint8Array>(new Uint8Array(0));
+  const rasterStand = useRef<{ text: string; b: number; h: number } | null>(null);
+  const verlauf = useRef<KarteDaten[]>([]);
+  const zukunft = useRef<KarteDaten[]>([]);
+  const datenRef = useRef(daten);
+  datenRef.current = daten;
+  const zug = useRef<
+    | { art: 'pan'; sx: number; sy: number; x0: number; y0: number }
+    | { art: 'malen'; letzter: Punkt; wert: number }
+    | { art: 'linie'; punkte: number[] }
+    | { art: 'objekt'; start: Punkt; orig: Objekt; objArt: ObjArt; bewegt: boolean }
+    | null
+  >(null);
+
+  const { breite: B, hoehe: H } = daten;
+
+  // ---------- Rückgängig ----------
+  const merken = useCallback(() => {
+    verlauf.current.push(datenRef.current);
+    if (verlauf.current.length > 40) verlauf.current.shift();
+    zukunft.current = [];
+  }, []);
+  const rueckgaengig = useCallback(() => {
+    const vorher = verlauf.current.pop();
+    if (!vorher) return;
+    zukunft.current.push(datenRef.current);
+    setDaten(vorher);
+    setAuswahl(null);
+  }, []);
+  const wiederholen = useCallback(() => {
+    const nach = zukunft.current.pop();
+    if (!nach) return;
+    verlauf.current.push(datenRef.current);
+    setDaten(nach);
+  }, []);
+
+  // ---------- Gelände-Raster auf die Leinwand bringen ----------
+  useLayoutEffect(() => {
+    const st = rasterStand.current;
+    if (st && st.text === daten.gelaende && st.b === B && st.h === H) return;
+    raster.current = dekodieren(daten.gelaende, B * H);
+    rasterStand.current = { text: daten.gelaende, b: B, h: H };
+    const ctx = leinwand.current?.getContext('2d');
+    if (ctx) zellenZeichnen(ctx, raster.current, B, H);
+  }, [daten.gelaende, B, H]);
+
+  const rasterUebernehmen = () => {
+    const text = kodieren(raster.current);
+    rasterStand.current = { text, b: B, h: H };
+    setDaten((d) => ({ ...d, gelaende: text }));
+  };
+
+  const malen = (x: number, y: number, wert: number) => {
+    const bereich = stempeln(raster.current, B, H, x, y, pinsel, wert);
+    const ctx = leinwand.current?.getContext('2d');
+    if (bereich && ctx) zellenZeichnen(ctx, raster.current, B, H, bereich.x0 - 1, bereich.y0 - 1, bereich.x1 + 1, bereich.y1 + 1);
+  };
+
+  // ---------- Ansicht ----------
+  const einpassen = useCallback(() => {
+    const el = rumpf.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const k = Math.max(0.1, Math.min(4, Math.min((r.width - 80) / (B * ZELLE), (r.height - 120) / (H * ZELLE))));
+    setSicht({ k, x: (r.width - B * ZELLE * k) / 2, y: (r.height - H * ZELLE * k) / 2 - 10 });
+  }, [B, H]);
+  useLayoutEffect(() => {
+    einpassen();
+    // nur beim Öffnen und bei Größenänderung
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [B, H]);
+
+  const zoom = (faktor: number, cx?: number, cy?: number) => {
+    const r = rumpf.current!.getBoundingClientRect();
+    const mx = (cx ?? r.left + r.width / 2) - r.left;
+    const my = (cy ?? r.top + r.height / 2) - r.top;
+    setSicht((s) => {
+      const k = Math.min(8, Math.max(0.08, s.k * faktor));
+      return { k, x: mx - ((mx - s.x) * k) / s.k, y: my - ((my - s.y) * k) / s.k };
+    });
+  };
+  useEffect(() => {
+    const el = rumpf.current;
+    if (!el) return;
+    const rad = (e: WheelEvent) => {
+      e.preventDefault();
+      zoom(Math.exp(-e.deltaY * 0.0015), e.clientX, e.clientY);
+    };
+    el.addEventListener('wheel', rad, { passive: false });
+    return () => el.removeEventListener('wheel', rad);
+  });
+
+  /** Bildschirmpunkt → Zellen-Koordinaten */
+  const zellPunkt = (cx: number, cy: number): Punkt => {
+    const r = rumpf.current!.getBoundingClientRect();
+    return { x: (cx - r.left - sicht.x) / (sicht.k * ZELLE), y: (cy - r.top - sicht.y) / (sicht.k * ZELLE) };
+  };
+
+  // ---------- Objekte ----------
+  const sichtbar = useMemo(() => new Set(daten.ebenen.filter((e) => e.sichtbar).map((e) => e.id)), [daten.ebenen]);
+  const STANDARD_EBENE: Record<ObjArt, string> = { linie: 'gewaesser', region: 'regionen', pin: 'orte', text: 'orte' };
+  /** Ebene für ein neues Objekt; eine ausgeblendete Ziel-Ebene wird wieder eingeblendet. */
+  const zielEbene = (art: ObjArt) => {
+    const gibt = (id: string) => daten.ebenen.some((e) => e.id === id);
+    const id = gibt(aktiveEbene) ? aktiveEbene : gibt(STANDARD_EBENE[art]) ? STANDARD_EBENE[art] : daten.ebenen[daten.ebenen.length - 1].id;
+    if (!sichtbar.has(id)) setDaten((d) => ({ ...d, ebenen: d.ebenen.map((e) => (e.id === id ? { ...e, sichtbar: true } : e)) }));
+    return id;
+  };
+
+  const objektHinzu = (art: ObjArt, o: Objekt) => {
+    merken();
+    setDaten((d) => ({ ...d, [LISTE[art]]: [...(d[LISTE[art]] as Objekt[]), o] }));
+    setAuswahl({ art, id: o.id });
+  };
+  const objektAendern = (art: ObjArt, id: string, a: Partial<Objekt>) =>
+    setDaten((d) => ({ ...d, [LISTE[art]]: (d[LISTE[art]] as Objekt[]).map((o) => (o.id === id ? { ...o, ...a } : o)) }));
+  const objektErsetzen = (art: ObjArt, neu: Objekt) =>
+    setDaten((d) => ({ ...d, [LISTE[art]]: (d[LISTE[art]] as Objekt[]).map((o) => (o.id === neu.id ? neu : o)) }));
+  const entfernen = useCallback(() => {
+    if (!auswahl) return;
+    merken();
+    setDaten((d) => ({ ...d, [LISTE[auswahl.art]]: (d[LISTE[auswahl.art]] as Objekt[]).filter((o) => o.id !== auswahl.id) }));
+    setAuswahl(null);
+  }, [auswahl, merken]);
+
+  const regionAbschliessen = () => {
+    const e = entwurf;
+    setEntwurf(null);
+    if (!e || e.length < 6) return;
+    const r: Region = { id: neueId(), ebene: zielEbene('region'), punkte: e.map(r1), name: 'Neue Region', farbe: FARBEN[(daten.regionen.length + 4) % FARBEN.length] };
+    objektHinzu('region', r);
+    setWerkzeug('auswahl');
+  };
+
+  const ausgewaehlt = useMemo(() => {
+    if (!auswahl) return undefined;
+    return (daten[LISTE[auswahl.art]] as Objekt[]).find((o) => o.id === auswahl.id);
+  }, [auswahl, daten]);
+
+  // ---------- Tastatur ----------
+  useEffect(() => {
+    const taste = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement).closest('input, textarea, select')) return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        if (e.shiftKey) wiederholen();
+        else rueckgaengig();
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+        e.preventDefault();
+        wiederholen();
+        return;
+      }
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === 'Delete' || e.key === 'Backspace') {
+        e.preventDefault();
+        entfernen();
+      } else if (e.key === 'Escape') {
+        setEntwurf(null);
+        setAuswahl(null);
+      } else if (e.key === 'Enter' && entwurf) {
+        regionAbschliessen();
+      } else if (e.key === '[' || e.key === ']') {
+        setPinsel((s) => Math.max(1, Math.min(40, s + (e.key === ']' ? 1 : -1))));
+      } else {
+        const w = WERKZEUGE.find((x) => x.taste === e.key.toLowerCase());
+        if (w) {
+          e.preventDefault();
+          setWerkzeug(w.id);
+          setEntwurf(null);
+        }
+      }
+    };
+    window.addEventListener('keydown', taste);
+    return () => window.removeEventListener('keydown', taste);
+  }, [entfernen, rueckgaengig, wiederholen, entwurf, regionAbschliessen]);
+
+  // ---------- Zeiger ----------
+  const runter = (e: RPointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0 && e.button !== 1) return;
+    rumpf.current!.setPointerCapture(e.pointerId);
+    const pt = zellPunkt(e.clientX, e.clientY);
+    const drin = pt.x >= 0 && pt.y >= 0 && pt.x < B && pt.y < H;
+    if (e.button === 1 || werkzeug === 'hand' || werkzeug === 'auswahl') {
+      if (werkzeug === 'auswahl') setAuswahl(null);
+      zug.current = { art: 'pan', sx: e.clientX, sy: e.clientY, x0: sicht.x, y0: sicht.y };
+      return;
+    }
+    if (werkzeug === 'pinsel' || werkzeug === 'radierer') {
+      merken();
+      const wert = werkzeug === 'radierer' ? MEER : gelaendeWahl;
+      malen(pt.x, pt.y, wert);
+      zug.current = { art: 'malen', letzter: pt, wert };
+    } else if (werkzeug === 'fuellen' && drin) {
+      merken();
+      if (fuellen(raster.current, B, H, Math.floor(pt.x), Math.floor(pt.y), gelaendeWahl)) {
+        zellenZeichnen(leinwand.current!.getContext('2d')!, raster.current, B, H);
+        rasterUebernehmen();
+      } else verlauf.current.pop();
+    } else if (werkzeug === 'fluss' || werkzeug === 'weg') {
+      zug.current = { art: 'linie', punkte: [pt.x, pt.y] };
+      setEntwurf([pt.x, pt.y]);
+    } else if (werkzeug === 'pin' && drin) {
+      objektHinzu('pin', { id: neueId(), ebene: zielEbene('pin'), x: r1(pt.x), y: r1(pt.y), name: 'Neuer Ort', symbol: '📍', farbe: FARBEN[0] });
+      setWerkzeug('auswahl');
+    } else if (werkzeug === 'text' && drin) {
+      objektHinzu('text', { id: neueId(), ebene: zielEbene('text'), x: r1(pt.x), y: r1(pt.y), text: 'Beschriftung', groesse: 2 });
+      setWerkzeug('auswahl');
+    } else if (werkzeug === 'region') {
+      if (e.detail >= 2) return regionAbschliessen();
+      const alt = entwurf ?? [];
+      if (alt.length >= 6) {
+        const dx = (alt[0] - pt.x) * sicht.k * ZELLE;
+        const dy = (alt[1] - pt.y) * sicht.k * ZELLE;
+        if (dx * dx + dy * dy < 100) return regionAbschliessen();
+      }
+      setEntwurf([...alt, pt.x, pt.y]);
+    }
+  };
+
+  const bewegen = (e: RPointerEvent<HTMLDivElement>) => {
+    const pt = zellPunkt(e.clientX, e.clientY);
+    if (werkzeug === 'region' || werkzeug === 'pinsel' || werkzeug === 'radierer') setZeiger(pt);
+    const z = zug.current;
+    if (!z) return;
+    if (z.art === 'pan') setSicht((s) => ({ ...s, x: z.x0 + e.clientX - z.sx, y: z.y0 + e.clientY - z.sy }));
+    else if (z.art === 'malen') {
+      const dx = pt.x - z.letzter.x;
+      const dy = pt.y - z.letzter.y;
+      const schritte = Math.max(1, Math.ceil(Math.hypot(dx, dy) / Math.max(0.5, pinsel / 3)));
+      for (let i = 1; i <= schritte; i++) malen(z.letzter.x + (dx * i) / schritte, z.letzter.y + (dy * i) / schritte, z.wert);
+      z.letzter = pt;
+    } else if (z.art === 'linie') {
+      const n = z.punkte.length;
+      const abstand = Math.hypot(pt.x - z.punkte[n - 2], pt.y - z.punkte[n - 1]);
+      if (abstand * sicht.k * ZELLE >= 6) {
+        z.punkte.push(pt.x, pt.y);
+        setEntwurf([...z.punkte]);
+      }
+    } else if (z.art === 'objekt') {
+      const dx = pt.x - z.start.x;
+      const dy = pt.y - z.start.y;
+      if (!z.bewegt && Math.hypot(dx, dy) * sicht.k * ZELLE < 3) return;
+      if (!z.bewegt) merken();
+      z.bewegt = true;
+      objektErsetzen(z.objArt, verschoben(z.orig, dx, dy));
+    }
+  };
+
+  const loslassen = () => {
+    const z = zug.current;
+    zug.current = null;
+    if (!z) return;
+    if (z.art === 'malen') rasterUebernehmen();
+    else if (z.art === 'linie') {
+      setEntwurf(null);
+      if (z.punkte.length >= 4) {
+        const art: LinienArt = werkzeug === 'weg' ? 'weg' : 'fluss';
+        objektHinzu('linie', { id: neueId(), ebene: zielEbene('linie'), art, punkte: z.punkte.map(r1), breite: 1 });
+      }
+    }
+  };
+
+  const objektRunter = (e: RPointerEvent, art: ObjArt, o: Objekt) => {
+    if (werkzeug !== 'auswahl' || e.button !== 0) return;
+    e.stopPropagation();
+    rumpf.current!.setPointerCapture(e.pointerId);
+    setAuswahl({ art, id: o.id });
+    zug.current = { art: 'objekt', start: zellPunkt(e.clientX, e.clientY), orig: o, objArt: art, bewegt: false };
+  };
+
+  // ---------- Ebenen ----------
+  const ebeneAendern = (id: string, a: Partial<Ebene>) =>
+    setDaten((d) => ({ ...d, ebenen: d.ebenen.map((e) => (e.id === id ? { ...e, ...a } : e)) }));
+  const ebeneNeu = () => {
+    const name = prompt('Name der neuen Ebene:', `Ebene ${daten.ebenen.length + 1}`)?.trim();
+    if (!name) return;
+    const e: Ebene = { id: neueId(), name, sichtbar: true };
+    merken();
+    setDaten((d) => ({ ...d, ebenen: [...d.ebenen, e] }));
+    setAktiveEbene(e.id);
+  };
+  const ebeneLoeschen = (eb: Ebene) => {
+    if (daten.ebenen.length <= 1) return;
+    const anzahl = (['linien', 'pins', 'regionen', 'beschriftungen'] as const).reduce(
+      (s, l) => s + (daten[l] as Objekt[]).filter((o) => o.ebene === eb.id).length,
+      0,
+    );
+    if (!confirm(`Ebene „${eb.name}“${anzahl ? ` mit ${anzahl} Einträgen` : ''} löschen?`)) return;
+    merken();
+    setDaten((d) => ({
+      ...d,
+      ebenen: d.ebenen.filter((e) => e.id !== eb.id),
+      linien: d.linien.filter((o) => o.ebene !== eb.id),
+      pins: d.pins.filter((o) => o.ebene !== eb.id),
+      regionen: d.regionen.filter((o) => o.ebene !== eb.id),
+      beschriftungen: d.beschriftungen.filter((o) => o.ebene !== eb.id),
+    }));
+    if (aktiveEbene === eb.id) setAktiveEbene('');
+    setAuswahl(null);
+  };
+  const ebeneSchieben = (i: number, r: number) => {
+    const j = i + r;
+    if (j < 0 || j >= daten.ebenen.length) return;
+    const neu = [...daten.ebenen];
+    [neu[i], neu[j]] = [neu[j], neu[i]];
+    setDaten((d) => ({ ...d, ebenen: neu }));
+  };
+
+  // ---------- Export ----------
+  const pngExport = async () => {
+    const W = B * ZELLE;
+    const Hh = H * ZELLE;
+    const c = document.createElement('canvas');
+    c.width = W;
+    c.height = Hh;
+    const ctx = c.getContext('2d')!;
+    if (daten.gelaendeSichtbar && leinwand.current) ctx.drawImage(leinwand.current, 0, 0);
+    else {
+      ctx.fillStyle = PAPIER;
+      ctx.fillRect(0, 0, W, Hh);
+    }
+    const kopie = svg.current!.cloneNode(true) as SVGSVGElement;
+    kopie.querySelectorAll('.km-nur-ansicht').forEach((el) => el.remove());
+    kopie.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    kopie.setAttribute('width', String(W));
+    kopie.setAttribute('height', String(Hh));
+    kopie.removeAttribute('class');
+    kopie.removeAttribute('style');
+    const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(kopie)], { type: 'image/svg+xml' }));
+    try {
+      const bild = new Image();
+      await new Promise((ok, fehler) => {
+        bild.onload = ok;
+        bild.onerror = fehler;
+        bild.src = url;
+      });
+      ctx.drawImage(bild, 0, 0);
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+    // Maßstab unten links
+    const km = schoeneLaenge((W * 0.2 * daten.kmProZelle) / ZELLE);
+    const lang = (km / daten.kmProZelle) * ZELLE;
+    ctx.fillStyle = '#fffdf9cc';
+    ctx.fillRect(12, Hh - 40, lang + 16, 30);
+    ctx.fillStyle = '#2b2620';
+    ctx.fillRect(20, Hh - 18, lang, 4);
+    ctx.font = '12px Georgia, serif';
+    ctx.fillText(`${km.toLocaleString('de-DE')} km`, 20, Hh - 24);
+    const blob: Blob | null = await new Promise((ok) => c.toBlob(ok, 'image/png'));
+    if (!blob) return;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${titel.trim() || 'Karte'}.png`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  };
+
+  // ---------- Darstellung ----------
+  const Z = ZELLE;
+  const kartenTitel = useMemo(() => p.cards.map((c) => c.meta.titel).sort((a, b) => a.localeCompare(b, 'de')), [p.cards]);
+  const istGewaehlt = (art: ObjArt, id: string) => auswahl?.art === art && auswahl.id === id;
+  const halo = { stroke: '#fffdf9', strokeWidth: 3, paintOrder: 'stroke' as const, strokeLinejoin: 'round' as const };
+
+  const ebeneZeichnen = (eb: Ebene) => (
+    <g key={eb.id}>
+      {daten.regionen
+        .filter((r) => r.ebene === eb.id)
+        .map((r) => {
+          const m = schwerpunkt(r.punkte);
+          const gr = Math.max(11, Math.min(42, Math.sqrt(flaecheInhalt(r.punkte)) * Z * 0.12));
+          const d = glatterPfad(r.punkte, Z, true);
+          return (
+            <g key={r.id} onPointerDown={(e) => objektRunter(e, 'region', r)} onDoubleClick={() => r.karte && p.onKarteOeffnen(r.karte)}>
+              <path d={d} fill={r.farbe} fillOpacity={0.22} stroke={r.farbe} strokeWidth={2} strokeDasharray="7 4" strokeLinejoin="round" />
+              {istGewaehlt('region', r.id) && <path className="km-nur-ansicht km-markiert" d={d} fill="none" />}
+              {r.name && (
+                <text
+                  x={m.x * Z}
+                  y={m.y * Z}
+                  textAnchor="middle"
+                  dominantBaseline="middle"
+                  fontFamily="Georgia, serif"
+                  fontSize={gr}
+                  letterSpacing={gr * 0.18}
+                  fill={r.farbe}
+                  {...halo}
+                >
+                  {r.name.toUpperCase()}
+                </text>
+              )}
+            </g>
+          );
+        })}
+      {daten.linien
+        .filter((l) => l.ebene === eb.id)
+        .map((l) => {
+          const d = glatterPfad(l.punkte, Z);
+          const fluss = l.art === 'fluss';
+          const bw = fluss ? l.breite * 4.5 : l.breite * 3;
+          return (
+            <g key={l.id} onPointerDown={(e) => objektRunter(e, 'linie', l)}>
+              <path className="km-nur-ansicht km-treffer" d={d} fill="none" stroke="transparent" strokeWidth={Math.max(12, bw + 8)} />
+              {istGewaehlt('linie', l.id) && <path className="km-nur-ansicht km-markiert" d={d} fill="none" strokeWidth={bw + 6} />}
+              {!fluss && <path d={d} fill="none" stroke="#fffdf9" strokeOpacity={0.6} strokeWidth={bw + 2} strokeLinecap="round" strokeLinejoin="round" />}
+              <path
+                id={'km-l-' + l.id}
+                d={d}
+                fill="none"
+                stroke={fluss ? '#3a6c9f' : '#7a4f2a'}
+                strokeWidth={bw}
+                strokeDasharray={fluss ? undefined : `${bw * 3} ${bw * 2}`}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              {l.name && (
+                <text fontFamily="Georgia, serif" fontStyle="italic" fontSize={11} fill={fluss ? '#24507d' : '#5b3a1e'} dy={-bw - 2} {...halo}>
+                  <textPath href={'#km-l-' + l.id} startOffset="50%" textAnchor="middle">
+                    {l.name}
+                  </textPath>
+                </text>
+              )}
+            </g>
+          );
+        })}
+      {daten.beschriftungen
+        .filter((t) => t.ebene === eb.id)
+        .map((t) => (
+          <text
+            key={t.id}
+            x={t.x * Z}
+            y={t.y * Z}
+            textAnchor="middle"
+            dominantBaseline="middle"
+            fontFamily="Georgia, serif"
+            fontStyle="italic"
+            fontSize={t.groesse * Z}
+            fill="#2b2620"
+            {...halo}
+            strokeWidth={Math.max(3, t.groesse * 1.6)}
+            className={istGewaehlt('text', t.id) ? 'km-text-markiert' : undefined}
+            onPointerDown={(e) => objektRunter(e, 'text', t)}
+          >
+            {t.text}
+          </text>
+        ))}
+      {daten.pins
+        .filter((pi) => pi.ebene === eb.id)
+        .map((pi) => (
+          <g
+            key={pi.id}
+            transform={`translate(${pi.x * Z},${pi.y * Z})`}
+            onPointerDown={(e) => objektRunter(e, 'pin', pi)}
+            onDoubleClick={() => pi.karte && p.onKarteOeffnen(pi.karte)}
+          >
+            {istGewaehlt('pin', pi.id) && <circle className="km-nur-ansicht km-markiert" r={14} fill="none" />}
+            <circle r={10} fill={pi.farbe} stroke="#fffdf9" strokeWidth={2} />
+            <text textAnchor="middle" dominantBaseline="central" fontSize={11}>
+              {pi.symbol}
+            </text>
+            {pi.name && (
+              <text y={23} textAnchor="middle" fontFamily="Georgia, serif" fontWeight="bold" fontSize={12} fill="#2b2620" {...halo}>
+                {pi.name}
+              </text>
+            )}
+          </g>
+        ))}
+    </g>
+  );
+
+  const pxProKm = (Z * sicht.k) / daten.kmProZelle;
+  const masstabKm = schoeneLaenge(120 / pxProKm);
+  const pinselKm = r1(pinsel * daten.kmProZelle);
+  const malWerkzeug = werkzeug === 'pinsel' || werkzeug === 'radierer' || werkzeug === 'fuellen';
+
+  return (
+    <div className="werkzeug">
+      <div className="werkzeug-kopf">
+        <span className="typ-badge">🖌️ Kartenmaler</span>
+        <input className="werkzeug-titel" value={titel} onChange={(e) => setTitel(e.target.value)} />
+        <span className={'speicher-status ' + status}>{statusText(status)}</span>
+        <button onClick={rueckgaengig} title="Rückgängig (Strg+Z)">
+          ↶
+        </button>
+        <button onClick={wiederholen} title="Wiederholen (Strg+Y)">
+          ↷
+        </button>
+        <button onClick={() => setEinstellungen(true)} title="Größe, Maßstab, Landmasse">
+          ⚙️ Größe &amp; Maßstab
+        </button>
+        <button onClick={() => void pngExport()} title="Als PNG-Bild speichern">
+          🖼️ PNG
+        </button>
+        <button className="gefahr" onClick={p.onLoeschen} title="Karte in den Papierkorb">
+          🗑️
+        </button>
+      </div>
+
+      <div
+        ref={rumpf}
+        className={'werkzeug-rumpf km-flaeche km-w-' + werkzeug}
+        onPointerDown={runter}
+        onPointerMove={bewegen}
+        onPointerUp={loslassen}
+        onPointerCancel={loslassen}
+        onPointerLeave={() => setZeiger(null)}
+      >
+        <div className="km-welt" style={{ transform: `translate(${sicht.x}px,${sicht.y}px) scale(${sicht.k})`, width: B * Z, height: H * Z }}>
+          <canvas
+            ref={leinwand}
+            width={B * Z}
+            height={H * Z}
+            className="km-gelaende"
+            style={{ visibility: daten.gelaendeSichtbar ? 'visible' : 'hidden', imageRendering: sicht.k > 1.5 ? 'pixelated' : 'auto' }}
+          />
+          <svg ref={svg} className="km-objekte" width={B * Z} height={H * Z} viewBox={`0 0 ${B * Z} ${H * Z}`}>
+            {rasterLinien && (
+              <g className="km-nur-ansicht">
+                <defs>
+                  <pattern id="km-raster" width={Z} height={Z} patternUnits="userSpaceOnUse">
+                    <path d={`M${Z} 0V${Z}H0`} fill="none" stroke="#0003" strokeWidth={0.5} />
+                  </pattern>
+                </defs>
+                <rect width={B * Z} height={H * Z} fill="url(#km-raster)" />
+              </g>
+            )}
+            {daten.ebenen.filter((e) => e.sichtbar).map(ebeneZeichnen)}
+            {entwurf && (
+              <g className="km-nur-ansicht km-entwurf">
+                {werkzeug === 'region' ? (
+                  <>
+                    <polyline
+                      points={[...entwurf, ...(zeiger ? [zeiger.x, zeiger.y] : [])].map((v) => v * Z).join(' ')}
+                      fill="#8a4b2a22"
+                      stroke="#8a4b2a"
+                      strokeWidth={2 / sicht.k}
+                      strokeDasharray={`${6 / sicht.k} ${4 / sicht.k}`}
+                    />
+                    <circle cx={entwurf[0] * Z} cy={entwurf[1] * Z} r={5 / sicht.k} fill="#8a4b2a" />
+                  </>
+                ) : (
+                  <path d={glatterPfad(entwurf, Z)} fill="none" stroke={werkzeug === 'weg' ? '#7a4f2a' : '#3a6c9f'} strokeWidth={3} strokeLinecap="round" />
+                )}
+              </g>
+            )}
+            {zeiger && (werkzeug === 'pinsel' || werkzeug === 'radierer') && (
+              <circle
+                className="km-nur-ansicht"
+                cx={zeiger.x * Z}
+                cy={zeiger.y * Z}
+                r={(Math.max(1, pinsel) * Z) / 2}
+                fill="none"
+                stroke="#fff"
+                strokeWidth={1.5 / sicht.k}
+                strokeDasharray={`${4 / sicht.k} ${3 / sicht.k}`}
+              />
+            )}
+          </svg>
+        </div>
+
+        {/* Werkzeugleiste links */}
+        <div className="km-leiste" onPointerDown={(e) => e.stopPropagation()}>
+          {WERKZEUGE.map((w) => (
+            <button
+              key={w.id}
+              className={werkzeug === w.id ? 'aktiv' : ''}
+              onClick={() => {
+                setWerkzeug(w.id);
+                setEntwurf(null);
+              }}
+              title={`${w.name} (${w.taste.toUpperCase()})`}
+            >
+              {w.icon}
+            </button>
+          ))}
+        </div>
+
+        {/* Gelände-Palette */}
+        {malWerkzeug && (
+          <div className="km-palette" onPointerDown={(e) => e.stopPropagation()}>
+            {werkzeug !== 'radierer' &&
+              GELAENDE.map((g, i) => (
+                <button key={g.name} className={gelaendeWahl === i ? 'aktiv' : ''} onClick={() => setGelaendeWahl(i)}>
+                  <span className="km-farbfeld" style={{ background: g.farbe }} />
+                  {g.name}
+                </button>
+              ))}
+            {werkzeug !== 'fuellen' && (
+              <label className="km-pinsel">
+                Pinsel Ø {pinsel} {pinsel === 1 ? 'Zelle' : 'Zellen'} · {pinselKm.toLocaleString('de-DE')} km
+                <input type="range" min={1} max={40} value={pinsel} onChange={(e) => setPinsel(Number(e.target.value))} />
+              </label>
+            )}
+          </div>
+        )}
+
+        {/* Ebenen oder Eigenschaften rechts */}
+        <aside className="km-panel" onPointerDown={(e) => e.stopPropagation()}>
+          {ausgewaehlt && auswahl ? (
+            <ObjektPanel
+              art={auswahl.art}
+              o={ausgewaehlt}
+              ebenen={daten.ebenen}
+              kartenTitel={kartenTitel}
+              resolve={p.resolve}
+              onAendern={(a) => objektAendern(auswahl.art, auswahl.id, a)}
+              onMerken={merken}
+              onKarteOeffnen={p.onKarteOeffnen}
+              onEntfernen={entfernen}
+              onSchliessen={() => setAuswahl(null)}
+            />
+          ) : (
+            <>
+              <h4>Ebenen</h4>
+              <ul className="km-ebenen">
+                {[...daten.ebenen].reverse().map((eb) => {
+                  const i = daten.ebenen.indexOf(eb);
+                  return (
+                    <li key={eb.id} className={eb.id === aktiveEbene ? 'aktiv' : ''}>
+                      <input type="checkbox" checked={eb.sichtbar} onChange={(e) => ebeneAendern(eb.id, { sichtbar: e.target.checked })} title="Sichtbar" />
+                      <button
+                        className="km-ebenen-name"
+                        onClick={() => setAktiveEbene((a) => (a === eb.id ? '' : eb.id))}
+                        onDoubleClick={() => {
+                          const name = prompt('Neuer Name:', eb.name)?.trim();
+                          if (name) ebeneAendern(eb.id, { name });
+                        }}
+                        title="Klick: neue Einträge landen hier · Doppelklick: umbenennen"
+                      >
+                        {eb.name}
+                      </button>
+                      <button onClick={() => ebeneSchieben(i, 1)} title="Nach oben" disabled={i === daten.ebenen.length - 1}>
+                        ▲
+                      </button>
+                      <button onClick={() => ebeneSchieben(i, -1)} title="Nach unten" disabled={i === 0}>
+                        ▼
+                      </button>
+                      <button onClick={() => ebeneLoeschen(eb)} title="Ebene löschen" disabled={daten.ebenen.length <= 1}>
+                        ✕
+                      </button>
+                    </li>
+                  );
+                })}
+                <li className="km-ebene-gelaende">
+                  <input
+                    type="checkbox"
+                    checked={daten.gelaendeSichtbar}
+                    onChange={(e) => setDaten((d) => ({ ...d, gelaendeSichtbar: e.target.checked }))}
+                    title="Sichtbar"
+                  />
+                  <span className="km-ebenen-name">Gelände</span>
+                </li>
+              </ul>
+              <button onClick={ebeneNeu}>+ Ebene</button>
+              <label className="mini-check">
+                <input type="checkbox" checked={rasterLinien} onChange={(e) => setRasterLinien(e.target.checked)} /> Zellraster zeigen
+              </label>
+              <p className="leise km-hinweis">
+                {aktiveEbene ? 'Neue Einträge landen in der markierten Ebene (nochmal klicken: automatisch).' : 'Flüsse und Wege, Regionen sowie Orte landen automatisch in ihrer Ebene – Klick auf eine Ebene legt sie fest.'} Mit ↖ Auswählen lassen sich Einträge verschieben und bearbeiten.
+              </p>
+            </>
+          )}
+        </aside>
+
+        {/* Maßstab und Zoom */}
+        <div className="km-masstab" onPointerDown={(e) => e.stopPropagation()}>
+          <div className="km-masstab-balken" style={{ width: masstabKm * pxProKm }} />
+          <span>
+            {masstabKm.toLocaleString('de-DE')} km · Karte {(B * daten.kmProZelle).toLocaleString('de-DE')} × {(H * daten.kmProZelle).toLocaleString('de-DE')} km
+          </span>
+        </div>
+        <div className="km-zoom" onPointerDown={(e) => e.stopPropagation()}>
+          <button onClick={() => zoom(1 / 1.25)} title="Verkleinern">
+            −
+          </button>
+          <span>{Math.round(sicht.k * 100)}%</span>
+          <button onClick={() => zoom(1.25)} title="Vergrößern">
+            +
+          </button>
+          <button onClick={einpassen} title="Ganze Karte zeigen">
+            ⤢
+          </button>
+        </div>
+        {werkzeug === 'region' && (
+          <div className="km-tipp">
+            {entwurf ? 'Weitere Punkte setzen · Doppelklick, Enter oder Klick auf den Startpunkt schließt · Esc bricht ab' : 'Eckpunkte der Region nacheinander anklicken'}
+          </div>
+        )}
+      </div>
+
+      {einstellungen && (
+        <EinstellungenDialog
+          daten={daten}
+          onSchliessen={() => setEinstellungen(false)}
+          onUebernehmen={(b, h, km, vorgabe) => {
+            merken();
+            const { raster: neu, ox, oy } = rasterAnpassen(raster.current, B, H, b, h);
+            const sch = <T extends Objekt>(o: T) => verschoben(o, ox, oy);
+            setDaten((d) => ({
+              ...d,
+              breite: b,
+              hoehe: h,
+              kmProZelle: km,
+              vorgabe,
+              gelaende: kodieren(neu),
+              linien: d.linien.map(sch),
+              pins: d.pins.map(sch),
+              regionen: d.regionen.map(sch),
+              beschriftungen: d.beschriftungen.map(sch),
+            }));
+            setEinstellungen(false);
+          }}
+          onLandmasse={() => {
+            if (!confirm('Das ganze Gelände durch eine zufällige Landmasse ersetzen? (Rückgängig mit Strg+Z)')) return;
+            merken();
+            setDaten((d) => ({ ...d, gelaende: kodieren(zufallsLand(B, H)) }));
+            setEinstellungen(false);
+          }}
+          onLeeren={() => {
+            if (!confirm('Das ganze Gelände auf Meer zurücksetzen? (Rückgängig mit Strg+Z)')) return;
+            merken();
+            setDaten((d) => ({ ...d, gelaende: kodieren(new Uint8Array(B * H)) }));
+            setEinstellungen(false);
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+// ---------- Eigenschaften des gewählten Objekts ----------
+
+function ObjektPanel(p: {
+  art: ObjArt;
+  o: Objekt;
+  ebenen: Ebene[];
+  kartenTitel: string[];
+  resolve: Resolve;
+  onAendern: (a: Partial<Objekt>) => void;
+  onMerken: () => void;
+  onKarteOeffnen: (name: string) => void;
+  onEntfernen: () => void;
+  onSchliessen: () => void;
+}) {
+  const { art, o } = p;
+  const aendern = (a: Record<string, unknown>) => p.onAendern(a as Partial<Objekt>);
+  const titel = { linie: (o as Linie).art === 'weg' ? 'Weg' : 'Fluss', pin: 'Pin', region: 'Region', text: 'Beschriftung' }[art];
+  const karte = 'karte' in o ? (o as Pin | Region).karte : undefined;
+  return (
+    <>
+      <div className="km-panel-kopf">
+        <h3>{titel}</h3>
+        <button onClick={p.onSchliessen} title="Auswahl aufheben (Esc)">
+          ✕
+        </button>
+      </div>
+      {art === 'text' ? (
+        <label>
+          Text
+          <input value={(o as Beschriftung).text} onFocus={p.onMerken} onChange={(e) => aendern({ text: e.target.value })} autoFocus />
+        </label>
+      ) : (
+        <label>
+          Name
+          <input
+            value={(o as Pin).name ?? ''}
+            onFocus={p.onMerken}
+            onChange={(e) => aendern({ name: e.target.value })}
+            placeholder={art === 'linie' ? 'ohne Beschriftung' : ''}
+            autoFocus={art !== 'linie'}
+          />
+        </label>
+      )}
+      {art === 'linie' && (
+        <>
+          <label>
+            Art
+            <select value={(o as Linie).art} onChange={(e) => (p.onMerken(), aendern({ art: e.target.value }))}>
+              <option value="fluss">Fluss</option>
+              <option value="weg">Weg</option>
+            </select>
+          </label>
+          <label>
+            Breite
+            <input
+              type="range"
+              min={0.5}
+              max={4}
+              step={0.25}
+              value={(o as Linie).breite}
+              onPointerDown={p.onMerken}
+              onChange={(e) => aendern({ breite: Number(e.target.value) })}
+            />
+          </label>
+        </>
+      )}
+      {art === 'text' && (
+        <label>
+          Schriftgröße
+          <input
+            type="range"
+            min={0.8}
+            max={8}
+            step={0.2}
+            value={(o as Beschriftung).groesse}
+            onPointerDown={p.onMerken}
+            onChange={(e) => aendern({ groesse: Number(e.target.value) })}
+          />
+        </label>
+      )}
+      {art === 'pin' && (
+        <div className="km-symbole">
+          {PIN_SYMBOLE.map((s) => (
+            <button key={s} className={(o as Pin).symbol === s ? 'aktiv' : ''} onClick={() => (p.onMerken(), aendern({ symbol: s }))}>
+              {s}
+            </button>
+          ))}
+        </div>
+      )}
+      {(art === 'pin' || art === 'region') && (
+        <>
+          <div className="km-farben">
+            {FARBEN.map((f) => (
+              <button
+                key={f}
+                className={(o as Pin).farbe === f ? 'aktiv' : ''}
+                style={{ background: f }}
+                onClick={() => (p.onMerken(), aendern({ farbe: f }))}
+                title={f}
+              />
+            ))}
+          </div>
+          <label>
+            Verknüpfte Karte
+            <input
+              list="km-karten"
+              value={karte ?? ''}
+              onFocus={p.onMerken}
+              onChange={(e) => aendern({ karte: e.target.value || undefined })}
+              placeholder="Kartenname …"
+            />
+            <datalist id="km-karten">
+              {p.kartenTitel.map((t) => (
+                <option key={t} value={t} />
+              ))}
+            </datalist>
+          </label>
+          {karte && (
+            <button onClick={() => p.onKarteOeffnen(karte)} disabled={!p.resolve(karte)}>
+              {p.resolve(karte) ? `Karte „${karte}“ öffnen` : 'Karte nicht gefunden'}
+            </button>
+          )}
+        </>
+      )}
+      <label>
+        Ebene
+        <select value={o.ebene} onChange={(e) => (p.onMerken(), aendern({ ebene: e.target.value }))}>
+          {p.ebenen.map((e) => (
+            <option key={e.id} value={e.id}>
+              {e.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <button className="gefahr" onClick={p.onEntfernen}>
+        Entfernen
+      </button>
+    </>
+  );
+}
+
+// ---------- Größe und Maßstab ----------
+
+function EinstellungenDialog(p: {
+  daten: KarteDaten;
+  onSchliessen: () => void;
+  onUebernehmen: (b: number, h: number, km: number, vorgabe: Vorgabe) => void;
+  onLandmasse: () => void;
+  onLeeren: () => void;
+}) {
+  const [vorgabe, setVorgabe] = useState<Vorgabe>(p.daten.vorgabe);
+  const [b, setB] = useState(p.daten.breite);
+  const [h, setH] = useState(p.daten.hoehe);
+  const [km, setKm] = useState(p.daten.kmProZelle);
+  const waehle = (v: Vorgabe) => {
+    setVorgabe(v);
+    if (v !== 'eigene') {
+      setB(VORGABEN[v].breite);
+      setH(VORGABEN[v].hoehe);
+      setKm(VORGABEN[v].kmProZelle);
+    }
+  };
+  const gueltig = b >= 8 && h >= 8 && b <= MAX_SEITE && h <= MAX_SEITE && km > 0;
+  const kleiner = b < p.daten.breite || h < p.daten.hoehe;
+  return (
+    <div className="dialog-hintergrund" onClick={p.onSchliessen}>
+      <div className="dialog km-dialog" onClick={(e) => e.stopPropagation()}>
+        <div className="dialog-kopf">
+          <h2>Größe &amp; Maßstab</h2>
+          <button onClick={p.onSchliessen}>✕</button>
+        </div>
+        <div className="km-vorgaben">
+          {(Object.keys(VORGABEN) as Vorgabe[]).map((v) => (
+            <button key={v} className={vorgabe === v ? 'aktiv' : ''} onClick={() => waehle(v)}>
+              <b>{VORGABEN[v].label}</b>
+              {v !== 'eigene' && (
+                <small>
+                  {(VORGABEN[v].breite * VORGABEN[v].kmProZelle).toLocaleString('de-DE')} × {(VORGABEN[v].hoehe * VORGABEN[v].kmProZelle).toLocaleString('de-DE')} km
+                </small>
+              )}
+            </button>
+          ))}
+        </div>
+        <div className="km-felder">
+          <label>
+            Breite (Zellen)
+            <input type="number" min={8} max={MAX_SEITE} value={b} onChange={(e) => (setVorgabe('eigene'), setB(Math.round(Number(e.target.value))))} />
+          </label>
+          <label>
+            Höhe (Zellen)
+            <input type="number" min={8} max={MAX_SEITE} value={h} onChange={(e) => (setVorgabe('eigene'), setH(Math.round(Number(e.target.value))))} />
+          </label>
+          <label>
+            km pro Zelle
+            <input type="number" min={0.01} step="any" value={km} onChange={(e) => (setVorgabe('eigene'), setKm(Number(e.target.value)))} />
+          </label>
+        </div>
+        <p className="leise">
+          Gesamtfläche: {(b * km).toLocaleString('de-DE')} × {(h * km).toLocaleString('de-DE')} km. Höchstens {MAX_SEITE} Zellen je Seite.
+          {kleiner && ' Beim Verkleinern wird der Rand abgeschnitten (der Inhalt bleibt mittig).'}
+        </p>
+        <div className="reihe">
+          <button className="primaer" disabled={!gueltig} onClick={() => p.onUebernehmen(b, h, km, vorgabe)}>
+            Übernehmen
+          </button>
+          <span className="km-abstand" />
+          <button onClick={p.onLandmasse}>🎲 Zufällige Landmasse</button>
+          <button onClick={p.onLeeren}>🌊 Alles Meer</button>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,57 @@
+/* Bildkarte: hochgeladenes Kartenbild mit Pins und Zonen */
+
+.bk-flaeche {
+  width: 100%; height: 100%; display: block; touch-action: none; user-select: none; cursor: default;
+  background: repeating-conic-gradient(var(--bg) 0 25%, var(--akzent-hell) 0 50%) 0 0 / 24px 24px;
+}
+.bk-flaeche.werkzeug-hand { cursor: grab; }
+.bk-flaeche.werkzeug-hand .bk-pin, .bk-flaeche.werkzeug-hand .bk-zone polygon { cursor: pointer; }
+.bk-flaeche.werkzeug-pin, .bk-flaeche.werkzeug-zone { cursor: crosshair; }
+.bk-flaeche.werkzeug-pin .bk-pin, .bk-flaeche.werkzeug-zone .bk-pin,
+.bk-flaeche.werkzeug-pin .bk-zone, .bk-flaeche.werkzeug-zone .bk-zone { pointer-events: none; }
+.bk-bild { image-rendering: auto; }
+
+.bk-zone polygon { cursor: move; }
+.bk-pin { cursor: move; }
+.bk-pin-form { stroke: #fff; stroke-width: 1.5; filter: drop-shadow(0 1px 2px #0006); }
+.bk-pin.gewaehlt .bk-pin-form { stroke: var(--text); stroke-width: 3; }
+.bk-pin.fehlt .bk-pin-form { stroke-dasharray: 4 3; }
+.bk-pin-innen { fill: #fff; }
+.bk-pin-symbol { font-size: 13px; pointer-events: none; }
+.bk-beschriftung {
+  font-size: 13px; font-weight: 700; paint-order: stroke; stroke: #fffdf9; stroke-width: 4px; stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.bk-kante { stroke: transparent; stroke-width: 12; cursor: copy; }
+.bk-punkt { fill: #fff; stroke: var(--akzent); stroke-width: 2; vector-effect: non-scaling-stroke; cursor: grab; }
+
+.bk-liste {
+  position: absolute; top: 12px; left: 12px; width: 230px; max-height: calc(100% - 110px); overflow: auto;
+  background: var(--panel); border: 1px solid var(--rand); border-radius: 10px; padding: 10px;
+  display: flex; flex-direction: column; gap: 8px; box-shadow: 0 2px 10px #0003;
+}
+.bk-liste h3 { margin: 0; font-size: 1em; }
+.bk-liste-kopf { display: flex; justify-content: space-between; align-items: center; }
+.bk-ebene { border-top: 1px solid var(--rand); padding-top: 6px; }
+.bk-ebene.verborgen .panel-liste, .bk-ebene.verborgen .bk-ebene-name { opacity: .45; }
+.bk-ebene-kopf { display: flex; align-items: center; gap: 4px; }
+.bk-ebene-name { flex: 1; display: flex; align-items: center; gap: 4px; font-weight: 600; font-size: .9em; min-width: 0; }
+.bk-ebene-name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bk-auge, .bk-klein { background: none; border: 1px solid transparent; padding: 0 4px; min-width: 0; font-size: .85em; cursor: pointer; }
+.bk-auge:hover, .bk-klein:hover { border-color: var(--rand); }
+.bk-ebene .panel-liste { margin: 4px 0 0 6px; }
+.bk-ebene .panel-liste li { display: flex; align-items: center; gap: 2px; border-radius: 5px; }
+.bk-ebene .panel-liste li.aktiv { background: var(--akzent-hell); }
+.bk-eintrag { flex: 1; display: flex; gap: 6px; align-items: center; color: var(--text); padding: 2px 4px; min-width: 0; }
+.bk-marke { width: 1.3em; text-align: center; flex: none; }
+.bk-leer { font-size: .85em; padding-left: 4px; }
+
+.bk-symbole { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; }
+.bk-symbole button { padding: 2px 0; min-width: 0; font-size: 15px; }
+.bk-symbole button.aktiv { border-color: var(--akzent); background: var(--akzent-hell); }
+.bk-ebenen-wahl { max-width: 110px; }
+.bk-tipp { font-size: .8em; }
+.werkzeug-kopf button.aktiv { border-color: var(--akzent); background: var(--akzent-hell); }
+
+.bk-hinweis-zeile { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0 8px; font-size: .9em; }

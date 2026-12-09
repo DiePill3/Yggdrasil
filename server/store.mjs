@@ -2,9 +2,10 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import YAML from 'yaml';
+import { inPapierkorb } from './arbeitsflaeche.mjs';
 
 export const DATA_DIR = path.resolve(process.env.WELTENBUCH_DATA || 'welten');
-const TRASH = '.papierkorb';
+export const TRASH = '.papierkorb';
 
 export class HttpError extends Error {
   constructor(status, message) {
@@ -29,7 +30,7 @@ export function slugify(s) {
 }
 
 /** Prüft einen relativen Pfad (Ordner oder Card-ID) und gibt ihn in POSIX-Form zurück. */
-function cleanRel(rel, { allowEmpty = false } = {}) {
+export function cleanRel(rel, { allowEmpty = false } = {}) {
   const parts = String(rel ?? '')
     .replace(/\\/g, '/')
     .split('/')
@@ -44,13 +45,13 @@ function cleanRel(rel, { allowEmpty = false } = {}) {
   return parts.join('/');
 }
 
-function worldDir(world) {
+export function worldDir(world) {
   const name = cleanRel(world);
   if (name.includes('/')) throw new HttpError(400, 'Ungültiger Weltname');
   return path.join(DATA_DIR, name);
 }
 
-async function exists(p) {
+export async function exists(p) {
   try {
     await fs.access(p);
     return true;
@@ -149,6 +150,8 @@ export async function loadWorld(world) {
             art: j.art,
             titel: j.titel || e.name.slice(0, -DOK_ENDUNG.length),
             daten: j.daten ?? {},
+            ...(j.angeheftet ? { angeheftet: true } : {}),
+            ...(j.verborgen ? { verborgen: true } : {}),
           });
         } catch {
           /* beschädigtes Dokument überspringen */
@@ -198,7 +201,7 @@ export async function saveCard(world, card) {
 
 // ---------- Werkzeug-Dokumente (Beziehungsbaum, Zeitstrahl, ...) ----------
 
-const DOK_ENDUNG = '.wb.json';
+export const DOK_ENDUNG = '.wb.json';
 
 /** Legt ein Werkzeug-Dokument an oder aktualisiert es (Datei <titel>.wb.json). */
 export async function saveDokument(world, dok) {
@@ -220,9 +223,10 @@ export async function saveDokument(world, dok) {
   }
   const target = path.join(root, newId + DOK_ENDUNG);
   await fs.mkdir(path.dirname(target), { recursive: true });
-  await fs.writeFile(target, JSON.stringify({ art: dok.art, titel, daten: dok.daten ?? {} }, null, 1), 'utf8');
+  const merker = { ...(dok.angeheftet ? { angeheftet: true } : {}), ...(dok.verborgen ? { verborgen: true } : {}) };
+  await fs.writeFile(target, JSON.stringify({ art: dok.art, titel, ...merker, daten: dok.daten ?? {} }, null, 1), 'utf8');
   if (oldId && oldId !== newId) await fs.rm(path.join(root, oldId + DOK_ENDUNG), { force: true });
-  return { id: newId, ordner, art: dok.art, titel, daten: dok.daten ?? {} };
+  return { id: newId, ordner, art: dok.art, titel, ...merker, daten: dok.daten ?? {} };
 }
 
 export async function deleteDokument(world, id) {
@@ -230,10 +234,7 @@ export async function deleteDokument(world, id) {
   const rel = cleanRel(id);
   const src = path.join(root, rel + DOK_ENDUNG);
   if (!(await exists(src))) throw new HttpError(404, 'Dokument nicht gefunden');
-  const trash = path.join(root, TRASH);
-  await fs.mkdir(trash, { recursive: true });
-  const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-  await fs.rename(src, path.join(trash, `${stamp}_${rel.replace(/\//g, '__')}${DOK_ENDUNG}`));
+  return inPapierkorb(world, rel + DOK_ENDUNG);
 }
 
 // ---------- Bilder ----------
@@ -305,10 +306,7 @@ export async function deleteCard(world, id) {
   const rel = cleanRel(id);
   const src = path.join(root, `${rel}.md`);
   if (!(await exists(src))) throw new HttpError(404, 'Card nicht gefunden');
-  const trash = path.join(root, TRASH);
-  await fs.mkdir(trash, { recursive: true });
-  const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-  await fs.rename(src, path.join(trash, `${stamp}_${rel.replace(/\//g, '__')}.md`));
+  return inPapierkorb(world, `${rel}.md`);
 }
 
 // ---------- Eigene Kartentypen (Datei .typen.json der Welt) ----------
