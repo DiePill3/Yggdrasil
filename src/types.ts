@@ -1,4 +1,26 @@
-export type Typ = 'person' | 'ort' | 'gegenstand' | 'gruppe' | 'ereignis' | 'notiz';
+export type Typ =
+  | 'charakter'
+  | 'oekologie'
+  | 'ereignis'
+  | 'fraktion'
+  | 'gegenstand'
+  | 'ort'
+  | 'ueberlieferung'
+  | 'spezies'
+  | 'notiz';
+
+export type EigenschaftArt = 'text' | 'zahl' | 'auswahl' | 'datum' | 'verweis';
+
+export interface Eigenschaft {
+  name: string;
+  art: EigenschaftArt;
+  /** Text bei text/zahl/datum/auswahl, Liste von Kartennamen bei verweis */
+  wert?: string | string[];
+  /** Mögliche Werte bei „auswahl“ */
+  optionen?: string[];
+  /** Nur Karten dieses Typs vorschlagen (bei „verweis“) */
+  verweisTyp?: Typ | '';
+}
 
 export interface Beziehung {
   art: string;
@@ -8,13 +30,17 @@ export interface Beziehung {
 export interface Meta {
   titel: string;
   typ: Typ;
+  untertyp?: string;
   tags?: string[];
   aliase?: string[];
+  bild?: string;
+  eigenschaften?: Eigenschaft[];
+  /** Abschnitte (nach Titel), die nur halb so breit sind und nebeneinander stehen */
+  halb?: string[];
+  /** Hinweistexte für leere Abschnitte (nach Titel) */
+  hinweise?: Record<string, string>;
   verknuepfungen?: string[];
   beziehungen?: Beziehung[];
-  liegt_in?: string;
-  besitzer?: string;
-  datum?: string;
   [feld: string]: unknown;
 }
 
@@ -30,11 +56,42 @@ export interface Welt {
   cards: Card[];
 }
 
-export const TYPEN: Record<Typ, { label: string; icon: string }> = {
-  person: { label: 'Person', icon: '👤' },
-  ort: { label: 'Ort', icon: '📍' },
-  gegenstand: { label: 'Gegenstand', icon: '🗝️' },
-  gruppe: { label: 'Gruppe', icon: '🛡️' },
-  ereignis: { label: 'Ereignis', icon: '📜' },
-  notiz: { label: 'Notiz', icon: '📝' },
+export interface TypInfo {
+  label: string;
+  icon: string;
+  untertypen: string[];
+}
+
+export const TYPEN: Record<Typ, TypInfo> = {
+  charakter: {
+    label: 'Charakter',
+    icon: '👤',
+    untertypen: ['Held', 'Bösewicht', 'Magier', 'Gottheit', 'Titan', 'Bürger', 'Rebell', 'Amtsträger', 'Überlebender', 'Jäger', 'Heiler'],
+  },
+  oekologie: { label: 'Ökologie', icon: '🌿', untertypen: ['Pflanze', 'Tier', 'Biom', 'Pilz', 'Mineral'] },
+  ereignis: { label: 'Ereignis', icon: '📅', untertypen: ['Schlacht', 'Fest', 'Katastrophe', 'Entdeckung', 'Vertrag', 'Sitzung'] },
+  fraktion: {
+    label: 'Fraktion',
+    icon: '🛡️',
+    untertypen: ['Handelshaus', 'Gilde', 'Kult', 'Orden', 'Adelshaus', 'Armee', 'Bande', 'Stadtwache'],
+  },
+  gegenstand: { label: 'Gegenstand', icon: '🗝️', untertypen: ['Waffe', 'Rüstung', 'Artefakt', 'Buch', 'Schmuck', 'Werkzeug', 'Schatz'] },
+  ort: {
+    label: 'Ort',
+    icon: '📍',
+    untertypen: ['Kontinent', 'Region', 'Stadt', 'Dorf', 'Gebäude', 'Taverne', 'Tempel', 'Dungeon', 'Wildnis', 'Gewässer', 'Ebene'],
+  },
+  ueberlieferung: { label: 'Überlieferung', icon: '📖', untertypen: ['Legende', 'Geschichte', 'Religion', 'Magie', 'Wissen', 'Prophezeiung'] },
+  spezies: { label: 'Spezies', icon: '✨', untertypen: ['Volk', 'Kreatur', 'Monster', 'Geist'] },
+  notiz: { label: 'Notiz', icon: '📝', untertypen: [] },
 };
+
+export const EIGENSCHAFT_ARTEN: Record<EigenschaftArt, { label: string; icon: string }> = {
+  text: { label: 'Text', icon: 'Aa' },
+  zahl: { label: 'Zahl', icon: '#' },
+  auswahl: { label: 'Auswahl', icon: '▾' },
+  datum: { label: 'Datum', icon: '📅' },
+  verweis: { label: 'Verweis auf Karte', icon: '🔗' },
+};
+
+export const typInfo = (t: string) => TYPEN[t as Typ] ?? TYPEN.notiz;

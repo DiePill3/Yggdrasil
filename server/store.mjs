@@ -71,6 +71,31 @@ export function parseCard(raw) {
   return { meta, text: m[2].trim() };
 }
 
+const TYP_ALT = { person: 'charakter', gruppe: 'fraktion' };
+
+/** Bringt Karten aus älteren Versionen auf das aktuelle Format (Typen, Eigenschaften). */
+export function normalizeMeta(meta) {
+  const m = { ...meta };
+  if (TYP_ALT[m.typ]) m.typ = TYP_ALT[m.typ];
+  if (!m.typ) m.typ = 'notiz';
+  const eig = Array.isArray(m.eigenschaften) ? [...m.eigenschaften] : [];
+  const add = (name, art, wert, verweisTyp) => {
+    if (wert === undefined || wert === null || wert === '') return;
+    if (eig.some((e) => e.name === name)) return;
+    const w = art === 'verweis' ? (Array.isArray(wert) ? wert : String(wert).split(/\s+\/\s+/)) : String(wert);
+    eig.push({ name, art, wert: w, ...(verweisTyp ? { verweisTyp } : {}) });
+  };
+  add('Liegt in', 'verweis', m.liegt_in, 'ort');
+  add('Besitzer', 'verweis', m.besitzer);
+  add('Datum', 'datum', m.datum);
+  delete m.liegt_in;
+  delete m.besitzer;
+  delete m.datum;
+  if (eig.length) m.eigenschaften = eig;
+  else delete m.eigenschaften;
+  return m;
+}
+
 export function serializeCard(meta, text) {
   const clean = {};
   for (const [k, v] of Object.entries(meta)) {
@@ -109,9 +134,10 @@ export async function loadWorld(world) {
         await walk(childRel);
       } else if (e.isFile() && e.name.toLowerCase().endsWith('.md')) {
         const raw = await fs.readFile(path.join(root, childRel), 'utf8');
-        const { meta, text } = parseCard(raw);
+        const parsed = parseCard(raw);
+        const meta = normalizeMeta(parsed.meta);
+        const text = parsed.text;
         if (!meta.titel) meta.titel = e.name.replace(/\.md$/i, '');
-        if (!meta.typ) meta.typ = 'notiz';
         cards.push({ id: childRel.replace(/\.md$/i, ''), ordner: rel, meta, text });
       }
     }
@@ -132,7 +158,7 @@ export async function createFolder(world, pfad) {
 export async function saveCard(world, card) {
   const root = worldDir(world);
   if (!(await exists(root))) throw new HttpError(404, 'Welt nicht gefunden');
-  const meta = { ...(card.meta || {}) };
+  const meta = normalizeMeta(card.meta || {});
   meta.titel = String(meta.titel || '').trim();
   if (!meta.titel) throw new HttpError(400, 'Titel fehlt');
   const ordner = cleanRel(card.ordner, { allowEmpty: true });
@@ -154,6 +180,69 @@ export async function saveCard(world, card) {
     await fs.rm(path.join(root, `${oldId}.md`), { force: true });
   }
   return { id: newId, ordner, meta, text: (card.text || '').trim() };
+}
+
+// ---------- Bilder ----------
+
+const BILD_TYPEN = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif' };
+export const BILD_MIME = Object.fromEntries(Object.entries(BILD_TYPEN).map(([m, e]) => [e, m]));
+
+/** Speichert ein Bild aus einer data:-URL im Ordner .bilder der Welt und gibt den Dateinamen zurück. */
+export async function saveImage(world, name, dataUrl) {
+  const root = worldDir(world);
+  const m = String(dataUrl || '').match(/^data:([\w/+.-]+);base64,(.+)$/);
+  if (!m || !BILD_TYPEN[m[1]]) throw new HttpError(400, 'Nur PNG, JPG, WEBP oder GIF');
+  const datei = `${Date.now()}-${slugify(String(name || 'bild').replace(/\.[^.]+$/, ''))}.${BILD_TYPEN[m[1]]}`;
+  const dir = path.join(root, '.bilder');
+  await fs.mkdir(dir, { recursive: true });
+  await fs.writeFile(path.join(dir, datei), Buffer.from(m[2], 'base64'));
+  return datei;
+}
+
+export async function readImage(world, datei) {
+  const name = cleanRel(datei);
+  if (name.includes('/')) throw new HttpError(400, 'Ungültiger Dateiname');
+  const ext = path.extname(name).slice(1).toLowerCase();
+  if (!BILD_MIME[ext]) throw new HttpError(400, 'Kein Bild');
+  try {
+    return { daten: await fs.readFile(path.join(worldDir(world), '.bilder', name)), mime: BILD_MIME[ext] };
+  } catch {
+    throw new HttpError(404, 'Bild nicht gefunden');
+  }
+}
+
+// ---------- Eigene Vorlagen ----------
+
+export async function listTemplates(world) {
+  const dir = path.join(worldDir(world), '.vorlagen');
+  if (!(await exists(dir))) return [];
+  const out = [];
+  for (const f of await fs.readdir(dir)) {
+    if (!f.endsWith('.json')) continue;
+    try {
+      out.push({ ...JSON.parse(await fs.readFile(path.join(dir, f), 'utf8')), id: f.replace(/\.json$/, '') });
+    } catch {
+      /* kaputte Datei überspringen */
+    }
+  }
+  return out.sort((a, b) => String(a.name).localeCompare(String(b.name), 'de'));
+}
+
+export async function saveTemplate(world, vorlage) {
+  if (!vorlage?.name) throw new HttpError(400, 'Name fehlt');
+  const dir = path.join(worldDir(world), '.vorlagen');
+  await fs.mkdir(dir, { recursive: true });
+  const id = vorlage.id ? cleanRel(vorlage.id) : slugify(vorlage.name);
+  if (id.includes('/')) throw new HttpError(400, 'Ungültige ID');
+  const { id: _weg, ...rest } = vorlage;
+  await fs.writeFile(path.join(dir, `${id}.json`), JSON.stringify(rest, null, 2), 'utf8');
+  return { ...rest, id };
+}
+
+export async function deleteTemplate(world, id) {
+  const name = cleanRel(id);
+  if (name.includes('/')) throw new HttpError(400, 'Ungültige ID');
+  await fs.rm(path.join(worldDir(world), '.vorlagen', `${name}.json`), { force: true });
 }
 
 /** Löscht nicht endgültig, sondern verschiebt in den Papierkorb der Welt. */

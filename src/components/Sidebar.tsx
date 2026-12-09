@@ -15,7 +15,16 @@ interface Props {
 const nachTitel = (a: Card, b: Card) => a.meta.titel.localeCompare(b.meta.titel, 'de');
 
 function trifft(c: Card, q: string) {
-  const heuhaufen = [c.meta.titel, ...(c.meta.aliase ?? []), ...(c.meta.tags ?? []), c.text].join('\n').toLowerCase();
+  const heuhaufen = [
+    c.meta.titel,
+    c.meta.untertyp ?? '',
+    ...(c.meta.aliase ?? []),
+    ...(c.meta.tags ?? []),
+    ...(c.meta.eigenschaften ?? []).map((e) => `${e.name} ${Array.isArray(e.wert) ? e.wert.join(' ') : (e.wert ?? '')}`),
+    c.text,
+  ]
+    .join('\n')
+    .toLowerCase();
   return q
     .toLowerCase()
     .split(/\s+/)
@@ -78,7 +87,7 @@ export default function Sidebar({ daten, suche, typFilter, aktivId, onOeffnen, o
   return (
     <nav className="seite">
       <div className="seite-aktionen">
-        <button onClick={() => onNeueCard()}>+ Card</button>
+        <button onClick={() => onNeueCard()}>+ Karte</button>
         <button onClick={onNeuerOrdner}>+ Ordner</button>
       </div>
       {ordnerListe.map((o) => {
@@ -95,7 +104,7 @@ export default function Sidebar({ daten, suche, typFilter, aktivId, onOeffnen, o
                   {offen ? '▾' : '▸'} 📁 {o.split('/').pop()}
                   <span className="anzahl">{cards.length}</span>
                 </button>
-                <button className="mini" title="Neue Card in diesem Ordner" onClick={() => onNeueCard(o)}>
+                <button className="mini" title="Neue Karte in diesem Ordner" onClick={() => onNeueCard(o)}>
                   +
                 </button>
               </div>

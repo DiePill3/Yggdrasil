@@ -13,6 +13,11 @@ import {
   createFolder,
   saveCard,
   deleteCard,
+  saveImage,
+  readImage,
+  listTemplates,
+  saveTemplate,
+  deleteTemplate,
 } from './store.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -41,7 +46,7 @@ async function readBody(req) {
   let size = 0;
   for await (const c of req) {
     size += c.length;
-    if (size > 5 * 1024 * 1024) throw new HttpError(413, 'Anfrage zu groß');
+    if (size > 30 * 1024 * 1024) throw new HttpError(413, 'Anfrage zu groß');
     chunks.push(c);
   }
   const raw = Buffer.concat(chunks).toString('utf8');
@@ -55,7 +60,7 @@ async function readBody(req) {
 
 async function handleApi(req, res, url) {
   const parts = url.pathname.split('/').filter(Boolean).map(decodeURIComponent); // ['api','welten',...]
-  const [, resource, world, sub] = parts;
+  const [, resource, world, sub, datei] = parts;
   if (resource !== 'welten') throw new HttpError(404, 'Unbekannter Pfad');
 
   if (!world) {
@@ -76,6 +81,26 @@ async function handleApi(req, res, url) {
     }
     if (req.method === 'DELETE') {
       await deleteCard(world, url.searchParams.get('id'));
+      return send(res, 200, { ok: true });
+    }
+  } else if (sub === 'bilder') {
+    if (req.method === 'POST' && !datei) {
+      const { name, daten } = await readBody(req);
+      return send(res, 201, { datei: await saveImage(world, name, daten) });
+    }
+    if (req.method === 'GET' && datei) {
+      const bild = await readImage(world, datei);
+      res.writeHead(200, { 'Content-Type': bild.mime, 'Cache-Control': 'max-age=31536000, immutable' });
+      return res.end(bild.daten);
+    }
+  } else if (sub === 'vorlagen') {
+    if (req.method === 'GET') return send(res, 200, await listTemplates(world));
+    if (req.method === 'PUT') {
+      const { vorlage } = await readBody(req);
+      return send(res, 200, await saveTemplate(world, vorlage));
+    }
+    if (req.method === 'DELETE') {
+      await deleteTemplate(world, url.searchParams.get('id'));
       return send(res, 200, { ok: true });
     }
   }

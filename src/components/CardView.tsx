@@ -1,10 +1,13 @@
 import type { MouseEvent } from 'react';
-import type { Card } from '../types';
-import { TYPEN } from '../types';
+import type { Card, Eigenschaft } from '../types';
+import { typInfo } from '../types';
 import type { Resolve } from '../links';
 import { renderMarkdown } from '../links';
+import { zerlege, zeilen } from '../abschnitte';
+import { api } from '../api';
 
 interface Props {
+  welt: string;
   card: Card;
   resolve: Resolve;
   backlinks: Card[];
@@ -12,9 +15,10 @@ interface Props {
   onOeffnen: (id: string) => void;
   onBearbeiten: () => void;
   onLoeschen: () => void;
+  onDuplizieren: () => void;
 }
 
-function NameLink({ name, resolve, onLink }: { name: string; resolve: Resolve; onLink: (n: string) => void }) {
+export function NameLink({ name, resolve, onLink }: { name: string; resolve: Resolve; onLink: (n: string) => void }) {
   const ziel = resolve(name);
   return (
     <button
@@ -22,75 +26,110 @@ function NameLink({ name, resolve, onLink }: { name: string; resolve: Resolve; o
       onClick={() => onLink(name)}
       title={ziel ? `Öffnen: ${ziel.meta.titel}` : `„${name}“ gibt es noch nicht – klicken zum Anlegen`}
     >
-      {ziel ? `${TYPEN[ziel.meta.typ]?.icon ?? ''} ${name}` : `+ ${name}`}
+      {ziel ? `${typInfo(ziel.meta.typ).icon} ${name}` : `+ ${name}`}
     </button>
   );
 }
 
-export default function CardView({ card, resolve, backlinks, onLink, onOeffnen, onBearbeiten, onLoeschen }: Props) {
+function Wert({ e, resolve, onLink }: { e: Eigenschaft; resolve: Resolve; onLink: (n: string) => void }) {
+  if (e.art === 'verweis') {
+    const liste = Array.isArray(e.wert) ? e.wert.filter(Boolean) : e.wert ? [e.wert] : [];
+    if (!liste.length) return <span className="leise">–</span>;
+    return (
+      <span className="chips eng">
+        {liste.map((n) => (
+          <NameLink key={n} name={n} resolve={resolve} onLink={onLink} />
+        ))}
+      </span>
+    );
+  }
+  const w = Array.isArray(e.wert) ? e.wert.join(', ') : e.wert;
+  if (!w) return <span className="leise">–</span>;
+  return e.art === 'auswahl' ? <span className="chip auswahl">{w}</span> : <span>{w}</span>;
+}
+
+export default function CardView(p: Props) {
+  const { card, resolve } = p;
   const { meta } = card;
-  const typ = TYPEN[meta.typ] ?? TYPEN.notiz;
+  const typ = typInfo(meta.typ);
+  const abschnitte = zerlege(card.text);
 
   const klickImText = (e: MouseEvent<HTMLDivElement>) => {
     const a = (e.target as HTMLElement).closest('a[data-link]');
     if (!a) return;
     e.preventDefault();
-    onLink(a.getAttribute('data-link')!);
+    p.onLink(a.getAttribute('data-link')!);
   };
-
-  const felder: [string, string | undefined, boolean][] = [
-    ['Datum', meta.datum, false],
-    ['Liegt in', meta.liegt_in, true],
-    ['Besitzer', meta.besitzer, true],
-  ];
 
   return (
     <article className="card">
-      <div className="card-kopf">
-        <div>
-          <div className="typ">
-            {typ.icon} {typ.label}
-            {card.ordner && <span className="pfad"> · {card.ordner}</span>}
+      <div className="card-oben">
+        <div className="card-links">
+          <div className="card-kopf">
+            <h1>{meta.titel}</h1>
+            <div className="knoepfe">
+              <span className="typ-badge" title={card.ordner || undefined}>
+                {typ.icon} {meta.untertyp || typ.label}
+              </span>
+              <button onClick={p.onBearbeiten} title="Bearbeiten (E)">
+                ✏️
+              </button>
+              <button onClick={p.onDuplizieren} title="Duplizieren">
+                ⧉
+              </button>
+              <button className="gefahr" onClick={p.onLoeschen} title="In den Papierkorb">
+                🗑️
+              </button>
+            </div>
           </div>
-          <h1>{meta.titel}</h1>
-          {meta.aliase && meta.aliase.length > 0 && <div className="aliase">auch: {meta.aliase.join(', ')}</div>}
+
+          {((meta.aliase?.length ?? 0) > 0 || (meta.tags?.length ?? 0) > 0) && (
+            <div className="tags">
+              {meta.aliase?.map((t) => (
+                <span key={'a' + t} className="chip alias" title="Anderer Name">
+                  {t}
+                </span>
+              ))}
+              {meta.tags?.map((t) => (
+                <span key={'t' + t} className="chip tag">
+                  #{t}
+                </span>
+              ))}
+            </div>
+          )}
+
+          {meta.eigenschaften && meta.eigenschaften.length > 0 && (
+            <dl className="eigenschaften">
+              {meta.eigenschaften.map((e) => (
+                <div key={e.name}>
+                  <dt>{e.name}</dt>
+                  <dd>
+                    <Wert e={e} resolve={resolve} onLink={p.onLink} />
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          )}
         </div>
-        <div className="knoepfe">
-          <button onClick={onBearbeiten}>✏️ Bearbeiten</button>
-          <button className="gefahr" onClick={onLoeschen}>
-            🗑️
-          </button>
-        </div>
+        {meta.bild && <img className="titelbild" src={api.bildUrl(p.welt, meta.bild)} alt="" />}
       </div>
 
-      {meta.tags && meta.tags.length > 0 && (
-        <div className="tags">
-          {meta.tags.map((t) => (
-            <span key={t} className="chip tag">
-              #{t}
-            </span>
-          ))}
-        </div>
-      )}
-
-      {felder.some(([, v]) => v) && (
-        <dl className="felder">
-          {felder.map(([label, wert, verlinken]) =>
-            wert ? (
-              <div key={label}>
-                <dt>{label}</dt>
-                <dd>{verlinken ? <NameLink name={wert} resolve={resolve} onLink={onLink} /> : wert}</dd>
-              </div>
-            ) : null,
-          )}
-        </dl>
-      )}
-
-      <div
-        className="text"
-        onClick={klickImText}
-        dangerouslySetInnerHTML={{ __html: renderMarkdown(card.text, resolve) }}
-      />
+      <div className="abschnitte" onClick={klickImText}>
+        {zeilen(abschnitte, meta.halb).map((zeile, i) => (
+          <div key={i} className={zeile.length > 1 ? 'zeile zwei' : 'zeile'}>
+            {zeile.map((ab, j) => (
+              <section key={j} className="abschnitt">
+                {ab.titel && <h2>{ab.titel}</h2>}
+                {ab.text ? (
+                  <div className="text" dangerouslySetInnerHTML={{ __html: renderMarkdown(ab.text, resolve) }} />
+                ) : (
+                  <div className="text hinweis">{meta.hinweise?.[ab.titel] ?? ''}</div>
+                )}
+              </section>
+            ))}
+          </div>
+        ))}
+      </div>
 
       {meta.beziehungen && meta.beziehungen.length > 0 && (
         <section>
@@ -98,7 +137,7 @@ export default function CardView({ card, resolve, backlinks, onLink, onOeffnen, 
           <ul className="beziehungen">
             {meta.beziehungen.map((b, i) => (
               <li key={i}>
-                <span className="art">{b.art}</span> <NameLink name={b.zu} resolve={resolve} onLink={onLink} />
+                <span className="art">{b.art}</span> <NameLink name={b.zu} resolve={resolve} onLink={p.onLink} />
               </li>
             ))}
           </ul>
@@ -110,21 +149,21 @@ export default function CardView({ card, resolve, backlinks, onLink, onOeffnen, 
           <h3>Verknüpfungen</h3>
           <div className="chips">
             {meta.verknuepfungen.map((v) => (
-              <NameLink key={v} name={v} resolve={resolve} onLink={onLink} />
+              <NameLink key={v} name={v} resolve={resolve} onLink={p.onLink} />
             ))}
           </div>
         </section>
       )}
 
-      {backlinks.length > 0 && (
+      {p.backlinks.length > 0 && (
         <section>
           <h3>Erwähnt in</h3>
           <div className="chips">
-            {[...backlinks]
+            {[...p.backlinks]
               .sort((a, b) => a.meta.titel.localeCompare(b.meta.titel, 'de'))
               .map((c) => (
-                <button key={c.id} className="chip link" onClick={() => onOeffnen(c.id)}>
-                  {TYPEN[c.meta.typ]?.icon} {c.meta.titel}
+                <button key={c.id} className="chip link" onClick={() => p.onOeffnen(c.id)}>
+                  {typInfo(c.meta.typ).icon} {c.meta.titel}
                 </button>
               ))}
           </div>

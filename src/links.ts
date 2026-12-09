@@ -23,8 +23,9 @@ export function outgoing(card: Card): string[] {
   const names = new Set<string>();
   for (const v of card.meta.verknuepfungen ?? []) names.add(v);
   for (const b of card.meta.beziehungen ?? []) if (b?.zu) names.add(b.zu);
-  if (card.meta.liegt_in) names.add(card.meta.liegt_in);
-  if (card.meta.besitzer) names.add(card.meta.besitzer);
+  for (const e of card.meta.eigenschaften ?? []) {
+    if (e.art === 'verweis' && Array.isArray(e.wert)) for (const n of e.wert) if (n) names.add(n);
+  }
   for (const m of card.text.matchAll(WIKILINK)) names.add(m[1].trim());
   return [...names];
 }

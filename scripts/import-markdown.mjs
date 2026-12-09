@@ -24,7 +24,7 @@ if (!datei || !welt) {
 }
 const ERSETZEN = flags.includes('--ersetzen');
 
-const KATEGORIE = { People: 'person', Places: 'ort', Things: 'gegenstand', Groups: 'gruppe', Events: 'ereignis' };
+const KATEGORIE = { People: 'charakter', Places: 'ort', Things: 'gegenstand', Groups: 'fraktion', Events: 'ereignis' };
 const UEBERSPRINGEN = /Vorbereitung|Karte|Optional|Checkliste/i;
 
 const leer = (s) => !s || s === '–' || s === '-';

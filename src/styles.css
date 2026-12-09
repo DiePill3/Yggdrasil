@@ -126,3 +126,83 @@ section h3 { font-size: 0.85em; color: var(--leise); text-transform: uppercase; 
 .editor textarea { resize: vertical; font-family: ui-monospace, Consolas, monospace; font-size: 0.92rem; }
 .reihe { display: flex; gap: 12px; }
 .reihe .breit { flex: 1; }
+
+/* ---------- Karten 2.0 ---------- */
+.leise { color: var(--leise); }
+.card-oben { display: flex; gap: 24px; align-items: flex-start; }
+.card-links { flex: 1; min-width: 0; }
+.card-kopf { align-items: center; }
+.typ-badge { color: var(--akzent); font-weight: 600; font-size: 0.9em; padding: 2px 10px; border-radius: 999px; background: var(--akzent-hell); white-space: nowrap; }
+.chip.alias { font-style: italic; }
+.chip.auswahl { background: var(--akzent-hell); border-color: transparent; }
+.chips.eng { margin: 0; gap: 4px; display: inline-flex; flex-wrap: wrap; }
+
+.eigenschaften { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 24px; margin: 14px 0; }
+.eigenschaften > div { display: flex; gap: 10px; align-items: baseline; min-width: 0; }
+.eigenschaften dt { color: var(--leise); font-size: 0.85em; width: 110px; flex-shrink: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eigenschaften dd { margin: 0; min-width: 0; }
+
+.titelbild { width: 200px; height: 200px; object-fit: cover; border-radius: 10px; border: 1px solid var(--rand); flex-shrink: 0; }
+.titelbild.leer { display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--leise); cursor: pointer; font-size: 0.9em; text-align: center; border-style: dashed; }
+.titelbild.leer:hover { border-color: var(--akzent); }
+.bild-bereich { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+
+.abschnitte { margin-top: 18px; }
+.zeile { margin-bottom: 18px; }
+.zeile.zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.abschnitt h2 { font-family: Georgia, 'Times New Roman', serif; font-size: 1.3em; margin: 0 0 6px; padding-bottom: 4px; border-bottom: 1px solid var(--rand); }
+.abschnitt .text { margin: 6px 0 0; }
+.text.hinweis, .hinweis { color: var(--leise); font-style: italic; white-space: pre-line; }
+
+/* Editor */
+.titel-eingabe { font-size: 1.9em !important; font-weight: 700 !important; width: 100%; border: none !important; background: transparent !important; padding: 0 !important; margin-bottom: 8px; }
+.titel-eingabe:focus { outline: none; border-bottom: 2px solid var(--akzent) !important; }
+.editor .reihe { margin: 6px 0; }
+.editor .reihe > * { flex: 1; min-width: 0; }
+.eigenschaften-editor { margin: 12px 0; display: flex; flex-direction: column; gap: 4px; }
+.eig-zeile { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.eig-name { width: 140px; flex-shrink: 0; color: var(--leise); }
+.eig-wert { flex: 1; min-width: 160px; display: flex; }
+.eig-wert > * { flex: 1; }
+.eig-einstellungen { flex-basis: 100%; display: flex; gap: 12px; padding: 8px 10px; margin-left: 146px; background: var(--akzent-hell); border-radius: 6px; }
+.eig-einstellungen label { margin: 0 !important; }
+.eig-neu { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 4px; }
+.loslegen { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 14px 0; padding: 10px; border: 1px dashed var(--rand); border-radius: 8px; }
+.abschnitte-editor { margin-top: 16px; display: flex; flex-direction: column; gap: 14px; }
+.abschnitt-kopf { display: flex; gap: 4px; align-items: center; }
+.abschnitt-titel { flex: 1; font-family: Georgia, serif; font-size: 1.15em !important; font-weight: 600 !important; }
+.abschnitt-edit textarea { width: 100%; margin-top: 4px; overflow: hidden; }
+.mini-check { display: flex !important; flex-direction: row !important; align-items: center; gap: 2px !important; margin: 0 6px !important; color: var(--leise); cursor: pointer; }
+.mehr-felder { margin-top: 10px; }
+.leiste-unten { position: sticky; bottom: 0; background: var(--bg); padding: 12px 0; margin-top: 16px; border-top: 1px solid var(--rand); }
+kbd { border: 1px solid var(--rand); border-radius: 4px; padding: 0 5px; font-size: 0.85em; background: var(--panel); }
+
+/* Dialoge */
+.dialog-hintergrund { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: flex; align-items: flex-start; justify-content: center; padding-top: 8vh; z-index: 50; }
+.dialog { background: var(--panel); border: 1px solid var(--rand); border-radius: 12px; padding: 18px; width: min(560px, 94vw); max-height: 84vh; overflow: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.35); }
+.dialog.breit { width: min(980px, 96vw); display: flex; flex-direction: column; }
+.dialog-kopf { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; }
+.dialog-kopf h2 { margin: 0; flex: 1; font-family: Georgia, serif; }
+.dialog-kopf input { flex: 1; }
+input.voll { width: 100%; margin-bottom: 12px; }
+.typ-raster, .start-knoepfe { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
+.start-knoepfe { margin: 20px auto; max-width: 560px; }
+.typ-knopf { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 6px; }
+.typ-knopf.aktiv { border-color: var(--akzent); background: var(--akzent-hell); }
+.typ-knopf .gross { font-size: 1.5em; }
+.untertypen { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--rand); }
+.dialog-teilung { display: flex; gap: 16px; min-height: 420px; }
+.dialog-liste { width: 280px; flex-shrink: 0; overflow-y: auto; max-height: 64vh; }
+.dialog-gruppe { color: var(--leise); font-size: 0.8em; text-transform: uppercase; letter-spacing: 0.05em; margin: 10px 6px 4px; }
+.dialog-eintrag { display: block; width: 100%; text-align: left; border: none; background: none; padding: 6px 8px; }
+.dialog-eintrag:hover, .dialog-eintrag.aktiv { background: var(--akzent-hell); }
+.dialog-eintrag .icon { margin-right: 6px; }
+.dialog-vorschau { flex: 1; overflow-y: auto; max-height: 64vh; border-left: 1px solid var(--rand); padding-left: 16px; }
+.vorschau-kopf { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.vorschau-kopf h3 { margin: 0; font-family: Georgia, serif; font-size: 1.4em; }
+.eigenschaften.vorschau dd { font-size: 0.85em; }
+.vorschau-abschnitte { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 20px; }
+.vorschau-abschnitte > div { grid-column: 1 / -1; }
+.vorschau-abschnitte > div.halb { grid-column: auto; }
+.vorschau-abschnitte h4 { font-family: Georgia, serif; margin: 10px 0 2px; border-bottom: 1px solid var(--rand); padding-bottom: 2px; }
+.vorschau-abschnitte p { margin: 2px 0; font-size: 0.9em; }

@@ -1,4 +1,5 @@
 import type { Card, Welt } from './types';
+import type { Vorlage } from './vorlagen';
 
 async function call<T>(method: string, url: string, body?: unknown): Promise<T> {
   const res = await fetch(url, {
@@ -21,4 +22,22 @@ export const api = {
   speichern: (welt: string, card: Partial<Card>) => call<Card>('PUT', `${w(welt)}/cards`, { card }),
   loeschen: (welt: string, id: string) =>
     call<{ ok: true }>('DELETE', `${w(welt)}/cards?id=${encodeURIComponent(id)}`),
+  bildHochladen: (welt: string, name: string, daten: string) =>
+    call<{ datei: string }>('POST', `${w(welt)}/bilder`, { name, daten }),
+  bildUrl: (welt: string, datei: string) => `${w(welt)}/bilder/${encodeURIComponent(datei)}`,
+  vorlagen: (welt: string) => call<Vorlage[]>('GET', `${w(welt)}/vorlagen`),
+  vorlageSpeichern: (welt: string, vorlage: Omit<Vorlage, 'id'> & { id?: string }) =>
+    call<Vorlage>('PUT', `${w(welt)}/vorlagen`, { vorlage }),
+  vorlageLoeschen: (welt: string, id: string) =>
+    call<{ ok: true }>('DELETE', `${w(welt)}/vorlagen?id=${encodeURIComponent(id)}`),
 };
+
+/** Liest eine Datei als data:-URL (für Bild-Uploads). */
+export function alsDataUrl(datei: File): Promise<string> {
+  return new Promise((ok, fehler) => {
+    const r = new FileReader();
+    r.onload = () => ok(String(r.result));
+    r.onerror = () => fehler(r.error);
+    r.readAsDataURL(datei);
+  });
+}

@@ -1,0 +1,82 @@
+# Bauplan: Funktionsumfang nach dem Vorbild von vvd
+
+Stand: 09.12.2026. Grundlage ist ein Rundgang durch die vvd-Desktop-App (Free-Plan).
+Das Aussehen und alle Texte im Weltenbuch sind eigene; übernommen wird der **Funktionsumfang**.
+
+Legende: ✅ fertig · 🚧 in Arbeit · ⬜ geplant · ➖ bewusst weggelassen (nur online sinnvoll)
+
+---
+
+## 1. Grundgerüst
+
+| Funktion | vvd | Weltenbuch |
+|---|---|---|
+| Mehrere Welten, Welt wechseln | Weltauswahl oben links | ✅ |
+| Seitenleiste mit Ordnern, aufklappbar | ja | ✅ |
+| Dokumentsuche | ja | ✅ |
+| Kontextmenü: Öffnen, Umbenennen, Duplizieren, In Ordner verschieben, Anheften, Vor Wiki verbergen, Löschen | ja | ⬜ |
+| Löschen = Archiv mit „Rückgängig“ | ja | ✅ Papierkorb · ⬜ Rückgängig-Knopf |
+| Mehrfachauswahl („Auswählen“) | ja | ⬜ |
+| Mehrere Dokumente nebeneinander (geteilte Ansicht), Tabs | ja | ⬜ |
+| Startseite mit Schnellzugriff auf die Werkzeuge | ja | ⬜ |
+| Import „von überall“ | ja | ✅ Markdown-Anleitung · ⬜ weitere Formate |
+| Wiki-Ansicht (Lesemodus für Spieler) | ja | ⬜ |
+| Veröffentlichen, Mitspieler einladen, Konten | ja | ➖ |
+
+## 2. Karten (Cards)
+
+| Funktion | vvd | Weltenbuch |
+|---|---|---|
+| Typen: Charakter, Ökologie, Ereignis, Fraktion, Gegenstand, Ort, Überlieferung, Spezies | ja | ✅ |
+| Untertypen (z. B. Charakter → Held, Bösewicht, Magier, Gottheit, Titan, Bürger, Rebell, Amtsträger, Überlebender, Jäger, Heiler) | ja | ✅ |
+| Eigene Typen anlegen | ja | ⬜ |
+| Aliase (andere Namen) | ja | ✅ |
+| Titelbild | ja | ✅ |
+| Eigenschaften mit Art: Text, Zahl, Auswahl, Datum, Verweis auf Karte (alle oder nach Typ) | ja | ✅ |
+| Abschnitte mit Überschrift und Hinweistext | ja | ✅ |
+| Abschnitte nebeneinander (zweispaltig) | ja | ✅ |
+| Abschnitte verschieben, löschen | ja | ✅ |
+| Vorlagen anwenden, eigene Vorlage speichern | ja | ✅ |
+| Eingebettete Blöcke in einer Karte: Text, Medien, Wertblock, Landkarte, Leinwand, Zeitstrahl, Beziehungsbaum, Notiz | ja | ⬜ |
+| Verlinkung im Text (`[[Name]]`), Rückverweise | ja | ✅ |
+| Sichtbarkeit (Auge-Symbol: im Wiki zeigen/verbergen) | ja | ⬜ |
+
+### Eingebaute Vorlagen (eigene Formulierung)
+
+Charakter, NSC, Bösewicht, Ort, Stadt, Fraktion, Gottheit / Religion, Kreatur, Spezies, Gegenstand,
+Magiesystem, Kultur, Historisches Ereignis, Quest, Sitzung, Beziehung, Charakterbogen-Entwicklung.
+
+## 3. Werkzeuge
+
+| Werkzeug | vvd | Weltenbuch |
+|---|---|---|
+| **Zeitstrahl:** Ereignisse (Zeitpunkt) und Zeiträume (Epochen), zoombar, Hand-/Auswahlwerkzeug | ja | ⬜ |
+| Zeitstrahl-Einstellungen: Genauigkeit (Jahr/Monat/Tag), Datumsbereich, eigene Jahreszählung/Zeitalter, Monate, Tage & Wochen, Monde, Banner | ja | ⬜ |
+| Zeitstrahl-Kalenderansicht | ja | ⬜ |
+| **Beziehungsbaum:** Personen-Knoten (mit Karten verknüpft), Notizen, Text, Schlagworte, mehrere Blätter | ja | ⬜ |
+| Beziehungsarten mit Farbe und Linienstil; Vorlagen Familie / Unternehmen / Militär / Königshof / leer | ja | ⬜ |
+| **Leinwand:** unendliches Whiteboard mit Stift, Notizzetteln, Bildern, Karten-Kacheln, Formen, Pfeilen, Text, Rahmen | ja | ⬜ |
+| **Bildkarte:** eigenes Bild hochladen, Orte (Pins) und Zonen markieren, mit Karten verknüpfen | ja | ⬜ |
+| **Kartenmaler:** Gelände malen (Meer, Grasland, Acker, Wüste, Ödland, Wald, Nadelwald, Dschungel, Sumpf, Tundra, Gebirge), Pinselgröße in km, Flüsse, Wege, Pins, Regionen, Beschriftung, Ebenen, Maßstab, Größenvorgaben (Insel/Land/Kontinent/eigene) | ja (Beta) | ⬜ (vereinfacht, 2D) |
+| 3D-Ansicht des Kartenmalers | ja | ➖ vorerst |
+| **Notizen:** schnelle Notizzettel | ja | ⬜ |
+| **Welt-Graph:** alle Karten und Verknüpfungen als Netz | ja | ⬜ |
+| **5e Charakterbogen** | ja | ⬜ |
+| **5e Wertblock (Stat Block)** | ja | ⬜ |
+| Daggerheart-Charakterbogen und -Gegner, Call-of-Cthulhu-Bogen | ja | ⬜ (nach Bedarf) |
+| Werkstatt für eigene Werkzeuge (Code) | ja | ➖ |
+
+---
+
+## Reihenfolge
+
+1. **Karten 2.0** – Typen, Untertypen, Eigenschaften, Abschnitte, Vorlagen, Titelbild. ✅
+2. **Arbeitsfläche** – Startseite, Kontextmenü, Rückgängig, geteilte Ansicht mit Tabs.
+3. **Zeitstrahl** mit eigenem Kalender.
+4. **Beziehungsbaum** und **Welt-Graph**.
+5. **Bildkarte** mit Pins und Zonen.
+6. **Leinwand** und **Notizen**.
+7. **5e Charakterbogen** und **Wertblock**.
+8. **Blöcke in Karten** (Werkzeuge in eine Karte einbetten).
+9. **Kartenmaler** (2D-Gelände).
+10. **Wiki-Ansicht**.
