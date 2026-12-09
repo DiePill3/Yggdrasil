@@ -124,6 +124,7 @@ export async function loadWorld(world) {
   if (!(await exists(root))) throw new HttpError(404, 'Welt nicht gefunden');
   const ordner = [];
   const cards = [];
+  const dokumente = [];
   async function walk(rel) {
     const entries = await fs.readdir(path.join(root, rel), { withFileTypes: true });
     for (const e of entries) {
@@ -139,12 +140,25 @@ export async function loadWorld(world) {
         const text = parsed.text;
         if (!meta.titel) meta.titel = e.name.replace(/\.md$/i, '');
         cards.push({ id: childRel.replace(/\.md$/i, ''), ordner: rel, meta, text });
+      } else if (e.isFile() && e.name.endsWith(DOK_ENDUNG)) {
+        try {
+          const j = JSON.parse(await fs.readFile(path.join(root, childRel), 'utf8'));
+          dokumente.push({
+            id: childRel.slice(0, -DOK_ENDUNG.length),
+            ordner: rel,
+            art: j.art,
+            titel: j.titel || e.name.slice(0, -DOK_ENDUNG.length),
+            daten: j.daten ?? {},
+          });
+        } catch {
+          /* beschädigtes Dokument überspringen */
+        }
       }
     }
   }
   await walk('');
   ordner.sort((a, b) => a.localeCompare(b, 'de'));
-  return { ordner, cards };
+  return { ordner, cards, dokumente };
 }
 
 export async function createFolder(world, pfad) {
@@ -180,6 +194,46 @@ export async function saveCard(world, card) {
     await fs.rm(path.join(root, `${oldId}.md`), { force: true });
   }
   return { id: newId, ordner, meta, text: (card.text || '').trim() };
+}
+
+// ---------- Werkzeug-Dokumente (Beziehungsbaum, Zeitstrahl, ...) ----------
+
+const DOK_ENDUNG = '.wb.json';
+
+/** Legt ein Werkzeug-Dokument an oder aktualisiert es (Datei <titel>.wb.json). */
+export async function saveDokument(world, dok) {
+  const root = worldDir(world);
+  if (!(await exists(root))) throw new HttpError(404, 'Welt nicht gefunden');
+  const titel = String(dok.titel || '').trim();
+  if (!titel) throw new HttpError(400, 'Titel fehlt');
+  if (!dok.art) throw new HttpError(400, 'Art fehlt');
+  const ordner = cleanRel(dok.ordner, { allowEmpty: true });
+  const oldId = dok.id ? cleanRel(dok.id) : null;
+  const base = slugify(titel);
+  let newId = ordner ? `${ordner}/${base}` : base;
+  if (newId !== oldId) {
+    let n = 2;
+    while (await exists(path.join(root, newId + DOK_ENDUNG))) {
+      newId = ordner ? `${ordner}/${base}-${n}` : `${base}-${n}`;
+      n++;
+    }
+  }
+  const target = path.join(root, newId + DOK_ENDUNG);
+  await fs.mkdir(path.dirname(target), { recursive: true });
+  await fs.writeFile(target, JSON.stringify({ art: dok.art, titel, daten: dok.daten ?? {} }, null, 1), 'utf8');
+  if (oldId && oldId !== newId) await fs.rm(path.join(root, oldId + DOK_ENDUNG), { force: true });
+  return { id: newId, ordner, art: dok.art, titel, daten: dok.daten ?? {} };
+}
+
+export async function deleteDokument(world, id) {
+  const root = worldDir(world);
+  const rel = cleanRel(id);
+  const src = path.join(root, rel + DOK_ENDUNG);
+  if (!(await exists(src))) throw new HttpError(404, 'Dokument nicht gefunden');
+  const trash = path.join(root, TRASH);
+  await fs.mkdir(trash, { recursive: true });
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+  await fs.rename(src, path.join(trash, `${stamp}_${rel.replace(/\//g, '__')}${DOK_ENDUNG}`));
 }
 
 // ---------- Bilder ----------

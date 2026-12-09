@@ -1,0 +1,27 @@
+# Weltenbuch – Hinweise für Claude
+
+Lokales, quelloffenes Worldbuilding-Werkzeug (Vorbild: vvd.world). UI und Code-Bezeichner auf Deutsch.
+
+## Befehle
+- Node liegt unter `C:\Program Files\nodejs` – in Bash vorher `export PATH="/c/Program Files/nodejs:$PATH"`.
+- `npm run dev` – Server + Vite-Middleware auf http://127.0.0.1:5178 (Server-Änderungen brauchen Neustart, Frontend lädt heiß nach).
+- `npx tsc --noEmit -p .` – Typprüfung · `npm run build` – Typprüfung + Build nach `dist/`.
+- `npm run import -- <datei.md> <Welt> [--ersetzen]` – Markdown-Import.
+
+## Aufbau
+- `server/index.mjs` – HTTP-Routen `/api/welten/:w/{cards,ordner,dokumente,bilder,vorlagen}`.
+- `server/store.mjs` – Dateispeicher. Karten: `welten/<Welt>/<ordner>/<slug>.md` (YAML-Frontmatter + Markdown).
+  Werkzeug-Dokumente: `<slug>.wb.json` `{art, titel, daten}`. Versteckt: `.papierkorb`, `.bilder`, `.vorlagen`.
+  `normalizeMeta` stellt alte Karten beim Laden um.
+- `src/types.ts` – Kartentypen (`TYPEN`), Eigenschaften, `Dokument`/`DOK_ARTEN`.
+- `src/App.tsx` – Zustand, Ansichten (`leer|card|bearbeiten|dok`), Adresse `#/<Welt>/<id>` bzw. `#/<Welt>/~/<dok-id>`.
+- `src/components/` – CardView, CardEditor, Sidebar, Dialoge, Beziehungsbaum (+ BaumEinrichten).
+- `src/baum.ts` – Datenmodell Beziehungsbaum, Vorlagen, Auto-Anordnen, `bezuegeFuerKarte`.
+- `src/vorlagen.ts`, `src/abschnitte.ts`, `src/links.ts` – Kartenvorlagen, `## `-Abschnitte, `[[Wikilinks]]`.
+- `docs/BAUPLAN.md` – Funktionsliste mit Status und Reihenfolge der Ausbaustufen.
+
+## Regeln
+- Private Kampagnendaten (`welten/`, `transkripte/`, `sitzungen/`, `*_Kompendium.md`, `vvd_Eingabe.md`) nie committen – stehen in `.gitignore`.
+- Keine Texte, Vorlagen oder Marken von vvd übernehmen; eigene deutsche Formulierungen.
+- Commits auf `feat/grundversion`, mit Co-Authored-By-Zeile.
+- Neues Werkzeug (Zeitstrahl, Leinwand …): `DokArt` in `types.ts` erweitern, Komponente unter `src/components/`, in `App.tsx` bei `ansicht.art === 'dok'` einhängen.

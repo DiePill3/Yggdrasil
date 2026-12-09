@@ -13,6 +13,8 @@ import {
   createFolder,
   saveCard,
   deleteCard,
+  saveDokument,
+  deleteDokument,
   saveImage,
   readImage,
   listTemplates,
@@ -81,6 +83,15 @@ async function handleApi(req, res, url) {
     }
     if (req.method === 'DELETE') {
       await deleteCard(world, url.searchParams.get('id'));
+      return send(res, 200, { ok: true });
+    }
+  } else if (sub === 'dokumente') {
+    if (req.method === 'PUT') {
+      const { dokument } = await readBody(req);
+      return send(res, 200, await saveDokument(world, dokument || {}));
+    }
+    if (req.method === 'DELETE') {
+      await deleteDokument(world, url.searchParams.get('id'));
       return send(res, 200, { ok: true });
     }
   } else if (sub === 'bilder') {

@@ -1,13 +1,14 @@
 import { useState } from 'react';
-import type { Typ } from '../types';
-import { TYPEN } from '../types';
+import type { DokArt, Typ } from '../types';
+import { DOK_ARTEN, TYPEN } from '../types';
 
 interface Props {
   onWaehlen: (typ: Typ, untertyp?: string) => void;
+  onWerkzeug?: (art: DokArt) => void;
   onSchliessen: () => void;
 }
 
-export default function NeueKarteDialog({ onWaehlen, onSchliessen }: Props) {
+export default function NeueKarteDialog({ onWaehlen, onWerkzeug, onSchliessen }: Props) {
   const [suche, setSuche] = useState('');
   const [offen, setOffen] = useState<Typ | null>(null);
   const q = suche.toLowerCase();
@@ -61,6 +62,21 @@ export default function NeueKarteDialog({ onWaehlen, onSchliessen }: Props) {
                 </button>
               ))}
           </div>
+        )}
+        {onWerkzeug && !q && (
+          <>
+            <h4 className="dialog-gruppe">Werkzeuge</h4>
+            <div className="typ-raster">
+              {(Object.keys(DOK_ARTEN) as DokArt[]).map((a) => (
+                <div key={a} className="typ-zelle">
+                  <button className="typ-knopf" onClick={() => onWerkzeug(a)}>
+                    <span className="gross">{DOK_ARTEN[a].icon}</span>
+                    {DOK_ARTEN[a].label}
+                  </button>
+                </div>
+              ))}
+            </div>
+          </>
         )}
       </div>
     </div>

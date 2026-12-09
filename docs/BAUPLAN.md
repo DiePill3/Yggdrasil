@@ -53,7 +53,7 @@ Magiesystem, Kultur, Historisches Ereignis, Quest, Sitzung, Beziehung, Charakter
 | **Zeitstrahl:** Ereignisse (Zeitpunkt) und Zeiträume (Epochen), zoombar, Hand-/Auswahlwerkzeug | ja | ⬜ |
 | Zeitstrahl-Einstellungen: Genauigkeit (Jahr/Monat/Tag), Datumsbereich, eigene Jahreszählung/Zeitalter, Monate, Tage & Wochen, Monde, Banner | ja | ⬜ |
 | Zeitstrahl-Kalenderansicht | ja | ⬜ |
-| **Beziehungsbaum:** Personen-Knoten (mit Karten verknüpft), Notizen, Text, Schlagworte, mehrere Blätter | ja | ⬜ |
+| **Beziehungsbaum:** Personen-Knoten (mit Karten verknüpft), Notizen, Text, Schlagworte, mehrere Blätter | ja | ✅ (Vorlagen Familie, Kampagne, Gilde, Militär, Königshof; eigene Beziehungsarten mit Farbe, Linienart, Richtung; automatisch anordnen) |
 | Beziehungsarten mit Farbe und Linienstil; Vorlagen Familie / Unternehmen / Militär / Königshof / leer | ja | ⬜ |
 | **Leinwand:** unendliches Whiteboard mit Stift, Notizzetteln, Bildern, Karten-Kacheln, Formen, Pfeilen, Text, Rahmen | ja | ⬜ |
 | **Bildkarte:** eigenes Bild hochladen, Orte (Pins) und Zonen markieren, mit Karten verknüpfen | ja | ⬜ |
@@ -73,7 +73,7 @@ Magiesystem, Kultur, Historisches Ereignis, Quest, Sitzung, Beziehung, Charakter
 1. **Karten 2.0** – Typen, Untertypen, Eigenschaften, Abschnitte, Vorlagen, Titelbild. ✅
 2. **Arbeitsfläche** – Startseite, Kontextmenü, Rückgängig, geteilte Ansicht mit Tabs.
 3. **Zeitstrahl** mit eigenem Kalender.
-4. **Beziehungsbaum** und **Welt-Graph**.
+4. **Beziehungsbaum** ✅ und **Welt-Graph** ⬜.
 5. **Bildkarte** mit Pins und Zonen.
 6. **Leinwand** und **Notizen**.
 7. **5e Charakterbogen** und **Wertblock**.

@@ -1,3 +1,4 @@
+import type { BaumBezug } from '../baum';
 import type { MouseEvent } from 'react';
 import type { Card, Eigenschaft } from '../types';
 import { typInfo } from '../types';
@@ -16,6 +17,8 @@ interface Props {
   onBearbeiten: () => void;
   onLoeschen: () => void;
   onDuplizieren: () => void;
+  baumBezuege?: BaumBezug[];
+  onDokOeffnen?: (id: string) => void;
 }
 
 export function NameLink({ name, resolve, onLink }: { name: string; resolve: Resolve; onLink: (n: string) => void }) {
@@ -138,6 +141,25 @@ export default function CardView(p: Props) {
             {meta.beziehungen.map((b, i) => (
               <li key={i}>
                 <span className="art">{b.art}</span> <NameLink name={b.zu} resolve={resolve} onLink={p.onLink} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {p.baumBezuege && p.baumBezuege.length > 0 && (
+        <section>
+          <h3>Im Beziehungsbaum</h3>
+          <ul className="beziehungen">
+            {p.baumBezuege.map((b, i) => (
+              <li key={i}>
+                <span className="art" style={{ borderColor: b.art.farbe, color: b.art.farbe }}>
+                  {b.art.gerichtet ? (b.vonSeite ? `${b.art.name} von` : `hat als ${b.art.name}`) : b.art.name}
+                </span>{' '}
+                <NameLink name={b.andere} resolve={resolve} onLink={p.onLink} />{' '}
+                <button className="link-knopf leise" onClick={() => p.onDokOeffnen?.(b.baumId)}>
+                  🌳 {b.baumTitel}
+                </button>
               </li>
             ))}
           </ul>

@@ -206,3 +206,72 @@ input.voll { width: 100%; margin-bottom: 12px; }
 .vorschau-abschnitte > div.halb { grid-column: auto; }
 .vorschau-abschnitte h4 { font-family: Georgia, serif; margin: 10px 0 2px; border-bottom: 1px solid var(--rand); padding-bottom: 2px; }
 .vorschau-abschnitte p { margin: 2px 0; font-size: 0.9em; }
+
+/* ---------- Beziehungsbaum ---------- */
+.inhalt.voll { padding: 0; overflow: hidden; display: flex; }
+.knoepfe.rechts { justify-content: flex-end; }
+.link-knopf { background: none; border: none; padding: 0; color: var(--akzent); cursor: pointer; text-align: left; }
+.link-knopf:hover { text-decoration: underline; }
+.vorlagen-liste { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; }
+.vorlage-zeile { display: flex; gap: 12px; align-items: center; text-align: left; padding: 8px 12px; border: 1px solid var(--rand); border-radius: 8px; background: var(--panel); cursor: pointer; }
+.vorlage-zeile.aktiv { border-color: var(--akzent); background: var(--akzent-hell); }
+.arten-liste { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; }
+.art-zeile { display: flex; gap: 6px; align-items: center; }
+.art-zeile input:not([type]) { flex: 1; min-width: 0; }
+.art-zeile input[type=color] { width: 34px; height: 28px; padding: 0; border: none; background: none; }
+.linien-muster { flex: none; }
+
+.werkzeug { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.werkzeug-kopf { display: flex; gap: 10px; align-items: center; padding: 8px 14px; border-bottom: 1px solid var(--rand); background: var(--panel); }
+.werkzeug-titel { flex: 1; font-size: 1.2em; font-weight: 600; border: 1px solid transparent; background: none; padding: 3px 6px; border-radius: 6px; }
+.werkzeug-titel:hover, .werkzeug-titel:focus { border-color: var(--rand); }
+.speicher-status { font-size: .85em; color: var(--leise); white-space: nowrap; }
+.speicher-status.ungespeichert { color: var(--akzent); }
+.werkzeug-rumpf { flex: 1; position: relative; overflow: hidden; }
+
+.baum-flaeche { width: 100%; height: 100%; display: block; touch-action: none; user-select: none; cursor: default; }
+.baum-flaeche.werkzeug-hand { cursor: grab; }
+.baum-flaeche.werkzeug-verbinden foreignObject { cursor: crosshair; }
+.baum-flaeche .punkt { fill: var(--rand); }
+.baum-flaeche foreignObject { overflow: visible; }
+.baum-kante { cursor: pointer; }
+.kanten-label-bg { fill: var(--bg); stroke: var(--rand); }
+.kanten-label { font-size: 11px; font-weight: 600; }
+
+.baum-person { box-sizing: border-box; height: 100%; display: flex; gap: 8px; align-items: center; padding: 6px 10px; background: var(--panel); border: 1.5px solid var(--rand); border-radius: 12px; box-shadow: 0 1px 4px #0002; cursor: grab; overflow: hidden; }
+.baum-person img, .baum-person .avatar { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; flex: none; display: grid; place-items: center; background: var(--akzent-hell); font-size: 20px; }
+.baum-person .namen { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.baum-person .namen b, .baum-person .namen small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.baum-person small { color: var(--leise); font-size: .78em; }
+.baum-person .schlagworte { color: var(--akzent); }
+.baum-person.fehlt { border-style: dashed; }
+.baum-person.gewaehlt, .baum-notiz.gewaehlt, .baum-text.gewaehlt { border-color: var(--akzent); box-shadow: 0 0 0 3px var(--akzent-hell); }
+.baum-person.quelle { border-color: var(--akzent); border-width: 3px; }
+.baum-notiz { box-sizing: border-box; height: 100%; padding: 8px 10px; border-radius: 4px; color: #2b2620; font-size: .9em; white-space: pre-wrap; overflow: hidden; border: 1.5px solid transparent; box-shadow: 0 2px 5px #0003; cursor: grab; }
+.baum-text { box-sizing: border-box; height: 100%; font-size: 1.15em; font-weight: 600; border: 1.5px dashed transparent; border-radius: 4px; white-space: nowrap; cursor: grab; }
+
+.baum-leer { position: absolute; top: 38%; left: 50%; transform: translate(-50%, -50%); text-align: center; }
+.baum-hinweis { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); background: var(--akzent); color: var(--bg); padding: 6px 14px; border-radius: 16px; font-size: .9em; }
+.baum-legende { position: absolute; top: 12px; left: 12px; display: flex; flex-direction: column; gap: 2px; background: var(--panel); border: 1px solid var(--rand); border-radius: 8px; padding: 6px; max-height: 60%; overflow: auto; }
+.baum-legende button { display: flex; align-items: center; gap: 6px; background: none; border: 1px solid transparent; border-radius: 5px; padding: 2px 6px; font-size: .85em; cursor: pointer; text-align: left; }
+.baum-legende button:hover { background: var(--akzent-hell); }
+.baum-legende button.aktiv { border-color: var(--akzent); }
+.baum-werkzeuge { position: absolute; bottom: 52px; left: 50%; transform: translateX(-50%); display: flex; gap: 4px; align-items: center; background: var(--panel); border: 1px solid var(--rand); border-radius: 10px; padding: 5px; box-shadow: 0 2px 10px #0003; white-space: nowrap; }
+.baum-werkzeuge button { min-width: 32px; }
+.baum-werkzeuge button.aktiv { background: var(--akzent); color: var(--bg); border-color: var(--akzent); }
+.baum-werkzeuge .trenner { width: 1px; height: 22px; background: var(--rand); margin: 0 3px; }
+.baum-werkzeuge .zoom-wert { font-size: .8em; color: var(--leise); min-width: 38px; text-align: center; }
+.baum-blaetter { position: absolute; bottom: 0; left: 0; right: 0; display: flex; gap: 2px; padding: 6px 10px; background: var(--panel); border-top: 1px solid var(--rand); overflow-x: auto; }
+.baum-blaetter button { border-radius: 6px 6px 0 0; }
+.baum-blaetter button.aktiv { background: var(--akzent-hell); border-color: var(--akzent); font-weight: 600; }
+.baum-panel { position: absolute; top: 12px; right: 12px; width: 260px; max-height: calc(100% - 110px); overflow: auto; background: var(--panel); border: 1px solid var(--rand); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 2px 10px #0003; }
+.baum-panel h3 { margin: 0; }
+.baum-panel h4 { margin: 6px 0 0; font-size: .9em; color: var(--leise); }
+.baum-panel label { display: flex; flex-direction: column; gap: 3px; font-size: .85em; color: var(--leise); }
+.baum-panel input, .baum-panel select, .baum-panel textarea { color: var(--text); }
+.baum-panel p { margin: 0; }
+.panel-liste { list-style: none; margin: 0; padding: 0; font-size: .9em; display: flex; flex-direction: column; gap: 3px; }
+.farbwahl { display: flex; gap: 6px; }
+.farbwahl button { width: 26px; height: 26px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
+.farbwahl button.aktiv { border-color: var(--text); }
+.personen-liste { max-height: 320px; overflow: auto; display: flex; flex-direction: column; gap: 2px; margin: 8px 0; }

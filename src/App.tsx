@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from './api';
 import { buildBacklinks, buildIndex } from './links';
-import type { Card, Meta, Typ, Welt } from './types';
+import type { Card, DokArt, Dokument, Meta, Typ, Welt } from './types';
 import { TYPEN } from './types';
 import type { Vorlage } from './vorlagen';
 import { EINGEBAUTE_VORLAGEN, alsVorlage } from './vorlagen';
@@ -10,24 +10,37 @@ import CardView from './components/CardView';
 import CardEditor from './components/CardEditor';
 import NeueKarteDialog from './components/NeueKarteDialog';
 import VorlagenDialog from './components/VorlagenDialog';
+import Beziehungsbaum from './components/Beziehungsbaum';
+import BaumEinrichten from './components/BaumEinrichten';
+import { baumDaten, bezuegeFuerKarte, neuerBaum } from './baum';
 
-type Ansicht = { art: 'leer' } | { art: 'card'; id: string } | { art: 'bearbeiten'; card: Partial<Card> };
+type Ansicht =
+  | { art: 'leer' }
+  | { art: 'card'; id: string }
+  | { art: 'bearbeiten'; card: Partial<Card> }
+  | { art: 'dok'; id: string; schluessel: string };
 
+/** Adresse: #/<Welt>/<Karten-ID> oder #/<Welt>/~/<Dokument-ID> */
 function readHash() {
   const [, welt, ...rest] = decodeURIComponent(location.hash.slice(1)).split('/');
-  return { welt: welt || '', id: rest.join('/') };
+  const dok = rest[0] === '~';
+  return { welt: welt || '', id: (dok ? rest.slice(1) : rest).join('/'), dok };
 }
+
+const ansichtAusHash = (h: ReturnType<typeof readHash>): Ansicht =>
+  !h.id ? { art: 'leer' } : h.dok ? { art: 'dok', id: h.id, schluessel: h.id } : { art: 'card', id: h.id };
 
 export default function App() {
   const [welten, setWelten] = useState<string[]>([]);
   const [welt, setWelt] = useState('');
-  const [daten, setDaten] = useState<Welt>({ ordner: [], cards: [] });
+  const [daten, setDaten] = useState<Welt>({ ordner: [], cards: [], dokumente: [] });
   const [eigeneVorlagen, setEigeneVorlagen] = useState<Vorlage[]>([]);
   const [ansicht, setAnsicht] = useState<Ansicht>({ art: 'leer' });
   const [suche, setSuche] = useState('');
   const [typFilter, setTypFilter] = useState<Typ | ''>('');
   const [fehler, setFehler] = useState('');
   const [neueKarte, setNeueKarte] = useState<{ ordner: string } | null>(null);
+  const [baumNeu, setBaumNeu] = useState<{ ordner: string } | null>(null);
   const [vorlagenFuer, setVorlagenFuer] = useState<((v: Vorlage) => void) | null>(null);
 
   const melde = (e: unknown) => setFehler(e instanceof Error ? e.message : String(e));
@@ -52,7 +65,7 @@ export default function App() {
         const h = readHash();
         const start = liste.includes(h.welt) ? h.welt : liste[0] || '';
         setWelt(start);
-        if (h.id && start === h.welt) setAnsicht({ art: 'card', id: h.id });
+        if (h.id && start === h.welt) setAnsicht(ansichtAusHash(h));
       })
       .catch(melde);
   }, []);
@@ -62,14 +75,14 @@ export default function App() {
   }, [welt, ladeWelt]);
 
   // Beim Wechsel der Ansicht nach oben scrollen
-  const ansichtSchluessel = ansicht.art === 'card' ? ansicht.id : ansicht.art;
+  const ansichtSchluessel = ansicht.art === 'card' || ansicht.art === 'dok' ? ansicht.id : ansicht.art;
   useEffect(() => {
     document.querySelector('.inhalt')?.scrollTo(0, 0);
   }, [ansichtSchluessel]);
 
   useEffect(() => {
     if (!welt) return;
-    const ziel = `#/${welt}${ansicht.art === 'card' ? '/' + ansicht.id : ''}`;
+    const ziel = `#/${welt}${ansicht.art === 'card' ? '/' + ansicht.id : ansicht.art === 'dok' ? '/~/' + ansicht.id : ''}`;
     if (decodeURIComponent(location.hash) !== ziel) history.pushState(null, '', ziel);
   }, [welt, ansicht]);
 
@@ -77,7 +90,7 @@ export default function App() {
     const onPop = () => {
       const h = readHash();
       if (h.welt && h.welt !== welt) setWelt(h.welt);
-      setAnsicht(h.id ? { art: 'card', id: h.id } : { art: 'leer' });
+      setAnsicht(ansichtAusHash(h));
     };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
@@ -86,6 +99,18 @@ export default function App() {
   const resolve = useMemo(() => buildIndex(daten.cards), [daten.cards]);
   const backlinks = useMemo(() => buildBacklinks(daten.cards, resolve), [daten.cards, resolve]);
   const aktiveCard = ansicht.art === 'card' ? daten.cards.find((c) => c.id === ansicht.id) : undefined;
+  const aktivesDok = ansicht.art === 'dok' ? daten.dokumente.find((d) => d.id === ansicht.id) : undefined;
+  const baeume = useMemo(
+    () =>
+      daten.dokumente
+        .filter((d) => d.art === 'beziehungsbaum')
+        .map((d) => ({ id: d.id, titel: d.titel, daten: baumDaten(d.daten) })),
+    [daten.dokumente],
+  );
+  const baumBezuege = useMemo(
+    () => (aktiveCard ? bezuegeFuerKarte(aktiveCard.meta.titel, baeume, (name) => resolve(name)?.id === aktiveCard.id) : []),
+    [aktiveCard, baeume, resolve],
+  );
   const alleVorlagen = useMemo(() => [...eigeneVorlagen, ...EINGEBAUTE_VORLAGEN], [eigeneVorlagen]);
 
   // Taste E öffnet die angezeigte Karte zum Bearbeiten, N legt eine neue an
@@ -97,14 +122,14 @@ export default function App() {
         e.preventDefault();
         setAnsicht({ art: 'bearbeiten', card: aktiveCard });
       }
-      if (e.key === 'n' && welt) {
+      if (e.key === 'n' && welt && ansicht.art !== 'dok') {
         e.preventDefault();
         setNeueKarte({ ordner: aktiveCard?.ordner ?? '' });
       }
     };
     window.addEventListener('keydown', taste);
     return () => window.removeEventListener('keydown', taste);
-  }, [aktiveCard, welt]);
+  }, [aktiveCard, welt, ansicht.art]);
 
   const oeffneName = (name: string, vorlage?: Partial<Card>) => {
     const c = resolve(name);
@@ -152,6 +177,50 @@ export default function App() {
     if (!confirm(`„${card.meta.titel}“ in den Papierkorb der Welt verschieben?`)) return;
     try {
       await api.loeschen(welt, card.id);
+      await ladeWelt(welt);
+      setAnsicht({ art: 'leer' });
+    } catch (e) {
+      melde(e);
+    }
+  };
+
+  const werkzeugAnlegen = (art: DokArt) => {
+    if (art === 'beziehungsbaum') setBaumNeu({ ordner: neueKarte?.ordner ?? '' });
+    setNeueKarte(null);
+  };
+
+  const baumAnlegen = async (arten: Parameters<typeof neuerBaum>[0]) => {
+    try {
+      const d = await api.dokumentSpeichern(welt, {
+        art: 'beziehungsbaum',
+        titel: 'Neuer Beziehungsbaum',
+        ordner: baumNeu?.ordner ?? '',
+        daten: neuerBaum(arten),
+      });
+      setBaumNeu(null);
+      await ladeWelt(welt);
+      setAnsicht({ art: 'dok', id: d.id, schluessel: d.id });
+    } catch (e) {
+      melde(e);
+    }
+  };
+
+  /** Speichert ein Werkzeug-Dokument, ohne die Ansicht neu aufzubauen. */
+  const dokSpeichern = async (d: Dokument) => {
+    try {
+      const neu = await api.dokumentSpeichern(welt, d);
+      setDaten((alt) => ({ ...alt, dokumente: [...alt.dokumente.filter((x) => x.id !== d.id), neu] }));
+      if (neu.id !== d.id) setAnsicht((a) => (a.art === 'dok' && a.id === d.id ? { ...a, id: neu.id } : a));
+    } catch (e) {
+      melde(e);
+      throw e;
+    }
+  };
+
+  const dokLoeschen = async (d: Dokument) => {
+    if (!confirm(`„${d.titel}“ in den Papierkorb der Welt verschieben?`)) return;
+    try {
+      await api.dokumentLoeschen(welt, d.id);
       await ladeWelt(welt);
       setAnsicht({ art: 'leer' });
     } catch (e) {
@@ -253,13 +322,16 @@ export default function App() {
             suche={suche}
             typFilter={typFilter}
             aktivId={aktiveCard?.id}
+            aktivDokId={aktivesDok?.id}
             onOeffnen={(id) => setAnsicht({ art: 'card', id })}
+            onDokOeffnen={(id) => setAnsicht({ art: 'dok', id, schluessel: id })}
+            onNeuerBaum={(ordner = '') => setBaumNeu({ ordner })}
             onNeueCard={(ordner = '') => setNeueKarte({ ordner })}
             onNeuerOrdner={ordnerAnlegen}
           />
         ) : null}
 
-        <main className="inhalt">
+        <main className={ansicht.art === 'dok' ? 'inhalt voll' : 'inhalt'}>
           {!welt && (
             <div className="leer">
               <h2>Willkommen im Weltenbuch</h2>
@@ -280,6 +352,10 @@ export default function App() {
                     {TYPEN[t].label}
                   </button>
                 ))}
+                <button className="typ-knopf" onClick={() => setBaumNeu({ ordner: '' })}>
+                  <span className="gross">🌳</span>
+                  Beziehungsbaum
+                </button>
               </div>
               <p className="leise">
                 Tastenkürzel: <kbd>N</kbd> neue Karte · <kbd>E</kbd> bearbeiten · <kbd>Strg</kbd>+<kbd>S</kbd> speichern
@@ -302,6 +378,25 @@ export default function App() {
               onBearbeiten={() => setAnsicht({ art: 'bearbeiten', card: aktiveCard })}
               onLoeschen={() => loeschen(aktiveCard)}
               onDuplizieren={() => duplizieren(aktiveCard)}
+              baumBezuege={baumBezuege}
+              onDokOeffnen={(id) => setAnsicht({ art: 'dok', id, schluessel: id })}
+            />
+          )}
+          {ansicht.art === 'dok' && !aktivesDok && welt && (
+            <div className="leer">
+              <p>Dieses Dokument gibt es nicht (mehr).</p>
+            </div>
+          )}
+          {ansicht.art === 'dok' && aktivesDok?.art === 'beziehungsbaum' && (
+            <Beziehungsbaum
+              key={ansicht.schluessel}
+              welt={welt}
+              dokument={aktivesDok}
+              cards={daten.cards}
+              resolve={resolve}
+              onSpeichern={dokSpeichern}
+              onKarteOeffnen={(name) => oeffneName(name)}
+              onLoeschen={() => dokLoeschen(aktivesDok)}
             />
           )}
           {ansicht.art === 'bearbeiten' && (
@@ -322,7 +417,10 @@ export default function App() {
         </main>
       </div>
 
-      {neueKarte && <NeueKarteDialog onWaehlen={neueCardAnlegen} onSchliessen={() => setNeueKarte(null)} />}
+      {neueKarte && (
+        <NeueKarteDialog onWaehlen={neueCardAnlegen} onWerkzeug={werkzeugAnlegen} onSchliessen={() => setNeueKarte(null)} />
+      )}
+      {baumNeu && <BaumEinrichten onFertig={baumAnlegen} onSchliessen={() => setBaumNeu(null)} />}
       {vorlagenFuer && (
         <VorlagenDialog
           vorlagen={alleVorlagen}
