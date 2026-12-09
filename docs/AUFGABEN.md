@@ -78,3 +78,32 @@ Gesamtüberblick über alle Funktionen: [BAUPLAN.md](BAUPLAN.md). Projektaufbau:
 ## J · Blöcke in Karten einbetten  (später, nach A–G)
 - In einer Karte Blöcke einfügen, die Werkzeug-Dokumente anzeigen (Zeitstrahl, Beziehungsbaum, Bildkarte,
   Leinwand, Wertblock …) sowie Medien- und Notizblöcke. Setzt voraus, dass die Werkzeuge zusammengeführt sind.
+
+---
+
+# Nacharbeiten nach dem Zusammenführen (Stand 10.12.2026)
+
+A–H sind in `feat/grundversion` zusammengeführt. Typprüfung und Build laufen fehlerfrei, alle acht Werkzeuge
+öffnen ohne Konsolenfehler, die Panax-Welt lädt (120 Karten). Offen sind diese kleinen Aufgaben.
+Sie arbeiten **direkt auf `feat/grundversion` im Hauptordner** – deshalb **nacheinander** ausführen, nicht gleichzeitig.
+Testen immer mit `PORT=519x WELTENBUCH_DATA=<Scratch-Ordner> npm run dev`, nie mit `welten/Panax` schreiben.
+
+## K1 · Kleinfehler
+- Nach dem Wiki (`#/wiki/<Welt>`) bleibt der Fenstertitel „<Welt> – Wiki“ stehen, auch in der normalen Ansicht → Titel zurücksetzen bzw. passend zur Ansicht setzen.
+- Ein Beziehungsbaum ohne Beziehungsarten (z. B. leere `daten`) lässt sich nicht verbinden → in `baumDaten` Standardarten ergänzen oder Einrichtungsdialog anbieten.
+- Prüfen, ob die anderen Werkzeuge beim Öffnen mit leeren `daten` sofort speichern, obwohl nichts geändert wurde („● ungespeichert“ direkt nach dem Öffnen) – nur speichern, wenn sich etwas geändert hat.
+
+## K2 · Zeitstrahl fertig testen
+Die Zeitstrahl-Sitzung hat Einstellungsdialog, Kalenderansicht, Ziehen von Einträgen und den Abschnitt auf den Karten nicht im Browser getestet. Durchtesten und Fehler beheben.
+
+## K3 · Gesamttest der Arbeitsfläche mit allen Werkzeugen
+Durchspielen und Fehler beheben: jedes Werkzeug über „Neue Karte → Werkzeuge“ anlegen; Kontextmenü auf Dokumenten (Umbenennen, Duplizieren, Verschieben, Löschen + Rückgängig, Papierkorb); Werkzeuge in Tabs und in der geteilten Ansicht; Welt-Graph mit Beziehungsbaum-Kanten; Wiki-Export; schmales Fenster.
+
+## K4 · Ladezeit: Werkzeuge nachladen
+Der Build warnt vor einem 590-kB-Bundle. Werkzeug-Komponenten, Welt-Graph und Wiki mit `React.lazy` + `Suspense` nachladen, so dass der Start-Chunk deutlich kleiner wird.
+
+## K5 · README aktualisieren
+`README.md` beschreibt nur die Grundversion. Funktionen, Werkzeuge, Tastenkürzel, Datenablage (`.wb.json`, `.papierkorb`, `.bilder`, `.vorlagen`, `.typen.json`) und Start/Build ergänzen. Keine privaten Kampagnendaten nennen.
+
+## J · Blöcke in Karten einbetten (jetzt möglich)
+Siehe Abschnitt J oben. Größer als K1–K5 – als letztes.
