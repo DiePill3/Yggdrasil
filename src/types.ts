@@ -51,7 +51,7 @@ export interface Card {
   text: string;
 }
 
-export type DokArt = 'beziehungsbaum' | 'charakterbogen5e' | 'wertblock5e';
+export type DokArt = 'beziehungsbaum' | 'zeitstrahl' | 'bildkarte' | 'leinwand' | 'notizen' | 'charakterbogen5e' | 'wertblock5e';
 
 /** Ein Werkzeug-Dokument (Beziehungsbaum, später Zeitstrahl, Landkarte, Leinwand …) */
 export interface Dokument {
@@ -60,10 +60,18 @@ export interface Dokument {
   art: DokArt;
   titel: string;
   daten: unknown;
+  /** Oben in der Seitenleiste und auf der Startseite */
+  angeheftet?: boolean;
+  /** Nicht im Wiki zeigen */
+  verborgen?: boolean;
 }
 
 export const DOK_ARTEN: Record<DokArt, { label: string; icon: string }> = {
   beziehungsbaum: { label: 'Beziehungsbaum', icon: '🌳' },
+  zeitstrahl: { label: 'Zeitstrahl', icon: '⏳' },
+  bildkarte: { label: 'Bildkarte', icon: '🗺️' },
+  leinwand: { label: 'Leinwand', icon: '🎨' },
+  notizen: { label: 'Notizen', icon: '📌' },
   charakterbogen5e: { label: '5e Charakterbogen', icon: '🧙' },
   wertblock5e: { label: '5e Wertblock', icon: '🐉' },
 };
