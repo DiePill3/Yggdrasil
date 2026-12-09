@@ -14,11 +14,12 @@ Legende: ✅ fertig · 🚧 in Arbeit · ⬜ geplant · ➖ bewusst weggelassen 
 | Mehrere Welten, Welt wechseln | Weltauswahl oben links | ✅ |
 | Seitenleiste mit Ordnern, aufklappbar | ja | ✅ |
 | Dokumentsuche | ja | ✅ |
-| Kontextmenü: Öffnen, Umbenennen, Duplizieren, In Ordner verschieben, Anheften, Vor Wiki verbergen, Löschen | ja | ⬜ |
-| Löschen = Archiv mit „Rückgängig“ | ja | ✅ Papierkorb · ⬜ Rückgängig-Knopf |
-| Mehrfachauswahl („Auswählen“) | ja | ⬜ |
-| Mehrere Dokumente nebeneinander (geteilte Ansicht), Tabs | ja | ⬜ |
-| Startseite mit Schnellzugriff auf die Werkzeuge | ja | ⬜ |
+| Kontextmenü: Öffnen, Umbenennen, Duplizieren, In Ordner verschieben, Anheften, Vor Wiki verbergen, Löschen | ja | ✅ (auch Ordner umbenennen/verschieben/löschen) |
+| Löschen = Archiv mit „Rückgängig“ | ja | ✅ Papierkorb mit eigener Ansicht · ✅ Rückgängig-Leiste |
+| Mehrfachauswahl („Auswählen“) | ja | ✅ Strg-/Umschalt-Klick |
+| Mehrere Dokumente nebeneinander (geteilte Ansicht), Tabs | ja | ✅ |
+| Startseite mit Schnellzugriff auf die Werkzeuge | ja | ✅ angeheftet, zuletzt geöffnet |
+| Seitenleiste ein-/ausklappbar (schmale Fenster) | – | ✅ |
 | Import „von überall“ | ja | ✅ Markdown-Anleitung · ⬜ weitere Formate |
 | Wiki-Ansicht (Lesemodus für Spieler) | ja | ⬜ |
 | Veröffentlichen, Mitspieler einladen, Konten | ja | ➖ |
@@ -50,9 +51,9 @@ Magiesystem, Kultur, Historisches Ereignis, Quest, Sitzung, Beziehung, Charakter
 
 | Werkzeug | vvd | Weltenbuch |
 |---|---|---|
-| **Zeitstrahl:** Ereignisse (Zeitpunkt) und Zeiträume (Epochen), zoombar, Hand-/Auswahlwerkzeug | ja | ⬜ |
-| Zeitstrahl-Einstellungen: Genauigkeit (Jahr/Monat/Tag), Datumsbereich, eigene Jahreszählung/Zeitalter, Monate, Tage & Wochen, Monde, Banner | ja | ⬜ |
-| Zeitstrahl-Kalenderansicht | ja | ⬜ |
+| **Zeitstrahl:** Ereignisse (Zeitpunkt) und Zeiträume (Epochen), zoombar, Hand-/Auswahlwerkzeug | ja | ✅ |
+| Zeitstrahl-Einstellungen: Genauigkeit (Jahr/Monat/Tag), Datumsbereich, eigene Jahreszählung/Zeitalter, Monate, Tage & Wochen, Monde, Banner | ja | ✅ |
+| Zeitstrahl-Kalenderansicht | ja | ✅ |
 | **Beziehungsbaum:** Personen-Knoten (mit Karten verknüpft), Notizen, Text, Schlagworte, mehrere Blätter | ja | ✅ (Vorlagen Familie, Kampagne, Gilde, Militär, Königshof; eigene Beziehungsarten mit Farbe, Linienart, Richtung; automatisch anordnen) |
 | Beziehungsarten mit Farbe und Linienstil; Vorlagen Familie / Unternehmen / Militär / Königshof / leer | ja | ✅ |
 | **Leinwand:** unendliches Whiteboard mit Stift, Notizzetteln, Bildern, Karten-Kacheln, Formen, Pfeilen, Text, Rahmen | ja | ⬜ |

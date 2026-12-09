@@ -6,6 +6,8 @@ import type { Resolve } from '../links';
 import { renderMarkdown } from '../links';
 import { zerlege, zeilen } from '../abschnitte';
 import { api } from '../api';
+import type { ZeitBezug } from '../zeitstrahl';
+import { ZeitstrahlBezuege } from './ZeitstrahlTeile';
 
 interface Props {
   welt: string;
@@ -18,6 +20,7 @@ interface Props {
   onLoeschen: () => void;
   onDuplizieren: () => void;
   baumBezuege?: BaumBezug[];
+  zeitBezuege?: ZeitBezug[];
   onDokOeffnen?: (id: string) => void;
 }
 
@@ -165,6 +168,8 @@ export default function CardView(p: Props) {
           </ul>
         </section>
       )}
+
+      {p.zeitBezuege && <ZeitstrahlBezuege bezuege={p.zeitBezuege} onDokOeffnen={p.onDokOeffnen} />}
 
       {meta.verknuepfungen && meta.verknuepfungen.length > 0 && (
         <section>
