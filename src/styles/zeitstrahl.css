@@ -77,12 +77,14 @@
 /* Kalenderansicht */
 .zs-kalender-rahmen { position: absolute; inset: 0; overflow: auto; padding: 16px 20px 110px; }
 .zs-kalender { max-width: 1100px; margin: 0 auto; }
+.zs-kalender-rahmen.mit-panel { padding-right: 320px; }
+@media (max-width: 900px) { .zs-kalender-rahmen.mit-panel { padding-right: 20px; } }
 .zs-kal-leiste { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
 .zs-kal-leiste h2 { margin: 0 8px; font-family: Georgia, serif; min-width: 220px; text-align: center; }
 .zs-kal-ungenau { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
 .zs-kal-raster { display: grid; gap: 1px; background: var(--rand); border: 1px solid var(--rand); border-radius: 8px; overflow: hidden; }
 .zs-kal-wochentag { background: var(--panel); text-align: center; font-size: .8em; font-weight: 600; color: var(--leise); padding: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.zs-kal-tag { background: var(--bg); min-height: 92px; padding: 4px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.zs-kal-tag { user-select: none; background: var(--bg); min-height: 92px; padding: 4px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .zs-kal-tag.zs-kal-leer { background: var(--panel); opacity: .5; }
 .zs-kal-kopf { display: flex; justify-content: space-between; align-items: center; font-size: .9em; }
 .zs-monde { font-size: .85em; letter-spacing: 1px; }

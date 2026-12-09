@@ -288,22 +288,37 @@ export const mondPhasenName = (phase: number) => PHASEN_NAMEN[Math.round(phase *
 
 // ---------------------------------------------------------------- Karten
 
+const esc = (x: string) => x.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** Wort oder Kürzel steht für sich (nicht mitten in einem anderen Wort), auch bei Kürzeln wie „n. Gr.“ */
+const enthaelt = (s: string, wort: string) => new RegExp(`(?<![\\p{L}\\d])${esc(wort)}(?![\\p{L}\\d])`, 'iu').test(s);
+
+/**
+ * Rechnet eine Jahreszahl aus einem Kartentext in ein absolutes Jahr um – passend zur Anzeige (`jahrText`):
+ * Mit Kürzel oder Name gilt dieses Zeitalter, ohne Angabe das jüngste; „50 vor AR“ zählt vom ersten zurück.
+ */
+function jahrAusText(k: Kalender, s: string, n: number): number {
+  const alle = zeitalterSortiert(k);
+  if (!alle.length) return n;
+  const erstes = alle[0];
+  if ([erstes.kuerzel, erstes.name].some((w) => w?.trim() && new RegExp(`vor\\s+${esc(w)}(?![\\p{L}\\d])`, 'iu').test(s))) return erstes.beginn - n;
+  const z = [...alle].reverse().find((x) => (x.kuerzel?.trim() && enthaelt(s, x.kuerzel)) || (x.name?.trim() && enthaelt(s, x.name))) ?? alle[alle.length - 1];
+  return z.beginn + n - 1;
+}
+
 /** Versucht, aus einem Datumstext einer Karte ein Datum im eigenen Kalender zu lesen. */
 export function datumAusText(k: Kalender, text: string): Datum | undefined {
   const s = text.trim();
   if (!s) return undefined;
+  const monat = (x: number) => Math.min(Math.max(1, x), k.monate.length);
   let m = s.match(/^(\d{1,2})\.\s*(\d{1,2})\.\s*(-?\d+)/);
-  if (m) return { j: +m[3], m: +m[2], t: +m[1] };
-  m = s.match(/^(\d{1,2})[./](-?\d{3,})$/);
-  if (m) return { j: +m[2], m: +m[1] };
+  if (m) return { j: jahrAusText(k, s, +m[3]), m: monat(+m[2]), t: Math.max(1, +m[1]) };
+  m = s.match(/^(\d{1,2})[./](-?\d{3,})(?!\d)/);
+  if (m) return { j: jahrAusText(k, s, +m[2]), m: monat(+m[1]) };
   const klein = s.toLowerCase();
   const mi = k.monate.findIndex((mo) => mo.name && klein.includes(mo.name.toLowerCase()));
   const zahlen = [...s.matchAll(/-?\d+/g)].map((x) => +x[0]);
   if (!zahlen.length) return undefined;
-  // Zeitalter-Kürzel im Text: Jahr relativ zum Zeitalter
-  const zeitalter = zeitalterSortiert(k).find((z) => z.kuerzel && new RegExp(`\\b${z.kuerzel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(s));
-  const jahrRoh = zahlen[zahlen.length - 1];
-  const j = zeitalter ? zeitalter.beginn + jahrRoh - 1 : jahrRoh;
+  const j = jahrAusText(k, s, zahlen[zahlen.length - 1]);
   if (mi >= 0) {
     const d: Datum = { j, m: mi + 1 };
     if (zahlen.length > 1 && zahlen[0] >= 1 && zahlen[0] <= k.monate[mi].tage) d.t = zahlen[0];

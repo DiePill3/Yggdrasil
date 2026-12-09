@@ -19,7 +19,6 @@ import {
   verschieben,
   wochentag,
   zeitalterSortiert,
-  zeitalterVon,
   zeitstrahlDaten,
 } from '../zeitstrahl';
 import { neueId } from '../baum';
@@ -75,10 +74,24 @@ function striche(k: Kalender, t0: number, t1: number, ppt: number) {
     const schritt = SCHRITTE.find((s) => s * pxJahr >= 80) ?? SCHRITTE[SCHRITTE.length - 1];
     const j0 = Math.floor(t0 / tpj);
     const j1 = Math.ceil(t1 / tpj);
-    const z = zeitalterVon(k, Math.round((j0 + j1) / 2));
-    const basis = z ? z.beginn - 1 : 0;
-    for (let j = basis + Math.ceil((j0 - basis) / schritt) * schritt; j <= j1 && out.length < 1500; j += schritt)
-      out.push({ tag: j * tpj, text: jahrText(k, j), gross: ((j - basis) / schritt) % 5 === 0 });
+    // Jedes Zeitalter zählt für sich (runde Zahlen in der eigenen Zählung), davor rückwärts ab dem ersten
+    const alle = zeitalterSortiert(k);
+    const abschnitte = alle.length
+      ? [
+          { von: -Infinity, bis: alle[0].beginn, basis: alle[0].beginn },
+          ...alle.map((z, i) => ({ von: z.beginn, bis: alle[i + 1]?.beginn ?? Infinity, basis: z.beginn - 1 })),
+        ]
+      : [{ von: -Infinity, bis: Infinity, basis: 0 }];
+    for (const a of abschnitte) {
+      const von = Math.max(j0, a.von);
+      const bis = Math.min(j1, a.bis - 1);
+      for (let j = a.basis + Math.ceil((von - a.basis) / schritt) * schritt; j <= bis && out.length < 1500; j += schritt) {
+        const tag = j * tpj;
+        // an Zeitaltergrenzen keine überlappenden Beschriftungen
+        if (out.length && (tag - out[out.length - 1].tag) * ppt < 60) continue;
+        out.push({ tag, text: jahrText(k, j), gross: Math.round((j - a.basis) / schritt) % 5 === 0 });
+      }
+    }
   }
   return out;
 }
@@ -266,6 +279,8 @@ export default function Zeitstrahl(p: Props) {
   // ---------- Zeiger ----------
   const flaecheDown = (e: RPointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 && e.button !== 1) return;
+    // Knöpfe auf der Fläche (z. B. „Erstes Ereignis“) sonst ohne Klick, weil die Fläche den Zeiger fängt
+    if ((e.target as HTMLElement).closest('button, input, .zs-leer')) return;
     flaeche.current!.setPointerCapture(e.pointerId);
     zug.current = { art: 'pan', sx: e.clientX, sy: e.clientY, t0: sicht.t0, y0: sicht.y };
     setAuswahl(null);
@@ -465,7 +480,7 @@ export default function Zeitstrahl(p: Props) {
             <div className="zs-achse" style={{ height: ACHSE }}>
               {zeitalter.map((z, i) => {
                 const x1 = xVon(z.beginn * tpj);
-                const ende = zeitalter[i + 1] ? zeitalter[i + 1].beginn * tpj : Math.max(grenzen.b, (z.beginn + 1) * tpj);
+                const ende = zeitalter[i + 1] ? zeitalter[i + 1].beginn * tpj : Math.max(grenzen.b, t1, (z.beginn + 1) * tpj);
                 const x2 = xVon(ende);
                 if (x2 < 0 || x1 > breite) return null;
                 return (
@@ -494,7 +509,7 @@ export default function Zeitstrahl(p: Props) {
             )}
           </div>
         ) : (
-          <div className="zs-kalender-rahmen">
+          <div className={'zs-kalender-rahmen' + (ausgewaehlt ? ' mit-panel' : '')}>
             <ZeitstrahlKalender
               daten={daten}
               monat={kalMonat ?? startMonat()}

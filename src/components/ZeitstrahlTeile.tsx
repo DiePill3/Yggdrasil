@@ -1,6 +1,6 @@
 // Kleine Bausteine für den Zeitstrahl: Datumseingabe, Einstellungen, Kartenauswahl, Bezüge auf Karten.
 import { useState } from 'react';
-import type { ReactNode } from 'react';
+import type { InputHTMLAttributes, ReactNode } from 'react';
 import type { Card } from '../types';
 import { typInfo } from '../types';
 import type { Band, Datum, Genauigkeit, Kalender, Mond, Spur, ZeitBezug, Zeitalter } from '../zeitstrahl';
@@ -14,6 +14,41 @@ import {
   zeitalterVon,
 } from '../zeitstrahl';
 import { neueId } from '../baum';
+
+// ---------------------------------------------------------------- Zahlenfeld
+
+/**
+ * Zahlenfeld, das sich beim Tippen leeren lässt (z. B. für „-200“), ohne sofort auf 0 zu springen.
+ * Gemeldet werden nur gültige Zahlen; beim Verlassen zeigt es wieder den aktuellen Wert.
+ */
+export function ZahlFeld({
+  wert,
+  onWert,
+  ganz = true,
+  ...rest
+}: {
+  wert: number;
+  onWert: (n: number) => void;
+  ganz?: boolean;
+} & Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange' | 'type'>) {
+  const [text, setText] = useState<string | null>(null);
+  return (
+    <input
+      {...rest}
+      type="number"
+      value={text ?? String(wert)}
+      onChange={(e) => {
+        setText(e.target.value);
+        const n = e.target.value.trim() === '' ? NaN : +e.target.value;
+        if (isFinite(n)) onWert(ganz ? Math.round(n) : n);
+      }}
+      onBlur={(e) => {
+        setText(null);
+        rest.onBlur?.(e);
+      }}
+    />
+  );
+}
 
 // ---------------------------------------------------------------- Datumseingabe
 
@@ -44,12 +79,11 @@ export function DatumEingabe({
   return (
     <span className="zs-datum">
       {g === 'tag' && (
-        <input
-          type="number"
+        <ZahlFeld
           min={1}
           max={k.monate[(wert.m ?? 1) - 1]?.tage ?? 31}
-          value={wert.t ?? 1}
-          onChange={(e) => setze({ t: Math.max(1, +e.target.value || 1), m: wert.m ?? 1 })}
+          wert={wert.t ?? 1}
+          onWert={(n) => setze({ t: Math.min(Math.max(1, n), k.monate[(wert.m ?? 1) - 1]?.tage ?? 1), m: wert.m ?? 1 })}
           title="Tag"
           className="zs-tag"
         />
@@ -63,13 +97,9 @@ export function DatumEingabe({
           ))}
         </select>
       )}
-      <input
-        type="number"
-        value={anzeigeJahr}
-        onChange={(e) => {
-          const n = Math.round(+e.target.value || 0);
-          setze({ j: z ? z.beginn + n - 1 : n });
-        }}
+      <ZahlFeld
+        wert={anzeigeJahr}
+        onWert={(n) => setze({ j: z ? z.beginn + n - 1 : n })}
         title="Jahr"
         className="zs-jahr"
       />
@@ -137,7 +167,7 @@ export function ZeitstrahlEinstellungen({
         <div className="dialog-kopf">
           <h2>Zeitstrahl einrichten</h2>
           <button onClick={onSchliessen}>Abbrechen</button>
-          <button className="primaer" onClick={() => onFertig(w)}>
+          <button className="primaer" onClick={() => onFertig(bereinigt(w))}>
             Übernehmen
           </button>
         </div>
@@ -164,11 +194,11 @@ export function ZeitstrahlEinstellungen({
               <div className="reihe">
                 <label>
                   Bereich von (Jahr)
-                  <input type="number" value={k.bereich.von} onChange={(e) => setK({ bereich: { ...k.bereich, von: Math.round(+e.target.value) } })} />
+                  <ZahlFeld wert={k.bereich.von} onWert={(von) => setK({ bereich: { ...k.bereich, von } })} />
                 </label>
                 <label>
                   bis (Jahr)
-                  <input type="number" value={k.bereich.bis} onChange={(e) => setK({ bereich: { ...k.bereich, bis: Math.round(+e.target.value) } })} />
+                  <ZahlFeld wert={k.bereich.bis} onWert={(bis) => setK({ bereich: { ...k.bereich, bis } })} />
                 </label>
               </div>
               <small className="leise">Absolute Jahre. Der Bereich begrenzt das Verschieben und „Alles zeigen“ ohne Einträge.</small>
@@ -210,7 +240,7 @@ export function ZeitstrahlEinstellungen({
                   <Zeile key={z.id}>
                     <input value={z.name} onChange={(e) => listeAendern<Zeitalter>('zeitalter', i, { name: e.target.value })} />
                     <input value={z.kuerzel} onChange={(e) => listeAendern<Zeitalter>('zeitalter', i, { kuerzel: e.target.value })} />
-                    <input type="number" value={z.beginn} onChange={(e) => listeAendern<Zeitalter>('zeitalter', i, { beginn: Math.round(+e.target.value) })} />
+                    <ZahlFeld wert={z.beginn} onWert={(beginn) => listeAendern<Zeitalter>('zeitalter', i, { beginn })} />
                     <input type="color" value={z.farbe} onChange={(e) => listeAendern<Zeitalter>('zeitalter', i, { farbe: e.target.value })} />
                     <button className="mini" onClick={() => setK({ zeitalter: entferne(k.zeitalter, i) })} title="Entfernen">
                       ✕
@@ -248,11 +278,10 @@ export function ZeitstrahlEinstellungen({
                 {k.monate.map((m, i) => (
                   <Zeile key={i}>
                     <input value={m.name} onChange={(e) => setK({ monate: k.monate.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)) })} />
-                    <input
-                      type="number"
+                    <ZahlFeld
                       min={1}
-                      value={m.tage}
-                      onChange={(e) => setK({ monate: k.monate.map((x, j) => (j === i ? { ...x, tage: Math.max(1, Math.round(+e.target.value) || 1) } : x)) })}
+                      wert={m.tage}
+                      onWert={(n) => setK({ monate: k.monate.map((x, j) => (j === i ? { ...x, tage: Math.max(1, n) } : x)) })}
                     />
                     <button className="mini" disabled={k.monate.length < 2} onClick={() => setK({ monate: entferne(k.monate, i) })} title="Entfernen">
                       ✕
@@ -304,8 +333,8 @@ export function ZeitstrahlEinstellungen({
                 {k.monde.map((m, i) => (
                   <Zeile key={m.id}>
                     <input value={m.name} onChange={(e) => listeAendern<Mond>('monde', i, { name: e.target.value })} />
-                    <input type="number" min={1} step={0.1} value={m.zyklus} onChange={(e) => listeAendern<Mond>('monde', i, { zyklus: Math.max(1, +e.target.value || 1) })} />
-                    <input type="number" value={m.versatz} onChange={(e) => listeAendern<Mond>('monde', i, { versatz: Math.round(+e.target.value) })} />
+                    <ZahlFeld min={1} step={0.1} ganz={false} wert={m.zyklus} onWert={(n) => listeAendern<Mond>('monde', i, { zyklus: Math.max(1, n) })} />
+                    <ZahlFeld wert={m.versatz} onWert={(versatz) => listeAendern<Mond>('monde', i, { versatz })} />
                     <input type="color" value={m.farbe} onChange={(e) => listeAendern<Mond>('monde', i, { farbe: e.target.value })} />
                     <button className="mini" onClick={() => setK({ monde: entferne(k.monde, i) })} title="Entfernen">
                       ✕
@@ -392,6 +421,20 @@ export function ZeitstrahlEinstellungen({
 }
 
 const Zeile = ({ children }: { children: ReactNode }) => <>{children}</>;
+
+/** Vertauschten Bereich richten und den Wochenversatz in die (evtl. gekürzte) Woche holen */
+function bereinigt(w: EinstellungsWerte): EinstellungsWerte {
+  const { von, bis } = w.kalender.bereich;
+  const n = w.kalender.wochentage.length;
+  return {
+    ...w,
+    kalender: {
+      ...w.kalender,
+      bereich: { von: Math.min(von, bis), bis: Math.max(von, bis) },
+      wochenVersatz: n ? Math.min(Math.max(0, w.kalender.wochenVersatz), n - 1) : 0,
+    },
+  };
+}
 
 function tausche<T>(arr: T[], a: number, b: number): T[] {
   const n = [...arr];

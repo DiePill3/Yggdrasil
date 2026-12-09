@@ -94,7 +94,7 @@ export default function ZeitstrahlKalender({ daten, monat, onMonat, auswahlId, o
   return (
     <div className="zs-kalender">
       <div className="zs-kal-leiste">
-        <button onClick={() => wechsel(-12)} title="Ein Jahr zurück">
+        <button onClick={() => wechsel(-k.monate.length)} title="Ein Jahr zurück">
           «
         </button>
         <button onClick={() => wechsel(-1)} title="Vorheriger Monat">
@@ -106,7 +106,7 @@ export default function ZeitstrahlKalender({ daten, monat, onMonat, auswahlId, o
         <button onClick={() => wechsel(1)} title="Nächster Monat">
           ›
         </button>
-        <button onClick={() => wechsel(12)} title="Ein Jahr vor">
+        <button onClick={() => wechsel(k.monate.length)} title="Ein Jahr vor">
           »
         </button>
         <span className="leise">Springen zu</span>

@@ -94,7 +94,10 @@ Erledigt: Fenstertitel folgt der Ansicht (App.tsx), leerer Beziehungsbaum öffne
 - Ein Beziehungsbaum ohne Beziehungsarten (z. B. leere `daten`) lässt sich nicht verbinden → in `baumDaten` Standardarten ergänzen oder Einrichtungsdialog anbieten.
 - Prüfen, ob die anderen Werkzeuge beim Öffnen mit leeren `daten` sofort speichern, obwohl nichts geändert wurde („● ungespeichert“ direkt nach dem Öffnen) – nur speichern, wenn sich etwas geändert hat.
 
-## K2 · Zeitstrahl fertig testen
+## K2 · Zeitstrahl fertig testen ✅
+Erledigt: Einstellungsdialog, Kalenderansicht, Ziehen (Eintrag, Spurwechsel, Ende-Griff), Karten übernehmen und der Abschnitt „Im Zeitstrahl“ auf Karten im Browser getestet. Behoben: „+ Erstes Ereignis“ reagierte nicht (Fläche fing den Zeiger), Zahlenfelder ließen sich nicht leeren (z. B. „-200“ tippen), Kartendaten ohne Zeitalter-Kürzel lagen ein Jahr daneben (jetzt gilt das jüngste Zeitalter, „… vor AR“ wird gelesen), Achsenbeschriftung über Zeitaltergrenzen („200 AR“ vor „500 NZ“), letztes Zeitalter endete auf der Achse zu früh, Jahressprung im Kalender rechnete fest mit 12 Monaten, Kalender lag unter dem Seitenpanel, vertauschter Bereich/zu großer Wochenversatz beim Übernehmen.
+Bekannt, nicht geändert: Dicht beieinander liegende Ereignisse in derselben Spur überdecken sich in der Beschriftung (hineinzoomen oder Spur wechseln).
+
 Die Zeitstrahl-Sitzung hat Einstellungsdialog, Kalenderansicht, Ziehen von Einträgen und den Abschnitt auf den Karten nicht im Browser getestet. Durchtesten und Fehler beheben.
 
 ## K3 · Gesamttest der Arbeitsfläche mit allen Werkzeugen
