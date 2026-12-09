@@ -1,0 +1,18 @@
+# Abhängigkeiten und Build
+node_modules/
+dist/
+*.log
+
+# Editor / System
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# Private Kampagnendaten – gehören nicht ins öffentliche Repo
+# (Transkripte enthalten Gespräche aller Mitspieler)
+transkripte/
+sitzungen/
+Panax_Kompendium.md
+vvd_Eingabe.md
+welten/
