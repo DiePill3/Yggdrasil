@@ -25,6 +25,8 @@ import WeltGraph from './components/WeltGraph';
 import Zeitstrahl from './components/Zeitstrahl';
 import Leinwand from './components/Leinwand';
 import Notizen from './components/Notizen';
+import Charakterbogen5e from './components/Charakterbogen5e';
+import Wertblock5e from './components/Wertblock5e';
 import { neuerZeitstrahl, zeitBezuegeFuerKarte, zeitstrahlDaten } from './zeitstrahl';
 import type { Ansicht, Arbeit, Seite, Ziel } from './arbeitsflaeche';
 import {
@@ -342,7 +344,20 @@ export default function App() {
     if (art === 'zeitstrahl') void zeitstrahlAnlegen(neueKarte?.ordner ?? '');
     if (art === 'bildkarte') void bildkarteAnlegen(neueKarte?.ordner ?? '');
     if (art === 'leinwand' || art === 'notizen') void leeresDokAnlegen(art, neueKarte?.ordner ?? '');
+    if (art === 'charakterbogen5e' || art === 'wertblock5e') void dok5eAnlegen(art, neueKarte?.ordner ?? '');
     setNeueKarte(null);
+  };
+
+  /** 5e-Charakterbogen oder -Wertblock mit leeren Daten anlegen (die Komponente füllt Standardwerte auf) */
+  const dok5eAnlegen = async (art: 'charakterbogen5e' | 'wertblock5e', ordner: string) => {
+    try {
+      const titel = art === 'charakterbogen5e' ? 'Neuer Charakterbogen' : 'Neuer Wertblock';
+      const d = await api.dokumentSpeichern(welt, { art, titel, ordner, daten: {} });
+      await ladeWelt(welt);
+      setAnsicht({ art: 'dok', id: d.id, schluessel: d.id });
+    } catch (e) {
+      melde(e);
+    }
   };
 
   const zeitstrahlAnlegen = async (ordner: string) => {
@@ -817,6 +832,30 @@ export default function App() {
           <Notizen
             key={a.schluessel}
             dokument={dok}
+            resolve={resolve}
+            onSpeichern={dokSpeichern}
+            onKarteOeffnen={(name) => oeffneName(name)}
+            onLoeschen={() => loeschen([{ art: 'dok', id: dok.id }])}
+          />
+        )}
+        {a.art === 'dok' && dok?.art === 'charakterbogen5e' && (
+          <Charakterbogen5e
+            key={a.schluessel}
+            welt={welt}
+            dokument={dok}
+            cards={daten.cards}
+            resolve={resolve}
+            onSpeichern={dokSpeichern}
+            onKarteOeffnen={(name) => oeffneName(name)}
+            onLoeschen={() => loeschen([{ art: 'dok', id: dok.id }])}
+          />
+        )}
+        {a.art === 'dok' && dok?.art === 'wertblock5e' && (
+          <Wertblock5e
+            key={a.schluessel}
+            welt={welt}
+            dokument={dok}
+            cards={daten.cards}
             resolve={resolve}
             onSpeichern={dokSpeichern}
             onKarteOeffnen={(name) => oeffneName(name)}

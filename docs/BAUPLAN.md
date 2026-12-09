@@ -62,8 +62,8 @@ Magiesystem, Kultur, Historisches Ereignis, Quest, Sitzung, Beziehung, Charakter
 | 3D-Ansicht des Kartenmalers | ja | ➖ vorerst |
 | **Notizen:** schnelle Notizzettel | ja | ✅ (Raster/Liste, Farben und Farbfilter, Anheften, Suche, [[Links]] als Chips, Löschen mit Rückgängig) |
 | **Welt-Graph:** alle Karten und Verknüpfungen als Netz | ja | ✅ (Kanten aus [[Links]], Verweis-Eigenschaften und Beziehungsbäumen; kraftbasiertes Layout ohne Zusatzbibliothek; Farben, Filter nach Typ/Ordner/Tag/Kantenart, Suche, Fokus auf Nachbarn mit Tiefe, Doppelklick öffnet Karte) |
-| **5e Charakterbogen** | ja | ⬜ |
-| **5e Wertblock (Stat Block)** | ja | ⬜ |
+| **5e Charakterbogen** | ja | ✅ |
+| **5e Wertblock (Stat Block)** | ja | ✅ |
 | Daggerheart-Charakterbogen und -Gegner, Call-of-Cthulhu-Bogen | ja | ⬜ (nach Bedarf) |
 | Werkstatt für eigene Werkzeuge (Code) | ja | ➖ |
 
