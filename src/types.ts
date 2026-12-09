@@ -51,7 +51,7 @@ export interface Card {
   text: string;
 }
 
-export type DokArt = 'beziehungsbaum' | 'zeitstrahl' | 'bildkarte';
+export type DokArt = 'beziehungsbaum' | 'zeitstrahl' | 'bildkarte' | 'leinwand' | 'notizen';
 
 /** Ein Werkzeug-Dokument (Beziehungsbaum, später Zeitstrahl, Landkarte, Leinwand …) */
 export interface Dokument {
@@ -70,6 +70,8 @@ export const DOK_ARTEN: Record<DokArt, { label: string; icon: string }> = {
   beziehungsbaum: { label: 'Beziehungsbaum', icon: '🌳' },
   zeitstrahl: { label: 'Zeitstrahl', icon: '⏳' },
   bildkarte: { label: 'Bildkarte', icon: '🗺️' },
+  leinwand: { label: 'Leinwand', icon: '🎨' },
+  notizen: { label: 'Notizen', icon: '📌' },
 };
 
 export interface Welt {

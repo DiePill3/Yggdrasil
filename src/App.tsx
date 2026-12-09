@@ -23,6 +23,8 @@ import Bildkarte from './components/Bildkarte';
 import { bildkartenDaten, bildkartenFokusSetzen, bildkartenFuerKarte, neueBildkarte } from './bildkarte';
 import WeltGraph from './components/WeltGraph';
 import Zeitstrahl from './components/Zeitstrahl';
+import Leinwand from './components/Leinwand';
+import Notizen from './components/Notizen';
 import { neuerZeitstrahl, zeitBezuegeFuerKarte, zeitstrahlDaten } from './zeitstrahl';
 import type { Ansicht, Arbeit, Seite, Ziel } from './arbeitsflaeche';
 import {
@@ -339,12 +341,25 @@ export default function App() {
     if (art === 'beziehungsbaum') setBaumNeu({ ordner: neueKarte?.ordner ?? '' });
     if (art === 'zeitstrahl') void zeitstrahlAnlegen(neueKarte?.ordner ?? '');
     if (art === 'bildkarte') void bildkarteAnlegen(neueKarte?.ordner ?? '');
+    if (art === 'leinwand' || art === 'notizen') void leeresDokAnlegen(art, neueKarte?.ordner ?? '');
     setNeueKarte(null);
   };
 
   const zeitstrahlAnlegen = async (ordner: string) => {
     try {
       const d = await api.dokumentSpeichern(welt, { art: 'zeitstrahl', titel: 'Neuer Zeitstrahl', ordner, daten: neuerZeitstrahl() });
+      await ladeWelt(welt);
+      setAnsicht({ art: 'dok', id: d.id, schluessel: d.id });
+    } catch (e) {
+      melde(e);
+    }
+  };
+
+  const leeresDokAnlegen = async (art: 'leinwand' | 'notizen', ordner: string) => {
+    try {
+      const titel = art === 'leinwand' ? 'Neue Leinwand' : 'Notizen';
+      const daten = art === 'leinwand' ? { objekte: [] } : { zettel: [], ansicht: 'raster' };
+      const d = await api.dokumentSpeichern(welt, { art, titel, ordner, daten });
       await ladeWelt(welt);
       setAnsicht({ art: 'dok', id: d.id, schluessel: d.id });
     } catch (e) {
@@ -783,6 +798,29 @@ export default function App() {
             onKarteOeffnen={(name) => oeffneName(name)}
             onLoeschen={() => loeschen([{ art: 'dok', id: dok.id }])}
             onFehler={melde}
+          />
+        )}
+        {a.art === 'dok' && dok?.art === 'leinwand' && (
+          <Leinwand
+            key={a.schluessel}
+            welt={welt}
+            dokument={dok}
+            cards={daten.cards}
+            resolve={resolve}
+            onSpeichern={dokSpeichern}
+            onKarteOeffnen={(name) => oeffneName(name)}
+            onLoeschen={() => loeschen([{ art: 'dok', id: dok.id }])}
+            onFehler={melde}
+          />
+        )}
+        {a.art === 'dok' && dok?.art === 'notizen' && (
+          <Notizen
+            key={a.schluessel}
+            dokument={dok}
+            resolve={resolve}
+            onSpeichern={dokSpeichern}
+            onKarteOeffnen={(name) => oeffneName(name)}
+            onLoeschen={() => loeschen([{ art: 'dok', id: dok.id }])}
           />
         )}
         {a.art === 'graph' && (

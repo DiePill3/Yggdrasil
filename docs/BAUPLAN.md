@@ -56,11 +56,11 @@ Magiesystem, Kultur, Historisches Ereignis, Quest, Sitzung, Beziehung, Charakter
 | Zeitstrahl-Kalenderansicht | ja | ✅ |
 | **Beziehungsbaum:** Personen-Knoten (mit Karten verknüpft), Notizen, Text, Schlagworte, mehrere Blätter | ja | ✅ (Vorlagen Familie, Kampagne, Gilde, Militär, Königshof; eigene Beziehungsarten mit Farbe, Linienart, Richtung; automatisch anordnen) |
 | Beziehungsarten mit Farbe und Linienstil; Vorlagen Familie / Unternehmen / Militär / Königshof / leer | ja | ✅ |
-| **Leinwand:** unendliches Whiteboard mit Stift, Notizzetteln, Bildern, Karten-Kacheln, Formen, Pfeilen, Text, Rahmen | ja | ⬜ |
+| **Leinwand:** unendliches Whiteboard mit Stift, Notizzetteln, Bildern, Karten-Kacheln, Formen, Pfeilen, Text, Rahmen | ja | ✅ (Formen Rechteck/Ellipse/Raute; Pfeile docken an Objekte an; Rahmen nehmen Inhalt mit; Bilder per Knopf, Ziehen oder Einfügen; Lasso- und Mehrfachauswahl, Größe ändern, Ebenen, Duplizieren, Rückgängig/Wiederholen) |
 | **Bildkarte:** eigenes Bild hochladen, Orte (Pins) und Zonen markieren, mit Karten verknüpfen | ja | ✅ (Zoomen/Verschieben, Pins mit Symbol, Farbe, Beschriftung; Zonen als Polygone; Ebenen; Markierungsliste; „Auf Karte …“ in der Kartenansicht) |
 | **Kartenmaler:** Gelände malen (Meer, Grasland, Acker, Wüste, Ödland, Wald, Nadelwald, Dschungel, Sumpf, Tundra, Gebirge), Pinselgröße in km, Flüsse, Wege, Pins, Regionen, Beschriftung, Ebenen, Maßstab, Größenvorgaben (Insel/Land/Kontinent/eigene) | ja (Beta) | ⬜ (vereinfacht, 2D) |
 | 3D-Ansicht des Kartenmalers | ja | ➖ vorerst |
-| **Notizen:** schnelle Notizzettel | ja | ⬜ |
+| **Notizen:** schnelle Notizzettel | ja | ✅ (Raster/Liste, Farben und Farbfilter, Anheften, Suche, [[Links]] als Chips, Löschen mit Rückgängig) |
 | **Welt-Graph:** alle Karten und Verknüpfungen als Netz | ja | ✅ (Kanten aus [[Links]], Verweis-Eigenschaften und Beziehungsbäumen; kraftbasiertes Layout ohne Zusatzbibliothek; Farben, Filter nach Typ/Ordner/Tag/Kantenart, Suche, Fokus auf Nachbarn mit Tiefe, Doppelklick öffnet Karte) |
 | **5e Charakterbogen** | ja | ⬜ |
 | **5e Wertblock (Stat Block)** | ja | ⬜ |
@@ -76,7 +76,7 @@ Magiesystem, Kultur, Historisches Ereignis, Quest, Sitzung, Beziehung, Charakter
 3. **Zeitstrahl** mit eigenem Kalender.
 4. **Beziehungsbaum** ✅ und **Welt-Graph** ✅.
 5. **Bildkarte** mit Pins und Zonen. ✅
-6. **Leinwand** und **Notizen**.
+6. **Leinwand** und **Notizen**. ✅
 7. **5e Charakterbogen** und **Wertblock**.
 8. **Blöcke in Karten** (Werkzeuge in eine Karte einbetten).
 9. **Kartenmaler** (2D-Gelände).
