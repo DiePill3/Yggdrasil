@@ -27,6 +27,8 @@ import Leinwand from './components/Leinwand';
 import Notizen from './components/Notizen';
 import Charakterbogen5e from './components/Charakterbogen5e';
 import Wertblock5e from './components/Wertblock5e';
+import Kartenmaler from './components/Kartenmaler';
+import { neueMalkarte } from './kartenmaler';
 import { neuerZeitstrahl, zeitBezuegeFuerKarte, zeitstrahlDaten } from './zeitstrahl';
 import type { Ansicht, Arbeit, Seite, Ziel } from './arbeitsflaeche';
 import {
@@ -345,6 +347,7 @@ export default function App() {
     if (art === 'bildkarte') void bildkarteAnlegen(neueKarte?.ordner ?? '');
     if (art === 'leinwand' || art === 'notizen') void leeresDokAnlegen(art, neueKarte?.ordner ?? '');
     if (art === 'charakterbogen5e' || art === 'wertblock5e') void dok5eAnlegen(art, neueKarte?.ordner ?? '');
+    if (art === 'kartenmaler') void kartenmalerAnlegen(neueKarte?.ordner ?? '');
     setNeueKarte(null);
   };
 
@@ -363,6 +366,16 @@ export default function App() {
   const zeitstrahlAnlegen = async (ordner: string) => {
     try {
       const d = await api.dokumentSpeichern(welt, { art: 'zeitstrahl', titel: 'Neuer Zeitstrahl', ordner, daten: neuerZeitstrahl() });
+      await ladeWelt(welt);
+      setAnsicht({ art: 'dok', id: d.id, schluessel: d.id });
+    } catch (e) {
+      melde(e);
+    }
+  };
+
+  const kartenmalerAnlegen = async (ordner: string) => {
+    try {
+      const d = await api.dokumentSpeichern(welt, { art: 'kartenmaler', titel: 'Neue Landkarte', ordner, daten: neueMalkarte('land') });
       await ladeWelt(welt);
       setAnsicht({ art: 'dok', id: d.id, schluessel: d.id });
     } catch (e) {
@@ -852,6 +865,18 @@ export default function App() {
         )}
         {a.art === 'dok' && dok?.art === 'wertblock5e' && (
           <Wertblock5e
+            key={a.schluessel}
+            welt={welt}
+            dokument={dok}
+            cards={daten.cards}
+            resolve={resolve}
+            onSpeichern={dokSpeichern}
+            onKarteOeffnen={(name) => oeffneName(name)}
+            onLoeschen={() => loeschen([{ art: 'dok', id: dok.id }])}
+          />
+        )}
+        {a.art === 'dok' && dok?.art === 'kartenmaler' && (
+          <Kartenmaler
             key={a.schluessel}
             welt={welt}
             dokument={dok}
