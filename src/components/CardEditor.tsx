@@ -5,6 +5,7 @@ import { EIGENSCHAFT_ARTEN, TYPEN, typInfo } from '../types';
 import type { Abschnitt } from '../abschnitte';
 import { zerlege, zusammen } from '../abschnitte';
 import type { Vorlage } from '../vorlagen';
+import { gmListe } from '../wiki';
 import { vorlageAnwenden } from '../vorlagen';
 import { alsDataUrl, api } from '../api';
 
@@ -191,6 +192,7 @@ export default function CardEditor(p: Props) {
   const typ = typInfo(meta.typ);
   const eig = meta.eigenschaften ?? [];
   const halb = meta.halb ?? [];
+  const gm = gmListe(meta);
   const leer = eig.length === 0 && abschnitte.every((a) => !a.titel && !a.text.trim());
 
   const titelListe = (t?: Typ | '') =>
@@ -229,6 +231,7 @@ export default function CardEditor(p: Props) {
         .filter((e) => e.name.trim())
         .map((e) => ({ ...e, name: e.name.trim(), wert: e.art === 'verweis' ? liste(Array.isArray(e.wert) ? e.wert.join(',') : e.wert ?? '') : e.wert })),
       halb: halb.filter((h) => abschnitte.some((a) => a.titel === h)),
+      gm: gm.filter((h) => abschnitte.some((a) => a.titel === h)),
     },
   });
 
@@ -390,7 +393,8 @@ export default function CardEditor(p: Props) {
                 onChange={(e) => {
                   const alt = a.titel;
                   setAb(i, { titel: e.target.value });
-                  if (halb.includes(alt)) setMeta({ ...meta, halb: halb.map((h) => (h === alt ? e.target.value : h)) });
+                  const umbenannt = (l: string[]) => l.map((h) => (h === alt ? e.target.value : h));
+                  if (halb.includes(alt) || gm.includes(alt)) setMeta({ ...meta, halb: umbenannt(halb), gm: umbenannt(gm) });
                 }}
               />
               {a.titel && (
@@ -403,6 +407,16 @@ export default function CardEditor(p: Props) {
                     }
                   />
                   ½
+                </label>
+              )}
+              {a.titel && (
+                <label className="mini-check" title="Nur für die Spielleitung: im Wiki und im Export verborgen">
+                  <input
+                    type="checkbox"
+                    checked={gm.includes(a.titel)}
+                    onChange={(e) => setMeta({ ...meta, gm: e.target.checked ? [...gm, a.titel] : gm.filter((h) => h !== a.titel) })}
+                  />
+                  GM
                 </label>
               )}
               <button type="button" className="mini" title="Nach oben" onClick={() => setAbschnitte(verschiebe(abschnitte, i, -1))}>

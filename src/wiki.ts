@@ -5,6 +5,7 @@ import type { Card, Meta } from './types';
 import type { Abschnitt } from './abschnitte';
 import { zerlege, zusammen } from './abschnitte';
 import type { Resolve } from './links';
+import { buildIndex } from './links';
 
 /** Karte ist vor dem Wiki verborgen (`meta.verborgen`). */
 export const istVerborgen = (meta: Meta) => meta.verborgen === true;
@@ -22,11 +23,31 @@ export const istGmAbschnitt = (meta: Meta, titel: string) =>
 export const oeffentlicheAbschnitte = (card: Card): Abschnitt[] =>
   zerlege(card.text).filter((a) => !istGmAbschnitt(card.meta, a.titel));
 
-/** Alle Karten, wie Mitspieler sie sehen: ohne verborgene Karten, ohne GM-Abschnitte. */
-export const wikiKarten = (cards: Card[]): Card[] =>
-  cards
+/**
+ * Alle Karten, wie Mitspieler sie sehen: ohne verborgene Karten, ohne GM-Abschnitte und ohne
+ * Verweise (Eigenschaften, Beziehungen, Verknüpfungen) auf verborgene Karten.
+ */
+export function wikiKarten(cards: Card[]): Card[] {
+  const resolve = buildIndex(cards);
+  const geheim = (name: string) => {
+    const c = resolve(name);
+    return !!c && istVerborgen(c.meta);
+  };
+  return cards
     .filter((c) => !istVerborgen(c.meta))
-    .map((c) => ({ ...c, text: zusammen(oeffentlicheAbschnitte(c)) }));
+    .map((c) => ({
+      ...c,
+      text: zusammen(oeffentlicheAbschnitte(c)),
+      meta: {
+        ...c.meta,
+        eigenschaften: c.meta.eigenschaften?.map((e) =>
+          e.art === 'verweis' && Array.isArray(e.wert) ? { ...e, wert: e.wert.filter((n) => !geheim(n)) } : e,
+        ),
+        beziehungen: c.meta.beziehungen?.filter((b) => !geheim(b.zu)),
+        verknuepfungen: c.meta.verknuepfungen?.filter((v) => !geheim(v)),
+      },
+    }));
+}
 
 const WIKILINK = /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g;
 

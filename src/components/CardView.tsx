@@ -7,6 +7,8 @@ import type { Resolve } from '../links';
 import { renderMarkdown } from '../links';
 import { zerlege, zeilen } from '../abschnitte';
 import { api } from '../api';
+import { istGmAbschnitt, istVerborgen } from '../wiki';
+import '../styles/wiki-extras.css';
 import type { ZeitBezug } from '../zeitstrahl';
 import { ZeitstrahlBezuege } from './ZeitstrahlTeile';
 
@@ -25,6 +27,10 @@ interface Props {
   onDokOeffnen?: (id: string) => void;
   bildkartenBezuege?: BildkartenBezug[];
   onBildkarteOeffnen?: (dokId: string, markId: string) => void;
+  /** Schaltet `meta.verborgen` (Auge-Symbol) */
+  onSichtbarkeit?: () => void;
+  /** Schaltet einen Abschnitt zwischen „für alle“ und „nur GM“ */
+  onGmUmschalten?: (titel: string) => void;
 }
 
 export function NameLink({ name, resolve, onLink }: { name: string; resolve: Resolve; onLink: (n: string) => void }) {
@@ -77,9 +83,19 @@ export default function CardView(p: Props) {
           <div className="card-kopf">
             <h1>{meta.titel}</h1>
             <div className="knoepfe">
+              {istVerborgen(meta) && <span className="badge-verborgen">Nicht im Wiki</span>}
               <span className="typ-badge" title={card.ordner || undefined}>
                 {typ.icon} {meta.untertyp || typ.label}
               </span>
+              {p.onSichtbarkeit && (
+                <button
+                  className={istVerborgen(meta) ? 'sicht-aus' : undefined}
+                  onClick={p.onSichtbarkeit}
+                  title={istVerborgen(meta) ? 'Vor dem Wiki verborgen – klicken, um sie zu zeigen' : 'Im Wiki sichtbar – klicken, um sie zu verbergen'}
+                >
+                  {istVerborgen(meta) ? '🙈' : '👁️'}
+                </button>
+              )}
               <button onClick={p.onBearbeiten} title="Bearbeiten (E)">
                 ✏️
               </button>
@@ -144,8 +160,25 @@ export default function CardView(p: Props) {
         {zeilen(abschnitte, meta.halb).map((zeile, i) => (
           <div key={i} className={zeile.length > 1 ? 'zeile zwei' : 'zeile'}>
             {zeile.map((ab, j) => (
-              <section key={j} className="abschnitt">
-                {ab.titel && <h2>{ab.titel}</h2>}
+              <section key={j} className={istGmAbschnitt(meta, ab.titel) ? 'abschnitt gm' : 'abschnitt'}>
+                {ab.titel && (
+                  <h2>
+                    {ab.titel}
+                    {istGmAbschnitt(meta, ab.titel) && <span className="gm-marke" title="Nur für die Spielleitung, nicht im Wiki">GM</span>}
+                    {p.onGmUmschalten && (
+                      <button
+                        className="mini gm-schalter"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          p.onGmUmschalten!(ab.titel);
+                        }}
+                        title={istGmAbschnitt(meta, ab.titel) ? 'Im Wiki zeigen' : 'Nur für die Spielleitung (im Wiki verbergen)'}
+                      >
+                        {istGmAbschnitt(meta, ab.titel) ? '🔓' : '🔒'}
+                      </button>
+                    )}
+                  </h2>
+                )}
                 {ab.text ? (
                   <div className="text" dangerouslySetInnerHTML={{ __html: renderMarkdown(ab.text, resolve) }} />
                 ) : (

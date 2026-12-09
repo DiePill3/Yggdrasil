@@ -29,6 +29,10 @@ import Charakterbogen5e from './components/Charakterbogen5e';
 import Wertblock5e from './components/Wertblock5e';
 import Kartenmaler from './components/Kartenmaler';
 import { neueMalkarte } from './kartenmaler';
+import WikiKnoepfe from './components/WikiKnoepfe';
+import type { EigenerTyp } from './eigeneTypen';
+import { typenAnwenden } from './eigeneTypen';
+import { gmListe, istGmAbschnitt } from './wiki';
 import { neuerZeitstrahl, zeitBezuegeFuerKarte, zeitstrahlDaten } from './zeitstrahl';
 import type { Ansicht, Arbeit, Seite, Ziel } from './arbeitsflaeche';
 import {
@@ -68,6 +72,7 @@ export default function App() {
   const [welt, setWelt] = useState('');
   const [daten, setDaten] = useState<Welt>({ ordner: [], cards: [], dokumente: [] });
   const [eigeneVorlagen, setEigeneVorlagen] = useState<Vorlage[]>([]);
+  const [eigeneTypen, setEigeneTypen] = useState<EigenerTyp[]>([]);
   const [arbeit, setArbeit] = useState<Arbeit>(neueArbeit);
   const [suche, setSuche] = useState('');
   const [typFilter, setTypFilter] = useState<Typ | ''>('');
@@ -120,7 +125,9 @@ export default function App() {
     async (name: string) => {
       if (!name) return;
       try {
-        const [d, v] = await Promise.all([api.welt(name), api.vorlagen(name)]);
+        const [d, v, t] = await Promise.all([api.welt(name), api.vorlagen(name), api.typen(name)]);
+        typenAnwenden(t);
+        setEigeneTypen(t);
         setDaten(d);
         setEigeneVorlagen(v.map((x) => ({ ...x, eigene: true })));
         setFehler('');
@@ -177,6 +184,7 @@ export default function App() {
 
   useEffect(() => {
     const onPop = () => {
+      if (location.hash.startsWith('#/wiki/')) return; // Wiki-Ansicht übernimmt (main.tsx)
       const h = readHash();
       if (h.welt && h.welt !== welt) wechsleWelt(h.welt, ansichtAusHash(h));
       else setAnsicht(ansichtAusHash(h));
@@ -574,6 +582,22 @@ export default function App() {
     await ladeWelt(welt);
   };
 
+  /** Schaltet einen Abschnitt zwischen „für alle“ und „nur Spielleitung“ (meta.gm). */
+  const gmUmschalten = async (c: Card, titel: string) => {
+    const gm = gmListe(c.meta);
+    if (!gm.includes(titel) && istGmAbschnitt(c.meta, titel)) {
+      melde(new Error('Dieser Abschnitt ist über „[GM]“ / „(GM)“ im Titel markiert – zum Zeigen die Markierung im Titel entfernen.'));
+      return;
+    }
+    try {
+      const neu = gm.includes(titel) ? gm.filter((x) => x !== titel) : [...gm, titel];
+      await api.speichern(welt, { ...c, meta: { ...c.meta, gm: neu.length ? neu : undefined } });
+    } catch (e) {
+      melde(e);
+    }
+    await ladeWelt(welt);
+  };
+
   const merkerSetzen = async (ziele: Ziel[], feld: 'angeheftet' | 'verborgen', wert: boolean) => {
     try {
       for (const z of ziele) {
@@ -776,6 +800,8 @@ export default function App() {
             onBearbeiten={() => setAnsicht({ art: 'bearbeiten', card })}
             onLoeschen={() => loeschen([{ art: 'karte', id: card.id }])}
             onDuplizieren={() => duplizieren(card)}
+            onSichtbarkeit={() => merkerSetzen([{ art: 'karte', id: card.id }], 'verborgen', !card.meta.verborgen)}
+            onGmUmschalten={(titel) => gmUmschalten(card, titel)}
             baumBezuege={baumBezuegeFuer(card)}
             zeitBezuege={zeitBezuegeFuer(card)}
             onDokOeffnen={(id) => setAnsicht({ art: 'dok', id, schluessel: id })}
@@ -976,6 +1002,7 @@ export default function App() {
             🕸️ Graph
           </button>
         )}
+        <WikiKnoepfe welt={welt} cards={daten.cards} typen={eigeneTypen} onTypenGeaendert={() => ladeWelt(welt)} onFehler={melde} />
       </header>
 
       {fehler && (

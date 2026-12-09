@@ -21,7 +21,8 @@ Legende: ✅ fertig · 🚧 in Arbeit · ⬜ geplant · ➖ bewusst weggelassen 
 | Startseite mit Schnellzugriff auf die Werkzeuge | ja | ✅ angeheftet, zuletzt geöffnet |
 | Seitenleiste ein-/ausklappbar (schmale Fenster) | – | ✅ |
 | Import „von überall“ | ja | ✅ Markdown-Anleitung · ⬜ weitere Formate |
-| Wiki-Ansicht (Lesemodus für Spieler) | ja | ⬜ |
+| Wiki-Ansicht (Lesemodus für Spieler) | ja | ✅ `#/wiki/<Welt>`, Suche, ohne verborgene Karten und GM-Abschnitte |
+| Statischer HTML-Export des Wikis | – | ✅ nach `<Daten>/.export/<Welt>/` |
 | Veröffentlichen, Mitspieler einladen, Konten | ja | ➖ |
 
 ## 2. Karten (Cards)
@@ -30,7 +31,7 @@ Legende: ✅ fertig · 🚧 in Arbeit · ⬜ geplant · ➖ bewusst weggelassen 
 |---|---|---|
 | Typen: Charakter, Ökologie, Ereignis, Fraktion, Gegenstand, Ort, Überlieferung, Spezies | ja | ✅ |
 | Untertypen (z. B. Charakter → Held, Bösewicht, Magier, Gottheit, Titan, Bürger, Rebell, Amtsträger, Überlebender, Jäger, Heiler) | ja | ✅ |
-| Eigene Typen anlegen | ja | ⬜ |
+| Eigene Typen anlegen | ja | ✅ pro Welt (Name, Symbol, Untertypen) in `.typen.json` |
 | Aliase (andere Namen) | ja | ✅ |
 | Titelbild | ja | ✅ |
 | Eigenschaften mit Art: Text, Zahl, Auswahl, Datum, Verweis auf Karte (alle oder nach Typ) | ja | ✅ |
@@ -40,7 +41,8 @@ Legende: ✅ fertig · 🚧 in Arbeit · ⬜ geplant · ➖ bewusst weggelassen 
 | Vorlagen anwenden, eigene Vorlage speichern | ja | ✅ |
 | Eingebettete Blöcke in einer Karte: Text, Medien, Wertblock, Landkarte, Leinwand, Zeitstrahl, Beziehungsbaum, Notiz | ja | ⬜ |
 | Verlinkung im Text (`[[Name]]`), Rückverweise | ja | ✅ |
-| Sichtbarkeit (Auge-Symbol: im Wiki zeigen/verbergen) | ja | ⬜ |
+| Sichtbarkeit (Auge-Symbol: im Wiki zeigen/verbergen) | ja | ✅ |
+| GM-Abschnitte (einzelne Abschnitte nur für die Spielleitung) | ja | ✅ `meta.gm` oder „[GM]“ im Titel |
 
 ### Eingebaute Vorlagen (eigene Formulierung)
 
@@ -80,4 +82,4 @@ Magiesystem, Kultur, Historisches Ereignis, Quest, Sitzung, Beziehung, Charakter
 7. **5e Charakterbogen** und **Wertblock**.
 8. **Blöcke in Karten** (Werkzeuge in eine Karte einbetten).
 9. **Kartenmaler** (2D-Gelände).
-10. **Wiki-Ansicht**.
+10. **Wiki-Ansicht**. ✅

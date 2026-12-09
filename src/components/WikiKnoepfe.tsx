@@ -35,13 +35,14 @@ export default function WikiKnoepfe({ welt, cards, typen, onTypenGeaendert, onFe
   return (
     <>
       <a className="knopf-link" href={`#/wiki/${encodeURIComponent(welt)}`} target="_blank" rel="noopener" title="Wiki (Lesemodus für Mitspieler) in neuem Tab öffnen">
-        📖 Wiki
+        📖<span className="wiki-knopf-text"> Wiki</span>
       </a>
       <button onClick={exportieren} disabled={laeuft} title="Wiki als statische HTML-Seiten exportieren">
-        {laeuft ? '…' : '⇩ Export'}
+        {laeuft ? '…' : '⇩'}
+        <span className="wiki-knopf-text"> Export</span>
       </button>
       <button onClick={() => setDialog(true)} title="Eigene Kartentypen dieser Welt">
-        🏷️ Typen
+        🏷️<span className="wiki-knopf-text"> Typen</span>
       </button>
       {dialog && (
         <TypenDialog
