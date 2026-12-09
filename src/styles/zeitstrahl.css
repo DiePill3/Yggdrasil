@@ -83,10 +83,14 @@
 .zs-kal-raster { display: grid; gap: 1px; background: var(--rand); border: 1px solid var(--rand); border-radius: 8px; overflow: hidden; }
 .zs-kal-wochentag { background: var(--panel); text-align: center; font-size: .8em; font-weight: 600; color: var(--leise); padding: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .zs-kal-tag { background: var(--bg); min-height: 92px; padding: 4px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.zs-kal-tag.leer { background: var(--panel); opacity: .5; }
+.zs-kal-tag.zs-kal-leer { background: var(--panel); opacity: .5; }
 .zs-kal-kopf { display: flex; justify-content: space-between; align-items: center; font-size: .9em; }
 .zs-monde { font-size: .85em; letter-spacing: 1px; }
 .zs-kal-eintrag { display: block; width: 100%; text-align: left; font-size: .78em; padding: 1px 5px; border-radius: 4px; border: none; border-left: 4px solid var(--farbe); background: color-mix(in srgb, var(--farbe) 14%, var(--bg)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
 .zs-kal-eintrag.zeitraum { background: var(--farbe); color: #fff; border-left-color: color-mix(in srgb, var(--farbe) 60%, #000); }
 .zs-kal-ungenau .zs-kal-eintrag { width: auto; font-size: .85em; }
 .zs-kal-eintrag.gewaehlt { outline: 2px solid var(--akzent); }
+.zs-werkzeug .werkzeug-kopf { min-width: 0; overflow: hidden; }
+.zs-werkzeug .werkzeug-titel { width: 0; min-width: 80px; }
+.zs-werkzeug .werkzeug-kopf > * { flex-shrink: 0; }
+.zs-werkzeug .werkzeug-kopf > .werkzeug-titel { flex-shrink: 1; }

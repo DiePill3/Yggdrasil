@@ -59,7 +59,7 @@ export default function ZeitstrahlKalender({ daten, monat, onMonat, auswahlId, o
   );
 
   const zellen = [];
-  for (let i = 0; i < versatz; i++) zellen.push(<div key={'l' + i} className="zs-kal-tag leer" />);
+  for (let i = 0; i < versatz; i++) zellen.push(<div key={'l' + i} className="zs-kal-tag zs-kal-leer" />);
   for (let t = 1; t <= anzahl; t++) {
     const tag = erster + t - 1;
     const heute = tagesEreignisse.filter((e) => e.start.t === t);

@@ -411,7 +411,7 @@ export default function Zeitstrahl(p: Props) {
   };
 
   return (
-    <div className="werkzeug">
+    <div className="werkzeug zs-werkzeug">
       <div className="werkzeug-kopf">
         <span className="typ-badge">⏳ Zeitstrahl</span>
         <input className="werkzeug-titel" value={titel} onChange={(e) => setTitel(e.target.value)} />
