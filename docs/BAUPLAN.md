@@ -50,9 +50,9 @@ Magiesystem, Kultur, Historisches Ereignis, Quest, Sitzung, Beziehung, Charakter
 
 | Werkzeug | vvd | Weltenbuch |
 |---|---|---|
-| **Zeitstrahl:** Ereignisse (Zeitpunkt) und Zeiträume (Epochen), zoombar, Hand-/Auswahlwerkzeug | ja | ⬜ |
-| Zeitstrahl-Einstellungen: Genauigkeit (Jahr/Monat/Tag), Datumsbereich, eigene Jahreszählung/Zeitalter, Monate, Tage & Wochen, Monde, Banner | ja | ⬜ |
-| Zeitstrahl-Kalenderansicht | ja | ⬜ |
+| **Zeitstrahl:** Ereignisse (Zeitpunkt) und Zeiträume (Epochen), zoombar, Hand-/Auswahlwerkzeug | ja | ✅ |
+| Zeitstrahl-Einstellungen: Genauigkeit (Jahr/Monat/Tag), Datumsbereich, eigene Jahreszählung/Zeitalter, Monate, Tage & Wochen, Monde, Banner | ja | ✅ |
+| Zeitstrahl-Kalenderansicht | ja | ✅ |
 | **Beziehungsbaum:** Personen-Knoten (mit Karten verknüpft), Notizen, Text, Schlagworte, mehrere Blätter | ja | ✅ (Vorlagen Familie, Kampagne, Gilde, Militär, Königshof; eigene Beziehungsarten mit Farbe, Linienart, Richtung; automatisch anordnen) |
 | Beziehungsarten mit Farbe und Linienstil; Vorlagen Familie / Unternehmen / Militär / Königshof / leer | ja | ✅ |
 | **Leinwand:** unendliches Whiteboard mit Stift, Notizzetteln, Bildern, Karten-Kacheln, Formen, Pfeilen, Text, Rahmen | ja | ⬜ |

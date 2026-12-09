@@ -13,6 +13,8 @@ import VorlagenDialog from './components/VorlagenDialog';
 import Beziehungsbaum from './components/Beziehungsbaum';
 import BaumEinrichten from './components/BaumEinrichten';
 import { baumDaten, bezuegeFuerKarte, neuerBaum } from './baum';
+import Zeitstrahl from './components/Zeitstrahl';
+import { neuerZeitstrahl, zeitBezuegeFuerKarte, zeitstrahlDaten } from './zeitstrahl';
 
 type Ansicht =
   | { art: 'leer' }
@@ -111,6 +113,13 @@ export default function App() {
     () => (aktiveCard ? bezuegeFuerKarte(aktiveCard.meta.titel, baeume, (name) => resolve(name)?.id === aktiveCard.id) : []),
     [aktiveCard, baeume, resolve],
   );
+  const zeitBezuege = useMemo(() => {
+    if (!aktiveCard) return [];
+    const zeitstrahlen = daten.dokumente
+      .filter((d) => d.art === 'zeitstrahl')
+      .map((d) => ({ id: d.id, titel: d.titel, daten: zeitstrahlDaten(d.daten) }));
+    return zeitBezuegeFuerKarte(aktiveCard.meta.titel, zeitstrahlen, (name) => resolve(name)?.id === aktiveCard.id);
+  }, [aktiveCard, daten.dokumente, resolve]);
   const alleVorlagen = useMemo(() => [...eigeneVorlagen, ...EINGEBAUTE_VORLAGEN], [eigeneVorlagen]);
 
   // Taste E öffnet die angezeigte Karte zum Bearbeiten, N legt eine neue an
@@ -186,7 +195,18 @@ export default function App() {
 
   const werkzeugAnlegen = (art: DokArt) => {
     if (art === 'beziehungsbaum') setBaumNeu({ ordner: neueKarte?.ordner ?? '' });
+    if (art === 'zeitstrahl') void zeitstrahlAnlegen(neueKarte?.ordner ?? '');
     setNeueKarte(null);
+  };
+
+  const zeitstrahlAnlegen = async (ordner: string) => {
+    try {
+      const d = await api.dokumentSpeichern(welt, { art: 'zeitstrahl', titel: 'Neuer Zeitstrahl', ordner, daten: neuerZeitstrahl() });
+      await ladeWelt(welt);
+      setAnsicht({ art: 'dok', id: d.id, schluessel: d.id });
+    } catch (e) {
+      melde(e);
+    }
   };
 
   const baumAnlegen = async (arten: Parameters<typeof neuerBaum>[0]) => {
@@ -379,6 +399,7 @@ export default function App() {
               onLoeschen={() => loeschen(aktiveCard)}
               onDuplizieren={() => duplizieren(aktiveCard)}
               baumBezuege={baumBezuege}
+              zeitBezuege={zeitBezuege}
               onDokOeffnen={(id) => setAnsicht({ art: 'dok', id, schluessel: id })}
             />
           )}
@@ -389,6 +410,18 @@ export default function App() {
           )}
           {ansicht.art === 'dok' && aktivesDok?.art === 'beziehungsbaum' && (
             <Beziehungsbaum
+              key={ansicht.schluessel}
+              welt={welt}
+              dokument={aktivesDok}
+              cards={daten.cards}
+              resolve={resolve}
+              onSpeichern={dokSpeichern}
+              onKarteOeffnen={(name) => oeffneName(name)}
+              onLoeschen={() => dokLoeschen(aktivesDok)}
+            />
+          )}
+          {ansicht.art === 'dok' && aktivesDok?.art === 'zeitstrahl' && (
+            <Zeitstrahl
               key={ansicht.schluessel}
               welt={welt}
               dokument={aktivesDok}
