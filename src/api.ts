@@ -21,11 +21,11 @@ export const api = {
   ordnerAnlegen: (welt: string, pfad: string) => call<{ pfad: string }>('POST', `${w(welt)}/ordner`, { pfad }),
   speichern: (welt: string, card: Partial<Card>) => call<Card>('PUT', `${w(welt)}/cards`, { card }),
   loeschen: (welt: string, id: string) =>
-    call<{ ok: true }>('DELETE', `${w(welt)}/cards?id=${encodeURIComponent(id)}`),
+    call<{ ok: true; papierkorb: string }>('DELETE', `${w(welt)}/cards?id=${encodeURIComponent(id)}`),
   dokumentSpeichern: (welt: string, dokument: Partial<Dokument>) =>
     call<Dokument>('PUT', `${w(welt)}/dokumente`, { dokument }),
   dokumentLoeschen: (welt: string, id: string) =>
-    call<{ ok: true }>('DELETE', `${w(welt)}/dokumente?id=${encodeURIComponent(id)}`),
+    call<{ ok: true; papierkorb: string }>('DELETE', `${w(welt)}/dokumente?id=${encodeURIComponent(id)}`),
   bildHochladen: (welt: string, name: string, daten: string) =>
     call<{ datei: string }>('POST', `${w(welt)}/bilder`, { name, daten }),
   bildUrl: (welt: string, datei: string) => `${w(welt)}/bilder/${encodeURIComponent(datei)}`,
@@ -34,7 +34,27 @@ export const api = {
     call<Vorlage>('PUT', `${w(welt)}/vorlagen`, { vorlage }),
   vorlageLoeschen: (welt: string, id: string) =>
     call<{ ok: true }>('DELETE', `${w(welt)}/vorlagen?id=${encodeURIComponent(id)}`),
+  // Arbeitsfläche: Ordner und Papierkorb
+  ordnerUmbenennen: (welt: string, von: string, nach: string) =>
+    call<{ pfad: string }>('PATCH', `${w(welt)}/ordner`, { von, nach }),
+  ordnerLoeschen: (welt: string, pfad: string) =>
+    call<{ ok: true; papierkorb: string }>('DELETE', `${w(welt)}/ordner?pfad=${encodeURIComponent(pfad)}`),
+  papierkorb: (welt: string) => call<PapierkorbEintrag[]>('GET', `${w(welt)}/papierkorb`),
+  wiederherstellen: (welt: string, name: string) =>
+    call<{ art: PapierkorbEintrag['art']; id: string }>('POST', `${w(welt)}/papierkorb`, { name }),
+  endgueltigLoeschen: (welt: string, name?: string) =>
+    call<{ ok: true }>('DELETE', `${w(welt)}/papierkorb${name ? '?name=' + encodeURIComponent(name) : ''}`),
 };
+
+export interface PapierkorbEintrag {
+  name: string;
+  art: 'karte' | 'dokument' | 'ordner';
+  /** ursprünglicher Pfad ohne Endung */
+  pfad: string;
+  titel: string;
+  geloescht: string | null;
+  anzahl?: number;
+}
 
 /** Liest eine Datei als data:-URL (für Bild-Uploads). */
 export function alsDataUrl(datei: File): Promise<string> {
