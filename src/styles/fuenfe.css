@@ -1,0 +1,173 @@
+/* 5e-Werkzeuge: Charakterbogen und Wertblock */
+
+.fe-rumpf { flex: 1; overflow-y: auto; padding: 18px 24px 40px; }
+.fe-seite { max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.fe-leise { color: var(--leise); font-size: .9em; }
+.fe-hinweis { color: var(--leise); font-size: .85em; margin: 2px 0 8px; }
+.fe-hinweis code { background: var(--akzent-hell); padding: 0 4px; border-radius: 4px; font-size: .95em; }
+.fe-etikett { color: var(--leise); font-size: .8em; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
+.fe-fehlt { color: var(--fehlt); font-size: .85em; }
+
+.fe-rumpf input, .fe-rumpf select, .fe-rumpf textarea {
+  background: var(--bg); border: 1px solid var(--rand); border-radius: 6px; padding: 4px 7px; min-width: 0;
+}
+.fe-rumpf textarea { width: 100%; box-sizing: border-box; resize: vertical; }
+.fe-rumpf input:focus, .fe-rumpf select:focus, .fe-rumpf textarea:focus { outline: none; border-color: var(--akzent); }
+.fe-zahl { width: 4.2em; text-align: center; }
+
+.fe-verknuepfung { display: flex; align-items: center; gap: 8px; }
+.fe-verknuepfung input { flex: 1; max-width: 360px; }
+
+.fe-kasten { background: var(--panel); border: 1px solid var(--rand); border-radius: 10px; padding: 10px 14px; }
+.fe-kasten h3 { margin: 0 0 8px; font-size: .8em; text-transform: uppercase; letter-spacing: .06em; color: var(--akzent);
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.fe-kasten h4 { margin: 10px 0 4px; font-size: .85em; color: var(--leise); }
+
+.fe-grunddaten { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; }
+.fe-feld { display: flex; flex-direction: column; gap: 3px; flex: 1 1 140px; }
+.fe-feld > span { color: var(--leise); font-size: .75em; text-transform: uppercase; letter-spacing: .04em; }
+.fe-feld.breit { flex: 2 1 260px; }
+.fe-feld.schmal { flex: 0 0 auto; }
+.fe-feld.fe-haken input { width: 20px; height: 20px; align-self: center; }
+.fe-name { font-size: 1.25em; font-weight: 600; }
+.fe-berechnet { padding: 5px 0; font-size: .9em; }
+
+.fe-spalten { display: grid; grid-template-columns: minmax(250px, 0.9fr) minmax(300px, 1.1fr) minmax(300px, 1.1fr); gap: 14px; align-items: start; }
+.fe-spalte { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+@media (max-width: 1100px) { .fe-spalten { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 720px) { .fe-spalten { grid-template-columns: 1fr; } }
+
+.fe-zeile { display: flex; align-items: center; gap: 8px; }
+.fe-zeile > input { flex: 1; }
+.fe-wert-gross { font-weight: 700; font-size: 1.15em; min-width: 2.2em; display: inline-block; text-align: center; }
+
+/* Attribute */
+.fe-attribute { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.fe-attr { border: 1px solid var(--rand); border-radius: 10px; text-align: center; padding: 6px 4px 8px; background: var(--bg); }
+.fe-attr-name { font-size: .7em; text-transform: uppercase; letter-spacing: .04em; color: var(--leise); }
+.fe-attr-mod { font-size: 1.7em; font-weight: 700; line-height: 1.2; }
+.fe-rumpf .fe-attr-wert { width: 3.4em; border-radius: 999px; padding: 1px 4px; }
+.fe-ub { margin-top: 10px; }
+.fe-ub .fe-zahl { width: 7em; margin-left: auto; }
+
+/* Rettungswürfe, Fertigkeiten */
+.fe-wurf { display: flex; align-items: center; gap: 6px; padding: 1px 0; font-size: .93em; }
+.fe-wurf-wert { min-width: 2.2em; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.fe-uebung { border: none; background: none; padding: 0 2px; width: 1.4em; color: var(--leise); font-size: 1em; line-height: 1; cursor: pointer; }
+.fe-uebung.s1, .fe-uebung.s2 { color: var(--akzent); }
+.fe-passiv { display: flex; flex-direction: column; gap: 4px; font-size: .92em; }
+
+/* Kampf */
+.fe-kampf { display: flex; gap: 8px; margin-bottom: 10px; }
+.fe-box, .fe-schild { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; border: 1px solid var(--rand);
+  border-radius: 10px; padding: 6px; background: var(--bg); min-width: 0; }
+.fe-box > span, .fe-schild > span { font-size: .7em; text-transform: uppercase; letter-spacing: .04em; color: var(--leise); }
+.fe-box strong { font-size: 1.5em; }
+.fe-box > input, .fe-box > select { width: 100%; text-align: center; box-sizing: border-box; }
+.fe-schild { border-radius: 10px 10px 40% 40%; }
+.fe-schild .fe-zahl { font-size: 1.4em; font-weight: 700; width: 2.8em; border: none; background: none; }
+.fe-zusatz { font-size: .72em; color: var(--leise); display: flex; align-items: center; gap: 4px; }
+.fe-zusatz .fe-zahl { width: 3em; padding: 1px 2px; }
+
+.fe-tp-balken { height: 8px; border-radius: 999px; background: var(--akzent-hell); overflow: hidden; margin-bottom: 8px; }
+.fe-tp-balken > div { height: 100%; background: #4e9a5a; transition: width .2s; }
+.fe-tp-balken > div.halb { background: #c99a2e; }
+.fe-tp-balken > div.kritisch { background: var(--fehlt); }
+.fe-tp-felder { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.fe-tp-felder > label, .fe-tp-feld { display: flex; flex-direction: column; gap: 3px; font-size: .75em; color: var(--leise);
+  text-transform: uppercase; letter-spacing: .04em; }
+.fe-tp-felder input { font-size: 1.3em; color: var(--text); width: 100%; box-sizing: border-box; }
+.fe-tp-steuer { display: flex; gap: 2px; align-items: center; }
+.fe-tp-steuer .mini { font-size: 1.4em; padding: 0 6px; }
+
+.fe-tod { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: .85em; color: var(--leise); }
+.fe-punkte { display: inline-flex; gap: 4px; }
+.fe-punkte button { width: 14px; height: 14px; border-radius: 50%; padding: 0; border: 1.5px solid var(--leise); background: none; cursor: pointer; }
+.fe-punkte.erfolg button.voll { background: #4e9a5a; border-color: #4e9a5a; }
+.fe-punkte.fehlschlag button.voll { background: var(--fehlt); border-color: var(--fehlt); }
+.fe-punkte.platz button { border-radius: 3px; }
+.fe-punkte.platz button.voll { background: var(--akzent); border-color: var(--akzent); }
+
+/* Angriffe */
+.fe-angriff { border-top: 1px solid var(--rand); padding: 8px 0; display: flex; flex-direction: column; gap: 5px; }
+.fe-angriff:first-of-type { border-top: none; }
+.fe-angriff-kopf { display: flex; align-items: center; gap: 8px; }
+.fe-angriff-name { flex: 1; font-weight: 600; }
+.fe-angriff-treffer { font-size: 1.15em; min-width: 2.4em; text-align: center; color: var(--akzent); }
+.fe-angriff-schaden { min-width: 5em; font-size: .95em; }
+.fe-angriff-einst { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: .85em; }
+.fe-angriff-einst label { display: flex; align-items: center; gap: 4px; color: var(--leise); }
+.fe-angriff-einst .fe-zahl { width: 3.2em; }
+.fe-angriff-einst > input { flex: 1; min-width: 120px; }
+.fe-angriff-notiz { font-size: .85em; }
+
+/* Zauber */
+.fe-plaetze { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 10px; margin-bottom: 6px; }
+.fe-platz { display: flex; align-items: center; gap: 5px; }
+.fe-platz .fe-zahl { width: 2.6em; padding: 2px; }
+.fe-zauber { display: flex; align-items: center; gap: 6px; padding: 2px 0; }
+.fe-zauber-name { flex: 1.4; }
+.fe-zauber-notiz { flex: 1; font-size: .85em; }
+.fe-zauber select { font-size: .85em; }
+
+.fe-gegenstand { display: flex; align-items: center; gap: 6px; padding: 2px 0; }
+.fe-gegenstand > input:not(.fe-zahl):not(.fe-gewicht) { flex: 1; }
+.fe-gegenstand .fe-zahl { width: 3.2em; }
+.fe-gewicht { width: 5.5em; }
+.fe-muenzen { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+.fe-muenzen label { display: flex; flex-direction: column; align-items: center; font-size: .72em; color: var(--leise); gap: 2px; }
+.fe-muenzen .fe-zahl { width: 4em; font-size: 1.3em; color: var(--text); }
+
+/* ---------- Wertblock ---------- */
+.fe-umschalter { display: inline-flex; border: 1px solid var(--rand); border-radius: 8px; overflow: hidden; }
+.fe-umschalter button { border: none; border-radius: 0; }
+.fe-umschalter button.aktiv { background: var(--akzent); color: #fff; }
+
+.fe-wb-ansicht { max-width: 760px; margin: 0 auto; }
+.fe-wb-karte { color: var(--leise); font-size: .9em; }
+.fe-wb-karte a { color: var(--akzent); }
+
+.fe-wb-bearbeiten { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; max-width: 1500px; margin: 0 auto; align-items: start; }
+.fe-wb-formular { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.fe-wb-vorschau { position: sticky; top: 0; }
+@media (max-width: 1000px) { .fe-wb-bearbeiten { grid-template-columns: 1fr; } .fe-wb-vorschau { position: static; } }
+
+.fe-wb-attr-eingabe { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; text-align: center; }
+.fe-wb-attr-eingabe label { display: flex; flex-direction: column; align-items: center; gap: 2px; font-weight: 600; }
+.fe-wb-attr-eingabe .fe-zahl { width: 3.4em; }
+.fe-wb-geuebt { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; margin-top: 10px; }
+.fe-chip { display: inline-flex; align-items: center; gap: 2px; border: 1px solid var(--rand); border-radius: 999px; padding: 1px 8px 1px 2px;
+  font-size: .85em; cursor: pointer; }
+.fe-chip.an { border-color: var(--akzent); background: var(--akzent-hell); }
+.fe-wb-eintrag-edit { border-top: 1px solid var(--rand); padding: 8px 0; display: flex; flex-direction: column; gap: 4px; }
+.fe-wb-eintrag-edit:first-of-type { border-top: none; }
+.fe-wb-eintrag-edit .fe-zeile > input { font-weight: 600; }
+
+/* Klassischer Stil: Pergament, rote Überschriften, spitz zulaufende Trennlinien */
+.fe-wb {
+  --wb-rot: #7a200d;
+  --wb-papier: #fdf1dc;
+  --wb-text: #1f1a14;
+  background: var(--wb-papier);
+  color: var(--wb-text);
+  font-family: 'Book Antiqua', 'Palatino Linotype', Palatino, Georgia, serif;
+  padding: 14px 18px 16px;
+  border-top: 5px solid #e69a28;
+  border-bottom: 5px solid #e69a28;
+  box-shadow: 0 0 0 1px #d6bf94, 0 3px 12px #0003;
+  line-height: 1.4;
+  font-size: 15px;
+}
+.fe-wb p { margin: 0; }
+.fe-wb-name { color: var(--wb-rot); font-variant: small-caps; font-size: 1.85em; margin: 0; letter-spacing: .02em; line-height: 1.1; }
+.fe-wb-art { font-style: italic; margin-bottom: 2px !important; }
+.fe-wb-trenner { display: block; width: 100%; height: 6px; margin: 7px 0; }
+.fe-wb-trenner polygon { fill: var(--wb-rot); }
+.fe-wb-zeile strong { color: var(--wb-rot); }
+.fe-wb-attribute { display: grid; grid-template-columns: repeat(6, 1fr); text-align: center; color: var(--wb-rot); }
+.fe-wb-attribute div { display: flex; flex-direction: column; }
+.fe-wb-attribute span { color: var(--wb-text); white-space: nowrap; }
+.fe-wb-eintrag { margin: 6px 0 0 !important; }
+.fe-wb-eintrag-name { font-style: italic; }
+.fe-wb-abschnitt { color: var(--wb-rot); font-variant: small-caps; font-weight: 400; font-size: 1.35em; margin: 14px 0 4px;
+  border-bottom: 1px solid var(--wb-rot); padding-bottom: 1px; }
