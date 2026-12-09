@@ -1,0 +1,74 @@
+// Statischer HTML-Export des Wikis: eine Startseite plus eine Seite pro Karte, alles relativ verlinkt.
+// Die Seiten werden hier erzeugt und vom Server in <Daten>/.export/<Welt>/ geschrieben.
+import { createElement } from 'react';
+import type { Card } from './types';
+import { buildBacklinks, buildIndex } from './links';
+import { exportDatei, wikiKarten } from './wiki';
+import { api } from './api';
+import wikiCss from './styles/wiki.css?raw';
+
+const esc = (s: string) =>
+  s.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]!);
+
+// Kleine Suche auf der Startseite: blendet Einträge aus, die nicht passen.
+const SUCHE_JS = `document.getElementById('suche').addEventListener('input',function(e){var q=e.target.value.toLowerCase().split(/\\s+/).filter(Boolean);document.querySelectorAll('.wk-ordner').forEach(function(o){var n=0;o.querySelectorAll('li').forEach(function(li){var t=li.getAttribute('data-suche');var ok=q.every(function(w){return t.indexOf(w)>=0});li.style.display=ok?'':'none';if(ok)n++});o.style.display=n?'':'none'})});`;
+
+function seite(welt: string, titel: string, rumpf: string, suche = false) {
+  return `<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(titel)}</title><link rel="stylesheet" href="wiki.css">
+<style>body{margin:0}</style></head>
+<body><div class="wiki">
+<header class="wiki-kopf"><a class="wiki-name" href="index.html">📖 ${esc(welt)}</a><span class="wiki-marke">Wiki</span>${
+    suche ? '<input type="search" id="suche" placeholder="Suchen …">' : ''
+  }</header>
+${rumpf}
+</div>${suche ? `<script>${SUCHE_JS}</script>` : ''}</body></html>
+`;
+}
+
+/** Erzeugt alle Dateien und lässt sie vom Server schreiben. Gibt den Zielordner zurück. */
+export async function wikiExportieren(welt: string, alle: Card[]): Promise<{ ordner: string; anzahl: number }> {
+  const { renderToStaticMarkup } = await import('react-dom/server');
+  const { default: WikiKarte } = await import('./components/WikiKarte');
+  const { WikiListe, WikiStart } = await import('./components/Wiki');
+
+  const cards = wikiKarten(alle);
+  const resolve = buildIndex(cards);
+  const backlinks = buildBacklinks(cards, resolve);
+  const href = (c: Card) => encodeURI(exportDatei(c));
+  const bildUrl = (b: string) => 'bilder/' + encodeURIComponent(b);
+
+  const dateien: Record<string, string> = { 'wiki.css': wikiCss };
+  const bilder = new Set<string>();
+
+  const start = renderToStaticMarkup(
+    createElement(
+      'div',
+      { className: 'wiki-rumpf' },
+      createElement('nav', { className: 'wiki-nav' }, createElement(WikiListe, { cards, href })),
+      createElement('main', { className: 'wiki-inhalt' }, createElement(WikiStart, { welt, cards, href })),
+    ),
+  );
+  dateien['index.html'] = seite(welt, `${welt} – Wiki`, start, true);
+
+  for (const c of cards) {
+    if (c.meta.bild) bilder.add(c.meta.bild);
+    const html = renderToStaticMarkup(
+      createElement(
+        'main',
+        { className: 'wiki-inhalt' },
+        createElement(WikiKarte, { card: c, resolve, backlinks: backlinks.get(c.id) ?? [], href, bildUrl }),
+      ),
+    );
+    // Bilder, die im Text über die Server-Adresse eingebunden sind, mitnehmen
+    const lokal = html.replace(/(["'(])\/api\/welten\/[^/"')]+\/bilder\/([^"')]+)/g, (_m, vor: string, datei: string) => {
+      bilder.add(decodeURIComponent(datei));
+      return `${vor}bilder/${datei}`;
+    });
+    dateien[exportDatei(c)] = seite(welt, `${c.meta.titel} – ${welt}`, lokal);
+  }
+
+  const { ordner } = await api.wikiExport(welt, dateien, [...bilder]);
+  return { ordner, anzahl: cards.length };
+}

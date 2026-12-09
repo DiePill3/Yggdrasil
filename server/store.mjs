@@ -310,3 +310,68 @@ export async function deleteCard(world, id) {
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
   await fs.rename(src, path.join(trash, `${stamp}_${rel.replace(/\//g, '__')}.md`));
 }
+
+// ---------- Eigene Kartentypen (Datei .typen.json der Welt) ----------
+
+export async function listTypes(world) {
+  try {
+    const j = JSON.parse(await fs.readFile(path.join(worldDir(world), '.typen.json'), 'utf8'));
+    return Array.isArray(j) ? j : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Ersetzt die Liste der eigenen Typen: [{ id, label, icon, untertypen }] */
+export async function saveTypes(world, typen) {
+  const root = worldDir(world);
+  if (!(await exists(root))) throw new HttpError(404, 'Welt nicht gefunden');
+  if (!Array.isArray(typen)) throw new HttpError(400, 'Liste erwartet');
+  const ids = new Set();
+  const sauber = [];
+  for (const t of typen) {
+    const label = String(t?.label || '').trim();
+    if (!label) continue;
+    let id = String(t.id || '').trim() || 'eigen-' + slugify(label);
+    if (!/^[a-z0-9-]+$/.test(id)) id = 'eigen-' + slugify(id);
+    while (ids.has(id)) id += '-2';
+    ids.add(id);
+    const untertypen = (Array.isArray(t.untertypen) ? t.untertypen : [])
+      .map((u) => String(u).trim())
+      .filter(Boolean);
+    sauber.push({ id, label, icon: String(t.icon || '').trim() || '🔖', untertypen });
+  }
+  await fs.writeFile(path.join(root, '.typen.json'), JSON.stringify(sauber, null, 2), 'utf8');
+  return sauber;
+}
+
+// ---------- Statischer Wiki-Export ----------
+
+/** Schreibt die im Browser erzeugten Seiten in <Daten>/.export/<Welt>/ und kopiert die benutzten Bilder. */
+export async function exportWiki(world, dateien, bilder) {
+  const root = worldDir(world);
+  if (!(await exists(root))) throw new HttpError(404, 'Welt nicht gefunden');
+  if (!dateien || typeof dateien !== 'object') throw new HttpError(400, 'Keine Dateien');
+  const ziel = path.join(DATA_DIR, '.export', path.basename(root));
+  await fs.rm(ziel, { recursive: true, force: true });
+  await fs.mkdir(ziel, { recursive: true });
+  for (const [rel, inhalt] of Object.entries(dateien)) {
+    const sauber = cleanRel(rel);
+    if (!/\.(html|css|js)$/.test(sauber)) throw new HttpError(400, `Ungültige Datei: ${rel}`);
+    const datei = path.join(ziel, sauber);
+    await fs.mkdir(path.dirname(datei), { recursive: true });
+    await fs.writeFile(datei, String(inhalt), 'utf8');
+  }
+  const bildZiel = path.join(ziel, 'bilder');
+  for (const b of Array.isArray(bilder) ? bilder : []) {
+    const name = cleanRel(b);
+    if (name.includes('/')) continue;
+    try {
+      await fs.mkdir(bildZiel, { recursive: true });
+      await fs.copyFile(path.join(root, '.bilder', name), path.join(bildZiel, name));
+    } catch {
+      /* fehlendes Bild überspringen */
+    }
+  }
+  return ziel;
+}

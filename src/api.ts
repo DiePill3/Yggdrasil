@@ -1,5 +1,6 @@
 import type { Card, Dokument, Welt } from './types';
 import type { Vorlage } from './vorlagen';
+import type { EigenerTyp } from './eigeneTypen';
 
 async function call<T>(method: string, url: string, body?: unknown): Promise<T> {
   const res = await fetch(url, {
@@ -34,6 +35,10 @@ export const api = {
     call<Vorlage>('PUT', `${w(welt)}/vorlagen`, { vorlage }),
   vorlageLoeschen: (welt: string, id: string) =>
     call<{ ok: true }>('DELETE', `${w(welt)}/vorlagen?id=${encodeURIComponent(id)}`),
+  typen: (welt: string) => call<EigenerTyp[]>('GET', `${w(welt)}/typen`),
+  typenSpeichern: (welt: string, typen: EigenerTyp[]) => call<EigenerTyp[]>('PUT', `${w(welt)}/typen`, { typen }),
+  wikiExport: (welt: string, dateien: Record<string, string>, bilder: string[]) =>
+    call<{ ordner: string }>('POST', `${w(welt)}/export`, { dateien, bilder }),
 };
 
 /** Liest eine Datei als data:-URL (für Bild-Uploads). */

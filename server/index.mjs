@@ -20,6 +20,9 @@ import {
   listTemplates,
   saveTemplate,
   deleteTemplate,
+  listTypes,
+  saveTypes,
+  exportWiki,
 } from './store.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -114,6 +117,15 @@ async function handleApi(req, res, url) {
       await deleteTemplate(world, url.searchParams.get('id'));
       return send(res, 200, { ok: true });
     }
+  } else if (sub === 'typen') {
+    if (req.method === 'GET') return send(res, 200, await listTypes(world));
+    if (req.method === 'PUT') {
+      const { typen } = await readBody(req);
+      return send(res, 200, await saveTypes(world, typen));
+    }
+  } else if (sub === 'export' && req.method === 'POST') {
+    const { dateien, bilder } = await readBody(req);
+    return send(res, 200, { ordner: await exportWiki(world, dateien, bilder) });
   }
   throw new HttpError(405, 'Methode nicht erlaubt');
 }

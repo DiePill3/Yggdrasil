@@ -1,0 +1,59 @@
+// Wiki-Ansicht (Lesemodus für Mitspieler): was ist sichtbar, was bleibt beim Spielleiter.
+import { marked } from 'marked';
+import DOMPurify from 'dompurify';
+import type { Card, Meta } from './types';
+import type { Abschnitt } from './abschnitte';
+import { zerlege, zusammen } from './abschnitte';
+import type { Resolve } from './links';
+
+/** Karte ist vor dem Wiki verborgen (`meta.verborgen`). */
+export const istVerborgen = (meta: Meta) => meta.verborgen === true;
+
+/** Titel der Abschnitte, die nur der Spielleiter sieht (`meta.gm`). */
+export const gmListe = (meta: Meta): string[] => (Array.isArray(meta.gm) ? (meta.gm as string[]) : []);
+
+/** Markierung im Titel: „[GM]“ irgendwo oder „(GM)“ am Ende. */
+const GM_MARKE = /\[GM\]|\(GM\)\s*$/i;
+
+export const istGmAbschnitt = (meta: Meta, titel: string) =>
+  !!titel && (gmListe(meta).includes(titel) || GM_MARKE.test(titel));
+
+/** Abschnitte, die Mitspieler sehen dürfen. */
+export const oeffentlicheAbschnitte = (card: Card): Abschnitt[] =>
+  zerlege(card.text).filter((a) => !istGmAbschnitt(card.meta, a.titel));
+
+/** Alle Karten, wie Mitspieler sie sehen: ohne verborgene Karten, ohne GM-Abschnitte. */
+export const wikiKarten = (cards: Card[]): Card[] =>
+  cards
+    .filter((c) => !istVerborgen(c.meta))
+    .map((c) => ({ ...c, text: zusammen(oeffentlicheAbschnitte(c)) }));
+
+const WIKILINK = /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g;
+
+const esc = (s: string) =>
+  s.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]!);
+
+/** Markdown in sicheres HTML; [[Name]] wird zu einem echten Link (oder zu Text, wenn die Karte nicht im Wiki ist). */
+export function wikiMarkdown(text: string, resolve: Resolve, href: (c: Card) => string) {
+  const pre = text.replace(WIKILINK, (_m, name: string, label?: string) => {
+    const ziel = resolve(name);
+    const anzeige = esc((label ?? name).trim());
+    return ziel ? `<a href="${esc(href(ziel))}" class="wikilink">${anzeige}</a>` : `<span class="wikilink-text">${anzeige}</span>`;
+  });
+  return DOMPurify.sanitize(marked.parse(pre, { async: false }) as string);
+}
+
+/** Dateiname einer Karte im statischen Export. */
+export const exportDatei = (c: Card) => c.id.replace(/\//g, '__') + '.html';
+
+/** Volltextsuche im Wiki (nur öffentliche Inhalte). */
+export function wikiTrifft(c: Card, q: string) {
+  const heu = [c.meta.titel, c.meta.untertyp ?? '', ...(c.meta.aliase ?? []), ...(c.meta.tags ?? []), c.text]
+    .join('\n')
+    .toLowerCase();
+  return q
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean)
+    .every((w) => heu.includes(w));
+}

@@ -1,0 +1,64 @@
+// Knöpfe in der Kopfzeile: Wiki öffnen, Wiki exportieren, eigene Typen verwalten.
+import { useState } from 'react';
+import type { Card } from '../types';
+import type { EigenerTyp } from '../eigeneTypen';
+import { api } from '../api';
+import TypenDialog from './TypenDialog';
+import '../styles/wiki-extras.css';
+
+interface Props {
+  welt: string;
+  cards: Card[];
+  typen: EigenerTyp[];
+  onTypenGeaendert: () => void;
+  onFehler: (e: unknown) => void;
+}
+
+export default function WikiKnoepfe({ welt, cards, typen, onTypenGeaendert, onFehler }: Props) {
+  const [dialog, setDialog] = useState(false);
+  const [laeuft, setLaeuft] = useState(false);
+  if (!welt) return null;
+
+  const exportieren = async () => {
+    setLaeuft(true);
+    try {
+      const { wikiExportieren } = await import('../wikiExport');
+      const r = await wikiExportieren(welt, cards);
+      alert(`Wiki exportiert: ${r.anzahl} Einträge.\n\nOrdner:\n${r.ordner}\n\nDarin index.html öffnen oder den Ordner weitergeben.`);
+    } catch (e) {
+      onFehler(e);
+    } finally {
+      setLaeuft(false);
+    }
+  };
+
+  return (
+    <>
+      <a className="knopf-link" href={`#/wiki/${encodeURIComponent(welt)}`} target="_blank" rel="noopener" title="Wiki (Lesemodus für Mitspieler) in neuem Tab öffnen">
+        📖 Wiki
+      </a>
+      <button onClick={exportieren} disabled={laeuft} title="Wiki als statische HTML-Seiten exportieren">
+        {laeuft ? '…' : '⇩ Export'}
+      </button>
+      <button onClick={() => setDialog(true)} title="Eigene Kartentypen dieser Welt">
+        🏷️ Typen
+      </button>
+      {dialog && (
+        <TypenDialog
+          typen={typen}
+          cards={cards}
+          onSchliessen={() => setDialog(false)}
+          onSpeichern={async (neu) => {
+            try {
+              await api.typenSpeichern(welt, neu);
+              onTypenGeaendert();
+            } catch (e) {
+              onFehler(e);
+              throw e;
+            }
+          }}
+        />
+      )}
+    </>
+  );
+}

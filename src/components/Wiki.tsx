@@ -1,0 +1,148 @@
+// Lesemodus für Mitspieler: #/wiki/<Welt>[/<Karten-ID>]. Keine Bearbeitungsknöpfe,
+// keine verborgenen Karten, keine GM-Abschnitte.
+import { useEffect, useMemo, useState } from 'react';
+import { api } from '../api';
+import type { Card } from '../types';
+import { TYPEN, typInfo } from '../types';
+import { buildBacklinks, buildIndex } from '../links';
+import { typenAnwenden } from '../eigeneTypen';
+import { wikiKarten, wikiTrifft } from '../wiki';
+import WikiKarte from './WikiKarte';
+import '../styles/wiki.css';
+
+/** Liste aller Karten, nach Ordnern gruppiert (Navigation und Export-Startseite). */
+export function WikiListe({ cards, href, aktivId }: { cards: Card[]; href: (c: Card) => string; aktivId?: string }) {
+  const gruppen = new Map<string, Card[]>();
+  for (const c of [...cards].sort((a, b) => a.meta.titel.localeCompare(b.meta.titel, 'de')))
+    gruppen.set(c.ordner, [...(gruppen.get(c.ordner) ?? []), c]);
+  const ordner = [...gruppen.keys()].sort((a, b) => (!a ? -1 : !b ? 1 : a.localeCompare(b, 'de')));
+  return (
+    <>
+      {ordner.map((o) => (
+        <div key={o || '(oben)'} className="wk-ordner" data-ordner={o}>
+          {o && <div className="wk-gruppe">{o.replace(/\//g, ' › ')}</div>}
+          <ul className="wk-nav-liste">
+            {gruppen.get(o)!.map((c) => (
+              <li key={c.id} data-suche={[c.meta.titel, ...(c.meta.aliase ?? []), ...(c.meta.tags ?? [])].join(' ').toLowerCase()}>
+                <a href={href(c)} className={c.id === aktivId ? 'aktiv' : undefined} title={c.meta.titel}>
+                  <span className="icon">{typInfo(c.meta.typ).icon}</span>
+                  {c.meta.titel}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </>
+  );
+}
+
+/** Startseite: Karten nach Typ. */
+export function WikiStart({ welt, cards, href }: { welt: string; cards: Card[]; href: (c: Card) => string }) {
+  const typen = Object.keys(TYPEN).filter((t) => cards.some((c) => c.meta.typ === t));
+  const unbekannt = cards.filter((c) => !(c.meta.typ in TYPEN));
+  return (
+    <div className="wk-start">
+      <h1>{welt}</h1>
+      <p className="wk-leise">{cards.length} Einträge</p>
+      <div className="wk-typen">
+        {typen.map((t) => (
+          <section key={t}>
+            <h2>
+              {typInfo(t).icon} {typInfo(t).label}
+            </h2>
+            <ul className="wk-nav-liste">
+              {cards
+                .filter((c) => c.meta.typ === t)
+                .sort((a, b) => a.meta.titel.localeCompare(b.meta.titel, 'de'))
+                .map((c) => (
+                  <li key={c.id}>
+                    <a href={href(c)}>{c.meta.titel}</a>
+                  </li>
+                ))}
+            </ul>
+          </section>
+        ))}
+        {unbekannt.length > 0 && (
+          <section>
+            <h2>📝 Sonstiges</h2>
+            <ul className="wk-nav-liste">
+              {unbekannt.map((c) => (
+                <li key={c.id}>
+                  <a href={href(c)}>{c.meta.titel}</a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Teilt #/wiki/<Welt>/<id> auf. */
+export function wikiAdresse(hash = location.hash): { welt: string; id: string } | null {
+  const teile = decodeURIComponent(hash.slice(1)).split('/');
+  if (teile[1] !== 'wiki' || !teile[2]) return null;
+  return { welt: teile[2], id: teile.slice(3).join('/') };
+}
+
+export default function Wiki({ welt, id }: { welt: string; id: string }) {
+  const [alle, setAlle] = useState<Card[] | null>(null);
+  const [fehler, setFehler] = useState('');
+  const [suche, setSuche] = useState('');
+
+  useEffect(() => {
+    Promise.all([api.welt(welt), api.typen(welt)])
+      .then(([d, t]) => {
+        typenAnwenden(t);
+        setAlle(d.cards);
+      })
+      .catch((e) => setFehler(e instanceof Error ? e.message : String(e)));
+  }, [welt]);
+
+  useEffect(() => {
+    document.title = `${welt} – Wiki`;
+    window.scrollTo(0, 0);
+  }, [welt, id]);
+
+  const cards = useMemo(() => wikiKarten(alle ?? []), [alle]);
+  const resolve = useMemo(() => buildIndex(cards), [cards]);
+  const backlinks = useMemo(() => buildBacklinks(cards, resolve), [cards, resolve]);
+  const href = (c: Card) => `#/wiki/${encodeURIComponent(welt)}/${c.id.split('/').map(encodeURIComponent).join('/')}`;
+  const karte = id ? cards.find((c) => c.id === id) : undefined;
+  const treffer = suche ? cards.filter((c) => wikiTrifft(c, suche)) : cards;
+
+  return (
+    <div className="wiki">
+      <header className="wiki-kopf">
+        <a className="wiki-name" href={`#/wiki/${encodeURIComponent(welt)}`}>
+          📖 {welt}
+        </a>
+        <span className="wiki-marke">Wiki · Lesemodus</span>
+        <input type="search" placeholder="Im Wiki suchen …" value={suche} onChange={(e) => setSuche(e.target.value)} />
+      </header>
+      <div className="wiki-rumpf">
+        <nav className="wiki-nav">
+          {suche && <div className="wk-gruppe">{treffer.length} Treffer</div>}
+          <WikiListe cards={treffer} href={href} aktivId={karte?.id} />
+        </nav>
+        <main className="wiki-inhalt">
+          {fehler && <p className="wk-leer">{fehler}</p>}
+          {!fehler && alle === null && <p className="wk-leer">Lade …</p>}
+          {alle && !id && <WikiStart welt={welt} cards={cards} href={href} />}
+          {alle && id && !karte && <p className="wk-leer">Diesen Eintrag gibt es im Wiki nicht.</p>}
+          {karte && (
+            <WikiKarte
+              card={karte}
+              resolve={resolve}
+              backlinks={backlinks.get(karte.id) ?? []}
+              href={href}
+              bildUrl={(b) => api.bildUrl(welt, b)}
+            />
+          )}
+        </main>
+      </div>
+    </div>
+  );
+}
