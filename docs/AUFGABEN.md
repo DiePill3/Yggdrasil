@@ -244,7 +244,7 @@ und Spieler nicht zum Tool zwingen (Papier/iPad bleibt möglich).
 
 **Teilaufgaben** (`N1.a`, `N1.b` …) sind so geschnitten, dass jede allein in einer kurzen Sitzung passt:
 „Übernimm N2.b“. Jede nennt ihre Dateien und baut nur auf den davor genannten Teilaufgaben auf.
-Reihenfolge: **N1 → N2 → N3 → N4 → N5**. N6–N9 hängen nicht davon ab.
+Reihenfolge: **N1 → N2 → N3 → N4 → N5**. N6–N9 hängen nicht davon ab. **N10** braucht N3 und N7.
 
 ## N1 · Im Netz erreichbar und geschützt ✅
 Erledigt: `WELTENBUCH_HOST` (Standard `127.0.0.1`). `server/zugang.mjs`: Passwort aus `WELTENBUCH_PASSWORT` oder
@@ -357,5 +357,28 @@ Brücken werden nur berechnet, nicht gespeichert – so bleiben sie nach dem Ver
 - **N9.c** Dasselbe im PNG-Export (`pngExport`, um Zeile 409) und in der Vorschau `src/components/DokVorschau.tsx` (Linien um Zeile 425).
 - **N9.d** Optional: Brücken in den Einstellungen abschaltbar; sehr lange Wasserstrecken (z. B. über 3 km) als Fährverbindung
   (gestrichelt) statt Brücke zeichnen.
+
+## N10 · Sicht der Spielfiguren (Wände, Licht, Dunkelsicht)
+Auf einer Gefechts-/Erkundungskarte sehen Spieler nur, was ihre Figur wirklich sieht. Beispiele: In einer Höhle sieht ein
+Mensch ohne Dunkelsicht nichts, außer er trägt eine Lichtquelle oder es hängen dort Fackeln; ein Elf mit Dunkelsicht 120 ft
+sieht in diesem Umkreis, außer Wände blockieren. Setzt voraus: N3 (Karte zeigen) und N7.a (wo Gefechtskarten liegen).
+Alle Reichweiten frei einstellbar in ft; Vorgabewerte für Lichtquellen legt Sean-Paul fest.
+- **N10.a** Spielfiguren auf der Gefechtskarte: Position, Größe, Bild/Farbe, Zuordnung zu Spieler bzw. Charakter (`.spieler.json`).
+  Spieler dürfen nur die eigene Figur ziehen (Server prüft). Dateien je nach N7.a, `server/index.mjs`.
+- **N10.b** Sichtwerte je Figur: Dunkelsicht-Reichweite (0 = keine), getragene Lichtquelle (Radius hell / dämmrig).
+  Aus dem 5e-Bogen übernehmen, falls dort eingetragen, sonst an der Figur einstellen. Dateien: Figur-Datenmodell, ggf. `Charakterbogen5e.tsx`.
+- **N10.c** Licht der Karte: Grundhelligkeit (hell / dämmrig / dunkel) und platzierbare Lichtquellen (Fackel, Laterne, Lagerfeuer …,
+  Radius hell / dämmrig, an/aus). Dateien je nach N7.a.
+- **N10.d** Sichtblocker: Wände als Linien zeichnen, Türen als Wandstück mit Zustand offen/zu (DM schaltet um).
+  Stempel „Wand“/„Tür“ aus N7.b sollen automatisch Blocker sein. Dateien je nach N7.a, `src/stempel.ts`.
+- **N10.e** Sichtberechnung als reine Funktion in neuer Datei `src/sicht.ts`: Sichtfeld der Figur per Strahlen gegen die Wandstrecken,
+  geschnitten mit „beleuchtet (Lichtquellen + Grundhelligkeit)“ ∪ „Dunkelsicht-Umkreis“. Ohne Oberfläche, mit kleinen Prüffällen
+  (Mensch ohne Licht in dunkler Höhle = nichts; mit Fackel = Fackelradius; Elf 120 ft hinter Wand = blockiert).
+- **N10.f** Spieltisch zeigt nur den sichtbaren Bereich der eigenen Figur(en), der Rest ist schwarz; Figuren anderer nur, wenn sichtbar.
+  Datei: `Spieltisch.tsx`.
+- **N10.g** DM-Werkzeug: Sicht ein/aus je Karte und Umschalter „Ansicht wie Figur X“ zur Kontrolle. Dateien je nach N7.a.
+- **N10.h** Optional: Erkundetes merken (schon gesehene Bereiche grau statt schwarz), gespeichert je Karte und Spieler.
+- **N10.i** Optional: Verdecken auf dem Server statt nur im Browser. Bis dahin gilt: Wer die Entwicklerwerkzeuge öffnet, kann die
+  ganze Karte sehen – für eine Runde unter Freunden reicht das, das gehört aber ausdrücklich in die README.
 
 Dazu passend für **M1**: Marc pflegt seine Welt in Obsidian. Ein Obsidian-Import (Ordner mit `.md`, `[[Links]]`, Bilder) wäre ein Kandidat – ob er ihn will, wurde nicht gesagt.

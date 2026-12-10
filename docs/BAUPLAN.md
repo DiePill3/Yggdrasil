@@ -85,6 +85,7 @@ Pakete und Teilaufgaben: `AUFGABEN.md`, Abschnitt „Spieltisch und Karten-Ausba
 | DM zeigt den Spielern eine Karte (Bildkarte/Kartenmaler) | ⬜ N3 |
 | Spieler sehen und pflegen ihren eigenen Charakterbogen, sehen eigene Gegenstände | ⬜ N4 |
 | Würfeln (auch aus dem Bogen heraus, gemeinsames Protokoll optional) | ⬜ N5 |
+| Sicht der Spielfiguren: Wände blockieren, Licht und Dunkelsicht begrenzen, was Spieler sehen | ⬜ N10 |
 
 ---
 
@@ -100,5 +101,5 @@ Pakete und Teilaufgaben: `AUFGABEN.md`, Abschnitt „Spieltisch und Karten-Ausba
 8. **Blöcke in Karten** (Werkzeuge in eine Karte einbetten). ✅
 9. **Kartenmaler** (2D-Gelände). ✅
 10. **Wiki-Ansicht**. ✅
-11. **Spieltisch** – N1 → N2 → N3 → N4 → N5.
+11. **Spieltisch** – N1 → N2 → N3 → N4 → N5, danach Sicht der Spielfiguren (N10, braucht auch N7).
 12. **Karten-Ausbau** – verschachtelte Karten (N6), Stempel (N7), 3D-Ansicht (N8), Brücken (N9); unabhängig von 11.
