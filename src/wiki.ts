@@ -7,6 +7,13 @@ import { zerlege, zusammen } from './abschnitte';
 import type { Resolve } from './links';
 import { buildIndex } from './links';
 
+/** Teilt #/wiki/<Welt>/<id> auf. */
+export function wikiAdresse(hash = location.hash): { welt: string; id: string } | null {
+  const teile = decodeURIComponent(hash.slice(1)).split('/');
+  if (teile[1] !== 'wiki' || !teile[2]) return null;
+  return { welt: teile[2], id: teile.slice(3).join('/') };
+}
+
 /** Karte ist vor dem Wiki verborgen (`meta.verborgen`). */
 export const istVerborgen = (meta: Meta) => meta.verborgen === true;
 

@@ -1,8 +1,11 @@
-import { StrictMode, useEffect, useState } from 'react';
+import { StrictMode, Suspense, lazy, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
-import Wiki, { wikiAdresse } from './components/Wiki';
+import { wikiAdresse } from './wiki';
 import './styles.css';
+
+// Der Lesemodus wird nur nachgeladen, wenn jemand #/wiki/… öffnet.
+const Wiki = lazy(() => import('./components/Wiki'));
 
 /** #/wiki/<Welt>/… zeigt den Lesemodus für Mitspieler, alles andere die Arbeitsfläche. */
 function Wurzel() {
@@ -16,7 +19,13 @@ function Wurzel() {
       window.removeEventListener('popstate', neu);
     };
   }, []);
-  return adresse ? <Wiki welt={adresse.welt} id={adresse.id} /> : <App />;
+  return adresse ? (
+    <Suspense fallback={<div className="leer"><p>Wiki wird geladen …</p></div>}>
+      <Wiki welt={adresse.welt} id={adresse.id} />
+    </Suspense>
+  ) : (
+    <App />
+  );
 }
 
 createRoot(document.getElementById('root')!).render(

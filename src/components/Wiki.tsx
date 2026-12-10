@@ -80,13 +80,6 @@ export function WikiStart({ welt, cards, href }: { welt: string; cards: Card[]; 
   );
 }
 
-/** Teilt #/wiki/<Welt>/<id> auf. */
-export function wikiAdresse(hash = location.hash): { welt: string; id: string } | null {
-  const teile = decodeURIComponent(hash.slice(1)).split('/');
-  if (teile[1] !== 'wiki' || !teile[2]) return null;
-  return { welt: teile[2], id: teile.slice(3).join('/') };
-}
-
 export default function Wiki({ welt, id }: { welt: string; id: string }) {
   const [alle, setAlle] = useState<Card[] | null>(null);
   const [fehler, setFehler] = useState('');

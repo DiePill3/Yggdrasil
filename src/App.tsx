@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from './api';
 import { buildBacklinks, buildIndex } from './links';
 import type { Card, DokArt, Dokument, Meta, Typ, Welt } from './types';
@@ -10,7 +10,6 @@ import CardView from './components/CardView';
 import CardEditor from './components/CardEditor';
 import NeueKarteDialog from './components/NeueKarteDialog';
 import VorlagenDialog from './components/VorlagenDialog';
-import Beziehungsbaum from './components/Beziehungsbaum';
 import BaumEinrichten from './components/BaumEinrichten';
 import KontextMenue from './components/KontextMenue';
 import type { MenuePunkt } from './components/KontextMenue';
@@ -19,15 +18,7 @@ import Startseite from './components/Startseite';
 import Papierkorb from './components/Papierkorb';
 import TabLeiste from './components/TabLeiste';
 import { baumDaten, bezuegeFuerKarte, neuerBaum } from './baum';
-import Bildkarte from './components/Bildkarte';
 import { bildkartenDaten, bildkartenFokusSetzen, bildkartenFuerKarte, neueBildkarte } from './bildkarte';
-import WeltGraph from './components/WeltGraph';
-import Zeitstrahl from './components/Zeitstrahl';
-import Leinwand from './components/Leinwand';
-import Notizen from './components/Notizen';
-import Charakterbogen5e from './components/Charakterbogen5e';
-import Wertblock5e from './components/Wertblock5e';
-import Kartenmaler from './components/Kartenmaler';
 import { neueMalkarte } from './kartenmaler';
 import WikiKnoepfe from './components/WikiKnoepfe';
 import type { EigenerTyp } from './eigeneTypen';
@@ -45,6 +36,23 @@ import {
   zielAusSchluessel,
   zielSchluessel,
 } from './arbeitsflaeche';
+
+// Werkzeuge und Welt-Graph erst laden, wenn sie geöffnet werden (kleinerer Start-Chunk).
+const Beziehungsbaum = lazy(() => import('./components/Beziehungsbaum'));
+const Bildkarte = lazy(() => import('./components/Bildkarte'));
+const WeltGraph = lazy(() => import('./components/WeltGraph'));
+const Zeitstrahl = lazy(() => import('./components/Zeitstrahl'));
+const Leinwand = lazy(() => import('./components/Leinwand'));
+const Notizen = lazy(() => import('./components/Notizen'));
+const Charakterbogen5e = lazy(() => import('./components/Charakterbogen5e'));
+const Wertblock5e = lazy(() => import('./components/Wertblock5e'));
+const Kartenmaler = lazy(() => import('./components/Kartenmaler'));
+
+const Laedt = () => (
+  <div className="leer">
+    <p>Wird geladen …</p>
+  </div>
+);
 
 /** Adresse: #/<Welt>/<Karten-ID>, #/<Welt>/~/<Dokument-ID> oder #/<Welt>/~graph[/<Karten-ID>] */
 function readHash() {
@@ -803,6 +811,7 @@ export default function App() {
         onMouseDownCapture={() => setFokus(seite)}
         onFocusCapture={() => setFokus(seite)}
       >
+        <Suspense fallback={<Laedt />}>
         {a.art === 'leer' && (
           <Startseite
             welt={welt}
@@ -983,6 +992,7 @@ export default function App() {
             onFehler={melde}
           />
         )}
+        </Suspense>
       </main>
     );
   };

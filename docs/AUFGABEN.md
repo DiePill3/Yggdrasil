@@ -106,8 +106,11 @@ Bekannt, nicht geändert: Bei schmalen Fenstern verdecken Gelände- und Ebenen-P
 
 Ursprüngliche Aufgabe: Durchspielen und Fehler beheben: jedes Werkzeug über „Neue Karte → Werkzeuge“ anlegen; Kontextmenü auf Dokumenten (Umbenennen, Duplizieren, Verschieben, Löschen + Rückgängig, Papierkorb); Werkzeuge in Tabs und in der geteilten Ansicht; Welt-Graph mit Beziehungsbaum-Kanten; Wiki-Export; schmales Fenster.
 
-## K4 · Ladezeit: Werkzeuge nachladen
-Der Build warnt vor einem 590-kB-Bundle. Werkzeug-Komponenten, Welt-Graph und Wiki mit `React.lazy` + `Suspense` nachladen, so dass der Start-Chunk deutlich kleiner wird.
+## K4 · Ladezeit: Werkzeuge nachladen ✅
+Erledigt: Die acht Werkzeuge und der Welt-Graph (`App.tsx`) sowie der Wiki-Lesemodus (`main.tsx`) werden mit `React.lazy` + `Suspense` nachgeladen („Wird geladen …“ als Platzhalter). `wikiAdresse` liegt jetzt in `src/wiki.ts`, damit `main.tsx` die Wiki-Komponente nicht fest einbindet. Start-Chunk 593 kB → 426 kB (gzip 181 → 134 kB), die Build-Warnung ist weg; jedes Werkzeug ist ein eigener Chunk mit eigenem CSS. Im Build (`npm start`) getestet: alle acht Werkzeuge, Welt-Graph, Karte, Wiki (auch direkt per Adresse aufgerufen) laden ohne Konsolenfehler.
+Bekannt, nicht geändert: Im Start-Chunk bleiben die Hilfsmodule der Werkzeuge (`baum.ts`, `zeitstrahl.ts`, `bildkarte.ts`, `kartenmaler.ts`), weil die Kartenansicht sie für „Im Zeitstrahl“, „Auf Karte …“ usw. braucht.
+
+Ursprüngliche Aufgabe: Der Build warnt vor einem 590-kB-Bundle. Werkzeug-Komponenten, Welt-Graph und Wiki mit `React.lazy` + `Suspense` nachladen, so dass der Start-Chunk deutlich kleiner wird.
 
 ## K5 · README aktualisieren
 `README.md` beschreibt nur die Grundversion. Funktionen, Werkzeuge, Tastenkürzel, Datenablage (`.wb.json`, `.papierkorb`, `.bilder`, `.vorlagen`, `.typen.json`) und Start/Build ergänzen. Keine privaten Kampagnendaten nennen.
