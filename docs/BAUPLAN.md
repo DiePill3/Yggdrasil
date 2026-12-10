@@ -64,6 +64,7 @@ Magiesystem, Kultur, Historisches Ereignis, Quest, Sitzung, Beziehung, Charakter
 | **Kartenmaler:** Gelände malen (Meer, Grasland, Acker, Wüste, Ödland, Wald, Nadelwald, Dschungel, Sumpf, Tundra, Gebirge), Pinselgröße in km, Flüsse, Wege, Pins, Regionen, Beschriftung, Ebenen, Maßstab, Größenvorgaben (Insel/Land/Kontinent/eigene) | ja (Beta) | ✅ (2D-Raster mit 11 Geländearten, Pinsel mit Größe in Zellen/km, Radierer, Füllen, zufällige Landmasse; Flüsse und Wege mit Namen; Pins mit Symbol, Farbe und Kartenverknüpfung; Regionen; Beschriftungen; Ebenen; Maßstabsleiste; Größenvorgaben Insel/Land/Kontinent/eigene; Rückgängig/Wiederholen; lauflängenkodiert gespeichert; Export als PNG) |
 | 3D-Ansicht des Kartenmalers | ja | ⬜ N8 (Ich-Perspektive nur optional) |
 | Kartenmaler: Brücken automatisch, wo Wege Flüsse oder Wasser kreuzen | – | ⬜ N9 |
+| Kartenmaler: schärfere, weichere Darstellung und Ortsgrafiken (Burg, Stadt, Dorf, Dungeon …) | – | ⬜ N12 |
 | Verschachtelte Karten (Pin führt zur Karte von Dorf/Haus, Brotkrumen zurück) | – | ⬜ N6 |
 | Stempel für Kartenbau (Wände, Türen, Möbel, Gegner …), eigene Grafiken | – | ⬜ N7 |
 | **Notizen:** schnelle Notizzettel | ja | ✅ (Raster/Liste, Farben und Farbfilter, Anheften, Suche, [[Links]] als Chips, Löschen mit Rückgängig) |
@@ -104,4 +105,4 @@ Pakete und Teilaufgaben: `AUFGABEN.md`, Abschnitt „Spieltisch und Karten-Ausba
 9. **Kartenmaler** (2D-Gelände). ✅
 10. **Wiki-Ansicht**. ✅
 11. **Spieltisch** – N1 → N2 → N3 → N4 → N5, danach Sicht der Spielfiguren (N10, braucht auch N7). N11 (Editor-Darstellung am Spieltisch) baut auf N3 auf.
-12. **Karten-Ausbau** – verschachtelte Karten (N6), Stempel (N7), 3D-Ansicht (N8), Brücken (N9); unabhängig von 11.
+12. **Karten-Ausbau** – verschachtelte Karten (N6), Stempel (N7), 3D-Ansicht (N8), Brücken (N9), schönere Darstellung mit Ortsgrafiken (N12); unabhängig von 11.

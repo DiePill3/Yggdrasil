@@ -431,4 +431,29 @@ Spielleitung im Werkzeug, nur schreibgeschützt und nur mit den freigegebenen Te
 Vor dem Start klären: Sollen Wiki und statischer Export ebenfalls die Editor-Darstellung bekommen? Die Vorschauen dort
 sind bewusst reines SVG ohne JavaScript (Export, siehe J) – der Canvas des Editors ginge im Export so nicht.
 
+## N12 · Kartenmaler: schönere Darstellung und Ortsgrafiken
+Wunsch von Sean-Paul (10.12.2026): Die Darstellung ist zu „pixelig“; Orte wie Städte, Dörfer, Festungen und Dungeons sollen
+passende Grafiken bekommen (Festung → Burg, Stadt → viele schöne Häuser, Dorf → ein paar Bauernhöfe …).
+Ist-Stand laut Code: Das Gelände ist ein Zellraster, je Zelle ein Quadrat in fester Farbe (4 Farbtöne, Muster wie Bäume oder
+Bergstriche nur innerhalb der Zelle), gezeichnet von `zellenZeichnen` (`src/kartenmaler.ts`) auf eine Canvas mit fester
+Größe Breite × Höhe × `ZELLE` (10 px); Zoomen vergrößert diese Canvas per CSS-Transform, ohne `devicePixelRatio`. Pins sind
+ein Kreis mit frei gewähltem Emoji (`PIN_SYMBOLE`), ohne Angabe, was für ein Ort es ist.
+- **N12.a** Schärfe: Canvas in Bildschirmauflösung (Zoom × `devicePixelRatio`) für den sichtbaren Ausschnitt neu zeichnen
+  statt das 10-px-Bild hochzuskalieren. Dateien: `src/components/Kartenmaler.tsx`, `src/kartenmaler.ts`.
+- **N12.b** Weiche Formen: Grenzen zwischen Geländearten und die Küste als geglättete Konturen statt Zellkanten
+  (z. B. Konturen aus dem Raster berechnen und mit `glatterPfad` zeichnen), Muster (Wald, Gebirge, Sumpf …) als kleine
+  Symbole über Zellgrenzen hinweg, leichte Schattierung. Speicherformat (`gelaende` als Raster) bleibt. Datei: `src/kartenmaler.ts`.
+- **N12.c** Ortsart am Pin: neues Feld `art` (z. B. Stadt, Dorf, Festung, Dungeon, Hafen, Tempel, Turm, Ruine, Höhle),
+  Auswahl im Pin-Panel; vorhandene Pins anhand ihres Emojis zuordnen (🏰 → Festung, 🏘️ → Dorf/Stadt …), Emoji bleibt für
+  „eigener Pin“. Dateien: `src/kartenmaler.ts`, `src/components/Kartenmaler.tsx`.
+- **N12.d** Eigene SVG-Grafiken je Ortsart: Festung als Burg mit Türmen und Mauer, Stadt als Gruppe von Häusern mit
+  Dächern (ggf. Stadtmauer), Dorf als wenige Bauernhöfe mit Feldern, Dungeon als Höhleneingang/Treppe, usw. Größe nach
+  Bedeutung, wächst mit dem Zoom; Name darunter wie bisher. Nur eigene Grafiken, keine fremden Assets. Neue Datei z. B. `src/ortsgrafiken.ts`.
+- **N12.e** Dieselbe Darstellung in Vorschau (`DokVorschau.tsx`), PNG-Export (`pngExport`) und Spieltisch (über N11 bzw.
+  die Vorschau). Die Vorschau muss reines SVG bleiben (statischer Export).
+- **N12.f** Optional: Die Ortsgrafiken auch als Pin-Art in der Bildkarte. Dateien: `src/bildkarte.ts`, `Bildkarte.tsx`, `DokVorschau.tsx`.
+Vor dem Start festlegen (*Entscheidung durch Sean-Paul*): Stil (z. B. handgezeichnete Fantasy-Karte oder schlicht und
+flach), und ob die Grafiken selbst gezeichnet werden oder aus einer frei lizenzierten Sammlung kommen (Lizenz prüfen).
+Berührt N7 (Stempel-SVGs), N8 (3D-Ansicht, gleiche Geländedaten), N9 (Brücken über die Linien) und N11 (Spieltisch).
+
 Dazu passend für **M1**: Marc pflegt seine Welt in Obsidian. Ein Obsidian-Import (Ordner mit `.md`, `[[Links]]`, Bilder) wäre ein Kandidat – ob er ihn will, wurde nicht gesagt.
