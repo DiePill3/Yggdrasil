@@ -8,7 +8,7 @@ import { bildkartenDaten, markierungName, zonenMitte } from '../bildkarte';
 import { leinwandDaten, farbeVon, NOTIZ_FARBEN, pfeilPunkte, stiftPfad, umriss } from '../leinwand';
 import type { Objekt } from '../leinwand';
 import { dekodieren, GELAENDE, glatterPfad, karteDaten, schwerpunkt, ZELLE } from '../kartenmaler';
-import { eintragZeitText, jahrText, tageProJahr, tagNach, tagVon, zeitstrahlDaten } from '../zeitstrahl';
+import { eintragZeitText, jahrText, nachbarAbstaende, tageProJahr, tagNach, tagVon, zeitstrahlDaten } from '../zeitstrahl';
 import { notizenDaten } from './Notizen';
 import { ATTRIBUTE, bogenWerte, charakterbogen, mitVorzeichen, wertblock } from '../dnd5e';
 import { WertblockAnsicht } from './Wertblock5e';
@@ -125,7 +125,7 @@ function ZeitstrahlVorschau({ dok }: VorschauProps) {
   const B = 640; // etwa die Breite einer Karte – Schrift bleibt lesbar
   const x = (tag: number) => ((tag - von) / (bis - von)) * B;
   const spuren = d.spuren.filter((s) => d.eintraege.some((e) => e.spur === s.id));
-  const ZH = 54;
+  const ZH = 60;
   const H = spuren.length * ZH + 34;
 
   // Jahresmarken: etwa 6 runde Schritte
@@ -135,6 +135,28 @@ function ZeitstrahlVorschau({ dok }: VorschauProps) {
   const schritt = Math.max(1, [1, 2, 5, 10].map((f) => f * e10).find((s) => s >= roh) ?? 10 * e10);
   const marken: number[] = [];
   for (let j = Math.ceil(von / tpj / schritt) * schritt; j * tpj <= bis; j += schritt) marken.push(j);
+
+  // Beschriftung der Ereignisse: je Spur von links nach rechts, bis zum nächsten Punkt gekürzt.
+  // Am rechten Rand steht sie links vom Punkt, ohne die Beschriftung des Vorgängers zu überdecken.
+  const ZB = 7; // ungefähre Zeichenbreite bei 12 px
+  const ereignisse = d.eintraege.filter((e) => !(e.art === 'zeitraum' && e.ende));
+  const abst = nachbarAbstaende(ereignisse.map((e) => ({ id: e.id, spur: e.spur, x: x(tagVon(k, e.start)) })));
+  const beschriftung = new Map<string, { text: string; links: boolean }>();
+  const belegtBis = new Map<string, number>();
+  // Spuren mit Ereignissen: Zeitraum-Balken darunter, damit sie keine Beschriftung verdecken (wie im Werkzeug)
+  const mitEreignis = new Set(ereignisse.map((e) => e.spur));
+  for (const e of [...ereignisse].sort((a, b) => tagVon(k, a.start) - tagVon(k, b.start))) {
+    const a = x(tagVon(k, e.start));
+    const voll = e.titel || e.karte || '';
+    const { links: l, rechts: r } = abst.get(e.id) ?? { links: Infinity, rechts: Infinity };
+    const zeichenRechts = Math.floor((Math.min(a + r - 10, B + 10) - (a + 10)) / ZB);
+    const zeichenLinks = Math.floor((a - 10 - Math.max(belegtBis.get(e.spur) ?? -Infinity, a - l + 10)) / ZB);
+    const links = a > B * 0.75 && zeichenRechts < Math.min(26, voll.length) && zeichenLinks > zeichenRechts;
+    const n = Math.min(26, Math.max(0, links ? zeichenLinks : zeichenRechts));
+    const text = n >= voll.length ? voll : n >= 3 ? voll.slice(0, n - 1) + '…' : '';
+    beschriftung.set(e.id, { text, links });
+    belegtBis.set(e.spur, links ? a + 6 : a + 10 + text.length * ZB);
+  }
 
   return (
     <svg className="blk-svg" viewBox={`-10 0 ${B + 20} ${H}`} preserveAspectRatio="xMidYMid meet" role="img">
@@ -161,24 +183,27 @@ function ZeitstrahlVorschau({ dok }: VorschauProps) {
         const titel = `${e.titel || e.karte || ''} · ${eintragZeitText(k, e)}`;
         if (e.art === 'zeitraum' && e.ende) {
           const w = Math.max(4, x(tagNach(k, e.ende)) - a);
+          const yb = mitEreignis.has(e.spur) ? y + 24 : y;
           return (
             <g key={e.id}>
               <title>{titel}</title>
-              <rect x={a} y={y} width={w} height={22} rx={5} fill={e.farbe} opacity={0.85} />
-              <text x={a + 6} y={y + 15} fontSize={12} fill="#fff">
+              <rect x={a} y={yb} width={w} height={20} rx={5} fill={e.farbe} opacity={0.85} />
+              <text x={a + 6} y={yb + 14} fontSize={12} fill="#fff">
                 {(e.titel || e.karte || '').slice(0, Math.max(1, Math.floor(w / 7)))}
               </text>
             </g>
           );
         }
+        const b = beschriftung.get(e.id);
         return (
           <g key={e.id}>
             <title>{titel}</title>
             <circle cx={a} cy={y + 11} r={6} fill={e.farbe} />
-            {/* nah am rechten Rand: Beschriftung links vom Punkt, sonst wird sie abgeschnitten */}
-            <text x={a > B * 0.75 ? a - 10 : a + 10} y={y + 15} fontSize={12} className="blk-text" textAnchor={a > B * 0.75 ? 'end' : 'start'}>
-              {(e.titel || e.karte || '').slice(0, 26)}
-            </text>
+            {b?.text && (
+              <text x={b.links ? a - 10 : a + 10} y={y + 15} fontSize={12} className="blk-text" textAnchor={b.links ? 'end' : 'start'}>
+                {b.text}
+              </text>
+            )}
           </g>
         );
       })}

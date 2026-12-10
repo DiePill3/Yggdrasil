@@ -133,8 +133,12 @@ Pakete mit gleichen Dateien stehen nebeneinander, damit eine Sitzung sie bei Bed
 
 ## Fehler
 
-### L1 · Zeitstrahl: überlappende Beschriftungen
-Dateien: `src/components/ZeitstrahlTeile.tsx` (ggf. `Zeitstrahl.tsx`), `src/components/DokVorschau.tsx` (Zeitstrahl-Teil).
+### L1 · Zeitstrahl: überlappende Beschriftungen ✅
+Erledigt: `nachbarAbstaende` in `src/zeitstrahl.ts` liefert je Ereignis den Abstand zum Nachbarn in derselben Spur.
+Werkzeug: Beschriftung wird bis zur nächsten Raute gekürzt (…), unter ~70 px bleibt nur die Raute; bei Hover und Auswahl
+voll und deckend. Vorschau: dieselbe Kürzung (mit „…“); am rechten Rand links vom Punkt, ohne den Vorgänger zu überdecken;
+Zeitraum-Balken liegen in Spuren mit Ereignissen darunter statt darüber. Im Browser getestet (Testwelt, Port 5192).
+Ursprüngliche Aufgabe: Dateien: `src/components/ZeitstrahlTeile.tsx` (ggf. `Zeitstrahl.tsx`), `src/components/DokVorschau.tsx` (Zeitstrahl-Teil).
 Dicht liegende Ereignisse in derselben Spur überdecken sich in der Beschriftung – Beschriftungen bei Kollision versetzen
 oder kürzen. Dieselbe Regel in der Vorschau anwenden.
 
