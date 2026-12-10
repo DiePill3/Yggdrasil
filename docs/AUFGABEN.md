@@ -203,6 +203,22 @@ Ursprüngliche Aufgabe: Dateien: `docs/BAUPLAN.md`, `docs/AUFGABEN.md`.
 In „Reihenfolge“ fehlen ✅ bei 2, 3, 7, 8, 9, obwohl die Tabellen sie als fertig führen. Bei K2 steht noch der alte
 Auftragssatz („… nicht im Browser getestet“) ohne „Ursprüngliche Aufgabe:“-Kennzeichnung. Erledigte L-Pakete hier abhaken.
 
+### L8 · Sichtbarkeitsregeln nur einmal im Code
+Seit N2 stehen die Regeln, was Mitspieler sehen, zweimal im Code: in `src/wiki.ts` (`istVerborgen`, `istGmAbschnitt`,
+`wikiKarten`, dazu `buildIndex` aus `src/links.ts` und `zerlege`/`zusammen` aus `src/abschnitte.ts`) für Wiki, Export
+und Spieltisch-Vorschau, und als Abschrift in `server/spieler.mjs` (`index`, `istGm`, `zerlege`, `zusammen`,
+`weltFuerSpieler`) für den Server-Filter. Eine geänderte Regel (z. B. eine neue GM-Markierung) muss heute an beiden
+Stellen nachgezogen werden, sonst sehen Spieler am Spieltisch etwas anderes als im Wiki.
+Ziel: Die Regeln stehen in genau einer Datei, die Browser (Vite) und Server (Node, ohne Build-Schritt) beide laden.
+Ein Weg: gemeinsames Modul in reinem JavaScript (z. B. `src/sichtbarkeit.mjs` mit JSDoc-Typen oder einer `.d.ts`
+daneben), das `src/wiki.ts` und `server/spieler.mjs` importieren; `tsconfig.json` hat heute kein `allowJs`, `include`
+umfasst nur `src`. Welcher Weg, vor dem Start festlegen. Die Schwärzung von Werkzeug-Daten (`schwaerzen`) gibt es nur
+auf dem Server – prüfen, ob die Vorschauen (`wikiName`) dieselbe Regel nutzen sollen.
+Dateien: `src/wiki.ts`, `src/links.ts`, `src/abschnitte.ts`, `server/spieler.mjs`, ggf. `tsconfig.json`.
+Fertig heißt: keine zweite Fassung der Regeln mehr; Wiki, Export und Spieltisch (als Spieler über den Einladungslink
+und als DM-Vorschau) zeigen mit einer Testwelt mit verborgenen Karten, `[GM]`-/`meta.gm`-Abschnitten und verborgenen
+Dokumenten dasselbe wie vorher; curl-Abfrage der Welt als Spieler liefert dasselbe JSON wie vorher.
+
 ## Funktionen (laut BAUPLAN noch ⬜)
 
 ### M1 · Weitere Importformate
