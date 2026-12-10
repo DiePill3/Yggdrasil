@@ -1,7 +1,7 @@
 # Weltenbuch
 
 Ein lokales, quelloffenes Worldbuilding-Werkzeug für Pen-&-Paper-Kampagnen.
-Alle Daten bleiben auf deinem Rechner – als lesbare Markdown-Dateien in einem Ordner.
+Alle Daten bleiben auf deinem Rechner – als lesbare Markdown- und JSON-Dateien in einem Ordner.
 
 ## Starten
 
@@ -12,21 +12,118 @@ npm install
 npm run dev
 ```
 
-Dann im Browser <http://localhost:5178> öffnen. Der Server ist nur auf deinem eigenen Rechner erreichbar.
+Dann im Browser <http://localhost:5178> öffnen. Der Server lauscht nur auf `127.0.0.1` und ist damit nur auf deinem eigenen Rechner erreichbar.
 
-Für den Alltag ohne Entwicklungsmodus: einmal `npm run build`, danach `npm start`.
+| Befehl | Zweck |
+|---|---|
+| `npm run dev` | Entwicklungsmodus: Server mit Vite-Middleware, das Frontend lädt bei Änderungen neu (Server-Änderungen brauchen einen Neustart) |
+| `npm run build` | Typprüfung und Build nach `dist/` |
+| `npm start` | Für den Alltag: liefert den fertigen Build aus `dist/` aus (vorher einmal `npm run build`) |
+| `npm run import -- <datei.md> <Welt> [--ersetzen]` | Markdown-Import, siehe unten |
+
+Umgebungsvariablen:
+
+- `PORT` – anderer Port als 5178.
+- `WELTENBUCH_DATA` – anderer Datenordner als `welten/`.
+
+Beispiel (PowerShell) für eine Testwelt auf eigenem Port:
+
+```powershell
+$env:PORT = '5190'; $env:WELTENBUCH_DATA = 'C:\Temp\weltenbuch-test'; npm run dev
+```
+
+## Funktionen
+
+### Arbeitsfläche
+- Mehrere Welten, Seitenleiste mit Ordnern und Dokumentsuche, ein-/ausklappbar für schmale Fenster.
+- Startseite der Welt mit angehefteten und zuletzt geöffneten Einträgen und Schnellzugriff auf die Werkzeuge.
+- Kontextmenü (Rechtsklick) auf Karten, Dokumente und Ordner: Öffnen, in neuem Tab öffnen, Umbenennen,
+  Duplizieren, In Ordner verschieben, Anheften, Vor Wiki verbergen, Löschen.
+- Mehrfachauswahl mit Strg-/Umschalt-Klick zum Verschieben und Löschen.
+- Löschen mit „Rückgängig“-Leiste und Papierkorb-Ansicht zum Wiederherstellen.
+- Tabs und geteilte Ansicht (zwei Dokumente nebeneinander).
+
+### Karten
+- Typen: Charakter, Ökologie, Ereignis, Fraktion, Gegenstand, Ort, Überlieferung, Spezies, Notiz – jeweils mit Untertypen.
+- Eigene Kartentypen pro Welt (Name, Symbol, Untertypen).
+- Titelbild, Tags, Aliase (andere Schreibweisen).
+- Eigenschaften mit Art: Text, Zahl, Auswahl, Datum, Verweis auf Karte (alle oder nur ein Typ).
+- Abschnitte (`## Überschrift`) mit Hinweistext, verschiebbar, löschbar, auf Wunsch halb breit nebeneinander.
+- Eingebaute Vorlagen und eigene Vorlagen speichern.
+- Verknüpfungen per `[[Name]]` im Text, als Liste und als benannte Beziehungen; „Erwähnt in“ zeigt Rückverweise.
+  Klick auf einen noch fehlenden Namen legt die Karte an.
+- Sichtbarkeit: Auge-Symbol blendet eine Karte im Wiki aus; einzelne Abschnitte lassen sich auf „nur Spielleitung“ stellen
+  (oder per „[GM]“ im Titel bzw. „(GM)“ am Ende des Titels).
+- Karten zeigen, in welchem Zeitstrahl und auf welcher Bildkarte sie vorkommen.
+
+### Werkzeuge
+Neue Werkzeug-Dokumente über „Neue Karte“ → „Werkzeuge“.
+
+| Werkzeug | Kurzbeschreibung |
+|---|---|
+| 🌳 Beziehungsbaum | Personen-Knoten (mit Karten verknüpft), Notizen, mehrere Blätter, eigene Beziehungsarten mit Farbe, Linienart und Richtung, Vorlagen, automatisch anordnen |
+| ⏳ Zeitstrahl | Ereignisse und Zeiträume in Spuren, zoombar; eigener Kalender (Genauigkeit, Zeitalter, Monate, Wochentage, Monde, Banner), Kalenderansicht, Ereignis-Karten übernehmen |
+| 🗺️ Bildkarte | eigenes Bild hochladen, Pins und Zonen (Polygone) setzen und mit Karten verknüpfen, Ebenen, Markierungsliste |
+| 🎨 Leinwand | unendliches Whiteboard mit Stift, Notizzetteln, Text, Formen, Pfeilen, Rahmen, Bildern und Karten-Kacheln; Rückgängig/Wiederholen |
+| 📌 Notizen | schnelle Notizzettel als Raster oder Liste, Farben, Anheften, Suche, `[[Links]]` |
+| 🧙 5e Charakterbogen | Attribute, Rettungswürfe, Fertigkeiten, Kampfwerte, Angriffe, Zauber, Ausrüstung, mit automatisch berechneten Werten |
+| 🐉 5e Wertblock | Monster-Wertblock mit Ansicht und Bearbeiten |
+| 🖌️ Kartenmaler | 2D-Gelände malen (11 Geländearten), Flüsse, Wege, Pins, Regionen, Beschriftungen, Ebenen, Maßstab, Größenvorgaben, Export als PNG |
+
+Dazu der **Welt-Graph** (Knopf in der Kopfzeile): alle Karten als Netz, Kanten aus `[[Links]]`, Verweis-Eigenschaften und
+Beziehungsbäumen, mit Filtern, Suche und Fokus auf Nachbarn.
+
+### Wiki für Mitspieler
+- Lesemodus unter `#/wiki/<Welt>` (Knopf in der Kopfzeile öffnet ihn in einem neuen Tab): Navigation und Suche,
+  ohne Bearbeitungsknöpfe, ohne verborgene Karten und ohne Spielleitungs-Abschnitte.
+- Statischer HTML-Export des Wikis nach `<Datenordner>/.export/<Welt>/`, mit den benutzten Bildern.
+
+## Tastenkürzel
+
+Die Kürzel wirken nicht, während in ein Eingabefeld getippt wird.
+
+**Allgemein**
+
+| Taste | Wirkung |
+|---|---|
+| `N` | Neue Karte (nicht in einem Werkzeug) |
+| `E` | Angezeigte Karte bearbeiten |
+| `Strg+S` | Karte im Bearbeiten-Modus speichern |
+| `Esc` | Bearbeiten abbrechen bzw. Auswahl in der Seitenleiste aufheben |
+| `F2` | Gewähltes Element in der Seitenleiste umbenennen |
+| `Entf` | Gewählte Elemente in der Seitenleiste löschen |
+| Strg-Klick / Umschalt-Klick | Einzeln bzw. Bereich in der Seitenleiste auswählen |
+
+**In den Werkzeugen** – `Entf`/`Rücktaste` löscht die Auswahl, `Esc` hebt sie auf.
+
+| Werkzeug | Tasten |
+|---|---|
+| Beziehungsbaum | `V` Auswahl · `H` Hand · `C` Verbinden · `P` Person hinzufügen |
+| Zeitstrahl | `V` Auswahl · `H` Hand |
+| Bildkarte | `V` Auswahl · `H` Hand · `P` Pin · `Z` Zone · `Enter` schließt die Zone |
+| Leinwand | `V` Auswahl · `H` Hand (oder Leertaste halten) · `P` Stift · `N` Notizzettel · `T` Text · `R` Rechteck · `O` Ellipse · `D` Raute · `A` Pfeil · `F` Rahmen · `I` Bild · `K` Karten-Kachel · `Enter` bearbeiten · Pfeiltasten verschieben (mit Umschalt weiter) · `Strg+Z`/`Strg+Y` Rückgängig/Wiederholen · `Strg+D` Duplizieren · `Strg+A` alles wählen · `Strg+C`/`Strg+X` Kopieren/Ausschneiden |
+| Kartenmaler | `V` Auswahl · `H` Hand · `B` Pinsel · `E` Radierer · `G` Füllen · `F` Fluss · `W` Weg · `P` Pin · `R` Region · `T` Beschriftung · `[`/`]` Pinselgröße · `Enter` schließt die Region · `Strg+Z`/`Strg+Y` Rückgängig/Wiederholen |
+| Notizen | `Strg+Enter` fügt die Notiz hinzu |
+| Welt-Graph | `Esc` hebt den Fokus auf |
 
 ## Daten
 
-Jede Welt ist ein Ordner unter `welten/`, jede Card eine Markdown-Datei:
+Jede Welt ist ein Ordner im Datenordner (Standard `welten/`, sonst `WELTENBUCH_DATA`).
+Ordner in der App sind Unterordner auf der Festplatte.
+
+**Karten** sind Markdown-Dateien mit YAML-Kopf:
 
 ```markdown
 ---
 titel: Aldric Falkenstieg
-typ: person            # person, ort, gegenstand, gruppe, ereignis, notiz
+typ: charakter
+untertyp: Bürger
 tags: [NSC, Handelshaus]
 aliase: [Falkenstiel]
-liegt_in: Lindewig
+eigenschaften:
+  - name: Liegt in
+    art: verweis
+    wert: [Lindewig]
 verknuepfungen: [Astrid Falkenstieg, Pip]
 beziehungen:
   - art: verheiratet mit
@@ -34,12 +131,28 @@ beziehungen:
 ---
 
 Oberhaupt des Handelshauses in [[Lindewig]].
+
+## Ziele
+
+…
 ```
 
-- Ordner in der App = Unterordner auf der Festplatte.
-- Gelöschte Cards landen im Ordner `.papierkorb` der Welt.
-- Ein anderer Speicherort geht über die Umgebungsvariable `WELTENBUCH_DATA`.
-- `welten/` ist per `.gitignore` vom Repo ausgeschlossen, damit private Kampagnen nicht versehentlich veröffentlicht werden.
+Karten aus älteren Versionen (Typen `person`/`gruppe`, Felder `liegt_in`, `besitzer`, `datum`) werden beim Laden umgestellt.
+
+**Werkzeug-Dokumente** liegen als `<name>.wb.json` neben den Karten: `{ "art": …, "titel": …, "daten": … }`.
+
+**Versteckte Dateien und Ordner einer Welt:**
+
+| Pfad | Inhalt |
+|---|---|
+| `.papierkorb/` | gelöschte Karten, Dokumente und Ordner; der ursprüngliche Pfad steht in `.papierkorb/index.json` |
+| `.bilder/` | hochgeladene Bilder (PNG, JPEG, WebP, GIF) |
+| `.vorlagen/` | eigene Kartenvorlagen als JSON |
+| `.typen.json` | eigene Kartentypen der Welt |
+
+Der Wiki-Export landet in `<Datenordner>/.export/<Welt>/`.
+
+`welten/` ist per `.gitignore` vom Repo ausgeschlossen, damit private Kampagnen nicht versehentlich veröffentlicht werden.
 
 ## Import
 
@@ -47,34 +160,13 @@ Oberhaupt des Handelshauses in [[Lindewig]].
 npm run import -- meine-anleitung.md MeineWelt
 ```
 
-Liest eine Card-Anleitung im Markdown-Format (Abschnitte mit `### Name`, `- **Tags:**`, Text-Codeblock, oder Tabellen mit den Spalten Titel, Tags, Text, Verknüpfungen, Liegt in, Besitzer, Datum; Beziehungen als Tabelle Von / Beziehung / Zu). Vorhandene Cards bleiben unberührt, außer mit `--ersetzen`. Details im Kopf von `scripts/import-markdown.mjs`.
-
-## Funktionen
-
-**Stufe 1 – Grundversion** ✅
-- Cards für Personen, Orte, Gegenstände, Gruppen, Ereignisse und Notizen
-- Ordner, Tags, andere Schreibweisen (Aliase)
-- Verknüpfungen per `[[Name]]` im Text, als Liste und als benannte Beziehungen
-- „Erwähnt in“: automatische Rückverweise
-- Klick auf einen noch fehlenden Namen legt die Card an
-- Volltextsuche und Typ-Filter
-- Import aus einer Markdown-Anleitung
-
-**Stufe 2 – Werkzeuge** (geplant)
-- Timeline
-- Karten mit eigenem Bild und Pins
-- Beziehungsgraph
-
-**Stufe 3 – Extras** (geplant)
-- 5e-Charakterbogen und Stat Blocks
-- Canvas
-- Export als HTML oder PDF
+Liest eine Karten-Anleitung im Markdown-Format (Abschnitte mit `### Name`, `- **Tags:**`, Text-Codeblock, oder Tabellen mit den Spalten Titel, Tags, Text, Verknüpfungen, Liegt in, Besitzer, Datum; Beziehungen als Tabelle Von / Beziehung / Zu). Vorhandene Karten bleiben unberührt, außer mit `--ersetzen`. Details im Kopf von `scripts/import-markdown.mjs`.
 
 ## Technik
 
-- Vite + React + TypeScript, läuft lokal im Browser
-- Daten: eine Markdown-Datei pro Card mit YAML-Frontmatter
-- Später optional als Desktop-App (Tauri)
+- Vite + React + TypeScript im Browser, kleiner Node-Server (`server/`) für den Dateizugriff.
+- Werkzeuge, Welt-Graph und Wiki werden erst beim Öffnen nachgeladen.
+- Funktionsübersicht und Stand: [docs/BAUPLAN.md](docs/BAUPLAN.md), offene Aufgaben: [docs/AUFGABEN.md](docs/AUFGABEN.md).
 
 ## Lizenz
 

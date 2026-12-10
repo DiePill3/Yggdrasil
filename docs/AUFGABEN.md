@@ -112,8 +112,10 @@ Bekannt, nicht geändert: Im Start-Chunk bleiben die Hilfsmodule der Werkzeuge (
 
 Ursprüngliche Aufgabe: Der Build warnt vor einem 590-kB-Bundle. Werkzeug-Komponenten, Welt-Graph und Wiki mit `React.lazy` + `Suspense` nachladen, so dass der Start-Chunk deutlich kleiner wird.
 
-## K5 · README aktualisieren
-`README.md` beschreibt nur die Grundversion. Funktionen, Werkzeuge, Tastenkürzel, Datenablage (`.wb.json`, `.papierkorb`, `.bilder`, `.vorlagen`, `.typen.json`) und Start/Build ergänzen. Keine privaten Kampagnendaten nennen.
+## K5 · README aktualisieren ✅
+Erledigt: `README.md` beschreibt jetzt Start/Build (`dev`, `build`, `start`, `import`, `PORT`, `WELTENBUCH_DATA`), Arbeitsfläche, Karten, alle acht Werkzeuge, Welt-Graph, Wiki und Export, Tastenkürzel (aus den Tastatur-Handlern im Code) und die Datenablage (Kartenformat, `.wb.json`, `.papierkorb`, `.bilder`, `.vorlagen`, `.typen.json`, `.export`). Keine Kampagnendaten genannt.
+
+Ursprüngliche Aufgabe: `README.md` beschreibt nur die Grundversion. Funktionen, Werkzeuge, Tastenkürzel, Datenablage (`.wb.json`, `.papierkorb`, `.bilder`, `.vorlagen`, `.typen.json`) und Start/Build ergänzen. Keine privaten Kampagnendaten nennen.
 
 ## J · Blöcke in Karten einbetten (jetzt möglich)
 Siehe Abschnitt J oben. Größer als K1–K5 – als letztes.
