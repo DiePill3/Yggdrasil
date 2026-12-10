@@ -25,6 +25,7 @@ import type { EigenerTyp } from './eigeneTypen';
 import { typenAnwenden } from './eigeneTypen';
 import { gmListe, istGmAbschnitt } from './wiki';
 import { dokIdsErsetzen } from './bloecke';
+import AbmeldenKnopf from './components/AbmeldenKnopf';
 import { neuerZeitstrahl, zeitBezuegeFuerKarte, zeitstrahlDaten } from './zeitstrahl';
 import type { Ansicht, Arbeit, Seite, Ziel } from './arbeitsflaeche';
 import {
@@ -1080,6 +1081,7 @@ export default function App() {
           </button>
         )}
         <WikiKnoepfe welt={welt} cards={daten.cards} typen={eigeneTypen} onTypenGeaendert={() => ladeWelt(welt)} onFehler={melde} />
+        <AbmeldenKnopf onFehler={melde} />
       </header>
 
       {fehler && (

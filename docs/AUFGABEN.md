@@ -242,7 +242,7 @@ einem späteren 401 (Event `weltenbuch:abgemeldet` aus `api.ts`) über die Arbei
 README-Abschnitt „Auf Server/NAS betreiben“. Getestet (Testwelt, Port 5198/5199): curl (401 ohne/mit verfälschtem Cookie,
 Anmelden, Abmelden, Sperre, Bilder geschützt, lokal ohne Passwort offen, Start ohne Passwort im Netz verweigert), im Browser
 Anmelden mit falschem und richtigem Passwort sowie Ablauf während der Arbeit.
-Bekannt, nicht geändert: Kein Abmelden-Knopf in der Oberfläche (Route vorhanden). Nach erneuter Anmeldung wird die
+Bekannt, nicht geändert: ~~Kein Abmelden-Knopf in der Oberfläche.~~ (nachgereicht: „🔒 Abmelden“ in der Kopfzeile, `AbmeldenKnopf.tsx`, nur mit Passwort sichtbar, lädt danach neu) Nach erneuter Anmeldung wird die
 abgelehnte Anfrage nicht wiederholt (z. B. Papierkorb bleibt bei „Lade …“, Fehlerleiste „Bitte anmelden“ bis zum Wegklicken).
 Ursprüngliche Aufgabe: Heute lauscht der Server fest auf `127.0.0.1` (`server/index.mjs`, Zeile 32) und hat keinen Zugangsschutz.
 - **N1.a** Host per Umgebungsvariable `WELTENBUCH_HOST` (Standard bleibt `127.0.0.1`). Datei: `server/index.mjs`.

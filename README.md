@@ -56,7 +56,7 @@ Für eine kleine Runde kann das Weltenbuch auf einem eigenen Server oder NAS lau
    ```
 
 3. **Anmelden.** Der Browser zeigt die Anmeldeseite; nach der Anmeldung gilt sie 30 Tage (Cookie `wb_zugang`,
-   HttpOnly, SameSite=Lax). Ohne gültiges Cookie lehnt der Server alle `/api`-Anfragen mit 401 ab.
+   HttpOnly, SameSite=Lax); „🔒 Abmelden“ in der Kopfzeile löscht es. Ohne gültiges Cookie lehnt der Server alle `/api`-Anfragen mit 401 ab.
    Nach zehn falschen Passwörtern von derselben Adresse sind weitere Versuche 15 Minuten lang gesperrt.
 
 Ist ein Passwort gesetzt, gilt der Schutz immer – auch wenn der Server auf `127.0.0.1` lauscht. Nur ohne Passwort
