@@ -16,6 +16,8 @@ interface Props {
   text: string;
   onEinfuegen: (block: string) => void;
   onFehler: (e: unknown) => void;
+  /** Dialog geschlossen (auch ohne Einfügen) – der Editor holt sich den Fokus zurück */
+  onFertig?: () => void;
 }
 
 type Dialog = null | 'dok' | 'medien';
@@ -41,6 +43,7 @@ export default function BlockEinfuegen(p: Props) {
     setFilter('');
     setQuelle('');
     setUnterschrift('');
+    p.onFertig?.();
   };
 
   const hochladen = async (datei?: File) => {

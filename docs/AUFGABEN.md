@@ -120,7 +120,7 @@ Ursprüngliche Aufgabe: `README.md` beschreibt nur die Grundversion. Funktionen,
 ## J · Blöcke in Karten einbetten ✅
 Erledigt: Blöcke als eigene Zeilen im Kartentext (`src/bloecke.ts`): `{{dok:<id>}}` für Werkzeug-Dokumente, `{{medien:<Datei oder URL>|<Unterschrift>}}` für Bild/Video/Ton/YouTube, `:::notiz|tipp|warnung|zitat <Titel>` … `:::` für Hinweiskästen; in ```-Codeblöcken wird nichts erkannt. Anzeige in `Bloecke.tsx` (Kartenansicht, Wiki, Export), schreibgeschützte Vorschauen aller acht Werkzeuge in `DokVorschau.tsx` (eigener, nachgeladener Chunk; reines SVG/HTML, damit auch der statische Export sie zeigt) mit „Öffnen ↗“ – bearbeitet wird nur im Werkzeug, so gibt es nie zwei Stände eines Dokuments. Editor: „+ Block“ unter jedem Abschnitt (`BlockEinfuegen.tsx`), fügt hinter der Zeile mit der Schreibmarke ein; Medien-Dialog lädt Bilder hoch oder nimmt eine Adresse. Umbenennen/Verschieben eines Dokuments oder seines Ordners passt die `{{dok:…}}`-Zeilen aller Karten an. Wiki/Export: vor dem Wiki verborgene Dokumente und fehlende Dokumente fallen weg, Namen verborgener Karten in Vorschauen werden zu „…“, eingebettete Bilder kommen mit in den Export.
 Im Browser getestet (Testwelt, Port 5191): alle acht Vorschauen, Hinweise, Medien, fehlendes Dokument, Öffnen, Einfügen per Dialog (auch Enter im Dialog speichert die Karte nicht), Umbenennen von Dokument und Ordner, Wiki und Export.
-Bekannt, nicht geändert: Vorschauen zeigen beim Beziehungsbaum nur das erste Blatt und bei Notizen höchstens neun Zettel; dicht liegende Zeitstrahl-Einträge überdecken sich in der Beschriftung. Videos und Ton lassen sich nicht hochladen (der Server nimmt nur Bilder an), nur per Adresse einbinden. Nach dem Schließen eines Block-Dialogs greift Strg+S erst wieder, wenn ein Feld im Editor den Fokus hat.
+Bekannt, nicht geändert: Vorschauen zeigen beim Beziehungsbaum nur das erste Blatt und bei Notizen höchstens neun Zettel; dicht liegende Zeitstrahl-Einträge überdecken sich in der Beschriftung. Videos und Ton lassen sich nicht hochladen (der Server nimmt nur Bilder an), nur per Adresse einbinden. ~~Nach dem Schließen eines Block-Dialogs greift Strg+S erst wieder, wenn ein Feld im Editor den Fokus hat.~~ (behoben in L4)
 
 ---
 
@@ -161,8 +161,14 @@ schmal nie gleichzeitig, beide etwas schmaler. Im Browser getestet (Testwelt, Po
 Ursprüngliche Aufgabe: Dateien: `src/styles/kartenmaler.css`, `src/styles/bildkarte.css` (+ Einklapp-Knopf in `Kartenmaler.tsx`/`Bildkarte.tsx`).
 Gelände-/Ebenen-Panel unter ~800 px einklappbar machen oder als schmale Leiste zeigen.
 
-### L4 · Strg+S nach Block-Dialog
-Dateien: `src/components/BlockEinfuegen.tsx`, `src/components/CardEditor.tsx`.
+### L4 · Strg+S nach Block-Dialog ✅
+Erledigt: Ursache war, dass Strg+S am `onKeyDown` des Editor-Formulars hängt und nach dem Schließen eines Dialogs der
+Fokus auf `body` lag. `BlockEinfuegen` meldet jetzt `onFertig` beim Schließen (✕, Abbrechen, Escape, Klick daneben);
+`CardEditor` merkt sich die Textfelder der Abschnitte (`feldRef` an `AutoText`) und fokussiert das Feld des Abschnitts.
+Nach dem Einfügen (auch Hinweis-Kästen ohne Dialog) steht die Schreibmarke direkt hinter dem neuen Block. Im Browser
+getestet (Testwelt, Port 5195): Medien-Dialog mit Escape geschlossen → Fokus im Textfeld, Editor bleibt offen;
+Medien eingefügt → Strg+S speichert sofort, Block steht in der Datei.
+Ursprüngliche Aufgabe: Dateien: `src/components/BlockEinfuegen.tsx`, `src/components/CardEditor.tsx`.
 Nach dem Schließen eines Block-Dialogs den Fokus in den Editor zurückgeben, damit Strg+S sofort greift.
 
 ### L5 · Vorschauen vollständiger

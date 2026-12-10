@@ -48,8 +48,15 @@ function AutoText(props: {
   minRows?: number;
   /** Meldet die Schreibmarke (zum Einfügen von Blöcken an dieser Stelle) */
   onCursor?: (pos: number) => void;
+  /** Gibt das Textfeld nach außen (z. B. um nach einem Block-Dialog den Fokus zurückzugeben) */
+  feldRef?: (el: HTMLTextAreaElement | null) => void;
 }) {
   const ref = useRef<HTMLTextAreaElement>(null);
+  const { feldRef } = props;
+  useEffect(() => {
+    feldRef?.(ref.current);
+    return () => feldRef?.(null);
+  }, [feldRef]);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -74,6 +81,13 @@ function blockEinsetzen(text: string, block: string, pos?: number) {
   const vor = text.slice(0, ende).trimEnd();
   const nach = text.slice(ende).trimStart();
   return [vor, block, nach].filter(Boolean).join('\n\n');
+}
+
+/** Schreibmarke direkt hinter dem eingesetzten Block (passend zu blockEinsetzen). */
+function markeNachBlock(text: string, block: string, pos?: number) {
+  const ende = pos === undefined ? text.length : text.indexOf('\n', pos) < 0 ? text.length : text.indexOf('\n', pos);
+  const vor = text.slice(0, ende).trimEnd();
+  return (vor ? vor.length + 2 : 0) + block.length;
 }
 
 function EigenschaftZeile({
@@ -209,6 +223,19 @@ export default function CardEditor(p: Props) {
   const dateiRef = useRef<HTMLInputElement>(null);
   /** letzte Schreibmarke je Abschnitt */
   const cursor = useRef<(number | undefined)[]>([]);
+  // Textfelder der Abschnitte: nach einem Block-Dialog bekommt das Feld den Fokus zurück,
+  // damit Strg+S (hängt am Formular) sofort wieder greift.
+  const felder = useRef<(HTMLTextAreaElement | null)[]>([]);
+  const feldMerker = useRef<((el: HTMLTextAreaElement | null) => void)[]>([]);
+  const feldMerken = (i: number) => (feldMerker.current[i] ??= (el) => (felder.current[i] = el));
+  const feldFokussieren = (i: number, marke?: number) =>
+    // erst nach dem Neuzeichnen: der Dialog ist dann weg und der neue Text steht im Feld
+    requestAnimationFrame(() => {
+      const el = felder.current[i];
+      if (!el) return;
+      el.focus({ preventScroll: true });
+      if (marke !== undefined) el.setSelectionRange(marke, marke);
+    });
 
   const typ = typInfo(meta.typ);
   const eig = meta.eigenschaften ?? [];
@@ -460,6 +487,7 @@ export default function CardEditor(p: Props) {
               placeholder={meta.hinweise?.[a.titel] ?? 'Text … (Markdown, mit [[Name]] verlinken)'}
               onChange={(t) => setAb(i, { text: t })}
               onCursor={(pos) => (cursor.current[i] = pos)}
+              feldRef={feldMerken(i)}
             />
             <BlockEinfuegen
               welt={p.welt}
@@ -467,9 +495,12 @@ export default function CardEditor(p: Props) {
               text={a.text}
               onFehler={p.onFehler}
               onEinfuegen={(block) => {
+                const marke = markeNachBlock(a.text, block, cursor.current[i]);
                 setAbschnitte((alle) => alle.map((x, j) => (j === i ? { ...x, text: blockEinsetzen(x.text, block, cursor.current[i]) } : x)));
                 cursor.current[i] = undefined;
+                feldFokussieren(i, marke);
               }}
+              onFertig={() => feldFokussieren(i)}
             />
           </div>
         ))}
