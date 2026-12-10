@@ -1,0 +1,46 @@
+# Technik der umgesetzten Funktionen
+
+Kurzfassung erledigter Pakete (früher in `AUFGABEN.md`). Funktionsstand: [BAUPLAN.md](BAUPLAN.md), offene Arbeit: [AUFGABEN.md](AUFGABEN.md).
+
+## Arbeitsfläche, Laden, Speichern
+- Werkzeug-Dokumente speichern über `useAutoSpeichern`: Vergleich mit normalisiertem Anfangsstand (kein Speichern beim Öffnen), sichert beim Schließen sofort (gelöschte Dokumente ausgenommen). Fenstertitel folgt der Ansicht.
+- Geteilte Ansicht: dasselbe Dokument rechts zeigt nur einen Hinweis (kein gegenseitiges Überschreiben).
+- Werkzeuge, Welt-Graph (`App.tsx`) und Wiki (`main.tsx`) per `React.lazy` + `Suspense`; `wikiAdresse` in `src/wiki.ts`. Hilfsmodule (`baum.ts`, `zeitstrahl.ts`, `bildkarte.ts`, `kartenmaler.ts`) bleiben im Start-Chunk, weil die Kartenansicht sie braucht.
+- `useSchmal` (`components/useSchmal.ts`): ResizeObserver auf die Zeichenfläche, < 640 px = schmal; Kartenmaler- und Bildkarten-Panels klappen dann ein.
+
+## Werkzeuge
+- **Zeitstrahl:** Kartendaten ohne Zeitalter-Kürzel gelten im jüngsten Zeitalter, „… vor AR“ wird gelesen. `nachbarAbstaende` (`src/zeitstrahl.ts`) kürzt Beschriftungen bis zur nächsten Raute (< ~70 px nur Raute; Hover/Auswahl voll), gleiche Regel in der Vorschau.
+- **Beziehungsbaum:** leerer Baum öffnet den Einrichtungsdialog. `freiePosition` (`src/baum.ts`) setzt neue Knoten ab Mitte der sichtbaren Fläche in Rasterringen an eine freie Stelle (24 px Luft); `knotenNeu` rechnet im State-Updater.
+- **Kartenmaler/Bildkarte schmal:** Gelände-Palette → Farbleiste, Ebenen → Knopf „☰ Ebenen“; Bildkarten-Liste und Eigenschaften schmal nie gleichzeitig.
+
+## Blöcke in Karten (`src/bloecke.ts`, `Bloecke.tsx`, `DokVorschau.tsx`, `BlockEinfuegen.tsx`)
+- Zeilen `{{dok:<id>}}`, `{{medien:<Datei|URL>|<Unterschrift>}}`, `:::notiz|tipp|warnung|zitat <Titel>` … `:::`; in Codeblöcken ignoriert.
+- Vorschauen reines SVG/HTML (auch im statischen Export), eigener Chunk, „Öffnen ↗“; bearbeitet wird nur im Werkzeug.
+- Beziehungsbaum-Vorschau: Blatt-Reiter als CSS-Radioknöpfe (`.blk-blaetter`, Gruppenname per `useId`), funktionieren ohne JS. „+ n weitere“ bei Notizen und > 5 Angriffen im 5e-Bogen.
+- Umbenennen/Verschieben von Dokument oder Ordner passt `{{dok:…}}` in allen Karten an. Wiki/Export: verborgene/fehlende Dokumente fallen weg, Namen verborgener Karten → „…“, Bilder kommen mit.
+- Nach Block-Dialog: `onFertig` → `CardEditor` fokussiert das Abschnittsfeld (`feldRef`), Strg+S greift sofort.
+
+## Medien
+- Route `bilder`: Bilder als data:-URL; Video (MP4, WEBM, OGV, MOV) und Ton (MP3, OGG, OGA, WAV, M4A, FLAC) roh per `POST …/bilder?name=<Datei>` (`saveMedium`), Art nach Endung, gestreamt, max. 200 MB (`MEDIEN_MAX`, halbe Datei wird gelöscht).
+- Auslieferung aus `.bilder` gestreamt mit `Accept-Ranges`/206/416 (`sendeMedium`).
+
+## Zugang (N1, `server/zugang.mjs`)
+- `WELTENBUCH_HOST` (Standard `127.0.0.1`). Passwort aus `WELTENBUCH_PASSWORT` oder `<Daten>/.zugang.json` (scrypt, `npm run passwort -- <PW>`).
+- `GET/POST/DELETE /api/zugang`; Cookie `wb_zugang` = Inhalt + HMAC (Schlüssel aus Passwort), 30 Tage, HttpOnly, SameSite=Lax, `Secure` bei `X-Forwarded-Proto: https`. 10 Fehlversuche je Adresse → 15 min Sperre (429). Nicht lokaler Host ohne Passwort startet nicht.
+- Oberfläche: `main.tsx` fragt `/api/zugang` vorab; `Anmelden.tsx` legt sich bei 401 (Event `weltenbuch:abgemeldet`) über die Fläche; `AbmeldenKnopf.tsx` nur mit Passwort.
+
+## Spieler (N2, `server/spieler.mjs`)
+- `.spieler.json` `{id, name, schluessel, charakter?}`; Routen `GET/PUT/DELETE /api/welten/:w/spieler` (nur DM, `neuerSchluessel: true` macht alten Link ungültig).
+- `sitzung(req)` → `{rolle:'dm'}` | `{rolle:'spieler', welt, spieler}` | null. Einladung `POST /api/zugang {welt, schluessel}`, Cookie mit Fingerabdruck des Schlüssels (neuer Link/Entfernen meldet ab). Ohne Passwort: jeder DM, außer per Einladungslink.
+- `weltFuerSpieler`: verborgene Karten, GM-Abschnitte, `meta.gm`/`hinweise`, verborgene Dokumente, leere Ordner weg; `schwaerzen` macht Texte, die genau eine verborgene Karte benennen, zu „…“. Spieler nur `GET` auf eigene Welt, `typen`, benutzte Bilder; sonst 403.
+- Oberfläche: `src/spiel.ts`, Schlüssel wird aus Adresse/Verlauf entfernt, Spieler werden zum Spieltisch umgeleitet. `Spieltisch.tsx` nutzt `WikiListe`/`WikiStart`/`WikiKarte`; `SpielerDialog.tsx` (Knopf „🎲 Spieler“).
+
+## Karte zeigen (N3, `.tisch.json`)
+- `{gezeigt, seit}` über `tischLesen`/`tischSchreiben`; `tischUmziehen` bei Umbenennen/Verschieben. `GET/PUT /api/welten/:w/tisch` (PUT nur DM, Spieler bekommen das gefilterte Dokument oder `gezeigt: null`).
+- `ZeigenKnopf.tsx` in Bildkarte und Kartenmaler; Spieltisch `#/spiel/<Welt>/~karte` mit `ZoomFlaeche.tsx` um `DokVorschau`, Abfrage alle 3 s bei sichtbarem Tab.
+- `nurDm?: boolean` an Ebenen und Einträgen; `ohneNurDm` entfernt sie (Server vor dem Schwärzen, Browser über `wikiDokument`). Kartenansicht der Spielleitung zeigt alles.
+
+## Bekannte Grenzen (bewusst so)
+- `[[Links]]` auf verborgene Karten bleiben im sichtbaren Text als Name stehen (Wiki und Spieler).
+- Link kopieren geht nur über HTTPS oder localhost, sonst zum Markieren im Dialog.
+- Änderungen erscheinen bei Spielern nach bis zu ~6 s (3-s-Cache + 3-s-Abfrage). Nur eine Karte gleichzeitig zeigbar.

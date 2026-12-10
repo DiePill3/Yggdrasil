@@ -77,7 +77,7 @@ Magiesystem, Kultur, Historisches Ereignis, Quest, Sitzung, Beziehung, Charakter
 ## 4. Spieltisch (DM- und Spielerseite)
 
 Aus dem Gespräch vom 10.12.2026: ein Werkzeug mit zwei Seiten, für einen kleinen Kreis auf eigenem Server/NAS.
-Pakete und Teilaufgaben: `AUFGABEN.md`, Abschnitt „Spieltisch und Karten-Ausbau“.
+Offene Pakete: `AUFGABEN.md`, Technik des Erledigten: `TECHNIK.md`.
 
 | Funktion | Weltenbuch |
 |---|---|
