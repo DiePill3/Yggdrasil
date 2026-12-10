@@ -167,6 +167,34 @@ export const KNOTEN_GROESSE: Record<KnotenArt, { b: number; h: number }> = {
 };
 
 /**
+ * Freie Stelle für einen neuen Knoten: Beginnt bei `wunsch` (linke obere Ecke) und sucht in Ringen
+ * eines Rasters ringsum die nächstgelegene Stelle, die keinen vorhandenen Knoten berührt.
+ */
+export function freiePosition(knoten: Knoten[], art: KnotenArt, wunsch: { x: number; y: number }) {
+  const g = KNOTEN_GROESSE[art];
+  const luft = 24;
+  const frei = (x: number, y: number) =>
+    knoten.every((k) => {
+      const o = KNOTEN_GROESSE[k.art];
+      return x + g.b + luft <= k.x || k.x + o.b + luft <= x || y + g.h + luft <= k.y || k.y + o.h + luft <= y;
+    });
+  const sx = g.b + luft;
+  const sy = g.h + luft;
+  for (let r = 0; r <= 30; r++) {
+    const ringe: { x: number; y: number; d: number }[] = [];
+    for (let i = -r; i <= r; i++)
+      for (let j = -r; j <= r; j++) {
+        if (Math.max(Math.abs(i), Math.abs(j)) !== r) continue;
+        // Abstand in Pixeln, waagerecht bevorzugt (Personen stehen eher nebeneinander), rechts vor links
+        ringe.push({ x: wunsch.x + i * sx, y: wunsch.y + j * sy, d: Math.hypot(i * sx, j * sy * 3) - (i > 0 ? 1 : 0) });
+      }
+    ringe.sort((a, b) => a.d - b.d);
+    for (const p of ringe) if (frei(p.x, p.y)) return { x: Math.round(p.x), y: Math.round(p.y) };
+  }
+  return { x: Math.round(wunsch.x), y: Math.round(wunsch.y) };
+}
+
+/**
  * Ordnet die Knoten eines Blatts in Ebenen an: Gerichtete Beziehungen (z. B. Elternteil → Kind)
  * bestimmen die Ebene, ungerichtete (z. B. Partner) ziehen Knoten auf dieselbe Ebene.
  */

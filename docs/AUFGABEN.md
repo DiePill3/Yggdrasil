@@ -142,8 +142,13 @@ Ursprüngliche Aufgabe: Dateien: `src/components/ZeitstrahlTeile.tsx` (ggf. `Zei
 Dicht liegende Ereignisse in derselben Spur überdecken sich in der Beschriftung – Beschriftungen bei Kollision versetzen
 oder kürzen. Dieselbe Regel in der Vorschau anwenden.
 
-### L2 · Beziehungsbaum: neue Personen landen übereinander
-Dateien: `src/components/Beziehungsbaum.tsx`, `src/baum.ts`.
+### L2 · Beziehungsbaum: neue Personen landen übereinander ✅
+Erledigt: `freiePosition` in `src/baum.ts` sucht ab der Mitte der sichtbaren Fläche in Rasterringen die nächste Stelle,
+die keinen Knoten berührt (24 px Luft, waagerecht bevorzugt, rechts vor links). `knotenNeu` in `Beziehungsbaum.tsx`
+bestimmt die Stelle im State-Updater, so sehen sich auch schnell hintereinander Hinzugefügte; gilt für Personen, Notizen
+und Text. Der alte 24-px-Versatz (Zähler je Dialog) ist weg. Im Browser getestet (Testwelt, Port 5193): sechs Personen
+in zwei Dialogrunden plus Notiz und Text, keine Überlappung.
+Ursprüngliche Aufgabe: Dateien: `src/components/Beziehungsbaum.tsx`, `src/baum.ts`.
 Neue Person an eine freie Stelle setzen (z. B. neben die letzte bzw. in die Mitte der sichtbaren Fläche mit Versatz).
 
 ### L3 · Schmale Fenster: Panels verdecken Kartenmaler und Bildkarte

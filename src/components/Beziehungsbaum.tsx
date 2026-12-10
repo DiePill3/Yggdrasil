@@ -5,7 +5,7 @@ import { typInfo } from '../types';
 import type { Resolve } from '../links';
 import { api } from '../api';
 import type { BaumDaten, Blatt, Kante, Knoten, KnotenArt } from '../baum';
-import { KNOTEN_GROESSE, STRICH, anordnen, baumDaten, knotenName, neueId } from '../baum';
+import { KNOTEN_GROESSE, STRICH, anordnen, baumDaten, freiePosition, knotenName, neueId } from '../baum';
 import BaumEinrichten from './BaumEinrichten';
 import { useAutoSpeichern } from './useAutoSpeichern';
 
@@ -127,14 +127,17 @@ export default function Beziehungsbaum(p: Props) {
   });
 
   // ---------- Bearbeiten ----------
-  const knotenNeu = (art: KnotenArt, extra: Partial<Knoten> = {}, versatz = 0) => {
+  const knotenNeu = (art: KnotenArt, extra: Partial<Knoten> = {}) => {
     const m = sichtMitte();
     const g = KNOTEN_GROESSE[art];
-    const k: Knoten = { id: neueId(), art, x: m.x - g.b / 2 + versatz, y: m.y - g.h / 2 + versatz, ...extra };
-    setBlatt((b) => ({ ...b, knoten: [...b.knoten, k] }));
-    setAuswahl({ art: 'knoten', id: k.id });
+    const id = neueId();
+    // Position erst im Updater bestimmen, damit mehrere Neue kurz hintereinander einander sehen
+    setBlatt((b) => {
+      const pos = freiePosition(b.knoten, art, { x: m.x - g.b / 2, y: m.y - g.h / 2 });
+      return { ...b, knoten: [...b.knoten, { id, art, ...pos, ...extra }] };
+    });
+    setAuswahl({ art: 'knoten', id });
     setWerkzeug('auswahl');
-    return k;
   };
 
   const knotenAendern = (id: string, a: Partial<Knoten>) =>
@@ -638,7 +641,7 @@ export default function Beziehungsbaum(p: Props) {
         <PersonenWahl
           cards={p.cards}
           vorhanden={new Set(blatt.knoten.map((k) => k.karte).filter(Boolean) as string[])}
-          onWaehlen={(titel, i) => knotenNeu('person', titel.karte ? { karte: titel.karte } : { name: titel.name }, i * 24)}
+          onWaehlen={(titel) => knotenNeu('person', titel.karte ? { karte: titel.karte } : { name: titel.name })}
           onSchliessen={() => setPersonWahl(false)}
         />
       )}
@@ -654,12 +657,11 @@ function PersonenWahl({
 }: {
   cards: Card[];
   vorhanden: Set<string>;
-  onWaehlen: (w: { karte?: string; name?: string }, i: number) => void;
+  onWaehlen: (w: { karte?: string; name?: string }) => void;
   onSchliessen: () => void;
 }) {
   const [suche, setSuche] = useState('');
   const [alle, setAlle] = useState(false);
-  const [zaehler, setZaehler] = useState(0);
   const [frei, setFrei] = useState('');
   const q = suche.toLowerCase();
   const liste = cards
@@ -667,10 +669,7 @@ function PersonenWahl({
     .filter((c) => !q || c.meta.titel.toLowerCase().includes(q) || c.ordner.toLowerCase().includes(q))
     .sort((a, b) => a.meta.titel.localeCompare(b.meta.titel, 'de'));
 
-  const nimm = (w: { karte?: string; name?: string }) => {
-    onWaehlen(w, zaehler);
-    setZaehler(zaehler + 1);
-  };
+  const nimm = (w: { karte?: string; name?: string }) => onWaehlen(w);
 
   return (
     <div className="dialog-hintergrund" onClick={onSchliessen}>
