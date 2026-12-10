@@ -120,7 +120,7 @@ Ursprüngliche Aufgabe: `README.md` beschreibt nur die Grundversion. Funktionen,
 ## J · Blöcke in Karten einbetten ✅
 Erledigt: Blöcke als eigene Zeilen im Kartentext (`src/bloecke.ts`): `{{dok:<id>}}` für Werkzeug-Dokumente, `{{medien:<Datei oder URL>|<Unterschrift>}}` für Bild/Video/Ton/YouTube, `:::notiz|tipp|warnung|zitat <Titel>` … `:::` für Hinweiskästen; in ```-Codeblöcken wird nichts erkannt. Anzeige in `Bloecke.tsx` (Kartenansicht, Wiki, Export), schreibgeschützte Vorschauen aller acht Werkzeuge in `DokVorschau.tsx` (eigener, nachgeladener Chunk; reines SVG/HTML, damit auch der statische Export sie zeigt) mit „Öffnen ↗“ – bearbeitet wird nur im Werkzeug, so gibt es nie zwei Stände eines Dokuments. Editor: „+ Block“ unter jedem Abschnitt (`BlockEinfuegen.tsx`), fügt hinter der Zeile mit der Schreibmarke ein; Medien-Dialog lädt Bilder hoch oder nimmt eine Adresse. Umbenennen/Verschieben eines Dokuments oder seines Ordners passt die `{{dok:…}}`-Zeilen aller Karten an. Wiki/Export: vor dem Wiki verborgene Dokumente und fehlende Dokumente fallen weg, Namen verborgener Karten in Vorschauen werden zu „…“, eingebettete Bilder kommen mit in den Export.
 Im Browser getestet (Testwelt, Port 5191): alle acht Vorschauen, Hinweise, Medien, fehlendes Dokument, Öffnen, Einfügen per Dialog (auch Enter im Dialog speichert die Karte nicht), Umbenennen von Dokument und Ordner, Wiki und Export.
-Bekannt, nicht geändert: Vorschauen zeigen beim Beziehungsbaum nur das erste Blatt und bei Notizen höchstens neun Zettel; dicht liegende Zeitstrahl-Einträge überdecken sich in der Beschriftung. Videos und Ton lassen sich nicht hochladen (der Server nimmt nur Bilder an), nur per Adresse einbinden. ~~Nach dem Schließen eines Block-Dialogs greift Strg+S erst wieder, wenn ein Feld im Editor den Fokus hat.~~ (behoben in L4)
+Bekannt, nicht geändert: ~~Vorschauen zeigen beim Beziehungsbaum nur das erste Blatt und bei Notizen höchstens neun Zettel~~ (behoben in L5); dicht liegende Zeitstrahl-Einträge überdecken sich in der Beschriftung. Videos und Ton lassen sich nicht hochladen (der Server nimmt nur Bilder an), nur per Adresse einbinden. ~~Nach dem Schließen eines Block-Dialogs greift Strg+S erst wieder, wenn ein Feld im Editor den Fokus hat.~~ (behoben in L4)
 
 ---
 
@@ -171,8 +171,14 @@ Medien eingefügt → Strg+S speichert sofort, Block steht in der Datei.
 Ursprüngliche Aufgabe: Dateien: `src/components/BlockEinfuegen.tsx`, `src/components/CardEditor.tsx`.
 Nach dem Schließen eines Block-Dialogs den Fokus in den Editor zurückgeben, damit Strg+S sofort greift.
 
-### L5 · Vorschauen vollständiger
-Datei: `src/components/DokVorschau.tsx`.
+### L5 · Vorschauen vollständiger ✅
+Erledigt: Beziehungsbaum-Vorschau mit mehreren Blättern zeigt Reiter (Blattname + Anzahl Knoten), gestartet wird mit
+dem ersten nicht leeren Blatt; leere Blätter melden das. Die Reiter sind Radio-Knöpfe mit CSS (`.blk-blaetter` in
+`bloecke.css`), funktionieren also auch im statischen Wiki-Export ohne JavaScript; die Gruppe heißt je Vorschau
+eindeutig (`useId`). Notizen zeigten „+ n weitere“ schon; zusätzlich zeigt der 5e-Charakterbogen „+ n weitere“ bei mehr
+als fünf Angriffen. Im Browser getestet (Testwelt, Port 5196): Blattwechsel, leeres Blatt, 12 Zettel → „+ 3 weitere“,
+statisches Markup enthält Reiter mit vorgewähltem Blatt.
+Ursprüngliche Aufgabe: Datei: `src/components/DokVorschau.tsx`.
 Beziehungsbaum-Vorschau: Blatt-Auswahl oder Hinweis „+ n weitere Blätter“. Notizen-Vorschau: Hinweis „+ n weitere“ statt stillem Abschneiden.
 
 ### L6 · Video und Ton hochladen

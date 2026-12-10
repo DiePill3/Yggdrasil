@@ -1,9 +1,11 @@
 // Schreibgeschützte Vorschau eines Werkzeug-Dokuments für Blöcke in Karten ({{dok:…}}).
 // Bearbeitet wird immer im Werkzeug selbst – so gibt es nie zwei Stände desselben Dokuments.
 // Reines SVG/HTML ohne Effekte, damit es auch im statischen Wiki-Export funktioniert.
+import { Fragment, useId } from 'react';
 import type { ReactNode } from 'react';
 import type { Dokument } from '../types';
 import { baumDaten, KNOTEN_GROESSE, knotenName, STRICH } from '../baum';
+import type { BeziehungsArt, Blatt } from '../baum';
 import { bildkartenDaten, markierungName, zonenMitte } from '../bildkarte';
 import { leinwandDaten, farbeVon, NOTIZ_FARBEN, pfeilPunkte, stiftPfad, umriss } from '../leinwand';
 import type { Objekt } from '../leinwand';
@@ -46,11 +48,32 @@ function Flaeche({ box, children, rand }: { box: Box; children: ReactNode; rand?
 
 // ---------------------------------------------------------------- Beziehungsbaum
 
+// Mehrere Blätter: Reiter aus Radio-Knöpfen + CSS, damit die Auswahl auch im statischen Export ohne JavaScript geht.
 function BaumVorschau({ dok, name }: VorschauProps) {
   const d = baumDaten(dok.daten);
-  const blatt = d.blaetter[0];
-  if (!blatt.knoten.length) return <Leer>Noch keine Personen im Beziehungsbaum.</Leer>;
+  const gruppe = 'blk-blatt-' + useId().replace(/[^a-zA-Z0-9]/g, '');
+  if (!d.blaetter.some((b) => b.knoten.length)) return <Leer>Noch keine Personen im Beziehungsbaum.</Leer>;
   const arten = new Map(d.arten.map((a) => [a.id, a]));
+  if (d.blaetter.length === 1) return <BlattBild blatt={d.blaetter[0]} arten={arten} name={name} />;
+  const start = Math.max(0, d.blaetter.findIndex((b) => b.knoten.length));
+  return (
+    <div className="blk-blaetter">
+      {d.blaetter.map((b, i) => (
+        <Fragment key={b.id}>
+          <input type="radio" name={gruppe} id={`${gruppe}-${i}`} defaultChecked={i === start} />
+          <label htmlFor={`${gruppe}-${i}`}>
+            {b.name || `Blatt ${i + 1}`} <small>{b.knoten.length}</small>
+          </label>
+          <div className="blk-blatt">
+            {b.knoten.length ? <BlattBild blatt={b} arten={arten} name={name} /> : <Leer>Auf diesem Blatt stehen noch keine Personen.</Leer>}
+          </div>
+        </Fragment>
+      ))}
+    </div>
+  );
+}
+
+function BlattBild({ blatt, arten, name }: { blatt: Blatt; arten: Map<string, BeziehungsArt>; name?: VorschauProps['name'] }) {
   const knoten = new Map(blatt.knoten.map((k) => [k.id, k]));
   const box = leereBox();
   for (const k of blatt.knoten) {
@@ -538,6 +561,7 @@ function CharakterbogenVorschau({ dok }: VorschauProps) {
               </li>
             );
           })}
+          {b.angriffe.length > 5 && <li className="blk-leise">+ {b.angriffe.length - 5} weitere</li>}
         </ul>
       )}
     </div>

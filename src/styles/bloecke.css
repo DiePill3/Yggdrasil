@@ -30,6 +30,17 @@
 .blk-art-zeitstrahl .blk-svg { height: auto; max-height: 360px; }
 .blk-art-kartenmaler .blk-svg, .blk-art-bildkarte .blk-svg { height: 420px; }
 
+/* Beziehungsbaum mit mehreren Blättern: Reiter ohne JavaScript (Radio + Label + Fläche) */
+.blk-blaetter { display: flex; flex-wrap: wrap; gap: 4px; }
+.blk-blaetter > input { position: absolute; opacity: 0; pointer-events: none; }
+.blk-blaetter > label { order: 1; cursor: pointer; padding: 2px 10px; border: 1px solid var(--w-rand, var(--rand)); border-radius: 999px; font-size: .88em; }
+.blk-blaetter > label small { color: var(--w-leise, var(--leise)); }
+.blk-blaetter > input:checked + label { background: var(--w-akzent-hell, var(--akzent-hell)); border-color: var(--w-akzent, var(--akzent)); font-weight: 600; }
+.blk-blaetter > input:focus-visible + label { outline: 2px solid var(--w-akzent, var(--akzent)); outline-offset: 1px; }
+.blk-blatt { order: 2; width: 100%; display: none; }
+.blk-blaetter > input:checked + label + .blk-blatt { display: block; }
+.blk-art-beziehungsbaum .blk-blaetter .blk-svg { height: 330px; }
+
 /* Textfarben im SVG folgen dem Farbschema */
 .blk-text { fill: var(--w-text, var(--text)); }
 .blk .blk-leise { fill: var(--w-leise, var(--leise)); }
