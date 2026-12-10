@@ -251,7 +251,31 @@ Ursprüngliche Aufgabe: Heute lauscht der Server fest auf `127.0.0.1` (`server/i
 - **N1.c** Anmeldeseite (kleine eigene Komponente, nachgeladen). Dateien: `src/main.tsx`, neue `src/components/Anmelden.tsx`.
 - **N1.d** README-Abschnitt „Auf Server/NAS betreiben“ (Host, Passwort, HTTPS über Reverse-Proxy). Datei: `README.md`.
 
-## N2 · Rollen DM und Spieler
+## N2 · Rollen DM und Spieler ✅
+Erledigt: `server/spieler.mjs` (neu) hält die Spieler je Welt in `.spieler.json` (`{id, name, schluessel, charakter?}`,
+Schlüssel 24 Zufallsbytes) mit Routen `GET/PUT/DELETE /api/welten/:w/spieler` (nur DM; `PUT` mit `neuerSchluessel: true`
+macht den alten Link ungültig). `zugang.mjs`: `sitzung(req)` ersetzt `rolle(req)` und liefert `{rolle:'dm'}`,
+`{rolle:'spieler', welt, spieler}` oder null; `POST /api/zugang {welt, schluessel}` meldet per Einladungslink an (Cookie
+`{r:'spieler', w, s, k}`, `k` = Fingerabdruck des Schlüssels – neuer Link oder Entfernen meldet sofort ab; Fehlversuche
+zählen wie beim Passwort). Ohne Passwort ist weiterhin jeder DM, außer er hat einen Einladungslink geöffnet (Schlüssel
+fürs Cookie dann zufällig je Serverstart). Server-Filter `weltFuerSpieler`: Wiki-Regeln aus `src/wiki.ts` nach `.mjs`
+übertragen (verborgene Karten, GM-Abschnitte, `meta.gm`/`hinweise`, Verweise auf Verborgenes, verborgene Dokumente,
+Ordner nur mit Sichtbarem), in Werkzeug-Daten wird jeder Text, der genau eine verborgene Karte benennt, zu „…“.
+Spieler dürfen nur `GET` auf Weltliste (nur ihre), Welt, `typen` und Bilder, die etwas Sichtbares benutzt – alles
+andere 403. Oberfläche: `src/spiel.ts` (Adresse, Einladungslink), `main.tsx` meldet beim Start mit dem Link an und
+entfernt den Schlüssel sofort aus Adresse/Verlauf (auch beim Einfügen in einen offenen Tab), Spieler werden von der
+Arbeitsfläche zum Spieltisch umgeleitet (Wiki der eigenen Welt bleibt erlaubt); `Anmelden.tsx` nennt am Spieltisch den
+Einladungslink. `Spieltisch.tsx` (eigener Chunk, `spieltisch.css`) nutzt `WikiListe`/`WikiStart`/`WikiKarte`, zeigt
+Name, „Mein Charakter“ (bei Karten) und Abmelden; für die Spielleitung als Vorschau. `SpielerDialog.tsx` +
+`spieler.css`: anlegen (Link wird gleich kopiert bzw. zum Markieren gezeigt), umbenennen, Charakter (Charakter-Karten und
+5e-Bögen, Verborgenes markiert), neuer Link, entfernen, Spieltisch-Vorschau; Knopf „🎲 Spieler“ in `App.tsx`.
+README-Abschnitt „Spieler einladen“. Getestet (Testwelt, Port 5190 mit / 5191 ohne Passwort): curl (Filter, 403 auf
+Schreib- und DM-Routen, fremde Welt, Bilder verborgener Karten 404, falscher Schlüssel, neuer Link/Entfernen meldet ab,
+ohne Passwort), im Browser Dialog, Vorschau, Einladungslink, Umleitung, Abmelden, ungültiger Link.
+Bekannt, nicht geändert: `[[Links]]` auf verborgene Karten bleiben im sichtbaren Text als Name stehen (wie im Wiki).
+Ist ein Charakterbogen (Dokument) zugeordnet, zeigt der Spieltisch ihn noch nicht (N4.a). Die Zwischenablage geht nur
+über HTTPS oder auf localhost – sonst bleibt der Link zum Markieren im Dialog stehen.
+Ursprüngliche Aufgabe:
 - **N2.a** Spieler pro Welt in `.spieler.json`: `{id, name, schluessel, charakter?}` (`charakter` = Karten- oder Dok-ID).
   Server-Routen `/api/welten/:w/spieler` (nur DM). Dateien: `server/store.mjs`, `server/index.mjs`, `src/types.ts`.
 - **N2.b** Einladungslink `#/spiel/<Welt>?s=<schluessel>` meldet einen Spieler an (Cookie mit Rolle „spieler“). Datei: `server/zugang.mjs`.

@@ -3,18 +3,44 @@ import { createRoot } from 'react-dom/client';
 import App from './App';
 import { wikiAdresse } from './wiki';
 import { api, ABGEMELDET } from './api';
+import type { Zugang } from './api';
+import { spielAdresse, spielHref } from './spiel';
 import './styles.css';
 
 // Der Lesemodus wird nur nachgeladen, wenn jemand #/wiki/… öffnet.
 const Wiki = lazy(() => import('./components/Wiki'));
+// Der Spieltisch (#/spiel/…) ist die Oberfläche der eingeladenen Spieler.
+const Spieltisch = lazy(() => import('./components/Spieltisch'));
 // Die Anmeldung braucht nur, wer den Server im Netz betreibt.
 const Anmelden = lazy(() => import('./components/Anmelden'));
 
-/** #/wiki/<Welt>/… zeigt den Lesemodus für Mitspieler, alles andere die Arbeitsfläche. */
-function Inhalt() {
-  const [adresse, setAdresse] = useState(() => wikiAdresse());
+/**
+ * Beim Start einmal prüfen, wer angemeldet ist. Kommt jemand über einen Einladungslink (#/spiel/<Welt>?s=…),
+ * meldet ihn das als Spieler an; der Schlüssel verschwindet sofort aus der Adresse (und dem Verlauf).
+ * Liegt außerhalb der Komponente, damit StrictMode die Anmeldung nicht doppelt startet.
+ */
+const startPruefung: Promise<{ zugang: Zugang } | { einladung: string }> = (async () => {
+  const sp = spielAdresse();
+  if (!sp?.schluessel) return { zugang: await api.zugang() };
+  history.replaceState(history.state, '', location.pathname + location.search + spielHref(sp.welt, sp.id));
+  try {
+    return { zugang: await api.spielerAnmelden(sp.welt, sp.schluessel) };
+  } catch (err) {
+    return { einladung: (err as Error).message };
+  }
+})();
+
+// Einladungslink in einen schon offenen Tab eingefügt: neu laden, damit die Anmeldung beim Start läuft.
+window.addEventListener('hashchange', () => {
+  if (spielAdresse()?.schluessel) location.reload();
+});
+
+/** Aktuelle Adresse: Spieltisch, Wiki oder Arbeitsfläche. */
+function useAdresse() {
+  const lies = () => ({ spiel: spielAdresse(), wiki: wikiAdresse() });
+  const [adresse, setAdresse] = useState(lies);
   useEffect(() => {
-    const neu = () => setAdresse(wikiAdresse());
+    const neu = () => setAdresse(lies());
     window.addEventListener('hashchange', neu);
     window.addEventListener('popstate', neu);
     return () => {
@@ -22,9 +48,30 @@ function Inhalt() {
       window.removeEventListener('popstate', neu);
     };
   }, []);
-  return adresse ? (
+  return adresse;
+}
+
+/**
+ * #/spiel/<Welt>/… zeigt den Spieltisch, #/wiki/<Welt>/… den Lesemodus, alles andere die Arbeitsfläche.
+ * Spieler kommen nur an Spieltisch und Wiki ihrer eigenen Welt; alles andere führt zum Spieltisch.
+ */
+function Inhalt({ zugang }: { zugang: Zugang }) {
+  const { spiel, wiki } = useAdresse();
+  const spielerWelt = zugang.rolle === 'spieler' ? zugang.welt! : null;
+  const umleiten = spielerWelt !== null && (spiel ? spiel.welt : wiki?.welt) !== spielerWelt;
+  useEffect(() => {
+    if (umleiten) location.replace(spielHref(spielerWelt!));
+  }, [umleiten, spielerWelt]);
+  if (umleiten) return null;
+  if (spiel)
+    return (
+      <Suspense fallback={<div className="leer"><p>Spieltisch wird geladen …</p></div>}>
+        <Spieltisch welt={spiel.welt} id={spiel.id} zugang={zugang} />
+      </Suspense>
+    );
+  return wiki ? (
     <Suspense fallback={<div className="leer"><p>Wiki wird geladen …</p></div>}>
-      <Wiki welt={adresse.welt} id={adresse.id} />
+      <Wiki welt={wiki.welt} id={wiki.id} />
     </Suspense>
   ) : (
     <App />
@@ -36,12 +83,21 @@ function Inhalt() {
  * legt sich die Anmeldeseite über die Arbeitsfläche – offene Änderungen bleiben so erhalten.
  */
 function Wurzel() {
-  const [stand, setStand] = useState<'pruefen' | 'frei' | 'anmelden' | 'fehler'>('pruefen');
+  const [stand, setStand] = useState<'pruefen' | 'frei' | 'anmelden' | 'fehler' | 'einladung'>('pruefen');
+  const [zugang, setZugang] = useState<Zugang | null>(null);
+  const [einladungFehler, setEinladungFehler] = useState('');
   const [warFrei, setWarFrei] = useState(false);
   useEffect(() => {
-    api
-      .zugang()
-      .then((z) => setStand(z.angemeldet ? 'frei' : 'anmelden'))
+    startPruefung
+      .then((r) => {
+        if ('einladung' in r) {
+          setEinladungFehler(r.einladung);
+          setStand('einladung');
+          return;
+        }
+        setZugang(r.zugang);
+        setStand(r.zugang.angemeldet ? 'frei' : 'anmelden');
+      })
       .catch(() => setStand('fehler'));
     const abgemeldet = () => setStand('anmelden');
     window.addEventListener(ABGEMELDET, abgemeldet);
@@ -59,12 +115,27 @@ function Wurzel() {
         <p>Läuft der Weltenbuch-Server? Seite neu laden, sobald er wieder läuft.</p>
       </div>
     );
+  if (stand === 'einladung')
+    return (
+      <div className="leer">
+        <h2>Einladung nicht gültig</h2>
+        <p>{einladungFehler}</p>
+      </div>
+    );
   return (
     <>
-      {(stand === 'frei' || warFrei) && <Inhalt />}
+      {(stand === 'frei' || warFrei) && zugang && <Inhalt zugang={zugang} />}
       {stand === 'anmelden' && (
         <Suspense fallback={null}>
-          <Anmelden abgelaufen={warFrei} onAngemeldet={() => setStand('frei')} />
+          <Anmelden
+            abgelaufen={warFrei}
+            spieler={!!spielAdresse() || zugang?.rolle === 'spieler'}
+            onAngemeldet={async () => {
+              // Neu fragen: nach einer Spieler-Sitzung kann jetzt die Spielleitung angemeldet sein
+              setZugang(await api.zugang().catch(() => zugang));
+              setStand('frei');
+            }}
+          />
         </Suspense>
       )}
     </>

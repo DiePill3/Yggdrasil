@@ -1,4 +1,4 @@
-import type { Card, Dokument, Welt } from './types';
+import type { Card, Dokument, Spieler, Welt } from './types';
 import type { Vorlage } from './vorlagen';
 import type { EigenerTyp } from './eigeneTypen';
 
@@ -21,7 +21,15 @@ function fehlerAus(res: Response, data: { fehler?: string }) {
   return new Error(data.fehler || `Fehler ${res.status}`);
 }
 
-export type Zugang = { schutz: boolean; angemeldet: boolean; rolle: 'dm' | null };
+export type Zugang = {
+  schutz: boolean;
+  angemeldet: boolean;
+  rolle: 'dm' | 'spieler' | null;
+  /** Nur bei Spielern: ihre Welt, ihr Name und ihr Charakter (Karten- oder Dok-ID) */
+  welt?: string;
+  name?: string;
+  charakter?: string;
+};
 
 const w = (welt: string) => `/api/welten/${encodeURIComponent(welt)}`;
 
@@ -29,6 +37,8 @@ export const api = {
   zugang: () => call<Zugang>('GET', '/api/zugang'),
   anmelden: (passwort: string) => call<Zugang>('POST', '/api/zugang', { passwort }),
   abmelden: () => call<Zugang>('DELETE', '/api/zugang'),
+  /** Anmeldung über den Einladungslink #/spiel/<Welt>?s=<schluessel> */
+  spielerAnmelden: (welt: string, schluessel: string) => call<Zugang>('POST', '/api/zugang', { welt, schluessel }),
   welten: () => call<string[]>('GET', '/api/welten'),
   weltAnlegen: (name: string) => call<{ name: string }>('POST', '/api/welten', { name }),
   welt: (welt: string) => call<Welt>('GET', w(welt)),
@@ -63,6 +73,11 @@ export const api = {
   typenSpeichern: (welt: string, typen: EigenerTyp[]) => call<EigenerTyp[]>('PUT', `${w(welt)}/typen`, { typen }),
   wikiExport: (welt: string, dateien: Record<string, string>, bilder: string[]) =>
     call<{ ordner: string }>('POST', `${w(welt)}/export`, { dateien, bilder }),
+  // Spieler (nur Spielleitung)
+  spieler: (welt: string) => call<Spieler[]>('GET', `${w(welt)}/spieler`),
+  spielerSpeichern: (welt: string, spieler: Partial<Spieler> & { name: string; neuerSchluessel?: boolean }) =>
+    call<Spieler>('PUT', `${w(welt)}/spieler`, { spieler }),
+  spielerLoeschen: (welt: string, id: string) => call<{ ok: true }>('DELETE', `${w(welt)}/spieler?id=${encodeURIComponent(id)}`),
   // Arbeitsfläche: Ordner und Papierkorb
   ordnerUmbenennen: (welt: string, von: string, nach: string) =>
     call<{ pfad: string }>('PATCH', `${w(welt)}/ordner`, { von, nach }),

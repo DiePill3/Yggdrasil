@@ -23,7 +23,7 @@ Legende: ✅ fertig · 🚧 in Arbeit · ⬜ geplant · ➖ bewusst weggelassen 
 | Import „von überall“ | ja | ✅ Markdown-Anleitung · ⬜ weitere Formate |
 | Wiki-Ansicht (Lesemodus für Spieler) | ja | ✅ `#/wiki/<Welt>`, Suche, ohne verborgene Karten und GM-Abschnitte |
 | Statischer HTML-Export des Wikis | – | ✅ nach `<Daten>/.export/<Welt>/` |
-| Mitspieler einladen (Spieltisch, siehe Abschnitt 4) | ja | ⬜ N1–N2 |
+| Mitspieler einladen (Spieltisch, siehe Abschnitt 4) | ja | ✅ Einladungslink je Spieler, Spieltisch `#/spiel/<Welt>` (N1–N2) |
 | Öffentlich veröffentlichen, Konten für alle | ja | ➖ (nur kleiner Kreis auf eigenem Server) |
 
 ## 2. Karten (Cards)
@@ -81,7 +81,7 @@ Pakete und Teilaufgaben: `AUFGABEN.md`, Abschnitt „Spieltisch und Karten-Ausba
 | Funktion | Weltenbuch |
 |---|---|
 | Im Netz erreichbar, DM-Anmeldung | ✅ `WELTENBUCH_HOST`, Passwort + Cookie (N1) |
-| Spieler mit Einladungslink, Spieler sehen nur Freigegebenes | ⬜ N2 |
+| Spieler mit Einladungslink, Spieler sehen nur Freigegebenes | ✅ `.spieler.json`, Server-Filter, Spieltisch (N2) |
 | DM zeigt den Spielern eine Karte (Bildkarte/Kartenmaler) | ⬜ N3 |
 | Spieler sehen und pflegen ihren eigenen Charakterbogen, sehen eigene Gegenstände | ⬜ N4 |
 | Würfeln (auch aus dem Bogen heraus, gemeinsames Protokoll optional) | ⬜ N5 |

@@ -1,0 +1,19 @@
+/* Spieltisch (#/spiel/<Welt>): Ergänzungen zur Wiki-Ansicht (wiki.css). */
+.spieltisch .wiki-kopf input[type='search'] { margin-left: auto; }
+.st-knopf {
+  padding: 4px 10px; border-radius: 8px; border: 1px solid var(--w-rand); background: var(--w-bg);
+  color: var(--w-text); font: inherit; font-size: 0.9em; text-decoration: none; cursor: pointer;
+}
+.spieltisch a.st-knopf { color: var(--w-text); }
+.st-knopf:hover, .st-knopf.aktiv { border-color: var(--w-akzent); color: var(--w-akzent); }
+.spieltisch a.st-knopf.aktiv { color: var(--w-akzent); }
+.st-wer { display: flex; gap: 8px; align-items: center; color: var(--w-leise); font-size: 0.9em; }
+.st-hinweis {
+  padding: 6px 20px; font-size: 0.85em; color: var(--w-akzent);
+  background: var(--w-akzent-hell); border-bottom: 1px solid var(--w-rand);
+}
+.st-willkommen { max-width: 820px; margin: 0 auto 8px; color: var(--w-leise); }
+
+@media (max-width: 720px) {
+  .spieltisch .wiki-kopf input[type='search'] { order: 5; flex: 1 1 100%; margin-left: 0; }
+}

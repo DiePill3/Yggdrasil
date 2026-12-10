@@ -8,6 +8,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DATA_DIR, HttpError } from './store.mjs';
+import { spielerListe, spielerZumSchluessel, fingerabdruck } from './spieler.mjs';
 
 const DATEI = path.join(DATA_DIR, '.zugang.json');
 const COOKIE = 'wb_zugang';
@@ -59,7 +60,10 @@ export async function zugangLaden(host) {
         `Setze WELTENBUCH_PASSWORT oder lege eines an mit: npm run passwort -- <Passwort>`,
     );
   }
-  schluessel = passwort ? crypto.createHash('sha256').update('weltenbuch-zugang\0' + passwort.wert).digest() : null;
+  // Ohne Passwort ist jeder DM; Spieler-Cookies (Einladungslink) brauchen trotzdem einen Schlüssel – er gilt bis zum Neustart.
+  schluessel = passwort
+    ? crypto.createHash('sha256').update('weltenbuch-zugang\0' + passwort.wert).digest()
+    : crypto.randomBytes(32);
   return { schutz: !!passwort, quelle };
 }
 
@@ -91,9 +95,8 @@ function cookiesLesen(req) {
   return aus;
 }
 
-/** Rolle aus dem Cookie ('dm') oder null. Ohne Schutz gilt jeder als DM. */
-export function rolle(req) {
-  if (!passwort) return 'dm';
+/** Inhalt des signierten Cookies oder null (fehlt, verfälscht, abgelaufen). */
+function cookieInhalt(req) {
   const wert = cookiesLesen(req)[COOKIE];
   if (!wert) return null;
   const [inhalt, sig] = wert.split('.');
@@ -102,12 +105,38 @@ export function rolle(req) {
   const ist = Buffer.from(sig);
   if (soll.length !== ist.length || !crypto.timingSafeEqual(soll, ist)) return null;
   try {
-    const { r, bis } = JSON.parse(Buffer.from(inhalt, 'base64url').toString('utf8'));
-    if (typeof bis !== 'number' || bis < Date.now()) return null;
-    return r === 'dm' ? 'dm' : null;
+    const j = JSON.parse(Buffer.from(inhalt, 'base64url').toString('utf8'));
+    return typeof j.bis === 'number' && j.bis >= Date.now() ? j : null;
   } catch {
     return null;
   }
+}
+
+/**
+ * Wer fragt an: { rolle: 'dm' }, { rolle: 'spieler', welt, spieler } oder null (nicht angemeldet).
+ * Ohne Passwort gilt jeder als DM, außer er hat sich mit einem Einladungslink als Spieler angemeldet.
+ * Spieler-Cookies gelten nur, solange es den Spieler mit demselben Schlüssel noch gibt.
+ */
+export async function sitzung(req) {
+  const c = cookieInhalt(req);
+  if (c?.r === 'spieler' && typeof c.w === 'string' && typeof c.s === 'string') {
+    try {
+      const s = (await spielerListe(c.w)).find((x) => x.id === c.s);
+      if (s && fingerabdruck(s.schluessel) === c.k) return { rolle: 'spieler', welt: c.w, spieler: s };
+    } catch {
+      /* Welt gibt es nicht mehr */
+    }
+  }
+  if (!passwort) return { rolle: 'dm' };
+  return c?.r === 'dm' ? { rolle: 'dm' } : null;
+}
+
+/** Stand für GET/POST /api/zugang (ohne den Schlüssel des Spielers). */
+function stand(s) {
+  if (!s) return { schutz: !!passwort, angemeldet: false, rolle: null };
+  if (s.rolle === 'dm') return { schutz: !!passwort, angemeldet: true, rolle: 'dm' };
+  const { name, charakter } = s.spieler;
+  return { schutz: !!passwort, angemeldet: true, rolle: 'spieler', welt: s.welt, name, ...(charakter ? { charakter } : {}) };
 }
 
 function sicher(req) {
@@ -136,29 +165,43 @@ function fehlversuch(adresse) {
   else e.anzahl++;
 }
 
-/** /api/zugang: GET Stand, POST {passwort} anmelden, DELETE abmelden. */
+function cookieAusstellen(req, res, inhalt) {
+  const roh = Buffer.from(JSON.stringify({ ...inhalt, bis: Date.now() + LAUFZEIT_MS })).toString('base64url');
+  cookieSetzen(req, res, `${roh}.${signatur(roh)}`, LAUFZEIT_MS / 1000);
+}
+
+/**
+ * /api/zugang: GET Stand, POST anmelden – { passwort } als Spielleitung oder { welt, schluessel } aus dem
+ * Einladungslink als Spieler –, DELETE abmelden.
+ */
 export async function zugangRoute(req, res, send, readBody) {
-  if (req.method === 'GET') {
-    const r = rolle(req);
-    return send(res, 200, { schutz: !!passwort, angemeldet: !!r, rolle: r });
-  }
+  if (req.method === 'GET') return send(res, 200, stand(await sitzung(req)));
   if (req.method === 'POST') {
-    if (!passwort) return send(res, 200, { schutz: false, angemeldet: true, rolle: 'dm' });
     const adresse = req.socket.remoteAddress || '?';
     if (sperreAktiv(adresse)) throw new HttpError(429, 'Zu viele Fehlversuche. Bitte in 15 Minuten erneut versuchen.');
-    const { passwort: eingabe } = await readBody(req);
-    if (!passwortStimmt(eingabe)) {
+    const body = await readBody(req);
+    if (body.schluessel !== undefined) {
+      const s = await spielerZumSchluessel(body.welt, body.schluessel);
+      if (!s) {
+        fehlversuch(adresse);
+        throw new HttpError(401, 'Einladungslink ungültig – bitte bei der Spielleitung einen neuen holen.');
+      }
+      fehlversuche.delete(adresse);
+      cookieAusstellen(req, res, { r: 'spieler', w: body.welt, s: s.id, k: fingerabdruck(s.schluessel) });
+      return send(res, 200, stand({ rolle: 'spieler', welt: body.welt, spieler: s }));
+    }
+    if (!passwort) return send(res, 200, stand({ rolle: 'dm' }));
+    if (!passwortStimmt(body.passwort)) {
       fehlversuch(adresse);
       throw new HttpError(401, 'Passwort falsch');
     }
     fehlversuche.delete(adresse);
-    const inhalt = Buffer.from(JSON.stringify({ r: 'dm', bis: Date.now() + LAUFZEIT_MS })).toString('base64url');
-    cookieSetzen(req, res, `${inhalt}.${signatur(inhalt)}`, LAUFZEIT_MS / 1000);
-    return send(res, 200, { schutz: true, angemeldet: true, rolle: 'dm' });
+    cookieAusstellen(req, res, { r: 'dm' });
+    return send(res, 200, stand({ rolle: 'dm' }));
   }
   if (req.method === 'DELETE') {
     cookieSetzen(req, res, '', 0);
-    return send(res, 200, { schutz: !!passwort, angemeldet: !passwort, rolle: passwort ? null : 'dm' });
+    return send(res, 200, stand(passwort ? null : { rolle: 'dm' }));
   }
   throw new HttpError(405, 'Methode nicht erlaubt');
 }

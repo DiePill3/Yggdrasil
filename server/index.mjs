@@ -29,7 +29,8 @@ import {
   exportWiki,
 } from './store.mjs';
 import { listePapierkorb, wiederherstellen, endgueltigLoeschen, ordnerUmbenennen, ordnerLoeschen } from './arbeitsflaeche.mjs';
-import { zugangLaden, zugangRoute, schutzAktiv, rolle } from './zugang.mjs';
+import { zugangLaden, zugangRoute, sitzung } from './zugang.mjs';
+import { spielerListe, spielerSpeichern, spielerLoeschen, spielerAnfrage } from './spieler.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DEV = process.argv.includes('--dev');
@@ -102,8 +103,10 @@ async function handleApi(req, res, url) {
   const parts = url.pathname.split('/').filter(Boolean).map(decodeURIComponent); // ['api','welten',...]
   const [, resource, world, sub, datei] = parts;
   if (resource === 'zugang' && parts.length === 2) return zugangRoute(req, res, send, readBody);
-  if (schutzAktiv() && !rolle(req)) throw new HttpError(401, 'Bitte anmelden');
+  const wer = await sitzung(req);
+  if (!wer) throw new HttpError(401, 'Bitte anmelden');
   if (resource !== 'welten') throw new HttpError(404, 'Unbekannter Pfad');
+  if (wer.rolle === 'spieler') return spielerAnfrage(req, res, { world, sub, datei }, wer, { send, sendeMedium });
 
   if (!world) {
     if (req.method === 'GET') return send(res, 200, await listWorlds());
@@ -174,6 +177,16 @@ async function handleApi(req, res, url) {
     if (req.method === 'PUT') {
       const { typen } = await readBody(req);
       return send(res, 200, await saveTypes(world, typen));
+    }
+  } else if (sub === 'spieler') {
+    if (req.method === 'GET') return send(res, 200, await spielerListe(world));
+    if (req.method === 'PUT') {
+      const { spieler } = await readBody(req);
+      return send(res, 200, await spielerSpeichern(world, spieler || {}));
+    }
+    if (req.method === 'DELETE') {
+      await spielerLoeschen(world, url.searchParams.get('id'));
+      return send(res, 200, { ok: true });
     }
   } else if (sub === 'export' && req.method === 'POST') {
     const { dateien, bilder } = await readBody(req);

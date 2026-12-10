@@ -77,7 +77,14 @@ weltenbuch.example.org {
 Hinter einem Proxy sieht der Server alle Anfragen von der Adresse des Proxys; die Sperre nach Fehlversuchen gilt dann
 für alle gemeinsam. Für Uploads (Video/Ton bis 200 MB) muss der Proxy entsprechend große Anfragen zulassen.
 
-Bisher gibt es nur den Zugang der Spielleitung; eigene Zugänge für Spieler sind geplant (siehe `docs/AUFGABEN.md`, N2).
+**Spieler einladen.** „🎲 Spieler“ in der Kopfzeile legt Spieler an. Jeder bekommt einen eigenen Einladungslink
+(`#/spiel/<Welt>?s=<Schlüssel>`); wer ihn öffnet, ist als dieser Spieler angemeldet (Cookie wie oben, 30 Tage) und
+landet am **Spieltisch** der Welt – kein Passwort nötig. Spieler können nur lesen und sehen nur ihre Welt, ohne
+verborgene Karten, GM-Abschnitte, verborgene Dokumente und Bilder, die nichts Sichtbares benutzt (dieselben Regeln wie
+im Wiki, nur vom Server erzwungen). Im Dialog lässt sich jedem Spieler sein Charakter zuordnen („Mein Charakter“ am
+Spieltisch); „↻“ erzeugt einen neuen Link und meldet den Spieler ab, „✕“ entfernt ihn. „Spieltisch-Vorschau“ zeigt der
+Spielleitung, was Spieler sehen. Ohne Passwort ist jeder, der keinen Einladungslink geöffnet hat, Spielleitung –
+Einladungen sind also erst mit Passwort im Netz sinnvoll.
 
 ## Funktionen
 
@@ -213,6 +220,7 @@ Wird ein eingebettetes Dokument umbenannt oder verschoben (auch mit seinem Ordne
 | `.bilder/` | hochgeladene Bilder (PNG, JPEG, WebP, GIF), Videos (MP4, WebM, OGV, MOV) und Ton (MP3, OGG, OGA, WAV, M4A, FLAC) |
 | `.vorlagen/` | eigene Kartenvorlagen als JSON |
 | `.typen.json` | eigene Kartentypen der Welt |
+| `.spieler.json` | eingeladene Spieler: Name, Schlüssel des Einladungslinks, zugeordneter Charakter |
 
 Der Wiki-Export landet in `<Datenordner>/.export/<Welt>/`.
 

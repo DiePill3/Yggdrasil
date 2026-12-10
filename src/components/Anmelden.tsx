@@ -3,7 +3,16 @@ import { api } from '../api';
 import '../styles/anmelden.css';
 
 /** Anmeldeseite für den Betrieb im Netz. Als Überlagerung, damit eine offene Arbeitsfläche erhalten bleibt. */
-export default function Anmelden({ onAngemeldet, abgelaufen }: { onAngemeldet: () => void; abgelaufen?: boolean }) {
+export default function Anmelden({
+  onAngemeldet,
+  abgelaufen,
+  spieler,
+}: {
+  onAngemeldet: () => void;
+  abgelaufen?: boolean;
+  /** Spieltisch-Adresse: Spieler melden sich nicht mit Passwort an, sondern über ihren Einladungslink */
+  spieler?: boolean;
+}) {
   const [passwort, setPasswort] = useState('');
   const [fehler, setFehler] = useState('');
   const [laeuft, setLaeuft] = useState(false);
@@ -31,6 +40,11 @@ export default function Anmelden({ onAngemeldet, abgelaufen }: { onAngemeldet: (
         <p className="anmelden-hinweis">
           {abgelaufen ? 'Die Anmeldung ist abgelaufen. Bitte erneut anmelden.' : 'Bitte mit dem Passwort der Spielleitung anmelden.'}
         </p>
+        {spieler && (
+          <p className="anmelden-hinweis">
+            Mitspieler: Bitte den Einladungslink der Spielleitung erneut öffnen – ein Passwort brauchst du nicht.
+          </p>
+        )}
         <label>
           Passwort
           <input
