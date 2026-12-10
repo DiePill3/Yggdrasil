@@ -96,13 +96,13 @@ Erledigt: Fenstertitel folgt der Ansicht (App.tsx), leerer Beziehungsbaum öffne
 
 ## K2 · Zeitstrahl fertig testen ✅
 Erledigt: Einstellungsdialog, Kalenderansicht, Ziehen (Eintrag, Spurwechsel, Ende-Griff), Karten übernehmen und der Abschnitt „Im Zeitstrahl“ auf Karten im Browser getestet. Behoben: „+ Erstes Ereignis“ reagierte nicht (Fläche fing den Zeiger), Zahlenfelder ließen sich nicht leeren (z. B. „-200“ tippen), Kartendaten ohne Zeitalter-Kürzel lagen ein Jahr daneben (jetzt gilt das jüngste Zeitalter, „… vor AR“ wird gelesen), Achsenbeschriftung über Zeitaltergrenzen („200 AR“ vor „500 NZ“), letztes Zeitalter endete auf der Achse zu früh, Jahressprung im Kalender rechnete fest mit 12 Monaten, Kalender lag unter dem Seitenpanel, vertauschter Bereich/zu großer Wochenversatz beim Übernehmen.
-Bekannt, nicht geändert: Dicht beieinander liegende Ereignisse in derselben Spur überdecken sich in der Beschriftung (hineinzoomen oder Spur wechseln).
+Bekannt, nicht geändert: ~~Dicht beieinander liegende Ereignisse in derselben Spur überdecken sich in der Beschriftung (hineinzoomen oder Spur wechseln).~~ (behoben in L1)
 
-Die Zeitstrahl-Sitzung hat Einstellungsdialog, Kalenderansicht, Ziehen von Einträgen und den Abschnitt auf den Karten nicht im Browser getestet. Durchtesten und Fehler beheben.
+Ursprüngliche Aufgabe: Die Zeitstrahl-Sitzung hat Einstellungsdialog, Kalenderansicht, Ziehen von Einträgen und den Abschnitt auf den Karten nicht im Browser getestet. Durchtesten und Fehler beheben.
 
 ## K3 · Gesamttest der Arbeitsfläche mit allen Werkzeugen ✅
 Erledigt: alle acht Werkzeuge über „Neue Karte → Werkzeuge“ angelegt, Kontextmenü (Umbenennen, Duplizieren, Verschieben, Löschen + Rückgängig, Papierkorb), Tabs und geteilte Ansicht, Welt-Graph mit Baum-Kanten, Wiki-Export (Links, GM-Abschnitt ausgeblendet) und Fensterbreiten 600/800/1300 px im Browser getestet. Behoben: dasselbe Dokument links und rechts in der geteilten Ansicht überschrieb sich gegenseitig (rechts steht jetzt ein Hinweis), Tabwechsel innerhalb von 0,7 s nach einer Änderung verwarf sie (`useAutoSpeichern` sichert beim Schließen sofort, gelöschte Dokumente ausgenommen), Kopfzeilen der Werkzeuge und die schwebende Werkzeugleiste liefen bei schmalen Flächen aus dem Bild (brechen jetzt um), App-Kopfzeile zwischen 760 und 1000 px ließ die Seite seitlich rollen, Rückgängig-Leiste blieb nach Wiederherstellen aus der Papierkorb-Ansicht stehen, Papierkorb zeigt das Symbol des Werkzeugs, Welt-Graph zeichnete Link+Baum-Kanten bei ausgeblendeten Links weiter als Link.
-Bekannt, nicht geändert: Bei schmalen Fenstern verdecken Gelände- und Ebenen-Panel des Kartenmalers sowie das Ebenen-Panel der Bildkarte einen Großteil der Fläche. Neu hinzugefügte Personen im Beziehungsbaum landen übereinander.
+Bekannt, nicht geändert: ~~Bei schmalen Fenstern verdecken Gelände- und Ebenen-Panel des Kartenmalers sowie das Ebenen-Panel der Bildkarte einen Großteil der Fläche.~~ (behoben in L3) ~~Neu hinzugefügte Personen im Beziehungsbaum landen übereinander.~~ (behoben in L2)
 
 Ursprüngliche Aufgabe: Durchspielen und Fehler beheben: jedes Werkzeug über „Neue Karte → Werkzeuge“ anlegen; Kontextmenü auf Dokumenten (Umbenennen, Duplizieren, Verschieben, Löschen + Rückgängig, Papierkorb); Werkzeuge in Tabs und in der geteilten Ansicht; Welt-Graph mit Beziehungsbaum-Kanten; Wiki-Export; schmales Fenster.
 
@@ -120,7 +120,7 @@ Ursprüngliche Aufgabe: `README.md` beschreibt nur die Grundversion. Funktionen,
 ## J · Blöcke in Karten einbetten ✅
 Erledigt: Blöcke als eigene Zeilen im Kartentext (`src/bloecke.ts`): `{{dok:<id>}}` für Werkzeug-Dokumente, `{{medien:<Datei oder URL>|<Unterschrift>}}` für Bild/Video/Ton/YouTube, `:::notiz|tipp|warnung|zitat <Titel>` … `:::` für Hinweiskästen; in ```-Codeblöcken wird nichts erkannt. Anzeige in `Bloecke.tsx` (Kartenansicht, Wiki, Export), schreibgeschützte Vorschauen aller acht Werkzeuge in `DokVorschau.tsx` (eigener, nachgeladener Chunk; reines SVG/HTML, damit auch der statische Export sie zeigt) mit „Öffnen ↗“ – bearbeitet wird nur im Werkzeug, so gibt es nie zwei Stände eines Dokuments. Editor: „+ Block“ unter jedem Abschnitt (`BlockEinfuegen.tsx`), fügt hinter der Zeile mit der Schreibmarke ein; Medien-Dialog lädt Bilder hoch oder nimmt eine Adresse. Umbenennen/Verschieben eines Dokuments oder seines Ordners passt die `{{dok:…}}`-Zeilen aller Karten an. Wiki/Export: vor dem Wiki verborgene Dokumente und fehlende Dokumente fallen weg, Namen verborgener Karten in Vorschauen werden zu „…“, eingebettete Bilder kommen mit in den Export.
 Im Browser getestet (Testwelt, Port 5191): alle acht Vorschauen, Hinweise, Medien, fehlendes Dokument, Öffnen, Einfügen per Dialog (auch Enter im Dialog speichert die Karte nicht), Umbenennen von Dokument und Ordner, Wiki und Export.
-Bekannt, nicht geändert: ~~Vorschauen zeigen beim Beziehungsbaum nur das erste Blatt und bei Notizen höchstens neun Zettel~~ (behoben in L5); dicht liegende Zeitstrahl-Einträge überdecken sich in der Beschriftung. ~~Videos und Ton lassen sich nicht hochladen (der Server nimmt nur Bilder an), nur per Adresse einbinden.~~ (behoben in L6) ~~Nach dem Schließen eines Block-Dialogs greift Strg+S erst wieder, wenn ein Feld im Editor den Fokus hat.~~ (behoben in L4)
+Bekannt, nicht geändert: ~~Vorschauen zeigen beim Beziehungsbaum nur das erste Blatt und bei Notizen höchstens neun Zettel~~ (behoben in L5); ~~dicht liegende Zeitstrahl-Einträge überdecken sich in der Beschriftung.~~ (behoben in L1) ~~Videos und Ton lassen sich nicht hochladen (der Server nimmt nur Bilder an), nur per Adresse einbinden.~~ (behoben in L6) ~~Nach dem Schließen eines Block-Dialogs greift Strg+S erst wieder, wenn ein Feld im Editor den Fokus hat.~~ (behoben in L4)
 
 ---
 
@@ -195,8 +195,11 @@ hochgeladen, gespeichert, abgespielt und gespult.
 Ursprüngliche Aufgabe: Dateien: `server/index.mjs`, `server/store.mjs` (Route `bilder`), Medien-Dialog in `src/components/BlockEinfuegen.tsx`.
 Upload auch für gängige Video-/Tonformate zulassen (Größenbegrenzung), Medien-Dialog nimmt sie an.
 
-### L7 · Doku aufräumen (sehr klein)
-Dateien: `docs/BAUPLAN.md`, `docs/AUFGABEN.md`.
+### L7 · Doku aufräumen (sehr klein) ✅
+Erledigt: In `BAUPLAN.md` → „Reihenfolge“ tragen 2, 3, 7, 8 und 9 jetzt ✅. Der alte Auftragssatz bei K2 ist als
+„Ursprüngliche Aufgabe:“ gekennzeichnet. Die „Bekannt, nicht geändert“-Hinweise bei K2, K3 und J, die L1–L3 behoben
+haben, sind durchgestrichen mit Verweis auf das Paket (wie schon bei L4–L6).
+Ursprüngliche Aufgabe: Dateien: `docs/BAUPLAN.md`, `docs/AUFGABEN.md`.
 In „Reihenfolge“ fehlen ✅ bei 2, 3, 7, 8, 9, obwohl die Tabellen sie als fertig führen. Bei K2 steht noch der alte
 Auftragssatz („… nicht im Browser getestet“) ohne „Ursprüngliche Aufgabe:“-Kennzeichnung. Erledigte L-Pakete hier abhaken.
 

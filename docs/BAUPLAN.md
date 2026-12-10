@@ -91,14 +91,14 @@ Pakete und Teilaufgaben: `AUFGABEN.md`, Abschnitt „Spieltisch und Karten-Ausba
 ## Reihenfolge
 
 1. **Karten 2.0** – Typen, Untertypen, Eigenschaften, Abschnitte, Vorlagen, Titelbild. ✅
-2. **Arbeitsfläche** – Startseite, Kontextmenü, Rückgängig, geteilte Ansicht mit Tabs.
-3. **Zeitstrahl** mit eigenem Kalender.
+2. **Arbeitsfläche** – Startseite, Kontextmenü, Rückgängig, geteilte Ansicht mit Tabs. ✅
+3. **Zeitstrahl** mit eigenem Kalender. ✅
 4. **Beziehungsbaum** ✅ und **Welt-Graph** ✅.
 5. **Bildkarte** mit Pins und Zonen. ✅
 6. **Leinwand** und **Notizen**. ✅
-7. **5e Charakterbogen** und **Wertblock**.
-8. **Blöcke in Karten** (Werkzeuge in eine Karte einbetten).
-9. **Kartenmaler** (2D-Gelände).
+7. **5e Charakterbogen** und **Wertblock**. ✅
+8. **Blöcke in Karten** (Werkzeuge in eine Karte einbetten). ✅
+9. **Kartenmaler** (2D-Gelände). ✅
 10. **Wiki-Ansicht**. ✅
 11. **Spieltisch** – N1 → N2 → N3 → N4 → N5.
 12. **Karten-Ausbau** – verschachtelte Karten (N6), Stempel (N7), 3D-Ansicht (N8), Brücken (N9); unabhängig von 11.
