@@ -121,3 +121,136 @@ Ursprüngliche Aufgabe: `README.md` beschreibt nur die Grundversion. Funktionen,
 Erledigt: Blöcke als eigene Zeilen im Kartentext (`src/bloecke.ts`): `{{dok:<id>}}` für Werkzeug-Dokumente, `{{medien:<Datei oder URL>|<Unterschrift>}}` für Bild/Video/Ton/YouTube, `:::notiz|tipp|warnung|zitat <Titel>` … `:::` für Hinweiskästen; in ```-Codeblöcken wird nichts erkannt. Anzeige in `Bloecke.tsx` (Kartenansicht, Wiki, Export), schreibgeschützte Vorschauen aller acht Werkzeuge in `DokVorschau.tsx` (eigener, nachgeladener Chunk; reines SVG/HTML, damit auch der statische Export sie zeigt) mit „Öffnen ↗“ – bearbeitet wird nur im Werkzeug, so gibt es nie zwei Stände eines Dokuments. Editor: „+ Block“ unter jedem Abschnitt (`BlockEinfuegen.tsx`), fügt hinter der Zeile mit der Schreibmarke ein; Medien-Dialog lädt Bilder hoch oder nimmt eine Adresse. Umbenennen/Verschieben eines Dokuments oder seines Ordners passt die `{{dok:…}}`-Zeilen aller Karten an. Wiki/Export: vor dem Wiki verborgene Dokumente und fehlende Dokumente fallen weg, Namen verborgener Karten in Vorschauen werden zu „…“, eingebettete Bilder kommen mit in den Export.
 Im Browser getestet (Testwelt, Port 5191): alle acht Vorschauen, Hinweise, Medien, fehlendes Dokument, Öffnen, Einfügen per Dialog (auch Enter im Dialog speichert die Karte nicht), Umbenennen von Dokument und Ordner, Wiki und Export.
 Bekannt, nicht geändert: Vorschauen zeigen beim Beziehungsbaum nur das erste Blatt und bei Notizen höchstens neun Zettel; dicht liegende Zeitstrahl-Einträge überdecken sich in der Beschriftung. Videos und Ton lassen sich nicht hochladen (der Server nimmt nur Bilder an), nur per Adresse einbinden. Nach dem Schließen eines Block-Dialogs greift Strg+S erst wieder, wenn ein Feld im Editor den Fokus hat.
+
+---
+
+# Nächste Pakete (Stand 10.12.2026)
+
+Gesammelt aus allen „Bekannt, nicht geändert“-Hinweisen oben und den ⬜-Zeilen in `BAUPLAN.md`.
+**Spar-Regeln:** Jede Sitzung liest nur die genannten Dateien (nicht CLAUDE.md-Aufbau erneut erkunden), testet nur
+das Geänderte im Browser, kein Gesamttest. Nacheinander auf `feat/grundversion`, Testdaten wie oben (Port 519x, Scratch-Ordner).
+Pakete mit gleichen Dateien stehen nebeneinander, damit eine Sitzung sie bei Bedarf zusammen erledigen kann.
+
+## Fehler
+
+### L1 · Zeitstrahl: überlappende Beschriftungen
+Dateien: `src/components/ZeitstrahlTeile.tsx` (ggf. `Zeitstrahl.tsx`), `src/components/DokVorschau.tsx` (Zeitstrahl-Teil).
+Dicht liegende Ereignisse in derselben Spur überdecken sich in der Beschriftung – Beschriftungen bei Kollision versetzen
+oder kürzen. Dieselbe Regel in der Vorschau anwenden.
+
+### L2 · Beziehungsbaum: neue Personen landen übereinander
+Dateien: `src/components/Beziehungsbaum.tsx`, `src/baum.ts`.
+Neue Person an eine freie Stelle setzen (z. B. neben die letzte bzw. in die Mitte der sichtbaren Fläche mit Versatz).
+
+### L3 · Schmale Fenster: Panels verdecken Kartenmaler und Bildkarte
+Dateien: `src/styles/kartenmaler.css`, `src/styles/bildkarte.css` (+ Einklapp-Knopf in `Kartenmaler.tsx`/`Bildkarte.tsx`).
+Gelände-/Ebenen-Panel unter ~800 px einklappbar machen oder als schmale Leiste zeigen.
+
+### L4 · Strg+S nach Block-Dialog
+Dateien: `src/components/BlockEinfuegen.tsx`, `src/components/CardEditor.tsx`.
+Nach dem Schließen eines Block-Dialogs den Fokus in den Editor zurückgeben, damit Strg+S sofort greift.
+
+### L5 · Vorschauen vollständiger
+Datei: `src/components/DokVorschau.tsx`.
+Beziehungsbaum-Vorschau: Blatt-Auswahl oder Hinweis „+ n weitere Blätter“. Notizen-Vorschau: Hinweis „+ n weitere“ statt stillem Abschneiden.
+
+### L6 · Video und Ton hochladen
+Dateien: `server/index.mjs`, `server/store.mjs` (Route `bilder`), Medien-Dialog in `src/components/BlockEinfuegen.tsx`.
+Upload auch für gängige Video-/Tonformate zulassen (Größenbegrenzung), Medien-Dialog nimmt sie an.
+
+### L7 · Doku aufräumen (sehr klein)
+Dateien: `docs/BAUPLAN.md`, `docs/AUFGABEN.md`.
+In „Reihenfolge“ fehlen ✅ bei 2, 3, 7, 8, 9, obwohl die Tabellen sie als fertig führen. Bei K2 steht noch der alte
+Auftragssatz („… nicht im Browser getestet“) ohne „Ursprüngliche Aufgabe:“-Kennzeichnung. Erledigte L-Pakete hier abhaken.
+
+## Funktionen (laut BAUPLAN noch ⬜)
+
+### M1 · Weitere Importformate
+Dateien: `scripts/import-markdown.mjs` als Vorbild, neue Datei `scripts/import-<format>.mjs`.
+Welche Formate, ist noch offen – vor dem Start festlegen.
+
+### M2 · Daggerheart-Charakterbogen und -Gegner
+Vorbild: `src/components/Charakterbogen5e.tsx`, `Wertblock5e.tsx`, `Werkzeug5e.tsx`, `src/styles/fuenfe.css`.
+Neue `DokArt`s in `types.ts`, Komponenten, Einhängen in `App.tsx`, Vorschau in `DokVorschau.tsx`. Nur eigene Texte.
+Laut BAUPLAN „nach Bedarf“.
+
+### M3 · Call-of-Cthulhu-Bogen
+Wie M2, eigenes Paket. Laut BAUPLAN „nach Bedarf“.
+
+---
+
+# Spieltisch und Karten-Ausbau (aus dem Gespräch „D&D Talk“ vom 10.12.2026)
+
+Ziel laut Gespräch: ein Werkzeug mit zwei Seiten. Der DM sieht alles, eingeladene Spieler sehen nur das Freigegebene
+(eigener Bogen, gezeigte Karte, eigene Gegenstände) und können würfeln. Gedacht für wenige Leute, gehostet auf eigenem Server/NAS.
+Warnung aus dem Gespräch: Ein starres Item-/Charaktersystem zerbricht an Homebrew. Deshalb Freitext erlaubt lassen
+und Spieler nicht zum Tool zwingen (Papier/iPad bleibt möglich).
+
+**Teilaufgaben** (`N1.a`, `N1.b` …) sind so geschnitten, dass jede allein in einer kurzen Sitzung passt:
+„Übernimm N2.b“. Jede nennt ihre Dateien und baut nur auf den davor genannten Teilaufgaben auf.
+Reihenfolge: **N1 → N2 → N3 → N4 → N5**. N6, N7 und N8 hängen nicht davon ab.
+
+## N1 · Im Netz erreichbar und geschützt
+Heute lauscht der Server fest auf `127.0.0.1` (`server/index.mjs`, Zeile 32) und hat keinen Zugangsschutz.
+- **N1.a** Host per Umgebungsvariable `WELTENBUCH_HOST` (Standard bleibt `127.0.0.1`). Datei: `server/index.mjs`.
+- **N1.b** DM-Zugang: Passwort aus Umgebungsvariable oder `<Daten>/.zugang.json`, Anmeldung setzt ein Cookie. Ohne gültiges
+  Cookie lehnt der Server alle `/api`-Routen ab, solange der Host nicht `127.0.0.1` ist. Dateien: `server/index.mjs`, neue `server/zugang.mjs`.
+- **N1.c** Anmeldeseite (kleine eigene Komponente, nachgeladen). Dateien: `src/main.tsx`, neue `src/components/Anmelden.tsx`.
+- **N1.d** README-Abschnitt „Auf Server/NAS betreiben“ (Host, Passwort, HTTPS über Reverse-Proxy). Datei: `README.md`.
+
+## N2 · Rollen DM und Spieler
+- **N2.a** Spieler pro Welt in `.spieler.json`: `{id, name, schluessel, charakter?}` (`charakter` = Karten- oder Dok-ID).
+  Server-Routen `/api/welten/:w/spieler` (nur DM). Dateien: `server/store.mjs`, `server/index.mjs`, `src/types.ts`.
+- **N2.b** Einladungslink `#/spiel/<Welt>?s=<schluessel>` meldet einen Spieler an (Cookie mit Rolle „spieler“). Datei: `server/zugang.mjs`.
+- **N2.c** Server-Filter für Spieler: nur lesen, nur Karten ohne `meta.verborgen`, GM-Abschnitte entfernt (Regeln aus dem Wiki
+  wiederverwenden), alle Schreibrouten gesperrt außer denen aus N4. Dateien: `server/index.mjs`, ggf. `server/store.mjs`.
+- **N2.d** Spieler-Verwaltung im DM: Dialog „Spieler“ (anlegen, Link kopieren, Charakter zuordnen, entfernen).
+  Dateien: neue `src/components/SpielerDialog.tsx`, Knopf in `App.tsx`.
+- **N2.e** Spieleroberfläche `#/spiel/<Welt>` als eigener nachgeladener Chunk; baut auf den Wiki-Komponenten auf
+  (`Wiki.tsx`, `WikiKarte.tsx`), ohne Bearbeitungsknöpfe. Dateien: `src/main.tsx`, neue `src/components/Spieltisch.tsx`, `src/styles/spieltisch.css`.
+
+## N3 · Karte für Spieler freigeben (statt Owlbear Rodeo)
+- **N3.a** „Den Spielern zeigen“ in Bildkarte und Kartenmaler: schreibt die gezeigte Dok-ID in `<Welt>/.tisch.json`.
+  Route `/api/welten/:w/tisch` (DM schreibt, Spieler lesen). Dateien: `server/index.mjs`, `server/store.mjs`, Kopfzeile in `Bildkarte.tsx`/`Kartenmaler.tsx`.
+- **N3.b** Spieltisch zeigt die gezeigte Karte schreibgeschützt (Vorschau aus `DokVorschau.tsx` mit Zoom/Verschieben);
+  Namen verborgener Karten als „…“ wie im Wiki. Datei: `Spieltisch.tsx`.
+- **N3.c** Aktualisierung bei den Spielern durch Abfragen alle paar Sekunden (keine WebSockets). Datei: `Spieltisch.tsx`.
+- **N3.d** Optional: Ebenen bzw. einzelne Pins als „nur DM“ markieren und für Spieler ausblenden. Dateien: `src/bildkarte.ts`, `src/kartenmaler.ts`, `DokVorschau.tsx`.
+
+## N4 · Eigener Charakterbogen und eigene Gegenstände
+- **N4.a** Spieltisch zeigt den zugeordneten `charakterbogen5e` des Spielers. Dateien: `Spieltisch.tsx`, `Charakterbogen5e.tsx` (nur einbinden).
+- **N4.b** Spieler darf genau dieses eine Dokument speichern; der Server prüft die Zuordnung. Datei: `server/index.mjs`.
+- **N4.c** Eigene Gegenstände: Gegenstand-Karten mit Verweis-Eigenschaft „Besitzer“ auf die Charakter-Karte werden im Spieltisch
+  gelistet (nur freigegebene). Freitext-Inventar im Bogen bleibt die einfache Alternative. Dateien: `Spieltisch.tsx`, ggf. `src/vorlagen.ts` (Eigenschaft „Besitzer“ in der Gegenstand-Vorlage).
+
+## N5 · Würfeln
+- **N5.a** Würfelausdrücke auswerten (`1w20+5`, `2W6`, auch `d`-Schreibweise, Vorteil/Nachteil). Neue Datei `src/wuerfel.ts`.
+- **N5.b** Würfelleiste (Knöpfe w4–w100, Eingabefeld, letzte Würfe) im Spieltisch und beim DM. Neue `src/components/Wuerfel.tsx`, `src/styles/wuerfel.css`.
+- **N5.c** Im 5e-Bogen auf Fertigkeit/Rettungswurf/Angriff klicken würfelt mit dem Modifikator. Datei: `Charakterbogen5e.tsx`.
+- **N5.d** Optional: gemeinsames Wurfprotokoll über den Server (alle sehen alle Würfe, DM kann verdeckt würfeln). Dateien: `server/index.mjs`, `Wuerfel.tsx`.
+
+## N6 · Verschachtelte Karten (vom Land ins Dorf ins Haus)
+Pins haben schon `karte?` (Verweis auf eine Karte, `src/bildkarte.ts`, `src/kartenmaler.ts`). Neu ist ein Verweis auf eine andere Landkarte.
+- **N6.a** Feld `ziel?: string` (Dok-ID einer Bildkarte oder eines Kartenmalers) an Pin und Zone. Dateien: `src/bildkarte.ts`, `src/kartenmaler.ts`.
+- **N6.b** Auswahl „Führt zu Karte …“ im Pin-/Zonen-Bearbeiten. Dateien: `Bildkarte.tsx`, `Kartenmaler.tsx`.
+- **N6.c** Doppelklick auf so einen Pin öffnet die Zielkarte; Brotkrumen-Leiste „Land › Dorf › Haus“ zum Zurückspringen. Dateien: `Bildkarte.tsx`, `Kartenmaler.tsx`, ggf. `App.tsx`.
+- **N6.d** Optional: weicher Übergang (erst in den Pin hineinzoomen, dann wechseln). Gleiche Dateien.
+- **N6.e** Dasselbe im Spieltisch (N3.b), wenn die Zielkarte freigegeben ist. Datei: `Spieltisch.tsx`.
+
+## N7 · Stempel für Kartenbau (Wände, Türen, Möbel, Gegner, Kisten …)
+Vorbild laut Gespräch: Inkarnate. Nur eigene Grafiken, keine fremden Stempel übernehmen.
+- **N7.a** Entscheiden, wo Stempel hingehören: in die Leinwand (hat schon Bilder, Drehen fehlt ggf.) oder ein neues Werkzeug „Gefechtskarte“ mit Raster. *Entscheidung durch Sean-Paul.*
+- **N7.b** Stempel-Sammlung mit eigenen einfachen SVGs (Wand, Tür, Tisch, Stuhl, Kiste, Fass, Gegner-Marker, Blutfleck), nach Gruppen. Neue Datei `src/stempel.ts`.
+- **N7.c** Stempel-Palette, Setzen, Drehen, Skalieren, Einrasten am Raster. Dateien je nach N7.a.
+- **N7.d** Eigene Stempel hochladen (vorhandene Route `bilder`). Dateien je nach N7.a.
+- **N7.e** Export als PNG und „Den Spielern zeigen“ (N3.a). Dateien je nach N7.a.
+
+## N8 · 3D-Ansicht des Kartenmalers
+Laut Gespräch hat Sean-Paul damit begonnen → vor dem Start den Stand prüfen. Marc rät von der Ich-Perspektive ab („dann hast du ein Videospiel gebaut“).
+- **N8.a** Höhe je Geländeart festlegen (Meer tief, Gebirge hoch …) und aus dem vorhandenen Raster ein Höhenfeld berechnen. Datei: `src/kartenmaler.ts`.
+- **N8.b** 3D-Bibliothek wählen (z. B. three.js, neue Abhängigkeit) – nur im nachgeladenen Chunk. *Entscheidung durch Sean-Paul.*
+- **N8.c** 3D-Ansicht: Gelände als Fläche, schräg von oben, drehen und zoomen, Umschalter 2D/3D. Neue Datei `src/components/Kartenmaler3D.tsx`.
+- **N8.d** Flüsse, Wege, Pins und Beschriftungen in 3D. Gleiche Datei.
+- **N8.e** Optional: Ich-Perspektive (umsehen von einem Punkt aus). Gleiche Datei.
+
+Dazu passend für **M1**: Marc pflegt seine Welt in Obsidian. Ein Obsidian-Import (Ordner mit `.md`, `[[Links]]`, Bilder) wäre ein Kandidat – ob er ihn will, wurde nicht gesagt.
