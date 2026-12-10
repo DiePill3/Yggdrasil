@@ -254,15 +254,73 @@ export async function saveImage(world, name, dataUrl) {
   return datei;
 }
 
-export async function readImage(world, datei) {
+// ---------- Video und Ton (liegen mit im Ordner .bilder) ----------
+
+/** Erlaubte Endungen für Video und Ton; die Endungen passen zu medienArt() in src/bloecke.ts. */
+export const MEDIEN_MIME = {
+  mp4: 'video/mp4',
+  webm: 'video/webm',
+  ogv: 'video/ogg',
+  mov: 'video/quicktime',
+  mp3: 'audio/mpeg',
+  ogg: 'audio/ogg',
+  oga: 'audio/ogg',
+  wav: 'audio/wav',
+  m4a: 'audio/mp4',
+  flac: 'audio/flac',
+};
+/** Größte erlaubte Video-/Tondatei */
+export const MEDIEN_MAX = 200 * 1024 * 1024;
+
+/**
+ * Speichert eine Video- oder Tondatei aus dem Rohdaten-Strom der Anfrage. Die Art wird an der Endung des
+ * Dateinamens erkannt (Browser melden etwa bei .wav/.m4a/.flac uneinheitliche MIME-Typen).
+ */
+export async function saveMedium(world, name, strom) {
+  const root = worldDir(world);
+  if (!(await exists(root))) throw new HttpError(404, 'Welt nicht gefunden');
+  const roh = String(name || '');
+  const ext = path.extname(roh).slice(1).toLowerCase();
+  if (!MEDIEN_MIME[ext]) throw new HttpError(400, 'Nur MP4, WEBM, OGV, MOV, MP3, OGG, OGA, WAV, M4A oder FLAC');
+  const datei = `${Date.now()}-${slugify(roh.replace(/\.[^.]+$/, '') || 'medium')}.${ext}`;
+  const dir = path.join(root, '.bilder');
+  await fs.mkdir(dir, { recursive: true });
+  const ziel = path.join(dir, datei);
+  const fh = await fs.open(ziel, 'wx');
+  let groesse = 0;
+  try {
+    for await (const c of strom) {
+      groesse += c.length;
+      if (groesse > MEDIEN_MAX) throw new HttpError(413, `Datei zu groß (höchstens ${MEDIEN_MAX / 1024 / 1024} MB)`);
+      await fh.write(c);
+    }
+  } catch (err) {
+    await fh.close();
+    await fs.rm(ziel, { force: true });
+    throw err;
+  }
+  await fh.close();
+  if (!groesse) {
+    await fs.rm(ziel, { force: true });
+    throw new HttpError(400, 'Leere Datei');
+  }
+  return datei;
+}
+
+/** Pfad, MIME-Typ und Größe einer Datei aus .bilder (Bild, Video oder Ton) – zum Ausliefern mit Range. */
+export async function mediumInfo(world, datei) {
   const name = cleanRel(datei);
   if (name.includes('/')) throw new HttpError(400, 'Ungültiger Dateiname');
   const ext = path.extname(name).slice(1).toLowerCase();
-  if (!BILD_MIME[ext]) throw new HttpError(400, 'Kein Bild');
+  const mime = BILD_MIME[ext] || MEDIEN_MIME[ext];
+  if (!mime) throw new HttpError(400, 'Kein Bild, Video oder Ton');
+  const pfad = path.join(worldDir(world), '.bilder', name);
   try {
-    return { daten: await fs.readFile(path.join(worldDir(world), '.bilder', name)), mime: BILD_MIME[ext] };
+    const st = await fs.stat(pfad);
+    if (!st.isFile()) throw new Error();
+    return { pfad, mime, groesse: st.size };
   } catch {
-    throw new HttpError(404, 'Bild nicht gefunden');
+    throw new HttpError(404, 'Datei nicht gefunden');
   }
 }
 

@@ -57,7 +57,7 @@ $env:PORT = '5190'; $env:WELTENBUCH_DATA = 'C:\Temp\weltenbuch-test'; npm run de
 - Karten zeigen, in welchem Zeitstrahl und auf welcher Bildkarte sie vorkommen.
 - Blöcke im Text (im Editor unter jedem Abschnitt „+ Block“):
   - **Werkzeug** – Vorschau eines Werkzeug-Dokuments (alle acht Werkzeuge) mit „Öffnen ↗“; bearbeitet wird im Werkzeug.
-  - **Medien** – hochgeladenes Bild oder Bild, Video, Ton bzw. YouTube-Video über eine Adresse, mit Bildunterschrift.
+  - **Medien** – hochgeladenes Bild, Video oder Ton (Video/Ton bis 200 MB) oder Bild, Video, Ton bzw. YouTube-Video über eine Adresse, mit Bildunterschrift.
   - **Notiz, Tipp, Warnung, Zitat** – farbige Hinweiskästen mit Markdown und `[[Links]]`.
   Blöcke erscheinen auch im Wiki und im Export; vor dem Wiki verborgene Dokumente und Karten bleiben dort weg.
 
@@ -163,7 +163,7 @@ Wird ein eingebettetes Dokument umbenannt oder verschoben (auch mit seinem Ordne
 | Pfad | Inhalt |
 |---|---|
 | `.papierkorb/` | gelöschte Karten, Dokumente und Ordner; der ursprüngliche Pfad steht in `.papierkorb/index.json` |
-| `.bilder/` | hochgeladene Bilder (PNG, JPEG, WebP, GIF) |
+| `.bilder/` | hochgeladene Bilder (PNG, JPEG, WebP, GIF), Videos (MP4, WebM, OGV, MOV) und Ton (MP3, OGG, OGA, WAV, M4A, FLAC) |
 | `.vorlagen/` | eigene Kartenvorlagen als JSON |
 | `.typen.json` | eigene Kartentypen der Welt |
 

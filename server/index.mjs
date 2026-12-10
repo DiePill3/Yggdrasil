@@ -2,6 +2,7 @@
 // Er lauscht nur auf 127.0.0.1 und ist damit von anderen Rechnern aus nicht erreichbar.
 import http from 'node:http';
 import fs from 'node:fs/promises';
+import { createReadStream } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -16,7 +17,9 @@ import {
   saveDokument,
   deleteDokument,
   saveImage,
-  readImage,
+  saveMedium,
+  mediumInfo,
+  MEDIEN_MAX,
   listTemplates,
   saveTemplate,
   deleteTemplate,
@@ -64,6 +67,35 @@ async function readBody(req) {
   }
 }
 
+/** Liefert eine Datei aus .bilder aus; Range-Anfragen (Spulen in Video/Ton) bekommen 206 mit dem Ausschnitt. */
+function sendeMedium(req, res, { pfad, mime, groesse }) {
+  const kopf = { 'Content-Type': mime, 'Accept-Ranges': 'bytes', 'Cache-Control': 'max-age=31536000, immutable' };
+  let start = 0;
+  let ende = groesse - 1;
+  let status = 200;
+  const m = /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range || '').trim());
+  if (m && (m[1] || m[2])) {
+    if (m[1]) {
+      start = Number(m[1]);
+      if (m[2]) ende = Math.min(Number(m[2]), groesse - 1);
+    } else {
+      start = Math.max(0, groesse - Number(m[2])); // bytes=-n: die letzten n Bytes
+    }
+    if (start > ende || start >= groesse) {
+      res.writeHead(416, { 'Content-Range': `bytes */${groesse}` });
+      return res.end();
+    }
+    status = 206;
+    kopf['Content-Range'] = `bytes ${start}-${ende}/${groesse}`;
+  }
+  kopf['Content-Length'] = groesse ? ende - start + 1 : 0;
+  res.writeHead(status, kopf);
+  if (req.method === 'HEAD' || !groesse) return res.end();
+  const strom = createReadStream(pfad, { start, end: ende });
+  strom.on('error', () => res.destroy());
+  strom.pipe(res);
+}
+
 async function handleApi(req, res, url) {
   const parts = url.pathname.split('/').filter(Boolean).map(decodeURIComponent); // ['api','welten',...]
   const [, resource, world, sub, datei] = parts;
@@ -98,14 +130,16 @@ async function handleApi(req, res, url) {
     }
   } else if (sub === 'bilder') {
     if (req.method === 'POST' && !datei) {
+      // Video/Ton kommen als Rohdaten (?name=…), Bilder weiter als JSON mit data:-URL
+      if (url.searchParams.has('name')) {
+        const laenge = Number(req.headers['content-length'] || 0);
+        if (laenge > MEDIEN_MAX) throw new HttpError(413, `Datei zu groß (höchstens ${MEDIEN_MAX / 1024 / 1024} MB)`);
+        return send(res, 201, { datei: await saveMedium(world, url.searchParams.get('name'), req) });
+      }
       const { name, daten } = await readBody(req);
       return send(res, 201, { datei: await saveImage(world, name, daten) });
     }
-    if (req.method === 'GET' && datei) {
-      const bild = await readImage(world, datei);
-      res.writeHead(200, { 'Content-Type': bild.mime, 'Cache-Control': 'max-age=31536000, immutable' });
-      return res.end(bild.daten);
-    }
+    if ((req.method === 'GET' || req.method === 'HEAD') && datei) return sendeMedium(req, res, await mediumInfo(world, datei));
   } else if (sub === 'ordner' && req.method === 'PATCH') {
     const { von, nach } = await readBody(req);
     return send(res, 200, { pfad: await ordnerUmbenennen(world, von, nach) });

@@ -22,6 +22,13 @@ interface Props {
 
 type Dialog = null | 'dok' | 'medien';
 
+// Hochladbare Formate – müssen zu BILD_TYPEN/MEDIEN_MIME in server/store.mjs und medienArt() in bloecke.ts passen
+const BILD_ENDUNGEN = ['png', 'jpg', 'jpeg', 'webp', 'gif'];
+const MEDIEN_ENDUNGEN = ['mp4', 'webm', 'ogv', 'mov', 'mp3', 'ogg', 'oga', 'wav', 'm4a', 'flac'];
+const MEDIEN_MAX_MB = 200;
+const endung = (name: string) => name.split('.').pop()?.toLowerCase() ?? '';
+const ANNEHMEN = [...BILD_ENDUNGEN, ...MEDIEN_ENDUNGEN].map((e) => '.' + e).join(',');
+
 export default function BlockEinfuegen(p: Props) {
   const [dialog, setDialog] = useState<Dialog>(null);
   const [filter, setFilter] = useState('');
@@ -48,9 +55,20 @@ export default function BlockEinfuegen(p: Props) {
 
   const hochladen = async (datei?: File) => {
     if (!datei) return;
+    const bild = BILD_ENDUNGEN.includes(endung(datei.name));
+    if (!bild && !MEDIEN_ENDUNGEN.includes(endung(datei.name))) {
+      p.onFehler(new Error('Dieses Format wird nicht unterstützt: ' + datei.name));
+      return;
+    }
+    if (!bild && datei.size > MEDIEN_MAX_MB * 1024 * 1024) {
+      p.onFehler(new Error(`Die Datei ist größer als ${MEDIEN_MAX_MB} MB.`));
+      return;
+    }
     setLaedt(true);
     try {
-      const { datei: name } = await api.bildHochladen(p.welt, datei.name, await alsDataUrl(datei));
+      const { datei: name } = bild
+        ? await api.bildHochladen(p.welt, datei.name, await alsDataUrl(datei))
+        : await api.mediumHochladen(p.welt, datei);
       setQuelle(name);
     } catch (e) {
       p.onFehler(e);
@@ -166,7 +184,7 @@ export default function BlockEinfuegen(p: Props) {
             </div>
             <div className="blk-dialog-reihe">
               <button type="button" onClick={() => dateiRef.current?.click()} disabled={laedt}>
-                {laedt ? 'Lädt hoch …' : '📁 Bild hochladen'}
+                {laedt ? 'Lädt hoch …' : '📁 Datei hochladen'}
               </button>
               <span className="leise">oder Adresse:</span>
               <input
@@ -178,15 +196,21 @@ export default function BlockEinfuegen(p: Props) {
               <input
                 ref={dateiRef}
                 type="file"
-                accept="image/png,image/jpeg,image/webp,image/gif"
+                accept={ANNEHMEN}
                 hidden
-                onChange={(e) => hochladen(e.target.files?.[0])}
+                onChange={(e) => {
+                  hochladen(e.target.files?.[0]);
+                  e.target.value = ''; // dieselbe Datei darf noch einmal gewählt werden
+                }}
               />
             </div>
             <div className="blk-dialog-reihe">
               <input placeholder="Bildunterschrift (optional)" value={unterschrift} onChange={(e) => setUnterschrift(e.target.value)} />
             </div>
-            <p className="leise">Hochladen geht für PNG, JPG, WEBP und GIF. Videos und Ton werden über eine Adresse eingebunden.</p>
+            <p className="leise">
+              Hochladen geht für Bilder (PNG, JPG, WEBP, GIF), Videos (MP4, WEBM, OGV, MOV) und Ton (MP3, OGG, WAV, M4A, FLAC),
+              Videos und Ton bis {MEDIEN_MAX_MB} MB.
+            </p>
             <div className="knoepfe">
               <button
                 type="button"

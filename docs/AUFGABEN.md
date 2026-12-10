@@ -120,7 +120,7 @@ Ursprüngliche Aufgabe: `README.md` beschreibt nur die Grundversion. Funktionen,
 ## J · Blöcke in Karten einbetten ✅
 Erledigt: Blöcke als eigene Zeilen im Kartentext (`src/bloecke.ts`): `{{dok:<id>}}` für Werkzeug-Dokumente, `{{medien:<Datei oder URL>|<Unterschrift>}}` für Bild/Video/Ton/YouTube, `:::notiz|tipp|warnung|zitat <Titel>` … `:::` für Hinweiskästen; in ```-Codeblöcken wird nichts erkannt. Anzeige in `Bloecke.tsx` (Kartenansicht, Wiki, Export), schreibgeschützte Vorschauen aller acht Werkzeuge in `DokVorschau.tsx` (eigener, nachgeladener Chunk; reines SVG/HTML, damit auch der statische Export sie zeigt) mit „Öffnen ↗“ – bearbeitet wird nur im Werkzeug, so gibt es nie zwei Stände eines Dokuments. Editor: „+ Block“ unter jedem Abschnitt (`BlockEinfuegen.tsx`), fügt hinter der Zeile mit der Schreibmarke ein; Medien-Dialog lädt Bilder hoch oder nimmt eine Adresse. Umbenennen/Verschieben eines Dokuments oder seines Ordners passt die `{{dok:…}}`-Zeilen aller Karten an. Wiki/Export: vor dem Wiki verborgene Dokumente und fehlende Dokumente fallen weg, Namen verborgener Karten in Vorschauen werden zu „…“, eingebettete Bilder kommen mit in den Export.
 Im Browser getestet (Testwelt, Port 5191): alle acht Vorschauen, Hinweise, Medien, fehlendes Dokument, Öffnen, Einfügen per Dialog (auch Enter im Dialog speichert die Karte nicht), Umbenennen von Dokument und Ordner, Wiki und Export.
-Bekannt, nicht geändert: ~~Vorschauen zeigen beim Beziehungsbaum nur das erste Blatt und bei Notizen höchstens neun Zettel~~ (behoben in L5); dicht liegende Zeitstrahl-Einträge überdecken sich in der Beschriftung. Videos und Ton lassen sich nicht hochladen (der Server nimmt nur Bilder an), nur per Adresse einbinden. ~~Nach dem Schließen eines Block-Dialogs greift Strg+S erst wieder, wenn ein Feld im Editor den Fokus hat.~~ (behoben in L4)
+Bekannt, nicht geändert: ~~Vorschauen zeigen beim Beziehungsbaum nur das erste Blatt und bei Notizen höchstens neun Zettel~~ (behoben in L5); dicht liegende Zeitstrahl-Einträge überdecken sich in der Beschriftung. ~~Videos und Ton lassen sich nicht hochladen (der Server nimmt nur Bilder an), nur per Adresse einbinden.~~ (behoben in L6) ~~Nach dem Schließen eines Block-Dialogs greift Strg+S erst wieder, wenn ein Feld im Editor den Fokus hat.~~ (behoben in L4)
 
 ---
 
@@ -181,8 +181,18 @@ statisches Markup enthält Reiter mit vorgewähltem Blatt.
 Ursprüngliche Aufgabe: Datei: `src/components/DokVorschau.tsx`.
 Beziehungsbaum-Vorschau: Blatt-Auswahl oder Hinweis „+ n weitere Blätter“. Notizen-Vorschau: Hinweis „+ n weitere“ statt stillem Abschneiden.
 
-### L6 · Video und Ton hochladen
-Dateien: `server/index.mjs`, `server/store.mjs` (Route `bilder`), Medien-Dialog in `src/components/BlockEinfuegen.tsx`.
+### L6 · Video und Ton hochladen ✅
+Erledigt: Route `bilder` nimmt Video (MP4, WEBM, OGV, MOV) und Ton (MP3, OGG, OGA, WAV, M4A, FLAC) als Rohdaten an
+(`POST …/bilder?name=<Datei>`, `saveMedium` in `server/store.mjs`): Art nach Endung (Browser melden etwa bei WAV/M4A
+uneinheitliche MIME-Typen), Datenstrom direkt auf die Platte, höchstens 200 MB (`MEDIEN_MAX`, Abbruch per
+Content-Length oder beim Mitzählen, halbe Datei wird gelöscht). Bilder gehen unverändert als data:-URL. Ausliefern
+für alle Dateien aus `.bilder` jetzt gestreamt mit `Accept-Ranges`/206/416 (`sendeMedium`), damit Spulen geht;
+`readImage` ist entfallen. Medien-Dialog: „📁 Datei hochladen“ nimmt Bild, Video und Ton, prüft Endung und Größe
+vorher, dieselbe Datei lässt sich erneut wählen. Dateien liegen weiter in `.bilder` und kommen so auch in den Wiki-Export.
+Getestet (Testwelt, Port 5197): Upload per curl (WAV, falsche Endung, leere Datei, `../` im Namen, 300 MB laut Kopf,
+210 MB gestreamt ohne Länge), Range/HEAD/416, Bild-Upload wie bisher; im Browser WebM und WAV über den Dialog
+hochgeladen, gespeichert, abgespielt und gespult.
+Ursprüngliche Aufgabe: Dateien: `server/index.mjs`, `server/store.mjs` (Route `bilder`), Medien-Dialog in `src/components/BlockEinfuegen.tsx`.
 Upload auch für gängige Video-/Tonformate zulassen (Größenbegrenzung), Medien-Dialog nimmt sie an.
 
 ### L7 · Doku aufräumen (sehr klein)

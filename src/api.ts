@@ -29,6 +29,17 @@ export const api = {
     call<{ ok: true; papierkorb: string }>('DELETE', `${w(welt)}/dokumente?id=${encodeURIComponent(id)}`),
   bildHochladen: (welt: string, name: string, daten: string) =>
     call<{ datei: string }>('POST', `${w(welt)}/bilder`, { name, daten }),
+  /** Video oder Ton als Rohdaten hochladen (der Server erkennt die Art an der Endung, höchstens 200 MB) */
+  mediumHochladen: async (welt: string, datei: File) => {
+    const res = await fetch(`${w(welt)}/bilder?name=${encodeURIComponent(datei.name)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': datei.type || 'application/octet-stream' },
+      body: datei,
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.fehler || `Fehler ${res.status}`);
+    return data as { datei: string };
+  },
   bildUrl: (welt: string, datei: string) => `${w(welt)}/bilder/${encodeURIComponent(datei)}`,
   vorlagen: (welt: string) => call<Vorlage[]>('GET', `${w(welt)}/vorlagen`),
   vorlageSpeichern: (welt: string, vorlage: Omit<Vorlage, 'id'> & { id?: string }) =>
