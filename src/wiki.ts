@@ -56,6 +56,15 @@ export function wikiKarten(cards: Card[]): Card[] {
     }));
 }
 
+/**
+ * Namen verknüpfter Karten in Werkzeug-Vorschauen: Karten, die vor dem Wiki verborgen sind, werden
+ * nicht genannt (null); freie Namen ohne Karte bleiben stehen.
+ */
+export function wikiName(alle: Card[], sichtbar: Resolve) {
+  const jede = buildIndex(alle);
+  return (name: string): string | null => (sichtbar(name) ? name : jede(name) ? null : name);
+}
+
 const WIKILINK = /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g;
 
 const esc = (s: string) =>

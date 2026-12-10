@@ -1,0 +1,550 @@
+// Schreibgeschützte Vorschau eines Werkzeug-Dokuments für Blöcke in Karten ({{dok:…}}).
+// Bearbeitet wird immer im Werkzeug selbst – so gibt es nie zwei Stände desselben Dokuments.
+// Reines SVG/HTML ohne Effekte, damit es auch im statischen Wiki-Export funktioniert.
+import type { ReactNode } from 'react';
+import type { Dokument } from '../types';
+import { baumDaten, KNOTEN_GROESSE, knotenName, STRICH } from '../baum';
+import { bildkartenDaten, markierungName, zonenMitte } from '../bildkarte';
+import { leinwandDaten, farbeVon, NOTIZ_FARBEN, pfeilPunkte, stiftPfad, umriss } from '../leinwand';
+import type { Objekt } from '../leinwand';
+import { dekodieren, GELAENDE, glatterPfad, karteDaten, schwerpunkt, ZELLE } from '../kartenmaler';
+import { eintragZeitText, jahrText, tageProJahr, tagNach, tagVon, zeitstrahlDaten } from '../zeitstrahl';
+import { notizenDaten } from './Notizen';
+import { ATTRIBUTE, bogenWerte, charakterbogen, mitVorzeichen, wertblock } from '../dnd5e';
+import { WertblockAnsicht } from './Wertblock5e';
+
+export interface VorschauProps {
+  dok: Dokument;
+  bildUrl: (datei: string) => string;
+  /** Anzeigename einer verknüpften Karte; null = nicht zeigen (z. B. vor dem Wiki verborgen) */
+  name?: (karte: string) => string | null;
+}
+
+const RAND = 24;
+type Box = { x1: number; y1: number; x2: number; y2: number };
+const leereBox = (): Box => ({ x1: Infinity, y1: Infinity, x2: -Infinity, y2: -Infinity });
+const dazu = (b: Box, x: number, y: number, w = 0, h = 0) => {
+  b.x1 = Math.min(b.x1, x);
+  b.y1 = Math.min(b.y1, y);
+  b.x2 = Math.max(b.x2, x + w);
+  b.y2 = Math.max(b.y2, y + h);
+};
+const viewBox = (b: Box, rand = RAND) =>
+  `${b.x1 - rand} ${b.y1 - rand} ${Math.max(1, b.x2 - b.x1) + 2 * rand} ${Math.max(1, b.y2 - b.y1) + 2 * rand}`;
+
+function Leer({ children }: { children: ReactNode }) {
+  return <div className="blk-leer">{children}</div>;
+}
+
+function Flaeche({ box, children, rand }: { box: Box; children: ReactNode; rand?: number }) {
+  return (
+    <svg className="blk-svg" viewBox={viewBox(box, rand)} preserveAspectRatio="xMidYMid meet" role="img">
+      {children}
+    </svg>
+  );
+}
+
+// ---------------------------------------------------------------- Beziehungsbaum
+
+function BaumVorschau({ dok, name }: VorschauProps) {
+  const d = baumDaten(dok.daten);
+  const blatt = d.blaetter[0];
+  if (!blatt.knoten.length) return <Leer>Noch keine Personen im Beziehungsbaum.</Leer>;
+  const arten = new Map(d.arten.map((a) => [a.id, a]));
+  const knoten = new Map(blatt.knoten.map((k) => [k.id, k]));
+  const box = leereBox();
+  for (const k of blatt.knoten) {
+    const g = KNOTEN_GROESSE[k.art] ?? KNOTEN_GROESSE.person;
+    dazu(box, k.x, k.y, g.b, g.h);
+  }
+  const mitte = (id: string) => {
+    const k = knoten.get(id)!;
+    const g = KNOTEN_GROESSE[k.art] ?? KNOTEN_GROESSE.person;
+    return { x: k.x + g.b / 2, y: k.y + g.h / 2 };
+  };
+  return (
+    <Flaeche box={box}>
+      {blatt.kanten
+        .filter((k) => knoten.has(k.von) && knoten.has(k.zu))
+        .map((k) => {
+          const a = mitte(k.von);
+          const b = mitte(k.zu);
+          const art = arten.get(k.art);
+          return (
+            <line
+              key={k.id}
+              x1={a.x}
+              y1={a.y}
+              x2={b.x}
+              y2={b.y}
+              stroke={art?.farbe ?? '#8a8f98'}
+              strokeWidth={2.5}
+              strokeDasharray={art ? STRICH[art.stil] : undefined}
+            />
+          );
+        })}
+      {blatt.knoten.map((k) => {
+        const g = KNOTEN_GROESSE[k.art] ?? KNOTEN_GROESSE.person;
+        const roh = knotenName(k);
+        const anzeige = k.karte ? (name ? name(k.karte) : k.karte) ?? '…' : roh;
+        if (k.art === 'text')
+          return (
+            <text key={k.id} x={k.x + g.b / 2} y={k.y + g.h / 2} className="blk-text" textAnchor="middle" dominantBaseline="central" fontSize={16}>
+              {k.text || roh}
+            </text>
+          );
+        return (
+          <g key={k.id}>
+            <rect x={k.x} y={k.y} width={g.b} height={g.h} rx={10} className={k.art === 'notiz' ? 'blk-notiz' : 'blk-knoten'} style={k.farbe ? { stroke: k.farbe } : undefined} />
+            <text x={k.x + g.b / 2} y={k.y + (k.art === 'notiz' ? 22 : g.h / 2)} className="blk-text" textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={600}>
+              {(k.art === 'notiz' ? k.text || anzeige : anzeige).slice(0, 22)}
+            </text>
+          </g>
+        );
+      })}
+    </Flaeche>
+  );
+}
+
+// ---------------------------------------------------------------- Zeitstrahl
+
+function ZeitstrahlVorschau({ dok }: VorschauProps) {
+  const d = zeitstrahlDaten(dok.daten);
+  const k = d.kalender;
+  if (!d.eintraege.length) return <Leer>Noch keine Einträge im Zeitstrahl.</Leer>;
+  let von = Infinity;
+  let bis = -Infinity;
+  for (const e of d.eintraege) {
+    von = Math.min(von, tagVon(k, e.start));
+    bis = Math.max(bis, tagNach(k, e.ende ?? e.start));
+  }
+  const tpj = tageProJahr(k);
+  const spanne = Math.max(tpj, bis - von);
+  von -= spanne * 0.04;
+  bis += spanne * 0.04;
+  const B = 640; // etwa die Breite einer Karte – Schrift bleibt lesbar
+  const x = (tag: number) => ((tag - von) / (bis - von)) * B;
+  const spuren = d.spuren.filter((s) => d.eintraege.some((e) => e.spur === s.id));
+  const ZH = 54;
+  const H = spuren.length * ZH + 34;
+
+  // Jahresmarken: etwa 6 runde Schritte
+  const jahre = (bis - von) / tpj;
+  const roh = jahre / 6;
+  const e10 = Math.pow(10, Math.floor(Math.log10(Math.max(roh, 1))));
+  const schritt = Math.max(1, [1, 2, 5, 10].map((f) => f * e10).find((s) => s >= roh) ?? 10 * e10);
+  const marken: number[] = [];
+  for (let j = Math.ceil(von / tpj / schritt) * schritt; j * tpj <= bis; j += schritt) marken.push(j);
+
+  return (
+    <svg className="blk-svg" viewBox={`-10 0 ${B + 20} ${H}`} preserveAspectRatio="xMidYMid meet" role="img">
+      {d.baender.map((b) => (
+        <rect key={b.id} x={x(tagVon(k, b.von))} y={0} width={Math.max(1, x(tagNach(k, b.bis)) - x(tagVon(k, b.von)))} height={H - 26} fill={b.farbe} opacity={0.14} />
+      ))}
+      {marken.map((j) => (
+        <g key={j}>
+          <line x1={x(j * tpj)} x2={x(j * tpj)} y1={0} y2={H - 26} className="blk-gitter" />
+          <text x={x(j * tpj)} y={H - 8} textAnchor="middle" fontSize={13} className="blk-leise">
+            {jahrText(k, j)}
+          </text>
+        </g>
+      ))}
+      {spuren.map((s, i) => (
+        <text key={s.id} x={0} y={i * ZH + 12} fontSize={11} className="blk-leise">
+          {s.name}
+        </text>
+      ))}
+      {d.eintraege.map((e) => {
+        const zeile = Math.max(0, spuren.findIndex((s) => s.id === e.spur));
+        const y = zeile * ZH + 18;
+        const a = x(tagVon(k, e.start));
+        const titel = `${e.titel || e.karte || ''} · ${eintragZeitText(k, e)}`;
+        if (e.art === 'zeitraum' && e.ende) {
+          const w = Math.max(4, x(tagNach(k, e.ende)) - a);
+          return (
+            <g key={e.id}>
+              <title>{titel}</title>
+              <rect x={a} y={y} width={w} height={22} rx={5} fill={e.farbe} opacity={0.85} />
+              <text x={a + 6} y={y + 15} fontSize={12} fill="#fff">
+                {(e.titel || e.karte || '').slice(0, Math.max(1, Math.floor(w / 7)))}
+              </text>
+            </g>
+          );
+        }
+        return (
+          <g key={e.id}>
+            <title>{titel}</title>
+            <circle cx={a} cy={y + 11} r={6} fill={e.farbe} />
+            {/* nah am rechten Rand: Beschriftung links vom Punkt, sonst wird sie abgeschnitten */}
+            <text x={a > B * 0.75 ? a - 10 : a + 10} y={y + 15} fontSize={12} className="blk-text" textAnchor={a > B * 0.75 ? 'end' : 'start'}>
+              {(e.titel || e.karte || '').slice(0, 26)}
+            </text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+// ---------------------------------------------------------------- Bildkarte
+
+function BildkartenVorschau({ dok, bildUrl }: VorschauProps) {
+  const d = bildkartenDaten(dok.daten);
+  if (!d.bild) return <Leer>Für diese Bildkarte ist noch kein Bild hochgeladen.</Leer>;
+  const sichtbar = new Set(d.ebenen.filter((e) => e.sichtbar).map((e) => e.id));
+  const b = d.breite ?? 1000;
+  const h = d.hoehe ?? 700;
+  const s = Math.max(b, h) / 32; // Pins wachsen mit dem Bild, damit sie in der Vorschau lesbar bleiben
+  return (
+    <svg className="blk-svg" viewBox={`0 0 ${b} ${h}`} preserveAspectRatio="xMidYMid meet" role="img">
+      <image href={bildUrl(d.bild)} x={0} y={0} width={b} height={h} />
+      {d.zonen
+        .filter((z) => sichtbar.has(z.ebene))
+        .map((z) => {
+          const m = zonenMitte(z);
+          return (
+            <g key={z.id}>
+              <polygon points={z.punkte.map((p) => p.join(',')).join(' ')} fill={z.farbe} fillOpacity={0.25} stroke={z.farbe} strokeWidth={s / 6} />
+              {markierungName(z) && (
+                <text x={m.x} y={m.y} textAnchor="middle" fontSize={s * 0.9} className="blk-halo">
+                  {markierungName(z)}
+                </text>
+              )}
+            </g>
+          );
+        })}
+      {d.pins
+        .filter((p) => sichtbar.has(p.ebene))
+        .map((p) => (
+          <g key={p.id} transform={`translate(${p.x} ${p.y})`}>
+            <circle r={s * 0.7} fill={p.farbe} stroke="#fff" strokeWidth={s / 8} />
+            <text textAnchor="middle" dominantBaseline="central" fontSize={s * 0.75}>
+              {p.symbol}
+            </text>
+            {markierungName(p) && (
+              <text y={s * 1.6} textAnchor="middle" fontSize={s * 0.8} className="blk-halo">
+                {markierungName(p)}
+              </text>
+            )}
+          </g>
+        ))}
+    </svg>
+  );
+}
+
+// ---------------------------------------------------------------- Leinwand
+
+function LeinwandVorschau({ dok, bildUrl, name }: VorschauProps) {
+  const { objekte } = leinwandDaten(dok.daten);
+  if (!objekte.length) return <Leer>Die Leinwand ist noch leer.</Leer>;
+  const map = new Map(objekte.map((o) => [o.id, o]));
+  const box = leereBox();
+  for (const o of objekte) {
+    const u = umriss(o, map);
+    dazu(box, u.x, u.y, u.b, u.h);
+  }
+  const reihe = [...objekte.filter((o) => o.art === 'rahmen'), ...objekte.filter((o) => o.art !== 'rahmen' && o.art !== 'pfeil'), ...objekte.filter((o) => o.art === 'pfeil')];
+  const zeichne = (o: Objekt): ReactNode => {
+    switch (o.art) {
+      case 'pfeil': {
+        const { a, b } = pfeilPunkte(o, map);
+        const f = farbeVon(o.farbe);
+        const spitze = (von: { x: number; y: number }, zu: { x: number; y: number }) => {
+          const w = Math.atan2(zu.y - von.y, zu.x - von.x);
+          const l = 8 + o.staerke * 2.5;
+          const p = (dw: number) => `${zu.x - l * Math.cos(w + dw)},${zu.y - l * Math.sin(w + dw)}`;
+          return <polygon points={`${zu.x},${zu.y} ${p(0.45)} ${p(-0.45)}`} fill={f} />;
+        };
+        return (
+          <g key={o.id}>
+            <line
+              x1={a.x}
+              y1={a.y}
+              x2={b.x}
+              y2={b.y}
+              stroke={f}
+              strokeWidth={o.staerke}
+              strokeDasharray={o.linie === 'strich' ? `${o.staerke * 3} ${o.staerke * 2}` : undefined}
+            />
+            {o.spitze !== 'keine' && spitze(a, b)}
+            {o.spitze === 'beide' && spitze(b, a)}
+          </g>
+        );
+      }
+      case 'stift':
+        return (
+          <path
+            key={o.id}
+            transform={`translate(${o.x} ${o.y})`}
+            d={stiftPfad(o.punkte)}
+            fill="none"
+            stroke={farbeVon(o.farbe)}
+            strokeWidth={o.staerke}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        );
+      case 'rahmen':
+        return (
+          <g key={o.id}>
+            <rect x={o.x} y={o.y} width={o.b} height={o.h} rx={8} className="blk-rahmen" />
+            <text x={o.x + 8} y={o.y - 8} fontSize={14} className="blk-leise">
+              {o.titel}
+            </text>
+          </g>
+        );
+      case 'form': {
+        const f = farbeVon(o.farbe);
+        const fuell = o.gefuellt ? f : 'none';
+        const fo = o.gefuellt ? 0.18 : 1;
+        const form =
+          o.form === 'ellipse' ? (
+            <ellipse cx={o.x + o.b / 2} cy={o.y + o.h / 2} rx={o.b / 2} ry={o.h / 2} fill={fuell} fillOpacity={fo} stroke={f} strokeWidth={o.staerke} />
+          ) : o.form === 'raute' ? (
+            <polygon
+              points={`${o.x + o.b / 2},${o.y} ${o.x + o.b},${o.y + o.h / 2} ${o.x + o.b / 2},${o.y + o.h} ${o.x},${o.y + o.h / 2}`}
+              fill={fuell}
+              fillOpacity={fo}
+              stroke={f}
+              strokeWidth={o.staerke}
+            />
+          ) : (
+            <rect x={o.x} y={o.y} width={o.b} height={o.h} rx={6} fill={fuell} fillOpacity={fo} stroke={f} strokeWidth={o.staerke} />
+          );
+        return (
+          <g key={o.id}>
+            {form}
+            {o.text && (
+              <foreignObject x={o.x} y={o.y} width={o.b} height={o.h}>
+                <div className="blk-fo blk-fo-mitte">{o.text}</div>
+              </foreignObject>
+            )}
+          </g>
+        );
+      }
+      case 'notiz':
+        return (
+          <foreignObject key={o.id} x={o.x} y={o.y} width={o.b} height={o.h}>
+            <div className="blk-fo blk-fo-notiz" style={{ background: NOTIZ_FARBEN[o.farbe ?? 'gelb'] ?? o.farbe }}>
+              {o.text}
+            </div>
+          </foreignObject>
+        );
+      case 'text':
+        return (
+          <foreignObject key={o.id} x={o.x} y={o.y} width={o.b} height={o.h}>
+            <div className="blk-fo" style={{ fontSize: o.groesse, color: farbeVon(o.farbe) }}>
+              {o.text}
+            </div>
+          </foreignObject>
+        );
+      case 'bild':
+        return <image key={o.id} href={bildUrl(o.datei)} x={o.x} y={o.y} width={o.b} height={o.h} preserveAspectRatio="none" />;
+      case 'karte': {
+        const titel = name ? name(o.karte) : o.karte;
+        return (
+          <foreignObject key={o.id} x={o.x} y={o.y} width={o.b} height={o.h}>
+            <div className="blk-fo blk-fo-karte">📄 {titel ?? '…'}</div>
+          </foreignObject>
+        );
+      }
+    }
+  };
+  return (
+    <Flaeche box={box}>
+      {reihe.map(zeichne)}
+    </Flaeche>
+  );
+}
+
+// ---------------------------------------------------------------- Kartenmaler
+
+function KartenmalerVorschau({ dok }: VorschauProps) {
+  const d = karteDaten(dok.daten);
+  const Z = ZELLE;
+  const sichtbar = new Set(d.ebenen.filter((e) => e.sichtbar).map((e) => e.id));
+  const raster = dekodieren(d.gelaende, d.breite * d.hoehe);
+  // Gelände als Läufe gleicher Zellen je Zeile – kompakt genug für SVG
+  const laeufe: ReactNode[] = [];
+  if (d.gelaendeSichtbar) {
+    for (let y = 0; y < d.hoehe; y++) {
+      let x = 0;
+      while (x < d.breite) {
+        const v = raster[y * d.breite + x];
+        let e = x + 1;
+        while (e < d.breite && raster[y * d.breite + e] === v) e++;
+        if (v !== 0) laeufe.push(<rect key={y + ':' + x} x={x * Z} y={y * Z} width={(e - x) * Z} height={Z} fill={GELAENDE[v]?.farbe} />);
+        x = e;
+      }
+    }
+  }
+  return (
+    <svg className="blk-svg" viewBox={`0 0 ${d.breite * Z} ${d.hoehe * Z}`} preserveAspectRatio="xMidYMid meet" role="img">
+      <rect width={d.breite * Z} height={d.hoehe * Z} fill={d.gelaendeSichtbar ? GELAENDE[0].farbe : '#efe9df'} />
+      <g shapeRendering="crispEdges">{laeufe}</g>
+      {d.regionen
+        .filter((r) => sichtbar.has(r.ebene) && r.punkte.length >= 6)
+        .map((r) => {
+          const m = schwerpunkt(r.punkte);
+          return (
+            <g key={r.id}>
+              <path d={glatterPfad(r.punkte, Z, true)} fill={r.farbe} fillOpacity={0.22} stroke={r.farbe} strokeWidth={2} strokeDasharray="7 4" />
+              {r.name && (
+                <text x={m.x * Z} y={m.y * Z} textAnchor="middle" fontSize={16} fontFamily="Georgia, serif" className="blk-halo">
+                  {r.name}
+                </text>
+              )}
+            </g>
+          );
+        })}
+      {d.linien
+        .filter((l) => sichtbar.has(l.ebene))
+        .map((l) => {
+          const fluss = l.art === 'fluss';
+          const bw = fluss ? l.breite * 4.5 : l.breite * 3;
+          return (
+            <path
+              key={l.id}
+              d={glatterPfad(l.punkte, Z)}
+              fill="none"
+              stroke={fluss ? '#3a6c9f' : '#7a4f2a'}
+              strokeWidth={bw}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeDasharray={fluss ? undefined : `${bw * 3} ${bw * 2}`}
+            />
+          );
+        })}
+      {d.beschriftungen
+        .filter((t) => sichtbar.has(t.ebene))
+        .map((t) => (
+          <text key={t.id} x={t.x * Z} y={t.y * Z} textAnchor="middle" fontSize={t.groesse * Z} fontFamily="Georgia, serif" className="blk-halo">
+            {t.text}
+          </text>
+        ))}
+      {d.pins
+        .filter((p) => sichtbar.has(p.ebene))
+        .map((p) => (
+          <g key={p.id} transform={`translate(${p.x * Z} ${p.y * Z})`}>
+            <circle r={10} fill={p.farbe} stroke="#fffdf9" strokeWidth={2} />
+            <text textAnchor="middle" dominantBaseline="central" fontSize={11}>
+              {p.symbol}
+            </text>
+            {p.name && (
+              <text y={23} textAnchor="middle" fontFamily="Georgia, serif" fontWeight="bold" fontSize={12} className="blk-halo">
+                {p.name}
+              </text>
+            )}
+          </g>
+        ))}
+    </svg>
+  );
+}
+
+// ---------------------------------------------------------------- Notizen
+
+function NotizenVorschau({ dok }: VorschauProps) {
+  const { zettel } = notizenDaten(dok.daten);
+  if (!zettel.length) return <Leer>Noch keine Notizzettel.</Leer>;
+  const sortiert = [...zettel].sort((a, b) => Number(!!b.angeheftet) - Number(!!a.angeheftet) || b.geaendert - a.geaendert);
+  const zeigen = sortiert.slice(0, 9);
+  return (
+    <div className="blk-zettel-raster">
+      {zeigen.map((z) => (
+        <div key={z.id} className="blk-zettel" style={{ background: NOTIZ_FARBEN[z.farbe] ?? z.farbe }}>
+          {z.angeheftet && <span className="blk-nadel">📌</span>}
+          {z.text.length > 220 ? z.text.slice(0, 220) + ' …' : z.text}
+        </div>
+      ))}
+      {sortiert.length > zeigen.length && <div className="blk-leise blk-mehr">+ {sortiert.length - zeigen.length} weitere</div>}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- 5e
+
+function CharakterbogenVorschau({ dok }: VorschauProps) {
+  const b = charakterbogen(dok.daten);
+  const r = bogenWerte(b);
+  const unter = [b.volk, b.klasse && `${b.klasse} ${b.stufe}`, b.hintergrund, b.gesinnung].filter(Boolean).join(' · ');
+  return (
+    <div className="blk-bogen">
+      <div className="blk-bogen-kopf">
+        <strong>{b.name || dok.titel}</strong>
+        {unter && <span className="blk-leise">{unter}</span>}
+      </div>
+      <div className="blk-bogen-werte">
+        <span>
+          <b>RK</b> {b.rk}
+        </span>
+        <span>
+          <b>TP</b> {b.tpAktuell}/{b.tpMax}
+          {b.tpTemp ? ` (+${b.tpTemp})` : ''}
+        </span>
+        <span>
+          <b>Initiative</b> {mitVorzeichen(r.initiative)}
+        </span>
+        <span>
+          <b>Bewegung</b> {b.bewegung || '–'}
+        </span>
+        <span>
+          <b>Übungsbonus</b> {mitVorzeichen(r.ub)}
+        </span>
+        <span>
+          <b>Passive Wahrnehmung</b> {r.passivWahrnehmung}
+        </span>
+      </div>
+      <div className="blk-attribute">
+        {ATTRIBUTE.map((a) => (
+          <div key={a.id} title={a.name}>
+            <b>{a.kurz}</b>
+            <span>{b.attribute[a.id]}</span>
+            <small>{mitVorzeichen(r.mod[a.id])}</small>
+          </div>
+        ))}
+      </div>
+      {b.angriffe.length > 0 && (
+        <ul className="blk-liste">
+          {b.angriffe.slice(0, 5).map((a) => {
+            const w = r.angriff(a);
+            return (
+              <li key={a.id}>
+                <b>{a.name || 'Angriff'}</b> {mitVorzeichen(w.treffer)} · {w.schaden || '–'}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function WertblockVorschau({ dok }: VorschauProps) {
+  return (
+    <div className="blk-wertblock">
+      <WertblockAnsicht w={wertblock(dok.daten)} ersatzName={dok.titel} />
+    </div>
+  );
+}
+
+// ----------------------------------------------------------------
+
+const VORSCHAUEN: Record<Dokument['art'], (p: VorschauProps) => ReactNode | null> = {
+  beziehungsbaum: BaumVorschau,
+  zeitstrahl: ZeitstrahlVorschau,
+  bildkarte: BildkartenVorschau,
+  leinwand: LeinwandVorschau,
+  kartenmaler: KartenmalerVorschau,
+  notizen: NotizenVorschau,
+  charakterbogen5e: CharakterbogenVorschau,
+  wertblock5e: WertblockVorschau,
+};
+
+/** Grafische Werkzeuge bekommen eine feste Höhe, Text-Werkzeuge wachsen mit dem Inhalt. */
+export const GRAFISCH = new Set<Dokument['art']>(['beziehungsbaum', 'zeitstrahl', 'bildkarte', 'leinwand', 'kartenmaler']);
+
+export default function DokVorschau(p: VorschauProps) {
+  const V = VORSCHAUEN[p.dok.art];
+  if (!V) return <Leer>Für diese Art von Dokument gibt es keine Vorschau.</Leer>;
+  return <V {...p} />;
+}

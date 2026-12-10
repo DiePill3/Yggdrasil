@@ -55,6 +55,11 @@ $env:PORT = '5190'; $env:WELTENBUCH_DATA = 'C:\Temp\weltenbuch-test'; npm run de
 - Sichtbarkeit: Auge-Symbol blendet eine Karte im Wiki aus; einzelne Abschnitte lassen sich auf „nur Spielleitung“ stellen
   (oder per „[GM]“ im Titel bzw. „(GM)“ am Ende des Titels).
 - Karten zeigen, in welchem Zeitstrahl und auf welcher Bildkarte sie vorkommen.
+- Blöcke im Text (im Editor unter jedem Abschnitt „+ Block“):
+  - **Werkzeug** – Vorschau eines Werkzeug-Dokuments (alle acht Werkzeuge) mit „Öffnen ↗“; bearbeitet wird im Werkzeug.
+  - **Medien** – hochgeladenes Bild oder Bild, Video, Ton bzw. YouTube-Video über eine Adresse, mit Bildunterschrift.
+  - **Notiz, Tipp, Warnung, Zitat** – farbige Hinweiskästen mit Markdown und `[[Links]]`.
+  Blöcke erscheinen auch im Wiki und im Export; vor dem Wiki verborgene Dokumente und Karten bleiben dort weg.
 
 ### Werkzeuge
 Neue Werkzeug-Dokumente über „Neue Karte“ → „Werkzeuge“.
@@ -140,6 +145,18 @@ Oberhaupt des Handelshauses in [[Lindewig]].
 Karten aus älteren Versionen (Typen `person`/`gruppe`, Felder `liegt_in`, `besitzer`, `datum`) werden beim Laden umgestellt.
 
 **Werkzeug-Dokumente** liegen als `<name>.wb.json` neben den Karten: `{ "art": …, "titel": …, "daten": … }`.
+
+**Blöcke** stehen als eigene Zeilen im Kartentext (in ```-Codeblöcken wird nichts erkannt):
+
+```markdown
+{{dok:Werkzeuge/chronik}}
+{{medien:1712345678-burg.png|Die Burg im Winter}}
+:::warnung Vorsicht
+Text mit **Markdown** und [[Links]].
+:::
+```
+
+Wird ein eingebettetes Dokument umbenannt oder verschoben (auch mit seinem Ordner), passt das Weltenbuch die `{{dok:…}}`-Zeilen der Karten an.
 
 **Versteckte Dateien und Ordner einer Welt:**
 

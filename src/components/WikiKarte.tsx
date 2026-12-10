@@ -1,10 +1,13 @@
 // Eine Karte im Lesemodus. Wird in der Wiki-Ansicht und für den statischen Export benutzt,
 // deshalb nur echte Links (href) und keine Klick-Handler.
-import type { Card, Eigenschaft } from '../types';
+import type { ComponentType } from 'react';
+import type { Card, Dokument, Eigenschaft } from '../types';
 import { typInfo } from '../types';
 import type { Resolve } from '../links';
 import { zerlege, zeilen } from '../abschnitte';
 import { wikiMarkdown } from '../wiki';
+import Bloecke from './Bloecke';
+import type { VorschauProps } from './DokVorschau';
 
 interface Props {
   card: Card;
@@ -12,7 +15,14 @@ interface Props {
   backlinks: Card[];
   href: (c: Card) => string;
   bildUrl: (datei: string) => string;
+  /** Eingebettete Werkzeug-Dokumente ({{dok:…}}); vor dem Wiki verborgene werden nicht gezeigt */
+  dokumente?: Dokument[];
+  Vorschau?: ComponentType<VorschauProps>;
+  /** Anzeigename verknüpfter Karten in Vorschauen; null = vor dem Wiki verborgen */
+  name?: (karte: string) => string | null;
 }
+
+const KeineVorschau = () => null;
 
 function Name({ name, resolve, href }: { name: string; resolve: Resolve; href: (c: Card) => string }) {
   const ziel = resolve(name);
@@ -40,7 +50,7 @@ function Wert({ e, resolve, href }: { e: Eigenschaft; resolve: Resolve; href: (c
   return w ? <span>{w}</span> : <span className="wk-leise">–</span>;
 }
 
-export default function WikiKarte({ card, resolve, backlinks, href, bildUrl }: Props) {
+export default function WikiKarte({ card, resolve, backlinks, href, bildUrl, dokumente, Vorschau, name }: Props) {
   const { meta } = card;
   const typ = typInfo(meta.typ);
   const eig = (meta.eigenschaften ?? []).filter((e) => (Array.isArray(e.wert) ? e.wert.some(Boolean) : !!e.wert));
@@ -89,7 +99,16 @@ export default function WikiKarte({ card, resolve, backlinks, href, bildUrl }: P
           {zeile.map((ab, j) => (
             <section key={j} className="wk-abschnitt">
               {ab.titel && <h2>{ab.titel}</h2>}
-              <div className="wk-text" dangerouslySetInnerHTML={{ __html: wikiMarkdown(ab.text, resolve, href) }} />
+              <Bloecke
+                text={ab.text}
+                html={(md) => wikiMarkdown(md, resolve, href)}
+                textKlasse="wk-text"
+                dok={(id) => dokumente?.find((d) => d.id === id)}
+                bildUrl={bildUrl}
+                Vorschau={Vorschau ?? KeineVorschau}
+                name={name}
+                verbergen={(d) => d.verborgen === true || !Vorschau}
+              />
             </section>
           ))}
         </div>

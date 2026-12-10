@@ -39,7 +39,7 @@ Legende: ✅ fertig · 🚧 in Arbeit · ⬜ geplant · ➖ bewusst weggelassen 
 | Abschnitte nebeneinander (zweispaltig) | ja | ✅ |
 | Abschnitte verschieben, löschen | ja | ✅ |
 | Vorlagen anwenden, eigene Vorlage speichern | ja | ✅ |
-| Eingebettete Blöcke in einer Karte: Text, Medien, Wertblock, Landkarte, Leinwand, Zeitstrahl, Beziehungsbaum, Notiz | ja | ⬜ |
+| Eingebettete Blöcke in einer Karte: Text, Medien, Wertblock, Landkarte, Leinwand, Zeitstrahl, Beziehungsbaum, Notiz | ja | ✅ |
 | Verlinkung im Text (`[[Name]]`), Rückverweise | ja | ✅ |
 | Sichtbarkeit (Auge-Symbol: im Wiki zeigen/verbergen) | ja | ✅ |
 | GM-Abschnitte (einzelne Abschnitte nur für die Spielleitung) | ja | ✅ `meta.gm` oder „[GM]“ im Titel |
