@@ -54,4 +54,13 @@
 .bk-tipp { font-size: .8em; }
 .werkzeug-kopf button.aktiv { border-color: var(--akzent); background: var(--akzent-hell); }
 
+/* Einklappen (schmale Fenster): Liste wird zum Knopf, Panels schmaler */
+.bk-liste-kopf > span { display: flex; gap: 2px; align-items: center; }
+.bk-liste-knopf {
+  position: absolute; top: 12px; left: 12px; background: var(--panel); border: 1px solid var(--rand);
+  border-radius: 10px; padding: 6px 10px; box-shadow: 0 2px 10px #0003;
+}
+.bk-schmal .bk-liste { width: 200px; }
+.bk-schmal .baum-panel { width: 210px; max-height: calc(100% - 140px); }
+
 .bk-hinweis-zeile { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0 8px; font-size: .9em; }

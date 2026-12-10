@@ -25,6 +25,7 @@ import {
   zufallsLand,
 } from '../kartenmaler';
 import { statusText, useAutoSpeichern } from './useAutoSpeichern';
+import { useSchmal } from './useSchmal';
 import '../styles/kartenmaler.css';
 
 interface Props {
@@ -93,6 +94,14 @@ export default function Kartenmaler(p: Props) {
   const status = useAutoSpeichern(p.dokument, titel, daten, p.onSpeichern);
 
   const rumpf = useRef<HTMLDivElement>(null);
+  // Schmale Fläche: Gelände-Palette und Ebenen-Panel eingeklappt starten (bei Breitenwechsel neu gesetzt)
+  const schmal = useSchmal(rumpf);
+  const [paletteOffen, setPaletteOffen] = useState(true);
+  const [panelOffen, setPanelOffen] = useState(true);
+  useEffect(() => {
+    setPaletteOffen(!schmal);
+    setPanelOffen(!schmal);
+  }, [schmal]);
   const leinwand = useRef<HTMLCanvasElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const raster = useRef<Uint8Array>(new Uint8Array(0));
@@ -675,8 +684,29 @@ export default function Kartenmaler(p: Props) {
         </div>
 
         {/* Gelände-Palette */}
-        {malWerkzeug && (
+        {malWerkzeug && !paletteOffen && (
+          <div className="km-palette km-palette-schmal" onPointerDown={(e) => e.stopPropagation()}>
+            <button className="km-einklappen" onClick={() => setPaletteOffen(true)} title="Gelände-Palette ausklappen">
+              »
+            </button>
+            {werkzeug !== 'radierer' &&
+              GELAENDE.map((g, i) => (
+                <button key={g.name} className={gelaendeWahl === i ? 'aktiv' : ''} onClick={() => setGelaendeWahl(i)} title={g.name}>
+                  <span className="km-farbfeld" style={{ background: g.farbe }} />
+                </button>
+              ))}
+            {werkzeug !== 'fuellen' && (
+              <button className="km-pinsel-wert" onClick={() => setPaletteOffen(true)} title={`Pinsel Ø ${pinsel} – zum Ändern ausklappen`}>
+                Ø{pinsel}
+              </button>
+            )}
+          </div>
+        )}
+        {malWerkzeug && paletteOffen && (
           <div className="km-palette" onPointerDown={(e) => e.stopPropagation()}>
+            <button className="km-einklappen" onClick={() => setPaletteOffen(false)} title="Zur schmalen Leiste einklappen">
+              « einklappen
+            </button>
             {werkzeug !== 'radierer' &&
               GELAENDE.map((g, i) => (
                 <button key={g.name} className={gelaendeWahl === i ? 'aktiv' : ''} onClick={() => setGelaendeWahl(i)}>
@@ -694,6 +724,12 @@ export default function Kartenmaler(p: Props) {
         )}
 
         {/* Ebenen oder Eigenschaften rechts */}
+        {!panelOffen && !(ausgewaehlt && auswahl) && (
+          <button className="km-panel-knopf" onPointerDown={(e) => e.stopPropagation()} onClick={() => setPanelOffen(true)} title="Ebenen-Panel ausklappen">
+            ☰ Ebenen
+          </button>
+        )}
+        {(panelOffen || (ausgewaehlt && auswahl)) && (
         <aside className="km-panel" onPointerDown={(e) => e.stopPropagation()}>
           {ausgewaehlt && auswahl ? (
             <ObjektPanel
@@ -710,7 +746,12 @@ export default function Kartenmaler(p: Props) {
             />
           ) : (
             <>
-              <h4>Ebenen</h4>
+              <div className="km-panel-kopf">
+                <h4>Ebenen</h4>
+                <button className="km-einklappen" onClick={() => setPanelOffen(false)} title="Ebenen-Panel einklappen">
+                  »
+                </button>
+              </div>
               <ul className="km-ebenen">
                 {[...daten.ebenen].reverse().map((eb) => {
                   const i = daten.ebenen.indexOf(eb);
@@ -760,6 +801,7 @@ export default function Kartenmaler(p: Props) {
             </>
           )}
         </aside>
+        )}
 
         {/* Maßstab und Zoom */}
         <div className="km-masstab" onPointerDown={(e) => e.stopPropagation()}>

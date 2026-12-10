@@ -151,8 +151,14 @@ in zwei Dialogrunden plus Notiz und Text, keine Überlappung.
 Ursprüngliche Aufgabe: Dateien: `src/components/Beziehungsbaum.tsx`, `src/baum.ts`.
 Neue Person an eine freie Stelle setzen (z. B. neben die letzte bzw. in die Mitte der sichtbaren Fläche mit Versatz).
 
-### L3 · Schmale Fenster: Panels verdecken Kartenmaler und Bildkarte
-Dateien: `src/styles/kartenmaler.css`, `src/styles/bildkarte.css` (+ Einklapp-Knopf in `Kartenmaler.tsx`/`Bildkarte.tsx`).
+### L3 · Schmale Fenster: Panels verdecken Kartenmaler und Bildkarte ✅
+Erledigt: `useSchmal` (`src/components/useSchmal.ts`) misst per ResizeObserver die Breite der Zeichenfläche (nicht des
+Fensters, die Seitenleiste zählt mit); unter 640 px gilt sie als schmal, bei jedem Wechsel werden die Panels passend
+ein- bzw. ausgeklappt. Kartenmaler: Gelände-Palette klappt zur schmalen Farbleiste (Farbfelder + „Ø n“) ein, Ebenen-Panel
+zum Knopf „☰ Ebenen“; beide haben eigene Ein-/Ausklapp-Knöpfe, eine Auswahl öffnet das Eigenschaften-Panel immer.
+Bildkarte: Liste startet schmal eingeklappt (Knopf ☰ oben links, « in der Liste), Liste und Eigenschaften-Panel erscheinen
+schmal nie gleichzeitig, beide etwas schmaler. Im Browser getestet (Testwelt, Port 5194, 800 und 1280 px Breite).
+Ursprüngliche Aufgabe: Dateien: `src/styles/kartenmaler.css`, `src/styles/bildkarte.css` (+ Einklapp-Knopf in `Kartenmaler.tsx`/`Bildkarte.tsx`).
 Gelände-/Ebenen-Panel unter ~800 px einklappbar machen oder als schmale Leiste zeigen.
 
 ### L4 · Strg+S nach Block-Dialog

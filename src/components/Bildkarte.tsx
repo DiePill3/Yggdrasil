@@ -16,6 +16,7 @@ import {
 } from '../bildkarte';
 import '../styles/bildkarte.css';
 import { useAutoSpeichern } from './useAutoSpeichern';
+import { useSchmal } from './useSchmal';
 
 interface Props {
   welt: string;
@@ -65,6 +66,10 @@ export default function Bildkarte(p: Props) {
   /** Gerade angelegte Markierung – nur dann springt der Fokus ins Beschriftungsfeld */
   const [neuId, setNeuId] = useState<string | null>(null);
   const flaeche = useRef<SVGSVGElement>(null);
+  // Schmale Fläche: Ebenen-Liste eingeklappt starten (bei Breitenwechsel neu gesetzt)
+  const rumpf = useRef<HTMLDivElement>(null);
+  const schmal = useSchmal(rumpf);
+  useEffect(() => setListeOffen(!schmal), [schmal]);
   const dateiWahl = useRef<HTMLInputElement>(null);
   const zug = useRef<Zug | null>(null);
 
@@ -543,6 +548,15 @@ export default function Bildkarte(p: Props) {
     markierungZentrieren({ art: m.art, id: m.id });
   };
 
+  // Schmal: Liste und Eigenschaften-Panel nie gleichzeitig, sonst decken sie die Karte ab
+  const listeSichtbar = listeOffen && !(schmal && gewaehlt);
+  const listeUmschalten = () => {
+    if (schmal && gewaehlt) {
+      setAuswahl(null);
+      setListeOffen(true);
+    } else setListeOffen(!listeOffen);
+  };
+
   const panelKarte = (m: Pin | Zone, aendern: (a: Partial<Pin & Zone>) => void) => (
     <>
       <label>
@@ -611,7 +625,7 @@ export default function Bildkarte(p: Props) {
         <span className={'speicher-status ' + status}>
           {status === 'gespeichert' ? '✓ gespeichert' : status === 'speichert' ? 'speichert …' : '● ungespeichert'}
         </span>
-        <button onClick={() => setListeOffen(!listeOffen)} className={listeOffen ? 'aktiv' : ''} title="Ebenen und Markierungen">
+        <button onClick={listeUmschalten} className={listeSichtbar ? 'aktiv' : ''} title="Ebenen und Markierungen">
           ☰ Markierungen
         </button>
         <button onClick={() => dateiWahl.current?.click()} disabled={laedt} title="Bild hochladen oder ersetzen">
@@ -623,7 +637,7 @@ export default function Bildkarte(p: Props) {
         <input ref={dateiWahl} type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden onChange={bildGewaehlt} />
       </div>
 
-      <div className="werkzeug-rumpf">
+      <div ref={rumpf} className={'werkzeug-rumpf' + (schmal ? ' bk-schmal' : '')}>
         <svg
           ref={flaeche}
           className={'bk-flaeche werkzeug-' + werkzeug}
@@ -670,13 +684,23 @@ export default function Bildkarte(p: Props) {
           </div>
         )}
 
-        {listeOffen && (
+        {!listeSichtbar && daten.bild && (
+          <button className="bk-liste-knopf" onClick={listeUmschalten} title="Ebenen und Markierungen ausklappen">
+            ☰
+          </button>
+        )}
+        {listeSichtbar && (
           <aside className="bk-liste">
             <div className="bk-liste-kopf">
               <h3>Ebenen</h3>
-              <button onClick={ebeneNeu} title="Neue Ebene">
-                +
-              </button>
+              <span>
+                <button onClick={ebeneNeu} title="Neue Ebene">
+                  +
+                </button>
+                <button className="bk-klein" onClick={() => setListeOffen(false)} title="Liste einklappen">
+                  «
+                </button>
+              </span>
             </div>
             <input type="search" placeholder="Markierung suchen …" value={filter} onChange={(e) => setFilter(e.target.value)} />
             {daten.ebenen.map((e) => {
