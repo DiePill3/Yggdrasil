@@ -5,7 +5,7 @@ import type { Card, Dokument, Eigenschaft } from '../types';
 import { typInfo } from '../types';
 import type { Resolve } from '../links';
 import { zerlege, zeilen } from '../abschnitte';
-import { wikiMarkdown } from '../wiki';
+import { wikiDokument, wikiMarkdown } from '../wiki';
 import Bloecke from './Bloecke';
 import type { VorschauProps } from './DokVorschau';
 
@@ -103,7 +103,10 @@ export default function WikiKarte({ card, resolve, backlinks, href, bildUrl, dok
                 text={ab.text}
                 html={(md) => wikiMarkdown(md, resolve, href)}
                 textKlasse="wk-text"
-                dok={(id) => dokumente?.find((d) => d.id === id)}
+                dok={(id) => {
+                  const d = dokumente?.find((x) => x.id === id);
+                  return d && wikiDokument(d); // ohne „nur DM“
+                }}
                 bildUrl={bildUrl}
                 Vorschau={Vorschau ?? KeineVorschau}
                 name={name}

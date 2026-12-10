@@ -124,6 +124,23 @@ function schwaerzen(wert, geheim) {
   return wert;
 }
 
+/** „Nur DM“ aus Bildkarte/Kartenmaler entfernen – gleiche Regel wie `ohneNurDm` in src/wiki.ts. */
+function ohneNurDm(daten) {
+  if (!daten || typeof daten !== 'object' || !Array.isArray(daten.ebenen) || !daten.ebenen.length) return daten;
+  const ebenen = daten.ebenen;
+  const ids = new Set(ebenen.map((e) => e?.id));
+  const dm = new Set(ebenen.filter((e) => e?.nurDm === true).map((e) => e.id));
+  const geheim = (o) => {
+    if (!o || typeof o !== 'object') return false;
+    if (o.nurDm === true) return true;
+    if (!('ebene' in o)) return false;
+    return dm.has(ids.has(o.ebene) ? o.ebene : ebenen[0]?.id);
+  };
+  return Object.fromEntries(
+    Object.entries(daten).map(([k, v]) => [k, k === 'ebenen' ? ebenen.filter((e) => e?.nurDm !== true) : Array.isArray(v) ? v.filter((o) => !geheim(o)) : v]),
+  );
+}
+
 /** Die Welt, wie Spieler sie sehen dürfen. */
 export function weltFuerSpieler({ cards, dokumente }) {
   const alle = index(cards);
@@ -141,7 +158,7 @@ export function weltFuerSpieler({ cards, dokumente }) {
       if (Array.isArray(meta.verknuepfungen)) meta.verknuepfungen = ohneGeheim(meta.verknuepfungen);
       return { ...c, meta, text: zusammen(zerlege(c.text).filter((a) => !istGm(c.meta, a.titel))) };
     });
-  const doks = dokumente.filter((d) => d.verborgen !== true).map((d) => ({ ...d, daten: schwaerzen(d.daten, geheim) }));
+  const doks = dokumente.filter((d) => d.verborgen !== true).map((d) => ({ ...d, daten: schwaerzen(ohneNurDm(d.daten), geheim) }));
   // Nur Ordner, in denen etwas Sichtbares liegt – Ordnernamen können selbst etwas verraten.
   const ordner = new Set();
   for (const x of [...sichtbar, ...doks]) {

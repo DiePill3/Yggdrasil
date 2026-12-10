@@ -32,6 +32,8 @@ export interface Ebene {
   id: string;
   name: string;
   sichtbar: boolean;
+  /** Nur für die Spielleitung: Spieler, Wiki und Export sehen es nicht */
+  nurDm?: boolean;
 }
 
 /** Koordinaten immer in Zellen (Kommazahlen erlaubt), damit Größenänderungen sie nicht verschieben. */
@@ -43,6 +45,8 @@ export interface Linie {
   punkte: number[];
   breite: number;
   name?: string;
+  /** Nur für die Spielleitung: Spieler, Wiki und Export sehen es nicht */
+  nurDm?: boolean;
 }
 
 export interface Pin {
@@ -54,6 +58,8 @@ export interface Pin {
   symbol: string;
   farbe: string;
   karte?: string;
+  /** Nur für die Spielleitung: Spieler, Wiki und Export sehen es nicht */
+  nurDm?: boolean;
 }
 
 export interface Region {
@@ -63,6 +69,8 @@ export interface Region {
   name: string;
   farbe: string;
   karte?: string;
+  /** Nur für die Spielleitung: Spieler, Wiki und Export sehen es nicht */
+  nurDm?: boolean;
 }
 
 export interface Beschriftung {
@@ -72,6 +80,8 @@ export interface Beschriftung {
   y: number;
   text: string;
   groesse: number;
+  /** Nur für die Spielleitung: Spieler, Wiki und Export sehen es nicht */
+  nurDm?: boolean;
 }
 
 export type Vorgabe = 'insel' | 'land' | 'kontinent' | 'eigene';

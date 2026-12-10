@@ -4,6 +4,8 @@ export interface Ebene {
   id: string;
   name: string;
   sichtbar: boolean;
+  /** Nur für die Spielleitung: Spieler, Wiki und Export sehen es nicht */
+  nurDm?: boolean;
 }
 
 export interface Pin {
@@ -17,6 +19,8 @@ export interface Pin {
   beschriftung?: string;
   /** Titel der verknüpften Karte */
   karte?: string;
+  /** Nur für die Spielleitung: Spieler, Wiki und Export sehen es nicht */
+  nurDm?: boolean;
 }
 
 export interface Zone {
@@ -27,6 +31,8 @@ export interface Zone {
   farbe: string;
   beschriftung?: string;
   karte?: string;
+  /** Nur für die Spielleitung: Spieler, Wiki und Export sehen es nicht */
+  nurDm?: boolean;
 }
 
 export interface BildkartenDaten {

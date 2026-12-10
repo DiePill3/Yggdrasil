@@ -9,7 +9,7 @@ import type { Card, Dokument } from '../types';
 import { typInfo } from '../types';
 import { buildBacklinks, buildIndex } from '../links';
 import { typenAnwenden } from '../eigeneTypen';
-import { wikiKarten, wikiName, wikiTrifft } from '../wiki';
+import { wikiDokument, wikiKarten, wikiName, wikiTrifft } from '../wiki';
 import { spielHref } from '../spiel';
 import DokVorschau from './DokVorschau';
 import WikiKarte from './WikiKarte';
@@ -53,7 +53,7 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
         try {
           const t = await api.tisch(welt);
           // In der Vorschau der Spielleitung zählt eine verborgene Karte wie nicht gezeigt (wie beim Server-Filter)
-          const dok = t.dokument && !t.dokument.verborgen ? t.dokument : null;
+          const dok = t.dokument && !t.dokument.verborgen ? wikiDokument(t.dokument) : null; // ohne „nur DM“
           const json = JSON.stringify(dok);
           if (!aus && json !== zuletzt.current.json) {
             const vorher = zuletzt.current.id;

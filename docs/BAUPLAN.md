@@ -83,7 +83,7 @@ Pakete und Teilaufgaben: `AUFGABEN.md`, Abschnitt „Spieltisch und Karten-Ausba
 | Im Netz erreichbar, DM-Anmeldung | ✅ `WELTENBUCH_HOST`, Passwort + Cookie (N1) |
 | Spieler mit Einladungslink, Spieler sehen nur Freigegebenes | ✅ `.spieler.json`, Server-Filter, Spieltisch (N2) |
 | DM zeigt den Spielern eine Karte (Bildkarte/Kartenmaler) | ✅ `.tisch.json`, „Den Spielern zeigen“, Spieltisch fragt alle 3 s nach (N3.a–c) |
-| Ebenen bzw. einzelne Pins „nur DM“ | ⬜ N3.d (optional) |
+| Ebenen bzw. einzelne Pins „nur DM“ | ✅ `nurDm` an Ebenen und Einträgen, Server- und Wiki-Filter (N3.d) |
 | Spieler sehen und pflegen ihren eigenen Charakterbogen, sehen eigene Gegenstände | ⬜ N4 |
 | Würfeln (auch aus dem Bogen heraus, gemeinsames Protokoll optional) | ⬜ N5 |
 | Sicht der Spielfiguren: Wände blockieren, Licht und Dunkelsicht begrenzen, was Spieler sehen | ⬜ N10 |

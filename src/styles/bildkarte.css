@@ -64,3 +64,9 @@
 .bk-schmal .baum-panel { width: 210px; max-height: calc(100% - 140px); }
 
 .bk-hinweis-zeile { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0 8px; font-size: .9em; }
+
+/* „Nur DM“ (N3.d): halb durchsichtig, damit die Spielleitung sieht, was Spieler nicht sehen */
+.bk-nur-dm { opacity: 0.55; }
+.bk-nur-dm .bk-pin-form, .bk-nur-dm polygon { stroke-dasharray: 5 3; }
+.bk-klein.bk-dm { opacity: 0.45; }
+.bk-klein.bk-dm.aktiv, .bk-klein.bk-dm:hover { opacity: 1; }

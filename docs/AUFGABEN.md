@@ -214,6 +214,7 @@ Ein Weg: gemeinsames Modul in reinem JavaScript (z. B. `src/sichtbarkeit.mjs` mi
 daneben), das `src/wiki.ts` und `server/spieler.mjs` importieren; `tsconfig.json` hat heute kein `allowJs`, `include`
 umfasst nur `src`. Welcher Weg, vor dem Start festlegen. Die Schwärzung von Werkzeug-Daten (`schwaerzen`) gibt es nur
 auf dem Server – prüfen, ob die Vorschauen (`wikiName`) dieselbe Regel nutzen sollen.
+Seit N3.d gehört auch `ohneNurDm` (Werkzeug-Daten „nur DM“) dazu.
 Dateien: `src/wiki.ts`, `src/links.ts`, `src/abschnitte.ts`, `server/spieler.mjs`, ggf. `tsconfig.json`.
 Fertig heißt: keine zweite Fassung der Regeln mehr; Wiki, Export und Spieltisch (als Spieler über den Einladungslink
 und als DM-Vorschau) zeigen mit einer Testwelt mit verborgenen Karten, `[GM]`-/`meta.gm`-Abschnitten und verborgenen
@@ -302,7 +303,7 @@ Ursprüngliche Aufgabe:
 - **N2.e** Spieleroberfläche `#/spiel/<Welt>` als eigener nachgeladener Chunk; baut auf den Wiki-Komponenten auf
   (`Wiki.tsx`, `WikiKarte.tsx`), ohne Bearbeitungsknöpfe. Dateien: `src/main.tsx`, neue `src/components/Spieltisch.tsx`, `src/styles/spieltisch.css`.
 
-## N3 · Karte für Spieler freigeben (statt Owlbear Rodeo) – a–c ✅, d offen
+## N3 · Karte für Spieler freigeben (statt Owlbear Rodeo) ✅
 Erledigt (a–c): `store.mjs` hält die gezeigte Karte in `<Welt>/.tisch.json` (`{gezeigt, seit}`, `tischLesen`/`tischSchreiben`);
 Umbenennen/Verschieben eines Dokuments (`saveDokument`) oder Ordners (`ordnerUmbenennen`) zieht die ID mit (`tischUmziehen`).
 Route `GET/PUT /api/welten/:w/tisch`: DM schreibt (unbekanntes Dokument 404), `GET` liefert das Dokument gleich mit;
@@ -317,6 +318,16 @@ nannte bei Pins/Zonen ohne Beschriftung den Namen einer verborgenen Karte (auch 
 Getestet (Testwelt, Port 5189, ohne Passwort): curl als DM und Spieler (Filter, verborgenes Dokument, 403, 404, `../`,
 Umbenennen und Ordnerwechsel), im Browser Knopf in beiden Werkzeugen, Spieltisch als Spieler (Zoom, Ziehen, Wechsel der
 Karte, geänderter Pin nach wenigen Sekunden, Ausblenden) und als DM-Vorschau.
+Erledigt (d): Feld `nurDm?: boolean` an Ebenen und allen Einträgen (Bildkarte: Pin, Zone; Kartenmaler: Linie, Pin, Region,
+Beschriftung). Regel `ohneNurDm` (in `src/wiki.ts`, Abschrift in `server/spieler.mjs`): „nur DM“-Ebenen fallen weg, ebenso
+jeder Eintrag mit `nurDm` oder auf so einer Ebene (ohne gültige Ebene zählt die erste). Server: in `weltFuerSpieler` vor
+dem Schwärzen, gilt also für Welt und Spieltisch. Browser: `wikiDokument` in `WikiKarte` (Wiki, Export, Spieltisch-Karten)
+und für die gezeigte Karte im Spieltisch; die Kartenansicht der Spielleitung zeigt alles. Werkzeuge: 🔓/🔒 je Ebene
+(Bildkarte in der Markierungsliste, Kartenmaler im Ebenen-Panel), Haken „🔒 Nur für die Spielleitung“ im Eigenschaften-Panel,
+„nur DM“ erscheint halb durchsichtig (Bildkarte zusätzlich gestrichelt), 🔒 in Liste und Ebenen-Auswahl.
+Getestet (Testwelt, Port 5189): curl-Weltabfrage als Spieler enthält keinen „nur DM“-Namen und kein `nurDm`, Schalter an
+Ebene und Pin speichern und wirken beim Spieler, DM-Vorschau des Spieltischs und Wiki blenden aus, Kartenansicht zeigt alles.
+Bekannt, nicht geändert (d): Der PNG-Export des Kartenmalers enthält auch „nur DM“. Die Regel steht zweimal im Code (siehe L8).
 Bekannt, nicht geändert: Wegen des 3-s-Zwischenspeichers der Spielerwelt erscheint eine Änderung bei Spielern nach bis zu
 etwa 6 s. Eine Beschriftung, die zufällig genau wie eine verborgene Karte heißt, wird nur bei Spielern (Server) zu „…“,
 nicht in der DM-Vorschau (siehe L8). Gezeigt werden kann nur eine Karte gleichzeitig.

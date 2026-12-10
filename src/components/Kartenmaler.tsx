@@ -471,8 +471,10 @@ export default function Kartenmaler(p: Props) {
   const istGewaehlt = (art: ObjArt, id: string) => auswahl?.art === art && auswahl.id === id;
   const halo = { stroke: '#fffdf9', strokeWidth: 3, paintOrder: 'stroke' as const, strokeLinejoin: 'round' as const };
 
+  // „Nur DM“ (N3.d) halb durchsichtig: die Ebene als Ganzes oder einzelne Einträge
+  const dmDeckkraft = (o: { nurDm?: boolean }) => (o.nurDm ? 0.55 : undefined);
   const ebeneZeichnen = (eb: Ebene) => (
-    <g key={eb.id}>
+    <g key={eb.id} opacity={eb.nurDm ? 0.55 : undefined}>
       {daten.regionen
         .filter((r) => r.ebene === eb.id)
         .map((r) => {
@@ -480,7 +482,7 @@ export default function Kartenmaler(p: Props) {
           const gr = Math.max(11, Math.min(42, Math.sqrt(flaecheInhalt(r.punkte)) * Z * 0.12));
           const d = glatterPfad(r.punkte, Z, true);
           return (
-            <g key={r.id} onPointerDown={(e) => objektRunter(e, 'region', r)} onDoubleClick={() => r.karte && p.onKarteOeffnen(r.karte)}>
+            <g key={r.id} opacity={dmDeckkraft(r)} onPointerDown={(e) => objektRunter(e, 'region', r)} onDoubleClick={() => r.karte && p.onKarteOeffnen(r.karte)}>
               <path d={d} fill={r.farbe} fillOpacity={0.22} stroke={r.farbe} strokeWidth={2} strokeDasharray="7 4" strokeLinejoin="round" />
               {istGewaehlt('region', r.id) && <path className="km-nur-ansicht km-markiert" d={d} fill="none" />}
               {r.name && (
@@ -508,7 +510,7 @@ export default function Kartenmaler(p: Props) {
           const fluss = l.art === 'fluss';
           const bw = fluss ? l.breite * 4.5 : l.breite * 3;
           return (
-            <g key={l.id} onPointerDown={(e) => objektRunter(e, 'linie', l)}>
+            <g key={l.id} opacity={dmDeckkraft(l)} onPointerDown={(e) => objektRunter(e, 'linie', l)}>
               <path className="km-nur-ansicht km-treffer" d={d} fill="none" stroke="transparent" strokeWidth={Math.max(12, bw + 8)} />
               {istGewaehlt('linie', l.id) && <path className="km-nur-ansicht km-markiert" d={d} fill="none" strokeWidth={bw + 6} />}
               {!fluss && <path d={d} fill="none" stroke="#fffdf9" strokeOpacity={0.6} strokeWidth={bw + 2} strokeLinecap="round" strokeLinejoin="round" />}
@@ -548,6 +550,7 @@ export default function Kartenmaler(p: Props) {
             {...halo}
             strokeWidth={Math.max(3, t.groesse * 1.6)}
             className={istGewaehlt('text', t.id) ? 'km-text-markiert' : undefined}
+            opacity={dmDeckkraft(t)}
             onPointerDown={(e) => objektRunter(e, 'text', t)}
           >
             {t.text}
@@ -559,6 +562,7 @@ export default function Kartenmaler(p: Props) {
           <g
             key={pi.id}
             transform={`translate(${pi.x * Z},${pi.y * Z})`}
+            opacity={dmDeckkraft(pi)}
             onPointerDown={(e) => objektRunter(e, 'pin', pi)}
             onDoubleClick={() => pi.karte && p.onKarteOeffnen(pi.karte)}
           >
@@ -770,6 +774,13 @@ export default function Kartenmaler(p: Props) {
                         title="Klick: neue Einträge landen hier · Doppelklick: umbenennen"
                       >
                         {eb.name}
+                      </button>
+                      <button
+                        className={'km-dm' + (eb.nurDm ? ' aktiv' : '')}
+                        onClick={() => ebeneAendern(eb.id, { nurDm: !eb.nurDm || undefined })}
+                        title={eb.nurDm ? 'Nur für die Spielleitung – Spieler, Wiki und Export sehen diese Ebene nicht. Klicken: für alle' : 'Für alle sichtbar. Klicken: nur für die Spielleitung'}
+                      >
+                        {eb.nurDm ? '🔒' : '🔓'}
                       </button>
                       <button onClick={() => ebeneSchieben(i, 1)} title="Nach oben" disabled={i === daten.ebenen.length - 1}>
                         ▲
@@ -1001,9 +1012,14 @@ function ObjektPanel(p: {
           {p.ebenen.map((e) => (
             <option key={e.id} value={e.id}>
               {e.name}
+              {e.nurDm ? ' 🔒' : ''}
             </option>
           ))}
         </select>
+      </label>
+      <label className="mini-check" title="Spieler, Wiki und Export sehen diesen Eintrag nicht">
+        <input type="checkbox" checked={!!o.nurDm} onChange={(e) => (p.onMerken(), aendern({ nurDm: e.target.checked || undefined }))} /> 🔒 Nur für die Spielleitung
+        {!o.nurDm && p.ebenen.find((e) => e.id === o.ebene)?.nurDm && <span className="leise"> (die Ebene ist es schon)</span>}
       </label>
       <button className="gefahr" onClick={p.onEntfernen}>
         Entfernen

@@ -1,7 +1,7 @@
 // Wiki-Ansicht (Lesemodus für Mitspieler): was ist sichtbar, was bleibt beim Spielleiter.
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
-import type { Card, Meta } from './types';
+import type { Card, Dokument, Meta } from './types';
 import type { Abschnitt } from './abschnitte';
 import { zerlege, zusammen } from './abschnitte';
 import type { Resolve } from './links';
@@ -65,7 +65,33 @@ export function wikiName(alle: Card[], sichtbar: Resolve) {
   return (name: string): string | null => (sichtbar(name) ? name : jede(name) ? null : name);
 }
 
-const WIKILINK = /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g;
+/**
+ * Werkzeug-Daten ohne „nur DM“ (Bildkarte, Kartenmaler): Ebenen mit `nurDm` fallen weg, ebenso jedes Objekt mit
+ * `nurDm` oder auf so einer Ebene. Objekte ohne gültige Ebene zählen zur ersten (wie beim Laden der Werkzeuge).
+ * Gleiche Regel auf dem Server: `ohneNurDm` in server/spieler.mjs.
+ */
+export function ohneNurDm<T>(daten: T): T {
+  const d = daten as Record<string, unknown> | null;
+  if (!d || typeof d !== 'object' || !Array.isArray(d.ebenen) || !d.ebenen.length) return daten;
+  const ebenen = d.ebenen as { id?: string; nurDm?: boolean }[];
+  const ids = new Set(ebenen.map((e) => e?.id));
+  const dm = new Set(ebenen.filter((e) => e?.nurDm === true).map((e) => e.id));
+  const geheim = (o: unknown) => {
+    if (!o || typeof o !== 'object') return false;
+    const x = o as { nurDm?: boolean; ebene?: string };
+    if (x.nurDm === true) return true;
+    if (!('ebene' in x)) return false;
+    return dm.has(ids.has(x.ebene) ? x.ebene : ebenen[0]?.id);
+  };
+  const aus: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(d)) aus[k] = k === 'ebenen' ? ebenen.filter((e) => e?.nurDm !== true) : Array.isArray(v) ? v.filter((o) => !geheim(o)) : v;
+  return aus as T;
+}
+
+/** Ein Werkzeug-Dokument, wie Mitspieler es sehen (Wiki, Export, Spieltisch). */
+export const wikiDokument = (d: Dokument): Dokument => ({ ...d, daten: ohneNurDm(d.daten) });
+
+const WIKILINK =/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g;
 
 const esc = (s: string) =>
   s.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]!);

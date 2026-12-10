@@ -76,3 +76,7 @@
 .km-panel .km-einklappen { padding: 1px 8px; background: none; border-color: transparent; color: var(--leise); }
 .km-panel .km-einklappen:hover { border-color: var(--rand); }
 .km-panel-knopf { position: absolute; top: 12px; right: 12px; background: var(--panel); border: 1px solid var(--rand); border-radius: 10px; padding: 6px 10px; box-shadow: 0 2px 10px #0003; }
+
+/* „Nur DM“ (N3.d) */
+.km-ebenen li button.km-dm { opacity: .45; }
+.km-ebenen li button.km-dm.aktiv, .km-ebenen li button.km-dm:hover { opacity: 1; }

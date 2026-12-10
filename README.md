@@ -91,6 +91,8 @@ Spieltisch (immer nur eine; ein zweiter Klick nimmt sie wieder weg). Der Spielti
 bei einer neu gezeigten Karte von selbst dorthin und zeigt Änderungen nach wenigen Sekunden. Spieler sehen die Karte
 schreibgeschützt, zoombar (Mausrad, Zwei-Finger-Geste, Knöpfe) und verschiebbar; Namen verborgener Karten stehen dort
 als „…“. Ist die Karte vor dem Wiki verborgen, sehen Spieler sie nicht (⚠️ am Knopf).
+Ebenen (🔓/🔒) und einzelne Einträge („🔒 Nur für die Spielleitung“) lassen sich als „nur DM“ markieren: Spieler, Wiki
+und Export sehen sie nicht, im Werkzeug erscheinen sie halb durchsichtig. Der PNG-Export des Kartenmalers enthält sie.
 
 ## Funktionen
 
