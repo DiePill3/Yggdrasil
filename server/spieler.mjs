@@ -4,7 +4,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { HttpError, worldDir, exists, loadWorld, listTypes, mediumInfo } from './store.mjs';
+import { HttpError, worldDir, exists, loadWorld, listTypes, mediumInfo, tischLesen } from './store.mjs';
 
 const DATEI = '.spieler.json';
 
@@ -172,6 +172,12 @@ export async function spielerAnfrage(req, res, { world, sub, datei }, sitzung, {
   if (world !== sitzung.welt) throw new HttpError(403, 'Diese Welt ist für dich nicht freigegeben');
   if (lesen && !sub) return send(res, 200, (await gefilterteWelt(world)).welt);
   if (lesen && sub === 'typen') return send(res, 200, await listTypes(world));
+  if (lesen && sub === 'tisch') {
+    // Gezeigte Karte nur, wenn Spieler sie auch sonst sehen dürften – gefiltert wie der Rest der Welt
+    const t = await tischLesen(world);
+    const dokument = t.gezeigt ? ((await gefilterteWelt(world)).welt.dokumente.find((d) => d.id === t.gezeigt) ?? null) : null;
+    return send(res, 200, dokument ? { ...t, dokument } : { gezeigt: null, dokument: null });
+  }
   if (lesen && sub === 'bilder' && datei) {
     // Ganzer Dateiname, nicht nur ein Teil davon („karte.png“ steckt auch in „1702-karte.png“)
     const genau = new RegExp(`(^|[^\\w.-])${datei.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^\\w.-])`);

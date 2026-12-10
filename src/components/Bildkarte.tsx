@@ -17,6 +17,7 @@ import {
 import '../styles/bildkarte.css';
 import { useAutoSpeichern } from './useAutoSpeichern';
 import { useSchmal } from './useSchmal';
+import ZeigenKnopf from './ZeigenKnopf';
 
 interface Props {
   welt: string;
@@ -631,6 +632,7 @@ export default function Bildkarte(p: Props) {
         <button onClick={() => dateiWahl.current?.click()} disabled={laedt} title="Bild hochladen oder ersetzen">
           🖼️ {daten.bild ? 'Bild ersetzen' : 'Bild hochladen'}
         </button>
+        <ZeigenKnopf welt={p.welt} dokument={p.dokument} onFehler={p.onFehler} />
         <button className="gefahr" onClick={p.onLoeschen} title="Bildkarte in den Papierkorb">
           🗑️
         </button>

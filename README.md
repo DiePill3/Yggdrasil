@@ -86,6 +86,12 @@ Spieltisch); „↻“ erzeugt einen neuen Link und meldet den Spieler ab, „�
 Spielleitung, was Spieler sehen. Ohne Passwort ist jeder, der keinen Einladungslink geöffnet hat, Spielleitung –
 Einladungen sind also erst mit Passwort im Netz sinnvoll.
 
+**Karte zeigen.** „📣 Den Spielern zeigen“ in der Kopfzeile von Bildkarte und Kartenmaler legt die Karte auf den
+Spieltisch (immer nur eine; ein zweiter Klick nimmt sie wieder weg). Der Spieltisch fragt alle drei Sekunden nach, springt
+bei einer neu gezeigten Karte von selbst dorthin und zeigt Änderungen nach wenigen Sekunden. Spieler sehen die Karte
+schreibgeschützt, zoombar (Mausrad, Zwei-Finger-Geste, Knöpfe) und verschiebbar; Namen verborgener Karten stehen dort
+als „…“. Ist die Karte vor dem Wiki verborgen, sehen Spieler sie nicht (⚠️ am Knopf).
+
 ## Funktionen
 
 ### Arbeitsfläche
@@ -221,6 +227,7 @@ Wird ein eingebettetes Dokument umbenannt oder verschoben (auch mit seinem Ordne
 | `.vorlagen/` | eigene Kartenvorlagen als JSON |
 | `.typen.json` | eigene Kartentypen der Welt |
 | `.spieler.json` | eingeladene Spieler: Name, Schlüssel des Einladungslinks, zugeordneter Charakter |
+| `.tisch.json` | welche Bildkarte bzw. welcher Kartenmaler gerade am Spieltisch gezeigt wird |
 
 Der Wiki-Export landet in `<Datenordner>/.export/<Welt>/`.
 

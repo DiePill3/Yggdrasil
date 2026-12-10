@@ -225,7 +225,10 @@ export async function saveDokument(world, dok) {
   await fs.mkdir(path.dirname(target), { recursive: true });
   const merker = { ...(dok.angeheftet ? { angeheftet: true } : {}), ...(dok.verborgen ? { verborgen: true } : {}) };
   await fs.writeFile(target, JSON.stringify({ art: dok.art, titel, ...merker, daten: dok.daten ?? {} }, null, 1), 'utf8');
-  if (oldId && oldId !== newId) await fs.rm(path.join(root, oldId + DOK_ENDUNG), { force: true });
+  if (oldId && oldId !== newId) {
+    await fs.rm(path.join(root, oldId + DOK_ENDUNG), { force: true });
+    await tischUmziehen(world, (id) => (id === oldId ? newId : id));
+  }
   return { id: newId, ordner, art: dok.art, titel, ...merker, daten: dok.daten ?? {} };
 }
 
@@ -430,4 +433,36 @@ export async function exportWiki(world, dateien, bilder) {
     }
   }
   return ziel;
+}
+
+// ---------- Spieltisch: welche Karte die Spielleitung gerade zeigt (Datei .tisch.json) ----------
+
+const TISCH = '.tisch.json';
+
+/** { gezeigt: Dok-ID | null, seit?: Zeitstempel } – fehlt die Datei, wird nichts gezeigt. */
+export async function tischLesen(world) {
+  try {
+    const j = JSON.parse(await fs.readFile(path.join(worldDir(world), TISCH), 'utf8'));
+    return typeof j?.gezeigt === 'string' && j.gezeigt ? { gezeigt: j.gezeigt, seit: Number(j.seit) || 0 } : { gezeigt: null };
+  } catch {
+    return { gezeigt: null };
+  }
+}
+
+/** Zeigt ein Werkzeug-Dokument am Spieltisch (oder nichts bei null). */
+export async function tischSchreiben(world, gezeigt) {
+  const root = worldDir(world);
+  if (!(await exists(root))) throw new HttpError(404, 'Welt nicht gefunden');
+  const t = gezeigt ? { gezeigt: cleanRel(String(gezeigt)), seit: Date.now() } : { gezeigt: null };
+  if (t.gezeigt && !(await exists(path.join(root, t.gezeigt + DOK_ENDUNG)))) throw new HttpError(404, 'Dokument nicht gefunden');
+  await fs.writeFile(path.join(root, TISCH), JSON.stringify(t) + '\n', 'utf8');
+  return t;
+}
+
+/** Nach Umbenennen/Verschieben eines Dokuments oder Ordners: gezeigte ID nachziehen. */
+export async function tischUmziehen(world, wechsel) {
+  const t = await tischLesen(world);
+  if (!t.gezeigt) return;
+  const neu = wechsel(t.gezeigt);
+  if (neu !== t.gezeigt) await fs.writeFile(path.join(worldDir(world), TISCH), JSON.stringify({ ...t, gezeigt: neu }) + '\n', 'utf8');
 }

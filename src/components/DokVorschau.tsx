@@ -6,7 +6,7 @@ import type { ReactNode } from 'react';
 import type { Dokument } from '../types';
 import { baumDaten, KNOTEN_GROESSE, knotenName, STRICH } from '../baum';
 import type { BeziehungsArt, Blatt } from '../baum';
-import { bildkartenDaten, markierungName, zonenMitte } from '../bildkarte';
+import { bildkartenDaten, markierungName as markierungNameRoh, zonenMitte } from '../bildkarte';
 import { leinwandDaten, farbeVon, NOTIZ_FARBEN, pfeilPunkte, stiftPfad, umriss } from '../leinwand';
 import type { Objekt } from '../leinwand';
 import { dekodieren, GELAENDE, glatterPfad, karteDaten, schwerpunkt, ZELLE } from '../kartenmaler';
@@ -236,8 +236,11 @@ function ZeitstrahlVorschau({ dok }: VorschauProps) {
 
 // ---------------------------------------------------------------- Bildkarte
 
-function BildkartenVorschau({ dok, bildUrl }: VorschauProps) {
+function BildkartenVorschau({ dok, bildUrl, name }: VorschauProps) {
   const d = bildkartenDaten(dok.daten);
+  // Ohne eigene Beschriftung steht der Kartenname da – verborgene Karten werden zu „…“ (wie im Wiki)
+  const markierungName = (m: { beschriftung?: string; karte?: string }) =>
+    m.beschriftung || (m.karte && name ? (name(m.karte) ?? '…') : markierungNameRoh(m));
   if (!d.bild) return <Leer>Für diese Bildkarte ist noch kein Bild hochgeladen.</Leer>;
   const sichtbar = new Set(d.ebenen.filter((e) => e.sichtbar).map((e) => e.id));
   const b = d.breite ?? 1000;

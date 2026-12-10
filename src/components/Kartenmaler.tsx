@@ -26,6 +26,7 @@ import {
 } from '../kartenmaler';
 import { statusText, useAutoSpeichern } from './useAutoSpeichern';
 import { useSchmal } from './useSchmal';
+import ZeigenKnopf from './ZeigenKnopf';
 import '../styles/kartenmaler.css';
 
 interface Props {
@@ -599,6 +600,7 @@ export default function Kartenmaler(p: Props) {
         <button onClick={() => void pngExport()} title="Als PNG-Bild speichern">
           🖼️ PNG
         </button>
+        <ZeigenKnopf welt={p.welt} dokument={p.dokument} />
         <button className="gefahr" onClick={p.onLoeschen} title="Karte in den Papierkorb">
           🗑️
         </button>

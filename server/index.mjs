@@ -27,6 +27,8 @@ import {
   listTypes,
   saveTypes,
   exportWiki,
+  tischLesen,
+  tischSchreiben,
 } from './store.mjs';
 import { listePapierkorb, wiederherstellen, endgueltigLoeschen, ordnerUmbenennen, ordnerLoeschen } from './arbeitsflaeche.mjs';
 import { zugangLaden, zugangRoute, sitzung } from './zugang.mjs';
@@ -187,6 +189,17 @@ async function handleApi(req, res, url) {
     if (req.method === 'DELETE') {
       await spielerLoeschen(world, url.searchParams.get('id'));
       return send(res, 200, { ok: true });
+    }
+  } else if (sub === 'tisch') {
+    // Gezeigte Karte am Spieltisch; GET liefert das Dokument gleich mit (die Spieltisch-Vorschau fragt alle paar Sekunden)
+    if (req.method === 'GET') {
+      const t = await tischLesen(world);
+      const dokument = t.gezeigt ? ((await loadWorld(world)).dokumente.find((d) => d.id === t.gezeigt) ?? null) : null;
+      return send(res, 200, { ...t, gezeigt: dokument ? t.gezeigt : null, dokument });
+    }
+    if (req.method === 'PUT') {
+      const { gezeigt } = await readBody(req);
+      return send(res, 200, await tischSchreiben(world, gezeigt));
     }
   } else if (sub === 'export' && req.method === 'POST') {
     const { dateien, bilder } = await readBody(req);

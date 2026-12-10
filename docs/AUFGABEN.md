@@ -302,7 +302,25 @@ Ursprüngliche Aufgabe:
 - **N2.e** Spieleroberfläche `#/spiel/<Welt>` als eigener nachgeladener Chunk; baut auf den Wiki-Komponenten auf
   (`Wiki.tsx`, `WikiKarte.tsx`), ohne Bearbeitungsknöpfe. Dateien: `src/main.tsx`, neue `src/components/Spieltisch.tsx`, `src/styles/spieltisch.css`.
 
-## N3 · Karte für Spieler freigeben (statt Owlbear Rodeo)
+## N3 · Karte für Spieler freigeben (statt Owlbear Rodeo) – a–c ✅, d offen
+Erledigt (a–c): `store.mjs` hält die gezeigte Karte in `<Welt>/.tisch.json` (`{gezeigt, seit}`, `tischLesen`/`tischSchreiben`);
+Umbenennen/Verschieben eines Dokuments (`saveDokument`) oder Ordners (`ordnerUmbenennen`) zieht die ID mit (`tischUmziehen`).
+Route `GET/PUT /api/welten/:w/tisch`: DM schreibt (unbekanntes Dokument 404), `GET` liefert das Dokument gleich mit;
+Spieler bekommen es aus der gefilterten Welt (`spielerAnfrage`), also nur, wenn es nicht verborgen ist, mit „…“ für
+verborgene Karten – sonst `gezeigt: null`; `PUT` als Spieler 403. Oberfläche: `ZeigenKnopf.tsx` (+ `zeigen.css`)
+„📣 Den Spielern zeigen“ / „Wird gezeigt“ (+ ↗ Vorschau) in den Kopfzeilen von Bildkarte und Kartenmaler, ⚠️ bei vor
+dem Wiki verborgenen Dokumenten. Spieltisch: Adresse `#/spiel/<Welt>/~karte`, Knopf „🗺️ Gezeigte Karte“ in der Kopfzeile
+und Hinweis auf der Startseite; `ZoomFlaeche.tsx` (Mausrad/Zwei-Finger um den Zeiger, Ziehen, Doppelklick bzw. ⟲ setzt
+zurück, je Karte neu) um `DokVorschau`. Abfrage alle 3 s per `setTimeout`, nur bei sichtbarem Tab; neu gezeigte Karte →
+Spieltisch springt dorthin; in der DM-Vorschau zählt eine verborgene Karte wie nicht gezeigt. Nebenbei: Bildkarten-Vorschau
+nannte bei Pins/Zonen ohne Beschriftung den Namen einer verborgenen Karte (auch im Wiki) – jetzt „…“.
+Getestet (Testwelt, Port 5189, ohne Passwort): curl als DM und Spieler (Filter, verborgenes Dokument, 403, 404, `../`,
+Umbenennen und Ordnerwechsel), im Browser Knopf in beiden Werkzeugen, Spieltisch als Spieler (Zoom, Ziehen, Wechsel der
+Karte, geänderter Pin nach wenigen Sekunden, Ausblenden) und als DM-Vorschau.
+Bekannt, nicht geändert: Wegen des 3-s-Zwischenspeichers der Spielerwelt erscheint eine Änderung bei Spielern nach bis zu
+etwa 6 s. Eine Beschriftung, die zufällig genau wie eine verborgene Karte heißt, wird nur bei Spielern (Server) zu „…“,
+nicht in der DM-Vorschau (siehe L8). Gezeigt werden kann nur eine Karte gleichzeitig.
+Ursprüngliche Aufgabe:
 - **N3.a** „Den Spielern zeigen“ in Bildkarte und Kartenmaler: schreibt die gezeigte Dok-ID in `<Welt>/.tisch.json`.
   Route `/api/welten/:w/tisch` (DM schreibt, Spieler lesen). Dateien: `server/index.mjs`, `server/store.mjs`, Kopfzeile in `Bildkarte.tsx`/`Kartenmaler.tsx`.
 - **N3.b** Spieltisch zeigt die gezeigte Karte schreibgeschützt (Vorschau aus `DokVorschau.tsx` mit Zoom/Verschieben);

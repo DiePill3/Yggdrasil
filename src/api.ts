@@ -78,6 +78,9 @@ export const api = {
   spielerSpeichern: (welt: string, spieler: Partial<Spieler> & { name: string; neuerSchluessel?: boolean }) =>
     call<Spieler>('PUT', `${w(welt)}/spieler`, { spieler }),
   spielerLoeschen: (welt: string, id: string) => call<{ ok: true }>('DELETE', `${w(welt)}/spieler?id=${encodeURIComponent(id)}`),
+  // Spieltisch: gezeigte Karte (DM schreibt, Spieler lesen – für Spieler gefiltert wie die Welt)
+  tisch: (welt: string) => call<Tisch>('GET', `${w(welt)}/tisch`),
+  tischZeigen: (welt: string, gezeigt: string | null) => call<Tisch>('PUT', `${w(welt)}/tisch`, { gezeigt }),
   // Arbeitsfläche: Ordner und Papierkorb
   ordnerUmbenennen: (welt: string, von: string, nach: string) =>
     call<{ pfad: string }>('PATCH', `${w(welt)}/ordner`, { von, nach }),
@@ -89,6 +92,14 @@ export const api = {
   endgueltigLoeschen: (welt: string, name?: string) =>
     call<{ ok: true }>('DELETE', `${w(welt)}/papierkorb${name ? '?name=' + encodeURIComponent(name) : ''}`),
 };
+
+export interface Tisch {
+  /** ID des gezeigten Werkzeug-Dokuments oder null */
+  gezeigt: string | null;
+  seit?: number;
+  /** Das gezeigte Dokument (nur bei GET) */
+  dokument?: Dokument | null;
+}
 
 export interface PapierkorbEintrag {
   name: string;
