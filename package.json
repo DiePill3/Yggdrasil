@@ -9,7 +9,8 @@
     "dev": "node server/index.mjs --dev",
     "build": "tsc --noEmit && vite build",
     "start": "node server/index.mjs",
-    "import": "node scripts/import-markdown.mjs"
+    "import": "node scripts/import-markdown.mjs",
+    "passwort": "node server/zugang.mjs"
   },
   "dependencies": {
     "dompurify": "^3.5.1",

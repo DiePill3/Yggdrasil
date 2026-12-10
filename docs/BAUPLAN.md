@@ -80,7 +80,7 @@ Pakete und Teilaufgaben: `AUFGABEN.md`, Abschnitt „Spieltisch und Karten-Ausba
 
 | Funktion | Weltenbuch |
 |---|---|
-| Im Netz erreichbar, DM-Anmeldung | ⬜ N1 |
+| Im Netz erreichbar, DM-Anmeldung | ✅ `WELTENBUCH_HOST`, Passwort + Cookie (N1) |
 | Spieler mit Einladungslink, Spieler sehen nur Freigegebenes | ⬜ N2 |
 | DM zeigt den Spielern eine Karte (Bildkarte/Kartenmaler) | ⬜ N3 |
 | Spieler sehen und pflegen ihren eigenen Charakterbogen, sehen eigene Gegenstände | ⬜ N4 |

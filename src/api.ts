@@ -9,13 +9,26 @@ async function call<T>(method: string, url: string, body?: unknown): Promise<T> 
     body: body ? JSON.stringify(body) : undefined,
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.fehler || `Fehler ${res.status}`);
+  if (!res.ok) throw fehlerAus(res, data);
   return data as T;
 }
+
+/** Event, wenn der Server eine Anfrage mangels Anmeldung ablehnt (main.tsx zeigt dann die Anmeldung). */
+export const ABGEMELDET = 'weltenbuch:abgemeldet';
+
+function fehlerAus(res: Response, data: { fehler?: string }) {
+  if (res.status === 401 && !res.url.endsWith('/api/zugang')) window.dispatchEvent(new Event(ABGEMELDET));
+  return new Error(data.fehler || `Fehler ${res.status}`);
+}
+
+export type Zugang = { schutz: boolean; angemeldet: boolean; rolle: 'dm' | null };
 
 const w = (welt: string) => `/api/welten/${encodeURIComponent(welt)}`;
 
 export const api = {
+  zugang: () => call<Zugang>('GET', '/api/zugang'),
+  anmelden: (passwort: string) => call<Zugang>('POST', '/api/zugang', { passwort }),
+  abmelden: () => call<Zugang>('DELETE', '/api/zugang'),
   welten: () => call<string[]>('GET', '/api/welten'),
   weltAnlegen: (name: string) => call<{ name: string }>('POST', '/api/welten', { name }),
   welt: (welt: string) => call<Welt>('GET', w(welt)),
@@ -37,7 +50,7 @@ export const api = {
       body: datei,
     });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.fehler || `Fehler ${res.status}`);
+    if (!res.ok) throw fehlerAus(res, data);
     return data as { datei: string };
   },
   bildUrl: (welt: string, datei: string) => `${w(welt)}/bilder/${encodeURIComponent(datei)}`,

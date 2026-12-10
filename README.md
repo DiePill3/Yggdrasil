@@ -12,7 +12,7 @@ npm install
 npm run dev
 ```
 
-Dann im Browser <http://localhost:5178> öffnen. Der Server lauscht nur auf `127.0.0.1` und ist damit nur auf deinem eigenen Rechner erreichbar.
+Dann im Browser <http://localhost:5178> öffnen. Der Server lauscht standardmäßig nur auf `127.0.0.1` und ist damit nur auf deinem eigenen Rechner erreichbar (für den Betrieb im Netz siehe [Auf Server/NAS betreiben](#auf-servernas-betreiben)).
 
 | Befehl | Zweck |
 |---|---|
@@ -20,17 +20,64 @@ Dann im Browser <http://localhost:5178> öffnen. Der Server lauscht nur auf `127
 | `npm run build` | Typprüfung und Build nach `dist/` |
 | `npm start` | Für den Alltag: liefert den fertigen Build aus `dist/` aus (vorher einmal `npm run build`) |
 | `npm run import -- <datei.md> <Welt> [--ersetzen]` | Markdown-Import, siehe unten |
+| `npm run passwort -- <Passwort>` | Zugangspasswort setzen, siehe [Auf Server/NAS betreiben](#auf-servernas-betreiben) |
 
 Umgebungsvariablen:
 
 - `PORT` – anderer Port als 5178.
 - `WELTENBUCH_DATA` – anderer Datenordner als `welten/`.
+- `WELTENBUCH_HOST` – Adresse, auf der der Server lauscht (Standard `127.0.0.1`).
+- `WELTENBUCH_PASSWORT` – Zugangspasswort (statt `.zugang.json`).
 
 Beispiel (PowerShell) für eine Testwelt auf eigenem Port:
 
 ```powershell
 $env:PORT = '5190'; $env:WELTENBUCH_DATA = 'C:\Temp\weltenbuch-test'; npm run dev
 ```
+
+## Auf Server/NAS betreiben
+
+Für eine kleine Runde kann das Weltenbuch auf einem eigenen Server oder NAS laufen. Dafür den Build nutzen
+(`npm run build`, dann `npm start`), nicht den Entwicklungsmodus.
+
+1. **Passwort setzen.** Entweder einmalig als scrypt-Hash in `<Datenordner>/.zugang.json` speichern:
+
+   ```powershell
+   npm run passwort -- 'mein langes Passwort'
+   ```
+
+   oder beim Start über die Umgebungsvariable `WELTENBUCH_PASSWORT` übergeben (die Variable gewinnt über die Datei).
+   Ein neues Passwort gilt nach einem Neustart und meldet alle angemeldeten Browser ab.
+2. **Host freigeben.** `WELTENBUCH_HOST=0.0.0.0` lauscht auf allen Netzwerkschnittstellen (`::` für IPv6).
+   Ohne Passwort startet der Server dann nicht.
+
+   ```powershell
+   $env:WELTENBUCH_HOST = '0.0.0.0'; $env:WELTENBUCH_DATA = 'D:\weltenbuch-daten'; npm start
+   ```
+
+3. **Anmelden.** Der Browser zeigt die Anmeldeseite; nach der Anmeldung gilt sie 30 Tage (Cookie `wb_zugang`,
+   HttpOnly, SameSite=Lax). Ohne gültiges Cookie lehnt der Server alle `/api`-Anfragen mit 401 ab.
+   Nach zehn falschen Passwörtern von derselben Adresse sind weitere Versuche 15 Minuten lang gesperrt.
+
+Ist ein Passwort gesetzt, gilt der Schutz immer – auch wenn der Server auf `127.0.0.1` lauscht. Nur ohne Passwort
+und auf `127.0.0.1`/`localhost`/`::1` läuft er offen wie bisher.
+
+**HTTPS über einen Reverse-Proxy.** Der Server selbst spricht nur HTTP. Über das Internet sollte er nur hinter einem
+Reverse-Proxy mit Zertifikat erreichbar sein (z. B. Caddy, nginx oder der Reverse-Proxy des NAS), sonst gehen
+Passwort und Cookie im Klartext durchs Netz. Dann den Server auf `127.0.0.1` lassen, ein Passwort setzen und den
+Proxy auf `http://127.0.0.1:5178` zeigen lassen. Der Proxy sollte `X-Forwarded-Proto: https` mitschicken – dann
+bekommt das Cookie zusätzlich das `Secure`-Merkmal. Beispiel für Caddy:
+
+```
+weltenbuch.example.org {
+    reverse_proxy 127.0.0.1:5178
+}
+```
+
+Hinter einem Proxy sieht der Server alle Anfragen von der Adresse des Proxys; die Sperre nach Fehlversuchen gilt dann
+für alle gemeinsam. Für Uploads (Video/Ton bis 200 MB) muss der Proxy entsprechend große Anfragen zulassen.
+
+Bisher gibt es nur den Zugang der Spielleitung; eigene Zugänge für Spieler sind geplant (siehe `docs/AUFGABEN.md`, N2).
 
 ## Funktionen
 
@@ -168,6 +215,8 @@ Wird ein eingebettetes Dokument umbenannt oder verschoben (auch mit seinem Ordne
 | `.typen.json` | eigene Kartentypen der Welt |
 
 Der Wiki-Export landet in `<Datenordner>/.export/<Welt>/`.
+
+Im Datenordner selbst liegt gegebenenfalls `.zugang.json` mit dem Zugangspasswort (als scrypt-Hash).
 
 `welten/` ist per `.gitignore` vom Repo ausgeschlossen, damit private Kampagnen nicht versehentlich veröffentlicht werden.
 

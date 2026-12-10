@@ -1,5 +1,6 @@
 // Lokaler Server: liefert die Oberfläche aus und speichert die Welten als Dateien.
-// Er lauscht nur auf 127.0.0.1 und ist damit von anderen Rechnern aus nicht erreichbar.
+// Standard ist 127.0.0.1 (nur dieser Rechner); WELTENBUCH_HOST=0.0.0.0 macht ihn im Netz erreichbar,
+// dann ist ein Passwort Pflicht (siehe zugang.mjs).
 import http from 'node:http';
 import fs from 'node:fs/promises';
 import { createReadStream } from 'node:fs';
@@ -28,11 +29,12 @@ import {
   exportWiki,
 } from './store.mjs';
 import { listePapierkorb, wiederherstellen, endgueltigLoeschen, ordnerUmbenennen, ordnerLoeschen } from './arbeitsflaeche.mjs';
+import { zugangLaden, zugangRoute, schutzAktiv, rolle } from './zugang.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DEV = process.argv.includes('--dev');
 const PORT = Number(process.env.PORT || 5178);
-const HOST = '127.0.0.1';
+const HOST = process.env.WELTENBUCH_HOST || '127.0.0.1';
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -99,6 +101,8 @@ function sendeMedium(req, res, { pfad, mime, groesse }) {
 async function handleApi(req, res, url) {
   const parts = url.pathname.split('/').filter(Boolean).map(decodeURIComponent); // ['api','welten',...]
   const [, resource, world, sub, datei] = parts;
+  if (resource === 'zugang' && parts.length === 2) return zugangRoute(req, res, send, readBody);
+  if (schutzAktiv() && !rolle(req)) throw new HttpError(401, 'Bitte anmelden');
   if (resource !== 'welten') throw new HttpError(404, 'Unbekannter Pfad');
 
   if (!world) {
@@ -198,6 +202,14 @@ async function serveStatic(req, res, url) {
   }
 }
 
+let zugang;
+try {
+  zugang = await zugangLaden(HOST);
+} catch (err) {
+  console.error(err.message);
+  process.exit(1);
+}
+
 let vite = null;
 if (DEV) {
   const { createServer } = await import('vite');
@@ -205,7 +217,7 @@ if (DEV) {
 }
 
 const server = http.createServer(async (req, res) => {
-  const url = new URL(req.url, `http://${HOST}`);
+  const url = new URL(req.url, 'http://localhost');
   try {
     if (url.pathname.startsWith('/api/')) return await handleApi(req, res, url);
     if (vite) return vite.middlewares(req, res);
@@ -218,5 +230,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`Weltenbuch läuft auf http://localhost:${PORT}  (Daten: ${DATA_DIR})`);
+  const adresse = HOST === '127.0.0.1' || HOST === '::1' ? 'localhost' : HOST.includes(':') ? `[${HOST}]` : HOST;
+  console.log(`Weltenbuch läuft auf http://${adresse}:${PORT}  (Daten: ${DATA_DIR})`);
+  console.log(zugang.schutz ? `Zugang mit Passwort (${zugang.quelle})` : 'Ohne Passwort – nur von diesem Rechner erreichbar');
 });

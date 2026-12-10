@@ -230,8 +230,21 @@ und Spieler nicht zum Tool zwingen (Papier/iPad bleibt möglich).
 „Übernimm N2.b“. Jede nennt ihre Dateien und baut nur auf den davor genannten Teilaufgaben auf.
 Reihenfolge: **N1 → N2 → N3 → N4 → N5**. N6–N9 hängen nicht davon ab.
 
-## N1 · Im Netz erreichbar und geschützt
-Heute lauscht der Server fest auf `127.0.0.1` (`server/index.mjs`, Zeile 32) und hat keinen Zugangsschutz.
+## N1 · Im Netz erreichbar und geschützt ✅
+Erledigt: `WELTENBUCH_HOST` (Standard `127.0.0.1`). `server/zugang.mjs`: Passwort aus `WELTENBUCH_PASSWORT` oder
+`<Daten>/.zugang.json` (scrypt-Hash, `npm run passwort -- <Passwort>`; Klartext geht auch). Routen `GET/POST/DELETE /api/zugang`
+(Stand, Anmelden, Abmelden); Cookie `wb_zugang` = Inhalt `{r:'dm', bis}` + HMAC, Schlüssel aus dem Passwort (neues Passwort
+meldet alle ab), 30 Tage, HttpOnly, SameSite=Lax, `Secure` bei `X-Forwarded-Proto: https`; zehn Fehlversuche je Adresse →
+15 Minuten Sperre (429). Schutz gilt, sobald ein Passwort gesetzt ist (auch auf `127.0.0.1` hinter einem Reverse-Proxy);
+ein nicht lokaler Host ohne Passwort startet nicht. Für N2 liegt die Rolle schon im Cookie (`rolle(req)` in `zugang.mjs`).
+Oberfläche: `main.tsx` fragt `/api/zugang` vor dem ersten Laden; `Anmelden.tsx` (nachgeladen, eigenes CSS) legt sich bei
+einem späteren 401 (Event `weltenbuch:abgemeldet` aus `api.ts`) über die Arbeitsfläche, offene Änderungen bleiben erhalten.
+README-Abschnitt „Auf Server/NAS betreiben“. Getestet (Testwelt, Port 5198/5199): curl (401 ohne/mit verfälschtem Cookie,
+Anmelden, Abmelden, Sperre, Bilder geschützt, lokal ohne Passwort offen, Start ohne Passwort im Netz verweigert), im Browser
+Anmelden mit falschem und richtigem Passwort sowie Ablauf während der Arbeit.
+Bekannt, nicht geändert: Kein Abmelden-Knopf in der Oberfläche (Route vorhanden). Nach erneuter Anmeldung wird die
+abgelehnte Anfrage nicht wiederholt (z. B. Papierkorb bleibt bei „Lade …“, Fehlerleiste „Bitte anmelden“ bis zum Wegklicken).
+Ursprüngliche Aufgabe: Heute lauscht der Server fest auf `127.0.0.1` (`server/index.mjs`, Zeile 32) und hat keinen Zugangsschutz.
 - **N1.a** Host per Umgebungsvariable `WELTENBUCH_HOST` (Standard bleibt `127.0.0.1`). Datei: `server/index.mjs`.
 - **N1.b** DM-Zugang: Passwort aus Umgebungsvariable oder `<Daten>/.zugang.json`, Anmeldung setzt ein Cookie. Ohne gültiges
   Cookie lehnt der Server alle `/api`-Routen ab, solange der Host nicht `127.0.0.1` ist. Dateien: `server/index.mjs`, neue `server/zugang.mjs`.
