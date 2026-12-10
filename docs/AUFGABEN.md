@@ -197,7 +197,7 @@ und Spieler nicht zum Tool zwingen (Papier/iPad bleibt möglich).
 
 **Teilaufgaben** (`N1.a`, `N1.b` …) sind so geschnitten, dass jede allein in einer kurzen Sitzung passt:
 „Übernimm N2.b“. Jede nennt ihre Dateien und baut nur auf den davor genannten Teilaufgaben auf.
-Reihenfolge: **N1 → N2 → N3 → N4 → N5**. N6, N7 und N8 hängen nicht davon ab.
+Reihenfolge: **N1 → N2 → N3 → N4 → N5**. N6–N9 hängen nicht davon ab.
 
 ## N1 · Im Netz erreichbar und geschützt
 Heute lauscht der Server fest auf `127.0.0.1` (`server/index.mjs`, Zeile 32) und hat keinen Zugangsschutz.
@@ -261,5 +261,17 @@ Laut Gespräch hat Sean-Paul damit begonnen → vor dem Start den Stand prüfen.
 - **N8.c** 3D-Ansicht: Gelände als Fläche, schräg von oben, drehen und zoomen, Umschalter 2D/3D. Neue Datei `src/components/Kartenmaler3D.tsx`.
 - **N8.d** Flüsse, Wege, Pins und Beschriftungen in 3D. Gleiche Datei.
 - **N8.e** Optional: Ich-Perspektive (umsehen von einem Punkt aus). Gleiche Datei.
+
+## N9 · Kartenmaler: Brücken automatisch einzeichnen
+Wo ein Weg (`Linie.art === 'weg'`) einen Fluss (`'fluss'`) kreuzt oder über Wasser-Gelände (Meer) führt, eine Brücke zeichnen.
+Brücken werden nur berechnet, nicht gespeichert – so bleiben sie nach dem Verschieben von Wegen/Flüssen richtig.
+- **N9.a** Reine Rechenfunktion `bruecken(daten)` in `src/kartenmaler.ts`: Schnittpunkte Weg × Fluss (Strecken-Schnitt der
+  `punkte`) plus Wegabschnitte über Meer-Zellen (Raster entlang der Strecke abtasten, zusammenhängende Wasserstücke zusammenfassen).
+  Ergebnis: Liste `{x, y, winkel, laenge}` in Zellen. Nur Linien auf sichtbaren Ebenen.
+- **N9.b** Brücke zeichnen (eigenes einfaches Symbol: Fahrbahn quer zum Wasser mit zwei Geländern), Breite aus der Wegbreite.
+  Datei: `src/components/Kartenmaler.tsx` (Linien-Darstellung um Zeile 494).
+- **N9.c** Dasselbe im PNG-Export (`pngExport`, um Zeile 409) und in der Vorschau `src/components/DokVorschau.tsx` (Linien um Zeile 425).
+- **N9.d** Optional: Brücken in den Einstellungen abschaltbar; sehr lange Wasserstrecken (z. B. über 3 km) als Fährverbindung
+  (gestrichelt) statt Brücke zeichnen.
 
 Dazu passend für **M1**: Marc pflegt seine Welt in Obsidian. Ein Obsidian-Import (Ordner mit `.md`, `[[Links]]`, Bilder) wäre ein Kandidat – ob er ihn will, wurde nicht gesagt.
