@@ -245,7 +245,7 @@ und Spieler nicht zum Tool zwingen (Papier/iPad bleibt möglich).
 
 **Teilaufgaben** (`N1.a`, `N1.b` …) sind so geschnitten, dass jede allein in einer kurzen Sitzung passt:
 „Übernimm N2.b“. Jede nennt ihre Dateien und baut nur auf den davor genannten Teilaufgaben auf.
-Reihenfolge: **N1 → N2 → N3 → N4 → N5**. N6–N9 hängen nicht davon ab. **N10** braucht N3 und N7.
+Reihenfolge: **N1 → N2 → N3 → N4 → N5**. N6–N9 hängen nicht davon ab. **N10** braucht N3 und N7. **N11** braucht N3.
 
 ## N1 · Im Netz erreichbar und geschützt ✅
 Erledigt: `WELTENBUCH_HOST` (Standard `127.0.0.1`). `server/zugang.mjs`: Passwort aus `WELTENBUCH_PASSWORT` oder
@@ -409,5 +409,26 @@ Alle Reichweiten frei einstellbar in ft; Vorgabewerte für Lichtquellen legt Sea
 - **N10.h** Optional: Erkundetes merken (schon gesehene Bereiche grau statt schwarz), gespeichert je Karte und Spieler.
 - **N10.i** Optional: Verdecken auf dem Server statt nur im Browser. Bis dahin gilt: Wer die Entwicklerwerkzeuge öffnet, kann die
   ganze Karte sehen – für eine Runde unter Freunden reicht das, das gehört aber ausdrücklich in die README.
+
+## N11 · Spieler sehen die Karte in der Editor-Darstellung
+Wunsch von Sean-Paul (10.12.2026). Heute zeigt der Spieltisch die gezeigte Karte als vereinfachte Vorschau aus
+`DokVorschau.tsx` (Kartenmaler: flache SVG-Farbfelder je Zelle; der Editor zeichnet das Gelände dagegen per Canvas mit
+`zellenZeichnen` aus `src/kartenmaler.ts`, schattiert und mit Küstenlinie). Es wird kein PNG übertragen – die Daten kommen
+schon heute gefiltert vom Server (N3, „nur DM“ aus N3.d entfernt). Ziel: Spieler sehen dieselbe Darstellung wie die
+Spielleitung im Werkzeug, nur schreibgeschützt und nur mit den freigegebenen Teilen.
+- **N11.a** Nur-Lesen-Modus im Kartenmaler: Prop (z. B. `nurLesen`), dann ohne Werkzeugleiste, Gelände-Palette, Ebenen- und
+  Eigenschaften-Panel, Rückgängig, Titelfeld, PNG/Zeigen/Löschen; kein `useAutoSpeichern` (Spieler dürfen nicht speichern,
+  der Server lehnt es mit 403 ab). Verschieben und Zoomen, Maßstab bleiben. Datei: `src/components/Kartenmaler.tsx`.
+- **N11.b** Dasselbe für die Bildkarte (Bild, Pins, Zonen in Editor-Optik, ohne Liste/Panel/Werkzeuge). Datei: `src/components/Bildkarte.tsx`.
+- **N11.c** Spieltisch nutzt bei Bildkarte und Kartenmaler diesen Modus statt `DokVorschau` + `ZoomFlaeche`, mit den
+  gefilterten Daten aus `/tisch` (Spieler: vom Server, DM-Vorschau: `wikiDokument`). Die Werkzeuge als nachgeladene Chunks
+  (`React.lazy`), damit der Spieltisch klein bleibt. Kommt neuer Stand per Abfrage, Ansicht (Zoom/Ausschnitt) behalten.
+  Datei: `src/components/Spieltisch.tsx`.
+- **N11.d** Doppelklick auf einen Pin mit verknüpfter Karte öffnet sie im Spieltisch, wenn sie für Spieler sichtbar ist
+  (Namen verborgener Karten sind dort schon „…“). Gleiche Dateien.
+- **N11.e** Optional: Der PNG-Export des Kartenmalers bekommt die Wahl „wie für Spieler“ (ohne „nur DM“, Regel `ohneNurDm`).
+  Datei: `src/components/Kartenmaler.tsx`.
+Vor dem Start klären: Sollen Wiki und statischer Export ebenfalls die Editor-Darstellung bekommen? Die Vorschauen dort
+sind bewusst reines SVG ohne JavaScript (Export, siehe J) – der Canvas des Editors ginge im Export so nicht.
 
 Dazu passend für **M1**: Marc pflegt seine Welt in Obsidian. Ein Obsidian-Import (Ordner mit `.md`, `[[Links]]`, Bilder) wäre ein Kandidat – ob er ihn will, wurde nicht gesagt.
