@@ -21,7 +21,8 @@ Lokales, quelloffenes Worldbuilding-Werkzeug (Vorbild: vvd.world). UI und Code-B
 - `src/bloecke.ts` + `components/Bloecke.tsx`, `DokVorschau.tsx`, `BlockEinfuegen.tsx` – Blöcke im Kartentext
   (`{{dok:…}}`, `{{medien:…}}`, `:::notiz … :::`). Neues Werkzeug → auch eine Vorschau in `DokVorschau.tsx` ergänzen.
 - `docs/BAUPLAN.md` – Funktionsliste mit Status und Reihenfolge der Ausbaustufen.
-- `docs/AUFGABEN.md` – offene Aufgaben A–J mit gemeinsamen Regeln für parallele Sitzungen.
+- `docs/STAND.md` – was fertig ist und wie es gebaut ist (Aufbau, Adressen, API, Zugang/Rollen, Datenablage).
+- `docs/AUFGABEN.md` – offene Aufgaben (L8, M1–M3, N3–N10) mit gemeinsamen Regeln.
 
 ## Regeln
 - Private Kampagnendaten (`welten/`, `transkripte/`, `sitzungen/`, `*_Kompendium.md`, `vvd_Eingabe.md`) nie committen – stehen in `.gitignore`.
