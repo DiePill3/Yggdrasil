@@ -1,12 +1,13 @@
 # Weltenbuch – Stand der Entwicklung
 
-Stand: 12.12.2026, Branch `feat/grundversion` (Basis: Commit `a76ae2b` „Doku: Paket N10“).
+Stand: 12.12.2026, Branch `feat/grundversion` (Basis: Commit `e4079e2`, nach N3).
 Diese Datei hält fest, **was fertig ist und wie es gebaut ist**. Bedienung, Tastenkürzel und Datenformat für Nutzer
 stehen in der [README](../README.md), offene Arbeit in [AUFGABEN.md](AUFGABEN.md), der Funktionsvergleich mit
 dem Vorbild in [BAUPLAN.md](BAUPLAN.md).
 
-Die ausführlichen Abschlussberichte aller erledigten Pakete (was getestet, was behoben wurde) stehen in der
-früheren Fassung der Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
+Technische Kurznotizen je erledigtem Paket (Funktionsnamen, Sonderfälle) stehen in [TECHNIK.md](TECHNIK.md).
+Die ausführlichen Abschlussberichte bis N2 (was getestet, was behoben wurde) stehen in der früheren Fassung der
+Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 
 ---
 
@@ -25,9 +26,12 @@ früheren Fassung der Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | Blöcke in Karten (Werkzeug-Vorschauen, Medien, Hinweiskästen) | J, L4–L6 | ✅ |
 | Im Netz erreichbar, Passwortschutz, Abmelden | N1 | ✅ |
 | Rollen Spielleitung/Spieler, Einladungslink, Spieltisch | N2 | ✅ |
+| Karte für Spieler freigeben, Ebenen und Einträge „nur DM“ | N3 | ✅ |
 | Sichtbarkeitsregeln nur einmal im Code | L8 | ⬜ |
+| Anfrage nach Neuanmeldung wiederholen | L9 | ⬜ |
 | Weitere Importformate, Daggerheart, Call of Cthulhu | M1–M3 | ⬜ |
-| Spieltisch-Ausbau: Karte zeigen, eigener Bogen, Würfeln, verschachtelte Karten, Stempel, 3D, Brücken, Sicht | N3–N10 | ⬜ |
+| Spieltisch-Ausbau: eigener Bogen, Würfeln, verschachtelte Karten, Stempel, 3D, Brücken, Sicht, Editor-Darstellung | N4–N11 | ⬜ |
+| Kartenmaler schöner, Ortsgrafiken | N12 | ⬜ |
 
 ## 2. Aufbau
 
@@ -44,7 +48,7 @@ früheren Fassung der Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | `server/store.mjs` | Dateispeicher: Welten, Karten (`normalizeMeta` stellt alte Karten um), Dokumente, Medien, Vorlagen, Typen, Export |
 | `server/arbeitsflaeche.mjs` | Papierkorb (verschieben, auflisten, wiederherstellen, endgültig löschen), Ordner umbenennen/löschen |
 | `server/zugang.mjs` | Passwort, Anmelde-Cookie, Fehlversuch-Sperre, `sitzung(req)`; als Skript: `npm run passwort` |
-| `server/spieler.mjs` | Spieler je Welt, Einladungsschlüssel, Server-Filter `weltFuerSpieler` |
+| `server/spieler.mjs` | Spieler je Welt, Einladungsschlüssel, Server-Filter `weltFuerSpieler`, `ohneNurDm` |
 | `src/main.tsx` | Einstieg: prüft den Zugang, meldet per Einladungslink an, wählt Arbeitsfläche, Wiki oder Spieltisch |
 | `src/App.tsx` | Arbeitsfläche: Zustand, Ansichten, Adresse, Tabs, geteilte Ansicht, Tastenkürzel |
 | `src/types.ts` | Kartentypen, Eigenschaften, `Dokument`, `DokArt`, `DOK_ARTEN` |
@@ -56,6 +60,7 @@ früheren Fassung der Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | `src/vorlagen.ts`, `abschnitte.ts`, `links.ts`, `eigeneTypen.ts`, `arbeitsflaeche.ts` | Kartenvorlagen, `## `-Abschnitte, `[[Wikilinks]]`, eigene Typen, Arbeitsflächen-Hilfen |
 | `src/components/` | Oberfläche (Karten, Seitenleiste, Dialoge, Werkzeuge, `DokVorschau`, `Bloecke`, Wiki, Spieltisch, Anmelden) |
 | `src/components/useAutoSpeichern.ts` | Autospeichern der Werkzeuge: nicht beim bloßen Öffnen, sofort beim Schließen |
+| `src/components/ZeigenKnopf.tsx`, `ZoomFlaeche.tsx` | „Den Spielern zeigen“ in Bildkarte/Kartenmaler; zoom- und verschiebbare Fläche am Spieltisch |
 | `src/components/useSchmal.ts` | misst die Breite der Zeichenfläche, klappt Panels in schmalen Flächen ein |
 | `scripts/import-markdown.mjs` | Markdown-Import |
 
@@ -68,6 +73,7 @@ früheren Fassung der Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | `#/<Welt>/~/<Dokument-ID>` | Werkzeug-Dokument |
 | `#/<Welt>/~graph[/<Karten-ID>]` | Welt-Graph, optional mit Fokus |
 | `#/wiki/<Welt>[/…]` | Wiki (Lesemodus) |
+| `#/spiel/<Welt>/~karte` | Spieltisch: die Karte, die die Spielleitung gerade zeigt |
 | `#/spiel/<Welt>[/<Karten-ID>]` | Spieltisch; mit `?s=<Schlüssel>` meldet der Link einen Spieler an, der Schlüssel wird sofort aus der Adresse entfernt |
 
 ## 4. API
@@ -88,9 +94,10 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 | `…/vorlagen` | GET, PUT, DELETE `?id=` | eigene Kartenvorlagen |
 | `…/typen` | GET, PUT | eigene Kartentypen |
 | `…/spieler` | GET, PUT, DELETE `?id=` | Spieler verwalten (nur Spielleitung; `neuerSchluessel: true` macht den alten Link ungültig) |
+| `…/tisch` | GET, PUT | gezeigte Karte: Spielleitung setzt sie, Spieler bekommen das gefilterte Dokument oder `gezeigt: null` |
 | `…/export` | POST | Wiki-Export schreiben |
 
-## 5. Zugang und Rollen (N1, N2)
+## 5. Zugang, Rollen und Spieltisch (N1–N3)
 
 - **Ohne Passwort** lauscht der Server nur lokal (`127.0.0.1`), und jeder ist Spielleitung. Ein nicht lokaler Host
   (`WELTENBUCH_HOST`) ohne Passwort startet nicht.
@@ -105,6 +112,10 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
   Spieler sehen nur ihre Welt und nur Bilder, die etwas Sichtbares benutzt.
 - **Oberfläche:** Spieler landen am Spieltisch (`Spieltisch.tsx`, baut auf den Wiki-Komponenten auf) mit
   „Mein Charakter“. Die Spielleitung verwaltet Spieler über „🎲 Spieler“ (`SpielerDialog.tsx`) und hat eine Spieltisch-Vorschau.
+- **Karte zeigen (N3):** „Den Spielern zeigen“ in Bildkarte und Kartenmaler schreibt `{gezeigt, seit}` nach
+  `.tisch.json`; beim Umbenennen/Verschieben zieht der Eintrag mit. Der Spieltisch fragt bei sichtbarem Tab alle 3 s nach
+  und zeigt die Karte schreibgeschützt (`DokVorschau` in `ZoomFlaeche`). Ebenen und Einträge mit `nurDm` entfernt
+  `ohneNurDm` – auf dem Server vor dem Schwärzen, im Browser über `wikiDokument`.
 - **Achtung:** Die Sichtbarkeitsregeln stehen heute zweimal im Code (`src/wiki.ts` und `server/spieler.mjs`).
   Eine geänderte Regel muss an beiden Stellen nachgezogen werden, bis L8 erledigt ist.
 
@@ -122,6 +133,7 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
     .vorlagen/<name>.json      eigene Kartenvorlagen
     .typen.json                eigene Kartentypen
     .spieler.json              eingeladene Spieler
+    .tisch.json                gerade gezeigte Karte am Spieltisch
 ```
 
 ## 7. Was in den Paketen gebaut wurde (Kurzfassung)
@@ -148,13 +160,16 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
   Video und Ton hochladen (bis 200 MB, gestreamt, Range); Doku aufgeräumt.
 - **N1:** Host per `WELTENBUCH_HOST`, Passwortschutz, Anmeldeseite (`Anmelden.tsx`), „🔒 Abmelden“, README-Abschnitt „Auf Server/NAS betreiben“.
 - **N2:** Spieler, Einladungslink, Server-Filter, Spieltisch, Spieler-Dialog, README-Abschnitt „Spieler einladen“.
+- **N3:** Karte für Spieler freigeben (Route `tisch`, `ZeigenKnopf`, Spieltisch-Ansicht `~karte`, Abfrage alle 3 s), Ebenen und Einträge „nur DM“.
 
 ## 8. Bekannte Einschränkungen
 
-- Nach erneuter Anmeldung wird die abgelehnte Anfrage nicht wiederholt.
+- Nach erneuter Anmeldung wird die abgelehnte Anfrage nicht wiederholt (L9).
 - `[[Links]]` auf verborgene Karten bleiben im Text für Spieler als Name stehen (wie im Wiki).
 - Der Einladungslink lässt sich nur über HTTPS oder auf localhost in die Zwischenablage kopieren.
 - Die Hilfsmodule der Werkzeuge bleiben im Start-Chunk, weil die Kartenansicht sie braucht.
 - Der Spieltisch zeigt einen zugeordneten Charakterbogen (Dokument) noch nicht (kommt mit N4.a).
 - Sichtbarkeitsregeln doppelt im Code (L8).
+- Am Spieltisch erscheinen Änderungen an der gezeigten Karte nach bis zu ~6 s; es lässt sich nur eine Karte gleichzeitig zeigen.
+- Der Spieltisch zeigt Karten als flache Vorschau statt in der Darstellung des Editors (N11). Der PNG-Export des Kartenmalers enthält auch „nur DM“-Inhalte.
 - Bewusst weggelassen: Konten im eigentlichen Sinn, Veröffentlichen über einen Dienst, Werkstatt für eigene Werkzeuge.
