@@ -1,4 +1,4 @@
-# Weltenbuch
+# Yggdrasil
 
 Ein lokales, quelloffenes Worldbuilding-Werkzeug für Pen-&-Paper-Kampagnen.
 Alle Daten bleiben auf deinem Rechner – als lesbare Markdown-Dateien in einem Ordner.
