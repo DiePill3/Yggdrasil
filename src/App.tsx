@@ -224,7 +224,7 @@ export default function App() {
     aktivesDok?.titel ??
     (ansicht.art === 'graph' ? 'Welt-Graph' : ansicht.art === 'papierkorb' ? 'Papierkorb' : '');
   useEffect(() => {
-    document.title = [titelTeil, welt, 'Weltenbuch'].filter(Boolean).join(' – ');
+    document.title = [titelTeil, welt, 'Yggdrasil'].filter(Boolean).join(' – ');
   }, [titelTeil, welt]);
   const baeume = useMemo(
     () =>
@@ -1045,7 +1045,7 @@ export default function App() {
             ☰
           </button>
         )}
-        <span className="logo">📖 Weltenbuch</span>
+        <span className="logo">📖 Yggdrasil</span>
         <select value={welt} onChange={(e) => wechsleWelt(e.target.value)} aria-label="Welt wählen">
           {welten.length === 0 && <option value="">– keine Welt –</option>}
           {welten.map((w) => (
@@ -1125,7 +1125,7 @@ export default function App() {
         {!welt ? (
           <main className="inhalt">
             <div className="leer">
-              <h2>Willkommen im Weltenbuch</h2>
+              <h2>Willkommen bei Yggdrasil</h2>
               <p>Lege eine erste Welt an, um loszulegen.</p>
               <button onClick={weltAnlegen}>+ Welt anlegen</button>
             </div>

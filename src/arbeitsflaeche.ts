@@ -75,11 +75,13 @@ function speicherbar(a: Ansicht): Ansicht {
   return a.card.id ? { art: 'card', id: a.card.id } : { art: 'leer' };
 }
 
-const SPEICHER = 'weltenbuch:';
+const SPEICHER = 'yggdrasil:';
+/** Vorgänger-Name: gespeicherte Tabs, zuletzt Geöffnetes usw. werden beim ersten Lesen übernommen. */
+const SPEICHER_ALT = 'weltenbuch:';
 
 function lies<T>(schluessel: string): T | null {
   try {
-    const roh = localStorage.getItem(SPEICHER + schluessel);
+    const roh = localStorage.getItem(SPEICHER + schluessel) ?? localStorage.getItem(SPEICHER_ALT + schluessel);
     return roh ? (JSON.parse(roh) as T) : null;
   } catch {
     return null;

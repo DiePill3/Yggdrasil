@@ -1,5 +1,5 @@
 // Zugangsschutz für den Betrieb im Netz (Server/NAS).
-// Passwort aus WELTENBUCH_PASSWORT oder <Daten>/.zugang.json ({ "passwort": "scrypt$…" oder Klartext }).
+// Passwort aus YGGDRASIL_PASSWORT (früher WELTENBUCH_PASSWORT) oder <Daten>/.zugang.json ({ "passwort": "scrypt$…" oder Klartext }).
 // Eine Anmeldung setzt ein signiertes Cookie; der Schlüssel hängt am Passwort, ein neues Passwort meldet alle ab.
 //
 // Als Befehl: `npm run passwort -- <neues Passwort>` schreibt den scrypt-Hash nach <Daten>/.zugang.json.
@@ -42,9 +42,11 @@ function lesePasswort(wert) {
  */
 export async function zugangLaden(host) {
   let quelle = null;
-  if (process.env.WELTENBUCH_PASSWORT) {
-    passwort = lesePasswort(process.env.WELTENBUCH_PASSWORT);
-    quelle = 'Umgebungsvariable WELTENBUCH_PASSWORT';
+  // YGGDRASIL_PASSWORT, ersatzweise der alte Name WELTENBUCH_PASSWORT
+  const envName = process.env.YGGDRASIL_PASSWORT ? 'YGGDRASIL_PASSWORT' : process.env.WELTENBUCH_PASSWORT ? 'WELTENBUCH_PASSWORT' : '';
+  if (envName) {
+    passwort = lesePasswort(process.env[envName]);
+    quelle = `Umgebungsvariable ${envName}`;
   } else {
     try {
       const json = JSON.parse(await fs.readFile(DATEI, 'utf8'));
@@ -57,12 +59,13 @@ export async function zugangLaden(host) {
   if (!passwort && !LOKAL.has(host)) {
     throw new Error(
       `Der Server soll auf ${host} lauschen, aber es ist kein Passwort gesetzt.\n` +
-        `Setze WELTENBUCH_PASSWORT oder lege eines an mit: npm run passwort -- <Passwort>`,
+        `Setze YGGDRASIL_PASSWORT oder lege eines an mit: npm run passwort -- <Passwort>`,
     );
   }
   // Ohne Passwort ist jeder DM; Spieler-Cookies (Einladungslink) brauchen trotzdem einen Schlüssel – er gilt bis zum Neustart.
   schluessel = passwort
-    ? crypto.createHash('sha256').update('weltenbuch-zugang\0' + passwort.wert).digest()
+    ? // Kennung aus dem alten Namen bleibt, sonst wären nach der Umbenennung alle abgemeldet
+      crypto.createHash('sha256').update('weltenbuch-zugang\0' + passwort.wert).digest()
     : crypto.randomBytes(32);
   return { schutz: !!passwort, quelle };
 }

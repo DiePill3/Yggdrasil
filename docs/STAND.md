@@ -1,4 +1,4 @@
-# Weltenbuch – Stand der Entwicklung
+# Yggdrasil – Stand der Entwicklung
 
 Stand: 12.12.2026, Branch `feat/grundversion` (Basis: Commit `e4079e2`, nach N3).
 Diese Datei hält fest, **was fertig ist und wie es gebaut ist**. Bedienung, Tastenkürzel und Datenformat für Nutzer
@@ -52,7 +52,7 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | `src/main.tsx` | Einstieg: prüft den Zugang, meldet per Einladungslink an, wählt Arbeitsfläche, Wiki oder Spieltisch |
 | `src/App.tsx` | Arbeitsfläche: Zustand, Ansichten, Adresse, Tabs, geteilte Ansicht, Tastenkürzel |
 | `src/types.ts` | Kartentypen, Eigenschaften, `Dokument`, `DokArt`, `DOK_ARTEN` |
-| `src/api.ts` | Aufrufe der Server-Routen; meldet 401 als Event `weltenbuch:abgemeldet` |
+| `src/api.ts` | Aufrufe der Server-Routen; meldet 401 als Event `yggdrasil:abgemeldet` |
 | `src/bloecke.ts` | Erkennen der Blöcke `{{dok:…}}`, `{{medien:…}}`, `:::notiz …` im Kartentext |
 | `src/wiki.ts`, `src/wikiExport.ts` | Sichtbarkeitsregeln fürs Wiki, statischer Export |
 | `src/spiel.ts` | Spieltisch-Adresse, Einladungslink |
@@ -100,8 +100,8 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 ## 5. Zugang, Rollen und Spieltisch (N1–N3)
 
 - **Ohne Passwort** lauscht der Server nur lokal (`127.0.0.1`), und jeder ist Spielleitung. Ein nicht lokaler Host
-  (`WELTENBUCH_HOST`) ohne Passwort startet nicht.
-- **Passwort** aus `WELTENBUCH_PASSWORT` oder `<Daten>/.zugang.json` (scrypt-Hash, `npm run passwort -- <Passwort>`).
+  (`YGGDRASIL_HOST`) ohne Passwort startet nicht.
+- **Passwort** aus `YGGDRASIL_PASSWORT` oder `<Daten>/.zugang.json` (scrypt-Hash, `npm run passwort -- <Passwort>`).
   Sobald es gesetzt ist, gilt der Schutz immer, auch lokal hinter einem Reverse-Proxy.
 - **Cookie** `wb_zugang`: Inhalt plus HMAC, Schlüssel aus dem Passwort (ein neues Passwort meldet alle ab), 30 Tage,
   HttpOnly, SameSite=Lax, `Secure` bei `X-Forwarded-Proto: https`. Nach zehn Fehlversuchen je Adresse folgt eine 15-Minuten-Sperre.
@@ -122,7 +122,7 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 ## 6. Datenablage
 
 ```
-<Daten>/                       Standard welten/, sonst WELTENBUCH_DATA (per .gitignore ausgeschlossen)
+<Daten>/                       Standard welten/, sonst YGGDRASIL_DATA (per .gitignore ausgeschlossen)
   .zugang.json                 Passwort-Hash (optional)
   .export/<Welt>/              statischer Wiki-Export
   <Welt>/
@@ -158,7 +158,7 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 - **L1–L7:** Zeitstrahl-Beschriftungen kürzen statt überlappen; Beziehungsbaum setzt neue Knoten an eine freie Stelle;
   Panels klappen in schmalen Flächen ein (`useSchmal`); Strg+S nach Block-Dialog; Vorschauen mit Blatt-Reitern;
   Video und Ton hochladen (bis 200 MB, gestreamt, Range); Doku aufgeräumt.
-- **N1:** Host per `WELTENBUCH_HOST`, Passwortschutz, Anmeldeseite (`Anmelden.tsx`), „🔒 Abmelden“, README-Abschnitt „Auf Server/NAS betreiben“.
+- **N1:** Host per `YGGDRASIL_HOST`, Passwortschutz, Anmeldeseite (`Anmelden.tsx`), „🔒 Abmelden“, README-Abschnitt „Auf Server/NAS betreiben“.
 - **N2:** Spieler, Einladungslink, Server-Filter, Spieltisch, Spieler-Dialog, README-Abschnitt „Spieler einladen“.
 - **N3:** Karte für Spieler freigeben (Route `tisch`, `ZeigenKnopf`, Spieltisch-Ansicht `~karte`, Abfrage alle 3 s), Ebenen und Einträge „nur DM“.
 

@@ -1,7 +1,7 @@
 # Bauplan: Funktionsumfang nach dem Vorbild von vvd
 
 Stand: 09.12.2026. Grundlage ist ein Rundgang durch die vvd-Desktop-App (Free-Plan).
-Das Aussehen und alle Texte im Weltenbuch sind eigene; übernommen wird der **Funktionsumfang**.
+Das Aussehen und alle Texte in Yggdrasil sind eigene; übernommen wird der **Funktionsumfang**.
 
 Legende: ✅ fertig · 🚧 in Arbeit · ⬜ geplant · ➖ bewusst weggelassen (nur online sinnvoll)
 
@@ -9,7 +9,7 @@ Legende: ✅ fertig · 🚧 in Arbeit · ⬜ geplant · ➖ bewusst weggelassen 
 
 ## 1. Grundgerüst
 
-| Funktion | vvd | Weltenbuch |
+| Funktion | vvd | Yggdrasil |
 |---|---|---|
 | Mehrere Welten, Welt wechseln | Weltauswahl oben links | ✅ |
 | Seitenleiste mit Ordnern, aufklappbar | ja | ✅ |
@@ -28,7 +28,7 @@ Legende: ✅ fertig · 🚧 in Arbeit · ⬜ geplant · ➖ bewusst weggelassen 
 
 ## 2. Karten (Cards)
 
-| Funktion | vvd | Weltenbuch |
+| Funktion | vvd | Yggdrasil |
 |---|---|---|
 | Typen: Charakter, Ökologie, Ereignis, Fraktion, Gegenstand, Ort, Überlieferung, Spezies | ja | ✅ |
 | Untertypen (z. B. Charakter → Held, Bösewicht, Magier, Gottheit, Titan, Bürger, Rebell, Amtsträger, Überlebender, Jäger, Heiler) | ja | ✅ |
@@ -52,7 +52,7 @@ Magiesystem, Kultur, Historisches Ereignis, Quest, Sitzung, Beziehung, Charakter
 
 ## 3. Werkzeuge
 
-| Werkzeug | vvd | Weltenbuch |
+| Werkzeug | vvd | Yggdrasil |
 |---|---|---|
 | **Zeitstrahl:** Ereignisse (Zeitpunkt) und Zeiträume (Epochen), zoombar, Hand-/Auswahlwerkzeug | ja | ✅ |
 | Zeitstrahl-Einstellungen: Genauigkeit (Jahr/Monat/Tag), Datumsbereich, eigene Jahreszählung/Zeitalter, Monate, Tage & Wochen, Monde, Banner | ja | ✅ |
@@ -79,9 +79,9 @@ Magiesystem, Kultur, Historisches Ereignis, Quest, Sitzung, Beziehung, Charakter
 Aus dem Gespräch vom 10.12.2026: ein Werkzeug mit zwei Seiten, für einen kleinen Kreis auf eigenem Server/NAS.
 Offene Pakete: `AUFGABEN.md`, Technik des Erledigten: `TECHNIK.md`.
 
-| Funktion | Weltenbuch |
+| Funktion | Yggdrasil |
 |---|---|
-| Im Netz erreichbar, DM-Anmeldung | ✅ `WELTENBUCH_HOST`, Passwort + Cookie (N1) |
+| Im Netz erreichbar, DM-Anmeldung | ✅ `YGGDRASIL_HOST`, Passwort + Cookie (N1) |
 | Spieler mit Einladungslink, Spieler sehen nur Freigegebenes | ✅ `.spieler.json`, Server-Filter, Spieltisch (N2) |
 | DM zeigt den Spielern eine Karte (Bildkarte/Kartenmaler) | ✅ `.tisch.json`, „Den Spielern zeigen“, Spieltisch fragt alle 3 s nach (N3.a–c) |
 | Ebenen bzw. einzelne Pins „nur DM“ | ✅ `nurDm` an Ebenen und Einträgen, Server- und Wiki-Filter (N3.d) |

@@ -1,4 +1,4 @@
-# Weltenbuch – Hinweise für Claude
+# Yggdrasil – Hinweise für Claude
 
 Lokales Worldbuilding-Werkzeug mit offenem Quellcode (Vorbild: vvd.world), Lizenz MIT + Commons Clause (Verkaufen verboten). UI und Code-Bezeichner auf Deutsch.
 

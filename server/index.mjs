@@ -1,5 +1,5 @@
 // Lokaler Server: liefert die Oberfläche aus und speichert die Welten als Dateien.
-// Standard ist 127.0.0.1 (nur dieser Rechner); WELTENBUCH_HOST=0.0.0.0 macht ihn im Netz erreichbar,
+// Standard ist 127.0.0.1 (nur dieser Rechner); YGGDRASIL_HOST=0.0.0.0 macht ihn im Netz erreichbar,
 // dann ist ein Passwort Pflicht (siehe zugang.mjs).
 import http from 'node:http';
 import fs from 'node:fs/promises';
@@ -37,7 +37,7 @@ import { spielerListe, spielerSpeichern, spielerLoeschen, spielerAnfrage } from 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DEV = process.argv.includes('--dev');
 const PORT = Number(process.env.PORT || 5178);
-const HOST = process.env.WELTENBUCH_HOST || '127.0.0.1';
+const HOST = process.env.YGGDRASIL_HOST || process.env.WELTENBUCH_HOST || '127.0.0.1';
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -257,6 +257,6 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, HOST, () => {
   const adresse = HOST === '127.0.0.1' || HOST === '::1' ? 'localhost' : HOST.includes(':') ? `[${HOST}]` : HOST;
-  console.log(`Weltenbuch läuft auf http://${adresse}:${PORT}  (Daten: ${DATA_DIR})`);
+  console.log(`Yggdrasil läuft auf http://${adresse}:${PORT}  (Daten: ${DATA_DIR})`);
   console.log(zugang.schutz ? `Zugang mit Passwort (${zugang.quelle})` : 'Ohne Passwort – nur von diesem Rechner erreichbar');
 });

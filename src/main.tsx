@@ -112,7 +112,7 @@ function Wurzel() {
     return (
       <div className="leer">
         <h2>Server nicht erreichbar</h2>
-        <p>Läuft der Weltenbuch-Server? Seite neu laden, sobald er wieder läuft.</p>
+        <p>Läuft der Yggdrasil-Server? Seite neu laden, sobald er wieder läuft.</p>
       </div>
     );
   if (stand === 'einladung')

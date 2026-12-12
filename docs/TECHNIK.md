@@ -25,9 +25,9 @@ Kurzfassung erledigter Pakete (früher in `AUFGABEN.md`). Funktionsstand: [BAUPL
 - Auslieferung aus `.bilder` gestreamt mit `Accept-Ranges`/206/416 (`sendeMedium`).
 
 ## Zugang (N1, `server/zugang.mjs`)
-- `WELTENBUCH_HOST` (Standard `127.0.0.1`). Passwort aus `WELTENBUCH_PASSWORT` oder `<Daten>/.zugang.json` (scrypt, `npm run passwort -- <PW>`).
+- `YGGDRASIL_HOST` (Standard `127.0.0.1`). Passwort aus `YGGDRASIL_PASSWORT` oder `<Daten>/.zugang.json` (scrypt, `npm run passwort -- <PW>`).
 - `GET/POST/DELETE /api/zugang`; Cookie `wb_zugang` = Inhalt + HMAC (Schlüssel aus Passwort), 30 Tage, HttpOnly, SameSite=Lax, `Secure` bei `X-Forwarded-Proto: https`. 10 Fehlversuche je Adresse → 15 min Sperre (429). Nicht lokaler Host ohne Passwort startet nicht.
-- Oberfläche: `main.tsx` fragt `/api/zugang` vorab; `Anmelden.tsx` legt sich bei 401 (Event `weltenbuch:abgemeldet`) über die Fläche; `AbmeldenKnopf.tsx` nur mit Passwort.
+- Oberfläche: `main.tsx` fragt `/api/zugang` vorab; `Anmelden.tsx` legt sich bei 401 (Event `yggdrasil:abgemeldet`) über die Fläche; `AbmeldenKnopf.tsx` nur mit Passwort.
 
 ## Spieler (N2, `server/spieler.mjs`)
 - `.spieler.json` `{id, name, schluessel, charakter?}`; Routen `GET/PUT/DELETE /api/welten/:w/spieler` (nur DM, `neuerSchluessel: true` macht alten Link ungültig).

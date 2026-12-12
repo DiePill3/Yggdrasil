@@ -36,7 +36,7 @@ export default function Anmelden({
   return (
     <div className="anmelden-hintergrund">
       <form className="anmelden" onSubmit={absenden}>
-        <h1>📖 Weltenbuch</h1>
+        <h1>📖 Yggdrasil</h1>
         <p className="anmelden-hinweis">
           {abgelaufen ? 'Die Anmeldung ist abgelaufen. Bitte erneut anmelden.' : 'Bitte mit dem Passwort der Spielleitung anmelden.'}
         </p>

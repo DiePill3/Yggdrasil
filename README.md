@@ -1,4 +1,4 @@
-# Weltenbuch
+# Yggdrasil
 
 Ein lokales Worldbuilding-Werkzeug mit offenem Quellcode für Pen-&-Paper-Kampagnen.
 Alle Daten bleiben auf deinem Rechner – als lesbare Markdown- und JSON-Dateien in einem Ordner.
@@ -25,19 +25,21 @@ Dann im Browser <http://localhost:5178> öffnen. Der Server lauscht standardmä�
 Umgebungsvariablen:
 
 - `PORT` – anderer Port als 5178.
-- `WELTENBUCH_DATA` – anderer Datenordner als `welten/`.
-- `WELTENBUCH_HOST` – Adresse, auf der der Server lauscht (Standard `127.0.0.1`).
-- `WELTENBUCH_PASSWORT` – Zugangspasswort (statt `.zugang.json`).
+- `YGGDRASIL_DATA` – anderer Datenordner als `welten/`.
+- `YGGDRASIL_HOST` – Adresse, auf der der Server lauscht (Standard `127.0.0.1`).
+- `YGGDRASIL_PASSWORT` – Zugangspasswort (statt `.zugang.json`).
+
+Die früheren Namen `WELTENBUCH_DATA`, `WELTENBUCH_HOST` und `WELTENBUCH_PASSWORT` (vor der Umbenennung in Yggdrasil) gelten weiter, wenn die neue Variable nicht gesetzt ist.
 
 Beispiel (PowerShell) für eine Testwelt auf eigenem Port:
 
 ```powershell
-$env:PORT = '5190'; $env:WELTENBUCH_DATA = 'C:\Temp\weltenbuch-test'; npm run dev
+$env:PORT = '5190'; $env:YGGDRASIL_DATA = 'C:\Temp\yggdrasil-test'; npm run dev
 ```
 
 ## Auf Server/NAS betreiben
 
-Für eine kleine Runde kann das Weltenbuch auf einem eigenen Server oder NAS laufen. Dafür den Build nutzen
+Für eine kleine Runde kann Yggdrasil auf einem eigenen Server oder NAS laufen. Dafür den Build nutzen
 (`npm run build`, dann `npm start`), nicht den Entwicklungsmodus.
 
 1. **Passwort setzen.** Entweder einmalig als scrypt-Hash in `<Datenordner>/.zugang.json` speichern:
@@ -46,13 +48,13 @@ Für eine kleine Runde kann das Weltenbuch auf einem eigenen Server oder NAS lau
    npm run passwort -- 'mein langes Passwort'
    ```
 
-   oder beim Start über die Umgebungsvariable `WELTENBUCH_PASSWORT` übergeben (die Variable gewinnt über die Datei).
+   oder beim Start über die Umgebungsvariable `YGGDRASIL_PASSWORT` übergeben (die Variable gewinnt über die Datei).
    Ein neues Passwort gilt nach einem Neustart und meldet alle angemeldeten Browser ab.
-2. **Host freigeben.** `WELTENBUCH_HOST=0.0.0.0` lauscht auf allen Netzwerkschnittstellen (`::` für IPv6).
+2. **Host freigeben.** `YGGDRASIL_HOST=0.0.0.0` lauscht auf allen Netzwerkschnittstellen (`::` für IPv6).
    Ohne Passwort startet der Server dann nicht.
 
    ```powershell
-   $env:WELTENBUCH_HOST = '0.0.0.0'; $env:WELTENBUCH_DATA = 'D:\weltenbuch-daten'; npm start
+   $env:YGGDRASIL_HOST = '0.0.0.0'; $env:YGGDRASIL_DATA = 'D:\yggdrasil-daten'; npm start
    ```
 
 3. **Anmelden.** Der Browser zeigt die Anmeldeseite; nach der Anmeldung gilt sie 30 Tage (Cookie `wb_zugang`,
@@ -69,7 +71,7 @@ Proxy auf `http://127.0.0.1:5178` zeigen lassen. Der Proxy sollte `X-Forwarded-P
 bekommt das Cookie zusätzlich das `Secure`-Merkmal. Beispiel für Caddy:
 
 ```
-weltenbuch.example.org {
+yggdrasil.example.org {
     reverse_proxy 127.0.0.1:5178
 }
 ```
@@ -175,7 +177,7 @@ Die Kürzel wirken nicht, während in ein Eingabefeld getippt wird.
 
 ## Daten
 
-Jede Welt ist ein Ordner im Datenordner (Standard `welten/`, sonst `WELTENBUCH_DATA`).
+Jede Welt ist ein Ordner im Datenordner (Standard `welten/`, sonst `YGGDRASIL_DATA`).
 Ordner in der App sind Unterordner auf der Festplatte.
 
 **Karten** sind Markdown-Dateien mit YAML-Kopf:
@@ -218,7 +220,7 @@ Text mit **Markdown** und [[Links]].
 :::
 ```
 
-Wird ein eingebettetes Dokument umbenannt oder verschoben (auch mit seinem Ordner), passt das Weltenbuch die `{{dok:…}}`-Zeilen der Karten an.
+Wird ein eingebettetes Dokument umbenannt oder verschoben (auch mit seinem Ordner), passt Yggdrasil die `{{dok:…}}`-Zeilen der Karten an.
 
 **Versteckte Dateien und Ordner einer Welt:**
 
@@ -253,4 +255,4 @@ Liest eine Karten-Anleitung im Markdown-Format (Abschnitte mit `### Name`, `- **
 
 ## Lizenz
 
-MIT mit „Commons Clause“ – siehe [LICENSE](LICENSE). Nutzen, Ändern und kostenloses Weitergeben sind erlaubt, auch beruflich. **Verkaufen ist verboten**: weder die App selbst noch ein Produkt oder Dienst (z. B. Hosting oder Support gegen Geld), dessen Wert im Wesentlichen aus Weltenbuch stammt.
+MIT mit „Commons Clause“ – siehe [LICENSE](LICENSE). Nutzen, Ändern und kostenloses Weitergeben sind erlaubt, auch beruflich. **Verkaufen ist verboten**: weder die App selbst noch ein Produkt oder Dienst (z. B. Hosting oder Support gegen Geld), dessen Wert im Wesentlichen aus Yggdrasil stammt.

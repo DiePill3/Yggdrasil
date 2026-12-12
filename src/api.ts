@@ -14,7 +14,7 @@ async function call<T>(method: string, url: string, body?: unknown): Promise<T> 
 }
 
 /** Event, wenn der Server eine Anfrage mangels Anmeldung ablehnt (main.tsx zeigt dann die Anmeldung). */
-export const ABGEMELDET = 'weltenbuch:abgemeldet';
+export const ABGEMELDET = 'yggdrasil:abgemeldet';
 
 function fehlerAus(res: Response, data: { fehler?: string }) {
   if (res.status === 401 && !res.url.endsWith('/api/zugang')) window.dispatchEvent(new Event(ABGEMELDET));

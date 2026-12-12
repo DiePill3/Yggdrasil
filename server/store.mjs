@@ -4,7 +4,7 @@ import path from 'node:path';
 import YAML from 'yaml';
 import { inPapierkorb } from './arbeitsflaeche.mjs';
 
-export const DATA_DIR = path.resolve(process.env.WELTENBUCH_DATA || 'welten');
+export const DATA_DIR = path.resolve(process.env.YGGDRASIL_DATA || process.env.WELTENBUCH_DATA || 'welten');
 export const TRASH = '.papierkorb';
 
 export class HttpError extends Error {
