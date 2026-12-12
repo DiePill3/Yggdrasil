@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from './api';
 import { buildBacklinks, buildIndex } from './links';
 import type { Card, DokArt, Dokument, Meta, Typ, Welt } from './types';
@@ -10,7 +10,6 @@ import CardView from './components/CardView';
 import CardEditor from './components/CardEditor';
 import NeueKarteDialog from './components/NeueKarteDialog';
 import VorlagenDialog from './components/VorlagenDialog';
-import Beziehungsbaum from './components/Beziehungsbaum';
 import BaumEinrichten from './components/BaumEinrichten';
 import KontextMenue from './components/KontextMenue';
 import type { MenuePunkt } from './components/KontextMenue';
@@ -19,20 +18,15 @@ import Startseite from './components/Startseite';
 import Papierkorb from './components/Papierkorb';
 import TabLeiste from './components/TabLeiste';
 import { baumDaten, bezuegeFuerKarte, neuerBaum } from './baum';
-import Bildkarte from './components/Bildkarte';
 import { bildkartenDaten, bildkartenFokusSetzen, bildkartenFuerKarte, neueBildkarte } from './bildkarte';
-import WeltGraph from './components/WeltGraph';
-import Zeitstrahl from './components/Zeitstrahl';
-import Leinwand from './components/Leinwand';
-import Notizen from './components/Notizen';
-import Charakterbogen5e from './components/Charakterbogen5e';
-import Wertblock5e from './components/Wertblock5e';
-import Kartenmaler from './components/Kartenmaler';
 import { neueMalkarte } from './kartenmaler';
 import WikiKnoepfe from './components/WikiKnoepfe';
 import type { EigenerTyp } from './eigeneTypen';
 import { typenAnwenden } from './eigeneTypen';
 import { gmListe, istGmAbschnitt } from './wiki';
+import { dokIdsErsetzen } from './bloecke';
+import AbmeldenKnopf from './components/AbmeldenKnopf';
+import { SpielerKnopf } from './components/SpielerDialog';
 import { neuerZeitstrahl, zeitBezuegeFuerKarte, zeitstrahlDaten } from './zeitstrahl';
 import type { Ansicht, Arbeit, Seite, Ziel } from './arbeitsflaeche';
 import {
@@ -45,6 +39,23 @@ import {
   zielAusSchluessel,
   zielSchluessel,
 } from './arbeitsflaeche';
+
+// Werkzeuge und Welt-Graph erst laden, wenn sie geöffnet werden (kleinerer Start-Chunk).
+const Beziehungsbaum = lazy(() => import('./components/Beziehungsbaum'));
+const Bildkarte = lazy(() => import('./components/Bildkarte'));
+const WeltGraph = lazy(() => import('./components/WeltGraph'));
+const Zeitstrahl = lazy(() => import('./components/Zeitstrahl'));
+const Leinwand = lazy(() => import('./components/Leinwand'));
+const Notizen = lazy(() => import('./components/Notizen'));
+const Charakterbogen5e = lazy(() => import('./components/Charakterbogen5e'));
+const Wertblock5e = lazy(() => import('./components/Wertblock5e'));
+const Kartenmaler = lazy(() => import('./components/Kartenmaler'));
+
+const Laedt = () => (
+  <div className="leer">
+    <p>Wird geladen …</p>
+  </div>
+);
 
 /** Adresse: #/<Welt>/<Karten-ID>, #/<Welt>/~/<Dokument-ID> oder #/<Welt>/~graph[/<Karten-ID>] */
 function readHash() {
@@ -213,7 +224,7 @@ export default function App() {
     aktivesDok?.titel ??
     (ansicht.art === 'graph' ? 'Welt-Graph' : ansicht.art === 'papierkorb' ? 'Papierkorb' : '');
   useEffect(() => {
-    document.title = [titelTeil, welt, 'Weltenbuch'].filter(Boolean).join(' – ');
+    document.title = [titelTeil, welt, 'Yggdrasil'].filter(Boolean).join(' – ');
   }, [titelTeil, welt]);
   const baeume = useMemo(
     () =>
@@ -530,6 +541,19 @@ export default function App() {
     });
   }
 
+  /** Hält eingebettete Blöcke ({{dok:…}}) in Karten aktuell, wenn sich Dokument-IDs ändern. */
+  async function dokVerweiseAnpassen(...wechsel: ((id: string) => string)[]) {
+    if (!wechsel.length) return;
+    const f = (id: string) => wechsel.reduce((x, g) => g(x), id);
+    // frisch laden: Karten-IDs können sich beim Ordner-Umbenennen mitgeändert haben
+    const { cards } = await api.welt(welt);
+    for (const c of cards) {
+      if (!c.text.includes('{{dok:')) continue;
+      const text = dokIdsErsetzen(c.text, f);
+      if (text !== c.text) await api.speichern(welt, { ...c, text });
+    }
+  }
+
   const ordnerPrefix = (von: string, nach: string) => (id: string) => (id.startsWith(von + '/') ? nach + id.slice(von.length) : id);
 
   const umbenennenFertig = async (z: Ziel, name: string | null) => {
@@ -549,10 +573,12 @@ export default function App() {
         if (!d) return;
         const neu = await api.dokumentSpeichern(welt, { ...d, titel: name });
         idsErsetzen((id) => (id === d.id ? neu.id : id), 'dok', true);
+        await dokVerweiseAnpassen((id) => (id === d.id ? neu.id : id));
       } else {
         const eltern = z.pfad.split('/').slice(0, -1).join('/');
         const nach = await api.ordnerUmbenennen(welt, z.pfad, eltern ? `${eltern}/${name}` : name);
         idsErsetzen(ordnerPrefix(z.pfad, nach.pfad), undefined, true);
+        await dokVerweiseAnpassen(ordnerPrefix(z.pfad, nach.pfad));
       }
       await ladeWelt(welt);
     } catch (e) {
@@ -571,6 +597,7 @@ export default function App() {
     const ziele = ohneEnthaltene(verschieben ?? []);
     setVerschieben(null);
     setAuswahl(new Set());
+    const wechsel: ((id: string) => string)[] = [];
     try {
       for (const z of ziele) {
         if (z.art === 'karte') {
@@ -583,14 +610,18 @@ export default function App() {
           if (!d || d.ordner === ziel) continue;
           const neu = await api.dokumentSpeichern(welt, { ...d, ordner: ziel });
           idsErsetzen((id) => (id === d.id ? neu.id : id), 'dok', true);
+          wechsel.push((id) => (id === d.id ? neu.id : id));
         } else {
           const name = z.pfad.split('/').pop()!;
           const nach = ziel ? `${ziel}/${name}` : name;
           if (nach === z.pfad) continue;
           const r = await api.ordnerUmbenennen(welt, z.pfad, nach);
           idsErsetzen(ordnerPrefix(z.pfad, r.pfad), undefined, true);
+          wechsel.push(ordnerPrefix(z.pfad, r.pfad));
         }
       }
+      // erst nach allen Verschiebungen: einmal frisch laden und alle Blöcke anpassen
+      await dokVerweiseAnpassen(...wechsel);
     } catch (e) {
       melde(e);
     }
@@ -803,6 +834,7 @@ export default function App() {
         onMouseDownCapture={() => setFokus(seite)}
         onFocusCapture={() => setFokus(seite)}
       >
+        <Suspense fallback={<Laedt />}>
         {a.art === 'leer' && (
           <Startseite
             welt={welt}
@@ -849,6 +881,7 @@ export default function App() {
             baumBezuege={baumBezuegeFuer(card)}
             zeitBezuege={zeitBezuegeFuer(card)}
             onDokOeffnen={(id) => setAnsicht({ art: 'dok', id, schluessel: id })}
+            dokumente={daten.dokumente}
             bildkartenBezuege={bildkartenBezuegeFuer(card)}
             onBildkarteOeffnen={(id, markId) => {
               bildkartenFokusSetzen(id, markId);
@@ -975,6 +1008,7 @@ export default function App() {
             card={a.card}
             ordner={daten.ordner}
             alleCards={daten.cards}
+            dokumente={daten.dokumente}
             vorlagen={alleVorlagen}
             onSpeichern={speichern}
             onAbbrechen={() => setAnsicht(a.card.id ? { art: 'card', id: a.card.id } : { art: 'leer' })}
@@ -983,6 +1017,7 @@ export default function App() {
             onFehler={melde}
           />
         )}
+        </Suspense>
       </main>
     );
   };
@@ -1010,7 +1045,7 @@ export default function App() {
             ☰
           </button>
         )}
-        <span className="logo">📖 Weltenbuch</span>
+        <span className="logo">📖 Yggdrasil</span>
         <select value={welt} onChange={(e) => wechsleWelt(e.target.value)} aria-label="Welt wählen">
           {welten.length === 0 && <option value="">– keine Welt –</option>}
           {welten.map((w) => (
@@ -1047,6 +1082,8 @@ export default function App() {
           </button>
         )}
         <WikiKnoepfe welt={welt} cards={daten.cards} typen={eigeneTypen} onTypenGeaendert={() => ladeWelt(welt)} onFehler={melde} />
+        <SpielerKnopf welt={welt} daten={daten} onFehler={melde} />
+        <AbmeldenKnopf onFehler={melde} />
       </header>
 
       {fehler && (
@@ -1088,7 +1125,7 @@ export default function App() {
         {!welt ? (
           <main className="inhalt">
             <div className="leer">
-              <h2>Willkommen im Weltenbuch</h2>
+              <h2>Willkommen bei Yggdrasil</h2>
               <p>Lege eine erste Welt an, um loszulegen.</p>
               <button onClick={weltAnlegen}>+ Welt anlegen</button>
             </div>

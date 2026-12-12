@@ -1,0 +1,28 @@
+.anmelden-hintergrund {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: var(--bg);
+}
+.anmelden {
+  width: 100%;
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+  background: var(--panel);
+  border: 1px solid var(--rand);
+  border-radius: 10px;
+}
+.anmelden h1 { margin: 0; font-size: 1.5em; text-align: center; }
+.anmelden-hinweis { margin: 0; color: var(--leise); text-align: center; }
+.anmelden label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; }
+.anmelden input { font-weight: 400; }
+.anmelden-fehler { margin: 0; color: var(--fehlt); }
+.anmelden button { padding: 7px 10px; }
+.anmelden button:disabled { opacity: 0.6; cursor: default; }

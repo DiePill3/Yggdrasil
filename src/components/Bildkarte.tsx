@@ -16,6 +16,8 @@ import {
 } from '../bildkarte';
 import '../styles/bildkarte.css';
 import { useAutoSpeichern } from './useAutoSpeichern';
+import { useSchmal } from './useSchmal';
+import ZeigenKnopf from './ZeigenKnopf';
 
 interface Props {
   welt: string;
@@ -65,6 +67,10 @@ export default function Bildkarte(p: Props) {
   /** Gerade angelegte Markierung – nur dann springt der Fokus ins Beschriftungsfeld */
   const [neuId, setNeuId] = useState<string | null>(null);
   const flaeche = useRef<SVGSVGElement>(null);
+  // Schmale Fläche: Ebenen-Liste eingeklappt starten (bei Breitenwechsel neu gesetzt)
+  const rumpf = useRef<HTMLDivElement>(null);
+  const schmal = useSchmal(rumpf);
+  useEffect(() => setListeOffen(!schmal), [schmal]);
   const dateiWahl = useRef<HTMLInputElement>(null);
   const zug = useRef<Zug | null>(null);
 
@@ -391,6 +397,12 @@ export default function Bildkarte(p: Props) {
     }
   };
 
+  const ebeneNurDm = (id: string) =>
+    setDaten((d) => ({ ...d, ebenen: d.ebenen.map((x) => (x.id === id ? { ...x, nurDm: !x.nurDm || undefined } : x)) }));
+  /** Nur für die Spielleitung: selbst markiert oder auf einer „nur DM“-Ebene */
+  const dmEbenen = useMemo(() => new Set(daten.ebenen.filter((e) => e.nurDm).map((e) => e.id)), [daten.ebenen]);
+  const istNurDm = (m: { nurDm?: boolean; ebene: string }) => !!m.nurDm || dmEbenen.has(m.ebene);
+
   // ---------- Darstellung ----------
   const alleMarkierungen: Markierung[] = useMemo(
     () => [...daten.zonen.map((z) => ({ art: 'zone' as const, ...z })), ...daten.pins.map((x) => ({ art: 'pin' as const, ...x }))],
@@ -428,7 +440,7 @@ export default function Bildkarte(p: Props) {
     const name = markierungName(z);
     const fehlt = z.karte && !p.resolve(z.karte);
     return (
-      <g key={z.id} className={'bk-zone' + (istGewaehlt ? ' gewaehlt' : '')}>
+      <g key={z.id} className={'bk-zone' + (istGewaehlt ? ' gewaehlt' : '') + (istNurDm(z) ? ' bk-nur-dm' : '')}>
         <polygon
           points={z.punkte.map((x) => x.join(',')).join(' ')}
           fill={z.farbe}
@@ -491,12 +503,12 @@ export default function Bildkarte(p: Props) {
     return (
       <g
         key={pin.id}
-        className={'bk-pin' + (istGewaehlt ? ' gewaehlt' : '') + (fehlt ? ' fehlt' : '')}
+        className={'bk-pin' + (istGewaehlt ? ' gewaehlt' : '') + (fehlt ? ' fehlt' : '') + (istNurDm(pin) ? ' bk-nur-dm' : '')}
         transform={`translate(${pin.x},${pin.y}) scale(${inv})`}
         onPointerDown={(e) => markierungDown(e, { art: 'pin', ...pin })}
         onDoubleClick={() => pin.karte && p.onKarteOeffnen(pin.karte)}
       >
-        {hinweisTitel(pin) && <title>{hinweisTitel(pin)}</title>}
+        {(hinweisTitel(pin) || istNurDm(pin)) && <title>{[hinweisTitel(pin), istNurDm(pin) && 'Nur für die Spielleitung'].filter(Boolean).join(' · ')}</title>}
         <path className="bk-pin-form" d="M0 0 C-5 -10 -15 -16 -15 -27 A15 15 0 1 1 15 -27 C15 -16 5 -10 0 0 Z" fill={pin.farbe} />
         <circle cy={-27} r={11} className="bk-pin-innen" />
         <text y={-22} textAnchor="middle" className="bk-pin-symbol">
@@ -541,6 +553,15 @@ export default function Bildkarte(p: Props) {
     setEntwurf([]);
     setAuswahl({ art: m.art, id: m.id });
     markierungZentrieren({ art: m.art, id: m.id });
+  };
+
+  // Schmal: Liste und Eigenschaften-Panel nie gleichzeitig, sonst decken sie die Karte ab
+  const listeSichtbar = listeOffen && !(schmal && gewaehlt);
+  const listeUmschalten = () => {
+    if (schmal && gewaehlt) {
+      setAuswahl(null);
+      setListeOffen(true);
+    } else setListeOffen(!listeOffen);
   };
 
   const panelKarte = (m: Pin | Zone, aendern: (a: Partial<Pin & Zone>) => void) => (
@@ -596,9 +617,14 @@ export default function Bildkarte(p: Props) {
           {daten.ebenen.map((e) => (
             <option key={e.id} value={e.id}>
               {e.name}
+              {e.nurDm ? ' 🔒' : ''}
             </option>
           ))}
         </select>
+      </label>
+      <label className="mini-check" title="Spieler, Wiki und Export sehen diese Markierung nicht">
+        <input type="checkbox" checked={!!m.nurDm} onChange={(e) => aendern({ nurDm: e.target.checked || undefined })} /> 🔒 Nur für die Spielleitung
+        {!m.nurDm && dmEbenen.has(m.ebene) && <span className="leise"> (die Ebene ist es schon)</span>}
       </label>
     </>
   );
@@ -611,19 +637,20 @@ export default function Bildkarte(p: Props) {
         <span className={'speicher-status ' + status}>
           {status === 'gespeichert' ? '✓ gespeichert' : status === 'speichert' ? 'speichert …' : '● ungespeichert'}
         </span>
-        <button onClick={() => setListeOffen(!listeOffen)} className={listeOffen ? 'aktiv' : ''} title="Ebenen und Markierungen">
+        <button onClick={listeUmschalten} className={listeSichtbar ? 'aktiv' : ''} title="Ebenen und Markierungen">
           ☰ Markierungen
         </button>
         <button onClick={() => dateiWahl.current?.click()} disabled={laedt} title="Bild hochladen oder ersetzen">
           🖼️ {daten.bild ? 'Bild ersetzen' : 'Bild hochladen'}
         </button>
+        <ZeigenKnopf welt={p.welt} dokument={p.dokument} onFehler={p.onFehler} />
         <button className="gefahr" onClick={p.onLoeschen} title="Bildkarte in den Papierkorb">
           🗑️
         </button>
         <input ref={dateiWahl} type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden onChange={bildGewaehlt} />
       </div>
 
-      <div className="werkzeug-rumpf">
+      <div ref={rumpf} className={'werkzeug-rumpf' + (schmal ? ' bk-schmal' : '')}>
         <svg
           ref={flaeche}
           className={'bk-flaeche werkzeug-' + werkzeug}
@@ -670,13 +697,23 @@ export default function Bildkarte(p: Props) {
           </div>
         )}
 
-        {listeOffen && (
+        {!listeSichtbar && daten.bild && (
+          <button className="bk-liste-knopf" onClick={listeUmschalten} title="Ebenen und Markierungen ausklappen">
+            ☰
+          </button>
+        )}
+        {listeSichtbar && (
           <aside className="bk-liste">
             <div className="bk-liste-kopf">
               <h3>Ebenen</h3>
-              <button onClick={ebeneNeu} title="Neue Ebene">
-                +
-              </button>
+              <span>
+                <button onClick={ebeneNeu} title="Neue Ebene">
+                  +
+                </button>
+                <button className="bk-klein" onClick={() => setListeOffen(false)} title="Liste einklappen">
+                  «
+                </button>
+              </span>
             </div>
             <input type="search" placeholder="Markierung suchen …" value={filter} onChange={(e) => setFilter(e.target.value)} />
             {daten.ebenen.map((e) => {
@@ -695,6 +732,13 @@ export default function Bildkarte(p: Props) {
                       <input type="radio" name="bk-aktiv" checked={aktEbene === e.id} onChange={() => setAktEbene(e.id)} />
                       <span onDoubleClick={() => ebeneUmbenennen(e)}>{e.name}</span>
                     </label>
+                    <button
+                      className={'bk-klein bk-dm' + (e.nurDm ? ' aktiv' : '')}
+                      onClick={() => ebeneNurDm(e.id)}
+                      title={e.nurDm ? 'Nur für die Spielleitung – Spieler, Wiki und Export sehen diese Ebene nicht. Klicken: für alle' : 'Für alle sichtbar. Klicken: nur für die Spielleitung'}
+                    >
+                      {e.nurDm ? '🔒' : '🔓'}
+                    </button>
                     <button className="bk-klein" onClick={() => ebeneUmbenennen(e)} title="Umbenennen">
                       ✎
                     </button>
@@ -714,6 +758,7 @@ export default function Bildkarte(p: Props) {
                               {m.art === 'pin' ? m.symbol : '⬠'}
                             </span>
                             {markierungName(m) || <i className="leise">ohne Namen</i>}
+                            {m.nurDm && <span title="Nur für die Spielleitung"> 🔒</span>}
                           </button>
                           {m.karte && (
                             <button

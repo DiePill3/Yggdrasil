@@ -4,7 +4,7 @@ import path from 'node:path';
 import YAML from 'yaml';
 import { inPapierkorb } from './arbeitsflaeche.mjs';
 
-export const DATA_DIR = path.resolve(process.env.WELTENBUCH_DATA || 'welten');
+export const DATA_DIR = path.resolve(process.env.YGGDRASIL_DATA || process.env.WELTENBUCH_DATA || 'welten');
 export const TRASH = '.papierkorb';
 
 export class HttpError extends Error {
@@ -225,7 +225,10 @@ export async function saveDokument(world, dok) {
   await fs.mkdir(path.dirname(target), { recursive: true });
   const merker = { ...(dok.angeheftet ? { angeheftet: true } : {}), ...(dok.verborgen ? { verborgen: true } : {}) };
   await fs.writeFile(target, JSON.stringify({ art: dok.art, titel, ...merker, daten: dok.daten ?? {} }, null, 1), 'utf8');
-  if (oldId && oldId !== newId) await fs.rm(path.join(root, oldId + DOK_ENDUNG), { force: true });
+  if (oldId && oldId !== newId) {
+    await fs.rm(path.join(root, oldId + DOK_ENDUNG), { force: true });
+    await tischUmziehen(world, (id) => (id === oldId ? newId : id));
+  }
   return { id: newId, ordner, art: dok.art, titel, ...merker, daten: dok.daten ?? {} };
 }
 
@@ -254,15 +257,73 @@ export async function saveImage(world, name, dataUrl) {
   return datei;
 }
 
-export async function readImage(world, datei) {
+// ---------- Video und Ton (liegen mit im Ordner .bilder) ----------
+
+/** Erlaubte Endungen für Video und Ton; die Endungen passen zu medienArt() in src/bloecke.ts. */
+export const MEDIEN_MIME = {
+  mp4: 'video/mp4',
+  webm: 'video/webm',
+  ogv: 'video/ogg',
+  mov: 'video/quicktime',
+  mp3: 'audio/mpeg',
+  ogg: 'audio/ogg',
+  oga: 'audio/ogg',
+  wav: 'audio/wav',
+  m4a: 'audio/mp4',
+  flac: 'audio/flac',
+};
+/** Größte erlaubte Video-/Tondatei */
+export const MEDIEN_MAX = 200 * 1024 * 1024;
+
+/**
+ * Speichert eine Video- oder Tondatei aus dem Rohdaten-Strom der Anfrage. Die Art wird an der Endung des
+ * Dateinamens erkannt (Browser melden etwa bei .wav/.m4a/.flac uneinheitliche MIME-Typen).
+ */
+export async function saveMedium(world, name, strom) {
+  const root = worldDir(world);
+  if (!(await exists(root))) throw new HttpError(404, 'Welt nicht gefunden');
+  const roh = String(name || '');
+  const ext = path.extname(roh).slice(1).toLowerCase();
+  if (!MEDIEN_MIME[ext]) throw new HttpError(400, 'Nur MP4, WEBM, OGV, MOV, MP3, OGG, OGA, WAV, M4A oder FLAC');
+  const datei = `${Date.now()}-${slugify(roh.replace(/\.[^.]+$/, '') || 'medium')}.${ext}`;
+  const dir = path.join(root, '.bilder');
+  await fs.mkdir(dir, { recursive: true });
+  const ziel = path.join(dir, datei);
+  const fh = await fs.open(ziel, 'wx');
+  let groesse = 0;
+  try {
+    for await (const c of strom) {
+      groesse += c.length;
+      if (groesse > MEDIEN_MAX) throw new HttpError(413, `Datei zu groß (höchstens ${MEDIEN_MAX / 1024 / 1024} MB)`);
+      await fh.write(c);
+    }
+  } catch (err) {
+    await fh.close();
+    await fs.rm(ziel, { force: true });
+    throw err;
+  }
+  await fh.close();
+  if (!groesse) {
+    await fs.rm(ziel, { force: true });
+    throw new HttpError(400, 'Leere Datei');
+  }
+  return datei;
+}
+
+/** Pfad, MIME-Typ und Größe einer Datei aus .bilder (Bild, Video oder Ton) – zum Ausliefern mit Range. */
+export async function mediumInfo(world, datei) {
   const name = cleanRel(datei);
   if (name.includes('/')) throw new HttpError(400, 'Ungültiger Dateiname');
   const ext = path.extname(name).slice(1).toLowerCase();
-  if (!BILD_MIME[ext]) throw new HttpError(400, 'Kein Bild');
+  const mime = BILD_MIME[ext] || MEDIEN_MIME[ext];
+  if (!mime) throw new HttpError(400, 'Kein Bild, Video oder Ton');
+  const pfad = path.join(worldDir(world), '.bilder', name);
   try {
-    return { daten: await fs.readFile(path.join(worldDir(world), '.bilder', name)), mime: BILD_MIME[ext] };
+    const st = await fs.stat(pfad);
+    if (!st.isFile()) throw new Error();
+    return { pfad, mime, groesse: st.size };
   } catch {
-    throw new HttpError(404, 'Bild nicht gefunden');
+    throw new HttpError(404, 'Datei nicht gefunden');
   }
 }
 
@@ -372,4 +433,36 @@ export async function exportWiki(world, dateien, bilder) {
     }
   }
   return ziel;
+}
+
+// ---------- Spieltisch: welche Karte die Spielleitung gerade zeigt (Datei .tisch.json) ----------
+
+const TISCH = '.tisch.json';
+
+/** { gezeigt: Dok-ID | null, seit?: Zeitstempel } – fehlt die Datei, wird nichts gezeigt. */
+export async function tischLesen(world) {
+  try {
+    const j = JSON.parse(await fs.readFile(path.join(worldDir(world), TISCH), 'utf8'));
+    return typeof j?.gezeigt === 'string' && j.gezeigt ? { gezeigt: j.gezeigt, seit: Number(j.seit) || 0 } : { gezeigt: null };
+  } catch {
+    return { gezeigt: null };
+  }
+}
+
+/** Zeigt ein Werkzeug-Dokument am Spieltisch (oder nichts bei null). */
+export async function tischSchreiben(world, gezeigt) {
+  const root = worldDir(world);
+  if (!(await exists(root))) throw new HttpError(404, 'Welt nicht gefunden');
+  const t = gezeigt ? { gezeigt: cleanRel(String(gezeigt)), seit: Date.now() } : { gezeigt: null };
+  if (t.gezeigt && !(await exists(path.join(root, t.gezeigt + DOK_ENDUNG)))) throw new HttpError(404, 'Dokument nicht gefunden');
+  await fs.writeFile(path.join(root, TISCH), JSON.stringify(t) + '\n', 'utf8');
+  return t;
+}
+
+/** Nach Umbenennen/Verschieben eines Dokuments oder Ordners: gezeigte ID nachziehen. */
+export async function tischUmziehen(world, wechsel) {
+  const t = await tischLesen(world);
+  if (!t.gezeigt) return;
+  const neu = wechsel(t.gezeigt);
+  if (neu !== t.gezeigt) await fs.writeFile(path.join(worldDir(world), TISCH), JSON.stringify({ ...t, gezeigt: neu }) + '\n', 'utf8');
 }

@@ -1,0 +1,103 @@
+/* Blöcke in Karten (Werkzeug-Dokumente, Medien, Hinweise). Gilt in der Arbeitsfläche und im Wiki;
+   im Wiki stehen die Farben in --w-*, in der Arbeitsfläche in --*. */
+.blk-folge { display: flex; flex-direction: column; gap: 12px; }
+.blk-folge > * { min-width: 0; }
+
+.blk {
+  border: 1px solid var(--w-rand, var(--rand));
+  border-radius: 10px;
+  background: var(--w-panel, var(--panel));
+  overflow: hidden;
+}
+.blk-kopf {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--w-rand, var(--rand));
+  background: var(--w-akzent-hell, var(--akzent-hell));
+  font-size: .92em;
+}
+.blk-titel { font-weight: 600; }
+.blk-oeffnen { margin-left: auto; }
+.blk-fehlt .blk-kopf { border-bottom: none; color: var(--fehlt, #b23b3b); background: none; }
+.blk-leise { color: var(--w-leise, var(--leise)); font-size: .9em; }
+.blk-leer { padding: 18px; text-align: center; color: var(--w-leise, var(--leise)); font-style: italic; }
+
+.blk-rumpf { padding: 6px; }
+.blk-svg { display: block; width: 100%; height: 360px; }
+.blk-art-zeitstrahl .blk-svg { height: auto; max-height: 360px; }
+.blk-art-kartenmaler .blk-svg, .blk-art-bildkarte .blk-svg { height: 420px; }
+
+/* Beziehungsbaum mit mehreren Blättern: Reiter ohne JavaScript (Radio + Label + Fläche) */
+.blk-blaetter { display: flex; flex-wrap: wrap; gap: 4px; }
+.blk-blaetter > input { position: absolute; opacity: 0; pointer-events: none; }
+.blk-blaetter > label { order: 1; cursor: pointer; padding: 2px 10px; border: 1px solid var(--w-rand, var(--rand)); border-radius: 999px; font-size: .88em; }
+.blk-blaetter > label small { color: var(--w-leise, var(--leise)); }
+.blk-blaetter > input:checked + label { background: var(--w-akzent-hell, var(--akzent-hell)); border-color: var(--w-akzent, var(--akzent)); font-weight: 600; }
+.blk-blaetter > input:focus-visible + label { outline: 2px solid var(--w-akzent, var(--akzent)); outline-offset: 1px; }
+.blk-blatt { order: 2; width: 100%; display: none; }
+.blk-blaetter > input:checked + label + .blk-blatt { display: block; }
+.blk-art-beziehungsbaum .blk-blaetter .blk-svg { height: 330px; }
+
+/* Textfarben im SVG folgen dem Farbschema */
+.blk-text { fill: var(--w-text, var(--text)); }
+.blk .blk-leise { fill: var(--w-leise, var(--leise)); }
+.blk-gitter { stroke: var(--w-rand, var(--rand)); stroke-width: 1; }
+.blk-halo { fill: #2b2620; paint-order: stroke; stroke: #fffdf9; stroke-width: 3px; stroke-linejoin: round; font-weight: 600; }
+.blk-knoten { fill: var(--w-panel, var(--panel)); stroke: var(--w-akzent, var(--akzent)); stroke-width: 2; }
+.blk-notiz { fill: #f3e3a1; stroke: #d8c27a; stroke-width: 1.5; }
+.blk-rahmen { fill: var(--w-text, var(--text)); fill-opacity: .03; stroke: var(--w-leise, var(--leise)); stroke-width: 1.5; stroke-dasharray: 6 4; }
+
+/* HTML in der Leinwand-Vorschau */
+.blk-fo { width: 100%; height: 100%; overflow: hidden; padding: 6px; box-sizing: border-box; white-space: pre-wrap; word-break: break-word; font-size: 14px; line-height: 1.3; color: var(--w-text, var(--text)); }
+.blk-fo-mitte { display: flex; align-items: center; justify-content: center; text-align: center; }
+.blk-fo-notiz { color: #2b2620; border-radius: 4px; box-shadow: 0 2px 6px #0002; padding: 10px; }
+.blk-fo-karte { border: 1px solid var(--w-rand, var(--rand)); border-radius: 8px; background: var(--w-panel, var(--panel)); font-weight: 600; }
+
+/* Notizen */
+.blk-zettel-raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; padding: 4px; }
+.blk-zettel { position: relative; color: #2b2620; border-radius: 6px; padding: 10px 12px; font-size: .9em; white-space: pre-wrap; word-break: break-word; box-shadow: 0 1px 4px #0002; min-height: 60px; }
+.blk-nadel { position: absolute; top: -6px; right: 4px; }
+.blk-mehr { align-self: center; padding: 6px; }
+
+/* 5e */
+.blk-bogen { padding: 6px 8px; display: flex; flex-direction: column; gap: 8px; }
+.blk-bogen-kopf { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.blk-bogen-kopf strong { font-size: 1.15em; }
+.blk-bogen-werte { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.blk-bogen-werte b { color: var(--w-leise, var(--leise)); font-weight: 600; margin-right: 2px; }
+.blk-attribute { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; text-align: center; }
+.blk-attribute div { border: 1px solid var(--w-rand, var(--rand)); border-radius: 8px; padding: 4px 2px; display: flex; flex-direction: column; }
+.blk-attribute span { font-size: 1.2em; font-weight: 600; }
+.blk-attribute small { color: var(--w-leise, var(--leise)); }
+.blk-liste { margin: 0; padding-left: 18px; }
+.blk-wertblock { max-height: 520px; overflow: auto; }
+.blk-wertblock .fe-wb { margin: 0 auto; }
+
+/* Medien */
+.blk-medien { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.blk-medien img, .blk-medien video { max-width: 100%; max-height: 480px; border-radius: 8px; }
+.blk-medien audio { width: 100%; max-width: 520px; }
+.blk-medien figcaption { color: var(--w-leise, var(--leise)); font-size: .9em; font-style: italic; text-align: center; }
+.blk-video-rahmen { position: relative; width: 100%; max-width: 720px; aspect-ratio: 16 / 9; }
+.blk-video-rahmen iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 8px; }
+
+/* Hinweise */
+.blk-hinweis { border-left: 4px solid var(--blk-farbe); background: color-mix(in srgb, var(--blk-farbe) 10%, transparent); border-radius: 6px; padding: 8px 12px; }
+.blk-hinweis > div:last-child > :last-child { margin-bottom: 0; }
+.blk-hinweis > div > :first-child { margin-top: 0; }
+.blk-hinweis-titel { font-weight: 600; margin-bottom: 4px; }
+.blk-hinweis-notiz { --blk-farbe: #3a7dc0; }
+.blk-hinweis-tipp { --blk-farbe: #3f8f4f; }
+.blk-hinweis-warnung { --blk-farbe: #d9822b; }
+.blk-hinweis-zitat { --blk-farbe: #8a7d6b; font-style: italic; }
+
+/* Editor: Block-Leiste unter einem Abschnitt */
+.blk-einfuegen { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-top: 4px; }
+.blk-dialog-liste { display: flex; flex-direction: column; gap: 4px; max-height: 50vh; overflow: auto; margin: 8px 0; }
+.blk-dialog-liste button { text-align: left; display: flex; gap: 8px; align-items: center; }
+.blk-dialog-liste button small { margin-left: auto; color: var(--leise); }
+.blk-dialog-reihe { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 6px 0; }
+.blk-dialog-reihe input[type='text'], .blk-dialog-reihe input:not([type]) { flex: 1; min-width: 180px; }

@@ -370,3 +370,27 @@ export function zeitBezuegeFuerKarte(
         out.push({ dokId: z.id, dokTitel: z.titel, eintrag: e.titel || e.karte, zeit: eintragZeitText(z.daten.kalender, e), farbe: e.farbe });
   return out;
 }
+
+/**
+ * Abstand jedes Ereignisses zum nächsten Nachbarn in derselben Spur (in Pixeln, Infinity = keiner).
+ * Damit werden Beschriftungen dicht liegender Ereignisse gekürzt, statt einander zu überdecken.
+ */
+export function nachbarAbstaende(punkte: { id: string; spur: string; x: number }[]): Map<string, { links: number; rechts: number }> {
+  const out = new Map<string, { links: number; rechts: number }>();
+  const nachSpur = new Map<string, { id: string; x: number }[]>();
+  for (const p of punkte) {
+    const liste = nachSpur.get(p.spur) ?? [];
+    liste.push(p);
+    nachSpur.set(p.spur, liste);
+  }
+  for (const liste of nachSpur.values()) {
+    liste.sort((a, b) => a.x - b.x);
+    liste.forEach((p, i) =>
+      out.set(p.id, {
+        links: i > 0 ? p.x - liste[i - 1].x : Infinity,
+        rechts: i < liste.length - 1 ? liste[i + 1].x - p.x : Infinity,
+      }),
+    );
+  }
+  return out;
+}

@@ -1,7 +1,7 @@
 # Bauplan: Funktionsumfang nach dem Vorbild von vvd
 
 Stand: 09.12.2026. Grundlage ist ein Rundgang durch die vvd-Desktop-App (Free-Plan).
-Das Aussehen und alle Texte im Weltenbuch sind eigene; übernommen wird der **Funktionsumfang**.
+Das Aussehen und alle Texte in Yggdrasil sind eigene; übernommen wird der **Funktionsumfang**.
 
 Legende: ✅ fertig · 🚧 in Arbeit · ⬜ geplant · ➖ bewusst weggelassen (nur online sinnvoll)
 
@@ -9,7 +9,7 @@ Legende: ✅ fertig · 🚧 in Arbeit · ⬜ geplant · ➖ bewusst weggelassen 
 
 ## 1. Grundgerüst
 
-| Funktion | vvd | Weltenbuch |
+| Funktion | vvd | Yggdrasil |
 |---|---|---|
 | Mehrere Welten, Welt wechseln | Weltauswahl oben links | ✅ |
 | Seitenleiste mit Ordnern, aufklappbar | ja | ✅ |
@@ -23,11 +23,12 @@ Legende: ✅ fertig · 🚧 in Arbeit · ⬜ geplant · ➖ bewusst weggelassen 
 | Import „von überall“ | ja | ✅ Markdown-Anleitung · ⬜ weitere Formate |
 | Wiki-Ansicht (Lesemodus für Spieler) | ja | ✅ `#/wiki/<Welt>`, Suche, ohne verborgene Karten und GM-Abschnitte |
 | Statischer HTML-Export des Wikis | – | ✅ nach `<Daten>/.export/<Welt>/` |
-| Veröffentlichen, Mitspieler einladen, Konten | ja | ➖ |
+| Mitspieler einladen (Spieltisch, siehe Abschnitt 4) | ja | ✅ Einladungslink je Spieler, Spieltisch `#/spiel/<Welt>` (N1–N2) |
+| Öffentlich veröffentlichen, Konten für alle | ja | ➖ (nur kleiner Kreis auf eigenem Server) |
 
 ## 2. Karten (Cards)
 
-| Funktion | vvd | Weltenbuch |
+| Funktion | vvd | Yggdrasil |
 |---|---|---|
 | Typen: Charakter, Ökologie, Ereignis, Fraktion, Gegenstand, Ort, Überlieferung, Spezies | ja | ✅ |
 | Untertypen (z. B. Charakter → Held, Bösewicht, Magier, Gottheit, Titan, Bürger, Rebell, Amtsträger, Überlebender, Jäger, Heiler) | ja | ✅ |
@@ -39,7 +40,7 @@ Legende: ✅ fertig · 🚧 in Arbeit · ⬜ geplant · ➖ bewusst weggelassen 
 | Abschnitte nebeneinander (zweispaltig) | ja | ✅ |
 | Abschnitte verschieben, löschen | ja | ✅ |
 | Vorlagen anwenden, eigene Vorlage speichern | ja | ✅ |
-| Eingebettete Blöcke in einer Karte: Text, Medien, Wertblock, Landkarte, Leinwand, Zeitstrahl, Beziehungsbaum, Notiz | ja | ⬜ |
+| Eingebettete Blöcke in einer Karte: Text, Medien, Wertblock, Landkarte, Leinwand, Zeitstrahl, Beziehungsbaum, Notiz | ja | ✅ |
 | Verlinkung im Text (`[[Name]]`), Rückverweise | ja | ✅ |
 | Sichtbarkeit (Auge-Symbol: im Wiki zeigen/verbergen) | ja | ✅ |
 | GM-Abschnitte (einzelne Abschnitte nur für die Spielleitung) | ja | ✅ `meta.gm` oder „[GM]“ im Titel |
@@ -51,7 +52,7 @@ Magiesystem, Kultur, Historisches Ereignis, Quest, Sitzung, Beziehung, Charakter
 
 ## 3. Werkzeuge
 
-| Werkzeug | vvd | Weltenbuch |
+| Werkzeug | vvd | Yggdrasil |
 |---|---|---|
 | **Zeitstrahl:** Ereignisse (Zeitpunkt) und Zeiträume (Epochen), zoombar, Hand-/Auswahlwerkzeug | ja | ✅ |
 | Zeitstrahl-Einstellungen: Genauigkeit (Jahr/Monat/Tag), Datumsbereich, eigene Jahreszählung/Zeitalter, Monate, Tage & Wochen, Monde, Banner | ja | ✅ |
@@ -61,7 +62,11 @@ Magiesystem, Kultur, Historisches Ereignis, Quest, Sitzung, Beziehung, Charakter
 | **Leinwand:** unendliches Whiteboard mit Stift, Notizzetteln, Bildern, Karten-Kacheln, Formen, Pfeilen, Text, Rahmen | ja | ✅ (Formen Rechteck/Ellipse/Raute; Pfeile docken an Objekte an; Rahmen nehmen Inhalt mit; Bilder per Knopf, Ziehen oder Einfügen; Lasso- und Mehrfachauswahl, Größe ändern, Ebenen, Duplizieren, Rückgängig/Wiederholen) |
 | **Bildkarte:** eigenes Bild hochladen, Orte (Pins) und Zonen markieren, mit Karten verknüpfen | ja | ✅ (Zoomen/Verschieben, Pins mit Symbol, Farbe, Beschriftung; Zonen als Polygone; Ebenen; Markierungsliste; „Auf Karte …“ in der Kartenansicht) |
 | **Kartenmaler:** Gelände malen (Meer, Grasland, Acker, Wüste, Ödland, Wald, Nadelwald, Dschungel, Sumpf, Tundra, Gebirge), Pinselgröße in km, Flüsse, Wege, Pins, Regionen, Beschriftung, Ebenen, Maßstab, Größenvorgaben (Insel/Land/Kontinent/eigene) | ja (Beta) | ✅ (2D-Raster mit 11 Geländearten, Pinsel mit Größe in Zellen/km, Radierer, Füllen, zufällige Landmasse; Flüsse und Wege mit Namen; Pins mit Symbol, Farbe und Kartenverknüpfung; Regionen; Beschriftungen; Ebenen; Maßstabsleiste; Größenvorgaben Insel/Land/Kontinent/eigene; Rückgängig/Wiederholen; lauflängenkodiert gespeichert; Export als PNG) |
-| 3D-Ansicht des Kartenmalers | ja | ➖ vorerst |
+| 3D-Ansicht des Kartenmalers | ja | ⬜ N8 (Ich-Perspektive nur optional) |
+| Kartenmaler: Brücken automatisch, wo Wege Flüsse oder Wasser kreuzen | – | ⬜ N9 |
+| Kartenmaler: schärfere, weichere Darstellung und Ortsgrafiken (Burg, Stadt, Dorf, Dungeon …) | – | ⬜ N12 |
+| Verschachtelte Karten (Pin führt zur Karte von Dorf/Haus, Brotkrumen zurück) | – | ⬜ N6 |
+| Stempel für Kartenbau (Wände, Türen, Möbel, Gegner …), eigene Grafiken | – | ⬜ N7 |
 | **Notizen:** schnelle Notizzettel | ja | ✅ (Raster/Liste, Farben und Farbfilter, Anheften, Suche, [[Links]] als Chips, Löschen mit Rückgängig) |
 | **Welt-Graph:** alle Karten und Verknüpfungen als Netz | ja | ✅ (Kanten aus [[Links]], Verweis-Eigenschaften und Beziehungsbäumen; kraftbasiertes Layout ohne Zusatzbibliothek; Farben, Filter nach Typ/Ordner/Tag/Kantenart, Suche, Fokus auf Nachbarn mit Tiefe, Doppelklick öffnet Karte) |
 | **5e Charakterbogen** | ja | ✅ |
@@ -69,17 +74,35 @@ Magiesystem, Kultur, Historisches Ereignis, Quest, Sitzung, Beziehung, Charakter
 | Daggerheart-Charakterbogen und -Gegner, Call-of-Cthulhu-Bogen | ja | ⬜ (nach Bedarf) |
 | Werkstatt für eigene Werkzeuge (Code) | ja | ➖ |
 
+## 4. Spieltisch (DM- und Spielerseite)
+
+Aus dem Gespräch vom 10.12.2026: ein Werkzeug mit zwei Seiten, für einen kleinen Kreis auf eigenem Server/NAS.
+Offene Pakete: `AUFGABEN.md`, Technik des Erledigten: `TECHNIK.md`.
+
+| Funktion | Yggdrasil |
+|---|---|
+| Im Netz erreichbar, DM-Anmeldung | ✅ `YGGDRASIL_HOST`, Passwort + Cookie (N1) |
+| Spieler mit Einladungslink, Spieler sehen nur Freigegebenes | ✅ `.spieler.json`, Server-Filter, Spieltisch (N2) |
+| DM zeigt den Spielern eine Karte (Bildkarte/Kartenmaler) | ✅ `.tisch.json`, „Den Spielern zeigen“, Spieltisch fragt alle 3 s nach (N3.a–c) |
+| Ebenen bzw. einzelne Pins „nur DM“ | ✅ `nurDm` an Ebenen und Einträgen, Server- und Wiki-Filter (N3.d) |
+| Spieler sehen und pflegen ihren eigenen Charakterbogen, sehen eigene Gegenstände | ⬜ N4 |
+| Würfeln (auch aus dem Bogen heraus, gemeinsames Protokoll optional) | ⬜ N5 |
+| Sicht der Spielfiguren: Wände blockieren, Licht und Dunkelsicht begrenzen, was Spieler sehen | ⬜ N10 |
+| Spieler sehen die gezeigte Karte in der Editor-Darstellung (schreibgeschützt, nur Freigegebenes) | ⬜ N11 |
+
 ---
 
 ## Reihenfolge
 
 1. **Karten 2.0** – Typen, Untertypen, Eigenschaften, Abschnitte, Vorlagen, Titelbild. ✅
-2. **Arbeitsfläche** – Startseite, Kontextmenü, Rückgängig, geteilte Ansicht mit Tabs.
-3. **Zeitstrahl** mit eigenem Kalender.
+2. **Arbeitsfläche** – Startseite, Kontextmenü, Rückgängig, geteilte Ansicht mit Tabs. ✅
+3. **Zeitstrahl** mit eigenem Kalender. ✅
 4. **Beziehungsbaum** ✅ und **Welt-Graph** ✅.
 5. **Bildkarte** mit Pins und Zonen. ✅
 6. **Leinwand** und **Notizen**. ✅
-7. **5e Charakterbogen** und **Wertblock**.
-8. **Blöcke in Karten** (Werkzeuge in eine Karte einbetten).
-9. **Kartenmaler** (2D-Gelände).
+7. **5e Charakterbogen** und **Wertblock**. ✅
+8. **Blöcke in Karten** (Werkzeuge in eine Karte einbetten). ✅
+9. **Kartenmaler** (2D-Gelände). ✅
 10. **Wiki-Ansicht**. ✅
+11. **Spieltisch** – N1 → N2 → N3 → N4 → N5, danach Sicht der Spielfiguren (N10, braucht auch N7). N11 (Editor-Darstellung am Spieltisch) baut auf N3 auf.
+12. **Karten-Ausbau** – verschachtelte Karten (N6), Stempel (N7), 3D-Ansicht (N8), Brücken (N9), schönere Darstellung mit Ortsgrafiken (N12); unabhängig von 11.

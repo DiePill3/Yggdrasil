@@ -1,0 +1,13 @@
+/* Dialog „Spieler“ der Spielleitung (SpielerDialog.tsx) */
+.spieler-dialog { width: min(760px, 96vw); }
+.spieler-eintrag { margin: 6px 0; }
+.spieler-zeile { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.spieler-zeile input { flex: 1 1 140px; min-width: 0; }
+.spieler-zeile select { flex: 1 1 180px; min-width: 0; }
+.spieler-link { display: flex; gap: 8px; align-items: center; margin: 4px 0 8px; }
+.spieler-link input { flex: 1; min-width: 0; font-family: ui-monospace, Consolas, monospace; font-size: 0.85em; }
+.spieler-neu { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--rand); }
+.spieler-fuss { margin-top: 14px; align-items: center; }
+.spieler-warnung {
+  padding: 6px 10px; border-radius: 8px; background: var(--akzent-hell); color: var(--text, inherit); font-size: 0.9em;
+}

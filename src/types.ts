@@ -77,6 +77,16 @@ export const DOK_ARTEN: Record<DokArt, { label: string; icon: string }> = {
   kartenmaler: { label: 'Kartenmaler', icon: '🖌️' },
 };
 
+/** Eingeladener Spieler einer Welt (Datei .spieler.json, nur die Spielleitung sieht die Liste) */
+export interface Spieler {
+  id: string;
+  name: string;
+  /** Geheimer Teil des Einladungslinks #/spiel/<Welt>?s=<schluessel> */
+  schluessel: string;
+  /** Karten- oder Dok-ID des eigenen Charakters */
+  charakter?: string;
+}
+
 export interface Welt {
   ordner: string[];
   cards: Card[];

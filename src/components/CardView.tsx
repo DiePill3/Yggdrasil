@@ -1,7 +1,9 @@
 import type { BaumBezug } from '../baum';
 import type { BildkartenBezug } from '../bildkarte';
+import { lazy, Suspense } from 'react';
 import type { MouseEvent } from 'react';
-import type { Card, Eigenschaft } from '../types';
+import type { Card, Dokument, Eigenschaft } from '../types';
+import Bloecke from './Bloecke';
 import { typInfo } from '../types';
 import type { Resolve } from '../links';
 import { renderMarkdown } from '../links';
@@ -11,6 +13,9 @@ import { istGmAbschnitt, istVerborgen } from '../wiki';
 import '../styles/wiki-extras.css';
 import type { ZeitBezug } from '../zeitstrahl';
 import { ZeitstrahlBezuege } from './ZeitstrahlTeile';
+
+// Vorschauen der Werkzeuge erst laden, wenn eine Karte wirklich einen Block enthält
+const DokVorschau = lazy(() => import('./DokVorschau'));
 
 interface Props {
   welt: string;
@@ -31,6 +36,8 @@ interface Props {
   onSichtbarkeit?: () => void;
   /** Schaltet einen Abschnitt zwischen „für alle“ und „nur GM“ */
   onGmUmschalten?: (titel: string) => void;
+  /** Werkzeug-Dokumente der Welt, für eingebettete Blöcke ({{dok:…}}) */
+  dokumente?: Dokument[];
 }
 
 export function NameLink({ name, resolve, onLink }: { name: string; resolve: Resolve; onLink: (n: string) => void }) {
@@ -180,7 +187,18 @@ export default function CardView(p: Props) {
                   </h2>
                 )}
                 {ab.text ? (
-                  <div className="text" dangerouslySetInnerHTML={{ __html: renderMarkdown(ab.text, resolve) }} />
+                  <Suspense fallback={<div className="blk-leer">Vorschau wird geladen …</div>}>
+                    <Bloecke
+                      text={ab.text}
+                      html={(md) => renderMarkdown(md, resolve)}
+                      textKlasse="text"
+                      dok={(id) => p.dokumente?.find((d) => d.id === id)}
+                      bildUrl={(datei) => api.bildUrl(p.welt, datei)}
+                      Vorschau={DokVorschau}
+                      name={(n) => resolve(n)?.meta.titel ?? n}
+                      onDokOeffnen={p.onDokOeffnen}
+                    />
+                  </Suspense>
                 ) : (
                   <div className="text hinweis">{meta.hinweise?.[ab.titel] ?? ''}</div>
                 )}

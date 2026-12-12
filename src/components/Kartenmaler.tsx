@@ -25,6 +25,8 @@ import {
   zufallsLand,
 } from '../kartenmaler';
 import { statusText, useAutoSpeichern } from './useAutoSpeichern';
+import { useSchmal } from './useSchmal';
+import ZeigenKnopf from './ZeigenKnopf';
 import '../styles/kartenmaler.css';
 
 interface Props {
@@ -93,6 +95,14 @@ export default function Kartenmaler(p: Props) {
   const status = useAutoSpeichern(p.dokument, titel, daten, p.onSpeichern);
 
   const rumpf = useRef<HTMLDivElement>(null);
+  // Schmale Fläche: Gelände-Palette und Ebenen-Panel eingeklappt starten (bei Breitenwechsel neu gesetzt)
+  const schmal = useSchmal(rumpf);
+  const [paletteOffen, setPaletteOffen] = useState(true);
+  const [panelOffen, setPanelOffen] = useState(true);
+  useEffect(() => {
+    setPaletteOffen(!schmal);
+    setPanelOffen(!schmal);
+  }, [schmal]);
   const leinwand = useRef<HTMLCanvasElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const raster = useRef<Uint8Array>(new Uint8Array(0));
@@ -461,8 +471,10 @@ export default function Kartenmaler(p: Props) {
   const istGewaehlt = (art: ObjArt, id: string) => auswahl?.art === art && auswahl.id === id;
   const halo = { stroke: '#fffdf9', strokeWidth: 3, paintOrder: 'stroke' as const, strokeLinejoin: 'round' as const };
 
+  // „Nur DM“ (N3.d) halb durchsichtig: die Ebene als Ganzes oder einzelne Einträge
+  const dmDeckkraft = (o: { nurDm?: boolean }) => (o.nurDm ? 0.55 : undefined);
   const ebeneZeichnen = (eb: Ebene) => (
-    <g key={eb.id}>
+    <g key={eb.id} opacity={eb.nurDm ? 0.55 : undefined}>
       {daten.regionen
         .filter((r) => r.ebene === eb.id)
         .map((r) => {
@@ -470,7 +482,7 @@ export default function Kartenmaler(p: Props) {
           const gr = Math.max(11, Math.min(42, Math.sqrt(flaecheInhalt(r.punkte)) * Z * 0.12));
           const d = glatterPfad(r.punkte, Z, true);
           return (
-            <g key={r.id} onPointerDown={(e) => objektRunter(e, 'region', r)} onDoubleClick={() => r.karte && p.onKarteOeffnen(r.karte)}>
+            <g key={r.id} opacity={dmDeckkraft(r)} onPointerDown={(e) => objektRunter(e, 'region', r)} onDoubleClick={() => r.karte && p.onKarteOeffnen(r.karte)}>
               <path d={d} fill={r.farbe} fillOpacity={0.22} stroke={r.farbe} strokeWidth={2} strokeDasharray="7 4" strokeLinejoin="round" />
               {istGewaehlt('region', r.id) && <path className="km-nur-ansicht km-markiert" d={d} fill="none" />}
               {r.name && (
@@ -498,7 +510,7 @@ export default function Kartenmaler(p: Props) {
           const fluss = l.art === 'fluss';
           const bw = fluss ? l.breite * 4.5 : l.breite * 3;
           return (
-            <g key={l.id} onPointerDown={(e) => objektRunter(e, 'linie', l)}>
+            <g key={l.id} opacity={dmDeckkraft(l)} onPointerDown={(e) => objektRunter(e, 'linie', l)}>
               <path className="km-nur-ansicht km-treffer" d={d} fill="none" stroke="transparent" strokeWidth={Math.max(12, bw + 8)} />
               {istGewaehlt('linie', l.id) && <path className="km-nur-ansicht km-markiert" d={d} fill="none" strokeWidth={bw + 6} />}
               {!fluss && <path d={d} fill="none" stroke="#fffdf9" strokeOpacity={0.6} strokeWidth={bw + 2} strokeLinecap="round" strokeLinejoin="round" />}
@@ -538,6 +550,7 @@ export default function Kartenmaler(p: Props) {
             {...halo}
             strokeWidth={Math.max(3, t.groesse * 1.6)}
             className={istGewaehlt('text', t.id) ? 'km-text-markiert' : undefined}
+            opacity={dmDeckkraft(t)}
             onPointerDown={(e) => objektRunter(e, 'text', t)}
           >
             {t.text}
@@ -549,6 +562,7 @@ export default function Kartenmaler(p: Props) {
           <g
             key={pi.id}
             transform={`translate(${pi.x * Z},${pi.y * Z})`}
+            opacity={dmDeckkraft(pi)}
             onPointerDown={(e) => objektRunter(e, 'pin', pi)}
             onDoubleClick={() => pi.karte && p.onKarteOeffnen(pi.karte)}
           >
@@ -590,6 +604,7 @@ export default function Kartenmaler(p: Props) {
         <button onClick={() => void pngExport()} title="Als PNG-Bild speichern">
           🖼️ PNG
         </button>
+        <ZeigenKnopf welt={p.welt} dokument={p.dokument} />
         <button className="gefahr" onClick={p.onLoeschen} title="Karte in den Papierkorb">
           🗑️
         </button>
@@ -675,8 +690,29 @@ export default function Kartenmaler(p: Props) {
         </div>
 
         {/* Gelände-Palette */}
-        {malWerkzeug && (
+        {malWerkzeug && !paletteOffen && (
+          <div className="km-palette km-palette-schmal" onPointerDown={(e) => e.stopPropagation()}>
+            <button className="km-einklappen" onClick={() => setPaletteOffen(true)} title="Gelände-Palette ausklappen">
+              »
+            </button>
+            {werkzeug !== 'radierer' &&
+              GELAENDE.map((g, i) => (
+                <button key={g.name} className={gelaendeWahl === i ? 'aktiv' : ''} onClick={() => setGelaendeWahl(i)} title={g.name}>
+                  <span className="km-farbfeld" style={{ background: g.farbe }} />
+                </button>
+              ))}
+            {werkzeug !== 'fuellen' && (
+              <button className="km-pinsel-wert" onClick={() => setPaletteOffen(true)} title={`Pinsel Ø ${pinsel} – zum Ändern ausklappen`}>
+                Ø{pinsel}
+              </button>
+            )}
+          </div>
+        )}
+        {malWerkzeug && paletteOffen && (
           <div className="km-palette" onPointerDown={(e) => e.stopPropagation()}>
+            <button className="km-einklappen" onClick={() => setPaletteOffen(false)} title="Zur schmalen Leiste einklappen">
+              « einklappen
+            </button>
             {werkzeug !== 'radierer' &&
               GELAENDE.map((g, i) => (
                 <button key={g.name} className={gelaendeWahl === i ? 'aktiv' : ''} onClick={() => setGelaendeWahl(i)}>
@@ -694,6 +730,12 @@ export default function Kartenmaler(p: Props) {
         )}
 
         {/* Ebenen oder Eigenschaften rechts */}
+        {!panelOffen && !(ausgewaehlt && auswahl) && (
+          <button className="km-panel-knopf" onPointerDown={(e) => e.stopPropagation()} onClick={() => setPanelOffen(true)} title="Ebenen-Panel ausklappen">
+            ☰ Ebenen
+          </button>
+        )}
+        {(panelOffen || (ausgewaehlt && auswahl)) && (
         <aside className="km-panel" onPointerDown={(e) => e.stopPropagation()}>
           {ausgewaehlt && auswahl ? (
             <ObjektPanel
@@ -710,7 +752,12 @@ export default function Kartenmaler(p: Props) {
             />
           ) : (
             <>
-              <h4>Ebenen</h4>
+              <div className="km-panel-kopf">
+                <h4>Ebenen</h4>
+                <button className="km-einklappen" onClick={() => setPanelOffen(false)} title="Ebenen-Panel einklappen">
+                  »
+                </button>
+              </div>
               <ul className="km-ebenen">
                 {[...daten.ebenen].reverse().map((eb) => {
                   const i = daten.ebenen.indexOf(eb);
@@ -727,6 +774,13 @@ export default function Kartenmaler(p: Props) {
                         title="Klick: neue Einträge landen hier · Doppelklick: umbenennen"
                       >
                         {eb.name}
+                      </button>
+                      <button
+                        className={'km-dm' + (eb.nurDm ? ' aktiv' : '')}
+                        onClick={() => ebeneAendern(eb.id, { nurDm: !eb.nurDm || undefined })}
+                        title={eb.nurDm ? 'Nur für die Spielleitung – Spieler, Wiki und Export sehen diese Ebene nicht. Klicken: für alle' : 'Für alle sichtbar. Klicken: nur für die Spielleitung'}
+                      >
+                        {eb.nurDm ? '🔒' : '🔓'}
                       </button>
                       <button onClick={() => ebeneSchieben(i, 1)} title="Nach oben" disabled={i === daten.ebenen.length - 1}>
                         ▲
@@ -760,6 +814,7 @@ export default function Kartenmaler(p: Props) {
             </>
           )}
         </aside>
+        )}
 
         {/* Maßstab und Zoom */}
         <div className="km-masstab" onPointerDown={(e) => e.stopPropagation()}>
@@ -957,9 +1012,14 @@ function ObjektPanel(p: {
           {p.ebenen.map((e) => (
             <option key={e.id} value={e.id}>
               {e.name}
+              {e.nurDm ? ' 🔒' : ''}
             </option>
           ))}
         </select>
+      </label>
+      <label className="mini-check" title="Spieler, Wiki und Export sehen diesen Eintrag nicht">
+        <input type="checkbox" checked={!!o.nurDm} onChange={(e) => (p.onMerken(), aendern({ nurDm: e.target.checked || undefined }))} /> 🔒 Nur für die Spielleitung
+        {!o.nurDm && p.ebenen.find((e) => e.id === o.ebene)?.nurDm && <span className="leise"> (die Ebene ist es schon)</span>}
       </label>
       <button className="gefahr" onClick={p.onEntfernen}>
         Entfernen

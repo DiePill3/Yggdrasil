@@ -13,6 +13,7 @@ import {
   mondPhase,
   mondPhasenName,
   monatsName,
+  nachbarAbstaende,
   tagNach,
   tagVon,
   tageProJahr,
@@ -346,6 +347,10 @@ export default function Zeitstrahl(p: Props) {
   const spurHoehe = daten.spuren.length * SPUR_H;
   const kartenTitel = useMemo(() => p.cards.map((c) => c.meta.titel).sort((a, b) => a.localeCompare(b, 'de')), [p.cards]);
   const verknuepft = useMemo(() => new Set(daten.eintraege.map((e) => e.karte).filter(Boolean) as string[]), [daten.eintraege]);
+  // Dicht liegende Ereignisse derselben Spur: Beschriftung bis zum nächsten Ereignis kürzen (voll bei Hover/Auswahl)
+  const abstaende = nachbarAbstaende(
+    daten.eintraege.filter((e) => e.art !== 'zeitraum').map((e) => ({ id: e.id, spur: e.spur, x: xVon(tagVon(k, e.start)) })),
+  );
 
   const eintragZeichnen = (e: Eintrag) => {
     const spurIdx = daten.spuren.findIndex((s) => s.id === e.spur);
@@ -377,11 +382,13 @@ export default function Zeitstrahl(p: Props) {
         </div>
       );
     }
+    // Platz bis zur Raute des rechten Nachbarn (4 px Luft); unter ~70 px (Raute + wenige Buchstaben) bleibt nur die Raute stehen
+    const platz = Math.min(260, (abstaende.get(e.id)?.rechts ?? Infinity) - 4);
     return (
       <div
         key={e.id}
-        className={'zs-eintrag zs-ereignis' + (gewaehlt ? ' gewaehlt' : '')}
-        style={{ left: x1 - 7, top: spurIdx * SPUR_H + 8, ['--farbe' as string]: e.farbe }}
+        className={'zs-eintrag zs-ereignis' + (gewaehlt ? ' gewaehlt' : '') + (platz < 70 ? ' eng' : '')}
+        style={{ left: x1 - 7, top: spurIdx * SPUR_H + 8, ['--farbe' as string]: e.farbe, ['--platz' as string]: `${Math.max(14, platz)}px` }}
         title={hinweis}
         onPointerDown={(ev) => eintragDown(ev, e, 'ganz')}
         onDoubleClick={oeffnen}

@@ -2,11 +2,12 @@
 // keine verborgenen Karten, keine GM-Abschnitte.
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '../api';
-import type { Card } from '../types';
+import type { Card, Dokument } from '../types';
+import DokVorschau from './DokVorschau';
 import { TYPEN, typInfo } from '../types';
 import { buildBacklinks, buildIndex } from '../links';
 import { typenAnwenden } from '../eigeneTypen';
-import { wikiKarten, wikiTrifft } from '../wiki';
+import { wikiKarten, wikiName, wikiTrifft } from '../wiki';
 import WikiKarte from './WikiKarte';
 import '../styles/wiki.css';
 
@@ -80,15 +81,9 @@ export function WikiStart({ welt, cards, href }: { welt: string; cards: Card[]; 
   );
 }
 
-/** Teilt #/wiki/<Welt>/<id> auf. */
-export function wikiAdresse(hash = location.hash): { welt: string; id: string } | null {
-  const teile = decodeURIComponent(hash.slice(1)).split('/');
-  if (teile[1] !== 'wiki' || !teile[2]) return null;
-  return { welt: teile[2], id: teile.slice(3).join('/') };
-}
-
 export default function Wiki({ welt, id }: { welt: string; id: string }) {
   const [alle, setAlle] = useState<Card[] | null>(null);
+  const [dokumente, setDokumente] = useState<Dokument[]>([]);
   const [fehler, setFehler] = useState('');
   const [suche, setSuche] = useState('');
 
@@ -97,6 +92,7 @@ export default function Wiki({ welt, id }: { welt: string; id: string }) {
       .then(([d, t]) => {
         typenAnwenden(t);
         setAlle(d.cards);
+        setDokumente(d.dokumente ?? []);
       })
       .catch((e) => setFehler(e instanceof Error ? e.message : String(e)));
   }, [welt]);
@@ -109,6 +105,7 @@ export default function Wiki({ welt, id }: { welt: string; id: string }) {
   const cards = useMemo(() => wikiKarten(alle ?? []), [alle]);
   const resolve = useMemo(() => buildIndex(cards), [cards]);
   const backlinks = useMemo(() => buildBacklinks(cards, resolve), [cards, resolve]);
+  const name = useMemo(() => wikiName(alle ?? [], resolve), [alle, resolve]);
   const href = (c: Card) => `#/wiki/${encodeURIComponent(welt)}/${c.id.split('/').map(encodeURIComponent).join('/')}`;
   const karte = id ? cards.find((c) => c.id === id) : undefined;
   const treffer = suche ? cards.filter((c) => wikiTrifft(c, suche)) : cards;
@@ -139,6 +136,9 @@ export default function Wiki({ welt, id }: { welt: string; id: string }) {
               backlinks={backlinks.get(karte.id) ?? []}
               href={href}
               bildUrl={(b) => api.bildUrl(welt, b)}
+              dokumente={dokumente}
+              Vorschau={DokVorschau}
+              name={name}
             />
           )}
         </main>

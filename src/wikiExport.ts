@@ -3,9 +3,11 @@
 import { createElement } from 'react';
 import type { Card } from './types';
 import { buildBacklinks, buildIndex } from './links';
-import { exportDatei, wikiKarten } from './wiki';
+import { exportDatei, wikiKarten, wikiName } from './wiki';
 import { api } from './api';
 import wikiCss from './styles/wiki.css?raw';
+import bloeckeCss from './styles/bloecke.css?raw';
+import fuenfeCss from './styles/fuenfe.css?raw';
 
 const esc = (s: string) =>
   s.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]!);
@@ -32,15 +34,20 @@ export async function wikiExportieren(welt: string, alle: Card[]): Promise<{ ord
   const { renderToStaticMarkup } = await import('react-dom/server');
   const { default: WikiKarte } = await import('./components/WikiKarte');
   const { WikiListe, WikiStart } = await import('./components/Wiki');
+  const { default: Vorschau } = await import('./components/DokVorschau');
+  // eingebettete Werkzeug-Dokumente ({{dok:…}}) im aktuellen Stand
+  const { dokumente } = await api.welt(welt);
 
   const cards = wikiKarten(alle);
   const resolve = buildIndex(cards);
   const backlinks = buildBacklinks(cards, resolve);
+  const name = wikiName(alle, resolve);
   const href = (c: Card) => encodeURI(exportDatei(c));
-  const bildUrl = (b: string) => 'bilder/' + encodeURIComponent(b);
-
-  const dateien: Record<string, string> = { 'wiki.css': wikiCss };
   const bilder = new Set<string>();
+  // jedes benutzte Bild (Titelbild, Medienblock, Bildkarte, Leinwand) wird mitkopiert
+  const bildUrl = (b: string) => (bilder.add(b), 'bilder/' + encodeURIComponent(b));
+
+  const dateien: Record<string, string> = { 'wiki.css': wikiCss + '\n' + bloeckeCss + '\n' + fuenfeCss };
 
   const start = renderToStaticMarkup(
     createElement(
@@ -58,7 +65,7 @@ export async function wikiExportieren(welt: string, alle: Card[]): Promise<{ ord
       createElement(
         'main',
         { className: 'wiki-inhalt' },
-        createElement(WikiKarte, { card: c, resolve, backlinks: backlinks.get(c.id) ?? [], href, bildUrl }),
+        createElement(WikiKarte, { card: c, resolve, backlinks: backlinks.get(c.id) ?? [], href, bildUrl, dokumente, Vorschau, name }),
       ),
     );
     // Bilder, die im Text über die Server-Adresse eingebunden sind, mitnehmen

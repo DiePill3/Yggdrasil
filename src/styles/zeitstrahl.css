@@ -21,7 +21,12 @@
 
 .zs-eintrag { position: absolute; z-index: 1; cursor: grab; }
 .zs-eintrag:active { cursor: grabbing; }
-.zs-ereignis { display: flex; align-items: flex-start; gap: 6px; max-width: 260px; }
+.zs-ereignis { display: flex; align-items: flex-start; gap: 6px; max-width: var(--platz, 260px); }
+/* dicht liegende Ereignisse: gekürzte bzw. ausgeblendete Beschriftung, bei Hover und Auswahl wieder voll */
+.zs-ereignis.eng .zs-ereignis-text { display: none; }
+.zs-ereignis:hover, .zs-ereignis.gewaehlt { max-width: 260px; z-index: 2; }
+.zs-ereignis.eng:hover .zs-ereignis-text, .zs-ereignis.eng.gewaehlt .zs-ereignis-text { display: flex; }
+.zs-ereignis:hover .zs-ereignis-text, .zs-ereignis.gewaehlt .zs-ereignis-text { background: var(--bg); }
 .zs-raute { width: 14px; height: 14px; flex: none; margin-top: 3px; background: var(--farbe); transform: rotate(45deg); border: 2px solid var(--bg); box-shadow: 0 0 0 1px var(--farbe); }
 .zs-ereignis-text { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; background: color-mix(in srgb, var(--bg) 82%, transparent); padding: 1px 5px; border-radius: 5px; }
 .zs-ereignis-text b, .zs-ereignis-text small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

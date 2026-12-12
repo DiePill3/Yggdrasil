@@ -1,0 +1,175 @@
+# Yggdrasil – Stand der Entwicklung
+
+Stand: 12.12.2026, Branch `feat/grundversion` (Basis: Commit `e4079e2`, nach N3).
+Diese Datei hält fest, **was fertig ist und wie es gebaut ist**. Bedienung, Tastenkürzel und Datenformat für Nutzer
+stehen in der [README](../README.md), offene Arbeit in [AUFGABEN.md](AUFGABEN.md), der Funktionsvergleich mit
+dem Vorbild in [BAUPLAN.md](BAUPLAN.md).
+
+Technische Kurznotizen je erledigtem Paket (Funktionsnamen, Sonderfälle) stehen in [TECHNIK.md](TECHNIK.md).
+Die ausführlichen Abschlussberichte bis N2 (was getestet, was behoben wurde) stehen in der früheren Fassung der
+Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
+
+---
+
+## 1. Überblick
+
+| Bereich | Pakete | Stand |
+|---|---|---|
+| Grundversion: Welten, Ordner, Karten, Suche, Markdown-Import | – | ✅ |
+| Karten 2.0: Typen, Untertypen, Eigenschaften, Abschnitte, Vorlagen, Titelbild | – | ✅ |
+| Arbeitsfläche: Kontextmenü, Papierkorb, Mehrfachauswahl, Tabs, geteilte Ansicht, Startseite | A, K3 | ✅ |
+| Acht Werkzeuge: Beziehungsbaum, Zeitstrahl, Bildkarte, Leinwand, Notizen, 5e-Bogen, 5e-Wertblock, Kartenmaler | B, D–G, K1, K2, L1–L3 | ✅ |
+| Welt-Graph | C | ✅ |
+| Wiki, GM-Abschnitte, Sichtbarkeit, eigene Kartentypen, HTML-Export | H | ✅ |
+| Werkzeuge, Graph und Wiki nachladen | K4 | ✅ |
+| README auf aktuellem Stand | K5, L7 | ✅ |
+| Blöcke in Karten (Werkzeug-Vorschauen, Medien, Hinweiskästen) | J, L4–L6 | ✅ |
+| Im Netz erreichbar, Passwortschutz, Abmelden | N1 | ✅ |
+| Rollen Spielleitung/Spieler, Einladungslink, Spieltisch | N2 | ✅ |
+| Karte für Spieler freigeben, Ebenen und Einträge „nur DM“ | N3 | ✅ |
+| Sichtbarkeitsregeln nur einmal im Code | L8 | ⬜ |
+| Anfrage nach Neuanmeldung wiederholen | L9 | ⬜ |
+| Weitere Importformate, Daggerheart, Call of Cthulhu | M1–M3 | ⬜ |
+| Spieltisch-Ausbau: eigener Bogen, Würfeln, verschachtelte Karten, Stempel, 3D, Brücken, Sicht, Editor-Darstellung | N4–N11 | ⬜ |
+| Kartenmaler schöner, Ortsgrafiken | N12 | ⬜ |
+
+## 2. Aufbau
+
+- **Server** (`server/`, Node ohne Build-Schritt): liefert die Oberfläche aus (im Dev-Modus über Vite-Middleware,
+  sonst aus `dist/`) und speichert alles als Dateien. Keine Datenbank.
+- **Oberfläche** (`src/`, React + TypeScript, Vite): läuft im Browser. Werkzeuge, Welt-Graph, Wiki, Spieltisch,
+  Anmeldeseite und die Block-Vorschauen sind eigene, nachgeladene Chunks mit eigenem CSS.
+- **Laufzeit-Abhängigkeiten:** `react`, `react-dom`, `marked`, `dompurify`, `yaml`. Graph-Layout, Leinwand,
+  Kartenmaler usw. kommen ohne Zusatzbibliotheken aus.
+
+| Pfad | Inhalt |
+|---|---|
+| `server/index.mjs` | HTTP-Server, Routen, Zugriffsprüfung je Anfrage, Auslieferung von Medien mit Range-Anfragen |
+| `server/store.mjs` | Dateispeicher: Welten, Karten (`normalizeMeta` stellt alte Karten um), Dokumente, Medien, Vorlagen, Typen, Export |
+| `server/arbeitsflaeche.mjs` | Papierkorb (verschieben, auflisten, wiederherstellen, endgültig löschen), Ordner umbenennen/löschen |
+| `server/zugang.mjs` | Passwort, Anmelde-Cookie, Fehlversuch-Sperre, `sitzung(req)`; als Skript: `npm run passwort` |
+| `server/spieler.mjs` | Spieler je Welt, Einladungsschlüssel, Server-Filter `weltFuerSpieler`, `ohneNurDm` |
+| `src/main.tsx` | Einstieg: prüft den Zugang, meldet per Einladungslink an, wählt Arbeitsfläche, Wiki oder Spieltisch |
+| `src/App.tsx` | Arbeitsfläche: Zustand, Ansichten, Adresse, Tabs, geteilte Ansicht, Tastenkürzel |
+| `src/types.ts` | Kartentypen, Eigenschaften, `Dokument`, `DokArt`, `DOK_ARTEN` |
+| `src/api.ts` | Aufrufe der Server-Routen; meldet 401 als Event `yggdrasil:abgemeldet` |
+| `src/bloecke.ts` | Erkennen der Blöcke `{{dok:…}}`, `{{medien:…}}`, `:::notiz …` im Kartentext |
+| `src/wiki.ts`, `src/wikiExport.ts` | Sichtbarkeitsregeln fürs Wiki, statischer Export |
+| `src/spiel.ts` | Spieltisch-Adresse, Einladungslink |
+| `src/baum.ts`, `zeitstrahl.ts`, `bildkarte.ts`, `leinwand.ts`, `kartenmaler.ts`, `dnd5e.ts`, `graph.ts` | Datenmodell und Rechenlogik je Werkzeug |
+| `src/vorlagen.ts`, `abschnitte.ts`, `links.ts`, `eigeneTypen.ts`, `arbeitsflaeche.ts` | Kartenvorlagen, `## `-Abschnitte, `[[Wikilinks]]`, eigene Typen, Arbeitsflächen-Hilfen |
+| `src/components/` | Oberfläche (Karten, Seitenleiste, Dialoge, Werkzeuge, `DokVorschau`, `Bloecke`, Wiki, Spieltisch, Anmelden) |
+| `src/components/useAutoSpeichern.ts` | Autospeichern der Werkzeuge: nicht beim bloßen Öffnen, sofort beim Schließen |
+| `src/components/ZeigenKnopf.tsx`, `ZoomFlaeche.tsx` | „Den Spielern zeigen“ in Bildkarte/Kartenmaler; zoom- und verschiebbare Fläche am Spieltisch |
+| `src/components/useSchmal.ts` | misst die Breite der Zeichenfläche, klappt Panels in schmalen Flächen ein |
+| `scripts/import-markdown.mjs` | Markdown-Import |
+
+## 3. Adressen
+
+| Adresse | Ansicht |
+|---|---|
+| `#/<Welt>` | Startseite der Welt |
+| `#/<Welt>/<Karten-ID>` | Karte |
+| `#/<Welt>/~/<Dokument-ID>` | Werkzeug-Dokument |
+| `#/<Welt>/~graph[/<Karten-ID>]` | Welt-Graph, optional mit Fokus |
+| `#/wiki/<Welt>[/…]` | Wiki (Lesemodus) |
+| `#/spiel/<Welt>/~karte` | Spieltisch: die Karte, die die Spielleitung gerade zeigt |
+| `#/spiel/<Welt>[/<Karten-ID>]` | Spieltisch; mit `?s=<Schlüssel>` meldet der Link einen Spieler an, der Schlüssel wird sofort aus der Adresse entfernt |
+
+## 4. API
+
+Alle Routen unter `/api`. Mit Passwort braucht jede Anfrage ein gültiges Cookie, sonst 401.
+Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Server mit 403.
+
+| Route | Methoden | Zweck |
+|---|---|---|
+| `/api/zugang` | GET, POST, DELETE | Stand abfragen, anmelden (Passwort oder `{welt, schluessel}`), abmelden |
+| `/api/welten` | GET, POST | Welten auflisten, anlegen |
+| `/api/welten/:w` | GET | ganze Welt laden (für Spieler gefiltert) |
+| `…/cards` | PUT, DELETE `?id=` | Karte speichern, in den Papierkorb |
+| `…/dokumente` | PUT, DELETE `?id=` | Werkzeug-Dokument speichern, in den Papierkorb |
+| `…/bilder` | POST, GET `/<Datei>` | Bild (data-URL) oder Video/Ton (Rohdaten, `?name=`, bis 200 MB) hochladen; ausliefern mit Range |
+| `…/ordner` | POST, PATCH, DELETE `?pfad=` | Ordner anlegen, umbenennen/verschieben, löschen |
+| `…/papierkorb` | GET, POST, DELETE `?name=` | auflisten, wiederherstellen, endgültig löschen |
+| `…/vorlagen` | GET, PUT, DELETE `?id=` | eigene Kartenvorlagen |
+| `…/typen` | GET, PUT | eigene Kartentypen |
+| `…/spieler` | GET, PUT, DELETE `?id=` | Spieler verwalten (nur Spielleitung; `neuerSchluessel: true` macht den alten Link ungültig) |
+| `…/tisch` | GET, PUT | gezeigte Karte: Spielleitung setzt sie, Spieler bekommen das gefilterte Dokument oder `gezeigt: null` |
+| `…/export` | POST | Wiki-Export schreiben |
+
+## 5. Zugang, Rollen und Spieltisch (N1–N3)
+
+- **Ohne Passwort** lauscht der Server nur lokal (`127.0.0.1`), und jeder ist Spielleitung. Ein nicht lokaler Host
+  (`YGGDRASIL_HOST`) ohne Passwort startet nicht.
+- **Passwort** aus `YGGDRASIL_PASSWORT` oder `<Daten>/.zugang.json` (scrypt-Hash, `npm run passwort -- <Passwort>`).
+  Sobald es gesetzt ist, gilt der Schutz immer, auch lokal hinter einem Reverse-Proxy.
+- **Cookie** `wb_zugang`: Inhalt plus HMAC, Schlüssel aus dem Passwort (ein neues Passwort meldet alle ab), 30 Tage,
+  HttpOnly, SameSite=Lax, `Secure` bei `X-Forwarded-Proto: https`. Nach zehn Fehlversuchen je Adresse folgt eine 15-Minuten-Sperre.
+- **Spieler** stehen je Welt in `.spieler.json` (`{id, name, schluessel, charakter?}`). Der Einladungslink meldet
+  an; das Cookie enthält einen Fingerabdruck des Schlüssels, sodass ein neuer Link oder das Entfernen sofort abmeldet.
+- **Server-Filter** `weltFuerSpieler`: keine verborgenen Karten, keine GM-Abschnitte, keine verborgenen Dokumente,
+  nur Ordner mit Sichtbarem; in Werkzeug-Daten wird jeder Text, der genau eine verborgene Karte benennt, zu „…“.
+  Spieler sehen nur ihre Welt und nur Bilder, die etwas Sichtbares benutzt.
+- **Oberfläche:** Spieler landen am Spieltisch (`Spieltisch.tsx`, baut auf den Wiki-Komponenten auf) mit
+  „Mein Charakter“. Die Spielleitung verwaltet Spieler über „🎲 Spieler“ (`SpielerDialog.tsx`) und hat eine Spieltisch-Vorschau.
+- **Karte zeigen (N3):** „Den Spielern zeigen“ in Bildkarte und Kartenmaler schreibt `{gezeigt, seit}` nach
+  `.tisch.json`; beim Umbenennen/Verschieben zieht der Eintrag mit. Der Spieltisch fragt bei sichtbarem Tab alle 3 s nach
+  und zeigt die Karte schreibgeschützt (`DokVorschau` in `ZoomFlaeche`). Ebenen und Einträge mit `nurDm` entfernt
+  `ohneNurDm` – auf dem Server vor dem Schwärzen, im Browser über `wikiDokument`.
+- **Achtung:** Die Sichtbarkeitsregeln stehen heute zweimal im Code (`src/wiki.ts` und `server/spieler.mjs`).
+  Eine geänderte Regel muss an beiden Stellen nachgezogen werden, bis L8 erledigt ist.
+
+## 6. Datenablage
+
+```
+<Daten>/                       Standard welten/, sonst YGGDRASIL_DATA (per .gitignore ausgeschlossen)
+  .zugang.json                 Passwort-Hash (optional)
+  .export/<Welt>/              statischer Wiki-Export
+  <Welt>/
+    <ordner>/<slug>.md         Karte: YAML-Frontmatter + Markdown, Blöcke als eigene Zeilen
+    <ordner>/<slug>.wb.json    Werkzeug-Dokument: { art, titel, daten, angeheftet?, verborgen? }
+    .papierkorb/               Gelöschtes + index.json mit dem ursprünglichen Pfad
+    .bilder/                   Bilder, Videos, Ton
+    .vorlagen/<name>.json      eigene Kartenvorlagen
+    .typen.json                eigene Kartentypen
+    .spieler.json              eingeladene Spieler
+    .tisch.json                gerade gezeigte Karte am Spieltisch
+```
+
+## 7. Was in den Paketen gebaut wurde (Kurzfassung)
+
+- **A · Arbeitsfläche:** Kontextmenü auf Karten, Dokumenten, Ordnern; Ordner umbenennen/löschen; Papierkorb mit
+  Rückgängig-Leiste und eigener Ansicht; Mehrfachauswahl; Tabs und geteilte Ansicht; Startseite; einklappbare Seitenleiste.
+- **B · Zeitstrahl:** Ereignisse und Zeiträume in Spuren, Zoomen, Ziehen; eigener Kalender (Zeitalter, Monate,
+  Wochentage, Monde, Banner); Kalenderansicht; Ereignis-Karten übernehmen; „Im Zeitstrahl“ auf Karten.
+- **C · Welt-Graph:** Kanten aus Links, Verweisen und Beziehungsbäumen; eigenes kraftbasiertes Layout; Filter, Suche, Fokus.
+- **D · Bildkarte:** Bild hochladen, Pins und Zonen mit Kartenverknüpfung, Ebenen, Markierungsliste, „Auf Karte …“.
+- **E · Leinwand und Notizen:** Whiteboard mit Stift, Formen, andockenden Pfeilen, Rahmen, Bildern, Karten-Kacheln,
+  Rückgängig; Notizzettel als Raster oder Liste mit Farben, Anheften, Suche.
+- **F · 5e-Bögen:** Charakterbogen mit berechneten Werten, Monster-Wertblock; nur eigene Texte.
+- **G · Kartenmaler:** 2D-Raster mit 11 Geländearten, Flüsse, Wege, Pins, Regionen, Ebenen, Maßstab; lauflängenkodiert; PNG-Export.
+- **H · Wiki und Karten-Extras:** Lesemodus `#/wiki/<Welt>`, GM-Abschnitte, Auge-Symbol, eigene Kartentypen, HTML-Export.
+- **K1–K3:** Fenstertitel, leerer Beziehungsbaum, kein Speichern beim Öffnen; Zeitstrahl und Arbeitsfläche im Browser durchgetestet und Fehler behoben.
+- **K4:** `React.lazy` für Werkzeuge, Graph und Wiki; Start-Chunk von 593 kB auf 426 kB.
+- **K5:** README beschreibt Funktionen, Tastenkürzel, Datenablage, Start und Build.
+- **J · Blöcke:** `{{dok:<id>}}`, `{{medien:…|…}}` und `:::notiz|tipp|warnung|zitat`; schreibgeschützte Vorschauen
+  aller acht Werkzeuge (`DokVorschau.tsx`, reines SVG/HTML, auch im Export); „+ Block“ im Editor; beim Umbenennen
+  oder Verschieben eines Dokuments werden die `{{dok:…}}`-Zeilen angepasst.
+- **L1–L7:** Zeitstrahl-Beschriftungen kürzen statt überlappen; Beziehungsbaum setzt neue Knoten an eine freie Stelle;
+  Panels klappen in schmalen Flächen ein (`useSchmal`); Strg+S nach Block-Dialog; Vorschauen mit Blatt-Reitern;
+  Video und Ton hochladen (bis 200 MB, gestreamt, Range); Doku aufgeräumt.
+- **N1:** Host per `YGGDRASIL_HOST`, Passwortschutz, Anmeldeseite (`Anmelden.tsx`), „🔒 Abmelden“, README-Abschnitt „Auf Server/NAS betreiben“.
+- **N2:** Spieler, Einladungslink, Server-Filter, Spieltisch, Spieler-Dialog, README-Abschnitt „Spieler einladen“.
+- **N3:** Karte für Spieler freigeben (Route `tisch`, `ZeigenKnopf`, Spieltisch-Ansicht `~karte`, Abfrage alle 3 s), Ebenen und Einträge „nur DM“.
+
+## 8. Bekannte Einschränkungen
+
+- Nach erneuter Anmeldung wird die abgelehnte Anfrage nicht wiederholt (L9).
+- `[[Links]]` auf verborgene Karten bleiben im Text für Spieler als Name stehen (wie im Wiki).
+- Der Einladungslink lässt sich nur über HTTPS oder auf localhost in die Zwischenablage kopieren.
+- Die Hilfsmodule der Werkzeuge bleiben im Start-Chunk, weil die Kartenansicht sie braucht.
+- Der Spieltisch zeigt einen zugeordneten Charakterbogen (Dokument) noch nicht (kommt mit N4.a).
+- Sichtbarkeitsregeln doppelt im Code (L8).
+- Am Spieltisch erscheinen Änderungen an der gezeigten Karte nach bis zu ~6 s; es lässt sich nur eine Karte gleichzeitig zeigen.
+- Der Spieltisch zeigt Karten als flache Vorschau statt in der Darstellung des Editors (N11). Der PNG-Export des Kartenmalers enthält auch „nur DM“-Inhalte.
+- Bewusst weggelassen: Konten im eigentlichen Sinn, Veröffentlichen über einen Dienst, Werkstatt für eigene Werkzeuge.

@@ -1,7 +1,9 @@
 // Lokaler Server: liefert die Oberfläche aus und speichert die Welten als Dateien.
-// Er lauscht nur auf 127.0.0.1 und ist damit von anderen Rechnern aus nicht erreichbar.
+// Standard ist 127.0.0.1 (nur dieser Rechner); YGGDRASIL_HOST=0.0.0.0 macht ihn im Netz erreichbar,
+// dann ist ein Passwort Pflicht (siehe zugang.mjs).
 import http from 'node:http';
 import fs from 'node:fs/promises';
+import { createReadStream } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -16,20 +18,26 @@ import {
   saveDokument,
   deleteDokument,
   saveImage,
-  readImage,
+  saveMedium,
+  mediumInfo,
+  MEDIEN_MAX,
   listTemplates,
   saveTemplate,
   deleteTemplate,
   listTypes,
   saveTypes,
   exportWiki,
+  tischLesen,
+  tischSchreiben,
 } from './store.mjs';
 import { listePapierkorb, wiederherstellen, endgueltigLoeschen, ordnerUmbenennen, ordnerLoeschen } from './arbeitsflaeche.mjs';
+import { zugangLaden, zugangRoute, sitzung } from './zugang.mjs';
+import { spielerListe, spielerSpeichern, spielerLoeschen, spielerAnfrage } from './spieler.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DEV = process.argv.includes('--dev');
 const PORT = Number(process.env.PORT || 5178);
-const HOST = '127.0.0.1';
+const HOST = process.env.YGGDRASIL_HOST || process.env.WELTENBUCH_HOST || '127.0.0.1';
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -64,10 +72,43 @@ async function readBody(req) {
   }
 }
 
+/** Liefert eine Datei aus .bilder aus; Range-Anfragen (Spulen in Video/Ton) bekommen 206 mit dem Ausschnitt. */
+function sendeMedium(req, res, { pfad, mime, groesse }) {
+  const kopf = { 'Content-Type': mime, 'Accept-Ranges': 'bytes', 'Cache-Control': 'max-age=31536000, immutable' };
+  let start = 0;
+  let ende = groesse - 1;
+  let status = 200;
+  const m = /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range || '').trim());
+  if (m && (m[1] || m[2])) {
+    if (m[1]) {
+      start = Number(m[1]);
+      if (m[2]) ende = Math.min(Number(m[2]), groesse - 1);
+    } else {
+      start = Math.max(0, groesse - Number(m[2])); // bytes=-n: die letzten n Bytes
+    }
+    if (start > ende || start >= groesse) {
+      res.writeHead(416, { 'Content-Range': `bytes */${groesse}` });
+      return res.end();
+    }
+    status = 206;
+    kopf['Content-Range'] = `bytes ${start}-${ende}/${groesse}`;
+  }
+  kopf['Content-Length'] = groesse ? ende - start + 1 : 0;
+  res.writeHead(status, kopf);
+  if (req.method === 'HEAD' || !groesse) return res.end();
+  const strom = createReadStream(pfad, { start, end: ende });
+  strom.on('error', () => res.destroy());
+  strom.pipe(res);
+}
+
 async function handleApi(req, res, url) {
   const parts = url.pathname.split('/').filter(Boolean).map(decodeURIComponent); // ['api','welten',...]
   const [, resource, world, sub, datei] = parts;
+  if (resource === 'zugang' && parts.length === 2) return zugangRoute(req, res, send, readBody);
+  const wer = await sitzung(req);
+  if (!wer) throw new HttpError(401, 'Bitte anmelden');
   if (resource !== 'welten') throw new HttpError(404, 'Unbekannter Pfad');
+  if (wer.rolle === 'spieler') return spielerAnfrage(req, res, { world, sub, datei }, wer, { send, sendeMedium });
 
   if (!world) {
     if (req.method === 'GET') return send(res, 200, await listWorlds());
@@ -98,14 +139,16 @@ async function handleApi(req, res, url) {
     }
   } else if (sub === 'bilder') {
     if (req.method === 'POST' && !datei) {
+      // Video/Ton kommen als Rohdaten (?name=…), Bilder weiter als JSON mit data:-URL
+      if (url.searchParams.has('name')) {
+        const laenge = Number(req.headers['content-length'] || 0);
+        if (laenge > MEDIEN_MAX) throw new HttpError(413, `Datei zu groß (höchstens ${MEDIEN_MAX / 1024 / 1024} MB)`);
+        return send(res, 201, { datei: await saveMedium(world, url.searchParams.get('name'), req) });
+      }
       const { name, daten } = await readBody(req);
       return send(res, 201, { datei: await saveImage(world, name, daten) });
     }
-    if (req.method === 'GET' && datei) {
-      const bild = await readImage(world, datei);
-      res.writeHead(200, { 'Content-Type': bild.mime, 'Cache-Control': 'max-age=31536000, immutable' });
-      return res.end(bild.daten);
-    }
+    if ((req.method === 'GET' || req.method === 'HEAD') && datei) return sendeMedium(req, res, await mediumInfo(world, datei));
   } else if (sub === 'ordner' && req.method === 'PATCH') {
     const { von, nach } = await readBody(req);
     return send(res, 200, { pfad: await ordnerUmbenennen(world, von, nach) });
@@ -137,6 +180,27 @@ async function handleApi(req, res, url) {
       const { typen } = await readBody(req);
       return send(res, 200, await saveTypes(world, typen));
     }
+  } else if (sub === 'spieler') {
+    if (req.method === 'GET') return send(res, 200, await spielerListe(world));
+    if (req.method === 'PUT') {
+      const { spieler } = await readBody(req);
+      return send(res, 200, await spielerSpeichern(world, spieler || {}));
+    }
+    if (req.method === 'DELETE') {
+      await spielerLoeschen(world, url.searchParams.get('id'));
+      return send(res, 200, { ok: true });
+    }
+  } else if (sub === 'tisch') {
+    // Gezeigte Karte am Spieltisch; GET liefert das Dokument gleich mit (die Spieltisch-Vorschau fragt alle paar Sekunden)
+    if (req.method === 'GET') {
+      const t = await tischLesen(world);
+      const dokument = t.gezeigt ? ((await loadWorld(world)).dokumente.find((d) => d.id === t.gezeigt) ?? null) : null;
+      return send(res, 200, { ...t, gezeigt: dokument ? t.gezeigt : null, dokument });
+    }
+    if (req.method === 'PUT') {
+      const { gezeigt } = await readBody(req);
+      return send(res, 200, await tischSchreiben(world, gezeigt));
+    }
   } else if (sub === 'export' && req.method === 'POST') {
     const { dateien, bilder } = await readBody(req);
     return send(res, 200, { ordner: await exportWiki(world, dateien, bilder) });
@@ -164,6 +228,14 @@ async function serveStatic(req, res, url) {
   }
 }
 
+let zugang;
+try {
+  zugang = await zugangLaden(HOST);
+} catch (err) {
+  console.error(err.message);
+  process.exit(1);
+}
+
 let vite = null;
 if (DEV) {
   const { createServer } = await import('vite');
@@ -171,7 +243,7 @@ if (DEV) {
 }
 
 const server = http.createServer(async (req, res) => {
-  const url = new URL(req.url, `http://${HOST}`);
+  const url = new URL(req.url, 'http://localhost');
   try {
     if (url.pathname.startsWith('/api/')) return await handleApi(req, res, url);
     if (vite) return vite.middlewares(req, res);
@@ -184,5 +256,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`Weltenbuch läuft auf http://localhost:${PORT}  (Daten: ${DATA_DIR})`);
+  const adresse = HOST === '127.0.0.1' || HOST === '::1' ? 'localhost' : HOST.includes(':') ? `[${HOST}]` : HOST;
+  console.log(`Yggdrasil läuft auf http://${adresse}:${PORT}  (Daten: ${DATA_DIR})`);
+  console.log(zugang.schutz ? `Zugang mit Passwort (${zugang.quelle})` : 'Ohne Passwort – nur von diesem Rechner erreichbar');
 });
