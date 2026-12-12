@@ -1,6 +1,6 @@
 # Weltenbuch
 
-Ein lokales, quelloffenes Worldbuilding-Werkzeug für Pen-&-Paper-Kampagnen.
+Ein lokales Worldbuilding-Werkzeug mit offenem Quellcode für Pen-&-Paper-Kampagnen.
 Alle Daten bleiben auf deinem Rechner – als lesbare Markdown- und JSON-Dateien in einem Ordner.
 
 ## Starten
@@ -240,8 +240,8 @@ Liest eine Karten-Anleitung im Markdown-Format (Abschnitte mit `### Name`, `- **
 
 - Vite + React + TypeScript im Browser, kleiner Node-Server (`server/`) für den Dateizugriff.
 - Werkzeuge, Welt-Graph und Wiki werden erst beim Öffnen nachgeladen.
-- Funktionsübersicht und Stand: [docs/BAUPLAN.md](docs/BAUPLAN.md), offene Aufgaben: [docs/AUFGABEN.md](docs/AUFGABEN.md).
+- Funktionsübersicht: [docs/BAUPLAN.md](docs/BAUPLAN.md), Entwicklungsstand: [docs/STAND.md](docs/STAND.md), offene Aufgaben: [docs/AUFGABEN.md](docs/AUFGABEN.md).
 
 ## Lizenz
 
-MIT – siehe [LICENSE](LICENSE).
+MIT mit „Commons Clause“ – siehe [LICENSE](LICENSE). Nutzen, Ändern und kostenloses Weitergeben sind erlaubt, auch beruflich. **Verkaufen ist verboten**: weder die App selbst noch ein Produkt oder Dienst (z. B. Hosting oder Support gegen Geld), dessen Wert im Wesentlichen aus Weltenbuch stammt.

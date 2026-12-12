@@ -1,6 +1,6 @@
 # Weltenbuch – Hinweise für Claude
 
-Lokales, quelloffenes Worldbuilding-Werkzeug (Vorbild: vvd.world). UI und Code-Bezeichner auf Deutsch.
+Lokales Worldbuilding-Werkzeug mit offenem Quellcode (Vorbild: vvd.world), Lizenz MIT + Commons Clause (Verkaufen verboten). UI und Code-Bezeichner auf Deutsch.
 
 ## Befehle
 - Node liegt unter `C:\Program Files\nodejs` – in Bash vorher `export PATH="/c/Program Files/nodejs:$PATH"`.
