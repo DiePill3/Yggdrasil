@@ -1,6 +1,6 @@
 # Weltenbuch – Hinweise für Claude
 
-Lokales, quelloffenes Worldbuilding-Werkzeug (Vorbild: vvd.world). UI und Code-Bezeichner auf Deutsch.
+Lokales Worldbuilding-Werkzeug mit offenem Quellcode (Vorbild: vvd.world), Lizenz MIT + Commons Clause (Verkaufen verboten). UI und Code-Bezeichner auf Deutsch.
 
 ## Befehle
 - Node liegt unter `C:\Program Files\nodejs` – in Bash vorher `export PATH="/c/Program Files/nodejs:$PATH"`.
@@ -21,6 +21,7 @@ Lokales, quelloffenes Worldbuilding-Werkzeug (Vorbild: vvd.world). UI und Code-B
 - `src/bloecke.ts` + `components/Bloecke.tsx`, `DokVorschau.tsx`, `BlockEinfuegen.tsx` – Blöcke im Kartentext
   (`{{dok:…}}`, `{{medien:…}}`, `:::notiz … :::`). Neues Werkzeug → auch eine Vorschau in `DokVorschau.tsx` ergänzen.
 - `docs/BAUPLAN.md` – Funktionsliste mit Status und Reihenfolge der Ausbaustufen.
+- `docs/STAND.md` – was fertig ist und wie es gebaut ist (Aufbau, Adressen, API, Zugang/Rollen, Datenablage).
 - `docs/AUFGABEN.md` – nur offene Aufgaben (L, M, N) mit Arbeitsregeln; Erledigtes wandert nach `docs/TECHNIK.md`.
 
 ## Regeln

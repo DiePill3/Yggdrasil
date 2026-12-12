@@ -2,7 +2,7 @@
   "name": "weltenbuch",
   "version": "0.1.0",
   "description": "Lokales, quelloffenes Worldbuilding-Werkzeug für Pen-&-Paper-Kampagnen",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "private": true,
   "type": "module",
   "scripts": {
