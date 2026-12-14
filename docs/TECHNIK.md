@@ -41,6 +41,13 @@ Kurzfassung erledigter Pakete (früher in `AUFGABEN.md`). Funktionsstand: [BAUPL
 - `ZeigenKnopf.tsx` in Bildkarte und Kartenmaler; Spieltisch `#/spiel/<Welt>/~karte` mit `ZoomFlaeche.tsx` um `DokVorschau`, Abfrage alle 3 s bei sichtbarem Tab.
 - `nurDm?: boolean` an Ebenen und Einträgen; `ohneNurDm` entfernt sie vor dem Schwärzen (Server und Browser gleich). Kartenansicht der Spielleitung zeigt alles.
 
+## Eigener Charakterbogen und Besitz (N4)
+- `bogenFuerSpieler(welt, charakter)` in `server/spieler.mjs`: `charakter` = Dok-ID eines `charakterbogen5e` → dieser Bogen (auch verborgen, die Zuordnung ist ausdrücklich); = Karten-ID → erster nicht verborgener Bogen (nach ID), dessen `daten.karte` per `namensIndex` auf die Karte zeigt.
+- Spieler-Routen: `GET …/bogen` → `{bogen}` ungefiltert (eigener Bogen, nicht geschwärzt); `PUT …/dokumente` nur mit `id` = eigener Bogen, sonst 403. Übernommen wird nur `daten` (Objekt, sonst 400); ID, Titel, Ordner, Merker und `daten.karte` bleiben vom Stand der Spielleitung. Danach Zwischenspeicher der gefilterten Welt leeren.
+- `spielerUmziehen`: DM-`PUT cards`/`dokumente` mit neuer ID (Umbenennen/Verschieben) zieht `charakter` in `.spieler.json` mit.
+- Oberfläche: `Spieltisch.tsx` lädt `Charakterbogen5e` lazy unter `#/spiel/<Welt>/~bogen` mit `spieler` (Titel fest, keine Karten-Verknüpfung, kein Papierkorb; `WerkzeugKopf` hat dafür `titelFest` und optionales `onLoeschen`). „Mein Charakter“ fällt auf `daten.karte` des Bogens zurück.
+- Besitz: `besitzVon(karte, cards, resolve)` in `src/spiel.ts` – sichtbare Karten mit Verweis-Eigenschaft „Besitzer“ auf die Charakter-Karte (Vorlage „Gegenstand“ hat sie schon, `vorlagen.ts` unverändert); Liste über dem Bogen und unter der eigenen Charakter-Karte. Das Freitext-Inventar im Bogen bleibt.
+
 ## Sichtbarkeitsregeln an einer Stelle (L8, `src/sichtbarkeit.mjs`)
 - Reines JavaScript ohne Abhängigkeiten plus `sichtbarkeit.d.mts`: Node importiert `../src/sichtbarkeit.mjs` direkt, Vite bündelt es, TypeScript liest die Typen aus der `.d.mts` (kein `allowJs`, kein Build-Schritt).
 - Inhalt: `namensIndex` (= `buildIndex`), `zerlege`/`zusammen` (von `abschnitte.ts` weitergereicht), `istVerborgen`, `gmListe`, `istGmAbschnitt`, `sichtbareKarten`, `ohneNurDm`, `schwaerzen`, `sichtbaresDokument`, `sichtbareWelt`. Der Server ergänzt nur die Ordnerliste.
@@ -50,3 +57,4 @@ Kurzfassung erledigter Pakete (früher in `AUFGABEN.md`). Funktionsstand: [BAUPL
 - `[[Links]]` auf verborgene Karten bleiben im sichtbaren Text als Name stehen (Wiki und Spieler).
 - Link kopieren geht nur über HTTPS oder localhost, sonst zum Markieren im Dialog.
 - Änderungen erscheinen bei Spielern nach bis zu ~6 s (3-s-Cache + 3-s-Abfrage). Nur eine Karte gleichzeitig zeigbar.
+- Bearbeiten Spieler und Spielleitung denselben Bogen gleichzeitig, gewinnt der zuletzt gespeicherte Stand (kein Abgleich); eine offene Ansicht lädt fremde Änderungen erst beim nächsten Öffnen.

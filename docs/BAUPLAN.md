@@ -85,7 +85,7 @@ Offene Pakete: `AUFGABEN.md`, Technik des Erledigten: `TECHNIK.md`.
 | Spieler mit Einladungslink, Spieler sehen nur Freigegebenes | ✅ `.spieler.json`, Server-Filter, Spieltisch (N2); Regeln für Wiki und Server in einer Datei `src/sichtbarkeit.mjs` (L8) |
 | DM zeigt den Spielern eine Karte (Bildkarte/Kartenmaler) | ✅ `.tisch.json`, „Den Spielern zeigen“, Spieltisch fragt alle 3 s nach (N3.a–c) |
 | Ebenen bzw. einzelne Pins „nur DM“ | ✅ `nurDm` an Ebenen und Einträgen, Server- und Wiki-Filter (N3.d) |
-| Spieler sehen und pflegen ihren eigenen Charakterbogen, sehen eigene Gegenstände | ⬜ N4 |
+| Spieler sehen und pflegen ihren eigenen Charakterbogen, sehen eigene Gegenstände | ✅ „🧙 Mein Bogen“ (`~bogen`), Server lässt nur den zugeordneten Bogen speichern, Gegenstände mit „Besitzer“ (N4) |
 | Würfeln (auch aus dem Bogen heraus, gemeinsames Protokoll optional) | ⬜ N5 |
 | Sicht der Spielfiguren: Wände blockieren, Licht und Dunkelsicht begrenzen, was Spieler sehen | ⬜ N10 |
 | Spieler sehen die gezeigte Karte in der Editor-Darstellung (schreibgeschützt, nur Freigegebenes) | ⬜ N11 |
@@ -104,5 +104,5 @@ Offene Pakete: `AUFGABEN.md`, Technik des Erledigten: `TECHNIK.md`.
 8. **Blöcke in Karten** (Werkzeuge in eine Karte einbetten). ✅
 9. **Kartenmaler** (2D-Gelände). ✅
 10. **Wiki-Ansicht**. ✅
-11. **Spieltisch** – N1 → N2 → N3 → N4 → N5, danach Sicht der Spielfiguren (N10, braucht auch N7). N11 (Editor-Darstellung am Spieltisch) baut auf N3 auf.
+11. **Spieltisch** – N1 → N2 → N3 → N4 ✅ → N5, danach Sicht der Spielfiguren (N10, braucht auch N7). N11 (Editor-Darstellung am Spieltisch) baut auf N3 auf.
 12. **Karten-Ausbau** – verschachtelte Karten (N6), Stempel (N7), 3D-Ansicht (N8), Brücken (N9), schönere Darstellung mit Ortsgrafiken (N12); unabhängig von 11.

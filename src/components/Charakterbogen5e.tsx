@@ -12,7 +12,10 @@ interface Props {
   resolve: Resolve;
   onSpeichern: (d: Dokument) => Promise<void>;
   onKarteOeffnen: (name: string) => void;
-  onLoeschen: () => void;
+  /** ohne: kein Papierkorb-Knopf */
+  onLoeschen?: () => void;
+  /** Spieltisch (N4): Titel und Karten-Verknüpfung legt die Spielleitung fest, der Spieler pflegt den Rest */
+  spieler?: boolean;
 }
 
 const GRAD_NAME = (g: number) => (g === 0 ? 'Zaubertricks' : `Grad ${g}`);
@@ -40,17 +43,26 @@ export default function Charakterbogen5e(p: Props) {
 
   return (
     <div className="werkzeug">
-      <WerkzeugKopf badge="🧙 5e Charakterbogen" titel={titel} setTitel={setTitel} status={status} onLoeschen={p.onLoeschen} />
+      <WerkzeugKopf
+        badge="🧙 5e Charakterbogen"
+        titel={titel}
+        setTitel={setTitel}
+        titelFest={p.spieler}
+        status={status}
+        onLoeschen={p.onLoeschen}
+      />
       <div className="fe-rumpf">
         <div className="fe-seite">
-          <KarteVerknuepfung
-            wert={b.karte}
-            cards={p.cards}
-            resolve={p.resolve}
-            onAendern={(v) => set('karte', v)}
-            onOeffnen={p.onKarteOeffnen}
-            onGewaehlt={(c) => setB((x) => (x.name ? x : { ...x, name: c.meta.titel }))}
-          />
+          {!p.spieler && (
+            <KarteVerknuepfung
+              wert={b.karte}
+              cards={p.cards}
+              resolve={p.resolve}
+              onAendern={(v) => set('karte', v)}
+              onOeffnen={p.onKarteOeffnen}
+              onGewaehlt={(c) => setB((x) => (x.name ? x : { ...x, name: c.meta.titel }))}
+            />
+          )}
 
           {/* ---------- Grunddaten ---------- */}
           <section className="fe-kasten fe-grunddaten">

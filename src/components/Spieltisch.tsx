@@ -2,7 +2,7 @@
 // Baut auf dem Wiki auf (Liste, Startseite, Karte im Lesemodus) und hat keine Bearbeitungsknöpfe.
 // Was Spieler sehen dürfen, filtert der Server (server/spieler.mjs); die Spielleitung bekommt hier
 // dieselbe Ansicht als Vorschau, gefiltert mit denselben Regeln im Browser.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../api';
 import type { Zugang } from '../api';
 import type { Card, Dokument } from '../types';
@@ -10,7 +10,7 @@ import { typInfo } from '../types';
 import { buildBacklinks, buildIndex } from '../links';
 import { typenAnwenden } from '../eigeneTypen';
 import { wikiDokumente, wikiKarten, wikiName, wikiTrifft } from '../wiki';
-import { spielHref } from '../spiel';
+import { besitzVon, spielHref } from '../spiel';
 import DokVorschau from './DokVorschau';
 import WikiKarte from './WikiKarte';
 import { WikiListe, WikiStart } from './Wiki';
@@ -19,9 +19,31 @@ import '../styles/wiki.css';
 import '../styles/bloecke.css';
 import '../styles/spieltisch.css';
 
+const Charakterbogen5e = lazy(() => import('./Charakterbogen5e'));
+
 /** Adresse der gezeigten Karte: #/spiel/<Welt>/~karte (Karten-IDs beginnen nie mit „~“) */
 const TISCH_ID = '~karte';
+/** Adresse des eigenen Charakterbogens (N4): #/spiel/<Welt>/~bogen */
+const BOGEN_ID = '~bogen';
 const ABFRAGE_MS = 3000;
+
+/** Gegenstände mit „Besitzer“ = eigener Charakter (N4.c); das Freitext-Inventar im Bogen bleibt daneben bestehen. */
+function MeinBesitz({ karten, href }: { karten: Card[]; href: (c: Card) => string }) {
+  if (!karten.length) return null;
+  return (
+    <section className="st-besitz">
+      <h2>🗝️ Gegenstände im Besitz</h2>
+      <div className="wk-chips">
+        {karten.map((c) => (
+          <a key={c.id} className="wk-chip wk-link" href={href(c)}>
+            {typInfo(c.meta.typ).icon} {c.meta.titel}
+            {c.meta.untertyp ? <span className="st-besitz-art"> · {c.meta.untertyp}</span> : null}
+          </a>
+        ))}
+      </div>
+    </section>
+  );
+}
 
 export default function Spieltisch({ welt, id, zugang }: { welt: string; id: string; zugang: Zugang }) {
   const [alle, setAlle] = useState<Card[] | null>(null);
@@ -29,6 +51,11 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
   const [fehler, setFehler] = useState('');
   const [suche, setSuche] = useState('');
   const spieler = zugang.rolle === 'spieler';
+  // Eigener 5e-Bogen (N4.a/b): nur Spieler; der Server sucht ihn über die Zuordnung im Spieler-Dialog
+  const [bogen, setBogen] = useState<Dokument | null | undefined>(spieler ? undefined : null);
+  useEffect(() => {
+    if (spieler) api.meinBogen(welt).then((r) => setBogen(r.bogen), () => setBogen(null));
+  }, [welt, spieler]);
 
   useEffect(() => {
     Promise.all([api.welt(welt), api.typen(welt)])
@@ -91,10 +118,14 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
   const tisch = useMemo(() => (tischRoh ? wikiDokumente([tischRoh], alle ?? [])[0] : tischRoh), [tischRoh, alle]);
   const href = (c: Card) => spielHref(welt, c.id);
   const aufTisch = id === TISCH_ID;
-  const karte = id && !aufTisch ? cards.find((c) => c.id === id) : undefined;
+  const aufBogen = id === BOGEN_ID;
+  const karte = id && !aufTisch && !aufBogen ? cards.find((c) => c.id === id) : undefined;
   const treffer = suche ? cards.filter((c) => wikiTrifft(c, suche)) : cards;
-  // Der eigene Charakter als Karte; ein zugeordneter Charakterbogen (Dokument) folgt mit N4.
-  const meinCharakter = zugang.charakter ? cards.find((c) => c.id === zugang.charakter) : undefined;
+  // Der eigene Charakter als Karte: direkt zugeordnet oder über das Feld „Karte“ des zugeordneten Bogens
+  const bogenKarte = bogen && typeof bogen.daten === 'object' ? String((bogen.daten as { karte?: unknown }).karte ?? '').trim() : '';
+  const meinCharakter =
+    (zugang.charakter ? cards.find((c) => c.id === zugang.charakter) : undefined) ?? (bogenKarte ? resolve(bogenKarte) : undefined);
+  const besitz = useMemo(() => (meinCharakter ? besitzVon(meinCharakter, cards, resolve) : []), [meinCharakter, cards, resolve]);
 
   async function abmelden() {
     try {
@@ -121,6 +152,11 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
             {typInfo(meinCharakter.meta.typ).icon} Mein Charakter
           </a>
         )}
+        {bogen && (
+          <a className={`st-knopf${aufBogen ? ' aktiv' : ''}`} href={spielHref(welt, BOGEN_ID)} title={`Charakterbogen: ${bogen.titel}`}>
+            🧙 Mein Bogen
+          </a>
+        )}
         <input type="search" placeholder="Suchen …" value={suche} onChange={(e) => setSuche(e.target.value)} />
         {spieler && (
           <span className="st-wer">
@@ -141,7 +177,7 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
           {suche && <div className="wk-gruppe">{treffer.length} Treffer</div>}
           <WikiListe cards={treffer} href={href} aktivId={karte?.id} />
         </nav>
-        <main className={'wiki-inhalt' + (aufTisch ? ' st-tisch-inhalt' : '')}>
+        <main className={'wiki-inhalt' + (aufTisch ? ' st-tisch-inhalt' : aufBogen ? ' st-bogen-inhalt' : '')}>
           {fehler && <p className="wk-leer">{fehler}</p>}
           {!fehler && alle === null && <p className="wk-leer">Lade …</p>}
           {aufTisch &&
@@ -166,7 +202,36 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
               <WikiStart welt={welt} cards={cards} href={href} />
             </>
           )}
-          {alle && id && !aufTisch && !karte && <p className="wk-leer">Diesen Eintrag gibt es hier nicht.</p>}
+          {aufBogen &&
+            (bogen && alle ? (
+              <>
+                <MeinBesitz karten={besitz} href={href} />
+                <Suspense fallback={<p className="wk-leer">Lade …</p>}>
+                  <Charakterbogen5e
+                    key={bogen.id}
+                    welt={welt}
+                    dokument={bogen}
+                    cards={cards}
+                    resolve={resolve}
+                    spieler
+                    onSpeichern={async (d) => void (await api.dokumentSpeichern(welt, d))}
+                    onKarteOeffnen={(n) => {
+                      const c = resolve(n);
+                      if (c) location.hash = href(c);
+                    }}
+                  />
+                </Suspense>
+              </>
+            ) : (
+              <p className="wk-leer">
+                {bogen === undefined || !alle
+                  ? 'Lade …'
+                  : spieler
+                    ? 'Dir ist kein Charakterbogen zugeordnet.'
+                    : 'Den eigenen Charakterbogen sehen nur Spieler; zuordnen im Spieler-Dialog.'}
+              </p>
+            ))}
+          {alle && id && !aufTisch && !aufBogen && !karte && <p className="wk-leer">Diesen Eintrag gibt es hier nicht.</p>}
           {karte && (
             <WikiKarte
               card={karte}
@@ -179,6 +244,7 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
               name={name}
             />
           )}
+          {karte && karte.id === meinCharakter?.id && <MeinBesitz karten={besitz} href={href} />}
         </main>
       </div>
     </div>

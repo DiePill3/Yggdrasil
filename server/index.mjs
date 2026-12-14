@@ -32,7 +32,7 @@ import {
 } from './store.mjs';
 import { listePapierkorb, wiederherstellen, endgueltigLoeschen, ordnerUmbenennen, ordnerLoeschen } from './arbeitsflaeche.mjs';
 import { zugangLaden, zugangRoute, sitzung } from './zugang.mjs';
-import { spielerListe, spielerSpeichern, spielerLoeschen, spielerAnfrage } from './spieler.mjs';
+import { spielerListe, spielerSpeichern, spielerLoeschen, spielerAnfrage, spielerUmziehen } from './spieler.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DEV = process.argv.includes('--dev');
@@ -108,7 +108,7 @@ async function handleApi(req, res, url) {
   const wer = await sitzung(req);
   if (!wer) throw new HttpError(401, 'Bitte anmelden');
   if (resource !== 'welten') throw new HttpError(404, 'Unbekannter Pfad');
-  if (wer.rolle === 'spieler') return spielerAnfrage(req, res, { world, sub, datei }, wer, { send, sendeMedium });
+  if (wer.rolle === 'spieler') return spielerAnfrage(req, res, { world, sub, datei }, wer, { send, sendeMedium, readBody });
 
   if (!world) {
     if (req.method === 'GET') return send(res, 200, await listWorlds());
@@ -124,7 +124,9 @@ async function handleApi(req, res, url) {
   } else if (sub === 'cards') {
     if (req.method === 'PUT') {
       const { card } = await readBody(req);
-      return send(res, 200, await saveCard(world, card || {}));
+      const gespeichert = await saveCard(world, card || {});
+      await spielerUmziehen(world, card?.id, gespeichert.id); // Zuordnung „Charakter“ zieht beim Umbenennen mit
+      return send(res, 200, gespeichert);
     }
     if (req.method === 'DELETE') {
       return send(res, 200, { ok: true, ...(await deleteCard(world, url.searchParams.get('id'))) });
@@ -132,7 +134,9 @@ async function handleApi(req, res, url) {
   } else if (sub === 'dokumente') {
     if (req.method === 'PUT') {
       const { dokument } = await readBody(req);
-      return send(res, 200, await saveDokument(world, dokument || {}));
+      const gespeichert = await saveDokument(world, dokument || {});
+      await spielerUmziehen(world, dokument?.id, gespeichert.id);
+      return send(res, 200, gespeichert);
     }
     if (req.method === 'DELETE') {
       return send(res, 200, { ok: true, ...(await deleteDokument(world, url.searchParams.get('id'))) });

@@ -14,20 +14,25 @@ export function WerkzeugKopf(p: {
   titel: string;
   setTitel: (t: string) => void;
   status: Status;
-  onLoeschen: () => void;
+  /** ohne: kein Papierkorb-Knopf (Spieltisch) */
+  onLoeschen?: () => void;
+  /** Titel nur anzeigen (Spieltisch: ein neuer Titel würde die Zuordnung zum Spieler lösen) */
+  titelFest?: boolean;
   children?: ReactNode;
 }) {
   return (
     <div className="werkzeug-kopf">
       <span className="typ-badge">{p.badge}</span>
-      <input className="werkzeug-titel" value={p.titel} onChange={(e) => p.setTitel(e.target.value)} />
+      <input className="werkzeug-titel" value={p.titel} readOnly={p.titelFest} onChange={(e) => p.setTitel(e.target.value)} />
       <span className={'speicher-status ' + p.status}>
         {p.status === 'gespeichert' ? '✓ gespeichert' : p.status === 'speichert' ? 'speichert …' : '● ungespeichert'}
       </span>
       {p.children}
-      <button className="gefahr" onClick={p.onLoeschen} title="In den Papierkorb">
-        🗑️
-      </button>
+      {p.onLoeschen && (
+        <button className="gefahr" onClick={p.onLoeschen} title="In den Papierkorb">
+          🗑️
+        </button>
+      )}
     </div>
   );
 }
