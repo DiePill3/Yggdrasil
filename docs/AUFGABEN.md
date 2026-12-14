@@ -13,7 +13,6 @@ Stand: [STAND.md](STAND.md) · Erledigtes: [TECHNIK.md](TECHNIK.md) · Funktions
 - Entschieden (N11): Wiki und statischer Export bleiben bei der SVG-Vorschau (`DokVorschau`), weil der Export ohne JavaScript funktionieren muss; nur der Spieltisch nutzt die Editor-Darstellung (`nurLesen`).
 
 ## Funktionen
-- **M1 Import Obsidian.** Vorbild `scripts/import-markdown.mjs` → `scripts/import-obsidian.mjs`: Obsidian-Ordner (`.md` mit Frontmatter, Unterordner → Ordner, `[[Links]]`/`[[Link|Text]]`, `![[Bild.png]]` → `.bilder`). Entschieden: Obsidian.
 - M2 Daggerheart, M3 Call of Cthulhu: vorerst nicht gebraucht (Sean-Paul, 2026-12-14).
 
 ## N8 3D-Ansicht Kartenmaler

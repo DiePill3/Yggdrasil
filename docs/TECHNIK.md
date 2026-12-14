@@ -95,6 +95,14 @@ Kurzfassung erledigter Pakete (früher in `AUFGABEN.md`). Funktionsstand: [BAUPL
 - PNG: `flushSync` rendert kurz ein verstecktes SVG (`.gk-export`) mit `GefechtsSvgInhalt` (bei „für Spieler“ mit `schwaerzen(ohneNurDm(daten))`), hochgeladene Stempel werden vorher als data:-URL eingesetzt; doppelte Auflösung, Maßstab 20 ft unten links.
 - Spieltisch: `Spieltisch.tsx` lädt `Gefechtskarte` lazy mit `nurLesen` (Hand und Messen bleiben). `DokVorschau` hat `GefechtskartenVorschau` (reines SVG, in `GRAFISCH`).
 
+## Import Obsidian (M1, `scripts/import-obsidian.mjs`)
+- Zwei Durchgänge: erst alle Notizen lesen (Dateiname = Titel, Unterordner = Ordner, Frontmatter per `parseCard`), dann Text umschreiben, damit Links auf später gelesene Notizen auflösbar sind. Punkt-Ordner (`.obsidian`, `.trash`) und `*.excalidraw.md` fallen weg.
+- Linkziel wie in Obsidian: Pfad relativ zur Notiz → Pfad ab Vault → Dateiname → Alias (jeweils ohne Groß/Klein). Ergebnis ist immer `[[Titel]]` bzw. `[[Titel|Text]]`; Abschnitt (`#…`) und Block (`#^…`) gehen in den Anzeigetext („Titel › Abschnitt“), über einen Alias geschriebene Links behalten den Alias als Text. Tote Links werden zu reinem Text und stehen im Bericht.
+- Typ: `typ`/`type` im Frontmatter, sonst erster passender Tag, sonst nächster passender Ordnername („05 Orte“ → `ort`); Wortliste `TYP_WOERTER` im Skript, Schlüssel wie `TYPEN` in `src/types.ts`. Übrige einfache Frontmatter-Felder werden Eigenschaften (Zahl, Datum `JJJJ-MM-TT`, sonst Text).
+- Medien: `![[x.png|300]]`/`![](pfad)` → Datei nach `.bilder/obsidian-<slug>.<ext>` (Endungen aus `BILD_MIME`/`MEDIEN_MIME`); steht der Verweis allein in der Zeile, wird er ein `{{medien:…|Text}}`-Block, sonst `![Text](/api/welten/<Welt>/bilder/…)` (diese Form nimmt der Wiki-Export mit). `![[Notiz]]` wird ein Link.
+- Callouts `> [!art][+-] Titel` → `:::notiz|tipp|warnung|zitat Titel … :::` (Zuordnung `CALLOUT`), `%%Kommentare%%` fallen weg. Codeblöcke und Inline-Code bleiben unberührt.
+- Wie beim Markdown-Import: vorhandene Karten (gleicher Titel) bleiben, außer mit `--ersetzen`; Bilder werden bei jedem Lauf unter festem Namen neu kopiert.
+
 ## Bekannte Grenzen (bewusst so)
 - `[[Links]]` auf verborgene Karten bleiben im sichtbaren Text als Name stehen (Wiki und Spieler).
 - Link kopieren geht nur über HTTPS oder localhost, sonst zum Markieren im Dialog.

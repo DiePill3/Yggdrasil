@@ -20,7 +20,7 @@ Legende: ✅ fertig · 🚧 in Arbeit · ⬜ geplant · ➖ bewusst weggelassen 
 | Mehrere Dokumente nebeneinander (geteilte Ansicht), Tabs | ja | ✅ |
 | Startseite mit Schnellzugriff auf die Werkzeuge | ja | ✅ angeheftet, zuletzt geöffnet |
 | Seitenleiste ein-/ausklappbar (schmale Fenster) | – | ✅ |
-| Import „von überall“ | ja | ✅ Markdown-Anleitung · ⬜ weitere Formate |
+| Import „von überall“ | ja | ✅ Markdown-Anleitung, Obsidian-Ordner (M1) |
 | Wiki-Ansicht (Lesemodus für Spieler) | ja | ✅ `#/wiki/<Welt>`, Suche, ohne verborgene Karten und GM-Abschnitte |
 | Statischer HTML-Export des Wikis | – | ✅ nach `<Daten>/.export/<Welt>/` |
 | Mitspieler einladen (Spieltisch, siehe Abschnitt 4) | ja | ✅ Einladungslink je Spieler, Spieltisch `#/spiel/<Welt>` (N1–N2) |

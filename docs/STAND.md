@@ -29,7 +29,8 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | Karte für Spieler freigeben, Ebenen und Einträge „nur DM“ | N3 | ✅ |
 | Sichtbarkeitsregeln nur einmal im Code | L8 | ✅ |
 | Anfrage nach Neuanmeldung wiederholen | L9 | ✅ |
-| Weitere Importformate, Daggerheart, Call of Cthulhu | M1–M3 | ⬜ |
+| Import eines Obsidian-Ordners | M1 | ✅ |
+| Daggerheart, Call of Cthulhu (vorerst nicht gebraucht) | M2, M3 | ⬜ |
 | Eigener Charakterbogen und Gegenstände am Spieltisch | N4 | ✅ |
 | Verschachtelte Karten (Land › Dorf › Haus), auch am Spieltisch | N6 | ✅ |
 | Würfeln mit gemeinsamem Wurfprotokoll, auch aus dem 5e-Bogen | N5 | ✅ |
@@ -77,6 +78,7 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | `src/components/Gefechtskarte.tsx`, `GefechtsSvg.tsx` | Editor der Gefechtskarte (auch `nurLesen`); Karte als reines SVG für Editor, PNG und Vorschau |
 | `scripts/import-markdown.mjs` | Markdown-Import |
 | `scripts/hex-pruefen.mjs` | Prüffälle für `src/hex.ts` (Node lädt die `.ts`-Datei direkt) |
+| `scripts/import-obsidian.mjs`, `scripts/beispiele/obsidian-vault/` | Import eines Obsidian-Ordners (nutzt `slugify`/`normalizeMeta`/`saveCard` aus `server/store.mjs`); kleiner Beispiel-Vault zum Ausprobieren |
 
 ## 3. Adressen
 
