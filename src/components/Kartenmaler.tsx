@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import type { PointerEvent as RPointerEvent } from 'react';
 import type { Card, Dokument } from '../types';
@@ -35,6 +35,9 @@ import { BrueckenSvg } from './Bruecken';
 import { elternKette, hineinzoomenSetzen, hineinzoomenStil, masseOhneUebergang, zielKarten } from '../verschachtelt';
 import { geheimPruefer, ohneNurDm, schwaerzen } from '../sichtbarkeit.mjs';
 import '../styles/kartenmaler.css';
+
+/** 3D-Ansicht (N8) mit three.js – eigener Chunk, erst beim Umschalten geladen */
+const Kartenmaler3D = lazy(() => import('./Kartenmaler3D'));
 
 interface Props {
   welt: string;
@@ -114,6 +117,7 @@ export default function Kartenmaler(p: Props) {
   const [entwurf, setEntwurf] = useState<number[] | null>(null);
   const [zeiger, setZeiger] = useState<Punkt | null>(null);
   const [einstellungen, setEinstellungen] = useState(false);
+  const [dreiD, setDreiD] = useState(false);
   const status = useAutoSpeichern(p.dokument, titel, daten, p.onSpeichern, p.nurLesen);
   // Lesemodus: neuer Stand vom Server ersetzt die Daten, die Ansicht (Zoom, Ausschnitt) bleibt
   useEffect(() => {
@@ -282,7 +286,7 @@ export default function Kartenmaler(p: Props) {
   // ---------- Tastatur ----------
   useEffect(() => {
     const taste = (e: KeyboardEvent) => {
-      if (p.nurLesen || (e.target as HTMLElement).closest('input, textarea, select')) return;
+      if (p.nurLesen || dreiD || (e.target as HTMLElement).closest('input, textarea, select')) return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
         e.preventDefault();
         if (e.shiftKey) wiederholen();
@@ -316,7 +320,7 @@ export default function Kartenmaler(p: Props) {
     };
     window.addEventListener('keydown', taste);
     return () => window.removeEventListener('keydown', taste);
-  }, [entfernen, rueckgaengig, wiederholen, entwurf, regionAbschliessen]);
+  }, [entfernen, rueckgaengig, wiederholen, entwurf, regionAbschliessen, dreiD]);
 
   // ---------- Zeiger ----------
   const runter = (e: RPointerEvent<HTMLDivElement>) => {
@@ -942,6 +946,9 @@ export default function Kartenmaler(p: Props) {
           </span>
         </div>
         <div className="km-zoom" onPointerDown={(e) => e.stopPropagation()}>
+          <button onClick={() => (setAuswahl(null), setEntwurf(null), setDreiD(true))} title="3D-Ansicht: Gelände schräg von oben">
+            3D
+          </button>
           <button onClick={() => zoom(1 / 1.25)} title="Verkleinern">
             −
           </button>
@@ -957,6 +964,11 @@ export default function Kartenmaler(p: Props) {
           <div className="km-tipp">
             {entwurf ? 'Weitere Punkte setzen · Doppelklick, Enter oder Klick auf den Startpunkt schließt · Esc bricht ab' : 'Eckpunkte der Region nacheinander anklicken'}
           </div>
+        )}
+        {dreiD && (
+          <Suspense fallback={<div className="km-tipp">3D-Ansicht wird geladen …</div>}>
+            <Kartenmaler3D daten={zeig} kannOeffnen={(pi) => !!oeffenbar(pi)} onOeffnen={objektOeffnen} onZweiD={() => setDreiD(false)} />
+          </Suspense>
         )}
       </div>
 
