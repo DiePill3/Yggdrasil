@@ -107,6 +107,8 @@ export const api = {
   // Spieltisch: gezeigte Karte (DM schreibt, Spieler lesen – für Spieler gefiltert wie die Welt)
   tisch: (welt: string) => call<Tisch>('GET', `${w(welt)}/tisch`),
   tischZeigen: (welt: string, gezeigt: string | null) => call<Tisch>('PUT', `${w(welt)}/tisch`, { gezeigt }),
+  /** Nur Spieler: der eigene 5e-Charakterbogen (gespeichert wird mit dokumentSpeichern, der Server prüft die Zuordnung) */
+  meinBogen: (welt: string) => call<{ bogen: Dokument | null }>('GET', `${w(welt)}/bogen`),
   // Arbeitsfläche: Ordner und Papierkorb
   ordnerUmbenennen: (welt: string, von: string, nach: string) =>
     call<{ pfad: string }>('PATCH', `${w(welt)}/ordner`, { von, nach }),

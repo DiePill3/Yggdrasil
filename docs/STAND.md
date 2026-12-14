@@ -30,8 +30,9 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | Sichtbarkeitsregeln nur einmal im Code | L8 | ✅ |
 | Anfrage nach Neuanmeldung wiederholen | L9 | ✅ |
 | Weitere Importformate, Daggerheart, Call of Cthulhu | M1–M3 | ⬜ |
+| Eigener Charakterbogen und Gegenstände am Spieltisch | N4 | ✅ |
 | Verschachtelte Karten (Land › Dorf › Haus), auch am Spieltisch | N6 | ✅ |
-| Spieltisch-Ausbau: eigener Bogen, Würfeln, Stempel, 3D, Brücken, Sicht, Editor-Darstellung | N4, N5, N7–N11 | ⬜ |
+| Spieltisch-Ausbau: Würfeln, Stempel, 3D, Brücken, Sicht, Editor-Darstellung | N5, N7–N11 | ⬜ |
 | Kartenmaler schöner, Ortsgrafiken | N12 | ⬜ |
 
 ## 2. Aufbau
@@ -98,9 +99,10 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 | `…/typen` | GET, PUT | eigene Kartentypen |
 | `…/spieler` | GET, PUT, DELETE `?id=` | Spieler verwalten (nur Spielleitung; `neuerSchluessel: true` macht den alten Link ungültig) |
 | `…/tisch` | GET, PUT | gezeigte Karte: Spielleitung setzt sie, Spieler bekommen das gefilterte Dokument oder `gezeigt: null` |
+| `…/bogen` | GET | nur Spieler: der eigene 5e-Charakterbogen `{bogen}`; speichern per `PUT …/dokumente`, der Server prüft die Zuordnung |
 | `…/export` | POST | Wiki-Export schreiben |
 
-## 5. Zugang, Rollen und Spieltisch (N1–N3)
+## 5. Zugang, Rollen und Spieltisch (N1–N4)
 
 - **Ohne Passwort** lauscht der Server nur lokal (`127.0.0.1`), und jeder ist Spielleitung. Ein nicht lokaler Host
   (`YGGDRASIL_HOST`) ohne Passwort startet nicht.
@@ -119,6 +121,11 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
   `.tisch.json`; beim Umbenennen/Verschieben zieht der Eintrag mit. Der Spieltisch fragt bei sichtbarem Tab alle 3 s nach
   und zeigt die Karte schreibgeschützt (`DokVorschau` in `ZoomFlaeche`). Ebenen und Einträge mit `nurDm` entfernt
   `ohneNurDm` vor dem Schwärzen.
+- **Eigener Bogen (N4):** Ist einem Spieler ein 5e-Bogen zugeordnet (direkt oder über eine Charakter-Karte, auf die
+  das Feld „Karte“ des Bogens zeigt), zeigt der Spieltisch „🧙 Mein Bogen“ (`#/spiel/<Welt>/~bogen`) zum Bearbeiten.
+  Der Server speichert für Spieler nur genau diesen Bogen und nur dessen Werte; Titel und Verknüpfung bleiben bei der
+  Spielleitung. Freigegebene Karten mit „Besitzer“ = eigener Charakter stehen als „Gegenstände im Besitz“ über dem Bogen
+  und unter der eigenen Charakter-Karte. Umbenennen einer zugeordneten Karte oder eines Bogens zieht die Zuordnung mit.
 - **Eine Stelle für die Regeln:** `src/sichtbarkeit.mjs` (reines JavaScript, Typen in `sichtbarkeit.d.mts`) nutzen
   der Server (`weltFuerSpieler`) und der Browser (`wikiKarten`, `wikiDokumente` in `src/wiki.ts`) gleichermaßen.
   Wiki, Export und die Spieltisch-Vorschau der Spielleitung schwärzen dadurch Namen verborgener Karten wie der Server.
@@ -167,13 +174,14 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 - **N3:** Karte für Spieler freigeben (Route `tisch`, `ZeigenKnopf`, Spieltisch-Ansicht `~karte`, Abfrage alle 3 s), Ebenen und Einträge „nur DM“.
 - **L9:** Nach 401 warten Anfragen auf die Neuanmeldung und gehen dann noch einmal raus (Papierkorb lädt weiter, Speichern geht nicht verloren).
 - **L8:** Sichtbarkeitsregeln stehen nur noch in `src/sichtbarkeit.mjs` (Browser und Server); Wiki, Export und Spieltisch-Vorschau schwärzen Namen verborgener Karten wie der Server.
+- **N4:** Spieler sehen und pflegen ihren zugeordneten 5e-Bogen am Spieltisch (Server prüft die Zuordnung), dazu Gegenstand-Karten mit „Besitzer“ = eigener Charakter.
 
 ## 8. Bekannte Einschränkungen
 
 - `[[Links]]` auf verborgene Karten bleiben im Text für Spieler als Name stehen (wie im Wiki).
 - Der Einladungslink lässt sich nur über HTTPS oder auf localhost in die Zwischenablage kopieren.
 - Die Hilfsmodule der Werkzeuge bleiben im Start-Chunk, weil die Kartenansicht sie braucht.
-- Der Spieltisch zeigt einen zugeordneten Charakterbogen (Dokument) noch nicht (kommt mit N4.a).
+- Bearbeiten Spieler und Spielleitung denselben Bogen gleichzeitig, gewinnt der zuletzt gespeicherte Stand.
 - Am Spieltisch erscheinen Änderungen an der gezeigten Karte nach bis zu ~6 s; es lässt sich nur eine Karte gleichzeitig zeigen.
 - Der Spieltisch zeigt Karten als flache Vorschau statt in der Darstellung des Editors (N11). Der PNG-Export des Kartenmalers enthält auch „nur DM“-Inhalte.
 - Bewusst weggelassen: Konten im eigentlichen Sinn, Veröffentlichen über einen Dienst, Werkstatt für eigene Werkzeuge.

@@ -81,10 +81,12 @@ für alle gemeinsam. Für Uploads (Video/Ton bis 200 MB) muss der Proxy entsprec
 
 **Spieler einladen.** „🎲 Spieler“ in der Kopfzeile legt Spieler an. Jeder bekommt einen eigenen Einladungslink
 (`#/spiel/<Welt>?s=<Schlüssel>`); wer ihn öffnet, ist als dieser Spieler angemeldet (Cookie wie oben, 30 Tage) und
-landet am **Spieltisch** der Welt – kein Passwort nötig. Spieler können nur lesen und sehen nur ihre Welt, ohne
+landet am **Spieltisch** der Welt – kein Passwort nötig. Spieler können nur lesen (außer ihrem eigenen Charakterbogen) und sehen nur ihre Welt, ohne
 verborgene Karten, GM-Abschnitte, verborgene Dokumente und Bilder, die nichts Sichtbares benutzt (dieselben Regeln wie
-im Wiki, nur vom Server erzwungen). Im Dialog lässt sich jedem Spieler sein Charakter zuordnen („Mein Charakter“ am
-Spieltisch); „↻“ erzeugt einen neuen Link und meldet den Spieler ab, „✕“ entfernt ihn. „Spieltisch-Vorschau“ zeigt der
+im Wiki, nur vom Server erzwungen). Im Dialog lässt sich jedem Spieler sein Charakter zuordnen – eine Karte („Mein Charakter“
+am Spieltisch) oder ein 5e-Charakterbogen („🧙 Mein Bogen“, den der Spieler selbst pflegt; Titel und Verknüpfung bleiben
+bei der Spielleitung). Bei einer Karte gilt der Bogen, dessen Feld „Karte“ auf sie zeigt. Karten mit der Eigenschaft
+„Besitzer“ = eigener Charakter (z. B. nach der Vorlage „Gegenstand“) erscheinen dort als „Gegenstände im Besitz“. „↻“ erzeugt einen neuen Link und meldet den Spieler ab, „✕“ entfernt ihn. „Spieltisch-Vorschau“ zeigt der
 Spielleitung, was Spieler sehen. Ohne Passwort ist jeder, der keinen Einladungslink geöffnet hat, Spielleitung –
 Einladungen sind also erst mit Passwort im Netz sinnvoll.
 

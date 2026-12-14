@@ -3,8 +3,8 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { HttpError, worldDir, exists, loadWorld, listTypes, mediumInfo, tischLesen } from './store.mjs';
-import { sichtbareWelt } from '../src/sichtbarkeit.mjs';
+import { HttpError, worldDir, exists, loadWorld, listTypes, mediumInfo, tischLesen, saveDokument } from './store.mjs';
+import { namensIndex, sichtbareWelt } from '../src/sichtbarkeit.mjs';
 
 const DATEI = '.spieler.json';
 
@@ -52,6 +52,14 @@ export async function spielerSpeichern(world, eingabe) {
   if (eingabe.neuerSchluessel) s.schluessel = neuerSchluessel();
   await schreiben(world, liste);
   return s;
+}
+
+/** Zieht die Zuordnung mit, wenn eine Karte oder ein Bogen umbenannt/verschoben wurde (die ID ändert sich). */
+export async function spielerUmziehen(world, alt, neu) {
+  if (!alt || !neu || alt === neu) return;
+  const liste = await spielerListe(world);
+  if (!liste.some((s) => s.charakter === alt)) return;
+  await schreiben(world, liste.map((s) => (s.charakter === alt ? { ...s, charakter: neu } : s)));
 }
 
 export async function spielerLoeschen(world, id) {
@@ -107,11 +115,47 @@ async function gefilterteWelt(world) {
   return neu;
 }
 
+// ---------- Eigener Charakterbogen (N4) ----------
+
 /**
- * Anfragen von Spielern: nur lesen, nur die eigene Welt. Bilder nur, wenn etwas Sichtbares sie benutzt.
- * Schreibrouten kommen erst mit N4 (eigener Charakterbogen) dazu.
+ * Der 5e-Charakterbogen eines Spielers. `charakter` ist die Dok-ID des Bogens (dann gilt er immer, auch verborgen –
+ * die Spielleitung hat ihn ausdrücklich zugeordnet) oder die ID einer Charakter-Karte (dann der erste nicht
+ * verborgene Bogen, dessen Feld „Karte“ auf diese Karte zeigt).
  */
-export async function spielerAnfrage(req, res, { world, sub, datei }, sitzung, { send, sendeMedium }) {
+export function bogenFuerSpieler(welt, charakter) {
+  if (!charakter) return null;
+  const boegen = welt.dokumente.filter((d) => d.art === 'charakterbogen5e');
+  const direkt = boegen.find((d) => d.id === charakter);
+  if (direkt) return direkt;
+  if (!welt.cards.some((c) => c.id === charakter)) return null;
+  const finde = namensIndex(welt.cards);
+  const zeigtAufKarte = (d) => {
+    const name = typeof d.daten?.karte === 'string' ? d.daten.karte.trim() : '';
+    return !!name && finde(name)?.id === charakter;
+  };
+  return boegen.filter((d) => !d.verborgen && zeigtAufKarte(d)).sort((a, b) => a.id.localeCompare(b.id))[0] ?? null;
+}
+
+/**
+ * Spieler speichert seinen Bogen: nur die Daten. ID, Titel, Ordner, Merker und die Karten-Verknüpfung bleiben,
+ * wie die Spielleitung sie gesetzt hat (ein neuer Titel würde die ID und damit die Zuordnung ändern).
+ */
+async function bogenSpeichern(world, spieler, dokument) {
+  const bogen = bogenFuerSpieler(await loadWorld(world), spieler.charakter);
+  if (!bogen || dokument?.id !== bogen.id) throw new HttpError(403, 'Du darfst nur deinen eigenen Charakterbogen speichern');
+  const daten = dokument.daten;
+  if (!daten || typeof daten !== 'object' || Array.isArray(daten)) throw new HttpError(400, 'Ungültige Daten');
+  const karte = bogen.daten && typeof bogen.daten === 'object' ? (bogen.daten.karte ?? '') : '';
+  const gespeichert = await saveDokument(world, { ...bogen, daten: { ...daten, karte } });
+  zwischen.delete(world);
+  return gespeichert;
+}
+
+/**
+ * Anfragen von Spielern: nur die eigene Welt; lesen gefiltert, schreiben nur den eigenen Charakterbogen.
+ * Bilder nur, wenn etwas Sichtbares sie benutzt.
+ */
+export async function spielerAnfrage(req, res, { world, sub, datei }, sitzung, { send, sendeMedium, readBody }) {
   const lesen = req.method === 'GET' || req.method === 'HEAD';
   if (!world && lesen) return send(res, 200, [sitzung.welt]);
   if (world !== sitzung.welt) throw new HttpError(403, 'Diese Welt ist für dich nicht freigegeben');
@@ -122,6 +166,14 @@ export async function spielerAnfrage(req, res, { world, sub, datei }, sitzung, {
     const t = await tischLesen(world);
     const dokument = t.gezeigt ? ((await gefilterteWelt(world)).welt.dokumente.find((d) => d.id === t.gezeigt) ?? null) : null;
     return send(res, 200, dokument ? { ...t, dokument } : { gezeigt: null, dokument: null });
+  }
+  if (lesen && sub === 'bogen') {
+    // Der eigene Bogen kommt ungefiltert (auch verborgen, Namen nicht geschwärzt): er gehört dem Spieler.
+    return send(res, 200, { bogen: bogenFuerSpieler(await loadWorld(world), sitzung.spieler.charakter) });
+  }
+  if (req.method === 'PUT' && sub === 'dokumente') {
+    const { dokument } = await readBody(req);
+    return send(res, 200, await bogenSpeichern(world, sitzung.spieler, dokument));
   }
   if (lesen && sub === 'bilder' && datei) {
     // Ganzer Dateiname, nicht nur ein Teil davon („karte.png“ steckt auch in „1702-karte.png“)

@@ -9,16 +9,11 @@ Stand: [STAND.md](STAND.md) · Erledigtes: [TECHNIK.md](TECHNIK.md) · Funktions
 - Test: `PORT=519x YGGDRASIL_DATA=<Scratch> npm run dev`, nie mit `welten/`. Nur Geändertes im Browser prüfen.
 - Fertig = `npx tsc --noEmit -p .` + `npm run build` fehlerfrei, getestet, BAUPLAN auf ✅, Eintrag hier löschen, Technik knapp in TECHNIK.md, Überblick in STAND.md nachziehen.
 - Nur eigene Texte/Grafiken, nichts von vvd. *Entscheidung durch Sean-Paul* = vor dem Start fragen.
-- Reihenfolge Spieltisch: N4 → N5; N10 braucht N3 + N7; N11 braucht N3. N7–N9, N12 unabhängig.
+- Reihenfolge Spieltisch: N5 nach N4 (erledigt); N10 braucht N3 + N7; N11 braucht N3. N7–N9, N12 unabhängig.
 
 ## Funktionen
 - **M1 Importformate.** Vorbild `scripts/import-markdown.mjs` → `scripts/import-<format>.mjs`. Kandidat: Obsidian-Ordner (`.md`, `[[Links]]`, Bilder). Format: *Entscheidung durch Sean-Paul*.
 - **M2 Daggerheart-Bogen und -Gegner**, **M3 Call-of-Cthulhu-Bogen** (nach Bedarf). Vorbild `Charakterbogen5e.tsx`, `Wertblock5e.tsx`, `Werkzeug5e.tsx`, `fuenfe.css`.
-
-## N4 Eigener Charakterbogen und Gegenstände
-- a: Spieltisch zeigt zugeordneten `charakterbogen5e` (`Spieltisch.tsx`).
-- b: Spieler darf genau dieses Dokument speichern, Server prüft Zuordnung (`server/index.mjs`, `spieler.mjs`).
-- c: Gegenstand-Karten mit Verweis „Besitzer“ auf die Charakter-Karte im Spieltisch listen (nur freigegebene); Freitext-Inventar bleibt. Ggf. Eigenschaft in `vorlagen.ts`.
 
 ## N5 Würfeln
 - a: `src/wuerfel.ts`: `1w20+5`, `2W6`, `d`-Schreibweise, Vorteil/Nachteil.
