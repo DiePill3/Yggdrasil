@@ -38,7 +38,12 @@ Kurzfassung erledigter Pakete (früher in `AUFGABEN.md`). Funktionsstand: [BAUPL
 ## Karte zeigen (N3, `.tisch.json`)
 - `{gezeigt, seit}` über `tischLesen`/`tischSchreiben`; `tischUmziehen` bei Umbenennen/Verschieben. `GET/PUT /api/welten/:w/tisch` (PUT nur DM, Spieler bekommen das gefilterte Dokument oder `gezeigt: null`).
 - `ZeigenKnopf.tsx` in Bildkarte und Kartenmaler; Spieltisch `#/spiel/<Welt>/~karte` mit `ZoomFlaeche.tsx` um `DokVorschau`, Abfrage alle 3 s bei sichtbarem Tab.
-- `nurDm?: boolean` an Ebenen und Einträgen; `ohneNurDm` entfernt sie (Server vor dem Schwärzen, Browser über `wikiDokument`). Kartenansicht der Spielleitung zeigt alles.
+- `nurDm?: boolean` an Ebenen und Einträgen; `ohneNurDm` entfernt sie vor dem Schwärzen (Server und Browser gleich). Kartenansicht der Spielleitung zeigt alles.
+
+## Sichtbarkeitsregeln an einer Stelle (L8, `src/sichtbarkeit.mjs`)
+- Reines JavaScript ohne Abhängigkeiten plus `sichtbarkeit.d.mts`: Node importiert `../src/sichtbarkeit.mjs` direkt, Vite bündelt es, TypeScript liest die Typen aus der `.d.mts` (kein `allowJs`, kein Build-Schritt).
+- Inhalt: `namensIndex` (= `buildIndex`), `zerlege`/`zusammen` (von `abschnitte.ts` weitergereicht), `istVerborgen`, `gmListe`, `istGmAbschnitt`, `sichtbareKarten`, `ohneNurDm`, `schwaerzen`, `sichtbaresDokument`, `sichtbareWelt`. Der Server ergänzt nur die Ordnerliste.
+- Browser: `wikiKarten` = `sichtbareKarten` (entfernt jetzt auch `meta.gm`/`hinweise`), `wikiDokumente(dokumente, alle)` schwärzt wie der Server; Wiki, Export und Spieltisch (auch die Vorschau der Spielleitung) übergeben `WikiKarte` nur so gefilterte Dokumente.
 
 ## Bekannte Grenzen (bewusst so)
 - `[[Links]]` auf verborgene Karten bleiben im sichtbaren Text als Name stehen (Wiki und Spieler).

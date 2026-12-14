@@ -82,7 +82,7 @@ Offene Pakete: `AUFGABEN.md`, Technik des Erledigten: `TECHNIK.md`.
 | Funktion | Yggdrasil |
 |---|---|
 | Im Netz erreichbar, DM-Anmeldung | ✅ `YGGDRASIL_HOST`, Passwort + Cookie (N1) |
-| Spieler mit Einladungslink, Spieler sehen nur Freigegebenes | ✅ `.spieler.json`, Server-Filter, Spieltisch (N2) |
+| Spieler mit Einladungslink, Spieler sehen nur Freigegebenes | ✅ `.spieler.json`, Server-Filter, Spieltisch (N2); Regeln für Wiki und Server in einer Datei `src/sichtbarkeit.mjs` (L8) |
 | DM zeigt den Spielern eine Karte (Bildkarte/Kartenmaler) | ✅ `.tisch.json`, „Den Spielern zeigen“, Spieltisch fragt alle 3 s nach (N3.a–c) |
 | Ebenen bzw. einzelne Pins „nur DM“ | ✅ `nurDm` an Ebenen und Einträgen, Server- und Wiki-Filter (N3.d) |
 | Spieler sehen und pflegen ihren eigenen Charakterbogen, sehen eigene Gegenstände | ⬜ N4 |

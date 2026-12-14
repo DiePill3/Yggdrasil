@@ -12,7 +12,6 @@ Stand: [STAND.md](STAND.md) · Erledigtes: [TECHNIK.md](TECHNIK.md) · Funktions
 - Reihenfolge Spieltisch: N4 → N5; N10 braucht N3 + N7; N11 braucht N3. N6–N9, N12 unabhängig.
 
 ## Fehler
-- **L8 Sichtbarkeitsregeln einmal im Code.** Heute doppelt: `src/wiki.ts` (`istVerborgen`, `istGmAbschnitt`, `wikiKarten`, `ohneNurDm`; nutzt `buildIndex` aus `links.ts`, `zerlege`/`zusammen` aus `abschnitte.ts`) und Abschrift in `server/spieler.mjs` (`index`, `istGm`, `zerlege`, `zusammen`, `ohneNurDm`, `weltFuerSpieler`). Ziel: ein Modul für Vite und Node ohne Build (z. B. `src/sichtbarkeit.mjs` + `.d.ts`; `tsconfig` hat kein `allowJs`) – Weg vorher festlegen. Prüfen, ob `schwaerzen` auch für Vorschauen/DM-Vorschau gilt (heute nur Server). Fertig: Wiki, Export, Spieltisch (Spieler + DM-Vorschau) und curl-JSON wie vorher.
 - **L9 Anfrage nach Neuanmeldung wiederholen.** Nach 401 und erneuter Anmeldung bleibt die abgelehnte Anfrage hängen (Papierkorb „Lade …“, Leiste „Bitte anmelden“). Dateien: `src/api.ts`, `Anmelden.tsx`.
 
 ## Funktionen

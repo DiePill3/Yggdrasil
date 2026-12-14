@@ -7,7 +7,7 @@ import DokVorschau from './DokVorschau';
 import { TYPEN, typInfo } from '../types';
 import { buildBacklinks, buildIndex } from '../links';
 import { typenAnwenden } from '../eigeneTypen';
-import { wikiKarten, wikiName, wikiTrifft } from '../wiki';
+import { wikiDokumente, wikiKarten, wikiName, wikiTrifft } from '../wiki';
 import WikiKarte from './WikiKarte';
 import '../styles/wiki.css';
 
@@ -106,6 +106,7 @@ export default function Wiki({ welt, id }: { welt: string; id: string }) {
   const resolve = useMemo(() => buildIndex(cards), [cards]);
   const backlinks = useMemo(() => buildBacklinks(cards, resolve), [cards, resolve]);
   const name = useMemo(() => wikiName(alle ?? [], resolve), [alle, resolve]);
+  const doks = useMemo(() => wikiDokumente(dokumente, alle ?? []), [dokumente, alle]);
   const href = (c: Card) => `#/wiki/${encodeURIComponent(welt)}/${c.id.split('/').map(encodeURIComponent).join('/')}`;
   const karte = id ? cards.find((c) => c.id === id) : undefined;
   const treffer = suche ? cards.filter((c) => wikiTrifft(c, suche)) : cards;
@@ -136,7 +137,7 @@ export default function Wiki({ welt, id }: { welt: string; id: string }) {
               backlinks={backlinks.get(karte.id) ?? []}
               href={href}
               bildUrl={(b) => api.bildUrl(welt, b)}
-              dokumente={dokumente}
+              dokumente={doks}
               Vorschau={DokVorschau}
               name={name}
             />

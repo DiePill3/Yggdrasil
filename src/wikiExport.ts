@@ -3,7 +3,7 @@
 import { createElement } from 'react';
 import type { Card } from './types';
 import { buildBacklinks, buildIndex } from './links';
-import { exportDatei, wikiKarten, wikiName } from './wiki';
+import { exportDatei, wikiDokumente, wikiKarten, wikiName } from './wiki';
 import { api } from './api';
 import wikiCss from './styles/wiki.css?raw';
 import bloeckeCss from './styles/bloecke.css?raw';
@@ -36,7 +36,7 @@ export async function wikiExportieren(welt: string, alle: Card[]): Promise<{ ord
   const { WikiListe, WikiStart } = await import('./components/Wiki');
   const { default: Vorschau } = await import('./components/DokVorschau');
   // eingebettete Werkzeug-Dokumente ({{dok:…}}) im aktuellen Stand
-  const { dokumente } = await api.welt(welt);
+  const dokumente = wikiDokumente((await api.welt(welt)).dokumente, alle);
 
   const cards = wikiKarten(alle);
   const resolve = buildIndex(cards);

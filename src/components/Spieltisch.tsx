@@ -9,7 +9,7 @@ import type { Card, Dokument } from '../types';
 import { typInfo } from '../types';
 import { buildBacklinks, buildIndex } from '../links';
 import { typenAnwenden } from '../eigeneTypen';
-import { wikiDokument, wikiKarten, wikiName, wikiTrifft } from '../wiki';
+import { wikiDokumente, wikiKarten, wikiName, wikiTrifft } from '../wiki';
 import { spielHref } from '../spiel';
 import DokVorschau from './DokVorschau';
 import WikiKarte from './WikiKarte';
@@ -42,7 +42,7 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
 
   // Gezeigte Karte (N3.b/c): alle paar Sekunden nachfragen, solange der Tab sichtbar ist (keine WebSockets).
   // Zeigt die Spielleitung eine neue Karte, springt der Spieltisch dorthin.
-  const [tisch, setTisch] = useState<Dokument | null | undefined>(undefined);
+  const [tischRoh, setTisch] = useState<Dokument | null | undefined>(undefined);
   const zuletzt = useRef<{ json: string; id: string | null | undefined }>({ json: '', id: undefined });
   useEffect(() => {
     let aus = false;
@@ -53,7 +53,7 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
         try {
           const t = await api.tisch(welt);
           // In der Vorschau der Spielleitung zählt eine verborgene Karte wie nicht gezeigt (wie beim Server-Filter)
-          const dok = t.dokument && !t.dokument.verborgen ? wikiDokument(t.dokument) : null; // ohne „nur DM“
+          const dok = t.dokument && !t.dokument.verborgen ? t.dokument : null; // gefiltert wird unten (tisch)
           const json = JSON.stringify(dok);
           if (!aus && json !== zuletzt.current.json) {
             const vorher = zuletzt.current.id;
@@ -86,6 +86,9 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
   const resolve = useMemo(() => buildIndex(cards), [cards]);
   const backlinks = useMemo(() => buildBacklinks(cards, resolve), [cards, resolve]);
   const name = useMemo(() => wikiName(alle ?? [], resolve), [alle, resolve]);
+  // Spieler bekommen schon gefilterte Daten vom Server; für die Vorschau der Spielleitung filtert dieselbe Regel hier.
+  const doks = useMemo(() => wikiDokumente(dokumente, alle ?? []), [dokumente, alle]);
+  const tisch = useMemo(() => (tischRoh ? wikiDokumente([tischRoh], alle ?? [])[0] : tischRoh), [tischRoh, alle]);
   const href = (c: Card) => spielHref(welt, c.id);
   const aufTisch = id === TISCH_ID;
   const karte = id && !aufTisch ? cards.find((c) => c.id === id) : undefined;
@@ -171,7 +174,7 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
               backlinks={backlinks.get(karte.id) ?? []}
               href={href}
               bildUrl={(b) => api.bildUrl(welt, b)}
-              dokumente={dokumente}
+              dokumente={doks}
               Vorschau={DokVorschau}
               name={name}
             />

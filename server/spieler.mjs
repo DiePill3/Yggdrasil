@@ -1,10 +1,10 @@
 // Spieler einer Welt (Datei .spieler.json) und was Spieler vom Server zu sehen bekommen.
-// Die Sichtbarkeitsregeln sind dieselben wie im Wiki (src/wiki.ts): keine Karten mit meta.verborgen,
-// keine GM-Abschnitte, keine Verweise auf verborgene Karten, keine vor dem Wiki verborgenen Dokumente.
+// Die Sichtbarkeitsregeln stehen in src/sichtbarkeit.mjs – dieselbe Datei nutzt das Wiki im Browser.
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { HttpError, worldDir, exists, loadWorld, listTypes, mediumInfo, tischLesen } from './store.mjs';
+import { sichtbareWelt } from '../src/sichtbarkeit.mjs';
 
 const DATEI = '.spieler.json';
 
@@ -84,81 +84,9 @@ export const fingerabdruck = (schluessel) =>
 
 // ---------- Was Spieler sehen ----------
 
-const norm = (s) => String(s ?? '').trim().toLowerCase();
-
-function index(cards) {
-  const map = new Map();
-  for (const c of cards) for (const a of Array.isArray(c.meta.aliase) ? c.meta.aliase : []) if (!map.has(norm(a))) map.set(norm(a), c);
-  for (const c of cards) map.set(norm(c.meta.titel), c); // Titel gewinnt vor Alias
-  return (name) => map.get(norm(name));
-}
-
-const GM_MARKE = /\[GM\]|\(GM\)\s*$/i;
-const istGm = (meta, titel) => !!titel && ((Array.isArray(meta.gm) && meta.gm.includes(titel)) || GM_MARKE.test(titel));
-
-function zerlege(md) {
-  const out = [];
-  let cur = { titel: '', text: '' };
-  for (const zeile of String(md || '').split(/\r?\n/)) {
-    const h = zeile.match(/^##\s+(.+?)\s*$/);
-    if (h) {
-      if (cur.titel || cur.text.trim()) out.push(cur);
-      cur = { titel: h[1], text: '' };
-    } else cur.text += zeile + '\n';
-  }
-  if (cur.titel || cur.text.trim()) out.push(cur);
-  return out.map((a) => ({ ...a, text: a.text.trim() }));
-}
-
-const zusammen = (abschnitte) =>
-  abschnitte
-    .map((a) => [a.titel ? `## ${a.titel.trim()}` : '', a.text.trim()].filter(Boolean).join('\n\n'))
-    .filter(Boolean)
-    .join('\n\n');
-
-/** Ersetzt in Werkzeug-Daten jeden Text, der genau eine verborgene Karte benennt, durch „…“ (wie die Wiki-Vorschauen). */
-function schwaerzen(wert, geheim) {
-  if (typeof wert === 'string') return wert.length <= 200 && geheim(wert) ? '…' : wert;
-  if (Array.isArray(wert)) return wert.map((w) => schwaerzen(w, geheim));
-  if (wert && typeof wert === 'object') return Object.fromEntries(Object.entries(wert).map(([k, w]) => [k, schwaerzen(w, geheim)]));
-  return wert;
-}
-
-/** „Nur DM“ aus Bildkarte/Kartenmaler entfernen – gleiche Regel wie `ohneNurDm` in src/wiki.ts. */
-function ohneNurDm(daten) {
-  if (!daten || typeof daten !== 'object' || !Array.isArray(daten.ebenen) || !daten.ebenen.length) return daten;
-  const ebenen = daten.ebenen;
-  const ids = new Set(ebenen.map((e) => e?.id));
-  const dm = new Set(ebenen.filter((e) => e?.nurDm === true).map((e) => e.id));
-  const geheim = (o) => {
-    if (!o || typeof o !== 'object') return false;
-    if (o.nurDm === true) return true;
-    if (!('ebene' in o)) return false;
-    return dm.has(ids.has(o.ebene) ? o.ebene : ebenen[0]?.id);
-  };
-  return Object.fromEntries(
-    Object.entries(daten).map(([k, v]) => [k, k === 'ebenen' ? ebenen.filter((e) => e?.nurDm !== true) : Array.isArray(v) ? v.filter((o) => !geheim(o)) : v]),
-  );
-}
-
-/** Die Welt, wie Spieler sie sehen dürfen. */
-export function weltFuerSpieler({ cards, dokumente }) {
-  const alle = index(cards);
-  const geheim = (name) => alle(name)?.meta.verborgen === true;
-  const ohneGeheim = (liste) => (Array.isArray(liste) ? liste.filter((n) => !geheim(n)) : liste);
-  const sichtbar = cards
-    .filter((c) => c.meta.verborgen !== true)
-    .map((c) => {
-      const { gm: _gm, hinweise: _hinweise, ...meta } = c.meta;
-      if (Array.isArray(meta.eigenschaften))
-        meta.eigenschaften = meta.eigenschaften.map((e) =>
-          e?.art === 'verweis' && Array.isArray(e.wert) ? { ...e, wert: ohneGeheim(e.wert) } : e,
-        );
-      if (Array.isArray(meta.beziehungen)) meta.beziehungen = meta.beziehungen.filter((b) => !geheim(b?.zu));
-      if (Array.isArray(meta.verknuepfungen)) meta.verknuepfungen = ohneGeheim(meta.verknuepfungen);
-      return { ...c, meta, text: zusammen(zerlege(c.text).filter((a) => !istGm(c.meta, a.titel))) };
-    });
-  const doks = dokumente.filter((d) => d.verborgen !== true).map((d) => ({ ...d, daten: schwaerzen(ohneNurDm(d.daten), geheim) }));
+/** Die Welt, wie Spieler sie sehen dürfen (Regeln: src/sichtbarkeit.mjs, dieselben wie im Wiki). */
+export function weltFuerSpieler(welt) {
+  const { cards: sichtbar, dokumente: doks } = sichtbareWelt(welt);
   // Nur Ordner, in denen etwas Sichtbares liegt – Ordnernamen können selbst etwas verraten.
   const ordner = new Set();
   for (const x of [...sichtbar, ...doks]) {

@@ -27,7 +27,7 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | Im Netz erreichbar, Passwortschutz, Abmelden | N1 | ✅ |
 | Rollen Spielleitung/Spieler, Einladungslink, Spieltisch | N2 | ✅ |
 | Karte für Spieler freigeben, Ebenen und Einträge „nur DM“ | N3 | ✅ |
-| Sichtbarkeitsregeln nur einmal im Code | L8 | ⬜ |
+| Sichtbarkeitsregeln nur einmal im Code | L8 | ✅ |
 | Anfrage nach Neuanmeldung wiederholen | L9 | ⬜ |
 | Weitere Importformate, Daggerheart, Call of Cthulhu | M1–M3 | ⬜ |
 | Spieltisch-Ausbau: eigener Bogen, Würfeln, verschachtelte Karten, Stempel, 3D, Brücken, Sicht, Editor-Darstellung | N4–N11 | ⬜ |
@@ -48,13 +48,14 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | `server/store.mjs` | Dateispeicher: Welten, Karten (`normalizeMeta` stellt alte Karten um), Dokumente, Medien, Vorlagen, Typen, Export |
 | `server/arbeitsflaeche.mjs` | Papierkorb (verschieben, auflisten, wiederherstellen, endgültig löschen), Ordner umbenennen/löschen |
 | `server/zugang.mjs` | Passwort, Anmelde-Cookie, Fehlversuch-Sperre, `sitzung(req)`; als Skript: `npm run passwort` |
-| `server/spieler.mjs` | Spieler je Welt, Einladungsschlüssel, Server-Filter `weltFuerSpieler`, `ohneNurDm` |
+| `server/spieler.mjs` | Spieler je Welt, Einladungsschlüssel, Server-Filter `weltFuerSpieler` (Regeln aus `src/sichtbarkeit.mjs`) |
 | `src/main.tsx` | Einstieg: prüft den Zugang, meldet per Einladungslink an, wählt Arbeitsfläche, Wiki oder Spieltisch |
 | `src/App.tsx` | Arbeitsfläche: Zustand, Ansichten, Adresse, Tabs, geteilte Ansicht, Tastenkürzel |
 | `src/types.ts` | Kartentypen, Eigenschaften, `Dokument`, `DokArt`, `DOK_ARTEN` |
 | `src/api.ts` | Aufrufe der Server-Routen; meldet 401 als Event `yggdrasil:abgemeldet` |
 | `src/bloecke.ts` | Erkennen der Blöcke `{{dok:…}}`, `{{medien:…}}`, `:::notiz …` im Kartentext |
-| `src/wiki.ts`, `src/wikiExport.ts` | Sichtbarkeitsregeln fürs Wiki, statischer Export |
+| `src/sichtbarkeit.mjs` (+ `.d.mts`) | Sichtbarkeitsregeln für Wiki, Export, Spieltisch und Server (eine Datei, läuft in Vite und Node) |
+| `src/wiki.ts`, `src/wikiExport.ts` | Wiki-Hilfen (Adresse, Markdown, Suche) auf Basis von `sichtbarkeit.mjs`, statischer Export |
 | `src/spiel.ts` | Spieltisch-Adresse, Einladungslink |
 | `src/baum.ts`, `zeitstrahl.ts`, `bildkarte.ts`, `leinwand.ts`, `kartenmaler.ts`, `dnd5e.ts`, `graph.ts` | Datenmodell und Rechenlogik je Werkzeug |
 | `src/vorlagen.ts`, `abschnitte.ts`, `links.ts`, `eigeneTypen.ts`, `arbeitsflaeche.ts` | Kartenvorlagen, `## `-Abschnitte, `[[Wikilinks]]`, eigene Typen, Arbeitsflächen-Hilfen |
@@ -115,9 +116,10 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 - **Karte zeigen (N3):** „Den Spielern zeigen“ in Bildkarte und Kartenmaler schreibt `{gezeigt, seit}` nach
   `.tisch.json`; beim Umbenennen/Verschieben zieht der Eintrag mit. Der Spieltisch fragt bei sichtbarem Tab alle 3 s nach
   und zeigt die Karte schreibgeschützt (`DokVorschau` in `ZoomFlaeche`). Ebenen und Einträge mit `nurDm` entfernt
-  `ohneNurDm` – auf dem Server vor dem Schwärzen, im Browser über `wikiDokument`.
-- **Achtung:** Die Sichtbarkeitsregeln stehen heute zweimal im Code (`src/wiki.ts` und `server/spieler.mjs`).
-  Eine geänderte Regel muss an beiden Stellen nachgezogen werden, bis L8 erledigt ist.
+  `ohneNurDm` vor dem Schwärzen.
+- **Eine Stelle für die Regeln:** `src/sichtbarkeit.mjs` (reines JavaScript, Typen in `sichtbarkeit.d.mts`) nutzen
+  der Server (`weltFuerSpieler`) und der Browser (`wikiKarten`, `wikiDokumente` in `src/wiki.ts`) gleichermaßen.
+  Wiki, Export und die Spieltisch-Vorschau der Spielleitung schwärzen dadurch Namen verborgener Karten wie der Server.
 
 ## 6. Datenablage
 
@@ -169,7 +171,6 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 - Der Einladungslink lässt sich nur über HTTPS oder auf localhost in die Zwischenablage kopieren.
 - Die Hilfsmodule der Werkzeuge bleiben im Start-Chunk, weil die Kartenansicht sie braucht.
 - Der Spieltisch zeigt einen zugeordneten Charakterbogen (Dokument) noch nicht (kommt mit N4.a).
-- Sichtbarkeitsregeln doppelt im Code (L8).
 - Am Spieltisch erscheinen Änderungen an der gezeigten Karte nach bis zu ~6 s; es lässt sich nur eine Karte gleichzeitig zeigen.
 - Der Spieltisch zeigt Karten als flache Vorschau statt in der Darstellung des Editors (N11). Der PNG-Export des Kartenmalers enthält auch „nur DM“-Inhalte.
 - Bewusst weggelassen: Konten im eigentlichen Sinn, Veröffentlichen über einen Dienst, Werkstatt für eigene Werkzeuge.
