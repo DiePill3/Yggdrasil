@@ -69,6 +69,14 @@ Kurzfassung erledigter Pakete (früher in `AUFGABEN.md`). Funktionsstand: [BAUPL
 - Spieltisch: `DokVorschau` hat optional `ziel: {offen, oeffnen}` (Klasse `vk-ziel`, Doppelklick); `Spieltisch.tsx` hält einen Stapel `innen` (zurückgesetzt, wenn die Spielleitung eine andere Karte zeigt) und öffnet nur Ziele aus den freigegebenen Dokumenten (`doks`). `ZoomFlaeche` fängt den Zeiger erst ab 3 px Bewegung ein, damit Doppelklicks die Markierung erreichen.
 - Hineinzoomen (N6.d): `hineinzoomenSetzen(x, y)` merkt den Klickpunkt 1,5 s; die neue Ansicht bekommt `vk-hinein` (CSS-Animation, `transform-origin` am Klickpunkt, aus bei `prefers-reduced-motion`). Im Editor ist der Ursprung nur ungefähr (Bildschirm- statt Elementkoordinaten).
 
+## Brücken im Kartenmaler (N9, `bruecken()` in `src/kartenmaler.ts`)
+- Nur berechnet, nie gespeichert; gespeichert wird allein der Schalter `brueckenAus?: boolean` (Ebenen-Panel „Brücken & Fähren zeigen“, mit Rückgängig).
+- `pfadPunkte(punkte)` tastet die Kurve von `glatterPfad` ab (quadratische Bögen, 6 Schritte), damit Schnitte dort liegen, wo die Linie gezeichnet ist. Nur Linien sichtbarer Ebenen.
+- Meer: jeder Weg wird in 0,2-Zellen-Schritten gegen das Raster geprüft (nur bei sichtbarem Gelände); zusammenhängende Meer-Strecken ergeben eine gerade Brücke von Ufer zu Ufer, über 3 km (`weite × kmProZelle`) eine Fähre entlang der abgetasteten Punkte.
+- Fluss: Strecken-Schnitt Weg × Fluss; Länge = Flussbreite / |sin Kreuzungswinkel| (sin ≥ 0,35) + Rand. Treffer näher als 0,6 Zellen und solche auf einer Meer-Strecke fallen weg.
+- `linienBreite(l)` (Fluss 4,5 px, Weg 3 px je Breite) nutzen Editor, Vorschau und Brücken gemeinsam; Fahrbahn = Wegbreite + 3 px.
+- Zeichnen: `components/Bruecken.tsx` (`BrueckenSvg`, reines SVG). Im Editor je Ebene des Weges nach den Linien und ohne Zeiger-Ereignisse (Klick trifft Weg/Fluss darunter); der PNG-Export klont das SVG und hat sie damit auch; `DokVorschau` zeichnet sie nach allen Linien. Spieler bekommen gefilterte Daten, Brücken zu „nur DM“-Wegen/-Flüssen entstehen dort gar nicht.
+
 ## Bekannte Grenzen (bewusst so)
 - `[[Links]]` auf verborgene Karten bleiben im sichtbaren Text als Name stehen (Wiki und Spieler).
 - Link kopieren geht nur über HTTPS oder localhost, sonst zum Markieren im Dialog.

@@ -11,11 +11,13 @@ import {
   PIN_SYMBOLE,
   VORGABEN,
   ZELLE,
+  bruecken,
   dekodieren,
   fuellen,
   glatterPfad,
   karteDaten,
   kodieren,
+  linienBreite,
   neueId,
   rasterAnpassen,
   schoeneLaenge,
@@ -28,6 +30,7 @@ import { statusText, useAutoSpeichern } from './useAutoSpeichern';
 import { useSchmal } from './useSchmal';
 import ZeigenKnopf from './ZeigenKnopf';
 import { Brotkrumen, ZielWahl } from './Verschachtelt';
+import { BrueckenSvg } from './Bruecken';
 import { elternKette, hineinzoomenSetzen, hineinzoomenStil, zielKarten } from '../verschachtelt';
 import '../styles/kartenmaler.css';
 
@@ -489,6 +492,11 @@ export default function Kartenmaler(p: Props) {
 
   // „Nur DM“ (N3.d) halb durchsichtig: die Ebene als Ganzes oder einzelne Einträge
   const dmDeckkraft = (o: { nurDm?: boolean }) => (o.nurDm ? 0.55 : undefined);
+  // Brücken (N9): nur berechnet, nie gespeichert
+  const brueckenListe = useMemo(
+    () => bruecken(daten),
+    [daten.linien, daten.ebenen, daten.gelaende, daten.gelaendeSichtbar, daten.brueckenAus, daten.breite, daten.hoehe, daten.kmProZelle],
+  );
   const ebeneZeichnen = (eb: Ebene) => (
     <g key={eb.id} opacity={eb.nurDm ? 0.55 : undefined}>
       {daten.regionen
@@ -524,7 +532,7 @@ export default function Kartenmaler(p: Props) {
         .map((l) => {
           const d = glatterPfad(l.punkte, Z);
           const fluss = l.art === 'fluss';
-          const bw = fluss ? l.breite * 4.5 : l.breite * 3;
+          const bw = linienBreite(l);
           return (
             <g key={l.id} opacity={dmDeckkraft(l)} onPointerDown={(e) => objektRunter(e, 'linie', l)}>
               <path className="km-nur-ansicht km-treffer" d={d} fill="none" stroke="transparent" strokeWidth={Math.max(12, bw + 8)} />
@@ -550,6 +558,10 @@ export default function Kartenmaler(p: Props) {
             </g>
           );
         })}
+      {/* Brücken (N9) gehören zur Ebene ihres Weges; Klicks gehen an Weg/Fluss darunter */}
+      <g pointerEvents="none">
+        <BrueckenSvg liste={brueckenListe.filter((b) => b.ebene === eb.id)} dm />
+      </g>
       {daten.beschriftungen
         .filter((t) => t.ebene === eb.id)
         .map((t) => (
@@ -827,6 +839,14 @@ export default function Kartenmaler(p: Props) {
               <button onClick={ebeneNeu}>+ Ebene</button>
               <label className="mini-check">
                 <input type="checkbox" checked={rasterLinien} onChange={(e) => setRasterLinien(e.target.checked)} /> Zellraster zeigen
+              </label>
+              <label className="mini-check" title="Wo Wege Flüsse oder Wasser kreuzen; über 3 km Wasser als Fähre">
+                <input
+                  type="checkbox"
+                  checked={!daten.brueckenAus}
+                  onChange={(e) => (merken(), setDaten((d) => ({ ...d, brueckenAus: e.target.checked ? undefined : true })))}
+                />{' '}
+                Brücken &amp; Fähren zeigen
               </label>
               <p className="leise km-hinweis">
                 {aktiveEbene ? 'Neue Einträge landen in der markierten Ebene (nochmal klicken: automatisch).' : 'Flüsse und Wege, Regionen sowie Orte landen automatisch in ihrer Ebene – Klick auf eine Ebene legt sie fest.'} Mit ↖ Auswählen lassen sich Einträge verschieben und bearbeiten.
