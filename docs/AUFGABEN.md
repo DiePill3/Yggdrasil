@@ -9,7 +9,7 @@ Stand: [STAND.md](STAND.md) · Erledigtes: [TECHNIK.md](TECHNIK.md) · Funktions
 - Test: `PORT=519x YGGDRASIL_DATA=<Scratch> npm run dev`, nie mit `welten/`. Nur Geändertes im Browser prüfen.
 - Fertig = `npx tsc --noEmit -p .` + `npm run build` fehlerfrei, getestet, BAUPLAN auf ✅, Eintrag hier löschen, Technik knapp in TECHNIK.md, Überblick in STAND.md nachziehen.
 - Nur eigene Texte/Grafiken, nichts von vvd. *Entscheidung durch Sean-Paul* = vor dem Start fragen.
-- Reihenfolge Spieltisch: N5 nach N4 (erledigt); N10 braucht N3 + N7; N11 braucht N3. N7–N9, N12 unabhängig.
+- Reihenfolge Spieltisch: N5 nach N4 (erledigt); N10 braucht N3 + N7; N11 braucht N3. N7, N8, N12 unabhängig.
 
 ## Funktionen
 - **M1 Importformate.** Vorbild `scripts/import-markdown.mjs` → `scripts/import-<format>.mjs`. Kandidat: Obsidian-Ordner (`.md`, `[[Links]]`, Bilder). Format: *Entscheidung durch Sean-Paul*.
@@ -31,12 +31,6 @@ Vorher Stand von Sean-Pauls Anfang prüfen. Ich-Perspektive nur optional.
 - a: Höhe je Geländeart → Höhenfeld aus Raster (`kartenmaler.ts`).
 - b: Bibliothek (z. B. three.js, nur im nachgeladenen Chunk). *Entscheidung durch Sean-Paul.*
 - c: `Kartenmaler3D.tsx`: Gelände schräg von oben, drehen/zoomen, Umschalter 2D/3D. d: Flüsse, Wege, Pins, Beschriftungen. e (optional): Ich-Perspektive.
-
-## N9 Brücken im Kartenmaler
-Nur berechnet, nicht gespeichert.
-- a: `bruecken(daten)` in `kartenmaler.ts`: Schnitt Weg × Fluss + Wegstücke über Meer-Zellen → `{x, y, winkel, laenge}`; nur sichtbare Ebenen.
-- b: Brücke zeichnen (Fahrbahn quer, zwei Geländer, Breite aus Weg) in `Kartenmaler.tsx`.
-- c: dasselbe in `pngExport` und `DokVorschau.tsx`. d (optional): abschaltbar; lange Wasserstrecken (> 3 km) als gestrichelte Fähre.
 
 ## N10 Sicht der Spielfiguren
 Spieler sehen nur, was ihre Figur sieht. Reichweiten in ft; Vorgaben für Lichtquellen legt Sean-Paul fest. Dateien je nach N7.a.
@@ -65,4 +59,4 @@ Vorher festlegen (*Sean-Paul*): Stil (handgezeichnet oder flach), eigene Grafike
 - c: Pin-Feld `art` (Stadt, Dorf, Festung, Dungeon, Hafen, Tempel, Turm, Ruine, Höhle), Auswahl im Panel, alte Pins per Emoji zuordnen.
 - d: `src/ortsgrafiken.ts`: eigene SVGs je Ortsart, Größe nach Bedeutung, wächst mit Zoom.
 - e: auch in Vorschau (reines SVG), `pngExport`, Spieltisch. f (optional): Ortsgrafiken als Pin-Art in der Bildkarte.
-Berührt N7, N8, N9, N11.
+Berührt N7, N8, N11 sowie die Brücken (`Bruecken.tsx`, N9).

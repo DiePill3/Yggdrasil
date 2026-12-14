@@ -32,7 +32,8 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | Weitere Importformate, Daggerheart, Call of Cthulhu | M1–M3 | ⬜ |
 | Eigener Charakterbogen und Gegenstände am Spieltisch | N4 | ✅ |
 | Verschachtelte Karten (Land › Dorf › Haus), auch am Spieltisch | N6 | ✅ |
-| Spieltisch-Ausbau: Würfeln, Stempel, 3D, Brücken, Sicht, Editor-Darstellung | N5, N7–N11 | ⬜ |
+| Brücken und Fähren im Kartenmaler (berechnet) | N9 | ✅ |
+| Spieltisch-Ausbau: Würfeln, Stempel, 3D, Sicht, Editor-Darstellung | N5, N7, N8, N10, N11 | ⬜ |
 | Kartenmaler schöner, Ortsgrafiken | N12 | ⬜ |
 
 ## 2. Aufbau
@@ -66,6 +67,7 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | `src/components/useAutoSpeichern.ts` | Autospeichern der Werkzeuge: nicht beim bloßen Öffnen, sofort beim Schließen |
 | `src/components/ZeigenKnopf.tsx`, `ZoomFlaeche.tsx` | „Den Spielern zeigen“ in Bildkarte/Kartenmaler; zoom- und verschiebbare Fläche am Spieltisch |
 | `src/components/useSchmal.ts` | misst die Breite der Zeichenfläche, klappt Panels in schmalen Flächen ein |
+| `src/components/Bruecken.tsx` | Brücken und Fähren des Kartenmalers als SVG (Editor, PNG, Vorschau) |
 | `scripts/import-markdown.mjs` | Markdown-Import |
 
 ## 3. Adressen
@@ -159,6 +161,7 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
   Rückgängig; Notizzettel als Raster oder Liste mit Farben, Anheften, Suche.
 - **F · 5e-Bögen:** Charakterbogen mit berechneten Werten, Monster-Wertblock; nur eigene Texte.
 - **G · Kartenmaler:** 2D-Raster mit 11 Geländearten, Flüsse, Wege, Pins, Regionen, Ebenen, Maßstab; lauflängenkodiert; PNG-Export.
+- **N9 · Brücken:** wo Wege Flüsse kreuzen oder über Meer führen, automatisch berechnet (nicht gespeichert); über 3 km Wasser als Fähre; abschaltbar; in Editor, PNG und Vorschau.
 - **H · Wiki und Karten-Extras:** Lesemodus `#/wiki/<Welt>`, GM-Abschnitte, Auge-Symbol, eigene Kartentypen, HTML-Export.
 - **K1–K3:** Fenstertitel, leerer Beziehungsbaum, kein Speichern beim Öffnen; Zeitstrahl und Arbeitsfläche im Browser durchgetestet und Fehler behoben.
 - **K4:** `React.lazy` für Werkzeuge, Graph und Wiki; Start-Chunk von 593 kB auf 426 kB.

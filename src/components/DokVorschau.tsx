@@ -9,7 +9,8 @@ import type { BeziehungsArt, Blatt } from '../baum';
 import { bildkartenDaten, markierungName as markierungNameRoh, zonenMitte } from '../bildkarte';
 import { leinwandDaten, farbeVon, NOTIZ_FARBEN, pfeilPunkte, stiftPfad, umriss } from '../leinwand';
 import type { Objekt } from '../leinwand';
-import { dekodieren, GELAENDE, glatterPfad, karteDaten, schwerpunkt, ZELLE } from '../kartenmaler';
+import { bruecken, dekodieren, GELAENDE, glatterPfad, karteDaten, linienBreite, schwerpunkt, ZELLE } from '../kartenmaler';
+import { BrueckenSvg } from './Bruecken';
 import { eintragZeitText, jahrText, nachbarAbstaende, tageProJahr, tagNach, tagVon, zeitstrahlDaten } from '../zeitstrahl';
 import { notizenDaten } from './Notizen';
 import { ATTRIBUTE, bogenWerte, charakterbogen, mitVorzeichen, wertblock } from '../dnd5e';
@@ -472,7 +473,7 @@ function KartenmalerVorschau({ dok, ziel }: VorschauProps) {
         .filter((l) => sichtbar.has(l.ebene))
         .map((l) => {
           const fluss = l.art === 'fluss';
-          const bw = fluss ? l.breite * 4.5 : l.breite * 3;
+          const bw = linienBreite(l);
           return (
             <path
               key={l.id}
@@ -486,6 +487,7 @@ function KartenmalerVorschau({ dok, ziel }: VorschauProps) {
             />
           );
         })}
+      <BrueckenSvg liste={bruecken(d, raster)} />
       {d.beschriftungen
         .filter((t) => sichtbar.has(t.ebene))
         .map((t) => (

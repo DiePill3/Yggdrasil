@@ -104,6 +104,8 @@ export interface KarteDaten {
   pins: Pin[];
   regionen: Region[];
   beschriftungen: Beschriftung[];
+  /** Brücken und Fähren nicht zeichnen (N9.d); die Brücken selbst werden nie gespeichert */
+  brueckenAus?: boolean;
 }
 
 export const VORGABEN: Record<Vorgabe, { label: string; breite: number; hoehe: number; kmProZelle: number }> = {
@@ -457,4 +459,179 @@ export function schoeneLaenge(km: number) {
   const e = Math.pow(10, Math.floor(Math.log10(km)));
   const m = km / e;
   return (m >= 5 ? 5 : m >= 2 ? 2 : 1) * e;
+}
+
+// ---------- Brücken (N9) ----------
+// Werden aus Wegen, Flüssen und Meer-Zellen berechnet und nie gespeichert.
+
+/** Strichstärke einer Linie in Bildpunkten bei Zoom 1 (Editor, Vorschau und PNG gleich) */
+export const linienBreite = (l: Pick<Linie, 'art' | 'breite'>) => (l.art === 'fluss' ? l.breite * 4.5 : l.breite * 3);
+
+export interface Bruecke {
+  /** Mitte in Zellen */
+  x: number;
+  y: number;
+  /** Richtung des Weges im Bogenmaß */
+  winkel: number;
+  /** Spannweite in Zellen */
+  laenge: number;
+  /** Breite der Fahrbahn in Bildpunkten (aus der Wegbreite) */
+  breite: number;
+  /** Ebene des Weges – die Brücke wird mit ihm gezeichnet */
+  ebene: string;
+  /** vom Weg übernommen */
+  nurDm?: boolean;
+  /** Lange Wasserstrecke (> 3 km): Fähre statt Brücke, gezeichnet entlang `punkte` */
+  faehre?: boolean;
+  punkte?: number[];
+}
+
+/** Wandelt die Stützpunkte in die Linie um, die glatterPfad() zeichnet (Zellen, flach x0, y0, x1, y1 …). */
+export function pfadPunkte(p: number[], schritte = 6): number[] {
+  const n = p.length / 2;
+  if (n <= 2) return p.slice();
+  const aus = [p[0], p[1]];
+  let vx = p[0];
+  let vy = p[1];
+  for (let i = 1; i < n - 1; i++) {
+    const ax = p[i * 2];
+    const ay = p[i * 2 + 1];
+    const mx = (ax + p[i * 2 + 2]) / 2;
+    const my = (ay + p[i * 2 + 3]) / 2;
+    for (let s = 1; s <= schritte; s++) {
+      const t = s / schritte;
+      const u = 1 - t;
+      aus.push(u * u * vx + 2 * u * t * ax + t * t * mx, u * u * vy + 2 * u * t * ay + t * t * my);
+    }
+    vx = mx;
+    vy = my;
+  }
+  aus.push(p[n * 2 - 2], p[n * 2 - 1]);
+  return aus;
+}
+
+/** Schnitt der Strecken a–b und c–d: Anteil t auf a–b oder null */
+function schnitt(ax: number, ay: number, bx: number, by: number, cx: number, cy: number, dx: number, dy: number) {
+  const rx = bx - ax;
+  const ry = by - ay;
+  const sx = dx - cx;
+  const sy = dy - cy;
+  const nenner = rx * sy - ry * sx;
+  if (Math.abs(nenner) < 1e-9) return null;
+  const t = ((cx - ax) * sy - (cy - ay) * sx) / nenner;
+  const u = ((cx - ax) * ry - (cy - ay) * rx) / nenner;
+  return t >= 0 && t <= 1 && u >= 0 && u <= 1 ? t : null;
+}
+
+/**
+ * Brücken, wo Wege Flüsse kreuzen oder über Meer führen; nur sichtbare Ebenen.
+ * `raster` darf übergeben werden, wenn es schon dekodiert vorliegt.
+ */
+export function bruecken(d: KarteDaten, raster?: Uint8Array): Bruecke[] {
+  if (d.brueckenAus) return [];
+  const sichtbar = new Set(d.ebenen.filter((e) => e.sichtbar).map((e) => e.id));
+  const linien = d.linien.filter((l) => sichtbar.has(l.ebene) && l.punkte.length >= 4);
+  const wege = linien.filter((l) => l.art === 'weg');
+  if (!wege.length) return [];
+  const fluesse = linien.filter((l) => l.art === 'fluss').map((l) => ({ l, p: pfadPunkte(l.punkte) }));
+  const B = d.breite;
+  const H = d.hoehe;
+  // Meer zählt nur, wenn das Gelände zu sehen ist
+  const r = d.gelaendeSichtbar ? (raster && raster.length === B * H ? raster : dekodieren(d.gelaende, B * H)) : null;
+  const meer = (x: number, y: number) => {
+    if (!r) return false;
+    const cx = Math.floor(x);
+    const cy = Math.floor(y);
+    return cx >= 0 && cy >= 0 && cx < B && cy < H && r[cy * B + cx] === MEER;
+  };
+  const aus: Bruecke[] = [];
+
+  for (const w of wege) {
+    const p = pfadPunkte(w.punkte);
+    const n = p.length / 2;
+    const basis = { breite: linienBreite(w) + 3, ebene: w.ebene, nurDm: w.nurDm };
+
+    // 1. Wegstücke über Meer: in kleinen Schritten abtasten (von/bis = Weglänge in Zellen)
+    const strecken: { von: number; bis: number; punkte: number[] }[] = [];
+    let lauf: { von: number; punkte: number[] } | null = null;
+    let s = 0;
+    for (let i = 0; i < n - 1; i++) {
+      const ax = p[i * 2];
+      const ay = p[i * 2 + 1];
+      const sx = p[i * 2 + 2] - ax;
+      const sy = p[i * 2 + 3] - ay;
+      const len = Math.hypot(sx, sy);
+      const k = Math.max(1, Math.ceil(len / 0.2));
+      for (let j = i === 0 ? 0 : 1; j <= k; j++) {
+        const t = j / k;
+        const x = ax + sx * t;
+        const y = ay + sy * t;
+        const pos = s + len * t;
+        if (meer(x, y)) {
+          if (!lauf) lauf = { von: pos, punkte: [] };
+          lauf.punkte.push(x, y);
+        } else if (lauf) {
+          strecken.push({ von: lauf.von, bis: pos, punkte: [...lauf.punkte, x, y] });
+          lauf = null;
+        }
+      }
+      s += len;
+    }
+    if (lauf) strecken.push({ von: lauf.von, bis: s, punkte: lauf.punkte });
+    for (const st of strecken) {
+      const q = st.punkte;
+      if (q.length < 4) continue;
+      const x0 = q[0];
+      const y0 = q[1];
+      const x1 = q[q.length - 2];
+      const y1 = q[q.length - 1];
+      const weite = Math.hypot(x1 - x0, y1 - y0);
+      if (weite < 0.3) continue;
+      const faehre = weite * d.kmProZelle > 3;
+      aus.push({
+        ...basis,
+        x: (x0 + x1) / 2,
+        y: (y0 + y1) / 2,
+        winkel: Math.atan2(y1 - y0, x1 - x0),
+        laenge: faehre ? weite : weite + 0.8,
+        ...(faehre ? { faehre: true, punkte: q } : {}),
+      });
+    }
+    const ueberMeer = (pos: number) => strecken.some((st) => pos >= st.von - 0.5 && pos <= st.bis + 0.5);
+
+    // 2. Schnitt mit Flüssen
+    const treffer: { pos: number; x: number; y: number; winkel: number; laenge: number }[] = [];
+    s = 0;
+    for (let i = 0; i < n - 1; i++) {
+      const ax = p[i * 2];
+      const ay = p[i * 2 + 1];
+      const bx = p[i * 2 + 2];
+      const by = p[i * 2 + 3];
+      const len = Math.hypot(bx - ax, by - ay);
+      const wWinkel = Math.atan2(by - ay, bx - ax);
+      for (const f of fluesse) {
+        const fp = f.p;
+        for (let j = 0; j < fp.length / 2 - 1; j++) {
+          const t = schnitt(ax, ay, bx, by, fp[j * 2], fp[j * 2 + 1], fp[j * 2 + 2], fp[j * 2 + 3]);
+          if (t === null) continue;
+          const pos = s + len * t;
+          if (ueberMeer(pos)) continue;
+          const fWinkel = Math.atan2(fp[j * 2 + 3] - fp[j * 2 + 1], fp[j * 2 + 2] - fp[j * 2]);
+          // Je schräger der Weg den Fluss quert, desto länger die Brücke (gedeckelt)
+          const sin = Math.max(0.35, Math.abs(Math.sin(wWinkel - fWinkel)));
+          treffer.push({ pos, x: ax + (bx - ax) * t, y: ay + (by - ay) * t, winkel: wWinkel, laenge: linienBreite(f.l) / ZELLE / sin + 0.9 });
+        }
+      }
+      s += len;
+    }
+    // Mehrfache Treffer an derselben Stelle (Stützpunkte, Schleifen) zusammenfassen
+    treffer.sort((a, b) => a.pos - b.pos);
+    let letzte = -Infinity;
+    for (const t of treffer) {
+      if (t.pos - letzte < 0.6) continue;
+      letzte = t.pos;
+      aus.push({ ...basis, x: t.x, y: t.y, winkel: t.winkel, laenge: t.laenge });
+    }
+  }
+  return aus;
 }
