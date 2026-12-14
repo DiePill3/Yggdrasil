@@ -34,7 +34,8 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | Verschachtelte Karten (Land › Dorf › Haus), auch am Spieltisch | N6 | ✅ |
 | Würfeln mit gemeinsamem Wurfprotokoll, auch aus dem 5e-Bogen | N5 | ✅ |
 | Brücken und Fähren im Kartenmaler (berechnet) | N9 | ✅ |
-| Spieltisch-Ausbau: Stempel, 3D, Sicht, Editor-Darstellung | N7, N8, N10, N11 | ⬜ |
+| Editor-Darstellung am Spieltisch, PNG für Spieler | N11 | ✅ |
+| Spieltisch-Ausbau: Stempel, 3D, Sicht | N7, N8, N10 | ⬜ |
 | Kartenmaler schöner, Ortsgrafiken | N12 | ⬜ |
 
 ## 2. Aufbau
@@ -67,7 +68,7 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | `src/vorlagen.ts`, `abschnitte.ts`, `links.ts`, `eigeneTypen.ts`, `arbeitsflaeche.ts` | Kartenvorlagen, `## `-Abschnitte, `[[Wikilinks]]`, eigene Typen, Arbeitsflächen-Hilfen |
 | `src/components/` | Oberfläche (Karten, Seitenleiste, Dialoge, Werkzeuge, `DokVorschau`, `Bloecke`, Wiki, Spieltisch, Anmelden) |
 | `src/components/useAutoSpeichern.ts` | Autospeichern der Werkzeuge: nicht beim bloßen Öffnen, sofort beim Schließen |
-| `src/components/ZeigenKnopf.tsx`, `ZoomFlaeche.tsx` | „Den Spielern zeigen“ in Bildkarte/Kartenmaler; zoom- und verschiebbare Fläche am Spieltisch |
+| `src/components/ZeigenKnopf.tsx`, `ZoomFlaeche.tsx` | „Den Spielern zeigen“ in Bildkarte/Kartenmaler; zoom- und verschiebbare Fläche am Spieltisch (für andere Werkzeuge als Bildkarte/Kartenmaler) |
 | `src/components/useSchmal.ts` | misst die Breite der Zeichenfläche, klappt Panels in schmalen Flächen ein |
 | `src/components/Bruecken.tsx` | Brücken und Fähren des Kartenmalers als SVG (Editor, PNG, Vorschau) |
 | `scripts/import-markdown.mjs` | Markdown-Import |
@@ -124,8 +125,11 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
   „Mein Charakter“. Die Spielleitung verwaltet Spieler über „🎲 Spieler“ (`SpielerDialog.tsx`) und hat eine Spieltisch-Vorschau.
 - **Karte zeigen (N3):** „Den Spielern zeigen“ in Bildkarte und Kartenmaler schreibt `{gezeigt, seit}` nach
   `.tisch.json`; beim Umbenennen/Verschieben zieht der Eintrag mit. Der Spieltisch fragt bei sichtbarem Tab alle 3 s nach
-  und zeigt die Karte schreibgeschützt (`DokVorschau` in `ZoomFlaeche`). Ebenen und Einträge mit `nurDm` entfernt
-  `ohneNurDm` vor dem Schwärzen.
+  und zeigt die Karte schreibgeschützt in der Darstellung des Editors: Kartenmaler und Bildkarte mit `nurLesen` (N11), ohne
+  Werkzeuge, Panels und Speichern; ein neuer Stand ersetzt die Daten, Zoom und Ausschnitt bleiben. Doppelklick auf einen
+  Pin geht in eine freigegebene Ziel-Karte oder öffnet die verknüpfte, sichtbare Karte im Spieltisch. Ebenen und Einträge
+  mit `nurDm` entfernt `ohneNurDm` vor dem Schwärzen. Wiki und statischer Export bleiben bei der SVG-Vorschau
+  (`DokVorschau`), weil der Export ohne JavaScript auskommen muss.
 - **Eigener Bogen (N4):** Ist einem Spieler ein 5e-Bogen zugeordnet (direkt oder über eine Charakter-Karte, auf die
   das Feld „Karte“ des Bogens zeigt), zeigt der Spieltisch „🧙 Mein Bogen“ (`#/spiel/<Welt>/~bogen`) zum Bearbeiten.
   Der Server speichert für Spieler nur genau diesen Bogen und nur dessen Werte; Titel und Verknüpfung bleiben bei der
@@ -194,5 +198,5 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 - Bearbeiten Spieler und Spielleitung denselben Bogen gleichzeitig, gewinnt der zuletzt gespeicherte Stand.
 - Am Spieltisch erscheinen Änderungen an der gezeigten Karte nach bis zu ~6 s; es lässt sich nur eine Karte gleichzeitig zeigen.
 - Gewürfelt wird im Browser, nicht auf dem Server: Wer die Entwicklerwerkzeuge bedient, kann Ergebnisse fälschen. Das Wurfprotokoll ist nach einem Neustart des Servers leer.
-- Der Spieltisch zeigt Karten als flache Vorschau statt in der Darstellung des Editors (N11). Der PNG-Export des Kartenmalers enthält auch „nur DM“-Inhalte.
+- Wiki und statischer Export zeigen Karten als SVG-Vorschau, nicht in der Darstellung des Editors. „🖼️ PNG“ im Kartenmaler enthält auch „nur DM“-Inhalte; „PNG für Spieler“ lässt sie weg.
 - Bewusst weggelassen: Konten im eigentlichen Sinn, Veröffentlichen über einen Dienst, Werkstatt für eigene Werkzeuge.

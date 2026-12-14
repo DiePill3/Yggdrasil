@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import type { PointerEvent as RPointerEvent } from 'react';
 import type { Card, Dokument } from '../types';
 import type { Resolve } from '../links';
@@ -31,7 +32,8 @@ import { useSchmal } from './useSchmal';
 import ZeigenKnopf from './ZeigenKnopf';
 import { Brotkrumen, ZielWahl } from './Verschachtelt';
 import { BrueckenSvg } from './Bruecken';
-import { elternKette, hineinzoomenSetzen, hineinzoomenStil, zielKarten } from '../verschachtelt';
+import { elternKette, hineinzoomenSetzen, hineinzoomenStil, masseOhneUebergang, zielKarten } from '../verschachtelt';
+import { geheimPruefer, ohneNurDm, schwaerzen } from '../sichtbarkeit.mjs';
 import '../styles/kartenmaler.css';
 
 interface Props {
@@ -45,6 +47,8 @@ interface Props {
   dokumente: Dokument[];
   onDokOeffnen: (id: string) => void;
   onLoeschen: () => void;
+  /** Spieltisch (N11): nur ansehen – ohne Werkzeuge, Panels, Kopfzeile und Speichern; neue `dokument`-Stände werden übernommen */
+  nurLesen?: boolean;
 }
 
 type Werkzeug = 'auswahl' | 'hand' | 'pinsel' | 'radierer' | 'fuellen' | 'fluss' | 'weg' | 'pin' | 'region' | 'text';
@@ -81,6 +85,16 @@ function flaecheInhalt(p: number[]) {
   return Math.abs(s / 2);
 }
 
+/** Punkt in Polygon (Zellen-Koordinaten, flache Liste x,y,x,y …) */
+function imPolygon(p: number[], pt: { x: number; y: number }) {
+  let drin = false;
+  for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2) {
+    const [xi, yi, xj, yj] = [p[i], p[i + 1], p[j], p[j + 1]];
+    if (yi > pt.y !== yj > pt.y && pt.x < ((xj - xi) * (pt.y - yi)) / (yj - yi) + xi) drin = !drin;
+  }
+  return drin;
+}
+
 function verschoben<T extends Objekt>(o: T, dx: number, dy: number): T {
   if ('punkte' in o) return { ...o, punkte: o.punkte.map((v, i) => r1(v + (i % 2 ? dy : dx))) };
   return { ...o, x: r1((o as Pin).x + dx), y: r1((o as Pin).y + dy) };
@@ -89,7 +103,7 @@ function verschoben<T extends Objekt>(o: T, dx: number, dy: number): T {
 export default function Kartenmaler(p: Props) {
   const [daten, setDaten] = useState<KarteDaten>(() => karteDaten(p.dokument.daten));
   const [titel, setTitel] = useState(p.dokument.titel);
-  const [werkzeug, setWerkzeug] = useState<Werkzeug>('pinsel');
+  const [werkzeug, setWerkzeug] = useState<Werkzeug>(p.nurLesen ? 'hand' : 'pinsel');
   const [gelaendeWahl, setGelaendeWahl] = useState(1);
   const [pinsel, setPinsel] = useState(6);
   const [sicht, setSicht] = useState<Sicht>({ x: 0, y: 0, k: 1 });
@@ -100,7 +114,20 @@ export default function Kartenmaler(p: Props) {
   const [entwurf, setEntwurf] = useState<number[] | null>(null);
   const [zeiger, setZeiger] = useState<Punkt | null>(null);
   const [einstellungen, setEinstellungen] = useState(false);
-  const status = useAutoSpeichern(p.dokument, titel, daten, p.onSpeichern);
+  const status = useAutoSpeichern(p.dokument, titel, daten, p.onSpeichern, p.nurLesen);
+  // Lesemodus: neuer Stand vom Server ersetzt die Daten, die Ansicht (Zoom, Ausschnitt) bleibt
+  useEffect(() => {
+    if (p.nurLesen) setDaten(karteDaten(p.dokument.daten));
+  }, [p.nurLesen, p.dokument.daten]);
+  /** PNG „wie für Spieler“ (N11.e): kurz mit gefilterten Daten zeichnen */
+  const [spielerSicht, setSpielerSicht] = useState(false);
+  const geheim = useMemo(() => geheimPruefer(p.cards), [p.cards]);
+  /** Daten wie für Spieler (dieselbe Regel wie Server und Wiki); das Gelände ist nie geheim */
+  const fuerSpieler = (d: KarteDaten): Omit<KarteDaten, 'gelaende'> => {
+    const { gelaende: _g, ...rest } = d;
+    return schwaerzen(ohneNurDm(rest), geheim);
+  };
+  const zeig = useMemo(() => (spielerSicht ? karteDaten({ ...fuerSpieler(daten), gelaende: daten.gelaende }) : daten), [spielerSicht, daten, geheim]);
 
   const rumpf = useRef<HTMLDivElement>(null);
   // Schmale Fläche: Gelände-Palette und Ebenen-Panel eingeklappt starten (bei Breitenwechsel neu gesetzt)
@@ -175,7 +202,7 @@ export default function Kartenmaler(p: Props) {
   const einpassen = useCallback(() => {
     const el = rumpf.current;
     if (!el) return;
-    const r = el.getBoundingClientRect();
+    const r = masseOhneUebergang(el);
     const k = Math.max(0.1, Math.min(4, Math.min((r.width - 80) / (B * ZELLE), (r.height - 120) / (H * ZELLE))));
     setSicht({ k, x: (r.width - B * ZELLE * k) / 2, y: (r.height - H * ZELLE * k) / 2 - 10 });
   }, [B, H]);
@@ -255,7 +282,7 @@ export default function Kartenmaler(p: Props) {
   // ---------- Tastatur ----------
   useEffect(() => {
     const taste = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement).closest('input, textarea, select')) return;
+      if (p.nurLesen || (e.target as HTMLElement).closest('input, textarea, select')) return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
         e.preventDefault();
         if (e.shiftKey) wiederholen();
@@ -424,7 +451,7 @@ export default function Kartenmaler(p: Props) {
   };
 
   // ---------- Export ----------
-  const pngExport = async () => {
+  const pngExport = async (fuerSpieler = false) => {
     const W = B * ZELLE;
     const Hh = H * ZELLE;
     const c = document.createElement('canvas');
@@ -436,7 +463,10 @@ export default function Kartenmaler(p: Props) {
       ctx.fillStyle = PAPIER;
       ctx.fillRect(0, 0, W, Hh);
     }
+    // Für Spieler: synchron mit gefilterten Daten zeichnen, kopieren und zurückschalten – vor dem nächsten Bild
+    if (fuerSpieler) flushSync(() => setSpielerSicht(true));
     const kopie = svg.current!.cloneNode(true) as SVGSVGElement;
+    if (fuerSpieler) flushSync(() => setSpielerSicht(false));
     kopie.querySelectorAll('.km-nur-ansicht').forEach((el) => el.remove());
     kopie.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
     kopie.setAttribute('width', String(W));
@@ -468,7 +498,7 @@ export default function Kartenmaler(p: Props) {
     if (!blob) return;
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `${titel.trim() || 'Karte'}.png`;
+    a.download = `${titel.trim() || 'Karte'}${fuerSpieler ? ' (Spieler)' : ''}.png`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   };
@@ -480,6 +510,29 @@ export default function Kartenmaler(p: Props) {
   const ziele = useMemo(() => zielKarten(p.dokumente, p.dokument.id), [p.dokumente, p.dokument.id]);
   const kette = useMemo(() => elternKette(p.dokumente, p.dokument.id), [p.dokumente, p.dokument.id]);
   const [uebergang] = useState(hineinzoomenStil);
+  /** Lesemodus: Ziel oder verknüpfte Karte, die sich öffnen lässt (Spieltisch bekommt nur Freigegebenes) */
+  const oeffenbar = (o: { ziel?: string; karte?: string }) =>
+    o.ziel && ziele.some((d) => d.id === o.ziel) ? 'ziel' : o.karte && p.resolve(o.karte) ? 'karte' : null;
+  const lesenTitel = (o: { ziel?: string; karte?: string }) => {
+    const art = p.nurLesen ? oeffenbar(o) : null;
+    if (!art) return null;
+    return <title>{art === 'ziel' ? `Doppelklick: hinein in „${ziele.find((d) => d.id === o.ziel)!.titel}“` : `Doppelklick: ${o.karte} öffnen`}</title>;
+  };
+  /** Lesemodus: oberster öffenbarer Pin (oder Region) unter dem Zeiger – der Doppelklick landet auf der Fläche */
+  const trefferBei = (cx: number, cy: number): Pin | Region | undefined => {
+    const pt = zellPunkt(cx, cy);
+    const reihe = daten.ebenen.filter((e) => e.sichtbar).reverse();
+    for (const eb of reihe) {
+      const pin = daten.pins.filter((pi) => pi.ebene === eb.id && oeffenbar(pi)).reverse()
+        .find((pi) => Math.hypot(pi.x - pt.x, pi.y - pt.y) * ZELLE * sicht.k <= 13);
+      if (pin) return pin;
+    }
+    for (const eb of reihe) {
+      const reg = daten.regionen.filter((r) => r.ebene === eb.id && oeffenbar(r)).reverse().find((r) => imPolygon(r.punkte, pt));
+      if (reg) return reg;
+    }
+    return undefined;
+  };
   const objektOeffnen = (o: { ziel?: string; karte?: string }, e?: { clientX: number; clientY: number }) => {
     const z = o.ziel ? ziele.find((d) => d.id === o.ziel) : undefined;
     if (z) {
@@ -494,12 +547,12 @@ export default function Kartenmaler(p: Props) {
   const dmDeckkraft = (o: { nurDm?: boolean }) => (o.nurDm ? 0.55 : undefined);
   // Brücken (N9): nur berechnet, nie gespeichert
   const brueckenListe = useMemo(
-    () => bruecken(daten),
-    [daten.linien, daten.ebenen, daten.gelaende, daten.gelaendeSichtbar, daten.brueckenAus, daten.breite, daten.hoehe, daten.kmProZelle],
+    () => bruecken(zeig),
+    [zeig.linien, zeig.ebenen, zeig.gelaende, zeig.gelaendeSichtbar, zeig.brueckenAus, zeig.breite, zeig.hoehe, zeig.kmProZelle],
   );
   const ebeneZeichnen = (eb: Ebene) => (
     <g key={eb.id} opacity={eb.nurDm ? 0.55 : undefined}>
-      {daten.regionen
+      {zeig.regionen
         .filter((r) => r.ebene === eb.id)
         .map((r) => {
           const m = schwerpunkt(r.punkte);
@@ -507,6 +560,7 @@ export default function Kartenmaler(p: Props) {
           const d = glatterPfad(r.punkte, Z, true);
           return (
             <g key={r.id} opacity={dmDeckkraft(r)} onPointerDown={(e) => objektRunter(e, 'region', r)}>
+              {lesenTitel(r)}
               <path d={d} fill={r.farbe} fillOpacity={0.22} stroke={r.farbe} strokeWidth={2} strokeDasharray="7 4" strokeLinejoin="round" />
               {istGewaehlt('region', r.id) && <path className="km-nur-ansicht km-markiert" d={d} fill="none" />}
               {r.name && (
@@ -527,7 +581,7 @@ export default function Kartenmaler(p: Props) {
             </g>
           );
         })}
-      {daten.linien
+      {zeig.linien
         .filter((l) => l.ebene === eb.id)
         .map((l) => {
           const d = glatterPfad(l.punkte, Z);
@@ -562,7 +616,7 @@ export default function Kartenmaler(p: Props) {
       <g pointerEvents="none">
         <BrueckenSvg liste={brueckenListe.filter((b) => b.ebene === eb.id)} dm />
       </g>
-      {daten.beschriftungen
+      {zeig.beschriftungen
         .filter((t) => t.ebene === eb.id)
         .map((t) => (
           <text
@@ -584,7 +638,7 @@ export default function Kartenmaler(p: Props) {
             {t.text}
           </text>
         ))}
-      {daten.pins
+      {zeig.pins
         .filter((pi) => pi.ebene === eb.id)
         .map((pi) => (
           <g
@@ -592,7 +646,9 @@ export default function Kartenmaler(p: Props) {
             transform={`translate(${pi.x * Z},${pi.y * Z})`}
             opacity={dmDeckkraft(pi)}
             onPointerDown={(e) => objektRunter(e, 'pin', pi)}
+            className={p.nurLesen && oeffenbar(pi) ? 'km-oeffenbar' : undefined}
           >
+            {lesenTitel(pi)}
             {istGewaehlt('pin', pi.id) && <circle className="km-nur-ansicht km-markiert" r={14} fill="none" />}
             <circle r={10} fill={pi.farbe} stroke="#fffdf9" strokeWidth={2} />
             <text textAnchor="middle" dominantBaseline="central" fontSize={11}>
@@ -609,12 +665,19 @@ export default function Kartenmaler(p: Props) {
   );
 
   const pxProKm = (Z * sicht.k) / daten.kmProZelle;
+  // „PNG für Spieler“ nur anbieten, wenn es etwas zu verbergen gibt
+  const mitDm = useMemo(() => {
+    if (p.nurLesen) return false;
+    const { gelaende: _g, ...rest } = daten;
+    return JSON.stringify(fuerSpieler(daten)) !== JSON.stringify(rest);
+  }, [p.nurLesen, daten, geheim]);
   const masstabKm = schoeneLaenge(120 / pxProKm);
   const pinselKm = r1(pinsel * daten.kmProZelle);
   const malWerkzeug = werkzeug === 'pinsel' || werkzeug === 'radierer' || werkzeug === 'fuellen';
 
   return (
-    <div className={'werkzeug' + uebergang.className} style={uebergang.style}>
+    <div className={'werkzeug' + uebergang.className + (p.nurLesen ? ' km-lesen' : '')} style={uebergang.style}>
+      {!p.nurLesen && (
       <div className="werkzeug-kopf">
         <span className="typ-badge">🖌️ Kartenmaler</span>
         <input className="werkzeug-titel" value={titel} onChange={(e) => setTitel(e.target.value)} />
@@ -628,15 +691,21 @@ export default function Kartenmaler(p: Props) {
         <button onClick={() => setEinstellungen(true)} title="Größe, Maßstab, Landmasse">
           ⚙️ Größe &amp; Maßstab
         </button>
-        <button onClick={() => void pngExport()} title="Als PNG-Bild speichern">
+        <button onClick={() => void pngExport()} title="Als PNG-Bild speichern – mit allem, auch „nur DM“">
           🖼️ PNG
         </button>
+        {mitDm && (
+          <button onClick={() => void pngExport(true)} title="Als PNG-Bild speichern, wie Spieler die Karte sehen: ohne „nur DM“, Namen verborgener Karten geschwärzt">
+            🖼️ PNG für Spieler
+          </button>
+        )}
         <ZeigenKnopf welt={p.welt} dokument={p.dokument} />
         <button className="gefahr" onClick={p.onLoeschen} title="Karte in den Papierkorb">
           🗑️
         </button>
       </div>
-      <Brotkrumen kette={kette} aktuell={titel} onOeffnen={p.onDokOeffnen} />
+      )}
+      {!p.nurLesen && <Brotkrumen kette={kette} aktuell={titel} onOeffnen={p.onDokOeffnen} />}
 
       <div
         ref={rumpf}
@@ -647,7 +716,12 @@ export default function Kartenmaler(p: Props) {
         onPointerCancel={loslassen}
         onPointerLeave={() => setZeiger(null)}
         // Der Zeiger ist auf der Fläche eingefangen, darum kommt der Doppelklick hier an: gewählter Pin/gewählte Region öffnet Ziel oder Karte
-        onDoubleClick={(e) => werkzeug === 'auswahl' && (auswahl?.art === 'pin' || auswahl?.art === 'region') && ausgewaehlt && objektOeffnen(ausgewaehlt as Pin | Region, e)}
+        onDoubleClick={(e) => {
+          if (p.nurLesen) {
+            const o = trefferBei(e.clientX, e.clientY);
+            if (o) objektOeffnen(o, e);
+          } else if (werkzeug === 'auswahl' && (auswahl?.art === 'pin' || auswahl?.art === 'region') && ausgewaehlt) objektOeffnen(ausgewaehlt as Pin | Region, e);
+        }}
       >
         <div className="km-welt" style={{ transform: `translate(${sicht.x}px,${sicht.y}px) scale(${sicht.k})`, width: B * Z, height: H * Z }}>
           <canvas
@@ -668,7 +742,7 @@ export default function Kartenmaler(p: Props) {
                 <rect width={B * Z} height={H * Z} fill="url(#km-raster)" />
               </g>
             )}
-            {daten.ebenen.filter((e) => e.sichtbar).map(ebeneZeichnen)}
+            {zeig.ebenen.filter((e) => e.sichtbar).map(ebeneZeichnen)}
             {entwurf && (
               <g className="km-nur-ansicht km-entwurf">
                 {werkzeug === 'region' ? (
@@ -702,6 +776,8 @@ export default function Kartenmaler(p: Props) {
           </svg>
         </div>
 
+        {!p.nurLesen && (
+        <>
         {/* Werkzeugleiste links */}
         <div className="km-leiste" onPointerDown={(e) => e.stopPropagation()}>
           {WERKZEUGE.map((w) => (
@@ -854,6 +930,8 @@ export default function Kartenmaler(p: Props) {
             </>
           )}
         </aside>
+        )}
+        </>
         )}
 
         {/* Maßstab und Zoom */}

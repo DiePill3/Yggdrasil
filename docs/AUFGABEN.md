@@ -9,7 +9,8 @@ Stand: [STAND.md](STAND.md) · Erledigtes: [TECHNIK.md](TECHNIK.md) · Funktions
 - Test: `PORT=519x YGGDRASIL_DATA=<Scratch> npm run dev`, nie mit `welten/`. Nur Geändertes im Browser prüfen.
 - Fertig = `npx tsc --noEmit -p .` + `npm run build` fehlerfrei, getestet, BAUPLAN auf ✅, Eintrag hier löschen, Technik knapp in TECHNIK.md, Überblick in STAND.md nachziehen.
 - Nur eigene Texte/Grafiken, nichts von vvd. *Entscheidung durch Sean-Paul* = vor dem Start fragen.
-- Reihenfolge Spieltisch: N10 braucht N3 + N7; N11 braucht N3. N7, N8, N12 unabhängig.
+- Reihenfolge Spieltisch: N10 braucht N3 + N7. N7, N8, N12 unabhängig.
+- Entschieden (N11): Wiki und statischer Export bleiben bei der SVG-Vorschau (`DokVorschau`), weil der Export ohne JavaScript funktionieren muss; nur der Spieltisch nutzt die Editor-Darstellung (`nurLesen`).
 
 ## Funktionen
 - **M1 Importformate.** Vorbild `scripts/import-markdown.mjs` → `scripts/import-<format>.mjs`. Kandidat: Obsidian-Ordner (`.md`, `[[Links]]`, Bilder). Format: *Entscheidung durch Sean-Paul*.
@@ -36,15 +37,6 @@ Spieler sehen nur, was ihre Figur sieht. Reichweiten in ft; Vorgaben für Lichtq
 - f: Spieltisch zeigt nur Sichtbares, Rest schwarz. g: DM schaltet Sicht je Karte, „Ansicht wie Figur X“.
 - h (optional): Erkundetes grau merken. i (optional): Verdecken auf dem Server; bis dahin README-Hinweis, dass Entwicklerwerkzeuge alles zeigen.
 
-## N11 Editor-Darstellung am Spieltisch
-Heute: Spieltisch zeigt `DokVorschau` (flache SVG-Zellen) statt Canvas des Editors.
-- a: `nurLesen` in `Kartenmaler.tsx`: ohne Werkzeugleisten/Panels/Titel/Rückgängig/PNG/Zeigen, ohne `useAutoSpeichern`; Zoomen, Verschieben, Maßstab bleiben.
-- b: dasselbe in `Bildkarte.tsx`.
-- c: Spieltisch nutzt diesen Modus (lazy) mit gefilterten `/tisch`-Daten (DM-Vorschau: `wikiDokumente`); Ansicht bei neuem Stand behalten.
-- d: Doppelklick auf Pin mit sichtbarer Karte öffnet sie im Spieltisch.
-- e (optional): PNG-Export „wie für Spieler“ (`ohneNurDm`) – heute enthält das PNG auch „nur DM“.
-Vorher klären: Wiki/Export auch in Editor-Darstellung? (Export ist JS-frei, Canvas ginge dort nicht.)
-
 ## N12 Kartenmaler schöner, Ortsgrafiken
 Ist: Zellraster je 10 px (`ZELLE`) per `zellenZeichnen`, Zoom per CSS-Transform ohne `devicePixelRatio`; Pins = Kreis + Emoji (`PIN_SYMBOLE`).
 Vorher festlegen (*Sean-Paul*): Stil (handgezeichnet oder flach), eigene Grafiken oder frei lizenzierte Sammlung.
@@ -53,4 +45,4 @@ Vorher festlegen (*Sean-Paul*): Stil (handgezeichnet oder flach), eigene Grafike
 - c: Pin-Feld `art` (Stadt, Dorf, Festung, Dungeon, Hafen, Tempel, Turm, Ruine, Höhle), Auswahl im Panel, alte Pins per Emoji zuordnen.
 - d: `src/ortsgrafiken.ts`: eigene SVGs je Ortsart, Größe nach Bedeutung, wächst mit Zoom.
 - e: auch in Vorschau (reines SVG), `pngExport`, Spieltisch. f (optional): Ortsgrafiken als Pin-Art in der Bildkarte.
-Berührt N7, N8, N11 sowie die Brücken (`Bruecken.tsx`, N9).
+Berührt N7, N8, den Spieltisch-Lesemodus (N11, `nurLesen`) sowie die Brücken (`Bruecken.tsx`, N9).

@@ -59,3 +59,9 @@ export function zieleErsetzen(dokumente: Dokument[], alt: string, neu: string): 
     return { ...d, daten };
   });
 }
+
+/**
+ * Größe der Zeichenfläche ohne den Übergang: `getBoundingClientRect` misst während „Hineinzoomen“ (scale .35)
+ * zu klein, und das Einpassen beim Öffnen fiele dann viel zu klein aus.
+ */
+export const masseOhneUebergang = (el: Element) => ({ width: el.clientWidth, height: el.clientHeight });

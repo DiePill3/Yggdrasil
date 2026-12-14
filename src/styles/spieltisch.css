@@ -53,3 +53,12 @@
 .st-bogen-inhalt .st-besitz { max-width: none; margin: 0; }
 .st-besitz h2 { font-size: 1em; margin: 0 0 6px; color: var(--w-leise); }
 .st-besitz-art { color: var(--w-leise); font-size: 0.9em; }
+
+/* Gezeigte Karte in der Editor-Darstellung (N11): Kartenmaler/Bildkarte im Lesemodus */
+.st-werkzeug {
+  flex: 1; min-height: 0; display: flex; overflow: hidden;
+  border: 1px solid var(--w-rand); border-radius: 10px;
+}
+.km-lesen .km-objekte .km-oeffenbar { pointer-events: visiblePainted; cursor: pointer; }
+/* Platz für den Würfelknopf unten rechts */
+.st-werkzeug .km-zoom { right: 64px; }

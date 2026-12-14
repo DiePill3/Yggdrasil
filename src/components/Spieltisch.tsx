@@ -22,6 +22,10 @@ import '../styles/spieltisch.css';
 
 const Charakterbogen5e = lazy(() => import('./Charakterbogen5e'));
 const Wuerfel = lazy(() => import('./Wuerfel'));
+// Gezeigte Karte in der Darstellung des Editors (N11), nur zum Ansehen
+const Kartenmaler = lazy(() => import('./Kartenmaler'));
+const Bildkarte = lazy(() => import('./Bildkarte'));
+const nichts = async () => {};
 
 /** Adresse der gezeigten Karte: #/spiel/<Welt>/~karte (Karten-IDs beginnen nie mit „~“) */
 const TISCH_ID = '~karte';
@@ -125,6 +129,13 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
   const gezeigt = innenDoks.length === innen.length ? (innenDoks.at(-1) ?? tisch) : tisch;
   const href = (c: Card) => spielHref(welt, c.id);
   const aufTisch = id === TISCH_ID;
+  /** Pin mit sichtbarer Karte (N11.d): Doppelklick öffnet sie hier im Spieltisch */
+  const karteOeffnen = (n: string) => {
+    const c = resolve(n);
+    if (c) location.hash = href(c);
+  };
+  // Hineingehen aus dem Editor: den Übergang zeichnet das Werkzeug selbst (vk-hinein)
+  const zielOeffnen = (id: string) => setInnen((alt) => [...alt, { id, x: 0, y: 0 }]);
   const aufBogen = id === BOGEN_ID;
   const karte = id && !aufTisch && !aufBogen ? cards.find((c) => c.id === id) : undefined;
   const treffer = suche ? cards.filter((c) => wikiTrifft(c, suche)) : cards;
@@ -196,6 +207,42 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
                   aktuell={gezeigt!.titel}
                   onOeffnen={(id) => setInnen((alt) => alt.slice(0, alt.findIndex((i) => i.id === id) + 1))}
                 />
+                {gezeigt!.art === 'kartenmaler' || gezeigt!.art === 'bildkarte' ? (
+                  <div className="st-werkzeug">
+                    <Suspense fallback={<p className="wk-leer">Lade …</p>}>
+                      {gezeigt!.art === 'kartenmaler' ? (
+                        <Kartenmaler
+                          key={gezeigt!.id}
+                          nurLesen
+                          welt={welt}
+                          dokument={gezeigt!}
+                          cards={cards}
+                          resolve={resolve}
+                          dokumente={doks}
+                          onSpeichern={nichts}
+                          onLoeschen={nichts}
+                          onKarteOeffnen={karteOeffnen}
+                          onDokOeffnen={zielOeffnen}
+                        />
+                      ) : (
+                        <Bildkarte
+                          key={gezeigt!.id}
+                          nurLesen
+                          welt={welt}
+                          dokument={gezeigt!}
+                          cards={cards}
+                          resolve={resolve}
+                          dokumente={doks}
+                          onSpeichern={nichts}
+                          onLoeschen={nichts}
+                          onFehler={nichts}
+                          onKarteOeffnen={karteOeffnen}
+                          onDokOeffnen={zielOeffnen}
+                        />
+                      )}
+                    </Suspense>
+                  </div>
+                ) : (
                 <ZoomFlaeche
                   key={gezeigt!.id}
                   className={'st-tisch-flaeche' + (innen.length ? ' vk-hinein' : '')}
@@ -214,6 +261,7 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
                     }}
                   />
                 </ZoomFlaeche>
+                )}
               </section>
             ) : (
               <p className="wk-leer">{tisch === undefined ? 'Lade …' : 'Die Spielleitung zeigt gerade keine Karte.'}</p>

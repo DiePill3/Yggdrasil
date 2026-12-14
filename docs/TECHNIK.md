@@ -77,6 +77,14 @@ Kurzfassung erledigter Pakete (früher in `AUFGABEN.md`). Funktionsstand: [BAUPL
 - `linienBreite(l)` (Fluss 4,5 px, Weg 3 px je Breite) nutzen Editor, Vorschau und Brücken gemeinsam; Fahrbahn = Wegbreite + 3 px.
 - Zeichnen: `components/Bruecken.tsx` (`BrueckenSvg`, reines SVG). Im Editor je Ebene des Weges nach den Linien und ohne Zeiger-Ereignisse (Klick trifft Weg/Fluss darunter); der PNG-Export klont das SVG und hat sie damit auch; `DokVorschau` zeichnet sie nach allen Linien. Spieler bekommen gefilterte Daten, Brücken zu „nur DM“-Wegen/-Flüssen entstehen dort gar nicht.
 
+## Editor-Darstellung am Spieltisch (N11)
+- `nurLesen` an `Kartenmaler.tsx` und `Bildkarte.tsx`: Kopfzeile, Brotkrumen, Werkzeugleisten, Palette, Panels/Liste, Tastenkürzel und Fokus-Sprung fallen weg; Werkzeug fest „Hand“. Zoomen, Verschieben und Maßstab bleiben. `useAutoSpeichern(…, aus)` speichert dann nie.
+- Neuer Stand: ein Effekt auf `p.dokument.daten` setzt `daten` neu; `sicht` bleibt, eingepasst wird nur bei anderer Größe bzw. anderem Bild. Der Spieltisch gibt die Werkzeuge per `key` = Dok-ID neu, wenn eine andere Karte gezeigt wird.
+- `Spieltisch.tsx` lädt beide lazy, übergibt die gefilterten `/tisch`-Daten (DM-Vorschau: `wikiDokumente`), `doks` als Ziele und `resolve` der Wiki-Karten. Andere Werkzeug-Arten zeigt er weiter mit `DokVorschau` in `ZoomFlaeche`.
+- Doppelklick (N11.d): die Fläche hat den Zeiger eingefangen, der Doppelklick kommt dort an. Kartenmaler sucht per `trefferBei` den obersten öffenbaren Pin (≤ 13 px) bzw. die Region (`imPolygon`), Bildkarte merkt sich die zuletzt angeklickte Markierung. Ziel geht vor Karte; „öffenbar“ heißt Ziel in `doks` oder `resolve(karte)` findet eine sichtbare Karte (geschwärzt „…“ nie). Hinein-Übergang zeichnet das Werkzeug selbst (`vk-hinein`).
+- `masseOhneUebergang` (`verschachtelt.ts`): Einpassen misst mit `clientWidth/Height`, weil `getBoundingClientRect` während `vk-hinein` (scale .35) zu klein misst – betraf auch den Editor.
+- „PNG für Spieler“ (N11.e, nur wenn es etwas zu verbergen gibt): `flushSync` zeichnet kurz `zeig` = `schwaerzen(ohneNurDm(daten ohne gelaende))`, klont das SVG und schaltet zurück, bevor der Browser malt. Brücken werden aus denselben Daten berechnet.
+
 ## Bekannte Grenzen (bewusst so)
 - `[[Links]]` auf verborgene Karten bleiben im sichtbaren Text als Name stehen (Wiki und Spieler).
 - Link kopieren geht nur über HTTPS oder localhost, sonst zum Markieren im Dialog.

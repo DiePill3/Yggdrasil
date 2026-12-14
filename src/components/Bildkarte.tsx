@@ -19,7 +19,7 @@ import { useAutoSpeichern } from './useAutoSpeichern';
 import { useSchmal } from './useSchmal';
 import ZeigenKnopf from './ZeigenKnopf';
 import { Brotkrumen, ZielWahl } from './Verschachtelt';
-import { elternKette, hineinzoomenSetzen, hineinzoomenStil, zielKarten } from '../verschachtelt';
+import { elternKette, hineinzoomenSetzen, hineinzoomenStil, masseOhneUebergang, zielKarten } from '../verschachtelt';
 
 interface Props {
   welt: string;
@@ -33,6 +33,8 @@ interface Props {
   onDokOeffnen: (id: string) => void;
   onLoeschen: () => void;
   onFehler: (e: unknown) => void;
+  /** Spieltisch (N11): nur ansehen – ohne Werkzeuge, Liste, Panel, Kopfzeile und Speichern; neue `dokument`-Stände werden übernommen */
+  nurLesen?: boolean;
 }
 
 type Werkzeug = 'auswahl' | 'hand' | 'pin' | 'zone';
@@ -60,7 +62,7 @@ export default function Bildkarte(p: Props) {
   const [daten, setDaten] = useState<BildkartenDaten>(() => bildkartenDaten(p.dokument.daten));
   const [titel, setTitel] = useState(p.dokument.titel);
   const [sicht, setSicht] = useState<Sicht>({ x: 0, y: 0, k: 1 });
-  const [werkzeug, setWerkzeug] = useState<Werkzeug>('auswahl');
+  const [werkzeug, setWerkzeug] = useState<Werkzeug>(p.nurLesen ? 'hand' : 'auswahl');
   const [auswahl, setAuswahl] = useState<Auswahl>(null);
   const [aktEbene, setAktEbene] = useState(daten.ebenen[0].id);
   const [entwurf, setEntwurf] = useState<[number, number][]>([]);
@@ -82,13 +84,19 @@ export default function Bildkarte(p: Props) {
   const sichtbar = useMemo(() => new Set(daten.ebenen.filter((e) => e.sichtbar).map((e) => e.id)), [daten.ebenen]);
 
   // ---------- Speichern (automatisch, kurz nach der letzten Änderung) ----------
-  const status = useAutoSpeichern(p.dokument, titel, daten, p.onSpeichern);
+  const status = useAutoSpeichern(p.dokument, titel, daten, p.onSpeichern, p.nurLesen);
+  // Lesemodus: neuer Stand vom Server ersetzt die Daten, die Ansicht bleibt (eingepasst wird nur bei neuem Bild)
+  useEffect(() => {
+    if (p.nurLesen) setDaten(bildkartenDaten(p.dokument.daten));
+  }, [p.nurLesen, p.dokument.daten]);
+  /** Lesemodus: zuletzt angeklickte Markierung – der Doppelklick landet auf der eingefangenen Fläche */
+  const geklickt = useRef<string | null>(null);
 
   // ---------- Ansicht ----------
   const einpassen = useCallback(() => {
     const el = flaeche.current;
     if (!el || !daten.breite || !daten.hoehe) return;
-    const r = el.getBoundingClientRect();
+    const r = masseOhneUebergang(el);
     const k = Math.min(4, Math.max(0.05, Math.min((r.width - 40) / daten.breite, (r.height - 110) / daten.hoehe)));
     setSicht({ k, x: (r.width - daten.breite * k) / 2, y: (r.height - 60 - daten.hoehe * k) / 2 });
   }, [daten.breite, daten.hoehe]);
@@ -96,7 +104,7 @@ export default function Bildkarte(p: Props) {
   const zentrieren = useCallback((x: number, y: number, kMin = 0) => {
     const el = flaeche.current;
     if (!el) return;
-    const r = el.getBoundingClientRect();
+    const r = masseOhneUebergang(el);
     setSicht((s) => {
       const k = Math.max(s.k, kMin);
       return { k, x: r.width / 2 - x * k, y: (r.height - 60) / 2 - y * k };
@@ -122,6 +130,7 @@ export default function Bildkarte(p: Props) {
   // Beim Öffnen und nach neuem Bild einpassen; ggf. auf eine Markierung springen
   useLayoutEffect(() => {
     einpassen();
+    if (p.nurLesen) return;
     const fokusId = bildkartenFokusHolen(p.dokument.id);
     if (!fokusId) return;
     const art = daten.pins.some((x) => x.id === fokusId) ? 'pin' : daten.zonen.some((x) => x.id === fokusId) ? 'zone' : null;
@@ -131,7 +140,7 @@ export default function Bildkarte(p: Props) {
     const m = art === 'pin' ? daten.pins.find((x) => x.id === fokusId)! : zonenMitte(daten.zonen.find((x) => x.id === fokusId)!);
     const el = flaeche.current;
     if (el && daten.breite && daten.hoehe) {
-      const r = el.getBoundingClientRect();
+      const r = masseOhneUebergang(el);
       const kFit = Math.min((r.width - 40) / daten.breite, (r.height - 110) / daten.hoehe);
       const k = Math.min(4, Math.max(kFit * 2, 0.5));
       setSicht({ k, x: r.width / 2 - m.x * k, y: (r.height - 60) / 2 - m.y * k });
@@ -239,6 +248,7 @@ export default function Bildkarte(p: Props) {
 
   useEffect(() => {
     const taste = (e: KeyboardEvent) => {
+      if (p.nurLesen) return;
       const ziel = e.target as HTMLElement;
       if (ziel.closest('input, textarea, select')) {
         if (e.key === 'Escape') ziel.blur();
@@ -360,6 +370,7 @@ export default function Bildkarte(p: Props) {
     const z = zug.current;
     zug.current = null;
     if (z?.art !== 'pan' || z.bewegt) return;
+    if (p.nurLesen) return void (geklickt.current = z.ziel?.id ?? null);
     if (z.ziel) {
       // Handwerkzeug: Klick auf eine Markierung öffnet die verknüpfte Karte
       const m = alleMarkierungen.find((x) => x.id === z.ziel!.id);
@@ -429,6 +440,10 @@ export default function Bildkarte(p: Props) {
   const kette = useMemo(() => elternKette(p.dokumente, p.dokument.id), [p.dokumente, p.dokument.id]);
   const [uebergang] = useState(hineinzoomenStil);
   const zielDok = (m: { ziel?: string }) => (m.ziel ? ziele.find((d) => d.id === m.ziel) : undefined);
+  const lesenDoppelklick = (e: RMouseEvent) => {
+    const m = alleMarkierungen.find((x) => x.id === geklickt.current);
+    if (m && (zielDok(m) || (m.karte && p.resolve(m.karte)))) markierungOeffnen(m, e);
+  };
   const markierungOeffnen = (m: { ziel?: string; karte?: string }, e?: { clientX: number; clientY: number }) => {
     const z = zielDok(m);
     if (z) {
@@ -445,7 +460,13 @@ export default function Bildkarte(p: Props) {
     ) : null;
 
   const hinweisTitel = (m: { karte?: string; ziel?: string }) =>
-    zielDok(m)
+    p.nurLesen
+      ? zielDok(m)
+        ? `Doppelklick: hinein in „${zielDok(m)!.titel}“`
+        : m.karte && p.resolve(m.karte)
+          ? `Doppelklick: ${m.karte} öffnen`
+          : undefined
+      : zielDok(m)
       ? `${werkzeug === 'hand' ? 'Klicken' : 'Doppelklick'}: hinein in „${zielDok(m)!.titel}“`
       : m.karte
       ? werkzeug === 'hand'
@@ -457,7 +478,7 @@ export default function Bildkarte(p: Props) {
     const istGewaehlt = gewaehlteZone?.id === z.id;
     const m = zonenMitte(z);
     const name = markierungName(z);
-    const fehlt = z.karte && !p.resolve(z.karte);
+    const fehlt = !p.nurLesen && z.karte && !p.resolve(z.karte);
     return (
       <g key={z.id} className={'bk-zone' + (istGewaehlt ? ' gewaehlt' : '') + (istNurDm(z) ? ' bk-nur-dm' : '')}>
         <polygon
@@ -517,7 +538,7 @@ export default function Bildkarte(p: Props) {
 
   const pinZeichnen = (pin: Pin) => {
     const istGewaehlt = gewaehlterPin?.id === pin.id;
-    const fehlt = pin.karte && !p.resolve(pin.karte);
+    const fehlt = !p.nurLesen && pin.karte && !p.resolve(pin.karte);
     return (
       <g
         key={pin.id}
@@ -648,7 +669,8 @@ export default function Bildkarte(p: Props) {
   );
 
   return (
-    <div className={'werkzeug' + uebergang.className} style={uebergang.style}>
+    <div className={'werkzeug' + uebergang.className + (p.nurLesen ? ' bk-lesen' : '')} style={uebergang.style}>
+      {!p.nurLesen && (
       <div className="werkzeug-kopf">
         <span className="typ-badge">🗺️ Bildkarte</span>
         <input className="werkzeug-titel" value={titel} onChange={(e) => setTitel(e.target.value)} />
@@ -667,8 +689,9 @@ export default function Bildkarte(p: Props) {
         </button>
         <input ref={dateiWahl} type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden onChange={bildGewaehlt} />
       </div>
+      )}
 
-      <Brotkrumen kette={kette} aktuell={titel} onOeffnen={p.onDokOeffnen} />
+      {!p.nurLesen && <Brotkrumen kette={kette} aktuell={titel} onOeffnen={p.onDokOeffnen} />}
       <div ref={rumpf} className={'werkzeug-rumpf' + (schmal ? ' bk-schmal' : '')}>
         <svg
           ref={flaeche}
@@ -680,7 +703,11 @@ export default function Bildkarte(p: Props) {
           onPointerLeave={() => setMaus(null)}
           // Der Zeiger ist auf der Fläche eingefangen, darum kommt der Doppelklick hier an (auch der auf eine Markierung)
           onDoubleClick={(e) =>
-            werkzeug === 'zone' ? zoneAbschliessen() : werkzeug === 'auswahl' && gewaehlt && markierungOeffnen(gewaehlt, e)
+            p.nurLesen
+              ? lesenDoppelklick(e)
+              : werkzeug === 'zone'
+                ? zoneAbschliessen()
+                : werkzeug === 'auswahl' && gewaehlt && markierungOeffnen(gewaehlt, e)
           }
         >
           <g transform={`translate(${sicht.x},${sicht.y}) scale(${sicht.k})`}>
@@ -700,7 +727,12 @@ export default function Bildkarte(p: Props) {
           </g>
         </svg>
 
-        {!daten.bild && (
+        {!daten.bild && p.nurLesen && (
+          <div className="baum-leer">
+            <p>Für diese Bildkarte ist noch kein Bild hochgeladen.</p>
+          </div>
+        )}
+        {!daten.bild && !p.nurLesen && (
           <div className="baum-leer">
             <p>Lade ein eigenes Kartenbild hoch (PNG, JPG, WEBP oder GIF).</p>
             <button className="primaer" disabled={laedt} onClick={() => dateiWahl.current?.click()}>
@@ -719,12 +751,12 @@ export default function Bildkarte(p: Props) {
           </div>
         )}
 
-        {!listeSichtbar && daten.bild && (
+        {!p.nurLesen && !listeSichtbar && daten.bild && (
           <button className="bk-liste-knopf" onClick={listeUmschalten} title="Ebenen und Markierungen ausklappen">
             ☰
           </button>
         )}
-        {listeSichtbar && (
+        {!p.nurLesen && listeSichtbar && (
           <aside className="bk-liste">
             <div className="bk-liste-kopf">
               <h3>Ebenen</h3>
@@ -804,6 +836,8 @@ export default function Bildkarte(p: Props) {
 
         {daten.bild && (
           <div className="baum-werkzeuge">
+            {!p.nurLesen && (
+            <>
             <button className={werkzeug === 'auswahl' ? 'aktiv' : ''} onClick={() => werkzeugWaehlen('auswahl')} title="Auswählen und verschieben (V)">
               ↖
             </button>
@@ -834,6 +868,8 @@ export default function Bildkarte(p: Props) {
               ))}
             </select>
             <span className="trenner" />
+            </>
+            )}
             <button onClick={() => zoom(1 / 1.25)} title="Verkleinern">
               −
             </button>
@@ -847,7 +883,7 @@ export default function Bildkarte(p: Props) {
           </div>
         )}
 
-        {gewaehlt && (
+        {gewaehlt && !p.nurLesen && (
           <aside className="baum-panel">
             {gewaehlterPin && (
               <>
