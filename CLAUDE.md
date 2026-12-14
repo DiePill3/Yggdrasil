@@ -7,6 +7,7 @@ Lokales Worldbuilding-Werkzeug mit offenem Quellcode (Vorbild: vvd.world), Lizen
 - `npm run dev` – Server + Vite-Middleware auf http://127.0.0.1:5178 (Server-Änderungen brauchen Neustart, Frontend lädt heiß nach).
 - `npx tsc --noEmit -p .` – Typprüfung · `npm run build` – Typprüfung + Build nach `dist/`.
 - `npm run import -- <datei.md> <Welt> [--ersetzen]` – Markdown-Import.
+- `npm run import:obsidian -- <vault-ordner> <Welt> [--ersetzen]` – Obsidian-Import.
 
 ## Aufbau
 - `server/index.mjs` – HTTP-Routen `/api/welten/:w/{cards,ordner,dokumente,bilder,vorlagen}`.

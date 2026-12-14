@@ -20,6 +20,7 @@ Dann im Browser <http://localhost:5178> öffnen. Der Server lauscht standardmä�
 | `npm run build` | Typprüfung und Build nach `dist/` |
 | `npm start` | Für den Alltag: liefert den fertigen Build aus `dist/` aus (vorher einmal `npm run build`) |
 | `npm run import -- <datei.md> <Welt> [--ersetzen]` | Markdown-Import, siehe unten |
+| `npm run import:obsidian -- <Vault-Ordner> <Welt> [--ersetzen]` | Obsidian-Import, siehe unten |
 | `npm run passwort -- <Passwort>` | Zugangspasswort setzen, siehe [Auf Server/NAS betreiben](#auf-servernas-betreiben) |
 
 Umgebungsvariablen:
@@ -255,6 +256,14 @@ npm run import -- meine-anleitung.md MeineWelt
 ```
 
 Liest eine Karten-Anleitung im Markdown-Format (Abschnitte mit `### Name`, `- **Tags:**`, Text-Codeblock, oder Tabellen mit den Spalten Titel, Tags, Text, Verknüpfungen, Liegt in, Besitzer, Datum; Beziehungen als Tabelle Von / Beziehung / Zu). Vorhandene Karten bleiben unberührt, außer mit `--ersetzen`. Details im Kopf von `scripts/import-markdown.mjs`.
+
+### Obsidian-Ordner
+
+```powershell
+npm run import:obsidian -- C:\Pfad\zu\MeinemVault MeineWelt
+```
+
+Übernimmt einen Obsidian-Vault: jede Notiz wird eine Karte (Dateiname = Titel), Unterordner werden Ordner. `tags` und `aliases` aus dem Frontmatter werden Tags und andere Namen, weitere einfache Felder Eigenschaften. Den Kartentyp leitet das Skript aus `typ`/`type`, Tags oder dem Ordnernamen ab (etwa „Orte“ → Ort, „Personen“ → Charakter). `[[Notiz]]`, `[[Notiz|Text]]` und `[[Notiz#Abschnitt]]` zeigen danach auf die importierte Karte; eingebettete Bilder (`![[bild.png]]`, `![](pfad)`) landen in der Bilderablage der Welt, Callouts wie `> [!note]` werden Hinweiskästen. `.obsidian/` und `.trash/` werden übersprungen. Am Ende steht ein Bericht mit Karten, Bildern, übersprungenen Dateien und toten Links. Vorhandene Karten bleiben unberührt, außer mit `--ersetzen`. Zum Ausprobieren liegt ein kleiner Vault unter `scripts/beispiele/obsidian-vault/`.
 
 ## Technik
 
