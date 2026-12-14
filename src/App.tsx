@@ -51,6 +51,7 @@ const Notizen = lazy(() => import('./components/Notizen'));
 const Charakterbogen5e = lazy(() => import('./components/Charakterbogen5e'));
 const Wertblock5e = lazy(() => import('./components/Wertblock5e'));
 const Kartenmaler = lazy(() => import('./components/Kartenmaler'));
+const Gefechtskarte = lazy(() => import('./components/Gefechtskarte'));
 const Wuerfel = lazy(() => import('./components/Wuerfel'));
 
 const Laedt = () => (
@@ -380,6 +381,7 @@ export default function App() {
     if (art === 'leinwand' || art === 'notizen') void leeresDokAnlegen(art, neueKarte?.ordner ?? '');
     if (art === 'charakterbogen5e' || art === 'wertblock5e') void dok5eAnlegen(art, neueKarte?.ordner ?? '');
     if (art === 'kartenmaler') void kartenmalerAnlegen(neueKarte?.ordner ?? '');
+    if (art === 'gefechtskarte') void gefechtskarteAnlegen(neueKarte?.ordner ?? '');
     setNeueKarte(null);
   };
 
@@ -408,6 +410,17 @@ export default function App() {
   const kartenmalerAnlegen = async (ordner: string) => {
     try {
       const d = await api.dokumentSpeichern(welt, { art: 'kartenmaler', titel: 'Neue Landkarte', ordner, daten: neueMalkarte('land') });
+      await ladeWelt(welt);
+      setAnsicht({ art: 'dok', id: d.id, schluessel: d.id });
+    } catch (e) {
+      melde(e);
+    }
+  };
+
+  /** Gefechtskarte (N7) mit leeren Daten – die Komponente füllt Größe, Boden und Ebenen auf */
+  const gefechtskarteAnlegen = async (ordner: string) => {
+    try {
+      const d = await api.dokumentSpeichern(welt, { art: 'gefechtskarte', titel: 'Neue Gefechtskarte', ordner, daten: {} });
       await ladeWelt(welt);
       setAnsicht({ art: 'dok', id: d.id, schluessel: d.id });
     } catch (e) {
@@ -997,6 +1010,19 @@ export default function App() {
             dokumente={daten.dokumente}
             onDokOeffnen={(id) => setAnsicht({ art: 'dok', id, schluessel: id })}
             onLoeschen={() => loeschen([{ art: 'dok', id: dok.id }])}
+          />
+        )}
+        {a.art === 'dok' && dok?.art === 'gefechtskarte' && (
+          <Gefechtskarte
+            key={a.schluessel}
+            welt={welt}
+            dokument={dok}
+            cards={daten.cards}
+            resolve={resolve}
+            onSpeichern={dokSpeichern}
+            onKarteOeffnen={(name) => oeffneName(name)}
+            onLoeschen={() => loeschen([{ art: 'dok', id: dok.id }])}
+            onFehler={melde}
           />
         )}
         {a.art === 'graph' && (

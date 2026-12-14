@@ -10,7 +10,8 @@
     "build": "tsc --noEmit && vite build",
     "start": "node server/index.mjs",
     "import": "node scripts/import-markdown.mjs",
-    "passwort": "node server/zugang.mjs"
+    "passwort": "node server/zugang.mjs",
+    "pruefen:hex": "node scripts/hex-pruefen.mjs"
   },
   "dependencies": {
     "dompurify": "^3.5.1",

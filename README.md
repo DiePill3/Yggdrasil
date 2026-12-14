@@ -90,7 +90,7 @@ bei der Spielleitung). Bei einer Karte gilt der Bogen, dessen Feld „Karte“ a
 Spielleitung, was Spieler sehen. Ohne Passwort ist jeder, der keinen Einladungslink geöffnet hat, Spielleitung –
 Einladungen sind also erst mit Passwort im Netz sinnvoll.
 
-**Karte zeigen.** „📣 Den Spielern zeigen“ in der Kopfzeile von Bildkarte und Kartenmaler legt die Karte auf den
+**Karte zeigen.** „📣 Den Spielern zeigen“ in der Kopfzeile von Bildkarte, Kartenmaler und Gefechtskarte legt die Karte auf den
 Spieltisch (immer nur eine; ein zweiter Klick nimmt sie wieder weg). Der Spieltisch fragt alle drei Sekunden nach, springt
 bei einer neu gezeigten Karte von selbst dorthin und zeigt Änderungen nach wenigen Sekunden. Spieler sehen die Karte
 schreibgeschützt, zoombar (Mausrad, Zwei-Finger-Geste, Knöpfe) und verschiebbar; Namen verborgener Karten stehen dort
@@ -147,6 +147,7 @@ Neue Werkzeug-Dokumente über „Neue Karte“ → „Werkzeuge“.
 | 🧙 5e Charakterbogen | Attribute, Rettungswürfe, Fertigkeiten, Kampfwerte, Angriffe, Zauber, Ausrüstung, mit automatisch berechneten Werten |
 | 🐉 5e Wertblock | Monster-Wertblock mit Ansicht und Bearbeiten |
 | 🖌️ Kartenmaler | 2D-Gelände malen (11 Geländearten), Flüsse, Wege, Pins, Regionen, Beschriftungen, Ebenen, Maßstab, Größenvorgaben, Export als PNG |
+| ⚔️ Gefechtskarte | Kampfkarte auf Hexfeldern (1 Feld = 5 ft) mit handgezeichneten Stempeln: Wände, Türen, Tische, Stühle, Kisten, Fässer, Gegner-Marker, Blut; eigene Stempel hochladen, Einrasten, Drehen in 60°-Schritten, Skalieren, Entfernungen in ft messen, Ebenen „nur DM“, Export als PNG, am Spieltisch zeigen |
 
 Dazu der **Welt-Graph** (Knopf in der Kopfzeile): alle Karten als Netz, Kanten aus `[[Links]]`, Verweis-Eigenschaften und
 Beziehungsbäumen, mit Filtern, Suche und Fokus auf Nachbarn.
@@ -181,6 +182,7 @@ Die Kürzel wirken nicht, während in ein Eingabefeld getippt wird.
 | Bildkarte | `V` Auswahl · `H` Hand · `P` Pin · `Z` Zone · `Enter` schließt die Zone |
 | Leinwand | `V` Auswahl · `H` Hand (oder Leertaste halten) · `P` Stift · `N` Notizzettel · `T` Text · `R` Rechteck · `O` Ellipse · `D` Raute · `A` Pfeil · `F` Rahmen · `I` Bild · `K` Karten-Kachel · `Enter` bearbeiten · Pfeiltasten verschieben (mit Umschalt weiter) · `Strg+Z`/`Strg+Y` Rückgängig/Wiederholen · `Strg+D` Duplizieren · `Strg+A` alles wählen · `Strg+C`/`Strg+X` Kopieren/Ausschneiden |
 | Kartenmaler | `V` Auswahl · `H` Hand · `B` Pinsel · `E` Radierer · `G` Füllen · `F` Fluss · `W` Weg · `P` Pin · `R` Region · `T` Beschriftung · `[`/`]` Pinselgröße · `Enter` schließt die Region · `Strg+Z`/`Strg+Y` Rückgängig/Wiederholen |
+| Gefechtskarte | `V` Auswahl · `H` Hand · `M` Messen · `R`/`Umschalt+R` drehen (60°) · `+`/`−` Größe · `Alt` gedrückt = ohne Einrasten · `Strg+D` Kopie · `Entf` löschen · `Esc` Setzen beenden · `Strg+Z`/`Strg+Y` Rückgängig/Wiederholen |
 | Notizen | `Strg+Enter` fügt die Notiz hinzu |
 | Welt-Graph | `Esc` hebt den Fokus auf |
 
@@ -240,7 +242,7 @@ Wird ein eingebettetes Dokument umbenannt oder verschoben (auch mit seinem Ordne
 | `.vorlagen/` | eigene Kartenvorlagen als JSON |
 | `.typen.json` | eigene Kartentypen der Welt |
 | `.spieler.json` | eingeladene Spieler: Name, Schlüssel des Einladungslinks, zugeordneter Charakter |
-| `.tisch.json` | welche Bildkarte bzw. welcher Kartenmaler gerade am Spieltisch gezeigt wird |
+| `.tisch.json` | welche Karte (Bildkarte, Kartenmaler, Gefechtskarte) gerade am Spieltisch gezeigt wird |
 
 Der Wiki-Export landet in `<Datenordner>/.export/<Welt>/`.
 

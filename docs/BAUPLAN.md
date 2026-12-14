@@ -66,7 +66,7 @@ Magiesystem, Kultur, Historisches Ereignis, Quest, Sitzung, Beziehung, Charakter
 | Kartenmaler: Brücken automatisch, wo Wege Flüsse oder Wasser kreuzen | – | ✅ (berechnet, nicht gespeichert: Weg × Fluss und Wegstücke über Meer; Fahrbahn mit Bohlen und zwei Geländern, Breite aus dem Weg; über 3 km Wasser gestrichelte Fähre; im Ebenen-Panel abschaltbar; Editor, PNG-Export und Vorschau) |
 | Kartenmaler: schärfere, weichere Darstellung und Ortsgrafiken (Burg, Stadt, Dorf, Dungeon …) | – | ⬜ N12 |
 | Verschachtelte Karten (Pin führt zur Karte von Dorf/Haus, Brotkrumen zurück) | – | ✅ (Pins und Zonen der Bildkarte, Pins und Regionen im Kartenmaler: „Führt zu Karte …“; Doppelklick geht hinein, mit kurzem Hineinzoomen; Brotkrumen „Land › Dorf › Haus“; am Spieltisch nur in freigegebene Karten; Umbenennen zieht die Verweise nach) |
-| Stempel für Kartenbau (Wände, Türen, Möbel, Gegner …), eigene Grafiken | – | ⬜ N7 |
+| Stempel für Kartenbau (Wände, Türen, Möbel, Gegner …), eigene Grafiken | – | ✅ N7 (neues Werkzeug **Gefechtskarte**: Hexfeld-Raster, 1 Feld = 5 ft; 21 handgezeichnete Stempel in 8 Gruppen – Wand, Tür, Tisch, Stuhl, Kiste, Fass, Gegner-Marker, Blut; Setzen, Einrasten auf Feldmitte bzw. Wände/Türen auf Feldkanten, Drehen in 60°-Schritten, Skalieren, Messen in ft; eigene Stempel hochladen; Ebenen mit „nur DM“; PNG, PNG für Spieler, „Den Spielern zeigen“) |
 | **Notizen:** schnelle Notizzettel | ja | ✅ (Raster/Liste, Farben und Farbfilter, Anheften, Suche, [[Links]] als Chips, Löschen mit Rückgängig) |
 | **Welt-Graph:** alle Karten und Verknüpfungen als Netz | ja | ✅ (Kanten aus [[Links]], Verweis-Eigenschaften und Beziehungsbäumen; kraftbasiertes Layout ohne Zusatzbibliothek; Farben, Filter nach Typ/Ordner/Tag/Kantenart, Suche, Fokus auf Nachbarn mit Tiefe, Doppelklick öffnet Karte) |
 | **5e Charakterbogen** | ja | ✅ |
@@ -104,5 +104,5 @@ Offene Pakete: `AUFGABEN.md`, Technik des Erledigten: `TECHNIK.md`.
 8. **Blöcke in Karten** (Werkzeuge in eine Karte einbetten). ✅
 9. **Kartenmaler** (2D-Gelände). ✅
 10. **Wiki-Ansicht**. ✅
-11. **Spieltisch** – N1 → N2 → N3 → N4 → N5 ✅, danach Sicht der Spielfiguren (N10, braucht auch N7). N11 (Editor-Darstellung am Spieltisch) ✅.
-12. **Karten-Ausbau** – verschachtelte Karten (N6 ✅), Stempel (N7), 3D-Ansicht (N8), Brücken (N9), schönere Darstellung mit Ortsgrafiken (N12); unabhängig von 11.
+11. **Spieltisch** – N1 → N2 → N3 → N4 → N5 ✅, danach Sicht der Spielfiguren (N10, braucht auch N7 ✅). N11 (Editor-Darstellung am Spieltisch) ✅.
+12. **Karten-Ausbau** – verschachtelte Karten (N6 ✅), Stempel (N7 ✅), 3D-Ansicht (N8), Brücken (N9), schönere Darstellung mit Ortsgrafiken (N12); unabhängig von 11.

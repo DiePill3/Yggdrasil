@@ -18,7 +18,7 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | Grundversion: Welten, Ordner, Karten, Suche, Markdown-Import | – | ✅ |
 | Karten 2.0: Typen, Untertypen, Eigenschaften, Abschnitte, Vorlagen, Titelbild | – | ✅ |
 | Arbeitsfläche: Kontextmenü, Papierkorb, Mehrfachauswahl, Tabs, geteilte Ansicht, Startseite | A, K3 | ✅ |
-| Acht Werkzeuge: Beziehungsbaum, Zeitstrahl, Bildkarte, Leinwand, Notizen, 5e-Bogen, 5e-Wertblock, Kartenmaler | B, D–G, K1, K2, L1–L3 | ✅ |
+| Neun Werkzeuge: Beziehungsbaum, Zeitstrahl, Bildkarte, Leinwand, Notizen, 5e-Bogen, 5e-Wertblock, Kartenmaler, Gefechtskarte | B, D–G, K1, K2, L1–L3, N7 | ✅ |
 | Welt-Graph | C | ✅ |
 | Wiki, GM-Abschnitte, Sichtbarkeit, eigene Kartentypen, HTML-Export | H | ✅ |
 | Werkzeuge, Graph und Wiki nachladen | K4 | ✅ |
@@ -35,7 +35,8 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | Würfeln mit gemeinsamem Wurfprotokoll, auch aus dem 5e-Bogen | N5 | ✅ |
 | Brücken und Fähren im Kartenmaler (berechnet) | N9 | ✅ |
 | Editor-Darstellung am Spieltisch, PNG für Spieler | N11 | ✅ |
-| Spieltisch-Ausbau: Stempel, 3D, Sicht | N7, N8, N10 | ⬜ |
+| Gefechtskarte mit Hexfeldern (5 ft) und Stempeln, auch am Spieltisch | N7 | ✅ |
+| Spieltisch-Ausbau: 3D, Sicht | N8, N10 | ⬜ |
 | Kartenmaler schöner, Ortsgrafiken | N12 | ⬜ |
 
 ## 2. Aufbau
@@ -71,7 +72,11 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | `src/components/ZeigenKnopf.tsx`, `ZoomFlaeche.tsx` | „Den Spielern zeigen“ in Bildkarte/Kartenmaler; zoom- und verschiebbare Fläche am Spieltisch (für andere Werkzeuge als Bildkarte/Kartenmaler) |
 | `src/components/useSchmal.ts` | misst die Breite der Zeichenfläche, klappt Panels in schmalen Flächen ein |
 | `src/components/Bruecken.tsx` | Brücken und Fähren des Kartenmalers als SVG (Editor, PNG, Vorschau) |
+| `src/hex.ts` | Hexfeld-Mathematik (Achsenkoordinaten, Feld ↔ Pixel, Nachbarn, Abstand in Feldern/ft, Linie, Kanten); Prüffälle `npm run pruefen:hex` |
+| `src/gefechtskarte.ts`, `src/stempel.ts` | Datenmodell der Gefechtskarte; eigene SVG-Stempel nach Gruppen |
+| `src/components/Gefechtskarte.tsx`, `GefechtsSvg.tsx` | Editor der Gefechtskarte (auch `nurLesen`); Karte als reines SVG für Editor, PNG und Vorschau |
 | `scripts/import-markdown.mjs` | Markdown-Import |
+| `scripts/hex-pruefen.mjs` | Prüffälle für `src/hex.ts` (Node lädt die `.ts`-Datei direkt) |
 
 ## 3. Adressen
 
@@ -123,9 +128,9 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
   Spieler sehen nur ihre Welt und nur Bilder, die etwas Sichtbares benutzt.
 - **Oberfläche:** Spieler landen am Spieltisch (`Spieltisch.tsx`, baut auf den Wiki-Komponenten auf) mit
   „Mein Charakter“. Die Spielleitung verwaltet Spieler über „🎲 Spieler“ (`SpielerDialog.tsx`) und hat eine Spieltisch-Vorschau.
-- **Karte zeigen (N3):** „Den Spielern zeigen“ in Bildkarte und Kartenmaler schreibt `{gezeigt, seit}` nach
+- **Karte zeigen (N3):** „Den Spielern zeigen“ in Bildkarte, Kartenmaler und Gefechtskarte schreibt `{gezeigt, seit}` nach
   `.tisch.json`; beim Umbenennen/Verschieben zieht der Eintrag mit. Der Spieltisch fragt bei sichtbarem Tab alle 3 s nach
-  und zeigt die Karte schreibgeschützt in der Darstellung des Editors: Kartenmaler und Bildkarte mit `nurLesen` (N11), ohne
+  und zeigt die Karte schreibgeschützt in der Darstellung des Editors: Kartenmaler, Bildkarte und Gefechtskarte mit `nurLesen` (N11), ohne
   Werkzeuge, Panels und Speichern; ein neuer Stand ersetzt die Daten, Zoom und Ausschnitt bleiben. Doppelklick auf einen
   Pin geht in eine freigegebene Ziel-Karte oder öffnet die verknüpfte, sichtbare Karte im Spieltisch. Ebenen und Einträge
   mit `nurDm` entfernt `ohneNurDm` vor dem Schwärzen. Wiki und statischer Export bleiben bei der SVG-Vorschau
@@ -177,7 +182,7 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 - **K4:** `React.lazy` für Werkzeuge, Graph und Wiki; Start-Chunk von 593 kB auf 426 kB.
 - **K5:** README beschreibt Funktionen, Tastenkürzel, Datenablage, Start und Build.
 - **J · Blöcke:** `{{dok:<id>}}`, `{{medien:…|…}}` und `:::notiz|tipp|warnung|zitat`; schreibgeschützte Vorschauen
-  aller acht Werkzeuge (`DokVorschau.tsx`, reines SVG/HTML, auch im Export); „+ Block“ im Editor; beim Umbenennen
+  aller neun Werkzeuge (`DokVorschau.tsx`, reines SVG/HTML, auch im Export); „+ Block“ im Editor; beim Umbenennen
   oder Verschieben eines Dokuments werden die `{{dok:…}}`-Zeilen angepasst.
 - **L1–L7:** Zeitstrahl-Beschriftungen kürzen statt überlappen; Beziehungsbaum setzt neue Knoten an eine freie Stelle;
   Panels klappen in schmalen Flächen ein (`useSchmal`); Strg+S nach Block-Dialog; Vorschauen mit Blatt-Reitern;
@@ -188,6 +193,7 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 - **L9:** Nach 401 warten Anfragen auf die Neuanmeldung und gehen dann noch einmal raus (Papierkorb lädt weiter, Speichern geht nicht verloren).
 - **L8:** Sichtbarkeitsregeln stehen nur noch in `src/sichtbarkeit.mjs` (Browser und Server); Wiki, Export und Spieltisch-Vorschau schwärzen Namen verborgener Karten wie der Server.
 - **N4:** Spieler sehen und pflegen ihren zugeordneten 5e-Bogen am Spieltisch (Server prüft die Zuordnung), dazu Gegenstand-Karten mit „Besitzer“ = eigener Charakter.
+- **N7 · Gefechtskarte:** Hexfeld-Raster (1 Feld = 5 ft, flache Oberseite), handgezeichnete Stempel (Wände, Türen, Tische, Stühle, Kisten, Fässer, Gegner-Marker, Blut) und eigene hochgeladene Stempel; Einrasten, Drehen in 60°-Schritten, Skalieren, Messen in ft, Ebenen mit „nur DM“, Rückgängig; PNG/PNG für Spieler; am Spieltisch mit Verschieben und Messen.
 - **N5:** Würfelausdrücke (`1w20+5`, `2W6`, `d8`, Vorteil/Nachteil), 🎲-Würfelleiste, Klick auf Werte im 5e-Bogen würfelt, gemeinsames Wurfprotokoll mit verdeckten Würfen der Spielleitung.
 
 ## 8. Bekannte Einschränkungen
@@ -198,5 +204,5 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 - Bearbeiten Spieler und Spielleitung denselben Bogen gleichzeitig, gewinnt der zuletzt gespeicherte Stand.
 - Am Spieltisch erscheinen Änderungen an der gezeigten Karte nach bis zu ~6 s; es lässt sich nur eine Karte gleichzeitig zeigen.
 - Gewürfelt wird im Browser, nicht auf dem Server: Wer die Entwicklerwerkzeuge bedient, kann Ergebnisse fälschen. Das Wurfprotokoll ist nach einem Neustart des Servers leer.
-- Wiki und statischer Export zeigen Karten als SVG-Vorschau, nicht in der Darstellung des Editors. „🖼️ PNG“ im Kartenmaler enthält auch „nur DM“-Inhalte; „PNG für Spieler“ lässt sie weg.
+- Wiki und statischer Export zeigen Karten als SVG-Vorschau, nicht in der Darstellung des Editors. „🖼️ PNG“ in Kartenmaler und Gefechtskarte enthält auch „nur DM“-Inhalte; „PNG für Spieler“ lässt sie weg.
 - Bewusst weggelassen: Konten im eigentlichen Sinn, Veröffentlichen über einen Dienst, Werkstatt für eigene Werkzeuge.

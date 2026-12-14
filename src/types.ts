@@ -51,7 +51,7 @@ export interface Card {
   text: string;
 }
 
-export type DokArt = 'beziehungsbaum' | 'zeitstrahl' | 'bildkarte' | 'leinwand' | 'notizen' | 'charakterbogen5e' | 'wertblock5e' | 'kartenmaler';
+export type DokArt = 'beziehungsbaum' | 'zeitstrahl' | 'bildkarte' | 'leinwand' | 'notizen' | 'charakterbogen5e' | 'wertblock5e' | 'kartenmaler' | 'gefechtskarte';
 
 /** Ein Werkzeug-Dokument (Beziehungsbaum, später Zeitstrahl, Landkarte, Leinwand …) */
 export interface Dokument {
@@ -75,6 +75,7 @@ export const DOK_ARTEN: Record<DokArt, { label: string; icon: string }> = {
   charakterbogen5e: { label: '5e Charakterbogen', icon: '🧙' },
   wertblock5e: { label: '5e Wertblock', icon: '🐉' },
   kartenmaler: { label: 'Kartenmaler', icon: '🖌️' },
+  gefechtskarte: { label: 'Gefechtskarte', icon: '⚔️' },
 };
 
 /** Eingeladener Spieler einer Welt (Datei .spieler.json, nur die Spielleitung sieht die Liste) */

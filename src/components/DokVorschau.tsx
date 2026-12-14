@@ -11,6 +11,8 @@ import { leinwandDaten, farbeVon, NOTIZ_FARBEN, pfeilPunkte, stiftPfad, umriss }
 import type { Objekt } from '../leinwand';
 import { bruecken, dekodieren, GELAENDE, glatterPfad, karteDaten, linienBreite, schwerpunkt, ZELLE } from '../kartenmaler';
 import { BrueckenSvg } from './Bruecken';
+import { GefechtsSvgInhalt } from './GefechtsSvg';
+import { gefechtsDaten, kartenPixel } from '../gefechtskarte';
 import { eintragZeitText, jahrText, nachbarAbstaende, tageProJahr, tagNach, tagVon, zeitstrahlDaten } from '../zeitstrahl';
 import { notizenDaten } from './Notizen';
 import { ATTRIBUTE, bogenWerte, charakterbogen, mitVorzeichen, wertblock } from '../dnd5e';
@@ -594,6 +596,18 @@ function CharakterbogenVorschau({ dok }: VorschauProps) {
   );
 }
 
+// ---------------------------------------------------------------- Gefechtskarte
+
+function GefechtskartenVorschau({ dok, bildUrl }: VorschauProps) {
+  const d = gefechtsDaten(dok.daten);
+  const { b, h } = kartenPixel(d);
+  return (
+    <svg className="blk-svg" viewBox={`0 0 ${Math.round(b)} ${Math.round(h)}`} preserveAspectRatio="xMidYMid meet" role="img">
+      <GefechtsSvgInhalt d={d} bildUrl={bildUrl} />
+    </svg>
+  );
+}
+
 function WertblockVorschau({ dok }: VorschauProps) {
   return (
     <div className="blk-wertblock">
@@ -610,13 +624,14 @@ const VORSCHAUEN: Record<Dokument['art'], (p: VorschauProps) => ReactNode | null
   bildkarte: BildkartenVorschau,
   leinwand: LeinwandVorschau,
   kartenmaler: KartenmalerVorschau,
+  gefechtskarte: GefechtskartenVorschau,
   notizen: NotizenVorschau,
   charakterbogen5e: CharakterbogenVorschau,
   wertblock5e: WertblockVorschau,
 };
 
 /** Grafische Werkzeuge bekommen eine feste Höhe, Text-Werkzeuge wachsen mit dem Inhalt. */
-export const GRAFISCH = new Set<Dokument['art']>(['beziehungsbaum', 'zeitstrahl', 'bildkarte', 'leinwand', 'kartenmaler']);
+export const GRAFISCH = new Set<Dokument['art']>(['beziehungsbaum', 'zeitstrahl', 'bildkarte', 'leinwand', 'kartenmaler', 'gefechtskarte']);
 
 export default function DokVorschau(p: VorschauProps) {
   const V = VORSCHAUEN[p.dok.art];

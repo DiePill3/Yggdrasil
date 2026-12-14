@@ -25,6 +25,7 @@ const Wuerfel = lazy(() => import('./Wuerfel'));
 // Gezeigte Karte in der Darstellung des Editors (N11), nur zum Ansehen
 const Kartenmaler = lazy(() => import('./Kartenmaler'));
 const Bildkarte = lazy(() => import('./Bildkarte'));
+const Gefechtskarte = lazy(() => import('./Gefechtskarte'));
 const nichts = async () => {};
 
 /** Adresse der gezeigten Karte: #/spiel/<Welt>/~karte (Karten-IDs beginnen nie mit „~“) */
@@ -207,7 +208,7 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
                   aktuell={gezeigt!.titel}
                   onOeffnen={(id) => setInnen((alt) => alt.slice(0, alt.findIndex((i) => i.id === id) + 1))}
                 />
-                {gezeigt!.art === 'kartenmaler' || gezeigt!.art === 'bildkarte' ? (
+                {gezeigt!.art === 'kartenmaler' || gezeigt!.art === 'bildkarte' || gezeigt!.art === 'gefechtskarte' ? (
                   <div className="st-werkzeug">
                     <Suspense fallback={<p className="wk-leer">Lade …</p>}>
                       {gezeigt!.art === 'kartenmaler' ? (
@@ -223,6 +224,19 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
                           onLoeschen={nichts}
                           onKarteOeffnen={karteOeffnen}
                           onDokOeffnen={zielOeffnen}
+                        />
+                      ) : gezeigt!.art === 'gefechtskarte' ? (
+                        <Gefechtskarte
+                          key={gezeigt!.id}
+                          nurLesen
+                          welt={welt}
+                          dokument={gezeigt!}
+                          cards={cards}
+                          resolve={resolve}
+                          onSpeichern={nichts}
+                          onLoeschen={nichts}
+                          onFehler={nichts}
+                          onKarteOeffnen={karteOeffnen}
                         />
                       ) : (
                         <Bildkarte
