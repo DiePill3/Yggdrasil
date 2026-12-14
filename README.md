@@ -157,7 +157,7 @@ Neue Werkzeug-Dokumente über „Neue Karte“ → „Werkzeuge“.
 | 📌 Notizen | schnelle Notizzettel als Raster oder Liste, Farben, Anheften, Suche, `[[Links]]` |
 | 🧙 5e Charakterbogen | Attribute, Rettungswürfe, Fertigkeiten, Kampfwerte, Angriffe, Zauber, Ausrüstung, mit automatisch berechneten Werten |
 | 🐉 5e Wertblock | Monster-Wertblock mit Ansicht und Bearbeiten |
-| 🖌️ Kartenmaler | 2D-Gelände malen (11 Geländearten), Flüsse, Wege, Pins, Regionen, Beschriftungen, Ebenen, Maßstab, Größenvorgaben, Export als PNG |
+| 🖌️ Kartenmaler | 2D-Gelände malen (11 Geländearten) im Stil einer handgezeichneten Fantasy-Landkarte, Flüsse, Wege, Orte mit Grafiken (Stadt, Dorf, Festung, Dungeon, Hafen, Tempel, Turm, Ruine, Höhle), Regionen, Beschriftungen, Ebenen, Maßstab, Größenvorgaben, 3D-Ansicht, Export als PNG |
 | ⚔️ Gefechtskarte | Kampfkarte auf Hexfeldern (1 Feld = 5 ft) mit handgezeichneten Stempeln: Wände, Türen, Tische, Stühle, Kisten, Fässer, Gegner-Marker, Blut; eigene Stempel hochladen, Einrasten, Drehen in 60°-Schritten, Skalieren, Entfernungen in ft messen, Ebenen „nur DM“, Export als PNG, am Spieltisch zeigen; Spielfiguren mit Sicht (Licht, Dunkelsicht, Wände, Türen) – siehe „Sicht der Spielfiguren“ |
 
 Dazu der **Welt-Graph** (Knopf in der Kopfzeile): alle Karten als Netz, Kanten aus `[[Links]]`, Verweis-Eigenschaften und

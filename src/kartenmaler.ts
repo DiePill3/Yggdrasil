@@ -1,13 +1,15 @@
 // Datenmodell des Kartenmalers (2D-Gelände, Flüsse, Wege, Pins, Regionen, Beschriftungen).
 // Das Gelände ist ein Raster aus Zellen; gespeichert wird es lauflängenkodiert als Text.
 
+import type { PinArt } from './ortsgrafiken';
+
 export const ZELLE = 10; // Bildpunkte pro Zelle bei Zoom 1 (und im PNG-Export)
 
 export interface Gelaende {
   name: string;
   farbe: string;
   /** Symbol, das auf manche Zellen gezeichnet wird */
-  muster?: 'laub' | 'nadel' | 'dschungel' | 'berg' | 'sumpf' | 'punkte' | 'furchen' | 'halme';
+  muster?: 'laub' | 'nadel' | 'dschungel' | 'berg' | 'sumpf' | 'punkte' | 'furchen' | 'halme' | 'duenen';
 }
 
 /** Reihenfolge = Kennzahl im Raster. Nicht umsortieren, sonst ändern sich gespeicherte Karten. */
@@ -15,7 +17,7 @@ export const GELAENDE: Gelaende[] = [
   { name: 'Meer', farbe: '#4a77a3' },
   { name: 'Grasland', farbe: '#a3c46f', muster: 'halme' },
   { name: 'Acker', farbe: '#d8c67d', muster: 'furchen' },
-  { name: 'Wüste', farbe: '#ead6a0', muster: 'punkte' },
+  { name: 'Wüste', farbe: '#ead6a0', muster: 'duenen' },
   { name: 'Ödland', farbe: '#a99c86', muster: 'punkte' },
   { name: 'Wald', farbe: '#5f9650', muster: 'laub' },
   { name: 'Nadelwald', farbe: '#3f765a', muster: 'nadel' },
@@ -55,8 +57,11 @@ export interface Pin {
   x: number;
   y: number;
   name: string;
+  /** Emoji – gezeichnet nur ohne Ortsart (siehe `pinArt` in ortsgrafiken.ts) */
   symbol: string;
   farbe: string;
+  /** Ortsgrafik (N12); fehlt sie, gilt die Zuordnung über das Emoji, `zeichen` = Kreis mit Emoji */
+  art?: PinArt;
   karte?: string;
   /** Dok-ID einer Bildkarte oder Kartenmaler-Karte, in die man hineingeht (N6) */
   ziel?: string;
@@ -214,120 +219,14 @@ export function karteDaten(roh: unknown): KarteDaten {
   };
 }
 
-// ---------- Zeichnen des Geländes ----------
+// ---------- Zufall für die Darstellung ----------
 
-const hash = (x: number, y: number) => {
+/** Fester Zufallswert 0–1 je Gitterpunkt */
+export const hash = (x: number, y: number) => {
   let h = (x * 374761393 + y * 668265263) | 0;
   h = Math.imul(h ^ (h >>> 13), 1274126177);
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 };
-
-function schattieren(hex: string, f: number) {
-  const n = parseInt(hex.slice(1), 16);
-  const k = (v: number) => Math.max(0, Math.min(255, Math.round(v * f)));
-  return `rgb(${k(n >> 16)},${k((n >> 8) & 255)},${k(n & 255)})`;
-}
-const TOENE = GELAENDE.map((g) => [0.94, 0.98, 1.0, 1.03].map((f) => schattieren(g.farbe, f)));
-const DUNKEL = GELAENDE.map((g) => schattieren(g.farbe, 0.68));
-const KUESTE = schattieren(GELAENDE[MEER].farbe, 1.22);
-
-/** Zeichnet die Zellen im Bereich [x0,x1]×[y0,y1] (inklusive) neu. */
-export function zellenZeichnen(
-  ctx: CanvasRenderingContext2D,
-  raster: Uint8Array,
-  b: number,
-  h: number,
-  x0 = 0,
-  y0 = 0,
-  x1 = b - 1,
-  y1 = h - 1,
-) {
-  const Z = ZELLE;
-  x0 = Math.max(0, x0);
-  y0 = Math.max(0, y0);
-  x1 = Math.min(b - 1, x1);
-  y1 = Math.min(h - 1, y1);
-  for (let y = y0; y <= y1; y++) {
-    for (let x = x0; x <= x1; x++) {
-      const v = raster[y * b + x];
-      const r = hash(x, y);
-      const px = x * Z;
-      const py = y * Z;
-      if (v === MEER) {
-        const land = (xx: number, yy: number) => xx >= 0 && yy >= 0 && xx < b && yy < h && raster[yy * b + xx] !== MEER;
-        const kueste = land(x - 1, y) || land(x + 1, y) || land(x, y - 1) || land(x, y + 1);
-        ctx.fillStyle = kueste ? KUESTE : TOENE[MEER][(r * 4) | 0];
-        ctx.fillRect(px, py, Z, Z);
-        continue;
-      }
-      ctx.fillStyle = TOENE[v][(r * 4) | 0];
-      ctx.fillRect(px, py, Z, Z);
-      const muster = GELAENDE[v].muster;
-      if (!muster) continue;
-      const r2 = hash(y + 17, x + 31);
-      ctx.fillStyle = DUNKEL[v];
-      ctx.strokeStyle = DUNKEL[v];
-      ctx.lineWidth = 1;
-      const cx = px + 2 + r2 * (Z - 4);
-      const cy = py + 2 + hash(x + 5, y + 9) * (Z - 4);
-      switch (muster) {
-        case 'laub':
-          if (r < 0.55) {
-            ctx.beginPath();
-            ctx.arc(Math.min(px + Z - 3.2, Math.max(px + 3.2, cx)), Math.min(py + Z - 3.2, Math.max(py + 3.2, cy)), 2.6, 0, Math.PI * 2);
-            ctx.fill();
-          }
-          break;
-        case 'dschungel':
-          ctx.beginPath();
-          ctx.arc(px + 3 + r * 4, py + 3 + r2 * 4, 2.8, 0, Math.PI * 2);
-          ctx.fill();
-          break;
-        case 'nadel':
-          if (r < 0.6) {
-            const mx = px + Z / 2 + (r2 - 0.5) * 3;
-            ctx.beginPath();
-            ctx.moveTo(mx, py + 1.5);
-            ctx.lineTo(mx + 3, py + Z - 1.5);
-            ctx.lineTo(mx - 3, py + Z - 1.5);
-            ctx.closePath();
-            ctx.fill();
-          }
-          break;
-        case 'berg':
-          if (r < 0.45) {
-            ctx.beginPath();
-            ctx.moveTo(px + 0.5, py + Z - 1);
-            ctx.lineTo(px + Z / 2 + (r2 - 0.5) * 2, py + 1);
-            ctx.lineTo(px + Z - 0.5, py + Z - 1);
-            ctx.stroke();
-          }
-          break;
-        case 'sumpf':
-          if (r < 0.5) {
-            ctx.fillRect(px + 2, cy, Z - 4, 1);
-            ctx.fillRect(px + 3, cy + 2.5 > py + Z - 1 ? cy - 2.5 : cy + 2.5, Z - 6, 1);
-          }
-          break;
-        case 'punkte':
-          if (r < 0.4) ctx.fillRect(cx, cy, 1.3, 1.3);
-          break;
-        case 'furchen':
-          if (r < 0.7) {
-            ctx.fillRect(px + 1, py + 3, Z - 2, 1);
-            ctx.fillRect(px + 1, py + 7, Z - 2, 1);
-          }
-          break;
-        case 'halme':
-          if (r < 0.25) {
-            ctx.fillRect(cx, cy, 1, 2.5);
-            ctx.fillRect(cx + 2, cy + 0.5, 1, 2);
-          }
-          break;
-      }
-    }
-  }
-}
 
 /** Füllt die zusammenhängende Fläche gleichen Geländes ab (x, y). Gibt true zurück, wenn sich etwas geändert hat. */
 export function fuellen(raster: Uint8Array, b: number, h: number, x: number, y: number, wert: number) {

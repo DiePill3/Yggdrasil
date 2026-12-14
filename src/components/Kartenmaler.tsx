@@ -24,9 +24,13 @@ import {
   schoeneLaenge,
   schwerpunkt,
   stempeln,
-  zellenZeichnen,
   zufallsLand,
 } from '../kartenmaler';
+import type { GelaendeBild } from '../kartenstil';
+import { STIL_FARBE, gelaendeBild, gelaendeFormen, gelaendeMalen } from '../kartenstil';
+import { ORT_ARTEN, ORT_NAMEN, ortRadius, pinArt } from '../ortsgrafiken';
+import type { PinArt } from '../ortsgrafiken';
+import { PinGrafik } from './KartenstilSvg';
 import { statusText, useAutoSpeichern } from './useAutoSpeichern';
 import { useSchmal } from './useSchmal';
 import ZeigenKnopf from './ZeigenKnopf';
@@ -75,7 +79,6 @@ const WERKZEUGE: { id: Werkzeug; icon: string; name: string; taste: string }[] =
   { id: 'text', icon: '🔤', name: 'Beschriftung', taste: 't' },
 ];
 
-const PAPIER = '#efe6d2';
 const r1 = (v: number) => Math.round(v * 10) / 10;
 
 function flaecheInhalt(p: number[]) {
@@ -125,6 +128,8 @@ export default function Kartenmaler(p: Props) {
   }, [p.nurLesen, p.dokument.daten]);
   /** PNG „wie für Spieler“ (N11.e): kurz mit gefilterten Daten zeichnen */
   const [spielerSicht, setSpielerSicht] = useState(false);
+  /** PNG-Export: Ortsgrafiken in Grundgröße statt nach Zoom */
+  const [exportModus, setExportModus] = useState(false);
   const geheim = useMemo(() => geheimPruefer(p.cards), [p.cards]);
   /** Daten wie für Spieler (dieselbe Regel wie Server und Wiki); das Gelände ist nie geheim */
   const fuerSpieler = (d: KarteDaten): Omit<KarteDaten, 'gelaende'> => {
@@ -180,15 +185,56 @@ export default function Kartenmaler(p: Props) {
     setDaten(nach);
   }, []);
 
-  // ---------- Gelände-Raster auf die Leinwand bringen ----------
+  // ---------- Gelände: Raster → geglättete Formen → Leinwand in Bildschirmauflösung (N12) ----------
+  /** Geglättete Formen des aktuellen Rasters; null = neu berechnen */
+  const formen = useRef<GelaendeBild | null>(null);
+  const [flaeche, setFlaeche] = useState({ w: 0, h: 0 });
+  const zeichenStand = useRef({ sicht, flaeche, gelaende: daten.gelaendeSichtbar });
+  zeichenStand.current = { sicht, flaeche, gelaende: daten.gelaendeSichtbar };
   useLayoutEffect(() => {
     const st = rasterStand.current;
     if (st && st.text === daten.gelaende && st.b === B && st.h === H) return;
     raster.current = dekodieren(daten.gelaende, B * H);
     rasterStand.current = { text: daten.gelaende, b: B, h: H };
-    const ctx = leinwand.current?.getContext('2d');
-    if (ctx) zellenZeichnen(ctx, raster.current, B, H);
+    formen.current = null;
   }, [daten.gelaende, B, H]);
+  useLayoutEffect(() => {
+    const el = rumpf.current;
+    if (!el) return;
+    const messen = () => setFlaeche({ w: el.clientWidth, h: el.clientHeight });
+    messen();
+    const ro = new ResizeObserver(messen);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  /** Sichtbaren Ausschnitt neu zeichnen: Zoom × devicePixelRatio */
+  const zeichnen = useCallback(() => {
+    const c = leinwand.current;
+    const { sicht: s, flaeche: f, gelaende } = zeichenStand.current;
+    if (!c || !f.w || !f.h) return;
+    const dpr = window.devicePixelRatio || 1;
+    const w = Math.round(f.w * dpr);
+    const h = Math.round(f.h * dpr);
+    if (c.width !== w) c.width = w;
+    if (c.height !== h) c.height = h;
+    const ctx = c.getContext('2d');
+    if (!ctx) return;
+    if (!formen.current || formen.current.b * formen.current.h !== raster.current.length)
+      formen.current = gelaendeBild(gelaendeFormen(raster.current, rasterStand.current?.b ?? B, rasterStand.current?.h ?? H));
+    gelaendeMalen(ctx, formen.current, { k: s.k * dpr, dx: s.x * dpr, dy: s.y * dpr, w, h, gelaende, dpr });
+  }, [B, H]);
+  useLayoutEffect(zeichnen, [zeichnen, sicht, flaeche, daten.gelaendeSichtbar, daten.gelaende]);
+  /** Beim Malen: Formen neu und höchstens einmal je Bild zeichnen */
+  const bildAnfrage = useRef(0);
+  const neuZeichnen = () => {
+    formen.current = null;
+    if (bildAnfrage.current) return;
+    bildAnfrage.current = requestAnimationFrame(() => {
+      bildAnfrage.current = 0;
+      zeichnen();
+    });
+  };
+  useEffect(() => () => cancelAnimationFrame(bildAnfrage.current), []);
 
   const rasterUebernehmen = () => {
     const text = kodieren(raster.current);
@@ -197,9 +243,7 @@ export default function Kartenmaler(p: Props) {
   };
 
   const malen = (x: number, y: number, wert: number) => {
-    const bereich = stempeln(raster.current, B, H, x, y, pinsel, wert);
-    const ctx = leinwand.current?.getContext('2d');
-    if (bereich && ctx) zellenZeichnen(ctx, raster.current, B, H, bereich.x0 - 1, bereich.y0 - 1, bereich.x1 + 1, bereich.y1 + 1);
+    if (stempeln(raster.current, B, H, x, y, pinsel, wert)) neuZeichnen();
   };
 
   // ---------- Ansicht ----------
@@ -341,14 +385,14 @@ export default function Kartenmaler(p: Props) {
     } else if (werkzeug === 'fuellen' && drin) {
       merken();
       if (fuellen(raster.current, B, H, Math.floor(pt.x), Math.floor(pt.y), gelaendeWahl)) {
-        zellenZeichnen(leinwand.current!.getContext('2d')!, raster.current, B, H);
+        neuZeichnen();
         rasterUebernehmen();
       } else verlauf.current.pop();
     } else if (werkzeug === 'fluss' || werkzeug === 'weg') {
       zug.current = { art: 'linie', punkte: [pt.x, pt.y] };
       setEntwurf([pt.x, pt.y]);
     } else if (werkzeug === 'pin' && drin) {
-      objektHinzu('pin', { id: neueId(), ebene: zielEbene('pin'), x: r1(pt.x), y: r1(pt.y), name: 'Neuer Ort', symbol: '📍', farbe: FARBEN[0] });
+      objektHinzu('pin', { id: neueId(), ebene: zielEbene('pin'), x: r1(pt.x), y: r1(pt.y), name: 'Neuer Ort', symbol: '📍', art: 'dorf', farbe: FARBEN[0] });
       setWerkzeug('auswahl');
     } else if (werkzeug === 'text' && drin) {
       objektHinzu('text', { id: neueId(), ebene: zielEbene('text'), x: r1(pt.x), y: r1(pt.y), text: 'Beschriftung', groesse: 2 });
@@ -458,46 +502,53 @@ export default function Kartenmaler(p: Props) {
   const pngExport = async (fuerSpieler = false) => {
     const W = B * ZELLE;
     const Hh = H * ZELLE;
+    // Doppelte Auflösung, solange das Bild handlich bleibt
+    const f = Math.max(1, Math.min(2, 4096 / Math.max(W, Hh)));
     const c = document.createElement('canvas');
-    c.width = W;
-    c.height = Hh;
+    c.width = Math.round(W * f);
+    c.height = Math.round(Hh * f);
     const ctx = c.getContext('2d')!;
-    if (daten.gelaendeSichtbar && leinwand.current) ctx.drawImage(leinwand.current, 0, 0);
-    else {
-      ctx.fillStyle = PAPIER;
-      ctx.fillRect(0, 0, W, Hh);
-    }
-    // Für Spieler: synchron mit gefilterten Daten zeichnen, kopieren und zurückschalten – vor dem nächsten Bild
-    if (fuerSpieler) flushSync(() => setSpielerSicht(true));
+    const bild = formen.current ?? gelaendeBild(gelaendeFormen(raster.current, B, H));
+    gelaendeMalen(ctx, bild, { k: f, dx: 0, dy: 0, w: c.width, h: c.height, gelaende: daten.gelaendeSichtbar, dpr: f });
+    // Synchron in Exportgröße (Ortsgrafiken wie bei Zoom 1) und für Spieler mit gefilterten Daten zeichnen,
+    // kopieren und zurückschalten – vor dem nächsten Bild
+    flushSync(() => {
+      setExportModus(true);
+      if (fuerSpieler) setSpielerSicht(true);
+    });
     const kopie = svg.current!.cloneNode(true) as SVGSVGElement;
-    if (fuerSpieler) flushSync(() => setSpielerSicht(false));
+    flushSync(() => {
+      setExportModus(false);
+      setSpielerSicht(false);
+    });
     kopie.querySelectorAll('.km-nur-ansicht').forEach((el) => el.remove());
     kopie.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-    kopie.setAttribute('width', String(W));
-    kopie.setAttribute('height', String(Hh));
+    kopie.setAttribute('width', String(c.width));
+    kopie.setAttribute('height', String(c.height));
     kopie.removeAttribute('class');
     kopie.removeAttribute('style');
     const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(kopie)], { type: 'image/svg+xml' }));
     try {
-      const bild = new Image();
+      const svgBild = new Image();
       await new Promise((ok, fehler) => {
-        bild.onload = ok;
-        bild.onerror = fehler;
-        bild.src = url;
+        svgBild.onload = ok;
+        svgBild.onerror = fehler;
+        svgBild.src = url;
       });
-      ctx.drawImage(bild, 0, 0);
+      ctx.drawImage(svgBild, 0, 0, c.width, c.height);
     } finally {
       URL.revokeObjectURL(url);
     }
+    ctx.setTransform(f, 0, 0, f, 0, 0);
     // Maßstab unten links
     const km = schoeneLaenge((W * 0.2 * daten.kmProZelle) / ZELLE);
     const lang = (km / daten.kmProZelle) * ZELLE;
-    ctx.fillStyle = '#fffdf9cc';
-    ctx.fillRect(12, Hh - 40, lang + 16, 30);
+    ctx.fillStyle = '#fbf4e2dd';
+    ctx.fillRect(16, Hh - 44, lang + 16, 30);
     ctx.fillStyle = '#2b2620';
-    ctx.fillRect(20, Hh - 18, lang, 4);
+    ctx.fillRect(24, Hh - 22, lang, 4);
     ctx.font = '12px Georgia, serif';
-    ctx.fillText(`${km.toLocaleString('de-DE')} km`, 20, Hh - 24);
+    ctx.fillText(`${km.toLocaleString('de-DE')} km`, 24, Hh - 28);
     const blob: Blob | null = await new Promise((ok) => c.toBlob(ok, 'image/png'));
     if (!blob) return;
     const a = document.createElement('a');
@@ -528,7 +579,7 @@ export default function Kartenmaler(p: Props) {
     const reihe = daten.ebenen.filter((e) => e.sichtbar).reverse();
     for (const eb of reihe) {
       const pin = daten.pins.filter((pi) => pi.ebene === eb.id && oeffenbar(pi)).reverse()
-        .find((pi) => Math.hypot(pi.x - pt.x, pi.y - pt.y) * ZELLE * sicht.k <= 13);
+        .find((pi) => Math.hypot(pi.x - pt.x, pi.y - pt.y) * ZELLE <= ortRadius(pinArt(pi)) * pinFaktor + 3 / sicht.k);
       if (pin) return pin;
     }
     for (const eb of reihe) {
@@ -544,8 +595,10 @@ export default function Kartenmaler(p: Props) {
       p.onDokOeffnen(z.id);
     } else if (o.karte) p.onKarteOeffnen(o.karte);
   };
+  /** Ortsgrafiken wachsen mit dem Zoom, aber gebremst (Wurzel); im PNG Grundgröße */
+  const pinFaktor = exportModus ? 1 : Math.max(0.45, Math.min(2.5, 1 / Math.sqrt(sicht.k)));
   const istGewaehlt = (art: ObjArt, id: string) => auswahl?.art === art && auswahl.id === id;
-  const halo = { stroke: '#fffdf9', strokeWidth: 3, paintOrder: 'stroke' as const, strokeLinejoin: 'round' as const };
+  const halo = { stroke: '#fbf4e2', strokeWidth: 3, paintOrder: 'stroke' as const, strokeLinejoin: 'round' as const };
 
   // „Nur DM“ (N3.d) halb durchsichtig: die Ebene als Ganzes oder einzelne Einträge
   const dmDeckkraft = (o: { nurDm?: boolean }) => (o.nurDm ? 0.55 : undefined);
@@ -653,16 +706,12 @@ export default function Kartenmaler(p: Props) {
             className={p.nurLesen && oeffenbar(pi) ? 'km-oeffenbar' : undefined}
           >
             {lesenTitel(pi)}
-            {istGewaehlt('pin', pi.id) && <circle className="km-nur-ansicht km-markiert" r={14} fill="none" />}
-            <circle r={10} fill={pi.farbe} stroke="#fffdf9" strokeWidth={2} />
-            <text textAnchor="middle" dominantBaseline="central" fontSize={11}>
-              {pi.symbol}
-            </text>
-            {pi.name && (
-              <text y={23} textAnchor="middle" fontFamily="Georgia, serif" fontWeight="bold" fontSize={12} fill="#2b2620" {...halo}>
-                {pi.name}
-              </text>
+            {istGewaehlt('pin', pi.id) && (
+              <circle className="km-nur-ansicht km-markiert" r={ortRadius(pinArt(pi)) * pinFaktor + 4} fill="none" style={{ strokeWidth: 3 / sicht.k }} />
             )}
+            {/* Unsichtbare Trefferfläche, damit sich auch Lücken der Grafik greifen lassen */}
+            <circle className="km-nur-ansicht" r={ortRadius(pinArt(pi)) * pinFaktor} fill="transparent" />
+            <PinGrafik pin={pi} f={pinFaktor} />
           </g>
         ))}
     </g>
@@ -727,14 +776,9 @@ export default function Kartenmaler(p: Props) {
           } else if (werkzeug === 'auswahl' && (auswahl?.art === 'pin' || auswahl?.art === 'region') && ausgewaehlt) objektOeffnen(ausgewaehlt as Pin | Region, e);
         }}
       >
+        {/* Gelände und Pergament: Leinwand über die ganze Fläche, je Ansicht neu gezeichnet (N12) */}
+        <canvas ref={leinwand} className="km-gelaende" style={{ width: flaeche.w, height: flaeche.h }} />
         <div className="km-welt" style={{ transform: `translate(${sicht.x}px,${sicht.y}px) scale(${sicht.k})`, width: B * Z, height: H * Z }}>
-          <canvas
-            ref={leinwand}
-            width={B * Z}
-            height={H * Z}
-            className="km-gelaende"
-            style={{ visibility: daten.gelaendeSichtbar ? 'visible' : 'hidden', imageRendering: sicht.k > 1.5 ? 'pixelated' : 'auto' }}
-          />
           <svg ref={svg} className="km-objekte" width={B * Z} height={H * Z} viewBox={`0 0 ${B * Z} ${H * Z}`}>
             {rasterLinien && (
               <g className="km-nur-ansicht">
@@ -808,7 +852,7 @@ export default function Kartenmaler(p: Props) {
             {werkzeug !== 'radierer' &&
               GELAENDE.map((g, i) => (
                 <button key={g.name} className={gelaendeWahl === i ? 'aktiv' : ''} onClick={() => setGelaendeWahl(i)} title={g.name}>
-                  <span className="km-farbfeld" style={{ background: g.farbe }} />
+                  <span className="km-farbfeld" style={{ background: STIL_FARBE[i] }} />
                 </button>
               ))}
             {werkzeug !== 'fuellen' && (
@@ -826,7 +870,7 @@ export default function Kartenmaler(p: Props) {
             {werkzeug !== 'radierer' &&
               GELAENDE.map((g, i) => (
                 <button key={g.name} className={gelaendeWahl === i ? 'aktiv' : ''} onClick={() => setGelaendeWahl(i)}>
-                  <span className="km-farbfeld" style={{ background: g.farbe }} />
+                  <span className="km-farbfeld" style={{ background: STIL_FARBE[i] }} />
                   {g.name}
                 </button>
               ))}
@@ -1094,15 +1138,7 @@ function ObjektPanel(p: {
           />
         </label>
       )}
-      {art === 'pin' && (
-        <div className="km-symbole">
-          {PIN_SYMBOLE.map((s) => (
-            <button key={s} className={(o as Pin).symbol === s ? 'aktiv' : ''} onClick={() => (p.onMerken(), aendern({ symbol: s }))}>
-              {s}
-            </button>
-          ))}
-        </div>
-      )}
+      {art === 'pin' && <PinArtWahl pin={o as Pin} onWahl={(a) => (p.onMerken(), aendern(a))} />}
       {(art === 'pin' || art === 'region') && (
         <>
           <div className="km-farben">
@@ -1163,6 +1199,41 @@ function ObjektPanel(p: {
         Entfernen
       </button>
     </>
+  );
+}
+
+/** Ortsart als Bildchen-Auswahl; „Zeichen“ = Kreis mit Emoji wie früher */
+function PinArtWahl({ pin, onWahl }: { pin: Pin; onWahl: (a: Partial<Pin>) => void }) {
+  const jetzt: PinArt = pinArt(pin) ?? 'zeichen';
+  return (
+    <div className="km-ortarten-feld">
+      <span className="km-feld-titel">Art</span>
+      <div className="km-ortarten">
+        {ORT_ARTEN.map((a) => (
+          <button key={a} className={jetzt === a ? 'aktiv' : ''} onClick={() => onWahl({ art: a })} title={ORT_NAMEN[a]}>
+            <svg viewBox="-17 -21 34 36" width={34} height={34} aria-hidden>
+              <PinGrafik pin={{ ...pin, art: a, name: '' }} />
+            </svg>
+            <small>{ORT_NAMEN[a]}</small>
+          </button>
+        ))}
+        <button className={jetzt === 'zeichen' ? 'aktiv' : ''} onClick={() => onWahl({ art: 'zeichen' })} title="Kreis mit Zeichen (Emoji)">
+          <svg viewBox="-17 -21 34 36" width={34} height={34} aria-hidden>
+            <PinGrafik pin={{ ...pin, art: 'zeichen', name: '' }} />
+          </svg>
+          <small>Zeichen</small>
+        </button>
+      </div>
+      {jetzt === 'zeichen' && (
+        <div className="km-symbole">
+          {PIN_SYMBOLE.map((s) => (
+            <button key={s} className={pin.symbol === s ? 'aktiv' : ''} onClick={() => onWahl({ symbol: s })}>
+              {s}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 

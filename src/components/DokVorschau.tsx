@@ -9,8 +9,10 @@ import type { BeziehungsArt, Blatt } from '../baum';
 import { bildkartenDaten, markierungName as markierungNameRoh, zonenMitte } from '../bildkarte';
 import { leinwandDaten, farbeVon, NOTIZ_FARBEN, pfeilPunkte, stiftPfad, umriss } from '../leinwand';
 import type { Objekt } from '../leinwand';
-import { bruecken, dekodieren, GELAENDE, glatterPfad, karteDaten, linienBreite, schwerpunkt, ZELLE } from '../kartenmaler';
+import { bruecken, dekodieren, glatterPfad, karteDaten, linienBreite, schwerpunkt, ZELLE } from '../kartenmaler';
+import { gelaendeFormen } from '../kartenstil';
 import { BrueckenSvg } from './Bruecken';
+import { GelaendeSvg, PinGrafik } from './KartenstilSvg';
 import { GefechtsSvgInhalt } from './GefechtsSvg';
 import { gefechtsDaten, kartenPixel } from '../gefechtskarte';
 import { eintragZeitText, jahrText, nachbarAbstaende, tageProJahr, tagNach, tagVon, zeitstrahlDaten } from '../zeitstrahl';
@@ -437,24 +439,14 @@ function KartenmalerVorschau({ dok, ziel }: VorschauProps) {
   const Z = ZELLE;
   const sichtbar = new Set(d.ebenen.filter((e) => e.sichtbar).map((e) => e.id));
   const raster = dekodieren(d.gelaende, d.breite * d.hoehe);
-  // Gelände als Läufe gleicher Zellen je Zeile – kompakt genug für SVG
-  const laeufe: ReactNode[] = [];
-  if (d.gelaendeSichtbar) {
-    for (let y = 0; y < d.hoehe; y++) {
-      let x = 0;
-      while (x < d.breite) {
-        const v = raster[y * d.breite + x];
-        let e = x + 1;
-        while (e < d.breite && raster[y * d.breite + e] === v) e++;
-        if (v !== 0) laeufe.push(<rect key={y + ':' + x} x={x * Z} y={y * Z} width={(e - x) * Z} height={Z} fill={GELAENDE[v]?.farbe} />);
-        x = e;
-      }
-    }
-  }
+  // Handgezeichneter Stil (N12): geglättete Formen, Muster, Pergament – reines SVG
+  const formen = gelaendeFormen(raster, d.breite, d.hoehe);
+  const id = 'kmv' + useId().replace(/[^a-zA-Z0-9]/g, '');
+  // Ortsgrafiken wachsen mit großen Karten, damit sie in der verkleinerten Vorschau lesbar bleiben
+  const pf = Math.max(1, Math.min(2.2, Math.sqrt((Math.max(d.breite, d.hoehe) * Z) / 1200)));
   return (
     <svg className="blk-svg" viewBox={`0 0 ${d.breite * Z} ${d.hoehe * Z}`} preserveAspectRatio="xMidYMid meet" role="img">
-      <rect width={d.breite * Z} height={d.hoehe * Z} fill={d.gelaendeSichtbar ? GELAENDE[0].farbe : '#efe9df'} />
-      <g shapeRendering="crispEdges">{laeufe}</g>
+      <GelaendeSvg formen={formen} gelaende={d.gelaendeSichtbar} id={id} />
       {d.regionen
         .filter((r) => sichtbar.has(r.ebene) && r.punkte.length >= 6)
         .map((r) => {
@@ -502,15 +494,7 @@ function KartenmalerVorschau({ dok, ziel }: VorschauProps) {
         .map((p) => (
           <g key={p.id} transform={`translate(${p.x * Z} ${p.y * Z})`} {...zielAttr(ziel, p)}>
             {zielTitel(ziel, p)}
-            <circle r={10} fill={p.farbe} stroke="#fffdf9" strokeWidth={2} />
-            <text textAnchor="middle" dominantBaseline="central" fontSize={11}>
-              {p.symbol}
-            </text>
-            {p.name && (
-              <text y={23} textAnchor="middle" fontFamily="Georgia, serif" fontWeight="bold" fontSize={12} className="blk-halo">
-                {p.name}
-              </text>
-            )}
+            <PinGrafik pin={p} f={pf} />
           </g>
         ))}
     </svg>

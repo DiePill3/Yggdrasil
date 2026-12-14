@@ -39,7 +39,7 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | Gefechtskarte mit Hexfeldern (5 ft) und Stempeln, auch am Spieltisch | N7 | ✅ |
 | 3D-Ansicht des Kartenmalers (three.js, nachgeladen), auch am Spieltisch | N8 | ✅ |
 | Sicht der Spielfiguren: Licht, Dunkelsicht, Wände/Türen, Nebel und Erkundetes am Spieltisch | N10 | ✅ |
-| Kartenmaler schöner, Ortsgrafiken | N12 | ⬜ |
+| Kartenmaler schöner, Ortsgrafiken (handgezeichneter Stil, neun Ortsarten) | N12 | ✅ |
 
 ## 2. Aufbau
 
@@ -75,6 +75,7 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | `src/components/useSchmal.ts` | misst die Breite der Zeichenfläche, klappt Panels in schmalen Flächen ein |
 | `src/hoehenfeld.ts`, `src/components/Kartenmaler3D.tsx` | 3D-Ansicht des Kartenmalers: Höhe je Geländeart → geglättetes Höhenfeld (Prüffälle `npm run pruefen:hoehe`); three.js-Ansicht, per Knopf „3D“ nachgeladen |
 | `src/components/Bruecken.tsx` | Brücken und Fähren des Kartenmalers als SVG (Editor, PNG, Vorschau) |
+| `src/kartenstil.ts`, `src/ortsgrafiken.ts`, `src/components/KartenstilSvg.tsx` | Handgezeichneter Stil des Kartenmalers (N12): Raster → geglättete Geländeformen, Muster, Pergament auf der Leinwand (Editor, PNG) und als SVG (Vorschau); Ortsgrafiken je Pin-Art (Stadt, Dorf, Festung, Dungeon, Hafen, Tempel, Turm, Ruine, Höhle) |
 | `src/hex.ts` | Hexfeld-Mathematik (Achsenkoordinaten, Feld ↔ Pixel, Nachbarn, Abstand in Feldern/ft, Linie, Kanten); Prüffälle `npm run pruefen:hex` |
 | `src/gefechtskarte.ts`, `src/stempel.ts` | Datenmodell der Gefechtskarte; eigene SVG-Stempel nach Gruppen |
 | `src/components/Gefechtskarte.tsx`, `GefechtsSvg.tsx` | Editor der Gefechtskarte (auch `nurLesen`); Karte als reines SVG für Editor, PNG und Vorschau, dazu Figuren, Lichter und Nebel |
@@ -186,7 +187,7 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 - **E · Leinwand und Notizen:** Whiteboard mit Stift, Formen, andockenden Pfeilen, Rahmen, Bildern, Karten-Kacheln,
   Rückgängig; Notizzettel als Raster oder Liste mit Farben, Anheften, Suche.
 - **F · 5e-Bögen:** Charakterbogen mit berechneten Werten, Monster-Wertblock; nur eigene Texte.
-- **G · Kartenmaler:** 2D-Raster mit 11 Geländearten, Flüsse, Wege, Pins, Regionen, Ebenen, Maßstab; lauflängenkodiert; PNG-Export.
+- **G · Kartenmaler:** 2D-Raster mit 11 Geländearten, Flüsse, Wege, Pins, Regionen, Ebenen, Maßstab; lauflängenkodiert; PNG-Export. Seit N12 im Stil einer handgezeichneten Fantasy-Landkarte, Pins mit Ortsgrafiken.
 - **N9 · Brücken:** wo Wege Flüsse kreuzen oder über Meer führen, automatisch berechnet (nicht gespeichert); über 3 km Wasser als Fähre; abschaltbar; in Editor, PNG und Vorschau.
 - **H · Wiki und Karten-Extras:** Lesemodus `#/wiki/<Welt>`, GM-Abschnitte, Auge-Symbol, eigene Kartentypen, HTML-Export.
 - **K1–K3:** Fenstertitel, leerer Beziehungsbaum, kein Speichern beim Öffnen; Zeitstrahl und Arbeitsfläche im Browser durchgetestet und Fehler behoben.

@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import type { KarteDaten, Pin } from '../kartenmaler';
 import { GELAENDE, MEER, ZELLE, dekodieren, glatterPfad, linienBreite, schwerpunkt } from '../kartenmaler';
+import { ORT_GROESSE, ortMalen, pinArt } from '../ortsgrafiken';
 import { hoeheBei, hoehenfeld } from '../hoehenfeld';
 import '../styles/kartenmaler3d.css';
 
@@ -166,8 +167,41 @@ function spriteAus(c: HTMLCanvasElement, feste: boolean, deckkraft: number) {
   return s;
 }
 
+/** Pin mit Ortsgrafik (N12) und Name darüber; Unterkante der Grafik = Ort auf dem Gelände */
+function ortSprite(pin: Pin, a: NonNullable<ReturnType<typeof pinArt>>, deckkraft: number): { sprite: THREE.Sprite; px: [number, number] } {
+  const R = 2;
+  const mass = 1.15 * ORT_GROESSE[a];
+  const messen = leinwand(1, 1, 1).ctx;
+  messen.font = 'bold 13px Georgia, serif';
+  const tw = pin.name ? messen.measureText(pin.name).width : 0;
+  const w = Math.max(34 * mass, tw + 10);
+  const oben = pin.name ? 18 : 2;
+  const h = oben + 31 * mass;
+  const { c, ctx } = leinwand(w, h, R);
+  const m = w / 2;
+  if (pin.name) {
+    ctx.font = 'bold 13px Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#fbf4e2';
+    ctx.lineWidth = 3.5;
+    ctx.strokeText(pin.name, m, 9);
+    ctx.fillStyle = '#2b2620';
+    ctx.fillText(pin.name, m, 9);
+  }
+  ctx.translate(m, oben + 16.5 * mass);
+  ortMalen(ctx, a, pin.farbe, mass);
+  const sprite = spriteAus(c, true, deckkraft);
+  sprite.center.set(0.5, 0);
+  sprite.userData.pin = pin;
+  return { sprite, px: [w, h] };
+}
+
 /** Pin als Stecknadel mit Symbol und Name; Spitze unten = Ort auf dem Gelände */
 function pinSprite(pin: Pin, deckkraft: number): { sprite: THREE.Sprite; px: [number, number] } {
+  const a = pinArt(pin);
+  if (a) return ortSprite(pin, a, deckkraft);
   const R = 2;
   const messen = leinwand(1, 1, 1).ctx;
   messen.font = 'bold 13px Georgia, serif';
