@@ -58,6 +58,8 @@ export interface Pin {
   symbol: string;
   farbe: string;
   karte?: string;
+  /** Dok-ID einer Bildkarte oder Kartenmaler-Karte, in die man hineingeht (N6) */
+  ziel?: string;
   /** Nur für die Spielleitung: Spieler, Wiki und Export sehen es nicht */
   nurDm?: boolean;
 }
@@ -69,6 +71,8 @@ export interface Region {
   name: string;
   farbe: string;
   karte?: string;
+  /** Dok-ID einer Bildkarte oder Kartenmaler-Karte, in die man hineingeht (N6) */
+  ziel?: string;
   /** Nur für die Spielleitung: Spieler, Wiki und Export sehen es nicht */
   nurDm?: boolean;
 }

@@ -2,7 +2,7 @@
 // Bearbeitet wird immer im Werkzeug selbst – so gibt es nie zwei Stände desselben Dokuments.
 // Reines SVG/HTML ohne Effekte, damit es auch im statischen Wiki-Export funktioniert.
 import { Fragment, useId } from 'react';
-import type { ReactNode } from 'react';
+import type { MouseEvent as ReactMouseEvent, ReactNode } from 'react';
 import type { Dokument } from '../types';
 import { baumDaten, KNOTEN_GROESSE, knotenName, STRICH } from '../baum';
 import type { BeziehungsArt, Blatt } from '../baum';
@@ -20,7 +20,24 @@ export interface VorschauProps {
   bildUrl: (datei: string) => string;
   /** Anzeigename einer verknüpften Karte; null = nicht zeigen (z. B. vor dem Wiki verborgen) */
   name?: (karte: string) => string | null;
+  /** Verschachtelte Karten (N6, Spieltisch): Doppelklick auf Pin/Zone/Region mit freigegebenem Ziel */
+  ziel?: { offen: (id: string) => boolean; oeffnen: (id: string, e: ReactMouseEvent) => void };
 }
+
+/** Ereignisse und Hinweis für eine Markierung, die in eine andere Karte führt */
+function zielAttr(ziel: VorschauProps['ziel'], m: { ziel?: string }) {
+  if (!ziel || !m.ziel || !ziel.offen(m.ziel)) return {};
+  const id = m.ziel;
+  return {
+    className: 'vk-ziel',
+    onDoubleClick: (e: ReactMouseEvent) => {
+      e.stopPropagation();
+      ziel.oeffnen(id, e);
+    },
+  };
+}
+const zielTitel = (ziel: VorschauProps['ziel'], m: { ziel?: string }) =>
+  ziel && m.ziel && ziel.offen(m.ziel) ? <title>Doppelklick: hineingehen</title> : null;
 
 const RAND = 24;
 type Box = { x1: number; y1: number; x2: number; y2: number };
@@ -236,7 +253,7 @@ function ZeitstrahlVorschau({ dok }: VorschauProps) {
 
 // ---------------------------------------------------------------- Bildkarte
 
-function BildkartenVorschau({ dok, bildUrl, name }: VorschauProps) {
+function BildkartenVorschau({ dok, bildUrl, name, ziel }: VorschauProps) {
   const d = bildkartenDaten(dok.daten);
   // Ohne eigene Beschriftung steht der Kartenname da – verborgene Karten werden zu „…“ (wie im Wiki)
   const markierungName = (m: { beschriftung?: string; karte?: string }) =>
@@ -254,7 +271,8 @@ function BildkartenVorschau({ dok, bildUrl, name }: VorschauProps) {
         .map((z) => {
           const m = zonenMitte(z);
           return (
-            <g key={z.id}>
+            <g key={z.id} {...zielAttr(ziel, z)}>
+              {zielTitel(ziel, z)}
               <polygon points={z.punkte.map((p) => p.join(',')).join(' ')} fill={z.farbe} fillOpacity={0.25} stroke={z.farbe} strokeWidth={s / 6} />
               {markierungName(z) && (
                 <text x={m.x} y={m.y} textAnchor="middle" fontSize={s * 0.9} className="blk-halo">
@@ -267,7 +285,8 @@ function BildkartenVorschau({ dok, bildUrl, name }: VorschauProps) {
       {d.pins
         .filter((p) => sichtbar.has(p.ebene))
         .map((p) => (
-          <g key={p.id} transform={`translate(${p.x} ${p.y})`}>
+          <g key={p.id} transform={`translate(${p.x} ${p.y})`} {...zielAttr(ziel, p)}>
+            {zielTitel(ziel, p)}
             <circle r={s * 0.7} fill={p.farbe} stroke="#fff" strokeWidth={s / 8} />
             <text textAnchor="middle" dominantBaseline="central" fontSize={s * 0.75}>
               {p.symbol}
@@ -410,7 +429,7 @@ function LeinwandVorschau({ dok, bildUrl, name }: VorschauProps) {
 
 // ---------------------------------------------------------------- Kartenmaler
 
-function KartenmalerVorschau({ dok }: VorschauProps) {
+function KartenmalerVorschau({ dok, ziel }: VorschauProps) {
   const d = karteDaten(dok.daten);
   const Z = ZELLE;
   const sichtbar = new Set(d.ebenen.filter((e) => e.sichtbar).map((e) => e.id));
@@ -438,7 +457,8 @@ function KartenmalerVorschau({ dok }: VorschauProps) {
         .map((r) => {
           const m = schwerpunkt(r.punkte);
           return (
-            <g key={r.id}>
+            <g key={r.id} {...zielAttr(ziel, r)}>
+              {zielTitel(ziel, r)}
               <path d={glatterPfad(r.punkte, Z, true)} fill={r.farbe} fillOpacity={0.22} stroke={r.farbe} strokeWidth={2} strokeDasharray="7 4" />
               {r.name && (
                 <text x={m.x * Z} y={m.y * Z} textAnchor="middle" fontSize={16} fontFamily="Georgia, serif" className="blk-halo">
@@ -476,7 +496,8 @@ function KartenmalerVorschau({ dok }: VorschauProps) {
       {d.pins
         .filter((p) => sichtbar.has(p.ebene))
         .map((p) => (
-          <g key={p.id} transform={`translate(${p.x * Z} ${p.y * Z})`}>
+          <g key={p.id} transform={`translate(${p.x * Z} ${p.y * Z})`} {...zielAttr(ziel, p)}>
+            {zielTitel(ziel, p)}
             <circle r={10} fill={p.farbe} stroke="#fffdf9" strokeWidth={2} />
             <text textAnchor="middle" dominantBaseline="central" fontSize={11}>
               {p.symbol}

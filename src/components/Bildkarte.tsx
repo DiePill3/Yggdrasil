@@ -18,6 +18,8 @@ import '../styles/bildkarte.css';
 import { useAutoSpeichern } from './useAutoSpeichern';
 import { useSchmal } from './useSchmal';
 import ZeigenKnopf from './ZeigenKnopf';
+import { Brotkrumen, ZielWahl } from './Verschachtelt';
+import { elternKette, hineinzoomenSetzen, hineinzoomenStil, zielKarten } from '../verschachtelt';
 
 interface Props {
   welt: string;
@@ -26,6 +28,9 @@ interface Props {
   resolve: Resolve;
   onSpeichern: (d: Dokument) => Promise<void>;
   onKarteOeffnen: (name: string) => void;
+  /** Alle Dokumente der Welt – für verschachtelte Karten (N6) */
+  dokumente: Dokument[];
+  onDokOeffnen: (id: string) => void;
   onLoeschen: () => void;
   onFehler: (e: unknown) => void;
 }
@@ -358,7 +363,7 @@ export default function Bildkarte(p: Props) {
     if (z.ziel) {
       // Handwerkzeug: Klick auf eine Markierung öffnet die verknüpfte Karte
       const m = alleMarkierungen.find((x) => x.id === z.ziel!.id);
-      if (m?.karte) p.onKarteOeffnen(m.karte);
+      if (m && (zielDok(m) || m.karte)) markierungOeffnen(m, e);
       else setAuswahl(z.ziel);
     } else flaecheKlick(e.clientX, e.clientY);
   };
@@ -419,6 +424,18 @@ export default function Bildkarte(p: Props) {
     [p.cards],
   );
   const inv = 1 / sicht.k;
+  // Verschachtelte Karten (N6): Ziel geht vor der verknüpften Karte
+  const ziele = useMemo(() => zielKarten(p.dokumente, p.dokument.id), [p.dokumente, p.dokument.id]);
+  const kette = useMemo(() => elternKette(p.dokumente, p.dokument.id), [p.dokumente, p.dokument.id]);
+  const [uebergang] = useState(hineinzoomenStil);
+  const zielDok = (m: { ziel?: string }) => (m.ziel ? ziele.find((d) => d.id === m.ziel) : undefined);
+  const markierungOeffnen = (m: { ziel?: string; karte?: string }, e?: { clientX: number; clientY: number }) => {
+    const z = zielDok(m);
+    if (z) {
+      if (e) hineinzoomenSetzen(e.clientX, e.clientY);
+      p.onDokOeffnen(z.id);
+    } else if (m.karte) p.onKarteOeffnen(m.karte);
+  };
 
   const beschriftung = (text: string, farbe: string, dy: number) =>
     text ? (
@@ -427,8 +444,10 @@ export default function Bildkarte(p: Props) {
       </text>
     ) : null;
 
-  const hinweisTitel = (m: { karte?: string }) =>
-    m.karte
+  const hinweisTitel = (m: { karte?: string; ziel?: string }) =>
+    zielDok(m)
+      ? `${werkzeug === 'hand' ? 'Klicken' : 'Doppelklick'}: hinein in „${zielDok(m)!.titel}“`
+      : m.karte
       ? werkzeug === 'hand'
         ? `Klicken: ${m.karte} öffnen`
         : `${m.karte} – Doppelklick öffnet die Karte`
@@ -450,7 +469,6 @@ export default function Bildkarte(p: Props) {
           strokeDasharray={fehlt ? '6 4' : undefined}
           vectorEffect="non-scaling-stroke"
           onPointerDown={(e) => markierungDown(e, { art: 'zone', ...z })}
-          onDoubleClick={() => z.karte && p.onKarteOeffnen(z.karte)}
         >
           {hinweisTitel(z) && <title>{hinweisTitel(z)}</title>}
         </polygon>
@@ -506,7 +524,6 @@ export default function Bildkarte(p: Props) {
         className={'bk-pin' + (istGewaehlt ? ' gewaehlt' : '') + (fehlt ? ' fehlt' : '') + (istNurDm(pin) ? ' bk-nur-dm' : '')}
         transform={`translate(${pin.x},${pin.y}) scale(${inv})`}
         onPointerDown={(e) => markierungDown(e, { art: 'pin', ...pin })}
-        onDoubleClick={() => pin.karte && p.onKarteOeffnen(pin.karte)}
       >
         {(hinweisTitel(pin) || istNurDm(pin)) && <title>{[hinweisTitel(pin), istNurDm(pin) && 'Nur für die Spielleitung'].filter(Boolean).join(' · ')}</title>}
         <path className="bk-pin-form" d="M0 0 C-5 -10 -15 -16 -15 -27 A15 15 0 1 1 15 -27 C15 -16 5 -10 0 0 Z" fill={pin.farbe} />
@@ -594,6 +611,7 @@ export default function Bildkarte(p: Props) {
           {p.resolve(m.karte) ? `${typInfo(p.resolve(m.karte)!.meta.typ).icon} Karte öffnen` : '+ Karte anlegen'}
         </button>
       )}
+      <ZielWahl ziel={m.ziel} ziele={ziele} onAendern={(ziel) => aendern({ ziel })} onOeffnen={() => markierungOeffnen({ ziel: m.ziel })} />
       <label>
         Farbe
         <span className="farbwahl">
@@ -630,7 +648,7 @@ export default function Bildkarte(p: Props) {
   );
 
   return (
-    <div className="werkzeug">
+    <div className={'werkzeug' + uebergang.className} style={uebergang.style}>
       <div className="werkzeug-kopf">
         <span className="typ-badge">🗺️ Bildkarte</span>
         <input className="werkzeug-titel" value={titel} onChange={(e) => setTitel(e.target.value)} />
@@ -650,6 +668,7 @@ export default function Bildkarte(p: Props) {
         <input ref={dateiWahl} type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden onChange={bildGewaehlt} />
       </div>
 
+      <Brotkrumen kette={kette} aktuell={titel} onOeffnen={p.onDokOeffnen} />
       <div ref={rumpf} className={'werkzeug-rumpf' + (schmal ? ' bk-schmal' : '')}>
         <svg
           ref={flaeche}
@@ -659,7 +678,10 @@ export default function Bildkarte(p: Props) {
           onPointerUp={loslassen}
           onPointerCancel={() => (zug.current = null)}
           onPointerLeave={() => setMaus(null)}
-          onDoubleClick={() => werkzeug === 'zone' && zoneAbschliessen()}
+          // Der Zeiger ist auf der Fläche eingefangen, darum kommt der Doppelklick hier an (auch der auf eine Markierung)
+          onDoubleClick={(e) =>
+            werkzeug === 'zone' ? zoneAbschliessen() : werkzeug === 'auswahl' && gewaehlt && markierungOeffnen(gewaehlt, e)
+          }
         >
           <g transform={`translate(${sicht.x},${sicht.y}) scale(${sicht.k})`}>
             {daten.bild && daten.breite && daten.hoehe && (

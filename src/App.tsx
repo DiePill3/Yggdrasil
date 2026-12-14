@@ -18,6 +18,7 @@ import Startseite from './components/Startseite';
 import Papierkorb from './components/Papierkorb';
 import TabLeiste from './components/TabLeiste';
 import { baumDaten, bezuegeFuerKarte, neuerBaum } from './baum';
+import { zieleErsetzen } from './verschachtelt';
 import { bildkartenDaten, bildkartenFokusSetzen, bildkartenFuerKarte, neueBildkarte } from './bildkarte';
 import { neueMalkarte } from './kartenmaler';
 import WikiKnoepfe from './components/WikiKnoepfe';
@@ -459,7 +460,10 @@ export default function App() {
     setDaten((alt) => ({ ...alt, dokumente: alt.dokumente.map((x) => (x.id === d.id ? d : x)) }));
     try {
       const neu = await api.dokumentSpeichern(welt, d);
-      setDaten((alt) => ({ ...alt, dokumente: [...alt.dokumente.filter((x) => x.id !== d.id), neu] }));
+      setDaten((alt) => {
+        const dokumente = [...alt.dokumente.filter((x) => x.id !== d.id), neu];
+        return { ...alt, dokumente: neu.id !== d.id ? zieleErsetzen(dokumente, d.id, neu.id) : dokumente };
+      });
       if (neu.id !== d.id) alleTabs((a) => (a.art === 'dok' && a.id === d.id ? { ...a, id: neu.id } : a));
     } catch (e) {
       melde(e);
@@ -927,6 +931,8 @@ export default function App() {
             resolve={resolve}
             onSpeichern={dokSpeichern}
             onKarteOeffnen={(name) => oeffneName(name)}
+            dokumente={daten.dokumente}
+            onDokOeffnen={(id) => setAnsicht({ art: 'dok', id, schluessel: id })}
             onLoeschen={() => loeschen([{ art: 'dok', id: dok.id }])}
             onFehler={melde}
           />
@@ -987,6 +993,8 @@ export default function App() {
             resolve={resolve}
             onSpeichern={dokSpeichern}
             onKarteOeffnen={(name) => oeffneName(name)}
+            dokumente={daten.dokumente}
+            onDokOeffnen={(id) => setAnsicht({ art: 'dok', id, schluessel: id })}
             onLoeschen={() => loeschen([{ art: 'dok', id: dok.id }])}
           />
         )}

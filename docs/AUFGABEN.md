@@ -9,7 +9,7 @@ Stand: [STAND.md](STAND.md) · Erledigtes: [TECHNIK.md](TECHNIK.md) · Funktions
 - Test: `PORT=519x YGGDRASIL_DATA=<Scratch> npm run dev`, nie mit `welten/`. Nur Geändertes im Browser prüfen.
 - Fertig = `npx tsc --noEmit -p .` + `npm run build` fehlerfrei, getestet, BAUPLAN auf ✅, Eintrag hier löschen, Technik knapp in TECHNIK.md, Überblick in STAND.md nachziehen.
 - Nur eigene Texte/Grafiken, nichts von vvd. *Entscheidung durch Sean-Paul* = vor dem Start fragen.
-- Reihenfolge Spieltisch: N4 → N5; N10 braucht N3 + N7; N11 braucht N3. N6–N9, N12 unabhängig.
+- Reihenfolge Spieltisch: N4 → N5; N10 braucht N3 + N7; N11 braucht N3. N7–N9, N12 unabhängig.
 
 ## Funktionen
 - **M1 Importformate.** Vorbild `scripts/import-markdown.mjs` → `scripts/import-<format>.mjs`. Kandidat: Obsidian-Ordner (`.md`, `[[Links]]`, Bilder). Format: *Entscheidung durch Sean-Paul*.
@@ -25,12 +25,6 @@ Stand: [STAND.md](STAND.md) · Erledigtes: [TECHNIK.md](TECHNIK.md) · Funktions
 - b: `Wuerfel.tsx` + `wuerfel.css`: Knöpfe w4–w100, Eingabe, letzte Würfe; Spieltisch und DM.
 - c: Klick auf Fertigkeit/Rettungswurf/Angriff im 5e-Bogen würfelt mit Modifikator.
 - d (optional): gemeinsames Wurfprotokoll über Server, DM verdeckt.
-
-## N6 Verschachtelte Karten
-- a: Feld `ziel?` (Dok-ID Bildkarte/Kartenmaler) an Pin und Zone (`bildkarte.ts`, `kartenmaler.ts`).
-- b: Auswahl „Führt zu Karte …“ im Bearbeiten-Panel.
-- c: Doppelklick öffnet Ziel, Brotkrumen „Land › Dorf › Haus“.
-- d (optional): Hineinzoomen als Übergang. e: dasselbe im Spieltisch, wenn Ziel freigegeben.
 
 ## N7 Stempel (Wände, Türen, Möbel, Gegner …)
 - a: Ort festlegen – Leinwand oder neues Werkzeug „Gefechtskarte“ mit Raster. *Entscheidung durch Sean-Paul.*

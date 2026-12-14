@@ -228,6 +228,7 @@ export async function saveDokument(world, dok) {
   if (oldId && oldId !== newId) {
     await fs.rm(path.join(root, oldId + DOK_ENDUNG), { force: true });
     await tischUmziehen(world, (id) => (id === oldId ? newId : id));
+    await zieleUmziehen(world, (id) => (id === oldId ? newId : id));
   }
   return { id: newId, ordner, art: dok.art, titel, ...merker, daten: dok.daten ?? {} };
 }
@@ -457,6 +458,30 @@ export async function tischSchreiben(world, gezeigt) {
   if (t.gezeigt && !(await exists(path.join(root, t.gezeigt + DOK_ENDUNG)))) throw new HttpError(404, 'Dokument nicht gefunden');
   await fs.writeFile(path.join(root, TISCH), JSON.stringify(t) + '\n', 'utf8');
   return t;
+}
+
+/** Nach Umbenennen/Verschieben: `ziel` verschachtelter Karten (N6, Pins/Zonen/Regionen) nachziehen. */
+export async function zieleUmziehen(world, wechsel) {
+  const root = worldDir(world);
+  const { dokumente } = await loadWorld(world);
+  for (const d of dokumente) {
+    if (d.art !== 'bildkarte' && d.art !== 'kartenmaler') continue;
+    let geaendert = false;
+    const daten = { ...d.daten };
+    for (const k of ['pins', 'zonen', 'regionen']) {
+      if (!Array.isArray(daten[k])) continue;
+      daten[k] = daten[k].map((m) => {
+        const neu = m && typeof m.ziel === 'string' ? wechsel(m.ziel) : undefined;
+        if (neu === undefined || neu === m.ziel) return m;
+        geaendert = true;
+        return { ...m, ziel: neu };
+      });
+    }
+    if (!geaendert) continue;
+    const datei = path.join(root, d.id + DOK_ENDUNG);
+    const j = JSON.parse(await fs.readFile(datei, 'utf8'));
+    await fs.writeFile(datei, JSON.stringify({ ...j, daten }, null, 1), 'utf8');
+  }
 }
 
 /** Nach Umbenennen/Verschieben eines Dokuments oder Ordners: gezeigte ID nachziehen. */

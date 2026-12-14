@@ -27,6 +27,8 @@ import {
 import { statusText, useAutoSpeichern } from './useAutoSpeichern';
 import { useSchmal } from './useSchmal';
 import ZeigenKnopf from './ZeigenKnopf';
+import { Brotkrumen, ZielWahl } from './Verschachtelt';
+import { elternKette, hineinzoomenSetzen, hineinzoomenStil, zielKarten } from '../verschachtelt';
 import '../styles/kartenmaler.css';
 
 interface Props {
@@ -36,6 +38,9 @@ interface Props {
   resolve: Resolve;
   onSpeichern: (d: Dokument) => Promise<void>;
   onKarteOeffnen: (name: string) => void;
+  /** Alle Dokumente der Welt – für verschachtelte Karten (N6) */
+  dokumente: Dokument[];
+  onDokOeffnen: (id: string) => void;
   onLoeschen: () => void;
 }
 
@@ -468,6 +473,17 @@ export default function Kartenmaler(p: Props) {
   // ---------- Darstellung ----------
   const Z = ZELLE;
   const kartenTitel = useMemo(() => p.cards.map((c) => c.meta.titel).sort((a, b) => a.localeCompare(b, 'de')), [p.cards]);
+  // Verschachtelte Karten (N6): Ziel geht vor der verknüpften Karte
+  const ziele = useMemo(() => zielKarten(p.dokumente, p.dokument.id), [p.dokumente, p.dokument.id]);
+  const kette = useMemo(() => elternKette(p.dokumente, p.dokument.id), [p.dokumente, p.dokument.id]);
+  const [uebergang] = useState(hineinzoomenStil);
+  const objektOeffnen = (o: { ziel?: string; karte?: string }, e?: { clientX: number; clientY: number }) => {
+    const z = o.ziel ? ziele.find((d) => d.id === o.ziel) : undefined;
+    if (z) {
+      if (e) hineinzoomenSetzen(e.clientX, e.clientY);
+      p.onDokOeffnen(z.id);
+    } else if (o.karte) p.onKarteOeffnen(o.karte);
+  };
   const istGewaehlt = (art: ObjArt, id: string) => auswahl?.art === art && auswahl.id === id;
   const halo = { stroke: '#fffdf9', strokeWidth: 3, paintOrder: 'stroke' as const, strokeLinejoin: 'round' as const };
 
@@ -482,7 +498,7 @@ export default function Kartenmaler(p: Props) {
           const gr = Math.max(11, Math.min(42, Math.sqrt(flaecheInhalt(r.punkte)) * Z * 0.12));
           const d = glatterPfad(r.punkte, Z, true);
           return (
-            <g key={r.id} opacity={dmDeckkraft(r)} onPointerDown={(e) => objektRunter(e, 'region', r)} onDoubleClick={() => r.karte && p.onKarteOeffnen(r.karte)}>
+            <g key={r.id} opacity={dmDeckkraft(r)} onPointerDown={(e) => objektRunter(e, 'region', r)}>
               <path d={d} fill={r.farbe} fillOpacity={0.22} stroke={r.farbe} strokeWidth={2} strokeDasharray="7 4" strokeLinejoin="round" />
               {istGewaehlt('region', r.id) && <path className="km-nur-ansicht km-markiert" d={d} fill="none" />}
               {r.name && (
@@ -564,7 +580,6 @@ export default function Kartenmaler(p: Props) {
             transform={`translate(${pi.x * Z},${pi.y * Z})`}
             opacity={dmDeckkraft(pi)}
             onPointerDown={(e) => objektRunter(e, 'pin', pi)}
-            onDoubleClick={() => pi.karte && p.onKarteOeffnen(pi.karte)}
           >
             {istGewaehlt('pin', pi.id) && <circle className="km-nur-ansicht km-markiert" r={14} fill="none" />}
             <circle r={10} fill={pi.farbe} stroke="#fffdf9" strokeWidth={2} />
@@ -587,7 +602,7 @@ export default function Kartenmaler(p: Props) {
   const malWerkzeug = werkzeug === 'pinsel' || werkzeug === 'radierer' || werkzeug === 'fuellen';
 
   return (
-    <div className="werkzeug">
+    <div className={'werkzeug' + uebergang.className} style={uebergang.style}>
       <div className="werkzeug-kopf">
         <span className="typ-badge">🖌️ Kartenmaler</span>
         <input className="werkzeug-titel" value={titel} onChange={(e) => setTitel(e.target.value)} />
@@ -609,6 +624,7 @@ export default function Kartenmaler(p: Props) {
           🗑️
         </button>
       </div>
+      <Brotkrumen kette={kette} aktuell={titel} onOeffnen={p.onDokOeffnen} />
 
       <div
         ref={rumpf}
@@ -618,6 +634,8 @@ export default function Kartenmaler(p: Props) {
         onPointerUp={loslassen}
         onPointerCancel={loslassen}
         onPointerLeave={() => setZeiger(null)}
+        // Der Zeiger ist auf der Fläche eingefangen, darum kommt der Doppelklick hier an: gewählter Pin/gewählte Region öffnet Ziel oder Karte
+        onDoubleClick={(e) => werkzeug === 'auswahl' && (auswahl?.art === 'pin' || auswahl?.art === 'region') && ausgewaehlt && objektOeffnen(ausgewaehlt as Pin | Region, e)}
       >
         <div className="km-welt" style={{ transform: `translate(${sicht.x}px,${sicht.y}px) scale(${sicht.k})`, width: B * Z, height: H * Z }}>
           <canvas
@@ -747,6 +765,8 @@ export default function Kartenmaler(p: Props) {
               onAendern={(a) => objektAendern(auswahl.art, auswahl.id, a)}
               onMerken={merken}
               onKarteOeffnen={p.onKarteOeffnen}
+              ziele={ziele}
+              onZielOeffnen={(ziel) => objektOeffnen({ ziel })}
               onEntfernen={entfernen}
               onSchliessen={() => setAuswahl(null)}
             />
@@ -893,6 +913,8 @@ function ObjektPanel(p: {
   onAendern: (a: Partial<Objekt>) => void;
   onMerken: () => void;
   onKarteOeffnen: (name: string) => void;
+  ziele: Dokument[];
+  onZielOeffnen: (id: string) => void;
   onEntfernen: () => void;
   onSchliessen: () => void;
 }) {
@@ -1004,6 +1026,12 @@ function ObjektPanel(p: {
               {p.resolve(karte) ? `Karte „${karte}“ öffnen` : 'Karte nicht gefunden'}
             </button>
           )}
+          <ZielWahl
+            ziel={(o as Pin | Region).ziel}
+            ziele={p.ziele}
+            onAendern={(ziel) => (p.onMerken(), aendern({ ziel }))}
+            onOeffnen={() => p.onZielOeffnen((o as Pin | Region).ziel!)}
+          />
         </>
       )}
       <label>

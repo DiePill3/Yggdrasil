@@ -1,0 +1,19 @@
+/* Verschachtelte Karten (N6): Brotkrumen, Ziel-Hinweis, Übergang „Hineinzoomen“ */
+.vk-krumen {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; padding: 4px 14px;
+  font-size: .9em; border-bottom: 1px solid var(--rand); background: var(--panel); color: var(--leise);
+}
+.vk-krumen button {
+  border: none; background: none; padding: 2px 4px; color: var(--akzent); cursor: pointer; border-radius: 4px;
+}
+.vk-krumen button:hover { background: var(--akzent-hell); }
+.vk-krumen b { color: inherit; padding: 2px 4px; }
+.vk-trenner { margin-left: 2px; }
+.vk-ziel { cursor: zoom-in; }
+
+@keyframes vk-hinein {
+  from { transform: scale(.35); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.vk-hinein { animation: vk-hinein .35s ease-out; }
+@media (prefers-reduced-motion: reduce) { .vk-hinein { animation: none; } }

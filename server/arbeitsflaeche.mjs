@@ -3,7 +3,7 @@
 // steht in .papierkorb/index.json (ältere Einträge ohne Index werden aus dem Dateinamen erschlossen).
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { HttpError, TRASH, DOK_ENDUNG, cleanRel, worldDir, exists, parseCard, tischUmziehen } from './store.mjs';
+import { HttpError, TRASH, DOK_ENDUNG, cleanRel, worldDir, exists, parseCard, tischUmziehen, zieleUmziehen } from './store.mjs';
 
 const INDEX = 'index.json';
 
@@ -148,7 +148,9 @@ export async function ordnerUmbenennen(world, von, nach) {
   if (await exists(path.join(root, neu))) throw new HttpError(409, 'Diesen Ordner gibt es schon');
   await fs.mkdir(path.dirname(path.join(root, neu)), { recursive: true });
   await fs.rename(path.join(root, alt), path.join(root, neu));
-  await tischUmziehen(world, (id) => (id.startsWith(alt + '/') ? neu + id.slice(alt.length) : id));
+  const wechsel = (id) => (id.startsWith(alt + '/') ? neu + id.slice(alt.length) : id);
+  await tischUmziehen(world, wechsel);
+  await zieleUmziehen(world, wechsel);
   return neu;
 }
 

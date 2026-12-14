@@ -15,6 +15,7 @@ import DokVorschau from './DokVorschau';
 import WikiKarte from './WikiKarte';
 import { WikiListe, WikiStart } from './Wiki';
 import ZoomFlaeche from './ZoomFlaeche';
+import { Brotkrumen } from './Verschachtelt';
 import '../styles/wiki.css';
 import '../styles/bloecke.css';
 import '../styles/spieltisch.css';
@@ -89,6 +90,11 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
   // Spieler bekommen schon gefilterte Daten vom Server; für die Vorschau der Spielleitung filtert dieselbe Regel hier.
   const doks = useMemo(() => wikiDokumente(dokumente, alle ?? []), [dokumente, alle]);
   const tisch = useMemo(() => (tischRoh ? wikiDokumente([tischRoh], alle ?? [])[0] : tischRoh), [tischRoh, alle]);
+  // Verschachtelte Karten (N6.e): Doppelklick auf Pin/Zone führt in freigegebene Ziel-Karten; Brotkrumen zurück
+  const [innen, setInnen] = useState<{ id: string; x: number; y: number }[]>([]);
+  useEffect(() => setInnen([]), [tisch?.id]);
+  const innenDoks = innen.map((i) => doks.find((d) => d.id === i.id)).filter((d): d is Dokument => !!d);
+  const gezeigt = innenDoks.length === innen.length ? (innenDoks.at(-1) ?? tisch) : tisch;
   const href = (c: Card) => spielHref(welt, c.id);
   const aufTisch = id === TISCH_ID;
   const karte = id && !aufTisch ? cards.find((c) => c.id === id) : undefined;
@@ -147,9 +153,29 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
           {aufTisch &&
             (tisch ? (
               <section className="st-tisch">
-                <h1>{tisch.titel}</h1>
-                <ZoomFlaeche key={tisch.id} className="st-tisch-flaeche">
-                  <DokVorschau dok={tisch} bildUrl={(b) => api.bildUrl(welt, b)} name={name} />
+                <h1>{gezeigt!.titel}</h1>
+                <Brotkrumen
+                  kette={innen.length && gezeigt !== tisch ? [tisch, ...innenDoks.slice(0, -1)] : []}
+                  aktuell={gezeigt!.titel}
+                  onOeffnen={(id) => setInnen((alt) => alt.slice(0, alt.findIndex((i) => i.id === id) + 1))}
+                />
+                <ZoomFlaeche
+                  key={gezeigt!.id}
+                  className={'st-tisch-flaeche' + (innen.length ? ' vk-hinein' : '')}
+                  style={innen.length ? { transformOrigin: `${innen.at(-1)!.x}px ${innen.at(-1)!.y}px` } : undefined}
+                >
+                  <DokVorschau
+                    dok={gezeigt!}
+                    bildUrl={(b) => api.bildUrl(welt, b)}
+                    name={name}
+                    ziel={{
+                      offen: (id) => doks.some((d) => d.id === id),
+                      oeffnen: (id, e) => {
+                        const r = e.currentTarget.closest('.zoom-flaeche')?.getBoundingClientRect();
+                        setInnen((alt) => [...alt, { id, x: e.clientX - (r?.left ?? 0), y: e.clientY - (r?.top ?? 0) }]);
+                      },
+                    }}
+                  />
                 </ZoomFlaeche>
               </section>
             ) : (

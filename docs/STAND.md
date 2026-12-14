@@ -30,7 +30,8 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | Sichtbarkeitsregeln nur einmal im Code | L8 | ✅ |
 | Anfrage nach Neuanmeldung wiederholen | L9 | ✅ |
 | Weitere Importformate, Daggerheart, Call of Cthulhu | M1–M3 | ⬜ |
-| Spieltisch-Ausbau: eigener Bogen, Würfeln, verschachtelte Karten, Stempel, 3D, Brücken, Sicht, Editor-Darstellung | N4–N11 | ⬜ |
+| Verschachtelte Karten (Land › Dorf › Haus), auch am Spieltisch | N6 | ✅ |
+| Spieltisch-Ausbau: eigener Bogen, Würfeln, Stempel, 3D, Brücken, Sicht, Editor-Darstellung | N4, N5, N7–N11 | ⬜ |
 | Kartenmaler schöner, Ortsgrafiken | N12 | ⬜ |
 
 ## 2. Aufbau
@@ -57,6 +58,7 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | `src/sichtbarkeit.mjs` (+ `.d.mts`) | Sichtbarkeitsregeln für Wiki, Export, Spieltisch und Server (eine Datei, läuft in Vite und Node) |
 | `src/wiki.ts`, `src/wikiExport.ts` | Wiki-Hilfen (Adresse, Markdown, Suche) auf Basis von `sichtbarkeit.mjs`, statischer Export |
 | `src/spiel.ts` | Spieltisch-Adresse, Einladungslink |
+| `src/verschachtelt.ts`, `components/Verschachtelt.tsx` | Verschachtelte Karten: Ziele, Elternkette, Brotkrumen, Auswahl „Führt zu Karte …“, Hineinzoomen |
 | `src/baum.ts`, `zeitstrahl.ts`, `bildkarte.ts`, `leinwand.ts`, `kartenmaler.ts`, `dnd5e.ts`, `graph.ts` | Datenmodell und Rechenlogik je Werkzeug |
 | `src/vorlagen.ts`, `abschnitte.ts`, `links.ts`, `eigeneTypen.ts`, `arbeitsflaeche.ts` | Kartenvorlagen, `## `-Abschnitte, `[[Wikilinks]]`, eigene Typen, Arbeitsflächen-Hilfen |
 | `src/components/` | Oberfläche (Karten, Seitenleiste, Dialoge, Werkzeuge, `DokVorschau`, `Bloecke`, Wiki, Spieltisch, Anmelden) |

@@ -46,6 +46,14 @@ Kurzfassung erledigter Pakete (früher in `AUFGABEN.md`). Funktionsstand: [BAUPL
 - Inhalt: `namensIndex` (= `buildIndex`), `zerlege`/`zusammen` (von `abschnitte.ts` weitergereicht), `istVerborgen`, `gmListe`, `istGmAbschnitt`, `sichtbareKarten`, `ohneNurDm`, `schwaerzen`, `sichtbaresDokument`, `sichtbareWelt`. Der Server ergänzt nur die Ordnerliste.
 - Browser: `wikiKarten` = `sichtbareKarten` (entfernt jetzt auch `meta.gm`/`hinweise`), `wikiDokumente(dokumente, alle)` schwärzt wie der Server; Wiki, Export und Spieltisch (auch die Vorschau der Spielleitung) übergeben `WikiKarte` nur so gefilterte Dokumente.
 
+## Verschachtelte Karten (N6, `src/verschachtelt.ts`)
+- Feld `ziel?: string` (Dok-ID einer Bildkarte oder Kartenmaler-Karte) an Bildkarten-Pin/-Zone und Kartenmaler-Pin/-Region; die Lade-Funktionen reichen es unverändert durch. Auswahl `ZielWahl` (`components/Verschachtelt.tsx`) im Bearbeiten-Panel, Ziel geht beim Doppelklick vor der verknüpften Karte.
+- Bildkarte und Kartenmaler fangen den Zeiger auf der Fläche ein (`setPointerCapture`), Doppelklicks kommen deshalb nur dort an: `onDoubleClick` der Fläche öffnet das gerade gewählte Objekt (Auswahlwerkzeug). Das reparierte nebenbei „Doppelklick öffnet verknüpfte Karte“ im Kartenmaler.
+- Brotkrumen: `elternKette(dokumente, id)` sucht rückwärts die Karte, die per `ziel` hierher zeigt (erste gewinnt, Kreise brechen ab); `Brotkrumen` über der Fläche beider Editoren.
+- Umbenennen/Verschieben: `zieleUmziehen` (`server/store.mjs`) neben `tischUmziehen` in `saveDokument` und `ordnerUmbenennen`; im Browser `zieleErsetzen` in `dokSpeichern` (`App.tsx`), weil Titeländerungen die ID ohne Neuladen ändern.
+- Spieltisch: `DokVorschau` hat optional `ziel: {offen, oeffnen}` (Klasse `vk-ziel`, Doppelklick); `Spieltisch.tsx` hält einen Stapel `innen` (zurückgesetzt, wenn die Spielleitung eine andere Karte zeigt) und öffnet nur Ziele aus den freigegebenen Dokumenten (`doks`). `ZoomFlaeche` fängt den Zeiger erst ab 3 px Bewegung ein, damit Doppelklicks die Markierung erreichen.
+- Hineinzoomen (N6.d): `hineinzoomenSetzen(x, y)` merkt den Klickpunkt 1,5 s; die neue Ansicht bekommt `vk-hinein` (CSS-Animation, `transform-origin` am Klickpunkt, aus bei `prefers-reduced-motion`). Im Editor ist der Ursprung nur ungefähr (Bildschirm- statt Elementkoordinaten).
+
 ## Bekannte Grenzen (bewusst so)
 - `[[Links]]` auf verborgene Karten bleiben im sichtbaren Text als Name stehen (Wiki und Spieler).
 - Link kopieren geht nur über HTTPS oder localhost, sonst zum Markieren im Dialog.
