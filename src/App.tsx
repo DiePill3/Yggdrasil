@@ -1015,6 +1015,7 @@ export default function App() {
         {a.art === 'dok' && dok?.art === 'gefechtskarte' && (
           <Gefechtskarte
             key={a.schluessel}
+            dokumente={daten.dokumente}
             welt={welt}
             dokument={dok}
             cards={daten.cards}

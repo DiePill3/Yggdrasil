@@ -603,7 +603,7 @@ function GefechtskartenVorschau({ dok, bildUrl }: VorschauProps) {
   const { b, h } = kartenPixel(d);
   return (
     <svg className="blk-svg" viewBox={`0 0 ${Math.round(b)} ${Math.round(h)}`} preserveAspectRatio="xMidYMid meet" role="img">
-      <GefechtsSvgInhalt d={d} bildUrl={bildUrl} />
+      <GefechtsSvgInhalt d={d} bildUrl={bildUrl} nebel />
     </svg>
   );
 }

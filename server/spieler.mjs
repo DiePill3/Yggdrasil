@@ -5,6 +5,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { HttpError, worldDir, exists, loadWorld, listTypes, mediumInfo, tischLesen, saveDokument } from './store.mjs';
 import { wuerfeRoute } from './wuerfe.mjs';
+import { spielerZug } from './gefecht.mjs';
 import { namensIndex, sichtbareWelt } from '../src/sichtbarkeit.mjs';
 
 const DATEI = '.spieler.json';
@@ -176,6 +177,12 @@ export async function spielerAnfrage(req, res, { world, sub, datei }, sitzung, {
   if (req.method === 'PUT' && sub === 'dokumente') {
     const { dokument } = await readBody(req);
     return send(res, 200, await bogenSpeichern(world, sitzung.spieler, dokument));
+  }
+  if (req.method === 'PUT' && sub === 'figur') {
+    // Gefechtskarte (N10): eigene Figur ziehen, erkundete Felder melden
+    const ergebnis = await spielerZug(world, sitzung.spieler, await readBody(req));
+    zwischen.delete(world);
+    return send(res, 200, ergebnis);
   }
   if (lesen && sub === 'bilder' && datei) {
     // Ganzer Dateiname, nicht nur ein Teil davon („karte.png“ steckt auch in „1702-karte.png“)

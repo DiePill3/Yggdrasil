@@ -37,6 +37,7 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | Brücken und Fähren im Kartenmaler (berechnet) | N9 | ✅ |
 | Editor-Darstellung am Spieltisch, PNG für Spieler | N11 | ✅ |
 | Gefechtskarte mit Hexfeldern (5 ft) und Stempeln, auch am Spieltisch | N7 | ✅ |
+| Sicht der Spielfiguren: Licht, Dunkelsicht, Wände/Türen, Nebel und Erkundetes am Spieltisch | N10 | ✅ |
 | Spieltisch-Ausbau: 3D, Sicht | N8, N10 | ⬜ |
 | Kartenmaler schöner, Ortsgrafiken | N12 | ⬜ |
 
@@ -75,7 +76,8 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | `src/components/Bruecken.tsx` | Brücken und Fähren des Kartenmalers als SVG (Editor, PNG, Vorschau) |
 | `src/hex.ts` | Hexfeld-Mathematik (Achsenkoordinaten, Feld ↔ Pixel, Nachbarn, Abstand in Feldern/ft, Linie, Kanten); Prüffälle `npm run pruefen:hex` |
 | `src/gefechtskarte.ts`, `src/stempel.ts` | Datenmodell der Gefechtskarte; eigene SVG-Stempel nach Gruppen |
-| `src/components/Gefechtskarte.tsx`, `GefechtsSvg.tsx` | Editor der Gefechtskarte (auch `nurLesen`); Karte als reines SVG für Editor, PNG und Vorschau |
+| `src/components/Gefechtskarte.tsx`, `GefechtsSvg.tsx` | Editor der Gefechtskarte (auch `nurLesen`); Karte als reines SVG für Editor, PNG und Vorschau, dazu Figuren, Lichter und Nebel |
+| `src/sicht.ts`, `src/components/GefechtsSichtPanels.tsx`, `server/gefecht.mjs` | Sicht der Spielfiguren (N10): Berechnung, Seitenleisten Sicht/Figur/Licht, Figur ziehen und Abgleich auf dem Server |
 | `scripts/import-markdown.mjs` | Markdown-Import |
 | `scripts/hex-pruefen.mjs` | Prüffälle für `src/hex.ts` (Node lädt die `.ts`-Datei direkt) |
 | `scripts/import-obsidian.mjs`, `scripts/beispiele/obsidian-vault/` | Import eines Obsidian-Ordners (nutzt `slugify`/`normalizeMeta`/`saveCard` aus `server/store.mjs`); kleiner Beispiel-Vault zum Ausprobieren |
@@ -111,6 +113,7 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 | `…/typen` | GET, PUT | eigene Kartentypen |
 | `…/spieler` | GET, PUT, DELETE `?id=` | Spieler verwalten (nur Spielleitung; `neuerSchluessel: true` macht den alten Link ungültig) |
 | `…/tisch` | GET, PUT | gezeigte Karte: Spielleitung setzt sie, Spieler bekommen das gefilterte Dokument oder `gezeigt: null` |
+| `…/figur` | PUT | nur Spieler (N10): eigene Figur auf der gezeigten Gefechtskarte ziehen `{dok, figur: {id, x, y}}` und/oder erkundete Felder melden `{dok, erkundet}` |
 | `…/bogen` | GET | nur Spieler: der eigene 5e-Charakterbogen `{bogen}`; speichern per `PUT …/dokumente`, der Server prüft die Zuordnung |
 | `…/wuerfe` | GET, POST, DELETE | Wurfprotokoll lesen (Spieler ohne verdeckte Würfe), Wurf eintragen, leeren (nur Spielleitung) |
 | `…/export` | POST | Wiki-Export schreiben |
@@ -142,6 +145,10 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
   Der Server speichert für Spieler nur genau diesen Bogen und nur dessen Werte; Titel und Verknüpfung bleiben bei der
   Spielleitung. Freigegebene Karten mit „Besitzer“ = eigener Charakter stehen als „Gegenstände im Besitz“ über dem Bogen
   und unter der eigenen Charakter-Karte. Umbenennen einer zugeordneten Karte oder eines Bogens zieht die Zuordnung mit.
+- **Sicht der Spielfiguren (N10):** Auf der Gefechtskarte ordnet die Spielleitung Figuren Spielern zu; am Spieltisch
+  sieht ein Spieler nur, was seine Figuren sehen (Licht ∪ Dunkelsicht, Wände und geschlossene Türen versperren), der Rest
+  ist schwarz, schon Erkundetes grau ohne Figuren und Gegner. Er zieht nur die eigene Figur (`PUT …/figur`, Server prüft
+  die Zuordnung). Verdeckt wird vorerst nur im Browser. Speichert die Spielleitung, behält der Server neuere Spielerzüge.
 - **Würfeln (N5):** Der 🎲-Knopf unten rechts (Spieltisch und Arbeitsfläche) öffnet die Würfelleiste. Gewürfelt wird im
   Browser, das Ergebnis geht an `…/wuerfe`; der Server setzt Name und Zeit, hält die letzten 100 Würfe je Welt im
   Arbeitsspeicher und gibt Spielern verdeckte Würfe der Spielleitung nicht heraus. Alle fragen alle 3 s nach.
@@ -196,6 +203,7 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 - **L8:** Sichtbarkeitsregeln stehen nur noch in `src/sichtbarkeit.mjs` (Browser und Server); Wiki, Export und Spieltisch-Vorschau schwärzen Namen verborgener Karten wie der Server.
 - **N4:** Spieler sehen und pflegen ihren zugeordneten 5e-Bogen am Spieltisch (Server prüft die Zuordnung), dazu Gegenstand-Karten mit „Besitzer“ = eigener Charakter.
 - **N7 · Gefechtskarte:** Hexfeld-Raster (1 Feld = 5 ft, flache Oberseite), handgezeichnete Stempel (Wände, Türen, Tische, Stühle, Kisten, Fässer, Gegner-Marker, Blut) und eigene hochgeladene Stempel; Einrasten, Drehen in 60°-Schritten, Skalieren, Messen in ft, Ebenen mit „nur DM“, Rückgängig; PNG/PNG für Spieler; am Spieltisch mit Verschieben und Messen.
+- **N10 · Sicht der Spielfiguren:** Figuren (Größe, Farbe/Bild, Spieler, 5e-Bogen), Lichtquellen nach 5e (Kerze 5/10, Fackel 20/40, Laterne 30/60, Zauber „Licht“ 20/40 ft, an/aus), Grundhelligkeit, Dunkelsicht 60/120 ft; `src/sicht.ts` mit Prüffällen (`npm run pruefen:sicht`); Nebel und Erkundetes am Spieltisch; DM-Schalter „Sicht an“ und „Ansicht wie“; Türen per Doppelklick.
 - **N5:** Würfelausdrücke (`1w20+5`, `2W6`, `d8`, Vorteil/Nachteil), 🎲-Würfelleiste, Klick auf Werte im 5e-Bogen würfelt, gemeinsames Wurfprotokoll mit verdeckten Würfen der Spielleitung.
 
 ## 8. Bekannte Einschränkungen
@@ -205,6 +213,7 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 - Die Hilfsmodule der Werkzeuge bleiben im Start-Chunk, weil die Kartenansicht sie braucht.
 - Bearbeiten Spieler und Spielleitung denselben Bogen gleichzeitig, gewinnt der zuletzt gespeicherte Stand.
 - Am Spieltisch erscheinen Änderungen an der gezeigten Karte nach bis zu ~6 s; es lässt sich nur eine Karte gleichzeitig zeigen.
+- Die Sicht der Spielfiguren (N10) verdeckt nur im Browser: Spieler bekommen die ganze Gefechtskarte, die Entwicklerwerkzeuge zeigen alles.
 - Gewürfelt wird im Browser, nicht auf dem Server: Wer die Entwicklerwerkzeuge bedient, kann Ergebnisse fälschen. Das Wurfprotokoll ist nach einem Neustart des Servers leer.
 - Wiki und statischer Export zeigen Karten als SVG-Vorschau, nicht in der Darstellung des Editors. „🖼️ PNG“ in Kartenmaler und Gefechtskarte enthält auch „nur DM“-Inhalte; „PNG für Spieler“ lässt sie weg.
 - Bewusst weggelassen: Konten im eigentlichen Sinn, Veröffentlichen über einen Dienst, Werkstatt für eigene Werkzeuge.

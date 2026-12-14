@@ -12,7 +12,8 @@
     "import": "node scripts/import-markdown.mjs",
     "import:obsidian": "node scripts/import-obsidian.mjs",
     "passwort": "node server/zugang.mjs",
-    "pruefen:hex": "node scripts/hex-pruefen.mjs"
+    "pruefen:hex": "node scripts/hex-pruefen.mjs",
+    "pruefen:sicht": "node scripts/sicht-pruefen.mjs"
   },
   "dependencies": {
     "dompurify": "^3.5.1",

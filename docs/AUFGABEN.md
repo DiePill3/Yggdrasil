@@ -9,7 +9,7 @@ Stand: [STAND.md](STAND.md) · Erledigtes: [TECHNIK.md](TECHNIK.md) · Funktions
 - Test: `PORT=519x YGGDRASIL_DATA=<Scratch> npm run dev`, nie mit `welten/`. Nur Geändertes im Browser prüfen.
 - Fertig = `npx tsc --noEmit -p .` + `npm run build` fehlerfrei, getestet, BAUPLAN auf ✅, Eintrag hier löschen, Technik knapp in TECHNIK.md, Überblick in STAND.md nachziehen.
 - Nur eigene Texte/Grafiken, nichts von vvd. *Entscheidung durch Sean-Paul* = vor dem Start fragen.
-- Reihenfolge Spieltisch: N10 baut auf N3 und N7 (fertig) auf. N8, N12 unabhängig.
+- N8, N12 unabhängig voneinander.
 - Entschieden (N11): Wiki und statischer Export bleiben bei der SVG-Vorschau (`DokVorschau`), weil der Export ohne JavaScript funktionieren muss; nur der Spieltisch nutzt die Editor-Darstellung (`nurLesen`).
 
 ## Funktionen
@@ -20,17 +20,6 @@ Kein eigener Anfang von Sean-Paul vorhanden. Ich-Perspektive nur optional.
 - a: Höhe je Geländeart → Höhenfeld aus Raster (`kartenmaler.ts`).
 - b: Entschieden: three.js, nur im nachgeladenen Chunk.
 - c: `Kartenmaler3D.tsx`: Gelände schräg von oben, drehen/zoomen, Umschalter 2D/3D. d: Flüsse, Wege, Pins, Beschriftungen. e (optional): Ich-Perspektive.
-
-## N10 Sicht der Spielfiguren
-Spieler sehen nur, was ihre Figur sieht. Auf der Gefechtskarte (N7 ✅): Editor `src/components/Gefechtskarte.tsx` (Spieltisch mit `nurLesen`), Datenmodell `src/gefechtskarte.ts` (`figuren`, `lichter`, `grundlicht` werden schon durchgereicht), Darstellung `src/components/GefechtsSvg.tsx`, Hex-Mathematik `src/hex.ts` (`abstandFt`, `linie`, `umkreis`, `kante`/`naechsteKante`; Prüffälle `scripts/hex-pruefen.mjs`), Stempel `src/stempel.ts` (`blockiert: 'wand' | 'tuer'`, Tür-Feld `offen`). Technik: TECHNIK.md „Gefechtskarte (N7)“. Alle Einheiten in ft. Entschieden – 5e-Werte (hell/dämmrig): Kerze 5/10 ft, Fackel 20/40 ft, Laterne 30/60 ft, Zauber *Licht* 20/40 ft; Dunkelsicht 60 ft (manche Völker 120 ft); Grundhelligkeit je Karte hell/dämmrig/dunkel.
-- a: Figuren (Position, Größe, Bild/Farbe, Zuordnung zu Spieler); Spieler zieht nur eigene (Server prüft).
-- b: Dunkelsicht und getragenes Licht je Figur (aus 5e-Bogen, sonst an der Figur).
-- c: Grundhelligkeit der Karte + Lichtquellen (Radius hell/dämmrig, an/aus).
-- d: Wände als Linien, Türen offen/zu (DM); Stempel Wand/Tür sind Blocker (`stempelArt(s.art)?.blockiert`; Wand/Tür-Stempel liegen eingerastet mittig auf einer Feldkante, Länge ≈ Kante, Winkel = `drehung`).
-- e: `src/sicht.ts`: Strahlen gegen Wände ∩ (Licht ∪ Dunkelsicht), mit Prüffällen (dunkle Höhle ohne Licht = nichts; Fackel = Radius; Wand blockiert 120 ft Dunkelsicht).
-- f: Spieltisch zeigt nur Sichtbares, Rest schwarz. g: DM schaltet Sicht je Karte, „Ansicht wie Figur X“.
-- h: Erkundetes grau merken (Pflicht). Im grauen Bereich nur Gelände und feste Stempel (Wände, Möbel), **keine Figuren und Gegner**: vom DM neu platzierte Monster sind unter dem Grau nicht sichtbar, erst bei aktueller Sicht.
-- i: Entschieden: vorerst nur im Browser verdecken; README-Hinweis, dass Entwicklerwerkzeuge alles zeigen. Server-Verdecken später.
 
 ## N12 Kartenmaler schöner, Ortsgrafiken
 Ist: Zellraster je 10 px (`ZELLE`) per `zellenZeichnen`, Zoom per CSS-Transform ohne `devicePixelRatio`; Pins = Kreis + Emoji (`PIN_SYMBOLE`).

@@ -99,6 +99,16 @@ als „…“. Ist die Karte vor dem Wiki verborgen, sehen Spieler sie nicht (�
 Ebenen (🔓/🔒) und einzelne Einträge („🔒 Nur für die Spielleitung“) lassen sich als „nur DM“ markieren: Spieler, Wiki
 und Export sehen sie nicht, im Werkzeug erscheinen sie halb durchsichtig. Der PNG-Export des Kartenmalers enthält sie.
 
+**Sicht der Spielfiguren.** Auf der Gefechtskarte setzt die Spielleitung Figuren (Palette „Figuren & Licht“) und ordnet sie
+einem Spieler und optional einem 5e-Bogen zu (Dunkelsicht und getragenes Licht kommen aus dem Bogen – „Dunkelsicht 60 ft“
+oder das Volk, „Licht: Fackel“ in Merkmalen/Notizen – oder werden an der Figur eingestellt). Dazu Lichtquellen (Kerze 5/10 ft,
+Fackel 20/40 ft, Laterne 30/60 ft, Zauber „Licht“ 20/40 ft, an/aus) und unter „👁 Sicht“ die Grundhelligkeit. Ist die Sicht an,
+sehen Spieler am Spieltisch nur, was ihre Figur sieht; Wände und geschlossene Türen versperren die Sicht (Doppelklick auf eine
+Tür öffnet/schließt sie), Unbekanntes ist schwarz, schon Erkundetes grau – dort erscheinen keine Figuren und Gegner. Spieler
+ziehen ihre eigene Figur selbst. „Ansicht wie“ zeigt der Spielleitung die Karte mit den Augen einer Figur.
+**Hinweis:** Verdeckt wird vorerst nur im Browser. Wer die Entwicklerwerkzeuge des Browsers öffnet, sieht die ganze Karte
+mit allen Figuren und Gegnern.
+
 **Würfeln.** Der 🎲-Knopf unten rechts (am Spieltisch und auf der Arbeitsfläche) öffnet die Würfelleiste: Knöpfe für
 w4 bis w100, ein Feld für Ausdrücke wie `1w20+5`, `2W6+3`, `d8` oder `1w20+2 vorteil` und eine Wahl Nachteil/Normal/Vorteil
 für W20-Würfe. Im 5e-Charakterbogen würfelt ein Klick auf Attributsmodifikator, Rettungswurf, Fertigkeit, Initiative,
@@ -148,7 +158,7 @@ Neue Werkzeug-Dokumente über „Neue Karte“ → „Werkzeuge“.
 | 🧙 5e Charakterbogen | Attribute, Rettungswürfe, Fertigkeiten, Kampfwerte, Angriffe, Zauber, Ausrüstung, mit automatisch berechneten Werten |
 | 🐉 5e Wertblock | Monster-Wertblock mit Ansicht und Bearbeiten |
 | 🖌️ Kartenmaler | 2D-Gelände malen (11 Geländearten), Flüsse, Wege, Pins, Regionen, Beschriftungen, Ebenen, Maßstab, Größenvorgaben, Export als PNG |
-| ⚔️ Gefechtskarte | Kampfkarte auf Hexfeldern (1 Feld = 5 ft) mit handgezeichneten Stempeln: Wände, Türen, Tische, Stühle, Kisten, Fässer, Gegner-Marker, Blut; eigene Stempel hochladen, Einrasten, Drehen in 60°-Schritten, Skalieren, Entfernungen in ft messen, Ebenen „nur DM“, Export als PNG, am Spieltisch zeigen |
+| ⚔️ Gefechtskarte | Kampfkarte auf Hexfeldern (1 Feld = 5 ft) mit handgezeichneten Stempeln: Wände, Türen, Tische, Stühle, Kisten, Fässer, Gegner-Marker, Blut; eigene Stempel hochladen, Einrasten, Drehen in 60°-Schritten, Skalieren, Entfernungen in ft messen, Ebenen „nur DM“, Export als PNG, am Spieltisch zeigen; Spielfiguren mit Sicht (Licht, Dunkelsicht, Wände, Türen) – siehe „Sicht der Spielfiguren“ |
 
 Dazu der **Welt-Graph** (Knopf in der Kopfzeile): alle Karten als Netz, Kanten aus `[[Links]]`, Verweis-Eigenschaften und
 Beziehungsbäumen, mit Filtern, Suche und Fokus auf Nachbarn.

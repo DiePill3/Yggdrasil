@@ -55,6 +55,8 @@ export type Zugang = {
   rolle: 'dm' | 'spieler' | null;
   /** Nur bei Spielern: ihre Welt, ihr Name und ihr Charakter (Karten- oder Dok-ID) */
   welt?: string;
+  /** Nur bei Spielern: ihre ID (Zuordnung von Figuren auf der Gefechtskarte, N10) */
+  id?: string;
   name?: string;
   charakter?: string;
 };
@@ -109,6 +111,9 @@ export const api = {
   tischZeigen: (welt: string, gezeigt: string | null) => call<Tisch>('PUT', `${w(welt)}/tisch`, { gezeigt }),
   /** Nur Spieler: der eigene 5e-Charakterbogen (gespeichert wird mit dokumentSpeichern, der Server prüft die Zuordnung) */
   meinBogen: (welt: string) => call<{ bogen: Dokument | null }>('GET', `${w(welt)}/bogen`),
+  /** Nur Spieler (N10): eigene Figur auf der gezeigten Gefechtskarte ziehen und/oder erkundete Felder melden */
+  figurZiehen: (welt: string, zug: { dok: string; figur?: { id: string; x: number; y: number }; erkundet?: string[] }) =>
+    call<{ ok: true }>('PUT', `${w(welt)}/figur`, zug),
   // Wurfprotokoll (N5.d): alle lesen und würfeln, nur die Spielleitung leert es
   wuerfe: (welt: string) => call<ProtokollWurf[]>('GET', `${w(welt)}/wuerfe`),
   wurfMelden: (welt: string, wurf: WurfMeldung) => call<ProtokollWurf>('POST', `${w(welt)}/wuerfe`, wurf),

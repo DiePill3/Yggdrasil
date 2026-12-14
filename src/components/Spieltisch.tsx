@@ -229,6 +229,13 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
                         <Gefechtskarte
                           key={gezeigt!.id}
                           nurLesen
+                          dokumente={bogen ? [...doks, bogen] : doks}
+                          spielerId={spieler ? zugang.id : undefined}
+                          onZug={
+                            spieler && gezeigt!.id === tisch.id
+                              ? (z) => void api.figurZiehen(welt, { dok: tisch.id, ...z }).catch(() => {})
+                              : undefined
+                          }
                           welt={welt}
                           dokument={gezeigt!}
                           cards={cards}

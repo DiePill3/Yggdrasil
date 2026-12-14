@@ -1,0 +1,25 @@
+/* ---------- Gefechtskarte: Sicht der Spielfiguren (N10) ---------- */
+.gk-figur { cursor: default; }
+.gk-w-auswahl .gk-figur, .gk-w-auswahl .gk-licht { cursor: move; }
+.gk-figur-eigen { cursor: grab; }
+.gk-figur-eigen:active { cursor: grabbing; }
+.gk-figur-ring { fill: none; stroke: #f0b030; stroke-width: 3; stroke-dasharray: 6 4; }
+.gk-figur-ring-eigen { fill: #f0b03033; stroke: #f0b030; stroke-width: 2; }
+
+.gk-licht-scheibe { fill: #fff4c8; stroke: #8a6a1f; stroke-width: 1.6; }
+.gk-licht-aus .gk-licht-scheibe { fill: #cfcfcf; stroke: #777; }
+.gk-licht-aus text { opacity: .45; filter: grayscale(1); }
+.gk-licht-hell { fill: #ffe9781f; stroke: #e0b020; stroke-width: 1.5; }
+.gk-licht-daemmrig { fill: #ffe97810; stroke: #e0b020aa; stroke-width: 1.2; stroke-dasharray: 6 5; }
+
+.gk-figur-kachel { color: #2f6f9e; }
+.gk-ansicht-hinweis { display: inline-flex; align-items: center; gap: 4px; padding: 2px 4px 2px 8px; border-radius: 12px; background: #1b1b1b; color: #f0e6cc; font-size: .82em; white-space: nowrap; }
+.gk-ansicht-hinweis button { padding: 0 5px; background: none; border: none; color: inherit; }
+
+.gk-sicht-panel select:disabled { opacity: .5; }
+.gk-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.gk-liste li { display: flex; flex-direction: column; gap: 1px; padding: 3px 4px; border-radius: 6px; background: var(--akzent-hell); }
+.gk-liste li:has(.mini-check) { flex-direction: row; align-items: center; justify-content: space-between; }
+.gk-liste-name { background: none; border: none; padding: 0; text-align: left; font-weight: 600; display: flex; align-items: center; gap: 5px; }
+.gk-punkt { display: inline-block; width: 11px; height: 11px; border-radius: 50%; border: 1px solid #0005; }
+.gk-lese-tipp { font-size: .72em; color: var(--leise); max-width: 84px; line-height: 1.2; text-align: center; }

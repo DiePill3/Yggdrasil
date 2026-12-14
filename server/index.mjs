@@ -34,6 +34,7 @@ import { listePapierkorb, wiederherstellen, endgueltigLoeschen, ordnerUmbenennen
 import { zugangLaden, zugangRoute, sitzung } from './zugang.mjs';
 import { spielerListe, spielerSpeichern, spielerLoeschen, spielerAnfrage, spielerUmziehen } from './spieler.mjs';
 import { wuerfeRoute } from './wuerfe.mjs';
+import { gefechtVorSpeichern } from './gefecht.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DEV = process.argv.includes('--dev');
@@ -135,7 +136,8 @@ async function handleApi(req, res, url) {
   } else if (sub === 'dokumente') {
     if (req.method === 'PUT') {
       const { dokument } = await readBody(req);
-      const gespeichert = await saveDokument(world, dokument || {});
+      // Gefechtskarte (N10): inzwischen von Spielern gezogene Figuren und erkundete Felder nicht überschreiben
+      const gespeichert = await saveDokument(world, await gefechtVorSpeichern(world, dokument || {}));
       await spielerUmziehen(world, dokument?.id, gespeichert.id);
       return send(res, 200, gespeichert);
     }

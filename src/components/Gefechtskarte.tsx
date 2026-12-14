@@ -1,8 +1,9 @@
 // Gefechtskarte (N7): Hexfeld-Raster (ein Feld = 5 ft) mit handgezeichneten Stempeln.
 // Palette → Setzen (rastet auf Feldmitte bzw. Wände/Türen auf Feldkanten ein), Drehen in 60°-Schritten, Skalieren,
 // Messen in ft, eigene Stempel hochladen, PNG-Export und „Den Spielern zeigen“; am Spieltisch mit `nurLesen`.
+// Sicht der Spielfiguren (N10): Figuren und Lichtquellen setzen, Nebel (sicht.ts), Spieler ziehen ihre eigene Figur.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type { ChangeEvent, PointerEvent as RPointerEvent } from 'react';
+import type { ChangeEvent, MouseEvent as RMouseEvent, PointerEvent as RPointerEvent } from 'react';
 import { flushSync } from 'react-dom';
 import type { Card, Dokument } from '../types';
 import type { Resolve } from '../links';
@@ -14,21 +15,35 @@ import {
   BOEDEN,
   EIGEN,
   FELD_PX,
+  FIGUR_FARBEN,
   LAYOUT,
+  augeVon,
   gefechtsDaten,
   grundGroesse,
   kartenPixel,
   neueId,
+  sichtKarte,
   stempelName,
+  vomServerMischen,
   zeichenFolge,
 } from '../gefechtskarte';
-import type { GefechtsDaten, GkStempel } from '../gefechtskarte';
+import type { GefechtsDaten, GkFigur, GkLicht, GkStempel } from '../gefechtskarte';
 import { GEGNER_FARBEN, GRUPPEN, STEMPEL, stempelArt, stempelBildUrl } from '../stempel';
-import { GefechtsSvgInhalt, RasterSvg, StempelSvg, rasterPfad } from './GefechtsSvg';
+import { LICHT_ARTEN, beleuchtung, erkundetErgaenzen, feldVon, lichtArt, sichtFelder } from '../sicht';
+import { FigurSvg, GefechtsSvgInhalt, LichtSvg, NebelSvg, RasterSvg, StempelSvg, rasterPfad } from './GefechtsSvg';
+import { FigurPanel, LichtPanel, SichtPanel } from './GefechtsSichtPanels';
+import type { SpielerEintrag } from './GefechtsSichtPanels';
 import { statusText, useAutoSpeichern } from './useAutoSpeichern';
 import ZeigenKnopf from './ZeigenKnopf';
 import { masseOhneUebergang } from '../verschachtelt';
 import '../styles/gefechtskarte.css';
+import '../styles/sicht.css';
+
+/** Zug eines Spielers (N10): eigene Figur bewegt und/oder neu erkundete Felder */
+export interface GefechtsZug {
+  figur?: { id: string; x: number; y: number };
+  erkundet?: string[];
+}
 
 interface Props {
   welt: string;
@@ -41,14 +56,25 @@ interface Props {
   onFehler: (e: unknown) => void;
   /** Spieltisch: nur ansehen und messen – ohne Kopfzeile, Palette, Panel und Speichern */
   nurLesen?: boolean;
+  /** Alle Dokumente der Welt: verknüpfte 5e-Bögen der Figuren (Dunkelsicht, Licht) */
+  dokumente?: Dokument[];
+  /** Spieltisch eines Spielers: seine ID – er sieht, was seine Figuren sehen, und zieht nur sie */
+  spielerId?: string;
+  /** Spieltisch: Zug an den Server melden */
+  onZug?: (z: GefechtsZug) => void;
 }
 
 type Werkzeug = 'auswahl' | 'hand' | 'messen' | 'setzen';
 type Sicht = { x: number; y: number; k: number };
+type Ding = 'stempel' | 'figur' | 'licht';
 type Zug =
   | { art: 'pan'; sx: number; sy: number; x0: number; y0: number }
-  | { art: 'schieben'; id: string; dx: number; dy: number; bewegt: boolean }
+  | { art: 'schieben'; ding: Ding; id: string; dx: number; dy: number; bewegt: boolean }
   | { art: 'messen' };
+
+/** Setz-Arten außer Stempeln: „figur“ und „licht:<LICHT_ARTEN-ID>“ */
+const FIGUR = 'figur';
+const LICHT = 'licht:';
 
 const SKALEN = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4];
 const KLICK_TOLERANZ = 3;
@@ -88,7 +114,11 @@ export default function Gefechtskarte(p: Props) {
   const [messung, setMessung] = useState<{ a: Hex; b: Hex } | null>(null);
   const [einstellungen, setEinstellungen] = useState(false);
   const [laedt, setLaedt] = useState(false);
-  const [exportDaten, setExportDaten] = useState<GefechtsDaten | null>(null);
+  const [exportDaten, setExportDaten] = useState<{ d: GefechtsDaten; nebel: boolean } | null>(null);
+  const [sichtPanel, setSichtPanel] = useState(false);
+  /** DM: '' = alles, '*' = alle Figuren, sonst Figur-ID */
+  const [ansichtWie, setAnsichtWie] = useState('');
+  const [spielerListe, setSpielerListe] = useState<SpielerEintrag[]>([]);
   const flaeche = useRef<SVGSVGElement>(null);
   const exportSvg = useRef<SVGSVGElement>(null);
   const dateiWahl = useRef<HTMLInputElement>(null);
@@ -98,7 +128,8 @@ export default function Gefechtskarte(p: Props) {
   // ---------- Speichern, Lesemodus ----------
   const status = useAutoSpeichern(p.dokument, titel, daten, p.onSpeichern, p.nurLesen);
   useEffect(() => {
-    if (p.nurLesen) setDaten(gefechtsDaten(p.dokument.daten));
+    // Während ein Spieler seine Figur zieht, nicht vom Abfrage-Takt zurücksetzen lassen
+    if (p.nurLesen && zug.current?.art !== 'schieben') setDaten(gefechtsDaten(p.dokument.daten));
   }, [p.nurLesen, p.dokument.daten]);
 
   // ---------- Rückgängig ----------
@@ -186,6 +217,12 @@ export default function Gefechtskarte(p: Props) {
     const m = hexZuPixel(pixelZuHex(pt, LAYOUT), LAYOUT);
     return { x: r1(m.x), y: r1(m.y), drehung };
   };
+  /** Figuren und Lichter rasten auf Feldmitten ein (Alt = frei); Figuren am Spieltisch immer */
+  const mitteLage = (pt: Punkt, immer = false): Punkt => {
+    if (!immer && (!einrasten || alt)) return { x: Math.round(pt.x), y: Math.round(pt.y) };
+    const m = hexZuPixel(pixelZuHex(pt, LAYOUT), LAYOUT);
+    return { x: r1(m.x), y: r1(m.y) };
+  };
 
   // ---------- Bearbeiten ----------
   const gewaehlt = daten.stempel.find((s) => s.id === auswahl) ?? null;
@@ -193,8 +230,38 @@ export default function Gefechtskarte(p: Props) {
     aendern((d) => ({ ...d, stempel: d.stempel.map((s) => (s.id === id ? { ...s, ...a } : s)) }));
   const ebeneSichtbar = (id: string) => daten.ebenen.find((e) => e.id === id)?.sichtbar !== false;
 
+  const gewaehlteFigur = daten.figuren.find((f) => f.id === auswahl) ?? null;
+  const gewaehltesLicht = daten.lichter.find((l) => l.id === auswahl) ?? null;
+  const figurAendern = (id: string, a: Partial<GkFigur> & { entfernen?: (keyof GkFigur)[] }) =>
+    aendern((d) => ({
+      ...d,
+      figuren: d.figuren.map((f) => {
+        if (f.id !== id) return f;
+        const { entfernen: weg, ...rest } = a;
+        const neu: GkFigur = { ...f, ...rest };
+        for (const k of weg ?? []) delete neu[k];
+        return neu;
+      }),
+    }));
+  const lichtAendern = (id: string, a: Partial<GkLicht>) => aendern((d) => ({ ...d, lichter: d.lichter.map((l) => (l.id === id ? { ...l, ...a } : l)) }));
+
   const setzen = (pt: Punkt) => {
     if (!setzArt) return;
+    if (setzArt === FIGUR) {
+      const lage = mitteLage(pt);
+      const n = daten.figuren.length;
+      const f: GkFigur = { id: neueId(), name: `Figur ${n + 1}`, ...lage, groesse: 1, farbe: FIGUR_FARBEN[n % FIGUR_FARBEN.length], t: Date.now() };
+      aendern((d) => ({ ...d, figuren: [...d.figuren, f] }));
+      werkzeugWaehlen('auswahl');
+      setAuswahl(f.id);
+      return;
+    }
+    if (setzArt.startsWith(LICHT)) {
+      const art = lichtArt(setzArt.slice(LICHT.length)) ?? LICHT_ARTEN[1];
+      const l: GkLicht = { id: neueId(), art: art.id, ...mitteLage(pt), hell: art.hell, daemmrig: art.daemmrig, an: true };
+      aendern((d) => ({ ...d, lichter: [...d.lichter, l] }));
+      return;
+    }
     const katalog = stempelArt(setzArt);
     const ebeneId = daten.ebenen.some((e) => e.id === katalog?.ebene) ? katalog!.ebene : daten.ebenen.find((e) => e.id === 'einrichtung')?.id ?? daten.ebenen[0].id;
     const lage = einrastLage(setzArt, pt, vorgabe.drehung);
@@ -212,9 +279,15 @@ export default function Gefechtskarte(p: Props) {
 
   const entfernen = useCallback(() => {
     if (!auswahl) return;
-    aendern((d) => ({ ...d, stempel: d.stempel.filter((s) => s.id !== auswahl) }));
+    aendern((d) => ({
+      ...d,
+      stempel: d.stempel.filter((s) => s.id !== auswahl),
+      figuren: d.figuren.filter((f) => f.id !== auswahl),
+      lichter: d.lichter.filter((l) => l.id !== auswahl),
+    }));
+    if (ansichtWie === auswahl) setAnsichtWie('');
     setAuswahl(null);
-  }, [auswahl, aendern]);
+  }, [auswahl, aendern, ansichtWie]);
 
   const drehen = useCallback(
     (schritt: number) => {
@@ -333,6 +406,16 @@ export default function Gefechtskarte(p: Props) {
       zug.current = { art: 'pan', sx: e.clientX, sy: e.clientY, x0: sicht.x, y0: sicht.y };
     };
     e.currentTarget.setPointerCapture(e.pointerId);
+    const ziel = e.target as Element;
+    const figurId = ziel.closest('[data-figur]')?.getAttribute('data-figur');
+    const figur = figurId ? daten.figuren.find((f) => f.id === figurId) : undefined;
+    // Spieltisch: Spieler ziehen nur ihre eigene Figur (der Server prüft das noch einmal)
+    if (p.nurLesen) {
+      if (e.button === 0 && werkzeug !== 'messen' && figur && p.spielerId && figur.spieler === p.spielerId && p.onZug) {
+        zug.current = { art: 'schieben', ding: 'figur', id: figur.id, dx: pt.x - figur.x, dy: pt.y - figur.y, bewegt: false };
+        return;
+      }
+    }
     if (e.button === 1 || werkzeug === 'hand') return pan();
     if (werkzeug === 'setzen') {
       setzen(pt);
@@ -344,12 +427,24 @@ export default function Gefechtskarte(p: Props) {
       zug.current = { art: 'messen' };
       return;
     }
-    // Auswahl: Stempel getroffen?
-    const id = (e.target as Element).closest('[data-stempel]')?.getAttribute('data-stempel');
+    // Auswahl: Figur, Licht oder Stempel getroffen?
+    if (figur) {
+      setAuswahl(figur.id);
+      zug.current = { art: 'schieben', ding: 'figur', id: figur.id, dx: pt.x - figur.x, dy: pt.y - figur.y, bewegt: false };
+      return;
+    }
+    const lichtId = ziel.closest('[data-licht]')?.getAttribute('data-licht');
+    const licht = lichtId ? daten.lichter.find((l) => l.id === lichtId) : undefined;
+    if (licht) {
+      setAuswahl(licht.id);
+      zug.current = { art: 'schieben', ding: 'licht', id: licht.id, dx: pt.x - licht.x, dy: pt.y - licht.y, bewegt: false };
+      return;
+    }
+    const id = ziel.closest('[data-stempel]')?.getAttribute('data-stempel');
     const s = id ? daten.stempel.find((x) => x.id === id) : undefined;
     if (s) {
       setAuswahl(s.id);
-      zug.current = { art: 'schieben', id: s.id, dx: pt.x - s.x, dy: pt.y - s.y, bewegt: false };
+      zug.current = { art: 'schieben', ding: 'stempel', id: s.id, dx: pt.x - s.x, dy: pt.y - s.y, bewegt: false };
       return;
     }
     setAuswahl(null);
@@ -371,17 +466,39 @@ export default function Gefechtskarte(p: Props) {
       if (!z.bewegt) {
         if (s0 && Math.hypot(e.clientX - s0.x, e.clientY - s0.y) < KLICK_TOLERANZ) return;
         z.bewegt = true;
-        merken();
+        if (!p.nurLesen) merken();
       }
-      setDaten((d) => ({
-        ...d,
-        stempel: d.stempel.map((s) => (s.id === z.id ? { ...s, ...einrastLage(s.art, { x: pt.x - z.dx, y: pt.y - z.dy }, s.drehung) } : s)),
-      }));
+      const ziel = { x: pt.x - z.dx, y: pt.y - z.dy };
+      if (z.ding === 'figur') {
+        const lage = mitteLage(ziel, p.nurLesen);
+        setDaten((d) => ({ ...d, figuren: d.figuren.map((f) => (f.id === z.id ? { ...f, ...lage, t: Date.now() } : f)) }));
+      } else if (z.ding === 'licht') {
+        const lage = mitteLage(ziel);
+        setDaten((d) => ({ ...d, lichter: d.lichter.map((l) => (l.id === z.id ? { ...l, ...lage } : l)) }));
+      } else {
+        setDaten((d) => ({
+          ...d,
+          stempel: d.stempel.map((s) => (s.id === z.id ? { ...s, ...einrastLage(s.art, ziel, s.drehung) } : s)),
+        }));
+      }
     }
   };
   const loslassen = () => {
+    const z = zug.current;
     zug.current = null;
     start.current = null;
+    if (p.nurLesen && z?.art === 'schieben' && z.bewegt && p.onZug) {
+      const f = datenRef.current.figuren.find((x) => x.id === z.id);
+      if (f) p.onZug({ figur: { id: f.id, x: f.x, y: f.y } });
+    }
+  };
+  /** Doppelklick auf eine Tür: öffnen/schließen (Spielleitung) */
+  const doppelklick = (e: RMouseEvent<SVGSVGElement>) => {
+    if (p.nurLesen) return;
+    // Wegen setPointerCapture zielt der Doppelklick auf die Fläche selbst: Element unter dem Zeiger suchen
+    const id = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-stempel]')?.getAttribute('data-stempel');
+    const s = id ? daten.stempel.find((x) => x.id === id) : undefined;
+    if (s && stempelArt(s.art)?.gruppe === 'tuer') stempelAendern(s.id, { offen: s.offen ? undefined : true });
   };
 
   // ---------- Eigene Stempel ----------
@@ -415,22 +532,23 @@ export default function Gefechtskarte(p: Props) {
   // ---------- Export ----------
   const geheim = useMemo(() => geheimPruefer(p.cards), [p.cards]);
   const fuerSpieler = (d: GefechtsDaten) => gefechtsDaten(schwaerzen(ohneNurDm(d), geheim));
-  const mitDm = useMemo(() => !p.nurLesen && JSON.stringify(fuerSpieler(daten)) !== JSON.stringify(gefechtsDaten(daten)), [p.nurLesen, daten, geheim]); // eslint-disable-line react-hooks/exhaustive-deps
+  const mitDm = useMemo(() => !p.nurLesen && (daten.sicht || JSON.stringify(fuerSpieler(daten)) !== JSON.stringify(gefechtsDaten(daten))), [p.nurLesen, daten, geheim]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const pngExport = async (spieler = false) => {
     const d = spieler ? fuerSpieler(daten) : daten;
     // Hochgeladene Stempel als data:-URL, sonst fehlen sie im Bild
     const urls = new Map<string, string>();
     try {
-      for (const e of d.eigene) urls.set(e.bild, await alsDataUrlVon(api.bildUrl(p.welt, e.bild)));
+      const dateien = new Set([...d.eigene.map((e) => e.bild), ...d.figuren.flatMap((f) => (f.bild ? [f.bild] : []))]);
+      for (const b of dateien) urls.set(b, await alsDataUrlVon(api.bildUrl(p.welt, b)));
     } catch (err) {
       p.onFehler(err);
     }
-    flushSync(() => setExportDaten(d));
+    flushSync(() => setExportDaten({ d, nebel: spieler }));
     const kopie = exportSvg.current!.cloneNode(true) as SVGSVGElement;
     flushSync(() => setExportDaten(null));
     kopie.querySelectorAll('image').forEach((img) => {
-      const datei = d.eigene.find((e) => img.getAttribute('href') === api.bildUrl(p.welt, e.bild))?.bild;
+      const datei = [...urls.keys()].find((b) => img.getAttribute('href') === api.bildUrl(p.welt, b));
       if (datei && urls.has(datei)) img.setAttribute('href', urls.get(datei)!);
     });
     const faktor = 2;
@@ -479,12 +597,110 @@ export default function Gefechtskarte(p: Props) {
   const bildUrl = useCallback((datei: string) => api.bildUrl(p.welt, datei), [p.welt]);
   const pfad = useMemo(() => rasterPfad(daten.breite, daten.hoehe), [daten.breite, daten.hoehe]);
   const folge = useMemo(() => zeichenFolge(daten), [daten]);
+  // ---------- Sicht (N10) ----------
+  const bogenDaten = useCallback((id: string) => p.dokumente?.find((x) => x.id === id && x.art === 'charakterbogen5e')?.daten, [p.dokumente]);
+  const spielerModus = !!p.nurLesen && !!p.spielerId;
+  /** Wessen Sicht gilt: Spieler = eigene Figuren (ohne eigene: alle), Vorschau = alle, Editor = „Ansicht wie“ */
+  const blickIds = useMemo(() => {
+    if (!daten.sicht) return null;
+    if (p.nurLesen) {
+      const eigene = p.spielerId ? daten.figuren.filter((f) => f.spieler === p.spielerId) : [];
+      return (eigene.length ? eigene : daten.figuren).map((f) => f.id);
+    }
+    if (!ansichtWie) return null;
+    return ansichtWie === '*' ? daten.figuren.map((f) => f.id) : daten.figuren.some((f) => f.id === ansichtWie) ? [ansichtWie] : null;
+  }, [daten.sicht, daten.figuren, p.nurLesen, p.spielerId, ansichtWie]);
+  const sichtEingabe = useMemo(
+    () => (daten.sicht ? sichtKarte(daten, bogenDaten) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [daten.sicht, daten.stempel, daten.lichter, daten.figuren, daten.grundlicht, daten.breite, daten.hoehe, bogenDaten],
+  );
+  const licht = useMemo(() => (sichtEingabe ? beleuchtung(sichtEingabe) : null), [sichtEingabe]);
+  const blick = useMemo(() => {
+    if (!sichtEingabe || !licht || !blickIds) return null;
+    const augen = daten.figuren.filter((f) => blickIds.includes(f.id)).map((f) => augeVon(f, bogenDaten));
+    return sichtFelder(sichtEingabe, augen, licht);
+  }, [sichtEingabe, licht, blickIds, daten.figuren, bogenDaten]);
+  // Editor: was alle Figuren sehen, gilt als erkundet (ohne Rückgängig-Schritt, wird mitgespeichert)
+  const partyBlick = useMemo(
+    () => (!p.nurLesen && sichtEingabe && licht && daten.figuren.length ? sichtFelder(sichtEingabe, daten.figuren.map((f) => augeVon(f, bogenDaten)), licht) : null),
+    [p.nurLesen, sichtEingabe, licht, daten.figuren, bogenDaten],
+  );
+  useEffect(() => {
+    if (!partyBlick) return;
+    setDaten((d) => {
+      const neu = erkundetErgaenzen(d.erkundet, partyBlick.keys());
+      return neu ? { ...d, erkundet: neu } : d;
+    });
+  }, [partyBlick]);
+  // Spieltisch: neu Gesehenes an den Server melden (kurz gesammelt)
+  const gemeldet = useRef({ stand: -1, felder: new Set<string>() });
+  useEffect(() => {
+    if (!spielerModus || !blick || !p.onZug) return;
+    if (gemeldet.current.stand !== daten.erkundetStand) gemeldet.current = { stand: daten.erkundetStand, felder: new Set() };
+    const bekannt = new Set(daten.erkundet);
+    const neu = [...blick.keys()].filter((s) => !bekannt.has(s) && !gemeldet.current.felder.has(s));
+    if (!neu.length) return;
+    const uhr = setTimeout(() => {
+      neu.forEach((s) => gemeldet.current.felder.add(s));
+      p.onZug?.({ erkundet: neu });
+    }, 400);
+    return () => clearTimeout(uhr);
+  }, [spielerModus, blick, daten.erkundet, daten.erkundetStand]); // eslint-disable-line react-hooks/exhaustive-deps
+  const erkundet = useMemo(() => (blick ? new Set([...daten.erkundet, ...blick.keys()]) : null), [blick, daten.erkundet]);
+  const siehtFeld = (pt: Punkt) => !blick || blick.has(feldVon(pt, LAYOUT));
+  const sichtbareFiguren = daten.figuren.filter((f) => !blick || siehtFeld(f) || blickIds?.includes(f.id) || (!!p.spielerId && f.spieler === p.spielerId));
+  const sichtbareLichter = daten.lichter.filter((l) => (p.nurLesen ? l.an : true) && siehtFeld(l));
+
+  // Editor: Spielerliste für die Zuordnung; Figuren, die Spieler gezogen haben, vom Server übernehmen
+  useEffect(() => {
+    if (!p.nurLesen) api.spieler(p.welt).then((l) => setSpielerListe(l.map((s) => ({ id: s.id, name: s.name }))), () => {});
+  }, [p.nurLesen, p.welt]);
+  const mitSpielerFiguren = !p.nurLesen && daten.figuren.some((f) => f.spieler);
+  useEffect(() => {
+    if (!mitSpielerFiguren) return;
+    let aus = false;
+    let uhr = 0;
+    const holen = async () => {
+      if (document.visibilityState === 'visible') {
+        try {
+          const t = await api.tisch(p.welt);
+          if (!aus && t.dokument && t.dokument.id === p.dokument.id) {
+            const server = gefechtsDaten(t.dokument.daten);
+            setDaten((d) => vomServerMischen(d, server) ?? d);
+          }
+        } catch {
+          /* nächster Takt */
+        }
+      }
+      if (!aus) uhr = window.setTimeout(holen, 3000);
+    };
+    uhr = window.setTimeout(holen, 3000);
+    return () => {
+      aus = true;
+      window.clearTimeout(uhr);
+    };
+  }, [mitSpielerFiguren, p.welt, p.dokument.id]);
+
   const mausFeld = maus ? pixelZuHex(maus, LAYOUT) : null;
   const mausImRaster = mausFeld && imRaster(mausFeld, daten.breite, daten.hoehe);
   const inv = 1 / sicht.k;
 
   const geist = (() => {
     if (werkzeug !== 'setzen' || !setzArt || !maus) return null;
+    if (setzArt === FIGUR || setzArt.startsWith(LICHT)) {
+      const m = mitteLage(maus);
+      const art = lichtArt(setzArt.slice(LICHT.length));
+      return (
+        <g className="gk-geist" pointerEvents="none">
+          {setzArt === FIGUR ? (
+            <FigurSvg f={{ id: 'geist', name: `Figur ${daten.figuren.length + 1}`, ...m, groesse: 1, farbe: FIGUR_FARBEN[daten.figuren.length % FIGUR_FARBEN.length] }} bildUrl={bildUrl} />
+          ) : (
+            <LichtSvg l={{ id: 'geist', art: art?.id ?? 'eigen', ...m, hell: art?.hell ?? 20, daemmrig: art?.daemmrig ?? 40, an: true }} markiert />
+          )}
+        </g>
+      );
+    }
     const lage = einrastLage(setzArt, maus, vorgabe.drehung);
     const s: GkStempel = { id: 'geist', art: setzArt, ...lage, skala: vorgabe.skala, ebene: '', farbe: vorgabe.farbe };
     return (
@@ -535,9 +751,34 @@ export default function Gefechtskarte(p: Props) {
           <button onClick={wiederholen} title="Wiederholen (Strg+Y)">
             ↷
           </button>
-          <button onClick={() => setEinstellungen((x) => !x)} className={einstellungen ? 'aktiv' : ''} title="Größe, Boden, Raster und Ebenen">
+          <button
+            onClick={() => {
+              setEinstellungen((x) => !x);
+              setSichtPanel(false);
+            }}
+            className={einstellungen ? 'aktiv' : ''}
+            title="Größe, Boden, Raster und Ebenen"
+          >
             ⚙️ Karte
           </button>
+          <button
+            onClick={() => {
+              setSichtPanel((x) => !x);
+              setEinstellungen(false);
+            }}
+            className={sichtPanel ? 'aktiv' : ''}
+            title="Sicht der Figuren: Nebel, Grundhelligkeit, Ansicht wie eine Figur"
+          >
+            👁 Sicht{daten.sicht ? ' an' : ''}
+          </button>
+          {daten.sicht && ansichtWie && (
+            <span className="gk-ansicht-hinweis" title="So sieht es am Spieltisch aus">
+              Ansicht: {ansichtWie === '*' ? 'alle Figuren' : (daten.figuren.find((f) => f.id === ansichtWie)?.name ?? '?')}
+              <button onClick={() => setAnsichtWie('')} title="Wieder alles zeigen">
+                ✕
+              </button>
+            </span>
+          )}
           <button onClick={() => void pngExport()} title="Als PNG-Bild speichern – mit allem, auch „nur DM“">
             🖼️ PNG
           </button>
@@ -563,6 +804,7 @@ export default function Gefechtskarte(p: Props) {
           onPointerUp={loslassen}
           onPointerCancel={loslassen}
           onPointerLeave={() => setMaus(null)}
+          onDoubleClick={doppelklick}
           onContextMenu={(e) => {
             if (werkzeug === 'setzen') {
               e.preventDefault();
@@ -576,10 +818,25 @@ export default function Gefechtskarte(p: Props) {
             {mausFeld && mausImRaster && werkzeug !== 'hand' && !p.nurLesen && (
               <path className="gk-feld-hover" d={hexPfad(mausFeld, LAYOUT)} strokeWidth={2 * inv} pointerEvents="none" />
             )}
-            {folge.map((s) => (
-              <g key={s.id} data-stempel={s.id} className={'gk-stempel' + (s.nurDm ? ' gk-nurdm' : '')}>
-                <StempelSvg s={s} eigene={daten.eigene} bildUrl={bildUrl} />
-              </g>
+            {folge
+              .filter((s) => !blick || !istGegner(s.art) || siehtFeld(s))
+              .map((s) => (
+                <g key={s.id} data-stempel={s.id} className={'gk-stempel' + (s.nurDm ? ' gk-nurdm' : '')}>
+                  <StempelSvg s={s} eigene={daten.eigene} bildUrl={bildUrl} />
+                </g>
+              ))}
+            {sichtbareLichter.map((l) => (
+              <LichtSvg key={l.id} l={l} markiert={!p.nurLesen && l.id === auswahl} />
+            ))}
+            {blick && erkundet && <NebelSvg breite={daten.breite} hoehe={daten.hoehe} sicht={blick} erkundet={erkundet} />}
+            {sichtbareFiguren.map((f) => (
+              <FigurSvg
+                key={f.id}
+                f={f}
+                bildUrl={bildUrl}
+                markiert={!p.nurLesen && f.id === auswahl}
+                eigen={spielerModus && f.spieler === p.spielerId}
+              />
             ))}
             {gewaehlt && ebeneSichtbar(gewaehlt.ebene) && !p.nurLesen && auswahlRahmen(gewaehlt)}
             {messFelder.length > 0 && (
@@ -599,8 +856,8 @@ export default function Gefechtskarte(p: Props) {
         </svg>
         {/* Nur für den PNG-Export: sauber ohne Auswahl, Hover und Messung */}
         {exportDaten && (
-          <svg ref={exportSvg} className="gk-export" viewBox={`0 0 ${kartenPixel(exportDaten).b} ${kartenPixel(exportDaten).h}`}>
-            <GefechtsSvgInhalt d={exportDaten} bildUrl={bildUrl} />
+          <svg ref={exportSvg} className="gk-export" viewBox={`0 0 ${kartenPixel(exportDaten.d).b} ${kartenPixel(exportDaten.d).h}`}>
+            <GefechtsSvgInhalt d={exportDaten.d} bildUrl={bildUrl} nebel={exportDaten.nebel} />
           </svg>
         )}
 
@@ -620,6 +877,21 @@ export default function Gefechtskarte(p: Props) {
                 <input type="checkbox" checked={einrasten} onChange={(e) => setEinrasten(e.target.checked)} /> Einrasten
               </label>
             </div>
+            <section>
+              <h4>Figuren & Licht</h4>
+              <div className="gk-kacheln">
+                <button className={setzArt === FIGUR ? 'aktiv' : ''} onClick={() => artWaehlen(FIGUR)} title="Spielfigur setzen">
+                  <span className="gross gk-figur-kachel">●</span>
+                  <span>Figur</span>
+                </button>
+                {LICHT_ARTEN.map((l) => (
+                  <button key={l.id} className={setzArt === LICHT + l.id ? 'aktiv' : ''} onClick={() => artWaehlen(LICHT + l.id)} title={`${l.name} setzen (${l.hell}/${l.daemmrig} ft)`}>
+                    <span className="gross">{l.symbol}</span>
+                    <span>{l.name}</span>
+                  </button>
+                ))}
+              </div>
+            </section>
             {GRUPPEN.map((g) => (
               <section key={g.id}>
                 <h4>{g.name}</h4>
@@ -656,7 +928,12 @@ export default function Gefechtskarte(p: Props) {
           </aside>
         )}
 
-        {werkzeug === 'setzen' && setzArt && !p.nurLesen && (
+        {werkzeug === 'setzen' && setzArt && !p.nurLesen && (setzArt === FIGUR || setzArt.startsWith(LICHT)) && (
+          <div className="baum-hinweis gk-hinweis">
+            {setzArt === FIGUR ? 'Klick setzt eine Spielfigur auf die Feldmitte' : 'Klick setzt die Lichtquelle (mehrfach möglich)'} · Esc oder Rechtsklick beendet
+          </div>
+        )}
+        {werkzeug === 'setzen' && setzArt && !p.nurLesen && setzArt !== FIGUR && !setzArt.startsWith(LICHT) && (
           <div className="baum-hinweis gk-hinweis">
             {palettenArt?.einrasten === 'kante' && einrasten ? 'Klick setzt auf die nächste Feldkante' : 'Klick setzt den Stempel'} · R dreht um 60° · +/− Größe
             ({Math.round(vorgabe.skala * 100)} %) · Esc oder Rechtsklick beendet
@@ -679,6 +956,7 @@ export default function Gefechtskarte(p: Props) {
             <button className={werkzeug === 'messen' ? 'aktiv' : ''} onClick={() => werkzeugWaehlen('messen')} title="Entfernung in ft messen">
               📏
             </button>
+            {spielerModus && daten.figuren.some((f) => f.spieler === p.spielerId) && <span className="gk-lese-tipp">Eigene Figur ziehen, um sie zu bewegen</span>}
           </div>
         )}
 
@@ -771,7 +1049,47 @@ export default function Gefechtskarte(p: Props) {
           </aside>
         )}
 
-        {!p.nurLesen && gewaehlt && !einstellungen && (
+        {!p.nurLesen && sichtPanel && !einstellungen && (
+          <SichtPanel
+            daten={daten}
+            aendern={aendern}
+            ansichtWie={ansichtWie}
+            setAnsichtWie={setAnsichtWie}
+            bogenDaten={bogenDaten}
+            onWaehlen={(id) => {
+              setAuswahl(id);
+              setSichtPanel(false);
+            }}
+            onSchliessen={() => setSichtPanel(false)}
+          />
+        )}
+
+        {!p.nurLesen && gewaehlteFigur && !einstellungen && !sichtPanel && (
+          <FigurPanel
+            key={gewaehlteFigur.id}
+            f={gewaehlteFigur}
+            aendern={(a) => figurAendern(gewaehlteFigur.id, a)}
+            spieler={spielerListe}
+            boegen={(p.dokumente ?? []).filter((x) => x.art === 'charakterbogen5e')}
+            bogenDaten={bogenDaten}
+            onBildHochladen={async (datei) => {
+              try {
+                return (await api.bildHochladen(p.welt, datei.name, await alsDataUrl(datei))).datei;
+              } catch (err) {
+                p.onFehler(err);
+                throw err;
+              }
+            }}
+            onEntfernen={entfernen}
+            onSchliessen={() => setAuswahl(null)}
+          />
+        )}
+
+        {!p.nurLesen && gewaehltesLicht && !einstellungen && !sichtPanel && (
+          <LichtPanel l={gewaehltesLicht} aendern={(a) => lichtAendern(gewaehltesLicht.id, a)} onEntfernen={entfernen} onSchliessen={() => setAuswahl(null)} />
+        )}
+
+        {!p.nurLesen && gewaehlt && !einstellungen && !sichtPanel && (
           <aside className="gk-panel">
             <div className="gk-panel-kopf">
               <h3>{stempelName({ ...gewaehlt, name: undefined }, daten.eigene)}</h3>
