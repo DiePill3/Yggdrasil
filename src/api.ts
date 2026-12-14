@@ -109,6 +109,10 @@ export const api = {
   tischZeigen: (welt: string, gezeigt: string | null) => call<Tisch>('PUT', `${w(welt)}/tisch`, { gezeigt }),
   /** Nur Spieler: der eigene 5e-Charakterbogen (gespeichert wird mit dokumentSpeichern, der Server prüft die Zuordnung) */
   meinBogen: (welt: string) => call<{ bogen: Dokument | null }>('GET', `${w(welt)}/bogen`),
+  // Wurfprotokoll (N5.d): alle lesen und würfeln, nur die Spielleitung leert es
+  wuerfe: (welt: string) => call<ProtokollWurf[]>('GET', `${w(welt)}/wuerfe`),
+  wurfMelden: (welt: string, wurf: WurfMeldung) => call<ProtokollWurf>('POST', `${w(welt)}/wuerfe`, wurf),
+  wuerfeLeeren: (welt: string) => call<{ ok: true }>('DELETE', `${w(welt)}/wuerfe`),
   // Arbeitsfläche: Ordner und Papierkorb
   ordnerUmbenennen: (welt: string, von: string, nach: string) =>
     call<{ pfad: string }>('PATCH', `${w(welt)}/ordner`, { von, nach }),
@@ -120,6 +124,27 @@ export const api = {
   endgueltigLoeschen: (welt: string, name?: string) =>
     call<{ ok: true }>('DELETE', `${w(welt)}/papierkorb${name ? '?name=' + encodeURIComponent(name) : ''}`),
 };
+
+/** Ein Wurf, wie ihn der Browser an das Protokoll meldet */
+export interface WurfMeldung {
+  ausdruck: string;
+  titel?: string;
+  /** Einzelwürfe als Text, z. B. „[17 ~4~] + 5“ */
+  einzeln: string;
+  art: 'normal' | 'vorteil' | 'nachteil';
+  summe: number;
+  krit?: 'erfolg' | 'patzer';
+  /** nur Spielleitung: Spieler sehen den Wurf nicht */
+  verdeckt?: boolean;
+}
+
+/** Eintrag im gemeinsamen Wurfprotokoll (Name und Zeit setzt der Server) */
+export interface ProtokollWurf extends WurfMeldung {
+  id: string;
+  zeit: number;
+  wer: string;
+  dm: boolean;
+}
 
 export interface Tisch {
   /** ID des gezeigten Werkzeug-Dokuments oder null */

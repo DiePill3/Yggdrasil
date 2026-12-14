@@ -1,9 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import type { Card, Dokument } from '../types';
 import type { Resolve } from '../links';
 import type { Angriff, Attr, Charakterbogen, Gegenstand, Zauber } from '../dnd5e';
 import { ATTRIBUTE, FERTIGKEITEN, attrKurz, bogenWerte, charakterbogen, mitVorzeichen, neueId, uebungsbonusFuerStufe } from '../dnd5e';
 import { KarteVerknuepfung, UebungsKnopf, WerkzeugKopf, Zahl, useAutoSpeichern } from './Werkzeug5e';
+import { artAusKlick, w20Mit, wurfAmAnfang, wurfAnfordern } from '../wuerfel';
 
 interface Props {
   welt: string;
@@ -16,6 +17,24 @@ interface Props {
   onLoeschen?: () => void;
   /** Spieltisch (N4): Titel und Karten-Verknüpfung legt die Spielleitung fest, der Spieler pflegt den Rest */
   spieler?: boolean;
+}
+
+/**
+ * Anklickbarer Wert (N5.c): würfelt über die Würfelleiste (Wuerfel.tsx). Ohne `ausdruck` ein W20 mit `mod`.
+ * Umschalt = Vorteil, Strg/Alt = Nachteil, sonst gilt die Einstellung der Würfelleiste.
+ */
+function Wurf(p: { mod?: number; ausdruck?: string; titel: string; className?: string; children: ReactNode }) {
+  const ausdruck = p.ausdruck ?? w20Mit(p.mod ?? 0);
+  return (
+    <button
+      type="button"
+      className={'fe-wuerfelbar' + (p.className ? ' ' + p.className : '')}
+      title={`${p.titel}: ${ausdruck} würfeln${p.ausdruck ? '' : ' (Umschalt: Vorteil, Strg: Nachteil)'}`}
+      onClick={(e) => wurfAnfordern({ ausdruck, titel: p.titel, art: p.ausdruck ? undefined : artAusKlick(e) })}
+    >
+      {p.children}
+    </button>
+  );
 }
 
 const GRAD_NAME = (g: number) => (g === 0 ? 'Zaubertricks' : `Grad ${g}`);
@@ -37,6 +56,9 @@ export default function Charakterbogen5e(p: Props) {
       ...x,
       [k]: teil === null ? x[k].filter((e) => e.id !== id) : x[k].map((e) => (e.id === id ? { ...e, ...teil } : e)),
     }));
+
+  /** Titel im Wurfprotokoll: „Name: Heimlichkeit“ */
+  const wt = (was: string) => (b.name.trim() ? `${b.name.trim()}: ${was}` : was);
 
   const tpAnteil = b.tpMax > 0 ? Math.max(0, Math.min(1, b.tpAktuell / b.tpMax)) : 0;
   const zauberNachGrad = Array.from({ length: 10 }, (_, g) => b.zauber.filter((z) => z.grad === g));
@@ -109,7 +131,9 @@ export default function Charakterbogen5e(p: Props) {
                   {ATTRIBUTE.map((a) => (
                     <div key={a.id} className="fe-attr" title={a.name}>
                       <div className="fe-attr-name">{a.name}</div>
-                      <div className="fe-attr-mod">{mitVorzeichen(w.mod[a.id])}</div>
+                      <Wurf className="fe-attr-mod" mod={w.mod[a.id]} titel={wt(`${a.name}-Probe`)}>
+                        {mitVorzeichen(w.mod[a.id])}
+                      </Wurf>
                       <Zahl className="fe-attr-wert" wert={b.attribute[a.id]} min={1} max={30} onAendern={(n) => setAttr(a.id, n ?? 10)} />
                     </div>
                   ))}
@@ -137,7 +161,9 @@ export default function Charakterbogen5e(p: Props) {
                         set('rettungswuerfe', s ? [...b.rettungswuerfe, a.id] : b.rettungswuerfe.filter((x) => x !== a.id))
                       }
                     />
-                    <span className="fe-wurf-wert">{mitVorzeichen(w.rettung[a.id])}</span>
+                    <Wurf className="fe-wurf-wert" mod={w.rettung[a.id]} titel={wt(`Rettungswurf ${a.name}`)}>
+                      {mitVorzeichen(w.rettung[a.id])}
+                    </Wurf>
                     <span>{a.name}</span>
                   </div>
                 ))}
@@ -158,7 +184,9 @@ export default function Charakterbogen5e(p: Props) {
                         set('fertigkeiten', neu);
                       }}
                     />
-                    <span className="fe-wurf-wert">{mitVorzeichen(w.fertigkeit[f.id])}</span>
+                    <Wurf className="fe-wurf-wert" mod={w.fertigkeit[f.id]} titel={wt(f.name)}>
+                      {mitVorzeichen(w.fertigkeit[f.id])}
+                    </Wurf>
                     <span>
                       {f.name} <span className="fe-leise">({attrKurz(f.attr)})</span>
                     </span>
@@ -190,7 +218,9 @@ export default function Charakterbogen5e(p: Props) {
                   </div>
                   <div className="fe-box" title={`GE-Modifikator ${mitVorzeichen(w.mod.ge)} + Zusatz`}>
                     <span>Initiative</span>
-                    <strong>{mitVorzeichen(w.initiative)}</strong>
+                    <Wurf mod={w.initiative} titel={wt('Initiative')}>
+                      <strong>{mitVorzeichen(w.initiative)}</strong>
+                    </Wurf>
                     <label className="fe-zusatz">
                       Zusatz <Zahl wert={b.initiativeBonus} onAendern={(n) => set('initiativeBonus', n ?? 0)} />
                     </label>
@@ -270,7 +300,7 @@ export default function Charakterbogen5e(p: Props) {
                 </h3>
                 {!b.angriffe.length && <p className="fe-hinweis">Noch keine Angriffe.</p>}
                 {b.angriffe.map((a) => (
-                  <AngriffZeile key={a.id} a={a} werte={w.angriff(a)} onAendern={(t) => listeAendern('angriffe', a.id, t)} />
+                  <AngriffZeile key={a.id} a={a} werte={w.angriff(a)} titel={wt(a.name.trim() || 'Angriff')} onAendern={(t) => listeAendern('angriffe', a.id, t)} />
                 ))}
               </section>
 
@@ -317,7 +347,13 @@ export default function Charakterbogen5e(p: Props) {
                   </div>
                   <div className="fe-box" title="Übungsbonus + Modifikator">
                     <span>Zauberangriff</span>
-                    <strong>{w.zauberAngriff === undefined ? '–' : mitVorzeichen(w.zauberAngriff)}</strong>
+                    {w.zauberAngriff === undefined ? (
+                      <strong>–</strong>
+                    ) : (
+                      <Wurf mod={w.zauberAngriff} titel={wt('Zauberangriff')}>
+                        <strong>{mitVorzeichen(w.zauberAngriff)}</strong>
+                      </Wurf>
+                    )}
                   </div>
                 </div>
 
@@ -429,19 +465,28 @@ function Punkte(p: { anzahl: number; max?: number; klasse: string; titel: string
 function AngriffZeile(p: {
   a: Angriff;
   werte: { treffer: number; schaden: string };
+  /** Titel im Wurfprotokoll */
+  titel: string;
   onAendern: (t: Partial<Angriff> | null) => void;
 }) {
   const { a } = p;
+  const schadenWurf = wurfAmAnfang(p.werte.schaden);
   return (
     <div className="fe-angriff">
       <div className="fe-angriff-kopf">
         <input className="fe-angriff-name" value={a.name} placeholder="Waffe oder Angriff" onChange={(e) => p.onAendern({ name: e.target.value })} />
-        <strong className="fe-angriff-treffer" title="Angriffsbonus">
-          {mitVorzeichen(p.werte.treffer)}
-        </strong>
-        <span className="fe-angriff-schaden" title="Schaden">
-          {p.werte.schaden || '–'}
-        </span>
+        <Wurf className="fe-angriff-treffer" mod={p.werte.treffer} titel={`${p.titel} – Angriff`}>
+          <strong>{mitVorzeichen(p.werte.treffer)}</strong>
+        </Wurf>
+        {schadenWurf ? (
+          <Wurf className="fe-angriff-schaden" ausdruck={schadenWurf} titel={`${p.titel} – Schaden`}>
+            {p.werte.schaden}
+          </Wurf>
+        ) : (
+          <span className="fe-angriff-schaden" title="Schaden">
+            {p.werte.schaden || '–'}
+          </span>
+        )}
         <button className="mini" onClick={() => p.onAendern(null)} title="Angriff entfernen">
           ✕
         </button>

@@ -1,0 +1,61 @@
+/* Würfelleiste (N5): 🎲-Knopf unten rechts, Leiste darüber */
+.wf { position: fixed; right: 18px; bottom: 18px; z-index: 60; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; pointer-events: none; }
+.wf > * { pointer-events: auto; }
+
+.wf-knopf {
+  position: relative; width: 52px; height: 52px; border-radius: 50%; font-size: 1.6em; line-height: 1;
+  border: 1px solid var(--rand); background: var(--panel); box-shadow: 0 4px 16px rgba(0,0,0,.18); cursor: pointer;
+}
+.wf-knopf:hover, .wf-knopf.aktiv { border-color: var(--akzent); }
+.wf-zahl {
+  position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px;
+  background: var(--akzent); color: #fff; font-size: 12px; font-weight: 700; line-height: 20px;
+}
+
+.wf-leiste {
+  width: min(360px, calc(100vw - 36px)); max-height: min(560px, calc(100vh - 110px));
+  display: flex; flex-direction: column; gap: 8px; padding: 10px 12px;
+  background: var(--panel); border: 1px solid var(--rand); border-radius: 12px; box-shadow: 0 10px 34px rgba(0,0,0,.22);
+}
+.wf-kopfzeile { display: flex; align-items: center; gap: 8px; }
+.wf-kopfzeile b { flex: 1; }
+.wf-verdeckt { display: flex; align-items: center; gap: 4px; font-size: .85em; color: var(--leise); cursor: pointer; }
+
+.wf-knoepfe { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.wf-w { padding: 6px 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.wf-w20 { border-color: var(--akzent); color: var(--akzent); }
+
+.wf-art { display: flex; border: 1px solid var(--rand); border-radius: 8px; overflow: hidden; }
+.wf-art button { flex: 1; border: none; border-radius: 0; background: none; padding: 4px 0; font-size: .88em; color: var(--leise); }
+.wf-art button + button { border-left: 1px solid var(--rand); }
+.wf-art button.aktiv { background: var(--akzent-hell); color: var(--akzent); font-weight: 600; }
+
+.wf-eingabe { display: flex; gap: 6px; }
+.wf-eingabe input { flex: 1; min-width: 0; }
+.wf-fehler { margin: 0; font-size: .85em; color: var(--fehlt); }
+.wf-hinweis { margin: 0; font-size: .82em; color: var(--leise); }
+
+.wf-protokoll { list-style: none; margin: 0; padding: 0; overflow-y: auto; min-height: 0; flex: 1; border-top: 1px solid var(--rand); }
+.wf-protokoll li { padding: 6px 2px; border-bottom: 1px solid var(--rand); }
+.wf-protokoll li.wf-leer { color: var(--leise); font-size: .9em; border: none; }
+.wf-protokoll li.neu { animation: wf-neu 1.2s ease-out; }
+.wf-protokoll li.verdeckt { opacity: .8; }
+@keyframes wf-neu { from { background: var(--akzent-hell); } to { background: transparent; } }
+.wf-wer { display: flex; gap: 2px; font-size: .82em; color: var(--leise); }
+.wf-wer b { color: var(--text); }
+.wf-titel { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wf-wer time { margin-left: auto; padding-left: 8px; font-variant-numeric: tabular-nums; }
+.wf-zeile { display: flex; align-items: baseline; gap: 8px; }
+.wf-ausdruck { font-weight: 600; white-space: nowrap; }
+.wf-mit { font-weight: 400; color: var(--leise); font-size: .88em; }
+.wf-einzeln { flex: 1; color: var(--leise); font-size: .88em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.wf-einzeln s { opacity: .6; }
+.wf-summe { font-size: 1.35em; min-width: 2em; text-align: right; font-variant-numeric: tabular-nums; }
+.erfolg .wf-summe { color: #2f8a4a; }
+.patzer .wf-summe { color: var(--fehlt); }
+.wf-leeren { align-self: flex-end; font-size: .82em; }
+
+@media (max-width: 600px) {
+  .wf { right: 10px; bottom: 10px; }
+}
+@media print { .wf { display: none; } }

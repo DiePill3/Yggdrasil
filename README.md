@@ -98,6 +98,13 @@ als „…“. Ist die Karte vor dem Wiki verborgen, sehen Spieler sie nicht (�
 Ebenen (🔓/🔒) und einzelne Einträge („🔒 Nur für die Spielleitung“) lassen sich als „nur DM“ markieren: Spieler, Wiki
 und Export sehen sie nicht, im Werkzeug erscheinen sie halb durchsichtig. Der PNG-Export des Kartenmalers enthält sie.
 
+**Würfeln.** Der 🎲-Knopf unten rechts (am Spieltisch und auf der Arbeitsfläche) öffnet die Würfelleiste: Knöpfe für
+w4 bis w100, ein Feld für Ausdrücke wie `1w20+5`, `2W6+3`, `d8` oder `1w20+2 vorteil` und eine Wahl Nachteil/Normal/Vorteil
+für W20-Würfe. Im 5e-Charakterbogen würfelt ein Klick auf Attributsmodifikator, Rettungswurf, Fertigkeit, Initiative,
+Angriffsbonus oder Schaden mit dem passenden Modifikator (Umschalt = Vorteil, Strg = Nachteil). Alle Würfe landen in
+einem gemeinsamen Protokoll, das alle am Tisch sehen; die Spielleitung kann verdeckt würfeln und das Protokoll leeren.
+Das Protokoll lebt nur, solange der Server läuft.
+
 ## Funktionen
 
 ### Arbeitsfläche

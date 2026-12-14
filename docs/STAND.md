@@ -32,7 +32,8 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | Weitere Importformate, Daggerheart, Call of Cthulhu | M1–M3 | ⬜ |
 | Eigener Charakterbogen und Gegenstände am Spieltisch | N4 | ✅ |
 | Verschachtelte Karten (Land › Dorf › Haus), auch am Spieltisch | N6 | ✅ |
-| Spieltisch-Ausbau: Würfeln, Stempel, 3D, Brücken, Sicht, Editor-Darstellung | N5, N7–N11 | ⬜ |
+| Würfeln mit gemeinsamem Wurfprotokoll, auch aus dem 5e-Bogen | N5 | ✅ |
+| Spieltisch-Ausbau: Stempel, 3D, Brücken, Sicht, Editor-Darstellung | N7–N11 | ⬜ |
 | Kartenmaler schöner, Ortsgrafiken | N12 | ⬜ |
 
 ## 2. Aufbau
@@ -59,6 +60,7 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | `src/sichtbarkeit.mjs` (+ `.d.mts`) | Sichtbarkeitsregeln für Wiki, Export, Spieltisch und Server (eine Datei, läuft in Vite und Node) |
 | `src/wiki.ts`, `src/wikiExport.ts` | Wiki-Hilfen (Adresse, Markdown, Suche) auf Basis von `sichtbarkeit.mjs`, statischer Export |
 | `src/spiel.ts` | Spieltisch-Adresse, Einladungslink |
+| `src/wuerfel.ts`, `components/Wuerfel.tsx`, `server/wuerfe.mjs` | Würfelausdrücke lesen und würfeln, 🎲-Würfelleiste, Wurfprotokoll im Arbeitsspeicher des Servers |
 | `src/verschachtelt.ts`, `components/Verschachtelt.tsx` | Verschachtelte Karten: Ziele, Elternkette, Brotkrumen, Auswahl „Führt zu Karte …“, Hineinzoomen |
 | `src/baum.ts`, `zeitstrahl.ts`, `bildkarte.ts`, `leinwand.ts`, `kartenmaler.ts`, `dnd5e.ts`, `graph.ts` | Datenmodell und Rechenlogik je Werkzeug |
 | `src/vorlagen.ts`, `abschnitte.ts`, `links.ts`, `eigeneTypen.ts`, `arbeitsflaeche.ts` | Kartenvorlagen, `## `-Abschnitte, `[[Wikilinks]]`, eigene Typen, Arbeitsflächen-Hilfen |
@@ -100,6 +102,7 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 | `…/spieler` | GET, PUT, DELETE `?id=` | Spieler verwalten (nur Spielleitung; `neuerSchluessel: true` macht den alten Link ungültig) |
 | `…/tisch` | GET, PUT | gezeigte Karte: Spielleitung setzt sie, Spieler bekommen das gefilterte Dokument oder `gezeigt: null` |
 | `…/bogen` | GET | nur Spieler: der eigene 5e-Charakterbogen `{bogen}`; speichern per `PUT …/dokumente`, der Server prüft die Zuordnung |
+| `…/wuerfe` | GET, POST, DELETE | Wurfprotokoll lesen (Spieler ohne verdeckte Würfe), Wurf eintragen, leeren (nur Spielleitung) |
 | `…/export` | POST | Wiki-Export schreiben |
 
 ## 5. Zugang, Rollen und Spieltisch (N1–N4)
@@ -126,6 +129,9 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
   Der Server speichert für Spieler nur genau diesen Bogen und nur dessen Werte; Titel und Verknüpfung bleiben bei der
   Spielleitung. Freigegebene Karten mit „Besitzer“ = eigener Charakter stehen als „Gegenstände im Besitz“ über dem Bogen
   und unter der eigenen Charakter-Karte. Umbenennen einer zugeordneten Karte oder eines Bogens zieht die Zuordnung mit.
+- **Würfeln (N5):** Der 🎲-Knopf unten rechts (Spieltisch und Arbeitsfläche) öffnet die Würfelleiste. Gewürfelt wird im
+  Browser, das Ergebnis geht an `…/wuerfe`; der Server setzt Name und Zeit, hält die letzten 100 Würfe je Welt im
+  Arbeitsspeicher und gibt Spielern verdeckte Würfe der Spielleitung nicht heraus. Alle fragen alle 3 s nach.
 - **Eine Stelle für die Regeln:** `src/sichtbarkeit.mjs` (reines JavaScript, Typen in `sichtbarkeit.d.mts`) nutzen
   der Server (`weltFuerSpieler`) und der Browser (`wikiKarten`, `wikiDokumente` in `src/wiki.ts`) gleichermaßen.
   Wiki, Export und die Spieltisch-Vorschau der Spielleitung schwärzen dadurch Namen verborgener Karten wie der Server.
@@ -175,6 +181,7 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 - **L9:** Nach 401 warten Anfragen auf die Neuanmeldung und gehen dann noch einmal raus (Papierkorb lädt weiter, Speichern geht nicht verloren).
 - **L8:** Sichtbarkeitsregeln stehen nur noch in `src/sichtbarkeit.mjs` (Browser und Server); Wiki, Export und Spieltisch-Vorschau schwärzen Namen verborgener Karten wie der Server.
 - **N4:** Spieler sehen und pflegen ihren zugeordneten 5e-Bogen am Spieltisch (Server prüft die Zuordnung), dazu Gegenstand-Karten mit „Besitzer“ = eigener Charakter.
+- **N5:** Würfelausdrücke (`1w20+5`, `2W6`, `d8`, Vorteil/Nachteil), 🎲-Würfelleiste, Klick auf Werte im 5e-Bogen würfelt, gemeinsames Wurfprotokoll mit verdeckten Würfen der Spielleitung.
 
 ## 8. Bekannte Einschränkungen
 
@@ -183,5 +190,6 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 - Die Hilfsmodule der Werkzeuge bleiben im Start-Chunk, weil die Kartenansicht sie braucht.
 - Bearbeiten Spieler und Spielleitung denselben Bogen gleichzeitig, gewinnt der zuletzt gespeicherte Stand.
 - Am Spieltisch erscheinen Änderungen an der gezeigten Karte nach bis zu ~6 s; es lässt sich nur eine Karte gleichzeitig zeigen.
+- Gewürfelt wird im Browser, nicht auf dem Server: Wer die Entwicklerwerkzeuge bedient, kann Ergebnisse fälschen. Das Wurfprotokoll ist nach einem Neustart des Servers leer.
 - Der Spieltisch zeigt Karten als flache Vorschau statt in der Darstellung des Editors (N11). Der PNG-Export des Kartenmalers enthält auch „nur DM“-Inhalte.
 - Bewusst weggelassen: Konten im eigentlichen Sinn, Veröffentlichen über einen Dienst, Werkstatt für eigene Werkzeuge.

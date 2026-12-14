@@ -171,3 +171,10 @@
 .fe-wb-eintrag-name { font-style: italic; }
 .fe-wb-abschnitt { color: var(--wb-rot); font-variant: small-caps; font-weight: 400; font-size: 1.35em; margin: 14px 0 4px;
   border-bottom: 1px solid var(--wb-rot); padding-bottom: 1px; }
+
+/* Würfelbare Werte im 5e-Bogen (N5.c) */
+.fe-wuerfelbar {
+  border: none; background: none; padding: 0 3px; margin: 0; border-radius: 4px; cursor: pointer; line-height: inherit;
+}
+.fe-wuerfelbar:hover { background: var(--akzent-hell); color: var(--akzent); }
+.fe-wuerfelbar:focus-visible { outline: 2px solid var(--akzent); }

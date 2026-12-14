@@ -33,6 +33,7 @@ import {
 import { listePapierkorb, wiederherstellen, endgueltigLoeschen, ordnerUmbenennen, ordnerLoeschen } from './arbeitsflaeche.mjs';
 import { zugangLaden, zugangRoute, sitzung } from './zugang.mjs';
 import { spielerListe, spielerSpeichern, spielerLoeschen, spielerAnfrage, spielerUmziehen } from './spieler.mjs';
+import { wuerfeRoute } from './wuerfe.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DEV = process.argv.includes('--dev');
@@ -205,6 +206,8 @@ async function handleApi(req, res, url) {
       const { gezeigt } = await readBody(req);
       return send(res, 200, await tischSchreiben(world, gezeigt));
     }
+  } else if (sub === 'wuerfe') {
+    return wuerfeRoute(req, res, world, wer, { send, readBody }); // Wurfprotokoll (N5.d)
   } else if (sub === 'export' && req.method === 'POST') {
     const { dateien, bilder } = await readBody(req);
     return send(res, 200, { ordner: await exportWiki(world, dateien, bilder) });

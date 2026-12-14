@@ -21,6 +21,7 @@ import '../styles/bloecke.css';
 import '../styles/spieltisch.css';
 
 const Charakterbogen5e = lazy(() => import('./Charakterbogen5e'));
+const Wuerfel = lazy(() => import('./Wuerfel'));
 
 /** Adresse der gezeigten Karte: #/spiel/<Welt>/~karte (Karten-IDs beginnen nie mit „~“) */
 const TISCH_ID = '~karte';
@@ -273,6 +274,9 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
           {karte && karte.id === meinCharakter?.id && <MeinBesitz karten={besitz} href={href} />}
         </main>
       </div>
+      <Suspense fallback={null}>
+        <Wuerfel welt={welt} dm={!spieler} />
+      </Suspense>
     </div>
   );
 }

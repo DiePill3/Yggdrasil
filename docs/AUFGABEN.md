@@ -9,17 +9,11 @@ Stand: [STAND.md](STAND.md) · Erledigtes: [TECHNIK.md](TECHNIK.md) · Funktions
 - Test: `PORT=519x YGGDRASIL_DATA=<Scratch> npm run dev`, nie mit `welten/`. Nur Geändertes im Browser prüfen.
 - Fertig = `npx tsc --noEmit -p .` + `npm run build` fehlerfrei, getestet, BAUPLAN auf ✅, Eintrag hier löschen, Technik knapp in TECHNIK.md, Überblick in STAND.md nachziehen.
 - Nur eigene Texte/Grafiken, nichts von vvd. *Entscheidung durch Sean-Paul* = vor dem Start fragen.
-- Reihenfolge Spieltisch: N5 nach N4 (erledigt); N10 braucht N3 + N7; N11 braucht N3. N7–N9, N12 unabhängig.
+- Reihenfolge Spieltisch: N10 braucht N3 + N7; N11 braucht N3. N7–N9, N12 unabhängig.
 
 ## Funktionen
 - **M1 Importformate.** Vorbild `scripts/import-markdown.mjs` → `scripts/import-<format>.mjs`. Kandidat: Obsidian-Ordner (`.md`, `[[Links]]`, Bilder). Format: *Entscheidung durch Sean-Paul*.
 - **M2 Daggerheart-Bogen und -Gegner**, **M3 Call-of-Cthulhu-Bogen** (nach Bedarf). Vorbild `Charakterbogen5e.tsx`, `Wertblock5e.tsx`, `Werkzeug5e.tsx`, `fuenfe.css`.
-
-## N5 Würfeln
-- a: `src/wuerfel.ts`: `1w20+5`, `2W6`, `d`-Schreibweise, Vorteil/Nachteil.
-- b: `Wuerfel.tsx` + `wuerfel.css`: Knöpfe w4–w100, Eingabe, letzte Würfe; Spieltisch und DM.
-- c: Klick auf Fertigkeit/Rettungswurf/Angriff im 5e-Bogen würfelt mit Modifikator.
-- d (optional): gemeinsames Wurfprotokoll über Server, DM verdeckt.
 
 ## N7 Stempel (Wände, Türen, Möbel, Gegner …)
 - a: Ort festlegen – Leinwand oder neues Werkzeug „Gefechtskarte“ mit Raster. *Entscheidung durch Sean-Paul.*

@@ -1,0 +1,51 @@
+// Gemeinsames Wurfprotokoll am Spieltisch (N5.d): die letzten Würfe je Welt, nur im Arbeitsspeicher
+// (nach einem Neustart ist das Protokoll leer). Gewürfelt wird im Browser (src/wuerfel.ts), der Server
+// prüft nur die Form, setzt Name und Zeit und blendet verdeckte Würfe der Spielleitung für Spieler aus.
+import { HttpError, exists, worldDir } from './store.mjs';
+
+const MAX = 100;
+/** Welt → Würfe, neueste zuerst */
+const protokolle = new Map();
+let zaehler = 0;
+
+const text = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
+
+function eintragen(world, sitzung, body) {
+  const summe = Number(body?.summe);
+  const ausdruck = text(body?.ausdruck, 100).trim();
+  if (!ausdruck || !Number.isFinite(summe)) throw new HttpError(400, 'Ungültiger Wurf');
+  const dm = sitzung.rolle === 'dm';
+  const wurf = {
+    id: `${Date.now().toString(36)}-${(++zaehler).toString(36)}`,
+    zeit: Date.now(),
+    wer: dm ? 'Spielleitung' : sitzung.spieler.name,
+    dm,
+    ausdruck,
+    titel: text(body.titel, 80),
+    einzeln: text(body.einzeln, 400),
+    art: ['vorteil', 'nachteil'].includes(body.art) ? body.art : 'normal',
+    summe,
+    ...(body.krit === 'erfolg' || body.krit === 'patzer' ? { krit: body.krit } : {}),
+    // Verdeckt würfeln darf nur die Spielleitung
+    ...(dm && body.verdeckt ? { verdeckt: true } : {}),
+  };
+  const liste = protokolle.get(world) ?? [];
+  liste.unshift(wurf);
+  protokolle.set(world, liste.slice(0, MAX));
+  return wurf;
+}
+
+/** GET (für Spieler ohne verdeckte Würfe), POST (Wurf eintragen), DELETE (nur Spielleitung: Protokoll leeren) */
+export async function wuerfeRoute(req, res, world, sitzung, { send, readBody }) {
+  if (!(await exists(worldDir(world)))) throw new HttpError(404, 'Welt nicht gefunden');
+  if (req.method === 'GET') {
+    const liste = protokolle.get(world) ?? [];
+    return send(res, 200, sitzung.rolle === 'dm' ? liste : liste.filter((w) => !w.verdeckt));
+  }
+  if (req.method === 'POST') return send(res, 201, eintragen(world, sitzung, await readBody(req)));
+  if (req.method === 'DELETE' && sitzung.rolle === 'dm') {
+    protokolle.delete(world);
+    return send(res, 200, { ok: true });
+  }
+  throw new HttpError(sitzung.rolle === 'dm' ? 405 : 403, 'Nur die Spielleitung darf das');
+}

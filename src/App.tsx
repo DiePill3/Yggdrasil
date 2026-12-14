@@ -51,6 +51,7 @@ const Notizen = lazy(() => import('./components/Notizen'));
 const Charakterbogen5e = lazy(() => import('./components/Charakterbogen5e'));
 const Wertblock5e = lazy(() => import('./components/Wertblock5e'));
 const Kartenmaler = lazy(() => import('./components/Kartenmaler'));
+const Wuerfel = lazy(() => import('./components/Wuerfel'));
 
 const Laedt = () => (
   <div className="leer">
@@ -1181,6 +1182,11 @@ export default function App() {
           onWaehlen={verschiebenNach}
           onSchliessen={() => setVerschieben(null)}
         />
+      )}
+      {welt && (
+        <Suspense fallback={null}>
+          <Wuerfel welt={welt} dm />
+        </Suspense>
       )}
       {rueckgaengig && (
         <div className="rueckgaengig-leiste" role="status">

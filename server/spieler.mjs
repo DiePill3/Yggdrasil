@@ -4,6 +4,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { HttpError, worldDir, exists, loadWorld, listTypes, mediumInfo, tischLesen, saveDokument } from './store.mjs';
+import { wuerfeRoute } from './wuerfe.mjs';
 import { namensIndex, sichtbareWelt } from '../src/sichtbarkeit.mjs';
 
 const DATEI = '.spieler.json';
@@ -171,6 +172,7 @@ export async function spielerAnfrage(req, res, { world, sub, datei }, sitzung, {
     // Der eigene Bogen kommt ungefiltert (auch verborgen, Namen nicht geschwärzt): er gehört dem Spieler.
     return send(res, 200, { bogen: bogenFuerSpieler(await loadWorld(world), sitzung.spieler.charakter) });
   }
+  if (sub === 'wuerfe') return wuerfeRoute(req, res, world, sitzung, { send, readBody }); // Wurfprotokoll (N5.d)
   if (req.method === 'PUT' && sub === 'dokumente') {
     const { dokument } = await readBody(req);
     return send(res, 200, await bogenSpeichern(world, sitzung.spieler, dokument));
