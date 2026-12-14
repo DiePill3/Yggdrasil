@@ -11,9 +11,6 @@ Stand: [STAND.md](STAND.md) · Erledigtes: [TECHNIK.md](TECHNIK.md) · Funktions
 - Nur eigene Texte/Grafiken, nichts von vvd. *Entscheidung durch Sean-Paul* = vor dem Start fragen.
 - Reihenfolge Spieltisch: N4 → N5; N10 braucht N3 + N7; N11 braucht N3. N6–N9, N12 unabhängig.
 
-## Fehler
-- **L9 Anfrage nach Neuanmeldung wiederholen.** Nach 401 und erneuter Anmeldung bleibt die abgelehnte Anfrage hängen (Papierkorb „Lade …“, Leiste „Bitte anmelden“). Dateien: `src/api.ts`, `Anmelden.tsx`.
-
 ## Funktionen
 - **M1 Importformate.** Vorbild `scripts/import-markdown.mjs` → `scripts/import-<format>.mjs`. Kandidat: Obsidian-Ordner (`.md`, `[[Links]]`, Bilder). Format: *Entscheidung durch Sean-Paul*.
 - **M2 Daggerheart-Bogen und -Gegner**, **M3 Call-of-Cthulhu-Bogen** (nach Bedarf). Vorbild `Charakterbogen5e.tsx`, `Wertblock5e.tsx`, `Werkzeug5e.tsx`, `fuenfe.css`.

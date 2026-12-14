@@ -28,7 +28,7 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | Rollen Spielleitung/Spieler, Einladungslink, Spieltisch | N2 | ✅ |
 | Karte für Spieler freigeben, Ebenen und Einträge „nur DM“ | N3 | ✅ |
 | Sichtbarkeitsregeln nur einmal im Code | L8 | ✅ |
-| Anfrage nach Neuanmeldung wiederholen | L9 | ⬜ |
+| Anfrage nach Neuanmeldung wiederholen | L9 | ✅ |
 | Weitere Importformate, Daggerheart, Call of Cthulhu | M1–M3 | ⬜ |
 | Spieltisch-Ausbau: eigener Bogen, Würfeln, verschachtelte Karten, Stempel, 3D, Brücken, Sicht, Editor-Darstellung | N4–N11 | ⬜ |
 | Kartenmaler schöner, Ortsgrafiken | N12 | ⬜ |
@@ -52,7 +52,7 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | `src/main.tsx` | Einstieg: prüft den Zugang, meldet per Einladungslink an, wählt Arbeitsfläche, Wiki oder Spieltisch |
 | `src/App.tsx` | Arbeitsfläche: Zustand, Ansichten, Adresse, Tabs, geteilte Ansicht, Tastenkürzel |
 | `src/types.ts` | Kartentypen, Eigenschaften, `Dokument`, `DokArt`, `DOK_ARTEN` |
-| `src/api.ts` | Aufrufe der Server-Routen; meldet 401 als Event `yggdrasil:abgemeldet` |
+| `src/api.ts` | Aufrufe der Server-Routen; meldet 401 als Event `yggdrasil:abgemeldet` und wiederholt die Anfrage nach der Anmeldung |
 | `src/bloecke.ts` | Erkennen der Blöcke `{{dok:…}}`, `{{medien:…}}`, `:::notiz …` im Kartentext |
 | `src/sichtbarkeit.mjs` (+ `.d.mts`) | Sichtbarkeitsregeln für Wiki, Export, Spieltisch und Server (eine Datei, läuft in Vite und Node) |
 | `src/wiki.ts`, `src/wikiExport.ts` | Wiki-Hilfen (Adresse, Markdown, Suche) auf Basis von `sichtbarkeit.mjs`, statischer Export |
@@ -163,10 +163,10 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 - **N1:** Host per `YGGDRASIL_HOST`, Passwortschutz, Anmeldeseite (`Anmelden.tsx`), „🔒 Abmelden“, README-Abschnitt „Auf Server/NAS betreiben“.
 - **N2:** Spieler, Einladungslink, Server-Filter, Spieltisch, Spieler-Dialog, README-Abschnitt „Spieler einladen“.
 - **N3:** Karte für Spieler freigeben (Route `tisch`, `ZeigenKnopf`, Spieltisch-Ansicht `~karte`, Abfrage alle 3 s), Ebenen und Einträge „nur DM“.
+- **L9:** Nach 401 warten Anfragen auf die Neuanmeldung und gehen dann noch einmal raus (Papierkorb lädt weiter, Speichern geht nicht verloren).
 
 ## 8. Bekannte Einschränkungen
 
-- Nach erneuter Anmeldung wird die abgelehnte Anfrage nicht wiederholt (L9).
 - `[[Links]]` auf verborgene Karten bleiben im Text für Spieler als Name stehen (wie im Wiki).
 - Der Einladungslink lässt sich nur über HTTPS oder auf localhost in die Zwischenablage kopieren.
 - Die Hilfsmodule der Werkzeuge bleiben im Start-Chunk, weil die Kartenansicht sie braucht.

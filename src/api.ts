@@ -2,23 +2,51 @@ import type { Card, Dokument, Spieler, Welt } from './types';
 import type { Vorlage } from './vorlagen';
 import type { EigenerTyp } from './eigeneTypen';
 
-async function call<T>(method: string, url: string, body?: unknown): Promise<T> {
-  const res = await fetch(url, {
-    method,
-    headers: body ? { 'Content-Type': 'application/json' } : undefined,
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw fehlerAus(res, data);
-  return data as T;
+function call<T>(method: string, url: string, body?: unknown): Promise<T> {
+  return mitAnmeldung<T>(() =>
+    fetch(url, {
+      method,
+      headers: body ? { 'Content-Type': 'application/json' } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+    }),
+  );
 }
 
 /** Event, wenn der Server eine Anfrage mangels Anmeldung ablehnt (main.tsx zeigt dann die Anmeldung). */
 export const ABGEMELDET = 'yggdrasil:abgemeldet';
 
-function fehlerAus(res: Response, data: { fehler?: string }) {
-  if (res.status === 401 && !res.url.endsWith('/api/zugang')) window.dispatchEvent(new Event(ABGEMELDET));
-  return new Error(data.fehler || `Fehler ${res.status}`);
+/** Offen, solange die Anmeldeseite wartet; `wiederAngemeldet` erfüllt es. */
+let anmeldungAbwarten: Promise<void> | null = null;
+let anmeldungFertig: (() => void) | null = null;
+
+/**
+ * Nach erneuter Anmeldung aufrufen (main.tsx): Alle Anfragen, die der Server mit 401 abgelehnt hat,
+ * gehen jetzt noch einmal raus – offene Listen laden weiter, Speichervorgänge gehen nicht verloren.
+ */
+export function wiederAngemeldet() {
+  const fertig = anmeldungFertig;
+  anmeldungAbwarten = anmeldungFertig = null;
+  fertig?.();
+}
+
+/**
+ * Schickt eine Anfrage. Lehnt der Server sie mangels Anmeldung ab (401), erscheint die Anmeldeseite
+ * und die Anfrage wartet, bis sich jemand angemeldet hat – dann wird sie erneut geschickt.
+ * `/api/zugang` selbst wird nie wiederholt, damit ein falsches Passwort als Fehler ankommt.
+ */
+async function mitAnmeldung<T>(senden: () => Promise<Response>): Promise<T> {
+  for (;;) {
+    const res = await senden();
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) return data as T;
+    if (res.status !== 401 || new URL(res.url).pathname === '/api/zugang')
+      throw new Error((data as { fehler?: string }).fehler || `Fehler ${res.status}`);
+    if (!anmeldungAbwarten) {
+      anmeldungAbwarten = new Promise<void>((ok) => (anmeldungFertig = ok));
+      window.dispatchEvent(new Event(ABGEMELDET));
+    }
+    await anmeldungAbwarten;
+  }
 }
 
 export type Zugang = {
@@ -53,16 +81,14 @@ export const api = {
   bildHochladen: (welt: string, name: string, daten: string) =>
     call<{ datei: string }>('POST', `${w(welt)}/bilder`, { name, daten }),
   /** Video oder Ton als Rohdaten hochladen (der Server erkennt die Art an der Endung, höchstens 200 MB) */
-  mediumHochladen: async (welt: string, datei: File) => {
-    const res = await fetch(`${w(welt)}/bilder?name=${encodeURIComponent(datei.name)}`, {
-      method: 'POST',
-      headers: { 'Content-Type': datei.type || 'application/octet-stream' },
-      body: datei,
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw fehlerAus(res, data);
-    return data as { datei: string };
-  },
+  mediumHochladen: (welt: string, datei: File) =>
+    mitAnmeldung<{ datei: string }>(() =>
+      fetch(`${w(welt)}/bilder?name=${encodeURIComponent(datei.name)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': datei.type || 'application/octet-stream' },
+        body: datei,
+      }),
+    ),
   bildUrl: (welt: string, datei: string) => `${w(welt)}/bilder/${encodeURIComponent(datei)}`,
   vorlagen: (welt: string) => call<Vorlage[]>('GET', `${w(welt)}/vorlagen`),
   vorlageSpeichern: (welt: string, vorlage: Omit<Vorlage, 'id'> & { id?: string }) =>
