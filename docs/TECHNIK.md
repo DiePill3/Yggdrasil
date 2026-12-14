@@ -28,6 +28,7 @@ Kurzfassung erledigter Pakete (früher in `AUFGABEN.md`). Funktionsstand: [BAUPL
 - `YGGDRASIL_HOST` (Standard `127.0.0.1`). Passwort aus `YGGDRASIL_PASSWORT` oder `<Daten>/.zugang.json` (scrypt, `npm run passwort -- <PW>`).
 - `GET/POST/DELETE /api/zugang`; Cookie `wb_zugang` = Inhalt + HMAC (Schlüssel aus Passwort), 30 Tage, HttpOnly, SameSite=Lax, `Secure` bei `X-Forwarded-Proto: https`. 10 Fehlversuche je Adresse → 15 min Sperre (429). Nicht lokaler Host ohne Passwort startet nicht.
 - Oberfläche: `main.tsx` fragt `/api/zugang` vorab; `Anmelden.tsx` legt sich bei 401 (Event `yggdrasil:abgemeldet`) über die Fläche; `AbmeldenKnopf.tsx` nur mit Passwort.
+- Neuanmeldung (L9): `mitAnmeldung` in `api.ts` – bei 401 (außer `/api/zugang`) Event einmal auslösen, auf gemeinsames Promise warten, Anfrage erneut senden (Schleife). `main.tsx` ruft nach erfolgreicher Anmeldung und neuem `zugang` `wiederAngemeldet()`. Rollenwechsel → wiederholte Anfrage endet regulär mit 403.
 
 ## Spieler (N2, `server/spieler.mjs`)
 - `.spieler.json` `{id, name, schluessel, charakter?}`; Routen `GET/PUT/DELETE /api/welten/:w/spieler` (nur DM, `neuerSchluessel: true` macht alten Link ungültig).

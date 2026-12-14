@@ -2,7 +2,7 @@ import { StrictMode, Suspense, lazy, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import { wikiAdresse } from './wiki';
-import { api, ABGEMELDET } from './api';
+import { api, ABGEMELDET, wiederAngemeldet } from './api';
 import type { Zugang } from './api';
 import { spielAdresse, spielHref } from './spiel';
 import './styles.css';
@@ -134,6 +134,8 @@ function Wurzel() {
               // Neu fragen: nach einer Spieler-Sitzung kann jetzt die Spielleitung angemeldet sein
               setZugang(await api.zugang().catch(() => zugang));
               setStand('frei');
+              // Abgelehnte Anfragen erst mit dem neuen Zugang wiederholen (Papierkorb, Speichern …)
+              wiederAngemeldet();
             }}
           />
         </Suspense>

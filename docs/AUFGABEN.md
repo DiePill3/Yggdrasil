@@ -13,7 +13,6 @@ Stand: [STAND.md](STAND.md) · Erledigtes: [TECHNIK.md](TECHNIK.md) · Funktions
 
 ## Fehler
 - **L8 Sichtbarkeitsregeln einmal im Code.** Heute doppelt: `src/wiki.ts` (`istVerborgen`, `istGmAbschnitt`, `wikiKarten`, `ohneNurDm`; nutzt `buildIndex` aus `links.ts`, `zerlege`/`zusammen` aus `abschnitte.ts`) und Abschrift in `server/spieler.mjs` (`index`, `istGm`, `zerlege`, `zusammen`, `ohneNurDm`, `weltFuerSpieler`). Ziel: ein Modul für Vite und Node ohne Build (z. B. `src/sichtbarkeit.mjs` + `.d.ts`; `tsconfig` hat kein `allowJs`) – Weg vorher festlegen. Prüfen, ob `schwaerzen` auch für Vorschauen/DM-Vorschau gilt (heute nur Server). Fertig: Wiki, Export, Spieltisch (Spieler + DM-Vorschau) und curl-JSON wie vorher.
-- **L9 Anfrage nach Neuanmeldung wiederholen.** Nach 401 und erneuter Anmeldung bleibt die abgelehnte Anfrage hängen (Papierkorb „Lade …“, Leiste „Bitte anmelden“). Dateien: `src/api.ts`, `Anmelden.tsx`.
 
 ## Funktionen
 - **M1 Importformate.** Vorbild `scripts/import-markdown.mjs` → `scripts/import-<format>.mjs`. Kandidat: Obsidian-Ordner (`.md`, `[[Links]]`, Bilder). Format: *Entscheidung durch Sean-Paul*.
