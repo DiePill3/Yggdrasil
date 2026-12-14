@@ -30,7 +30,7 @@ Paare, die sich keine Dateien teilen: P1+P10 · P2+P7 · P3+P9 · P4+P11 · P13+
   - DM wählt ein Standard-Item und einen Spieler → dieselbe Karte, beim Spieler im Inventar; ohne Spieler = freie Karte (z. B. Beute).
   - Gleiches Item mehrfach = Anzahl erhöhen statt doppelter Karten (je Besitzer). Bogen-Inventar und Karte bleiben verknüpft.
   - Server prüft: Spieler darf nur für die eigene Figur anlegen. Optional: DM-Einstellung „Spieler dürfen nur gewöhnliche Items selbst nehmen, magische nur DM“.
-  - *Entscheidung durch Sean-Paul:* Regelstand SRD 5.1 (2014) oder 5.2 (2024); Namen deutsch übersetzen (eigene Übersetzung) oder englisch lassen.
+  - Entschieden (Sean-Paul, 2026-12-14): Regelstand **SRD 5.2 (2024)**; alles **auf Deutsch**, eigene Übersetzung (Namen, Beschreibungen, Eigenschaften), englischer Originalname als Alias für die Suche.
 - **P8 Bestiarium und Zauber (M–L).** Bibliothek mit SRD-5.1-Inhalten (CC BY 4.0, Quelle nennen), Suche/Filter, auf die Gefechtskarte ziehen = Gegner mit Wertblock; eigene Kopien als Homebrew.
 - **P9 Musik und Geräusche (S–M).** DM-Wiedergabeliste aus eigenen Audiodateien (`.audio`), läuft bei Spielern mit; Lautstärke je Spieler; optional Geräuschquelle auf der Karte mit Reichweite.
 - **P10 Zufallstabellen (S).** Neues Werkzeug: gewichtete Tabellen (Beute, Begegnungen, Namen), verschachtelbar, Ergebnis ins Wurfprotokoll, als Block in Karten.
