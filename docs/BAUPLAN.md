@@ -62,7 +62,7 @@ Magiesystem, Kultur, Historisches Ereignis, Quest, Sitzung, Beziehung, Charakter
 | **Leinwand:** unendliches Whiteboard mit Stift, Notizzetteln, Bildern, Karten-Kacheln, Formen, Pfeilen, Text, Rahmen | ja | ✅ (Formen Rechteck/Ellipse/Raute; Pfeile docken an Objekte an; Rahmen nehmen Inhalt mit; Bilder per Knopf, Ziehen oder Einfügen; Lasso- und Mehrfachauswahl, Größe ändern, Ebenen, Duplizieren, Rückgängig/Wiederholen) |
 | **Bildkarte:** eigenes Bild hochladen, Orte (Pins) und Zonen markieren, mit Karten verknüpfen | ja | ✅ (Zoomen/Verschieben, Pins mit Symbol, Farbe, Beschriftung; Zonen als Polygone; Ebenen; Markierungsliste; „Auf Karte …“ in der Kartenansicht) |
 | **Kartenmaler:** Gelände malen (Meer, Grasland, Acker, Wüste, Ödland, Wald, Nadelwald, Dschungel, Sumpf, Tundra, Gebirge), Pinselgröße in km, Flüsse, Wege, Pins, Regionen, Beschriftung, Ebenen, Maßstab, Größenvorgaben (Insel/Land/Kontinent/eigene) | ja (Beta) | ✅ (2D-Raster mit 11 Geländearten, Pinsel mit Größe in Zellen/km, Radierer, Füllen, zufällige Landmasse; Flüsse und Wege mit Namen; Pins mit Symbol, Farbe und Kartenverknüpfung; Regionen; Beschriftungen; Ebenen; Maßstabsleiste; Größenvorgaben Insel/Land/Kontinent/eigene; Rückgängig/Wiederholen; lauflängenkodiert gespeichert; Export als PNG) |
-| 3D-Ansicht des Kartenmalers | ja | ⬜ N8 (Ich-Perspektive nur optional) |
+| 3D-Ansicht des Kartenmalers | ja | ✅ N8 (mit Ich-Perspektive) |
 | Kartenmaler: Brücken automatisch, wo Wege Flüsse oder Wasser kreuzen | – | ✅ (berechnet, nicht gespeichert: Weg × Fluss und Wegstücke über Meer; Fahrbahn mit Bohlen und zwei Geländern, Breite aus dem Weg; über 3 km Wasser gestrichelte Fähre; im Ebenen-Panel abschaltbar; Editor, PNG-Export und Vorschau) |
 | Kartenmaler: schärfere, weichere Darstellung und Ortsgrafiken (Burg, Stadt, Dorf, Dungeon …) | – | ⬜ N12 |
 | Verschachtelte Karten (Pin führt zur Karte von Dorf/Haus, Brotkrumen zurück) | – | ✅ (Pins und Zonen der Bildkarte, Pins und Regionen im Kartenmaler: „Führt zu Karte …“; Doppelklick geht hinein, mit kurzem Hineinzoomen; Brotkrumen „Land › Dorf › Haus“; am Spieltisch nur in freigegebene Karten; Umbenennen zieht die Verweise nach) |
@@ -105,4 +105,4 @@ Offene Pakete: `AUFGABEN.md`, Technik des Erledigten: `TECHNIK.md`.
 9. **Kartenmaler** (2D-Gelände). ✅
 10. **Wiki-Ansicht**. ✅
 11. **Spieltisch** – N1 → N2 → N3 → N4 → N5 ✅, danach Sicht der Spielfiguren (N10, braucht auch N7 ✅). N11 (Editor-Darstellung am Spieltisch) ✅.
-12. **Karten-Ausbau** – verschachtelte Karten (N6 ✅), Stempel (N7 ✅), 3D-Ansicht (N8), Brücken (N9), schönere Darstellung mit Ortsgrafiken (N12); unabhängig von 11.
+12. **Karten-Ausbau** – verschachtelte Karten (N6 ✅), Stempel (N7 ✅), 3D-Ansicht (N8 ✅), Brücken (N9), schönere Darstellung mit Ortsgrafiken (N12); unabhängig von 11.

@@ -37,7 +37,8 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | Brücken und Fähren im Kartenmaler (berechnet) | N9 | ✅ |
 | Editor-Darstellung am Spieltisch, PNG für Spieler | N11 | ✅ |
 | Gefechtskarte mit Hexfeldern (5 ft) und Stempeln, auch am Spieltisch | N7 | ✅ |
-| Spieltisch-Ausbau: 3D, Sicht | N8, N10 | ⬜ |
+| 3D-Ansicht des Kartenmalers (three.js, nachgeladen), auch am Spieltisch | N8 | ✅ |
+| Spieltisch-Ausbau: Sicht | N10 | ⬜ |
 | Kartenmaler schöner, Ortsgrafiken | N12 | ⬜ |
 
 ## 2. Aufbau
@@ -46,8 +47,8 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
   sonst aus `dist/`) und speichert alles als Dateien. Keine Datenbank.
 - **Oberfläche** (`src/`, React + TypeScript, Vite): läuft im Browser. Werkzeuge, Welt-Graph, Wiki, Spieltisch,
   Anmeldeseite und die Block-Vorschauen sind eigene, nachgeladene Chunks mit eigenem CSS.
-- **Laufzeit-Abhängigkeiten:** `react`, `react-dom`, `marked`, `dompurify`, `yaml`. Graph-Layout, Leinwand,
-  Kartenmaler usw. kommen ohne Zusatzbibliotheken aus.
+- **Laufzeit-Abhängigkeiten:** `react`, `react-dom`, `marked`, `dompurify`, `yaml`, `three` (nur im Chunk der
+  3D-Ansicht `Kartenmaler3D`, N8). Graph-Layout, Leinwand, Kartenmaler usw. kommen ohne Zusatzbibliotheken aus.
 
 | Pfad | Inhalt |
 |---|---|
@@ -72,11 +73,13 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | `src/components/useAutoSpeichern.ts` | Autospeichern der Werkzeuge: nicht beim bloßen Öffnen, sofort beim Schließen |
 | `src/components/ZeigenKnopf.tsx`, `ZoomFlaeche.tsx` | „Den Spielern zeigen“ in Bildkarte/Kartenmaler; zoom- und verschiebbare Fläche am Spieltisch (für andere Werkzeuge als Bildkarte/Kartenmaler) |
 | `src/components/useSchmal.ts` | misst die Breite der Zeichenfläche, klappt Panels in schmalen Flächen ein |
+| `src/hoehenfeld.ts`, `src/components/Kartenmaler3D.tsx` | 3D-Ansicht des Kartenmalers: Höhe je Geländeart → geglättetes Höhenfeld (Prüffälle `npm run pruefen:hoehe`); three.js-Ansicht, per Knopf „3D“ nachgeladen |
 | `src/components/Bruecken.tsx` | Brücken und Fähren des Kartenmalers als SVG (Editor, PNG, Vorschau) |
 | `src/hex.ts` | Hexfeld-Mathematik (Achsenkoordinaten, Feld ↔ Pixel, Nachbarn, Abstand in Feldern/ft, Linie, Kanten); Prüffälle `npm run pruefen:hex` |
 | `src/gefechtskarte.ts`, `src/stempel.ts` | Datenmodell der Gefechtskarte; eigene SVG-Stempel nach Gruppen |
 | `src/components/Gefechtskarte.tsx`, `GefechtsSvg.tsx` | Editor der Gefechtskarte (auch `nurLesen`); Karte als reines SVG für Editor, PNG und Vorschau |
 | `scripts/import-markdown.mjs` | Markdown-Import |
+| `scripts/hoehenfeld-pruefen.mjs` | Prüffälle für `src/hoehenfeld.ts` |
 | `scripts/hex-pruefen.mjs` | Prüffälle für `src/hex.ts` (Node lädt die `.ts`-Datei direkt) |
 | `scripts/import-obsidian.mjs`, `scripts/beispiele/obsidian-vault/` | Import eines Obsidian-Ordners (nutzt `slugify`/`normalizeMeta`/`saveCard` aus `server/store.mjs`); kleiner Beispiel-Vault zum Ausprobieren |
 
