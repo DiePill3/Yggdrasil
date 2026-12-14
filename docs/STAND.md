@@ -164,6 +164,7 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 - **N2:** Spieler, Einladungslink, Server-Filter, Spieltisch, Spieler-Dialog, README-Abschnitt „Spieler einladen“.
 - **N3:** Karte für Spieler freigeben (Route `tisch`, `ZeigenKnopf`, Spieltisch-Ansicht `~karte`, Abfrage alle 3 s), Ebenen und Einträge „nur DM“.
 - **L9:** Nach 401 warten Anfragen auf die Neuanmeldung und gehen dann noch einmal raus (Papierkorb lädt weiter, Speichern geht nicht verloren).
+- **L8:** Sichtbarkeitsregeln stehen nur noch in `src/sichtbarkeit.mjs` (Browser und Server); Wiki, Export und Spieltisch-Vorschau schwärzen Namen verborgener Karten wie der Server.
 
 ## 8. Bekannte Einschränkungen
 

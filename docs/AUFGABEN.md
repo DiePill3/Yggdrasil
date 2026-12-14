@@ -63,7 +63,7 @@ Spieler sehen nur, was ihre Figur sieht. Reichweiten in ft; Vorgaben für Lichtq
 Heute: Spieltisch zeigt `DokVorschau` (flache SVG-Zellen) statt Canvas des Editors.
 - a: `nurLesen` in `Kartenmaler.tsx`: ohne Werkzeugleisten/Panels/Titel/Rückgängig/PNG/Zeigen, ohne `useAutoSpeichern`; Zoomen, Verschieben, Maßstab bleiben.
 - b: dasselbe in `Bildkarte.tsx`.
-- c: Spieltisch nutzt diesen Modus (lazy) mit gefilterten `/tisch`-Daten (DM-Vorschau: `wikiDokument`); Ansicht bei neuem Stand behalten.
+- c: Spieltisch nutzt diesen Modus (lazy) mit gefilterten `/tisch`-Daten (DM-Vorschau: `wikiDokumente`); Ansicht bei neuem Stand behalten.
 - d: Doppelklick auf Pin mit sichtbarer Karte öffnet sie im Spieltisch.
 - e (optional): PNG-Export „wie für Spieler“ (`ohneNurDm`) – heute enthält das PNG auch „nur DM“.
 Vorher klären: Wiki/Export auch in Editor-Darstellung? (Export ist JS-frei, Canvas ginge dort nicht.)
