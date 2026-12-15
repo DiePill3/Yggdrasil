@@ -18,7 +18,7 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | Grundversion: Welten, Ordner, Karten, Suche, Markdown-Import | – | ✅ |
 | Karten 2.0: Typen, Untertypen, Eigenschaften, Abschnitte, Vorlagen, Titelbild | – | ✅ |
 | Arbeitsfläche: Kontextmenü, Papierkorb, Mehrfachauswahl, Tabs, geteilte Ansicht, Startseite | A, K3 | ✅ |
-| Neun Werkzeuge: Beziehungsbaum, Zeitstrahl, Bildkarte, Leinwand, Notizen, 5e-Bogen, 5e-Wertblock, Kartenmaler, Gefechtskarte | B, D–G, K1, K2, L1–L3, N7 | ✅ |
+| Zehn Werkzeuge: Beziehungsbaum, Zeitstrahl, Bildkarte, Leinwand, Notizen, 5e-Bogen, 5e-Wertblock, Kartenmaler, Gefechtskarte, Zufallstabelle | B, D–G, K1, K2, L1–L3, N7, P10 | ✅ |
 | Welt-Graph | C | ✅ |
 | Wiki, GM-Abschnitte, Sichtbarkeit, eigene Kartentypen, HTML-Export | H | ✅ |
 | Werkzeuge, Graph und Wiki nachladen | K4 | ✅ |
@@ -46,6 +46,7 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | Figuren-Schnellmenü: Zustände als Symbole, TP-Balken mit ±, Höhe in ft, Haltung als Randfarbe | P3 | ✅ |
 | Musik: Wiedergabelisten der Spielleitung laufen bei Spielern mit, Lautstärke je Spieler | P9 | ✅ |
 | Versionsverlauf (vergleichen, wiederherstellen) und Spoiler-Block `:::spoiler` | P11 | ✅ |
+| Zufallstabellen (Gewichte/Bereiche, verschachtelt, Würfelknopf im Block, Spieler würfeln mit) | P10 | ✅ |
 
 ## 2. Aufbau
 
@@ -74,6 +75,7 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | `src/spiel.ts` | Spieltisch-Adresse, Einladungslink |
 | `src/live.ts`, `server/ereignisse.mjs` | Live-Abgleich (P1): eine Ereignis-Verbindung je Welt, `useLiveAbfrage` mit Rückfall auf 3-s-Abfrage; Verteilen und Filtern auf dem Server |
 | `src/wuerfel.ts`, `components/Wuerfel.tsx`, `server/wuerfe.mjs` | Würfelausdrücke lesen und würfeln, 🎲-Würfelleiste, Wurfprotokoll im Arbeitsspeicher des Servers |
+| `src/zufall.mjs` (+ `.d.mts`), `server/zufall.mjs`, `components/Zufallstabelle.tsx` | Zufallstabellen (P10): Bereiche/Gewichte, Würfeln mit Verschachtelung und Schleifenschutz, Import aus Text, Beispiele (für Browser und Server); Route `…/zufall`; Werkzeug. Prüffälle `npm run pruefen:zufall` |
 | `src/bibliothek/` (`typen.ts`, `index.ts`, `daten.ts`, `gegenstaende/*.json`, `glossar.md`, `quelle.ts`, `gegenstandKarte.mjs`) | Bibliothek (P13): Datenmodell für Gegenstände (später auch Monster/Zauber, P8), 461 SRD-Gegenstände in eigener deutscher Übersetzung (eigener Chunk, lädt erst beim Öffnen), Glossar, Quellenangabe, Karte aus Eintrag bauen (Browser und Server) |
 | `components/BibliothekDialog.tsx`, `BibliothekKnopf.tsx`, `server/bibliothek.mjs` | 📚-Auswahl (Suche deutsch/englisch, Filter Kategorie/Seltenheit/Preis, Detail, Besitzer, Anzahl); Route legt die Karte an oder erhöht die Anzahl und meldet die Änderung live |
 | `src/verschachtelt.ts`, `components/Verschachtelt.tsx` | Verschachtelte Karten: Ziele, Elternkette, Brotkrumen, Auswahl „Führt zu Karte …“, Hineinzoomen |
@@ -141,6 +143,7 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 | `…/kampf` | PUT | nur Spieler (P2): Initiative und/oder TP der eigenen Figur in der Kampfleiste der gezeigten Gefechtskarte `{dok, id, ini?, tp?}`; TP gehen auch in den 5e-Bogen der Figur |
 | `…/bogen` | GET | nur Spieler: der eigene 5e-Charakterbogen `{bogen}`; speichern per `PUT …/dokumente`, der Server prüft die Zuordnung |
 | `…/wuerfe` | GET, POST, DELETE | Wurfprotokoll lesen (Spieler ohne verdeckte Würfe), Wurf eintragen, leeren (nur Spielleitung) |
+| `…/zufall` | POST `{dok, anzahl?, ohneWiederholung?, verdeckt?, daten?}` | Zufallstabelle würfeln (P10): der Server würfelt, trägt je Wurf `{ergebnis, einzeln = Wurfweg}` ins Wurfprotokoll ein und antwortet `{ergebnisse, wuerfe}`. Spieler nur auf freigegebenen Tabellen (Verweise nur auf freigegebene), offen, ohne `daten`; verborgene Tabelle 404 |
 | `…/ereignisse` | GET | Live-Abgleich (P1): Server-Sent Events `{art, …, quelle}` mit `art` = `hallo`, `tisch`, `wurf`, `figur`, `karte`, `dokument`, `welt`, `musik`, `messung`; für Spieler gefiltert (keine verdeckten Würfe, nichts zu verborgenen Karten/Dokumenten), ohne Zugang 401 |
 | `…/musik` | GET, PUT, POST | Musik (P9): Stand lesen (Spieler nur Wiedergabe + laufender Titel, ohne Listen); PUT `{listen}` und POST `{aktion: spielen/pause/fortsetzen/stopp/weiter/zurueck/springen/ende/einstellung}` nur Spielleitung; meldet `musik` (P1) |
 | `…/audio` | GET, POST, DELETE `?datei=` | Tondateien (MP3/OGG/WAV/M4A, Rohdaten `?name=`, bis 100 MB, Dateikopf geprüft) auflisten, hochladen, löschen – nur Spielleitung; GET `/<Datei>` mit Range, Spieler nur Titel der laufenden Liste |
@@ -255,12 +258,14 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 - **P13 · Standard-Gegenstände:** Bibliothek aus dem SRD 5.2.1 (CC BY 4.0, Quellenangabe in README, Wiki-Fuß und Export): 38 Waffen, 13 Rüstungen/Schilde, 84 Abenteuerausrüstung (mit Munition und Foki), 37 Werkzeuge, 12 Reittiere/Zubehör, 12 Fahrzeuge, 7 Ausrüstungspakete, 258 magische Gegenstände (461). Spieler nehmen Gegenstände über „🧙 Mein Bogen“, die Spielleitung über 📚 in der Kopfleiste oder im 5e-Bogen; gleiche Gegenstände beim gleichen Besitzer erhöhen die Anzahl. Prüfung der Daten: `npm run pruefen:bibliothek`.
 
 - **P11 · Versionsverlauf und Spoiler:** Vor jedem Speichern einer Karte oder eines Werkzeug-Dokuments wird die vorige Fassung in `.versionen/` abgelegt (Speicherungen innerhalb von 5 Minuten zählen als eine, höchstens 50 je Eintrag); Papierkorb behält, Umbenennen/Verschieben nimmt mit, endgültiges Löschen räumt weg. 🕘 an der Karte bzw. „Verlauf …“ im Kontextmenü: Liste, zeilenweiser Vergleich zweier Fassungen, „Diese Fassung wiederherstellen“. Block `:::spoiler Titel` … `:::` (Editor: „🫣 Spoiler“): bei Spielern, im Wiki und im Export unscharf, Klick deckt nur im eigenen Browser auf; die Spielleitung sieht ihn offen mit Kennzeichnung. Prüffälle: `npm run pruefen:versionen`.
+- **P10 · Zufallstabellen:** Werkzeug „📜 Zufallstabelle“ mit Gewichten oder festen Bereichen (z. B. W100 01–05, Umschalten ohne Änderung der Verteilung), Würfelformel (W6, 2W6, W100 …) oder automatisch aus den Gewichten; Hinweise bei Lücken und Überschneidungen. Einträge verlinken Karten (`[[…]]`), würfeln über `[[Tabelle]]` oder „weiter auf“ auf anderen Tabellen weiter und rechnen Würfelausdrücke im Text aus („2W6 Goldstücke“); Schleifenschutz über Tiefe 6 und höchstens 60 Unterwürfe. Würfeln ×1–20, „ohne Wiederholung“, verdeckt (nur Spielleitung); Ergebnis mit Wurfweg im Werkzeug, im Wurfprotokoll und im Block `{{dok:…}}` (🎲-Knopf, im Export ausgeblendet). Import aus eingefügtem Text, fünf eigene Beispiele (Tavernennamen, Wetter, Zufallsbegegnung Wald, Kleine Beute, Schmuckstücke; verwiesene Beispiele werden mit angelegt). Spieler würfeln in freigegebenen Karten offen mit. Prüffälle: `npm run pruefen:zufall`.
 
 ## 8. Bekannte Einschränkungen
 
 - `[[Links]]` auf verborgene Karten bleiben im Text für Spieler als Name stehen (wie im Wiki).
 - „Was die Gruppe weiß“ ordnet Karten nur über „Enthüllt“ oder den Freigabetag zu; Karten, die vor P7 freigegeben oder gleich sichtbar angelegt wurden, stehen unter „Schon vorher bekannt“.
 - Der Einladungslink lässt sich nur über HTTPS oder auf localhost in die Zwischenablage kopieren.
+- Zufallstabellen (P10): Verweise auf verborgene Tabellen würfeln bei Spielern nicht weiter (der Name bleibt im Text stehen); im Wiki der Spielleitung und im Export würfelt der Block nicht (keine Würfelleiste).
 - Spoiler (P11) sind keine Geheimhaltung: Der Inhalt geht an Spieler raus und lässt sich aufdecken (Geheimes in GM-Abschnitte). Versionsverlauf: Speicherungen innerhalb von 5 Minuten ergeben eine Version (Zwischenstände dieser Spanne fehlen); legt man nach dem Löschen eine gleichnamige Karte an, erbt sie den Verlauf der gelöschten.
 - Die Hilfsmodule der Werkzeuge bleiben im Start-Chunk, weil die Kartenansicht sie braucht.
 - Bearbeiten Spieler und Spielleitung denselben Bogen gleichzeitig, gewinnt der zuletzt gespeicherte Stand.

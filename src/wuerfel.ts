@@ -169,3 +169,27 @@ export function artAusKlick(e: { shiftKey: boolean; ctrlKey: boolean; altKey: bo
   if (e.ctrlKey || e.altKey || e.metaKey) return 'nachteil';
   return undefined;
 }
+
+// ---------- Zufallstabellen (P10): Würfe über die Würfelleiste, damit sie gleich im eigenen Protokoll stehen ----------
+
+export const TABELLE_ANFRAGE = 'yggdrasil:tabelle';
+
+export interface TabellenAnfrage {
+  /** Dok-ID der Zufallstabelle */
+  dok: string;
+  anzahl?: number;
+  ohneWiederholung?: boolean;
+  /** Nur Spielleitung: ungespeicherter Stand aus dem Werkzeug */
+  daten?: unknown;
+  /** Nur Spielleitung; ohne Angabe gilt die Einstellung der Würfelleiste */
+  verdeckt?: boolean;
+  fertig: (ergebnisse: import('./zufall.mjs').TabellenErgebnis[]) => void;
+  fehler: (meldung: string) => void;
+}
+
+/** Fordert einen Tabellenwurf an; false, wenn keine Würfelleiste da ist (z. B. im Wiki). */
+export function tabelleAnfordern(a: TabellenAnfrage): boolean {
+  const detail = { ...a, angenommen: false };
+  window.dispatchEvent(new CustomEvent(TABELLE_ANFRAGE, { detail }));
+  return detail.angenommen;
+}

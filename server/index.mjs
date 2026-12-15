@@ -39,6 +39,7 @@ import { ereignisseRoute, aenderungMelden, tischMelden, weltMelden, messungMelde
 import { bibliothekRoute } from './bibliothek.mjs';
 import { musikRoute } from './musik.mjs';
 import { versionenRoute } from './versionen.mjs';
+import { zufallRoute } from './zufall.mjs';
 import { fuerSpielerVerborgen } from '../src/sichtbarkeit.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -237,6 +238,8 @@ async function handleApi(req, res, url) {
     return send(res, 200, { ok: true });
   } else if (sub === 'wuerfe') {
     return wuerfeRoute(req, res, world, wer, { send, readBody }); // Wurfprotokoll (N5.d)
+  } else if (sub === 'zufall') {
+    return zufallRoute(req, res, world, wer, await loadWorld(world), { send, readBody }); // Zufallstabellen (P10)
   } else if (sub === 'bibliothek') {
     return bibliothekRoute(req, res, world, { send, readBody, spielerListe }); // Standard-Gegenstände (P13)
   } else if (sub === 'musik' || sub === 'audio') {
