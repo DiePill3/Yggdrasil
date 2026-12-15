@@ -1,0 +1,320 @@
+[
+  {
+    "id": "dissonant-whispers",
+    "name": "Dissonantes Flüstern",
+    "en": "Dissonant Whispers",
+    "grad": 1,
+    "schule": "verzauberung",
+    "klassen": [
+      "barde"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 60
+    },
+    "ziele": 1,
+    "zielArt": "kreatur",
+    "rettungswurf": "we",
+    "schaden": [
+      {
+        "wuerfel": "3W6",
+        "art": "psychisch"
+      }
+    ],
+    "skalierung": {
+      "art": "grad",
+      "wuerfel": "1W6",
+      "text": "Der Schaden steigt um 1W6 je Grad des Zauberplatzes über 1."
+    },
+    "konzentration": false,
+    "dauer": "Sofort",
+    "komponenten": {
+      "v": true,
+      "g": false
+    },
+    "text": "Eine Kreatur deiner Wahl, die du in Reichweite sehen kannst, hört in ihrem Geist eine misstönende Melodie. Das Ziel legt einen Weisheitsrettungswurf ab. Bei einem Fehlschlag erleidet es 3W6 psychischen Schaden und muss sofort, falls verfügbar, seine Reaktion nutzen, um sich auf dem sichersten Weg so weit wie möglich von dir zu entfernen. Bei einem Erfolg erleidet das Ziel nur den halben Schaden.\n\n**Mit einem höheren Zauberplatz:** Der Schaden steigt um 1W6 je Grad des Zauberplatzes über 1."
+  },
+  {
+    "id": "divination",
+    "name": "Weissagung",
+    "en": "Divination",
+    "grad": 4,
+    "schule": "erkenntnis",
+    "klassen": [
+      "kleriker",
+      "druide",
+      "magier"
+    ],
+    "ritual": true,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "selbst"
+    },
+    "zielArt": "selbst",
+    "konzentration": false,
+    "dauer": "Sofort",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "Weihrauch im Wert von mindestens 25 GM, den der Zauber verbraucht",
+      "kosten": 25,
+      "verbraucht": true
+    },
+    "text": "Dieser Zauber stellt den Kontakt zu einem Gott oder dessen Dienern her. Du stellst eine Frage zu einem bestimmten Ziel, Ereignis oder Vorhaben innerhalb der nächsten 7 Tage. Die Spielleitung gibt eine wahrheitsgemäße Antwort, die eine kurze Wendung oder ein rätselhafter Reim sein kann. Der Zauber berücksichtigt keine Umstände, die die Antwort ändern könnten, etwa das Wirken anderer Zauber.\n\nWirkst du den Zauber mehr als einmal, bevor du eine lange Rast beendet hast, besteht bei jedem weiteren Wirken eine kumulative Wahrscheinlichkeit von 25 Prozent, dass du keine Antwort erhältst."
+  },
+  {
+    "id": "divine-favor",
+    "name": "Göttliche Gunst",
+    "en": "Divine Favor",
+    "grad": 1,
+    "schule": "verwandlung",
+    "klassen": [
+      "paladin"
+    ],
+    "ritual": false,
+    "zeit": "Bonusaktion",
+    "zeitArt": "bonusaktion",
+    "reichweite": {
+      "art": "selbst"
+    },
+    "zielArt": "selbst",
+    "schaden": [
+      {
+        "wuerfel": "1W4",
+        "art": "gleissend"
+      }
+    ],
+    "konzentration": false,
+    "dauer": "1 Minute",
+    "komponenten": {
+      "v": true,
+      "g": true
+    },
+    "text": "Bis der Zauber endet, richten deine Waffenangriffe bei einem Treffer zusätzlich 1W4 gleißenden Schaden an."
+  },
+  {
+    "id": "divine-smite",
+    "name": "Göttliches Niederstrecken",
+    "en": "Divine Smite",
+    "grad": 1,
+    "schule": "hervorrufung",
+    "klassen": [
+      "paladin"
+    ],
+    "ritual": false,
+    "zeit": "Bonusaktion, die du unmittelbar nach einem Treffer mit einer Nahkampfwaffe oder einem unbewaffneten Schlag ausführst",
+    "zeitArt": "bonusaktion",
+    "reichweite": {
+      "art": "selbst"
+    },
+    "zielArt": "kreatur",
+    "schaden": [
+      {
+        "wuerfel": "2W8",
+        "art": "gleissend"
+      }
+    ],
+    "skalierung": {
+      "art": "grad",
+      "wuerfel": "1W8",
+      "text": "Der Schaden steigt um 1W8 je Grad des Zauberplatzes über 1."
+    },
+    "konzentration": false,
+    "dauer": "Sofort",
+    "komponenten": {
+      "v": true,
+      "g": false
+    },
+    "text": "Das Ziel erleidet durch den Angriff zusätzlich 2W8 gleißenden Schaden. Der Schaden steigt um 1W8, wenn das Ziel ein Unhold oder Untoter ist.\n\n**Mit einem höheren Zauberplatz:** Der Schaden steigt um 1W8 je Grad des Zauberplatzes über 1."
+  },
+  {
+    "id": "divine-word",
+    "name": "Göttliches Wort",
+    "en": "Divine Word",
+    "grad": 7,
+    "schule": "hervorrufung",
+    "klassen": [
+      "kleriker"
+    ],
+    "ritual": false,
+    "zeit": "Bonusaktion",
+    "zeitArt": "bonusaktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 30
+    },
+    "zielArt": "kreatur",
+    "rettungswurf": "ch",
+    "konzentration": false,
+    "dauer": "Sofort",
+    "komponenten": {
+      "v": true,
+      "g": false
+    },
+    "text": "Du sprichst ein Wort aus, das von der Macht der Oberen Ebenen erfüllt ist. Jede Kreatur deiner Wahl in Reichweite legt einen Charismarettungswurf ab. Bei einem Fehlschlag erleidet ein Ziel mit höchstens 50 Trefferpunkten eine Wirkung, die von seinen aktuellen Trefferpunkten abhängt (siehe Tabelle). Unabhängig von den Trefferpunkten wird ein Himmlischer, Elementar, Feenwesen oder Unhold, der den Rettungswurf nicht besteht, auf seine Ursprungsebene zurückgezwungen (falls er nicht schon dort ist) und kann ohne den Zauber *Wunsch* 24 Stunden lang auf keine Weise auf die aktuelle Ebene zurückkehren.\n\n| Trefferpunkte | Wirkung |\n|---|---|\n| 0–20 | Das Ziel stirbt. |\n| 21–30 | Das Ziel ist 1 Stunde lang blind, taub und betäubt. |\n| 31–40 | Das Ziel ist 10 Minuten lang blind und taub. |\n| 41–50 | Das Ziel ist 1 Minute lang taub. |"
+  },
+  {
+    "id": "dominate-beast",
+    "name": "Tier beherrschen",
+    "en": "Dominate Beast",
+    "grad": 4,
+    "schule": "verzauberung",
+    "klassen": [
+      "druide",
+      "waldlaeufer",
+      "zauberer"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 60
+    },
+    "ziele": 1,
+    "zielArt": "kreatur",
+    "rettungswurf": "we",
+    "skalierung": {
+      "art": "grad",
+      "text": "Deine Konzentration kann länger anhalten: mit einem Zauberplatz des 5. Grades bis zu 10 Minuten, des 6. Grades bis zu 1 Stunde, des 7. Grades oder höher bis zu 8 Stunden."
+    },
+    "konzentration": true,
+    "dauer": "bis zu 1 Minute",
+    "komponenten": {
+      "v": true,
+      "g": true
+    },
+    "text": "Ein Tier, das du in Reichweite sehen kannst, muss einen Weisheitsrettungswurf bestehen, sonst hat es für die Wirkungsdauer den Zustand *Bezaubert*. Das Ziel hat Vorteil auf den Rettungswurf, wenn du oder deine Verbündeten gegen es kämpfen. Immer wenn das Ziel Schaden erleidet, wiederholt es den Rettungswurf; bei einem Erfolg endet der Zauber für das Ziel.\n\nSolange ihr beide auf derselben Existenzebene seid, besteht zwischen dir und dem bezauberten Ziel eine telepathische Verbindung. In deinem Zug kannst du über sie Befehle erteilen (ohne Aktion), etwa „Greif diese Kreatur an“, „Geh dorthin“ oder „Hol diesen Gegenstand“. Das Ziel befolgt sie in seinem Zug nach besten Kräften. Hat es einen Befehl ausgeführt und erhält keine neue Anweisung, handelt und bewegt es sich nach Belieben und achtet vor allem auf seine eigene Sicherheit.\n\nDu kannst dem Ziel befehlen, eine Reaktion zu nutzen, musst dafür aber deine eigene Reaktion aufwenden.\n\n**Mit einem höheren Zauberplatz:** Deine Konzentration kann länger anhalten: mit einem Zauberplatz des 5. Grades bis zu 10 Minuten, des 6. Grades bis zu 1 Stunde, des 7. Grades oder höher bis zu 8 Stunden."
+  },
+  {
+    "id": "dominate-monster",
+    "name": "Monster beherrschen",
+    "en": "Dominate Monster",
+    "grad": 8,
+    "schule": "verzauberung",
+    "klassen": [
+      "barde",
+      "zauberer",
+      "hexenmeister",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 60
+    },
+    "ziele": 1,
+    "zielArt": "kreatur",
+    "rettungswurf": "we",
+    "skalierung": {
+      "art": "grad",
+      "text": "Mit einem Zauberplatz des 9. Grades kann deine Konzentration bis zu 8 Stunden anhalten."
+    },
+    "konzentration": true,
+    "dauer": "bis zu 1 Stunde",
+    "komponenten": {
+      "v": true,
+      "g": true
+    },
+    "text": "Eine Kreatur, die du in Reichweite sehen kannst, muss einen Weisheitsrettungswurf bestehen, sonst hat sie für die Wirkungsdauer den Zustand *Bezaubert*. Das Ziel hat Vorteil auf den Rettungswurf, wenn du oder deine Verbündeten gegen es kämpfen. Immer wenn das Ziel Schaden erleidet, wiederholt es den Rettungswurf; bei einem Erfolg endet der Zauber für das Ziel.\n\nSolange ihr beide auf derselben Existenzebene seid, besteht zwischen dir und dem bezauberten Ziel eine telepathische Verbindung. In deinem Zug kannst du über sie Befehle erteilen (ohne Aktion), etwa „Greif diese Kreatur an“, „Geh dorthin“ oder „Hol diesen Gegenstand“. Das Ziel befolgt sie in seinem Zug nach besten Kräften. Hat es einen Befehl ausgeführt und erhält keine neue Anweisung, handelt und bewegt es sich nach Belieben und achtet vor allem auf seine eigene Sicherheit.\n\nDu kannst dem Ziel befehlen, eine Reaktion zu nutzen, musst dafür aber deine eigene Reaktion aufwenden.\n\n**Mit einem höheren Zauberplatz:** Mit einem Zauberplatz des 9. Grades kann deine Konzentration bis zu 8 Stunden anhalten."
+  },
+  {
+    "id": "dominate-person",
+    "name": "Person beherrschen",
+    "en": "Dominate Person",
+    "grad": 5,
+    "schule": "verzauberung",
+    "klassen": [
+      "barde",
+      "zauberer",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 60
+    },
+    "ziele": 1,
+    "zielArt": "kreatur",
+    "rettungswurf": "we",
+    "skalierung": {
+      "art": "grad",
+      "text": "Deine Konzentration kann länger anhalten: mit einem Zauberplatz des 6. Grades bis zu 10 Minuten, des 7. Grades bis zu 1 Stunde, des 8. Grades oder höher bis zu 8 Stunden."
+    },
+    "konzentration": true,
+    "dauer": "bis zu 1 Minute",
+    "komponenten": {
+      "v": true,
+      "g": true
+    },
+    "text": "Ein Humanoide, den du in Reichweite sehen kannst, muss einen Weisheitsrettungswurf bestehen, sonst hat er für die Wirkungsdauer den Zustand *Bezaubert*. Das Ziel hat Vorteil auf den Rettungswurf, wenn du oder deine Verbündeten gegen es kämpfen. Immer wenn das Ziel Schaden erleidet, wiederholt es den Rettungswurf; bei einem Erfolg endet der Zauber für das Ziel.\n\nSolange ihr beide auf derselben Existenzebene seid, besteht zwischen dir und dem bezauberten Ziel eine telepathische Verbindung. In deinem Zug kannst du über sie Befehle erteilen (ohne Aktion), etwa „Greif diese Kreatur an“, „Geh dorthin“ oder „Hol diesen Gegenstand“. Das Ziel befolgt sie in seinem Zug nach besten Kräften. Hat es einen Befehl ausgeführt und erhält keine neue Anweisung, handelt und bewegt es sich nach Belieben und achtet vor allem auf seine eigene Sicherheit.\n\nDu kannst dem Ziel befehlen, eine Reaktion zu nutzen, musst dafür aber deine eigene Reaktion aufwenden.\n\n**Mit einem höheren Zauberplatz:** Deine Konzentration kann länger anhalten: mit einem Zauberplatz des 6. Grades bis zu 10 Minuten, des 7. Grades bis zu 1 Stunde, des 8. Grades oder höher bis zu 8 Stunden."
+  },
+  {
+    "id": "dragons-breath",
+    "name": "Drachenodem",
+    "en": "Dragon's Breath",
+    "grad": 2,
+    "schule": "verwandlung",
+    "klassen": [
+      "zauberer",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Bonusaktion",
+    "zeitArt": "bonusaktion",
+    "reichweite": {
+      "art": "beruehrung"
+    },
+    "flaeche": {
+      "form": "kegel",
+      "groesse": 15,
+      "ursprung": "selbst"
+    },
+    "ziele": 1,
+    "zielArt": "kreatur",
+    "rettungswurf": "ge",
+    "schaden": [
+      {
+        "wuerfel": "3W6",
+        "art": "saeure"
+      },
+      {
+        "wuerfel": "3W6",
+        "art": "kaelte"
+      },
+      {
+        "wuerfel": "3W6",
+        "art": "feuer"
+      },
+      {
+        "wuerfel": "3W6",
+        "art": "blitz"
+      },
+      {
+        "wuerfel": "3W6",
+        "art": "gift"
+      }
+    ],
+    "skalierung": {
+      "art": "grad",
+      "wuerfel": "1W6",
+      "text": "Der Schaden steigt um 1W6 je Grad des Zauberplatzes über 2."
+    },
+    "konzentration": true,
+    "dauer": "bis zu 1 Minute",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "eine scharfe Chilischote"
+    },
+    "text": "Du berührst eine willige Kreatur und wählst Säure, Kälte, Feuer, Blitz oder Gift. Bis der Zauber endet, kann das Ziel mit der Aktion „Magie“ einen 15-Fuß-Kegel ausatmen. Jede Kreatur in diesem Bereich legt einen Geschicklichkeitsrettungswurf ab: bei einem Fehlschlag 3W6 Schaden der gewählten Art, bei einem Erfolg die Hälfte.\n\n**Mit einem höheren Zauberplatz:** Der Schaden steigt um 1W6 je Grad des Zauberplatzes über 2."
+  }
+]

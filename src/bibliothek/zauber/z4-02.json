@@ -1,0 +1,116 @@
+[
+  {
+    "id": "harm", "name": "Leid", "en": "Harm",
+    "grad": 6, "schule": "nekromantie", "klassen": ["kleriker"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 60 },
+    "zielArt": "kreatur", "ziele": 1, "rettungswurf": "ko",
+    "schaden": [{ "wuerfel": "14W6", "art": "nekrotisch" }],
+    "konzentration": false, "dauer": "Sofort",
+    "komponenten": { "v": true, "g": true },
+    "text": "Du entfesselst verderbliche Magie gegen eine Kreatur, die du in Reichweite sehen kannst. Das Ziel legt einen Konstitutionsrettungswurf ab. Bei einem Fehlschlag erleidet es 14W6 nekrotischen Schaden, und das Maximum seiner Trefferpunkte sinkt um den erlittenen nekrotischen Schaden. Bei einem Erfolg erleidet es nur den halben Schaden. Der Zauber kann das Trefferpunkte-Maximum eines Ziels nicht unter 1 senken."
+  },
+  {
+    "id": "haste", "name": "Hast", "en": "Haste",
+    "grad": 3, "schule": "verwandlung", "klassen": ["zauberer", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 30 },
+    "zielArt": "kreatur", "ziele": 1,
+    "konzentration": true, "dauer": "bis zu 1 Minute",
+    "komponenten": { "v": true, "g": true, "m": "ein Span Süßholzwurzel" },
+    "text": "Wähle eine willige Kreatur, die du in Reichweite sehen kannst. Bis zum Ende des Zaubers ist die Bewegungsrate des Ziels verdoppelt, es erhält +2 auf die Rüstungsklasse, hat Vorteil bei Geschicklichkeitsrettungswürfen und erhält in jedem seiner Züge eine zusätzliche Aktion. Diese Aktion darf nur für Angriff (nur ein Angriff), Spurt, Rückzug, Verstecken oder Benutzen eingesetzt werden.\n\nWenn der Zauber endet, ist das Ziel kampfunfähig und hat bis zum Ende seines nächsten Zuges Bewegungsrate 0, weil eine Welle der Mattigkeit über es hinwegspült."
+  },
+  {
+    "id": "heal", "name": "Heilung", "en": "Heal",
+    "grad": 6, "schule": "bannmagie", "klassen": ["kleriker", "druide"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 60 },
+    "zielArt": "kreatur", "ziele": 1,
+    "heilung": "70",
+    "skalierung": { "art": "grad", "text": "Die Heilung steigt um 10 je Grad des Zauberplatzes über 6." },
+    "konzentration": false, "dauer": "Sofort",
+    "komponenten": { "v": true, "g": true },
+    "text": "Wähle eine Kreatur, die du in Reichweite sehen kannst. Positive Energie durchströmt das Ziel und stellt 70 Trefferpunkte wieder her. Der Zauber beendet außerdem die Zustände *Blind*, *Taub* und *Vergiftet* beim Ziel.\n\n**Mit einem höheren Zauberplatz:** Die Heilung steigt um 10 je Grad des Zauberplatzes über 6."
+  },
+  {
+    "id": "healing-word", "name": "Heilendes Wort", "en": "Healing Word",
+    "grad": 1, "schule": "bannmagie", "klassen": ["barde", "kleriker", "druide"], "ritual": false,
+    "zeit": "Bonusaktion", "zeitArt": "bonusaktion",
+    "reichweite": { "art": "ft", "ft": 60 },
+    "zielArt": "kreatur", "ziele": 1,
+    "heilung": "2W4+Mod.",
+    "skalierung": { "art": "grad", "wuerfel": "2W4", "text": "Die Heilung steigt um 2W4 je Grad des Zauberplatzes über 1." },
+    "konzentration": false, "dauer": "Sofort",
+    "komponenten": { "v": true, "g": false },
+    "text": "Eine Kreatur deiner Wahl, die du in Reichweite sehen kannst, erhält Trefferpunkte in Höhe von 2W4 plus dem Modifikator deines Zauberattributs zurück.\n\n**Mit einem höheren Zauberplatz:** Die Heilung steigt um 2W4 je Grad des Zauberplatzes über 1."
+  },
+  {
+    "id": "heat-metal", "name": "Metall erhitzen", "en": "Heat Metal",
+    "grad": 2, "schule": "verwandlung", "klassen": ["barde", "druide"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 60 },
+    "zielArt": "gegenstand", "ziele": 1, "rettungswurf": "ko",
+    "schaden": [{ "wuerfel": "2W8", "art": "feuer" }],
+    "skalierung": { "art": "grad", "wuerfel": "1W8", "text": "Der Schaden steigt um 1W8 je Grad des Zauberplatzes über 2." },
+    "konzentration": true, "dauer": "bis zu 1 Minute",
+    "komponenten": { "v": true, "g": true, "m": "ein Stück Eisen und eine Flamme" },
+    "text": "Wähle einen gefertigten Metallgegenstand in Reichweite, den du sehen kannst, etwa eine Metallwaffe oder eine schwere oder mittelschwere Metallrüstung. Du lässt den Gegenstand rot glühen. Jede Kreatur, die den Gegenstand körperlich berührt, erleidet beim Wirken des Zaubers 2W8 Feuerschaden. Bis zum Ende des Zaubers kannst du in jedem deiner späteren Züge eine Bonusaktion aufwenden, um diesen Schaden erneut zu verursachen, solange der Gegenstand in Reichweite ist.\n\nHält oder trägt eine Kreatur den Gegenstand und erleidet dadurch Schaden, muss sie einen Konstitutionsrettungswurf bestehen, sonst lässt sie den Gegenstand fallen, sofern sie kann. Lässt sie ihn nicht fallen, hat sie bis zum Beginn deines nächsten Zuges Nachteil auf Angriffswürfe und Attributswürfe.\n\n**Mit einem höheren Zauberplatz:** Der Schaden steigt um 1W8 je Grad des Zauberplatzes über 2."
+  },
+  {
+    "id": "hellish-rebuke", "name": "Höllische Vergeltung", "en": "Hellish Rebuke",
+    "grad": 1, "schule": "hervorrufung", "klassen": ["hexenmeister"], "ritual": false,
+    "zeit": "Reaktion, die du ausführst, wenn du Schaden von einer Kreatur erleidest, die du innerhalb von 60 Fuß um dich sehen kannst", "zeitArt": "reaktion",
+    "reichweite": { "art": "ft", "ft": 60 },
+    "zielArt": "kreatur", "ziele": 1, "rettungswurf": "ge",
+    "schaden": [{ "wuerfel": "2W10", "art": "feuer" }],
+    "skalierung": { "art": "grad", "wuerfel": "1W10", "text": "Der Schaden steigt um 1W10 je Grad des Zauberplatzes über 1." },
+    "konzentration": false, "dauer": "Sofort",
+    "komponenten": { "v": true, "g": true },
+    "text": "Die Kreatur, die dich verletzt hat, wird kurz von grünen Flammen umhüllt. Sie legt einen Geschicklichkeitsrettungswurf ab und erleidet bei einem Fehlschlag 2W10 Feuerschaden, bei einem Erfolg die Hälfte.\n\n**Mit einem höheren Zauberplatz:** Der Schaden steigt um 1W10 je Grad des Zauberplatzes über 1."
+  },
+  {
+    "id": "heroes-feast", "name": "Heldenmahl", "en": "Heroes' Feast",
+    "grad": 6, "schule": "beschwoerung", "klassen": ["barde", "kleriker", "druide"], "ritual": false,
+    "zeit": "10 Minuten", "zeitArt": "laenger",
+    "reichweite": { "art": "selbst" },
+    "flaeche": { "form": "wuerfel", "groesse": 10, "ursprung": "punkt" },
+    "zielArt": "punkt",
+    "konzentration": false, "dauer": "Sofort",
+    "komponenten": { "v": true, "g": true, "m": "eine edelsteinbesetzte Schale im Wert von mindestens 1.000 GM, die der Zauber verbraucht", "kosten": 1000, "verbraucht": true },
+    "text": "Du beschwörst ein Festmahl, das auf einer Oberfläche in einem freien 10-Fuß-Würfel neben dir erscheint. Das Mahl braucht 1 Stunde zum Verzehr und verschwindet danach; die wohltuenden Wirkungen setzen erst ein, wenn diese Stunde vorüber ist. Bis zu zwölf Kreaturen können davon essen.\n\nEine Kreatur, die davon gegessen hat, erhält für 24 Stunden mehrere Vorteile: Sie hat Resistenz gegen Giftschaden und Immunität gegen die Zustände *Verängstigt* und *Vergiftet*. Außerdem steigt das Maximum ihrer Trefferpunkte um 2W10, und sie erhält ebenso viele Trefferpunkte."
+  },
+  {
+    "id": "heroism", "name": "Heldenmut", "en": "Heroism",
+    "grad": 1, "schule": "verzauberung", "klassen": ["barde", "paladin"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "beruehrung" },
+    "zielArt": "kreatur", "ziele": 1,
+    "skalierung": { "art": "grad", "ziele": 1, "text": "Du kannst je Grad des Zauberplatzes über 1 eine zusätzliche Kreatur als Ziel wählen." },
+    "konzentration": true, "dauer": "bis zu 1 Minute",
+    "komponenten": { "v": true, "g": true },
+    "text": "Eine willige Kreatur, die du berührst, wird von Tapferkeit erfüllt. Bis zum Ende des Zaubers ist sie immun gegen den Zustand *Verängstigt* und erhält zu Beginn jedes ihrer Züge temporäre Trefferpunkte in Höhe des Modifikators deines Zauberattributs.\n\n**Mit einem höheren Zauberplatz:** Du kannst je Grad des Zauberplatzes über 1 eine zusätzliche Kreatur als Ziel wählen."
+  },
+  {
+    "id": "hex", "name": "Verhexen", "en": "Hex",
+    "grad": 1, "schule": "verzauberung", "klassen": ["hexenmeister"], "ritual": false,
+    "zeit": "Bonusaktion", "zeitArt": "bonusaktion",
+    "reichweite": { "art": "ft", "ft": 90 },
+    "zielArt": "kreatur", "ziele": 1,
+    "schaden": [{ "wuerfel": "1W6", "art": "nekrotisch" }],
+    "skalierung": { "art": "grad", "text": "Deine Konzentration kann länger halten: mit einem Zauberplatz des 2. Grades bis zu 4 Stunden, des 3. oder 4. Grades bis zu 8 Stunden, ab dem 5. Grad 24 Stunden." },
+    "konzentration": true, "dauer": "bis zu 1 Stunde",
+    "komponenten": { "v": true, "g": true, "m": "das versteinerte Auge eines Molchs" },
+    "text": "Du belegst eine Kreatur in Reichweite, die du sehen kannst, mit einem Fluch. Bis zum Ende des Zaubers verursachst du bei dem Ziel zusätzlich 1W6 nekrotischen Schaden, sooft du es mit einem Angriffswurf triffst. Wähle außerdem beim Wirken ein Attribut: Das Ziel hat Nachteil bei Attributswürfen mit dem gewählten Attribut.\n\nFällt das Ziel auf 0 Trefferpunkte, bevor der Zauber endet, kannst du in einem späteren Zug eine Bonusaktion aufwenden, um eine neue Kreatur zu verfluchen.\n\n**Mit einem höheren Zauberplatz:** Deine Konzentration kann länger halten: mit einem Zauberplatz des 2. Grades bis zu 4 Stunden, des 3. oder 4. Grades bis zu 8 Stunden, ab dem 5. Grad 24 Stunden."
+  },
+  {
+    "id": "hideous-laughter", "name": "Grässliches Gelächter", "en": "Hideous Laughter",
+    "grad": 1, "schule": "verzauberung", "klassen": ["barde", "hexenmeister", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 30 },
+    "zielArt": "kreatur", "ziele": 1, "rettungswurf": "we",
+    "skalierung": { "art": "grad", "ziele": 1, "text": "Du kannst je Grad des Zauberplatzes über 1 eine zusätzliche Kreatur als Ziel wählen." },
+    "konzentration": true, "dauer": "bis zu 1 Minute",
+    "komponenten": { "v": true, "g": true, "m": "ein Törtchen und eine Feder" },
+    "text": "Eine Kreatur deiner Wahl, die du in Reichweite sehen kannst, legt einen Weisheitsrettungswurf ab. Bei einem Fehlschlag hat sie für die Wirkungsdauer die Zustände *Liegend* und *Kampfunfähig*. Währenddessen lacht sie hemmungslos, sofern sie lachen kann, und kann den Zustand *Liegend* nicht selbst beenden.\n\nAm Ende jedes ihrer Züge und jedes Mal, wenn sie Schaden erleidet, legt sie einen weiteren Weisheitsrettungswurf ab. Wird der Rettungswurf durch Schaden ausgelöst, hat das Ziel Vorteil darauf. Bei einem Erfolg endet der Zauber.\n\n**Mit einem höheren Zauberplatz:** Du kannst je Grad des Zauberplatzes über 1 eine zusätzliche Kreatur als Ziel wählen."
+  }
+]

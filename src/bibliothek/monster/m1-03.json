@@ -1,0 +1,177 @@
+[
+  {
+    "id": "stirge", "name": "Stirge", "en": "Stirge",
+    "typ": "monstrositaet", "groessen": ["winzig"],
+    "groesse": "Winzig", "kreaturtyp": "Monstrosität", "gesinnung": "ohne Gesinnung",
+    "rk": 13, "rkText": "", "tp": 5, "tpFormel": "2W4", "bewegung": "10 ft, Fliegen 40 ft", "initiative": 3,
+    "attribute": { "st": 4, "ge": 16, "ko": 11, "in": 2, "we": 8, "ch": 6 },
+    "rettungswuerfe": [], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "keine", "hg": "1/8",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Saugrüssel", "text": "*Nahkampfangriffswurf:* +5, Reichweite 5 ft. *Treffer:* 6 (1W6 + 3) Stichschaden, und die Stirge haftet sich am Ziel fest. Solange sie haftet, kann sie keine Saugrüssel-Angriffe ausführen, und das Ziel erleidet zu Beginn jedes Zuges der Stirge 5 (2W4) nekrotischen Schaden.\nDie Stirge kann sich lösen, indem sie 5 Fuß Bewegung aufwendet. Das Ziel oder eine Kreatur in 5 ft Entfernung zu ihm kann sie mit einer Aktion entfernen.",
+        "angriff": { "art": "nah", "bonus": 5, "reichweite": 5, "schaden": "6 (1W6 + 3) Stich" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "tough", "name": "Schläger", "en": "Tough",
+    "typ": "humanoide", "groessen": ["mittelgross", "klein"],
+    "groesse": "Mittelgroß oder klein", "kreaturtyp": "Humanoide", "gesinnung": "neutral",
+    "rk": 12, "rkText": "", "tp": 32, "tpFormel": "5W8 + 10", "bewegung": "30 ft", "initiative": 1,
+    "attribute": { "st": 15, "ge": 12, "ko": 14, "in": 10, "we": 10, "ch": 11 },
+    "rettungswuerfe": [], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "", "sprachen": "Gemeinsprache", "hg": "1/2",
+    "ausruestung": "Schwere Armbrust, Lederrüstung, Streitkolben",
+    "merkmale": [
+      { "name": "Rudeltaktik", "text": "Der Schläger hat Vorteil auf einen Angriffswurf gegen eine Kreatur, wenn sich mindestens ein Verbündeter des Schlägers in 5 ft Entfernung zu ihr befindet und dieser Verbündete nicht kampfunfähig ist." }
+    ],
+    "aktionen": [
+      { "name": "Streitkolben", "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. *Treffer:* 5 (1W6 + 2) Wuchtschaden.",
+        "angriff": { "art": "nah", "bonus": 4, "reichweite": 5, "schaden": "5 (1W6 + 2) Wucht" } },
+      { "name": "Schwere Armbrust", "text": "*Fernkampfangriffswurf:* +3, Reichweite 100/400 ft. *Treffer:* 6 (1W10 + 1) Stichschaden.",
+        "angriff": { "art": "fern", "bonus": 3, "fern": 100, "fernMax": 400, "schaden": "6 (1W10 + 1) Stich" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "vampire-familiar", "name": "Vampirvertrauter", "en": "Vampire Familiar",
+    "typ": "humanoide", "groessen": ["mittelgross", "klein"],
+    "groesse": "Mittelgroß oder klein", "kreaturtyp": "Humanoide", "gesinnung": "neutral böse",
+    "rk": 15, "rkText": "", "tp": 65, "tpFormel": "10W8 + 20", "bewegung": "30 ft, Klettern 30 ft", "initiative": 5,
+    "attribute": { "st": 17, "ge": 16, "ko": 15, "in": 10, "we": 10, "ch": 14 },
+    "rettungswuerfe": ["ge", "we"], "fertigkeiten": { "wahrnehmung": 2, "ueberzeugen": 1, "heimlichkeit": 2 },
+    "anfaelligkeiten": "", "resistenzen": "nekrotisch", "immunitaeten": "", "zustandsimmunitaeten": "bezaubert (außer durch seinen Vampirmeister)",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "Gemeinsprache und eine weitere Sprache", "hg": "3",
+    "ausruestung": "Dolche (10)",
+    "merkmale": [
+      { "name": "Vampirische Verbindung", "text": "Solange sich der Vertraute und sein Vampirmeister auf derselben Existenzebene befinden, kann der Vampir telepathisch mit dem Vertrauten kommunizieren und durch dessen Sinne wahrnehmen." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Vertraute führt zwei Angriffe mit Schattendolch aus." },
+      { "name": "Schattendolch", "text": "*Nah- oder Fernkampfangriffswurf:* +5, Reichweite 5 ft oder 20/60 ft. *Treffer:* 5 (1W4 + 3) Stichschaden plus 7 (3W4) nekrotischer Schaden. Sinkt das Ziel durch diesen Angriff auf 0 Trefferpunkte, ist es stabilisiert, aber 1 Stunde lang vergiftet. Solange es vergiftet ist, ist das Ziel gelähmt.",
+        "angriff": { "art": "nahfern", "bonus": 5, "reichweite": 5, "fern": 20, "fernMax": 60, "schaden": "5 (1W4 + 3) Stich + 7 (3W4) nekrotisch" } }
+    ],
+    "bonusaktionen": [
+      { "name": "Untote Gewandtheit", "text": "Der Vertraute führt die Aktion Spurt oder Rückzug aus." }
+    ],
+    "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "barbed-devil", "name": "Dornenteufel", "en": "Barbed Devil",
+    "typ": "unhold", "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Unhold (Teufel)", "gesinnung": "rechtschaffen böse",
+    "rk": 15, "rkText": "", "tp": 110, "tpFormel": "13W8 + 52", "bewegung": "30 ft, Klettern 30 ft", "initiative": 3,
+    "attribute": { "st": 16, "ge": 17, "ko": 18, "in": 12, "we": 14, "ch": 14 },
+    "rettungswuerfe": ["st", "ko", "we", "ch"], "fertigkeiten": { "taeuschen": 1, "motiv": 1, "wahrnehmung": 2 },
+    "anfaelligkeiten": "", "resistenzen": "Kälte", "immunitaeten": "Feuer, Gift", "zustandsimmunitaeten": "vergiftet",
+    "sinne": "Dunkelsicht 120 ft (von magischer Dunkelheit ungehindert)", "sprachen": "Infernalisch, Telepathie 120 ft", "hg": "5",
+    "merkmale": [
+      { "name": "Dornenhaut", "text": "Zu Beginn jedes seiner Züge fügt der Teufel jeder Kreatur, die er gepackt hält oder die ihn gepackt hält, 5 (1W10) Stichschaden zu." },
+      { "name": "Teuflische Wiederkehr", "text": "Stirbt der Teufel außerhalb der Neun Höllen, löst sich sein Körper in schwefligem Rauch auf, und er erhält sofort einen neuen Körper: Er kehrt mit allen Trefferpunkten irgendwo in den Neun Höllen zurück." },
+      { "name": "Magieresistenz", "text": "Der Teufel hat Vorteil auf Rettungswürfe gegen Zauber und andere magische Effekte." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Teufel führt einen Klauenangriff und einen Schwanzangriff aus oder zwei Angriffe mit Flammenwurf." },
+      { "name": "Klauen", "text": "*Nahkampfangriffswurf:* +6, Reichweite 5 ft. *Treffer:* 10 (2W6 + 3) Stichschaden. Ist das Ziel eine große oder kleinere Kreatur, ist es mit beiden Klauen gepackt (Befreiungs-SG 13).",
+        "angriff": { "art": "nah", "bonus": 6, "reichweite": 5, "schaden": "10 (2W6 + 3) Stich" } },
+      { "name": "Schwanz", "text": "*Nahkampfangriffswurf:* +6, Reichweite 10 ft. *Treffer:* 14 (2W10 + 3) Hiebschaden.",
+        "angriff": { "art": "nah", "bonus": 6, "reichweite": 10, "schaden": "14 (2W10 + 3) Hieb" } },
+      { "name": "Flammenwurf", "text": "*Fernkampfangriffswurf:* +5, Reichweite 150 ft. *Treffer:* 17 (5W6) Feuerschaden. Ist das Ziel ein brennbarer Gegenstand, den niemand trägt oder hält, fängt er Feuer.",
+        "angriff": { "art": "fern", "bonus": 5, "fern": 150, "schaden": "17 (5W6) Feuer" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "water-elemental", "name": "Wasserelementar", "en": "Water Elemental",
+    "typ": "elementar", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Elementar", "gesinnung": "neutral",
+    "rk": 14, "rkText": "", "tp": 114, "tpFormel": "12W10 + 48", "bewegung": "30 ft, Schwimmen 90 ft", "initiative": 2,
+    "attribute": { "st": 18, "ge": 14, "ko": 18, "in": 5, "we": 10, "ch": 8 },
+    "rettungswuerfe": [], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "Säure, Feuer", "immunitaeten": "Gift", "zustandsimmunitaeten": "Erschöpfung, gepackt, gelähmt, versteinert, vergiftet, liegend, festgesetzt, bewusstlos",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "Urtümlich (Aquan)", "hg": "5",
+    "merkmale": [
+      { "name": "Gefrieren", "text": "Erleidet der Elementar Kälteschaden, sinkt seine Bewegungsrate bis zum Ende seines nächsten Zuges um 20 Fuß." },
+      { "name": "Wassergestalt", "text": "Der Elementar kann den Bereich eines Feindes betreten und dort stehen bleiben. Er kann sich durch einen nur 1 Zoll schmalen Spalt bewegen, ohne dafür zusätzliche Bewegung aufzuwenden." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Elementar führt zwei Wuchtschlag-Angriffe aus." },
+      { "name": "Wuchtschlag", "text": "*Nahkampfangriffswurf:* +7, Reichweite 5 ft. *Treffer:* 13 (2W8 + 4) Wuchtschaden. Ist das Ziel eine mittelgroße oder kleinere Kreatur, ist es liegend.",
+        "angriff": { "art": "nah", "bonus": 7, "reichweite": 5, "schaden": "13 (2W8 + 4) Wucht" } },
+      { "name": "Überfluten (Aufladung 4–6)", "text": "*Stärkerettungswurf:* SG 15, jede Kreatur im Bereich des Elementars. *Fehlschlag:* 22 (4W8 + 4) Wuchtschaden. Ist das Ziel eine große oder kleinere Kreatur, ist es gepackt (Befreiungs-SG 14). Solange der Haltegriff besteht, ist das Ziel festgesetzt, erstickt, sofern es nicht unter Wasser atmen kann, und erleidet zu Beginn jedes Zuges des Elementars 9 (2W8) Wuchtschaden. Mit Überfluten kann der Elementar eine große Kreatur oder bis zu zwei mittelgroße oder kleinere Kreaturen gleichzeitig packen. Mit einer Aktion kann eine Kreatur in 5 ft Entfernung zum Elementar eine Kreatur aus ihm herausziehen, wenn ihr ein Stärkewurf (Athletik) gegen SG 14 gelingt. *Erfolg:* nur halber Schaden." }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "wight", "name": "Grabunhold", "en": "Wight",
+    "typ": "untoter", "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Untoter", "gesinnung": "neutral böse",
+    "rk": 14, "rkText": "", "tp": 82, "tpFormel": "11W8 + 33", "bewegung": "30 ft", "initiative": 4,
+    "attribute": { "st": 15, "ge": 14, "ko": 16, "in": 10, "we": 13, "ch": 15 },
+    "rettungswuerfe": [], "fertigkeiten": { "wahrnehmung": 1, "heimlichkeit": 1 },
+    "anfaelligkeiten": "", "resistenzen": "nekrotisch", "immunitaeten": "Gift", "zustandsimmunitaeten": "Erschöpfung, vergiftet",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "Gemeinsprache und eine weitere Sprache", "hg": "3",
+    "ausruestung": "Beschlagene Lederrüstung",
+    "merkmale": [
+      { "name": "Sonnenlichtempfindlichkeit", "text": "Im Sonnenlicht hat der Grabunhold Nachteil auf Attributswürfe und Angriffswürfe." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Grabunhold führt zwei Angriffe aus und nutzt dabei beliebig kombiniert Nekrotisches Schwert oder Nekrotischer Bogen. Einen Angriff kann er durch Lebensentzug ersetzen." },
+      { "name": "Nekrotisches Schwert", "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. *Treffer:* 6 (1W8 + 2) Hiebschaden plus 4 (1W8) nekrotischer Schaden.",
+        "angriff": { "art": "nah", "bonus": 4, "reichweite": 5, "schaden": "6 (1W8 + 2) Hieb + 4 (1W8) nekrotisch" } },
+      { "name": "Nekrotischer Bogen", "text": "*Fernkampfangriffswurf:* +4, Reichweite 150/600 ft. *Treffer:* 6 (1W8 + 2) Stichschaden plus 4 (1W8) nekrotischer Schaden.",
+        "angriff": { "art": "fern", "bonus": 4, "fern": 150, "fernMax": 600, "schaden": "6 (1W8 + 2) Stich + 4 (1W8) nekrotisch" } },
+      { "name": "Lebensentzug", "text": "*Konstitutionsrettungswurf:* SG 13, eine Kreatur in 5 ft Entfernung. *Fehlschlag:* 6 (1W8 + 2) nekrotischer Schaden, und das Trefferpunktemaximum des Ziels sinkt um den erlittenen Schaden.\nEin Humanoider, der durch diesen Angriff getötet wird, erhebt sich 24 Stunden später als Zombie unter der Kontrolle des Grabunholds, sofern er nicht ins Leben zurückgeholt oder sein Körper zerstört wird. Der Grabunhold kann höchstens zwölf Zombies gleichzeitig kontrollieren." }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "young-black-dragon", "name": "Junger Schwarzer Drache", "en": "Young Black Dragon",
+    "typ": "drache", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Drache (chromatisch)", "gesinnung": "chaotisch böse",
+    "rk": 18, "rkText": "", "tp": 127, "tpFormel": "15W10 + 45", "bewegung": "40 ft, Fliegen 80 ft, Schwimmen 40 ft", "initiative": 5,
+    "attribute": { "st": 19, "ge": 14, "ko": 17, "in": 12, "we": 11, "ch": 15 },
+    "rettungswuerfe": ["ge", "we"], "fertigkeiten": { "wahrnehmung": 2, "heimlichkeit": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "Säure", "zustandsimmunitaeten": "",
+    "sinne": "Blindsicht 30 ft, Dunkelsicht 120 ft", "sprachen": "Gemeinsprache, Drakonisch", "hg": "7",
+    "merkmale": [
+      { "name": "Amphibisch", "text": "Der Drache kann Luft und Wasser atmen." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Drache führt drei Zerfleischen-Angriffe aus." },
+      { "name": "Zerfleischen", "text": "*Nahkampfangriffswurf:* +7, Reichweite 10 ft. *Treffer:* 9 (2W4 + 4) Hiebschaden plus 3 (1W6) Säureschaden.",
+        "angriff": { "art": "nah", "bonus": 7, "reichweite": 10, "schaden": "9 (2W4 + 4) Hieb + 3 (1W6) Säure" } },
+      { "name": "Säureodem (Aufladung 5–6)", "text": "*Geschicklichkeitsrettungswurf:* SG 14, jede Kreatur in einer Linie von 30 Fuß Länge und 5 Fuß Breite. *Fehlschlag:* 49 (14W6) Säureschaden. *Erfolg:* halber Schaden." }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "young-red-dragon", "name": "Junger Roter Drache", "en": "Young Red Dragon",
+    "typ": "drache", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Drache (chromatisch)", "gesinnung": "chaotisch böse",
+    "rk": 18, "rkText": "", "tp": 178, "tpFormel": "17W10 + 85", "bewegung": "40 ft, Klettern 40 ft, Fliegen 80 ft", "initiative": 4,
+    "attribute": { "st": 23, "ge": 10, "ko": 21, "in": 14, "we": 11, "ch": 19 },
+    "rettungswuerfe": ["ge", "we"], "fertigkeiten": { "wahrnehmung": 2, "heimlichkeit": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "Feuer", "zustandsimmunitaeten": "",
+    "sinne": "Blindsicht 30 ft, Dunkelsicht 120 ft", "sprachen": "Gemeinsprache, Drakonisch", "hg": "10",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Drache führt drei Zerfleischen-Angriffe aus." },
+      { "name": "Zerfleischen", "text": "*Nahkampfangriffswurf:* +10, Reichweite 10 ft. *Treffer:* 13 (2W6 + 6) Hiebschaden plus 3 (1W6) Feuerschaden.",
+        "angriff": { "art": "nah", "bonus": 10, "reichweite": 10, "schaden": "13 (2W6 + 6) Hieb + 3 (1W6) Feuer" } },
+      { "name": "Feuerodem (Aufladung 5–6)", "text": "*Geschicklichkeitsrettungswurf:* SG 17, jede Kreatur in einem 30-Fuß-Kegel. *Fehlschlag:* 56 (16W6) Feuerschaden. *Erfolg:* halber Schaden." }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  }
+]

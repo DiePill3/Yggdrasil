@@ -1,0 +1,191 @@
+[
+  {
+    "id": "cockatrice", "name": "Kockatrice", "en": "Cockatrice",
+    "typ": "monstrositaet", "groessen": ["klein"],
+    "groesse": "Klein", "kreaturtyp": "Monstrosität", "gesinnung": "ohne Gesinnung",
+    "rk": 11, "rkText": "", "tp": 22, "tpFormel": "5W6 + 5", "bewegung": "20 ft, Fliegen 40 ft", "initiative": 1,
+    "attribute": { "st": 6, "ge": 12, "ko": 12, "in": 2, "we": 13, "ch": 5 },
+    "rettungswuerfe": [], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "versteinert",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "keine", "hg": "1/2",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Versteinernder Biss", "text": "*Nahkampfangriffswurf:* +3, Reichweite 5 ft. *Treffer:* 3 (1W4 + 1) Stichschaden. Ist das Ziel eine Kreatur, unterliegt sie folgendem Effekt. *Konstitutionsrettungswurf:* SG 11. *Erster Fehlschlag:* Das Ziel hat den Zustand *Festgesetzt* und wiederholt den Rettungswurf am Ende seines nächsten Zuges, falls es noch festgesetzt ist; bei einem Erfolg endet der Effekt. *Zweiter Fehlschlag:* Das Ziel hat statt *Festgesetzt* für 24 Stunden den Zustand *Versteinert*.",
+        "angriff": { "art": "nah", "bonus": 3, "reichweite": 5, "schaden": "3 (1W4 + 1) Stich" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "druid", "name": "Druide", "en": "Druid",
+    "typ": "humanoide", "groessen": ["mittelgross", "klein"],
+    "groesse": "Mittelgroß oder klein", "kreaturtyp": "Humanoide (Druide)", "gesinnung": "neutral",
+    "rk": 13, "rkText": "", "tp": 44, "tpFormel": "8W8 + 8", "bewegung": "30 ft", "initiative": 1,
+    "attribute": { "st": 10, "ge": 12, "ko": 13, "in": 12, "we": 16, "ch": 11 },
+    "rettungswuerfe": [], "fertigkeiten": { "heilkunde": 1, "naturkunde": 1, "wahrnehmung": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "", "sprachen": "Gemeinsprache, Druidisch, Sylvanisch", "hg": "2",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Druide führt zwei Angriffe aus, wahlweise mit Rankenstab oder Grüner Flamme in beliebiger Kombination." },
+      { "name": "Rankenstab", "text": "*Nahkampfangriffswurf:* +5, Reichweite 5 ft. *Treffer:* 7 (1W8 + 3) Wuchtschaden plus 2 (1W4) Giftschaden.",
+        "angriff": { "art": "nah", "bonus": 5, "reichweite": 5, "schaden": "7 (1W8 + 3) Wucht + 2 (1W4) Gift" } },
+      { "name": "Grünes Irrlicht", "text": "*Fernkampfangriffswurf:* +5, Reichweite 90 ft. *Treffer:* 10 (3W6) gleißender Schaden.",
+        "angriff": { "art": "fern", "bonus": 5, "fern": 90, "schaden": "10 (3W6) gleißend" } },
+      { "name": "Zauberwirken", "text": "Der Druide wirkt einen der folgenden Zauber; Zauberattribut ist Weisheit (Zauberrettungswurf-SG 13):\n**Beliebig oft:** *Druidenkunst*, *Mit Tieren sprechen*\n**Je 2/Tag:** *Verstricken*, *Donnerwoge*\n**Je 1/Tag:** *Tierbote*, *Weiter Schritt*, *Mondstrahl*" }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "ettin", "name": "Ettin", "en": "Ettin",
+    "typ": "riese", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Riese", "gesinnung": "chaotisch böse",
+    "rk": 12, "rkText": "", "tp": 85, "tpFormel": "10W10 + 30", "bewegung": "40 ft", "initiative": -1,
+    "attribute": { "st": 21, "ge": 8, "ko": 17, "in": 6, "we": 10, "ch": 8 },
+    "rettungswuerfe": [], "fertigkeiten": { "wahrnehmung": 2 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "blind, bezaubert, taub, verängstigt, betäubt, bewusstlos",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "Riesisch", "hg": "4",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Ettin führt je einen Angriff mit Streitaxt und Morgenstern aus." },
+      { "name": "Streitaxt", "text": "*Nahkampfangriffswurf:* +7, Reichweite 5 ft. *Treffer:* 14 (2W8 + 5) Hiebschaden. Ist das Ziel eine große oder kleinere Kreatur, hat es den Zustand *Liegend*.",
+        "angriff": { "art": "nah", "bonus": 7, "reichweite": 5, "schaden": "14 (2W8 + 5) Hieb" } },
+      { "name": "Morgenstern", "text": "*Nahkampfangriffswurf:* +7, Reichweite 5 ft. *Treffer:* 14 (2W8 + 5) Stichschaden, und das Ziel hat Nachteil auf den nächsten Angriffswurf, den es vor Ende seines nächsten Zuges ausführt.",
+        "angriff": { "art": "nah", "bonus": 7, "reichweite": 5, "schaden": "14 (2W8 + 5) Stich" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "ghast", "name": "Ghast", "en": "Ghast",
+    "typ": "untoter", "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Untoter", "gesinnung": "chaotisch böse",
+    "rk": 13, "rkText": "", "tp": 36, "tpFormel": "8W8", "bewegung": "30 ft", "initiative": 3,
+    "attribute": { "st": 16, "ge": 17, "ko": 10, "in": 11, "we": 10, "ch": 8 },
+    "rettungswuerfe": ["we"], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "nekrotisch", "immunitaeten": "Gift", "zustandsimmunitaeten": "bezaubert, Erschöpfung, vergiftet",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "Gemeinsprache", "hg": "2",
+    "merkmale": [
+      { "name": "Gestank", "text": "*Konstitutionsrettungswurf:* SG 10, jede Kreatur, die ihren Zug in einer 5-Fuß-Ausstrahlung beginnt, die vom Ghast ausgeht. *Fehlschlag:* Das Ziel hat bis zum Beginn seines nächsten Zuges den Zustand *Vergiftet*. *Erfolg:* Das Ziel ist 24 Stunden lang immun gegen den Gestank dieses Ghasts." }
+    ],
+    "aktionen": [
+      { "name": "Biss", "text": "*Nahkampfangriffswurf:* +5, Reichweite 5 ft. *Treffer:* 7 (1W8 + 3) Stichschaden plus 9 (2W8) nekrotischer Schaden.",
+        "angriff": { "art": "nah", "bonus": 5, "reichweite": 5, "schaden": "7 (1W8 + 3) Stich + 9 (2W8) nekrotisch" } },
+      { "name": "Klaue", "text": "*Nahkampfangriffswurf:* +5, Reichweite 5 ft. *Treffer:* 10 (2W6 + 3) Hiebschaden. Ist das Ziel eine nicht untote Kreatur, unterliegt sie folgendem Effekt. *Konstitutionsrettungswurf:* SG 10. *Fehlschlag:* Das Ziel hat bis zum Ende seines nächsten Zuges den Zustand *Gelähmt*.",
+        "angriff": { "art": "nah", "bonus": 5, "reichweite": 5, "schaden": "10 (2W6 + 3) Hieb" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "green-hag", "name": "Grüne Vettel", "en": "Green Hag",
+    "typ": "feenwesen", "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Feenwesen", "gesinnung": "neutral böse",
+    "rk": 17, "rkText": "", "tp": 82, "tpFormel": "11W8 + 33", "bewegung": "30 ft, Schwimmen 30 ft", "initiative": 1,
+    "attribute": { "st": 18, "ge": 12, "ko": 16, "in": 13, "we": 14, "ch": 14 },
+    "rettungswuerfe": [], "fertigkeiten": { "arkane": 2, "taeuschen": 1, "wahrnehmung": 1, "heimlichkeit": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "Gemeinsprache, Elfisch, Sylvanisch", "hg": "3",
+    "merkmale": [
+      { "name": "Amphibisch", "text": "Die Vettel kann Luft und Wasser atmen." },
+      { "name": "Nachahmung", "text": "Die Vettel kann Tierlaute und menschliche Stimmen nachahmen. Eine Kreatur, die die Laute hört, erkennt sie nur mit einem erfolgreichen Weisheitswurf (Motiv erkennen) gegen SG 14 als Nachahmung." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Die Vettel führt zwei Klauenangriffe aus." },
+      { "name": "Klaue", "text": "*Nahkampfangriffswurf:* +6, Reichweite 5 ft. *Treffer:* 8 (1W8 + 4) Hiebschaden plus 3 (1W6) Giftschaden.",
+        "angriff": { "art": "nah", "bonus": 6, "reichweite": 5, "schaden": "8 (1W8 + 4) Hieb + 3 (1W6) Gift" } },
+      { "name": "Zauberwirken", "text": "Die Vettel wirkt einen der folgenden Zauber ohne Materialkomponenten; Zauberattribut ist Weisheit (Zauberrettungswurf-SG 12, +4 auf Zauberangriffswürfe):\n**Beliebig oft:** *Tanzende Lichter*, *Selbstverkleidung*, *Unsichtbarkeit*, *Kleine Illusion*, *Strahl der Übelkeit*" }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "hobgoblin-warrior", "name": "Hobgoblin-Krieger", "en": "Hobgoblin Warrior",
+    "typ": "feenwesen", "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Feenwesen (Goblinoid)", "gesinnung": "rechtschaffen böse",
+    "rk": 18, "rkText": "", "tp": 11, "tpFormel": "2W8 + 2", "bewegung": "30 ft", "initiative": 3,
+    "attribute": { "st": 13, "ge": 12, "ko": 12, "in": 10, "we": 10, "ch": 9 },
+    "rettungswuerfe": [], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "Gemeinsprache, Goblinisch", "hg": "1/2",
+    "merkmale": [
+      { "name": "Rudeltaktik", "text": "Der Hobgoblin hat Vorteil auf einen Angriffswurf gegen eine Kreatur, wenn sich mindestens ein Verbündeter des Hobgoblins höchstens 5 Fuß von ihr entfernt befindet und dieser Verbündete nicht den Zustand *Kampfunfähig* hat." }
+    ],
+    "aktionen": [
+      { "name": "Langschwert", "text": "*Nahkampfangriffswurf:* +3, Reichweite 5 ft. *Treffer:* 12 (2W10 + 1) Hiebschaden.",
+        "angriff": { "art": "nah", "bonus": 3, "reichweite": 5, "schaden": "12 (2W10 + 1) Hieb" } },
+      { "name": "Langbogen", "text": "*Fernkampfangriffswurf:* +3, Reichweite 150/600 ft. *Treffer:* 5 (1W8 + 1) Stichschaden plus 7 (3W4) Giftschaden.",
+        "angriff": { "art": "fern", "bonus": 3, "fern": 150, "fernMax": 600, "schaden": "5 (1W8 + 1) Stich + 7 (3W4) Gift" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "half-dragon", "name": "Halbdrache", "en": "Half-Dragon",
+    "typ": "drache", "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Drache", "gesinnung": "neutral",
+    "rk": 18, "rkText": "", "tp": 105, "tpFormel": "14W8 + 42", "bewegung": "40 ft", "initiative": 5,
+    "attribute": { "st": 19, "ge": 14, "ko": 16, "in": 10, "we": 15, "ch": 14 },
+    "rettungswuerfe": ["ge", "we"], "fertigkeiten": { "athletik": 1, "wahrnehmung": 1, "heimlichkeit": 1 },
+    "anfaelligkeiten": "", "resistenzen": "die Schadensart, die beim Merkmal Drakonische Abstammung gewählt wurde", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Blindsicht 10 ft, Dunkelsicht 60 ft", "sprachen": "Gemeinsprache, Drakonisch", "hg": "5",
+    "merkmale": [
+      { "name": "Drakonische Abstammung", "text": "Der Halbdrache ist mit einer Drachenart verwandt, die einer der folgenden Schadensarten zugeordnet ist (Wahl der Spielleitung): Säure, Kälte, Feuer, Blitz oder Gift. Diese Wahl wirkt sich auf weitere Teile des Werteblocks aus." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Halbdrache führt zwei Klauenangriffe aus." },
+      { "name": "Klaue", "text": "*Nahkampfangriffswurf:* +7, Reichweite 10 ft. *Treffer:* 6 (1W4 + 4) Hiebschaden plus 7 (2W6) Schaden der Art, die beim Merkmal Drakonische Abstammung gewählt wurde.",
+        "angriff": { "art": "nah", "bonus": 7, "reichweite": 10, "schaden": "6 (1W4 + 4) Hieb + 7 (2W6) gewählte Art" } },
+      { "name": "Drachenodem (Aufladung 5–6)", "text": "*Geschicklichkeitsrettungswurf:* SG 14, jede Kreatur in einem 30-Fuß-Kegel. *Fehlschlag:* 28 (8W6) Schaden der Art, die beim Merkmal Drakonische Abstammung gewählt wurde. *Erfolg:* halber Schaden." }
+    ],
+    "bonusaktionen": [
+      { "name": "Sprung", "text": "Der Halbdrache springt bis zu 30 Fuß weit und verbraucht dafür 10 Fuß seiner Bewegung." }
+    ],
+    "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "incubus", "name": "Inkubus", "en": "Incubus",
+    "typ": "unhold", "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Unhold", "gesinnung": "neutral böse",
+    "rk": 15, "rkText": "", "tp": 66, "tpFormel": "12W8 + 12", "bewegung": "30 ft, Fliegen 60 ft", "initiative": 3,
+    "attribute": { "st": 8, "ge": 17, "ko": 13, "in": 15, "we": 12, "ch": 20 },
+    "rettungswuerfe": [], "fertigkeiten": { "taeuschen": 2, "motiv": 2, "wahrnehmung": 2, "ueberzeugen": 2, "heimlichkeit": 2 },
+    "anfaelligkeiten": "", "resistenzen": "Kälte, Feuer, Gift, psychisch", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "Abyssisch, Gemeinsprache, Infernalisch, Telepathie 60 ft", "hg": "4",
+    "merkmale": [
+      { "name": "Sukkubus-Gestalt", "text": "Nach einer langen Rast kann sich der Inkubus in einen Sukkubus verwandeln und dessen Werteblock statt dieses hier verwenden. Getragene oder mitgeführte Ausrüstung verwandelt sich nicht mit." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Inkubus führt zwei Angriffe mit Ruhelose Berührung aus." },
+      { "name": "Ruhelose Berührung", "text": "*Nahkampfangriffswurf:* +7, Reichweite 5 ft. *Treffer:* 15 (3W6 + 5) psychischer Schaden, und das Ziel ist für 24 Stunden oder bis zum Tod des Inkubus verflucht. Solange der Fluch besteht, zieht das Ziel keinen Nutzen aus kurzen Rasten.",
+        "angriff": { "art": "nah", "bonus": 7, "reichweite": 5, "schaden": "15 (3W6 + 5) psychisch" } },
+      { "name": "Zauberwirken", "text": "Der Inkubus wirkt einen der folgenden Zauber ohne Materialkomponenten; Zauberattribut ist Charisma (Zauberrettungswurf-SG 15):\n**Beliebig oft:** *Selbstverkleidung*, *Ätherischer Wandel*\n**Je 1/Tag:** *Traum*, *Hypnotisches Muster*" }
+    ],
+    "bonusaktionen": [
+      { "name": "Albtraum (Aufladung 6)", "text": "*Weisheitsrettungswurf:* SG 15, eine Kreatur, die der Inkubus in 60 Fuß Entfernung sehen kann. *Fehlschlag:* Hat das Ziel höchstens 20 Trefferpunkte, hat es 1 Stunde lang den Zustand *Bewusstlos* – bis es Schaden nimmt oder eine Kreatur in 5 Fuß Entfernung eine Aktion aufwendet, um es zu wecken. Andernfalls erleidet das Ziel 18 (4W8) psychischen Schaden." }
+    ],
+    "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "ogre-zombie", "name": "Ogerzombie", "en": "Ogre Zombie",
+    "typ": "untoter", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Untoter", "gesinnung": "neutral böse",
+    "rk": 8, "rkText": "", "tp": 85, "tpFormel": "9W10 + 36", "bewegung": "30 ft", "initiative": -2,
+    "attribute": { "st": 19, "ge": 6, "ko": 18, "in": 3, "we": 6, "ch": 5 },
+    "rettungswuerfe": ["we"], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "Gift", "zustandsimmunitaeten": "Erschöpfung, vergiftet",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "versteht Gemeinsprache und Riesisch, kann aber nicht sprechen", "hg": "2",
+    "merkmale": [
+      { "name": "Untote Zähigkeit", "text": "Würde Schaden den Zombie auf 0 Trefferpunkte senken, legt er einen Konstitutionsrettungswurf gegen SG 5 plus erlittenen Schaden ab – außer der Schaden ist gleißend oder stammt von einem kritischen Treffer. Bei einem Erfolg fällt der Zombie stattdessen auf 1 Trefferpunkt." }
+    ],
+    "aktionen": [
+      { "name": "Schlag", "text": "*Nahkampfangriffswurf:* +6, Reichweite 5 ft. *Treffer:* 13 (2W8 + 4) Wuchtschaden.",
+        "angriff": { "art": "nah", "bonus": 6, "reichweite": 5, "schaden": "13 (2W8 + 4) Wucht" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  }
+]

@@ -1,0 +1,231 @@
+[
+  {
+    "id": "bearded-devil", "name": "Bartteufel", "en": "Bearded Devil",
+    "typ": "unhold", "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Unhold (Teufel)", "gesinnung": "rechtschaffen böse",
+    "rk": 13, "rkText": "", "tp": 58, "tpFormel": "9W8 + 18", "bewegung": "30 ft", "initiative": 2,
+    "attribute": { "st": 16, "ge": 15, "ko": 15, "in": 9, "we": 11, "ch": 14 },
+    "rettungswuerfe": ["st", "ko", "ch"], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "Kälte", "immunitaeten": "Feuer, Gift", "zustandsimmunitaeten": "verängstigt, vergiftet",
+    "sinne": "Dunkelsicht 120 ft (durch magische Dunkelheit nicht behindert)", "sprachen": "Infernalisch; Telepathie 120 ft", "hg": "3",
+    "merkmale": [
+      { "name": "Magieresistenz", "text": "Der Teufel hat Vorteil bei Rettungswürfen gegen Zauber und andere magische Effekte." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Teufel führt einen Angriff mit dem Bart und einen mit der Infernalischen Glefe aus." },
+      { "name": "Bart", "text": "*Nahkampfangriffswurf:* +5, Reichweite 5 ft. *Treffer:* 7 (1W8 + 3) Stichschaden, und das Ziel hat den Zustand *Vergiftet* bis zum Beginn des nächsten Zuges des Teufels. Solange dieses Gift wirkt, kann das Ziel keine Trefferpunkte zurückgewinnen.",
+        "angriff": { "art": "nah", "bonus": 5, "reichweite": 5, "schaden": "7 (1W8 + 3) Stich" } },
+      { "name": "Infernalische Glefe", "text": "*Nahkampfangriffswurf:* +5, Reichweite 10 ft. *Treffer:* 8 (1W10 + 3) Hiebschaden. Ist das Ziel eine Kreatur ohne infernalische Wunde, ist sie folgendem Effekt ausgesetzt:\n*Konstitutionsrettungswurf:* SG 12. *Fehlschlag:* Das Ziel erleidet eine infernalische Wunde und verliert zu Beginn jedes seiner Züge 5 (1W10) Trefferpunkte. Die Wunde schließt sich nach 1 Minute, sobald ein Zauber dem Ziel Trefferpunkte zurückgibt oder sobald das Ziel oder eine Kreatur im Umkreis von 5 ft um das Ziel eine Aktion aufwendet, um die Blutung zu stillen, und dabei einen Weisheitswurf (Heilkunde) gegen SG 12 besteht.",
+        "angriff": { "art": "nah", "bonus": 5, "reichweite": 10, "schaden": "8 (1W10 + 3) Hieb" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "dryad", "name": "Dryade", "en": "Dryad",
+    "typ": "feenwesen", "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Feenwesen", "gesinnung": "neutral",
+    "rk": 16, "rkText": "", "tp": 22, "tpFormel": "5W8", "bewegung": "30 ft", "initiative": 1,
+    "attribute": { "st": 10, "ge": 12, "ko": 11, "in": 14, "we": 15, "ch": 18 },
+    "rettungswuerfe": [], "fertigkeiten": { "wahrnehmung": 1, "heimlichkeit": 2 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "Elfisch, Sylvanisch", "hg": "1",
+    "merkmale": [
+      { "name": "Magieresistenz", "text": "Die Dryade hat Vorteil bei Rettungswürfen gegen Zauber und andere magische Effekte." },
+      { "name": "Mit Tieren und Pflanzen sprechen", "text": "Die Dryade kann sich mit Tieren und Pflanzen verständigen, als teilten sie eine Sprache." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Die Dryade führt einen Angriff mit Rankenpeitsche oder Dornenstoß aus und kann Zauberwirken einsetzen, um *Monster bezaubern* zu wirken." },
+      { "name": "Rankenpeitsche", "text": "*Nahkampfangriffswurf:* +6, Reichweite 10 ft. *Treffer:* 8 (1W8 + 4) Hiebschaden.",
+        "angriff": { "art": "nah", "bonus": 6, "reichweite": 10, "schaden": "8 (1W8 + 4) Hieb" } },
+      { "name": "Dornenstoß", "text": "*Fernkampfangriffswurf:* +6, Reichweite 60 ft. *Treffer:* 7 (1W6 + 4) Stichschaden.",
+        "angriff": { "art": "fern", "bonus": 6, "fern": 60, "fernMax": 60, "schaden": "7 (1W6 + 4) Stich" } },
+      { "name": "Zauberwirken", "text": "Die Dryade wirkt einen der folgenden Zauber, ohne Materialkomponenten zu benötigen; Zauberattribut ist Charisma (Zauberrettungswurf-SG 14):\n**Beliebig oft:** *Tierfreundschaft*, *Monster bezaubern*, *Druidenkunst*\n**Je 1/Tag:** *Verstricken*, *Spurloses Gehen*" }
+    ],
+    "bonusaktionen": [
+      { "name": "Baumschreiten", "text": "Steht die Dryade im Umkreis von 5 ft um einen großen oder größeren Baum, teleportiert sie sich in einen freien Bereich im Umkreis von 5 ft um einen zweiten großen oder größeren Baum, der höchstens 60 ft vom ersten entfernt steht." }
+    ],
+    "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "ghost", "name": "Gespenst", "en": "Ghost",
+    "typ": "untoter", "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Untoter", "gesinnung": "neutral",
+    "rk": 11, "rkText": "", "tp": 45, "tpFormel": "10W8", "bewegung": "5 ft, Fliegen 40 ft (Schweben)", "initiative": 1,
+    "attribute": { "st": 7, "ge": 13, "ko": 10, "in": 10, "we": 12, "ch": 17 },
+    "rettungswuerfe": [], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "Säure, Wucht, Kälte, Feuer, Blitz, Stich, Hieb, Schall", "immunitaeten": "nekrotisch, Gift", "zustandsimmunitaeten": "bezaubert, Erschöpfung, verängstigt, gepackt, gelähmt, versteinert, vergiftet, liegend, festgesetzt",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "Gemeinsprache und eine weitere Sprache", "hg": "4",
+    "merkmale": [
+      { "name": "Ätherblick", "text": "Auf der Materiellen Ebene kann das Gespenst 60 ft weit in die Ätherebene sehen." },
+      { "name": "Körperlose Bewegung", "text": "Das Gespenst kann sich durch andere Kreaturen und Gegenstände bewegen, als wären sie schwieriges Gelände. Beendet es seinen Zug in einem Gegenstand, erleidet es 5 (1W10) Energieschaden." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Das Gespenst führt zwei Angriffe mit Welkende Berührung aus." },
+      { "name": "Welkende Berührung", "text": "*Nahkampfangriffswurf:* +5, Reichweite 5 ft. *Treffer:* 19 (3W10 + 3) nekrotischer Schaden.",
+        "angriff": { "art": "nah", "bonus": 5, "reichweite": 5, "schaden": "19 (3W10 + 3) nekrotisch" } },
+      { "name": "Grauenhafte Fratze", "text": "*Weisheitsrettungswurf:* SG 13, jede Kreatur in einem 60-Fuß-Kegel, die das Gespenst sehen kann und kein Untoter ist. *Fehlschlag:* 10 (2W6 + 3) psychischer Schaden, und das Ziel hat den Zustand *Verängstigt* bis zum Beginn des nächsten Zuges des Gespenstes. *Erfolg:* Das Ziel ist 24 Stunden lang immun gegen die Grauenhafte Fratze dieses Gespenstes." },
+      { "name": "Besessenheit (Aufladung 6)", "text": "*Charismarettungswurf:* SG 13, ein Humanoide, den das Gespenst sehen kann und der sich im Umkreis von 5 ft befindet. *Fehlschlag:* Das Ziel wird vom Gespenst besessen; das Gespenst verschwindet, und das Ziel hat den Zustand *Kampfunfähig* und verliert die Kontrolle über seinen Körper. Das Gespenst steuert nun den Körper, das Ziel behält aber sein Bewusstsein. Das Gespenst kann von keinem Angriff, Zauber oder anderen Effekt anvisiert werden, außer von solchen, die ausdrücklich Untote zum Ziel haben. Die Werte des Gespenstes bleiben gleich, nur nutzt es die Bewegungsrate des besessenen Ziels sowie dessen Modifikatoren für Stärke, Geschicklichkeit und Konstitution.\nDie Besessenheit hält an, bis der Körper auf 0 Trefferpunkte sinkt oder das Gespenst ihn als Bonusaktion verlässt. Endet sie, erscheint das Gespenst in einem freien Bereich im Umkreis von 5 ft um das Ziel, und das Ziel ist 24 Stunden lang immun gegen die Besessenheit dieses Gespenstes. *Erfolg:* Das Ziel ist 24 Stunden lang immun gegen die Besessenheit dieses Gespenstes." },
+      { "name": "Ätherischer Wandel", "text": "Das Gespenst wirkt den Zauber *Ätherischer Wandel*, ohne Zauberkomponenten zu benötigen; Zauberattribut ist Charisma. Das Gespenst ist auf der Materiellen Ebene sichtbar, solange es sich im Grenzbereich der Ätherebene aufhält, und umgekehrt, kann aber nichts auf der jeweils anderen Ebene beeinflussen und von nichts dort beeinflusst werden.\n**Beliebig oft:** *Ätherischer Wandel*" }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "violet-fungus", "name": "Violetter Pilz", "en": "Violet Fungus",
+    "typ": "pflanze", "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Pflanze", "gesinnung": "ohne Gesinnung",
+    "rk": 5, "rkText": "", "tp": 18, "tpFormel": "4W8", "bewegung": "5 ft", "initiative": -5,
+    "attribute": { "st": 3, "ge": 1, "ko": 10, "in": 1, "we": 3, "ch": 1 },
+    "rettungswuerfe": [], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "blind, bezaubert, taub, verängstigt",
+    "sinne": "Blindsicht 30 ft", "sprachen": "keine", "hg": "1/4",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Pilz führt zwei Angriffe mit Verrottende Berührung aus." },
+      { "name": "Verrottende Berührung", "text": "*Nahkampfangriffswurf:* +2, Reichweite 10 ft. *Treffer:* 4 (1W8) nekrotischer Schaden.",
+        "angriff": { "art": "nah", "bonus": 2, "reichweite": 10, "schaden": "4 (1W8) nekrotisch" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "winter-wolf", "name": "Winterwolf", "en": "Winter Wolf",
+    "typ": "monstrositaet", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Monstrosität", "gesinnung": "neutral böse",
+    "rk": 13, "rkText": "", "tp": 75, "tpFormel": "10W10 + 20", "bewegung": "50 ft", "initiative": 1,
+    "attribute": { "st": 18, "ge": 13, "ko": 14, "in": 7, "we": 12, "ch": 8 },
+    "rettungswuerfe": [], "fertigkeiten": { "wahrnehmung": 2, "heimlichkeit": 2 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "Kälte", "zustandsimmunitaeten": "",
+    "sinne": "", "sprachen": "Gemeinsprache, Riesisch", "hg": "3",
+    "merkmale": [
+      { "name": "Rudeltaktik", "text": "Der Wolf hat Vorteil bei einem Angriffswurf gegen eine Kreatur, wenn sich mindestens einer seiner Verbündeten im Umkreis von 5 ft um die Kreatur befindet und dieser Verbündete nicht den Zustand *Kampfunfähig* hat." }
+    ],
+    "aktionen": [
+      { "name": "Biss", "text": "*Nahkampfangriffswurf:* +6, Reichweite 5 ft. *Treffer:* 11 (2W6 + 4) Stichschaden. Ist das Ziel eine große oder kleinere Kreatur, hat es den Zustand *Liegend*.",
+        "angriff": { "art": "nah", "bonus": 6, "reichweite": 5, "schaden": "11 (2W6 + 4) Stich" } },
+      { "name": "Kälteatem (Aufladung 5–6)", "text": "*Konstitutionsrettungswurf:* SG 12, jede Kreatur in einem 15-Fuß-Kegel. *Fehlschlag:* 18 (4W8) Kälteschaden. *Erfolg:* halber Schaden." }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "wereboar", "name": "Werwildschwein", "en": "Wereboar",
+    "typ": "monstrositaet", "groessen": ["mittelgross", "klein"],
+    "groesse": "Mittelgroß oder klein", "kreaturtyp": "Monstrosität (Lykanthrop)", "gesinnung": "neutral böse",
+    "rk": 15, "rkText": "", "tp": 97, "tpFormel": "15W8 + 30", "bewegung": "30 ft, 40 ft (nur in Wildschweingestalt)", "initiative": 2,
+    "attribute": { "st": 17, "ge": 10, "ko": 15, "in": 10, "we": 11, "ch": 8 },
+    "rettungswuerfe": [], "fertigkeiten": { "wahrnehmung": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "", "sprachen": "Gemeinsprache (kann in Wildschweingestalt nicht sprechen)", "hg": "4",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Das Werwildschwein führt zwei Angriffe aus, wobei es Wurfspeer und Hauer beliebig kombinieren kann. Einen Angriff kann es durch Aufspießen ersetzen." },
+      { "name": "Aufspießen (nur Wildschwein- oder Hybridgestalt)", "text": "*Nahkampfangriffswurf:* +5, Reichweite 5 ft. *Treffer:* 12 (2W8 + 3) Stichschaden. Ist das Ziel ein Humanoide, ist er folgendem Effekt ausgesetzt:\n*Konstitutionsrettungswurf:* SG 12. *Fehlschlag:* Das Ziel ist verflucht. Sinkt das verfluchte Ziel auf 0 Trefferpunkte, wird es stattdessen zu einem Werwildschwein unter Kontrolle der Spielleitung und hat 10 Trefferpunkte. *Erfolg:* Das Ziel ist 24 Stunden lang immun gegen den Fluch dieses Werwildschweins.",
+        "angriff": { "art": "nah", "bonus": 5, "reichweite": 5, "schaden": "12 (2W8 + 3) Stich" } },
+      { "name": "Wurfspeer (nur Humanoiden- oder Hybridgestalt)", "text": "*Nah- oder Fernkampfangriffswurf:* +5, Reichweite 5 ft oder 30/120 ft. *Treffer:* 13 (3W6 + 3) Stichschaden.",
+        "angriff": { "art": "nahfern", "bonus": 5, "reichweite": 5, "fern": 30, "fernMax": 120, "schaden": "13 (3W6 + 3) Stich" } },
+      { "name": "Hauer (nur Wildschwein- oder Hybridgestalt)", "text": "*Nahkampfangriffswurf:* +5, Reichweite 5 ft. *Treffer:* 10 (2W6 + 3) Stichschaden. Ist das Ziel mittelgroß oder kleiner und hat sich das Werwildschwein unmittelbar vor dem Treffer mindestens 20 ft geradlinig auf es zubewegt, erleidet das Ziel zusätzlich 7 (2W6) Stichschaden und hat den Zustand *Liegend*.",
+        "angriff": { "art": "nah", "bonus": 5, "reichweite": 5, "schaden": "10 (2W6 + 3) Stich, +7 (2W6) Stich nach Anlauf" } }
+    ],
+    "bonusaktionen": [
+      { "name": "Gestalt wechseln", "text": "Das Werwildschwein nimmt die Gestalt eines mittelgroßen Eber-Mensch-Hybriden oder eines kleinen Wildschweins an oder kehrt in seine wahre humanoide Gestalt zurück. Außer der Größe bleiben seine Werte in jeder Gestalt gleich. Getragene oder gehaltene Ausrüstung verwandelt sich nicht mit." }
+    ],
+    "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "fire-elemental", "name": "Feuerelementar", "en": "Fire Elemental",
+    "typ": "elementar", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Elementar", "gesinnung": "neutral",
+    "rk": 13, "rkText": "", "tp": 93, "tpFormel": "11W10 + 33", "bewegung": "50 ft", "initiative": 3,
+    "attribute": { "st": 10, "ge": 17, "ko": 16, "in": 6, "we": 10, "ch": 7 },
+    "rettungswuerfe": [], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "Wucht, Stich, Hieb", "immunitaeten": "Feuer, Gift", "zustandsimmunitaeten": "Erschöpfung, gepackt, gelähmt, versteinert, vergiftet, liegend, festgesetzt, bewusstlos",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "Urtümlich (Ignan)", "hg": "5",
+    "merkmale": [
+      { "name": "Feueraura", "text": "Am Ende jedes Zuges des Elementars erleidet jede Kreatur in einer 10-Fuß-Ausstrahlung, die vom Elementar ausgeht, 5 (1W10) Feuerschaden. Kreaturen und brennbare Gegenstände in der Ausstrahlung fangen Feuer." },
+      { "name": "Feuergestalt", "text": "Das Elementar kann sich durch einen Raum zwängen, der nur 1 Zoll breit ist, ohne dafür zusätzliche Bewegung aufzuwenden, und es kann den Bereich einer Kreatur betreten und dort stehen bleiben. Beim ersten Betreten des Bereichs einer Kreatur in einem Zug erleidet diese 5 (1W10) Feuerschaden." },
+      { "name": "Leuchten", "text": "Das Elementar spendet helles Licht in einem Radius von 30 ft und dämmriges Licht für weitere 30 ft." },
+      { "name": "Wasserempfindlichkeit", "text": "Das Elementar erleidet 3 (1W6) Kälteschaden für je 5 ft, die es sich im Wasser bewegt, oder für jede Gallone Wasser, die über es geschüttet wird." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Das Elementar führt zwei Angriffe mit Brennen aus." },
+      { "name": "Brennen", "text": "*Nahkampfangriffswurf:* +6, Reichweite 5 ft. *Treffer:* 10 (2W6 + 3) Feuerschaden. Ist das Ziel eine Kreatur oder ein brennbarer Gegenstand, fängt es Feuer.",
+        "angriff": { "art": "nah", "bonus": 6, "reichweite": 5, "schaden": "10 (2W6 + 3) Feuer" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "salamander", "name": "Salamander", "en": "Salamander",
+    "typ": "elementar", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Elementar", "gesinnung": "neutral böse",
+    "rk": 15, "rkText": "", "tp": 90, "tpFormel": "12W10 + 24", "bewegung": "30 ft, Klettern 30 ft", "initiative": 2,
+    "attribute": { "st": 18, "ge": 14, "ko": 15, "in": 11, "we": 10, "ch": 12 },
+    "rettungswuerfe": [], "fertigkeiten": {},
+    "anfaelligkeiten": "Kälte", "resistenzen": "", "immunitaeten": "Feuer", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "Urtümlich (Ignan)", "hg": "5",
+    "merkmale": [
+      { "name": "Feueraura", "text": "Am Ende jedes Zuges des Salamanders erleidet jede Kreatur seiner Wahl in einer 5-Fuß-Ausstrahlung, die vom Salamander ausgeht, 7 (2W6) Feuerschaden." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Salamander führt zwei Angriffe mit Flammenspeer aus. Einen davon kann er durch den Einsatz von Umschlingen ersetzen." },
+      { "name": "Flammenspeer", "text": "*Nah- oder Fernkampfangriffswurf:* +7, Reichweite 5 ft oder 20/60 ft. *Treffer:* 13 (2W8 + 4) Stichschaden plus 7 (2W6) Feuerschaden. *Treffer oder Fehlschlag:* Nach einem Fernkampfangriff kehrt der Speer magisch sofort in die Hand des Salamanders zurück.",
+        "angriff": { "art": "nahfern", "bonus": 7, "reichweite": 5, "fern": 20, "fernMax": 60, "schaden": "13 (2W8 + 4) Stich + 7 (2W6) Feuer" } },
+      { "name": "Umschlingen", "text": "*Stärkerettungswurf:* SG 15, eine große oder kleinere Kreatur, die der Salamander sehen kann und die sich im Umkreis von 10 ft befindet. *Fehlschlag:* 11 (2W6 + 4) Wuchtschaden plus 7 (2W6) Feuerschaden. Das Ziel hat den Zustand *Gepackt* (Entkommen-SG 14) und, bis das Packen endet, außerdem den Zustand *Festgesetzt*." }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "oni", "name": "Oni", "en": "Oni",
+    "typ": "unhold", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Unhold", "gesinnung": "rechtschaffen böse",
+    "rk": 17, "rkText": "", "tp": 119, "tpFormel": "14W10 + 42", "bewegung": "30 ft, Fliegen 30 ft (Schweben)", "initiative": 0,
+    "attribute": { "st": 19, "ge": 11, "ko": 16, "in": 14, "we": 12, "ch": 15 },
+    "rettungswuerfe": ["ge", "ko", "we", "ch"], "fertigkeiten": { "arkane": 1, "taeuschen": 2, "wahrnehmung": 1 },
+    "anfaelligkeiten": "", "resistenzen": "Kälte", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "Gemeinsprache, Riesisch", "hg": "7",
+    "merkmale": [
+      { "name": "Regeneration", "text": "Der Oni gewinnt zu Beginn jedes seiner Züge 10 Trefferpunkte zurück, sofern er mindestens 1 Trefferpunkt hat." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Oni führt zwei Angriffe mit Klaue oder Albtraumstrahl aus. Einen davon kann er durch den Einsatz von Zauberwirken ersetzen." },
+      { "name": "Klaue", "text": "*Nahkampfangriffswurf:* +7, Reichweite 10 ft. *Treffer:* 10 (1W12 + 4) Hiebschaden plus 9 (2W8) nekrotischer Schaden.",
+        "angriff": { "art": "nah", "bonus": 7, "reichweite": 10, "schaden": "10 (1W12 + 4) Hieb + 9 (2W8) nekrotisch" } },
+      { "name": "Albtraumstrahl", "text": "*Fernkampfangriffswurf:* +5, Reichweite 60 ft. *Treffer:* 9 (2W6 + 2) psychischer Schaden, und das Ziel hat den Zustand *Verängstigt* bis zum Beginn des nächsten Zuges des Oni.",
+        "angriff": { "art": "fern", "bonus": 5, "fern": 60, "fernMax": 60, "schaden": "9 (2W6 + 2) psychisch" } },
+      { "name": "Gestalt wechseln", "text": "Der Oni nimmt die Gestalt eines kleinen oder mittelgroßen Humanoiden oder eines großen Riesen an oder kehrt in seine wahre Gestalt zurück. Außer der Größe bleiben seine Werte in jeder Gestalt gleich. Getragene oder gehaltene Ausrüstung verwandelt sich nicht mit." },
+      { "name": "Zauberwirken", "text": "Der Oni wirkt einen der folgenden Zauber, ohne Materialkomponenten zu benötigen; Zauberattribut ist Charisma (Zauberrettungswurf-SG 13):\n**Je 1/Tag:** *Person bezaubern*, *Dunkelheit*, *Gasförmige Gestalt*, *Schlaf*" }
+    ],
+    "bonusaktionen": [
+      { "name": "Unsichtbarkeit", "text": "Der Oni wirkt *Unsichtbarkeit* auf sich selbst, ohne Zauberkomponenten zu benötigen; Zauberattribut ist dasselbe wie beim Zauberwirken." }
+    ],
+    "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "chain-devil", "name": "Kettenteufel", "en": "Chain Devil",
+    "typ": "unhold", "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Unhold (Teufel)", "gesinnung": "rechtschaffen böse",
+    "rk": 15, "rkText": "", "tp": 85, "tpFormel": "10W8 + 40", "bewegung": "30 ft", "initiative": 5,
+    "attribute": { "st": 18, "ge": 15, "ko": 18, "in": 11, "we": 12, "ch": 14 },
+    "rettungswuerfe": ["ko", "we"], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "Wucht, Kälte, Stich, Hieb", "immunitaeten": "Feuer, Gift", "zustandsimmunitaeten": "vergiftet",
+    "sinne": "Dunkelsicht 120 ft (durch magische Dunkelheit nicht behindert)", "sprachen": "Infernalisch; Telepathie 120 ft", "hg": "8",
+    "merkmale": [
+      { "name": "Teuflische Wiederherstellung", "text": "Stirbt der Teufel außerhalb der Neun Höllen, verschwindet sein Körper in schwefligem Rauch, und er erhält sofort einen neuen Körper: Er kehrt mit allen Trefferpunkten irgendwo in den Neun Höllen zurück." },
+      { "name": "Magieresistenz", "text": "Der Teufel hat Vorteil bei Rettungswürfen gegen Zauber und andere magische Effekte." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Teufel führt zwei Angriffe mit Kette aus und setzt Infernalische Kette beschwören ein." },
+      { "name": "Kette", "text": "*Nahkampfangriffswurf:* +7, Reichweite 10 ft. *Treffer:* 11 (2W6 + 4) Hiebschaden. Ist das Ziel eine große oder kleinere Kreatur, hat es den Zustand *Gepackt* (Entkommen-SG 14), gehalten von einer von zwei Ketten, und bis das Packen endet außerdem den Zustand *Festgesetzt*.",
+        "angriff": { "art": "nah", "bonus": 7, "reichweite": 10, "schaden": "11 (2W6 + 4) Hieb" } },
+      { "name": "Infernalische Kette beschwören", "text": "Der Teufel beschwört eine feurige Kette, um eine Kreatur zu fesseln.\n*Geschicklichkeitsrettungswurf:* SG 15, eine Kreatur, die der Teufel sehen kann und die sich im Umkreis von 60 ft befindet. *Fehlschlag:* 9 (2W4 + 4) Feuerschaden, und das Ziel hat den Zustand *Festgesetzt* bis zum Ende des nächsten Zuges des Teufels; dann verschwindet die Kette. Ist das Ziel groß oder kleiner, zieht der Teufel es bis zu 30 ft geradlinig zu sich heran. *Erfolg:* Die Kette verschwindet." }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  }
+]

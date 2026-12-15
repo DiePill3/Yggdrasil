@@ -37,3 +37,13 @@
 .fe-besitz { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 8px; }
 .fe-besitz-karte { font-size: 0.85em; padding: 2px 8px; border-radius: 999px; }
 .fe-bib-knopf { display: block; width: 100%; margin: 0 0 8px; padding: 5px 8px; font-size: 0.88em; }
+/* Reiter Gegenstände/Monster/Zauber (P8) */
+.bib-reiter { display: flex; gap: 4px; margin: 0 auto 0 16px; }
+.bib-reiter button { padding: 4px 10px; border-radius: 6px 6px 0 0; }
+.bib-reiter button.aktiv { background: var(--akzent); color: #fff; }
+.bib-monster .fe-wb { max-width: none; margin: 0; }
+/* Bestiarium in der Palette der Gefechtskarte */
+.gk-bestiarium input { width: 100%; box-sizing: border-box; margin-bottom: 4px; }
+.gk-bestiarium-liste { max-height: 240px; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 1px; }
+.gk-bestiarium-liste button { display: flex; min-width: 0; box-sizing: border-box; justify-content: space-between; gap: 6px; text-align: left; padding: 3px 6px; font-size: 0.85em; cursor: grab; }
+.gk-bestiarium-liste small { color: var(--leise); white-space: nowrap; }

@@ -1,0 +1,114 @@
+[
+  {
+    "id": "create-or-destroy-water", "name": "Wasser erschaffen oder zerstören", "en": "Create or Destroy Water",
+    "grad": 1, "schule": "verwandlung", "klassen": ["kleriker", "druide"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 30 },
+    "flaeche": { "form": "wuerfel", "groesse": 30, "ursprung": "punkt" },
+    "zielArt": "punkt",
+    "skalierung": { "art": "grad", "text": "Du erschaffst oder zerstörst 10 Gallonen Wasser zusätzlich, oder die Kantenlänge des Würfels wächst um 5 Fuß, je Grad des Zauberplatzes über 1." },
+    "konzentration": false, "dauer": "Sofort",
+    "komponenten": { "v": true, "g": true, "m": "eine Mischung aus Wasser und Sand" },
+    "text": "Du wählst eine der folgenden Wirkungen:\n\n**Wasser erschaffen.** Du erschaffst bis zu 10 Gallonen sauberes Wasser in einem offenen Behälter in Reichweite. Alternativ fällt das Wasser als Regen in einem 30-Fuß-Würfel in Reichweite und löscht dort ungeschützte Flammen.\n\n**Wasser zerstören.** Du zerstörst bis zu 10 Gallonen Wasser in einem offenen Behälter in Reichweite. Alternativ vernichtest du Nebel in einem 30-Fuß-Würfel in Reichweite.\n\n**Mit einem höheren Zauberplatz:** Du erschaffst oder zerstörst 10 Gallonen Wasser zusätzlich, oder die Kantenlänge des Würfels wächst um 5 Fuß, je Grad des Zauberplatzes über 1."
+  },
+  {
+    "id": "create-undead", "name": "Untote erschaffen", "en": "Create Undead",
+    "grad": 6, "schule": "nekromantie", "klassen": ["kleriker", "hexenmeister", "magier"], "ritual": false,
+    "zeit": "1 Minute", "zeitArt": "laenger",
+    "reichweite": { "art": "ft", "ft": 10 },
+    "ziele": 3, "zielArt": "kreatur",
+    "skalierung": { "art": "grad", "ziele": 1, "text": "Mit einem Zauberplatz des 7. Grades kannst du vier Ghule beleben oder wieder unter Kontrolle bringen. Mit einem Platz des 8. Grades fünf Ghule oder zwei Ghaste oder Grabunholde. Mit einem Platz des 9. Grades sechs Ghule, drei Ghaste oder Grabunholde oder zwei Mumien." },
+    "konzentration": false, "dauer": "Sofort",
+    "komponenten": { "v": true, "g": true, "m": "ein schwarzer Onyx im Wert von mindestens 150 GM je Leichnam", "kosten": 150 },
+    "text": "Du kannst diesen Zauber nur nachts wirken. Wähle bis zu drei Leichname mittelgroßer oder kleiner Humanoider in Reichweite. Jeder von ihnen wird zu einem **Ghul** unter deiner Kontrolle (Werteblock bei den Monstern).\n\nAls Bonusaktion in jedem deiner Züge kannst du jeder mit diesem Zauber belebten Kreatur geistig Befehle erteilen, sofern sie sich höchstens 120 Fuß von dir entfernt befindet (kontrollierst du mehrere, kannst du allen gleichzeitig denselben Befehl geben). Du bestimmst, welche Aktion die Kreatur in ihrem nächsten Zug ausführt und wohin sie sich bewegt, oder du gibst einen allgemeinen Befehl, etwa einen bestimmten Ort zu bewachen. Gibst du keine Befehle, führt die Kreatur die Aktion „Ausweichen“ aus und bewegt sich nur, um Schaden zu vermeiden. Einen einmal erteilten Befehl befolgt die Kreatur, bis ihre Aufgabe erfüllt ist.\n\nDie Kreatur steht 24 Stunden lang unter deiner Kontrolle; danach gehorcht sie keinem deiner Befehle mehr. Um die Kontrolle für weitere 24 Stunden zu behalten, musst du den Zauber auf die Kreatur wirken, bevor die laufenden 24 Stunden ablaufen. Diese Anwendung festigt deine Kontrolle über bis zu drei mit diesem Zauber belebte Kreaturen, statt neue zu beleben.\n\n**Mit einem höheren Zauberplatz:** Mit einem Zauberplatz des 7. Grades kannst du vier **Ghule** beleben oder wieder unter Kontrolle bringen. Mit einem Platz des 8. Grades fünf **Ghule** oder zwei **Ghaste** oder **Grabunholde**. Mit einem Platz des 9. Grades sechs **Ghule**, drei **Ghaste** oder **Grabunholde** oder zwei **Mumien**. Die Werteblöcke findest du bei den Monstern."
+  },
+  {
+    "id": "creation", "name": "Erschaffung", "en": "Creation",
+    "grad": 5, "schule": "illusion", "klassen": ["zauberer", "magier"], "ritual": false,
+    "zeit": "1 Minute", "zeitArt": "laenger",
+    "reichweite": { "art": "ft", "ft": 30 },
+    "flaeche": { "form": "wuerfel", "groesse": 5, "ursprung": "punkt" },
+    "zielArt": "punkt",
+    "skalierung": { "art": "grad", "text": "Die Kantenlänge des Würfels wächst um 5 Fuß je Grad des Zauberplatzes über 5." },
+    "konzentration": false, "dauer": "Speziell",
+    "komponenten": { "v": true, "g": true, "m": "ein Pinsel" },
+    "text": "Du ziehst Schleier aus Schattenstoff aus dem Schattenfell, um in Reichweite einen Gegenstand zu erschaffen. Er besteht entweder aus pflanzlichem Material (weiche Waren, Seil, Holz und dergleichen) oder aus mineralischem Material (Stein, Kristall, Metall und dergleichen). Der Gegenstand darf nicht größer als ein 5-Fuß-Würfel sein, und Form und Material müssen dir aus eigener Anschauung bekannt sein.\n\nDie Wirkungsdauer hängt vom Material ab (siehe Tabelle). Besteht der Gegenstand aus mehreren Materialien, gilt die kürzeste Dauer. Verwendest du einen so erschaffenen Gegenstand als Materialkomponente eines anderen Zaubers, misslingt dieser.\n\n| Material | Dauer |\n|---|---|\n| pflanzliches Material | 24 Stunden |\n| Stein oder Kristall | 12 Stunden |\n| Edelmetalle | 1 Stunde |\n| Edelsteine | 10 Minuten |\n| Adamantit oder Mithril | 1 Minute |\n\n**Mit einem höheren Zauberplatz:** Die Kantenlänge des Würfels wächst um 5 Fuß je Grad des Zauberplatzes über 5."
+  },
+  {
+    "id": "cure-wounds", "name": "Wunden heilen", "en": "Cure Wounds",
+    "grad": 1, "schule": "bannmagie", "klassen": ["barde", "kleriker", "druide", "paladin", "waldlaeufer"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "beruehrung" },
+    "ziele": 1, "zielArt": "kreatur",
+    "heilung": "2W8+Mod.",
+    "skalierung": { "art": "grad", "wuerfel": "2W8", "text": "Die Heilung steigt um 2W8 je Grad des Zauberplatzes über 1." },
+    "konzentration": false, "dauer": "Sofort",
+    "komponenten": { "v": true, "g": true },
+    "text": "Eine Kreatur, die du berührst, erhält Trefferpunkte in Höhe von 2W8 plus deinem Zauberattributsmodifikator zurück.\n\n**Mit einem höheren Zauberplatz:** Die Heilung steigt um 2W8 je Grad des Zauberplatzes über 1."
+  },
+  {
+    "id": "dancing-lights", "name": "Tanzende Lichter", "en": "Dancing Lights",
+    "grad": 0, "schule": "illusion", "klassen": ["barde", "zauberer", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 120 },
+    "zielArt": "punkt",
+    "konzentration": true, "dauer": "bis zu 1 Minute",
+    "komponenten": { "v": true, "g": true, "m": "ein wenig Phosphor" },
+    "text": "Du erschaffst in Reichweite bis zu vier fackelgroße Lichter, die wie Fackeln, Laternen oder leuchtende Kugeln aussehen und für die Wirkungsdauer schweben. Alternativ vereinst du die vier Lichter zu einer leuchtenden mittelgroßen Gestalt, die vage menschenähnlich wirkt. Welche Form du auch wählst, jedes Licht spendet dämmriges Licht in einem Radius von 10 Fuß.\n\nAls Bonusaktion kannst du die Lichter bis zu 60 Fuß weit zu einem Punkt in Reichweite bewegen. Jedes Licht muss sich dabei höchstens 20 Fuß von einem anderen mit diesem Zauber erschaffenen Licht befinden, und ein Licht verschwindet, wenn es die Reichweite des Zaubers überschreitet."
+  },
+  {
+    "id": "darkness", "name": "Dunkelheit", "en": "Darkness",
+    "grad": 2, "schule": "hervorrufung", "klassen": ["zauberer", "hexenmeister", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 60 },
+    "flaeche": { "form": "kugel", "groesse": 15, "ursprung": "punkt" },
+    "zielArt": "punkt",
+    "konzentration": true, "dauer": "bis zu 10 Minuten",
+    "komponenten": { "v": true, "g": false, "m": "Fledermausfell und ein Stück Kohle" },
+    "text": "Für die Wirkungsdauer breitet sich magische Dunkelheit von einem Punkt in Reichweite aus und füllt eine Kugel mit 15 Fuß Radius. Dunkelsicht dringt nicht hindurch, und nichtmagisches Licht kann sie nicht erhellen.\n\nAlternativ wirkst du den Zauber auf einen Gegenstand, der weder getragen noch gehalten wird; dann füllt die Dunkelheit eine 15-Fuß-Ausstrahlung, die von diesem Gegenstand ausgeht. Ein undurchsichtiger Deckel, etwa eine Schale oder ein Helm, über dem Gegenstand hält die Dunkelheit zurück.\n\nÜberschneidet sich ein Teil des Bereichs mit einem Bereich hellen oder dämmrigen Lichts, den ein Zauber des 2. Grades oder niedriger erzeugt hat, wird dieser andere Zauber gebannt."
+  },
+  {
+    "id": "darkvision", "name": "Dunkelsicht", "en": "Darkvision",
+    "grad": 2, "schule": "verwandlung", "klassen": ["druide", "waldlaeufer", "zauberer", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "beruehrung" },
+    "ziele": 1, "zielArt": "kreatur",
+    "konzentration": false, "dauer": "8 Stunden",
+    "komponenten": { "v": true, "g": true, "m": "eine getrocknete Karotte" },
+    "text": "Für die Wirkungsdauer hat eine willige Kreatur, die du berührst, Dunkelsicht mit einer Reichweite von 150 Fuß."
+  },
+  {
+    "id": "daylight", "name": "Tageslicht", "en": "Daylight",
+    "grad": 3, "schule": "hervorrufung", "klassen": ["kleriker", "druide", "paladin", "waldlaeufer", "zauberer"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 60 },
+    "flaeche": { "form": "kugel", "groesse": 60, "ursprung": "punkt" },
+    "zielArt": "punkt",
+    "konzentration": false, "dauer": "1 Stunde",
+    "komponenten": { "v": true, "g": true },
+    "text": "Für die Wirkungsdauer breitet sich Sonnenlicht von einem Punkt in Reichweite aus und füllt eine Kugel mit 60 Fuß Radius. Der Bereich des Sonnenlichts ist hell erleuchtet und spendet für weitere 60 Fuß dämmriges Licht.\n\nAlternativ wirkst du den Zauber auf einen Gegenstand, der weder getragen noch gehalten wird; dann füllt das Sonnenlicht eine 60-Fuß-Ausstrahlung, die von diesem Gegenstand ausgeht. Ein undurchsichtiger Deckel, etwa eine Schale oder ein Helm, über dem Gegenstand hält das Licht zurück.\n\nÜberschneidet sich ein Teil des Bereichs mit einem Bereich der Dunkelheit, den ein Zauber des 3. Grades oder niedriger erzeugt hat, wird dieser andere Zauber gebannt."
+  },
+  {
+    "id": "death-ward", "name": "Todesschutz", "en": "Death Ward",
+    "grad": 4, "schule": "bannmagie", "klassen": ["kleriker", "paladin"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "beruehrung" },
+    "ziele": 1, "zielArt": "kreatur",
+    "konzentration": false, "dauer": "8 Stunden",
+    "komponenten": { "v": true, "g": true },
+    "text": "Du berührst eine Kreatur und verleihst ihr einen gewissen Schutz vor dem Tod. Das erste Mal, dass das Ziel vor Ende des Zaubers auf 0 Trefferpunkte sinken würde, sinkt es stattdessen auf 1 Trefferpunkt, und der Zauber endet.\n\nIst der Zauber noch wirksam, wenn das Ziel einer Wirkung ausgesetzt wird, die es ohne Schadenswurf sofort töten würde, wird diese Wirkung für das Ziel aufgehoben, und der Zauber endet."
+  },
+  {
+    "id": "delayed-blast-fireball", "name": "Verzögerter Feuerball", "en": "Delayed Blast Fireball",
+    "grad": 7, "schule": "hervorrufung", "klassen": ["zauberer", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 150 },
+    "flaeche": { "form": "kugel", "groesse": 20, "ursprung": "punkt" },
+    "zielArt": "punkt", "rettungswurf": "ge",
+    "schaden": [{ "wuerfel": "12W6", "art": "feuer" }],
+    "skalierung": { "art": "grad", "wuerfel": "1W6", "text": "Der Grundschaden steigt um 1W6 je Grad des Zauberplatzes über 7." },
+    "konzentration": true, "dauer": "bis zu 1 Minute",
+    "komponenten": { "v": true, "g": true, "m": "eine kleine Kugel aus Fledermausguano und Schwefel" },
+    "text": "Ein gelber Lichtstrahl schießt von dir aus und verdichtet sich an einem Punkt deiner Wahl in Reichweite zu einer glühenden Perle, die für die Wirkungsdauer dort verharrt. Endet der Zauber, explodiert die Perle, und jede Kreatur in einer Kugel mit 20 Fuß Radius um diesen Punkt legt einen Geschicklichkeitsrettungswurf ab. Bei einem Fehlschlag erleidet sie Feuerschaden in Höhe des insgesamt angesammelten Schadens, bei einem Erfolg die Hälfte.\n\nDer Grundschaden des Zaubers beträgt 12W6 und steigt um 1W6, jedes Mal wenn dein Zug endet und der Zauber noch nicht beendet ist.\n\nBerührt eine Kreatur die glühende Perle, bevor der Zauber endet, legt sie einen Geschicklichkeitsrettungswurf ab. Bei einem Fehlschlag endet der Zauber, und die Perle explodiert. Bei einem Erfolg kann die Kreatur die Perle bis zu 40 Fuß weit werfen. Gelangt die geworfene Perle in den Bereich einer Kreatur oder prallt sie gegen einen festen Gegenstand, endet der Zauber, und die Perle explodiert.\n\nBei der Explosion fangen brennbare Gegenstände im Wirkungsbereich Feuer, sofern sie niemand trägt oder hält.\n\n**Mit einem höheren Zauberplatz:** Der Grundschaden steigt um 1W6 je Grad des Zauberplatzes über 7."
+  }
+]

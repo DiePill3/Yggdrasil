@@ -1066,6 +1066,11 @@ export default function App() {
             onKarteOeffnen={(name) => oeffneName(name)}
             onLoeschen={() => loeschen([{ art: 'dok', id: dok.id }])}
             onFehler={melde}
+            onDokAnlegen={async (d) => {
+              const neu = await api.dokumentSpeichern(welt, d); // Bestiarium (P8): Wertblock eines Gegners
+              setDaten((alt) => ({ ...alt, dokumente: [...alt.dokumente, neu] }));
+              return neu;
+            }}
           />
         )}
         {a.art === 'sitzungen' && (

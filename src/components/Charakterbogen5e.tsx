@@ -8,6 +8,7 @@ import { artAusKlick, w20Mit, wurfAmAnfang, wurfAnfordern } from '../wuerfel';
 import { besitzVonNamen } from '../spiel';
 
 const BibliothekDialog = lazy(() => import('./BibliothekDialog'));
+import { bogenZauber } from '../bibliothek/bestiarium';
 
 interface Props {
   welt: string;
@@ -68,7 +69,7 @@ export default function Charakterbogen5e(p: Props) {
   // Gegenstand-Karten mit „Besitzer“ = verknüpfte Karte oder dieser Bogen (P13): Inventar und Karten bleiben verknüpft
   const besitzerName = (b.karte.trim() && p.resolve(b.karte.trim())?.meta.titel) || p.dokument.titel;
   const besitz = useMemo(() => besitzVonNamen([besitzerName], p.cards, p.resolve), [besitzerName, p.cards, p.resolve]);
-  const [bibOffen, setBibOffen] = useState(false);
+  const [bibOffen, setBibOffen] = useState<false | 'gegenstaende' | 'zauber'>(false);
 
   const tpAnteil = b.tpMax > 0 ? Math.max(0, Math.min(1, b.tpAktuell / b.tpMax)) : 0;
   const zauberNachGrad = Array.from({ length: 10 }, (_, g) => b.zauber.filter((z) => z.grad === g));
@@ -417,6 +418,9 @@ export default function Charakterbogen5e(p: Props) {
                 >
                   + Zauber
                 </button>
+                <button className="fe-bib-knopf" onClick={() => setBibOffen('zauber')} title="Zauber aus den 5e-Grundregeln (SRD 5.2.1) in den Bogen übernehmen">
+                  📚 Zauber aus der Bibliothek
+                </button>
               </section>
 
               <section className="fe-kasten">
@@ -429,7 +433,7 @@ export default function Charakterbogen5e(p: Props) {
                     + Gegenstand
                   </button>
                 </h3>
-                <button className="fe-bib-knopf" onClick={() => setBibOffen(true)} title="Standard-Gegenstand aus den 5e-Grundregeln als Karte anlegen">
+                <button className="fe-bib-knopf" onClick={() => setBibOffen('gegenstaende')} title="Standard-Gegenstand aus den 5e-Grundregeln als Karte anlegen">
                   📚 Gegenstand aus der Bibliothek
                 </button>
                 {besitz.length > 0 && (
@@ -452,6 +456,8 @@ export default function Charakterbogen5e(p: Props) {
                       rolle={p.spieler ? 'spieler' : 'dm'}
                       vorgabe={p.spieler ? undefined : { besitzer: besitzerName, name: '🧙 ' + besitzerName }}
                       onAngelegt={() => p.onGegenstandAngelegt?.()}
+                      bereich={bibOffen}
+                      onZauber={(z) => setB((x) => ({ ...x, zauber: [...x.zauber, bogenZauber(z)] }))}
                       onSchliessen={() => setBibOffen(false)}
                     />
                   </Suspense>

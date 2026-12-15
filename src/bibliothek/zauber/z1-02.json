@@ -1,0 +1,109 @@
+[
+  {
+    "id": "animate-dead", "name": "Tote beleben", "en": "Animate Dead",
+    "grad": 3, "schule": "nekromantie", "klassen": ["kleriker", "magier"], "ritual": false,
+    "zeit": "1 Minute", "zeitArt": "laenger",
+    "reichweite": { "art": "ft", "ft": 10 },
+    "ziele": 1, "zielArt": "kreatur-oder-gegenstand",
+    "skalierung": { "art": "grad", "ziele": 2, "text": "Du belebst zwei weitere Untote oder erneuerst deine Kontrolle über zwei weitere Untote je Grad des Zauberplatzes über 3. Jeder der Untoten muss von einer anderen Leiche oder einem anderen Knochenhaufen stammen." },
+    "konzentration": false, "dauer": "Sofort",
+    "komponenten": { "v": true, "g": true, "m": "ein Tropfen Blut, ein Stück Fleisch und eine Prise Knochenstaub" },
+    "text": "Wähle einen Knochenhaufen oder die Leiche einer mittelgroßen oder kleinen Humanoiden in Reichweite. Das Ziel wird zu einer untoten Kreatur: zu einem *Skelett*, wenn du Knochen gewählt hast, oder zu einem *Zombie*, wenn du eine Leiche gewählt hast (die Werteblöcke findest du unter den Monstern).\n\nIn jedem deiner Züge kannst du als Bonusaktion jeder Kreatur, die du mit diesem Zauber erschaffen hast, gedanklich Befehle erteilen, sofern sie höchstens 60 Fuß von dir entfernt ist (kontrollierst du mehrere, kannst du allen gleichzeitig denselben Befehl geben). Du bestimmst, welche Aktion die Kreatur in ihrem nächsten Zug ausführt und wohin sie sich bewegt, oder du gibst einen allgemeinen Befehl, etwa einen Raum oder Gang zu bewachen. Gibst du keinen Befehl, führt die Kreatur die Aktion Ausweichen aus und bewegt sich nur, um Schaden zu entgehen. Einen einmal erteilten Befehl befolgt die Kreatur, bis ihre Aufgabe erledigt ist.\n\nDie Kreatur steht 24 Stunden lang unter deiner Kontrolle; danach befolgt sie keine deiner Befehle mehr. Um die Kontrolle für weitere 24 Stunden zu behalten, musst du den Zauber auf die Kreatur wirken, bevor die aktuellen 24 Stunden enden. Diese Anwendung des Zaubers erneuert deine Kontrolle über bis zu vier Kreaturen, die du mit diesem Zauber belebt hast, statt eine neue zu beleben.\n\n**Mit einem höheren Zauberplatz:** Du belebst zwei weitere Untote oder erneuerst deine Kontrolle über zwei weitere Untote je Grad des Zauberplatzes über 3. Jeder der Untoten muss von einer anderen Leiche oder einem anderen Knochenhaufen stammen."
+  },
+  {
+    "id": "animate-objects", "name": "Gegenstände beleben", "en": "Animate Objects",
+    "grad": 5, "schule": "verwandlung", "klassen": ["barde", "zauberer", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 120 },
+    "zielArt": "gegenstand",
+    "skalierung": { "art": "grad", "text": "Der Schaden des Hiebs der Kreatur steigt je Grad des Zauberplatzes über 5 um 1W4 (mittelgroß oder kleiner), 1W6 (groß) bzw. 1W12 (riesig)." },
+    "konzentration": true, "dauer": "bis zu 1 Minute",
+    "komponenten": { "v": true, "g": true },
+    "text": "Gegenstände erwachen auf deinen Befehl. Wähle in Reichweite eine Anzahl nichtmagischer Gegenstände, die nicht getragen oder gehalten werden, nicht an einer Oberfläche befestigt und nicht gigantisch sind. Die Höchstzahl entspricht deinem Modifikator für das Zauberattribut; dabei zählt ein mittelgroßes oder kleineres Ziel als ein Gegenstand, ein großes als zwei und ein riesiges als drei.\n\nJedes Ziel wird lebendig, bekommt Beine und wird zu einem Konstrukt mit dem Werteblock *Belebter Gegenstand*. Es steht unter deiner Kontrolle, bis der Zauber endet oder es auf 0 Trefferpunkte fällt. Jede Kreatur, die du so erschaffst, ist dein Verbündeter und der deiner Verbündeten. Im Kampf teilt sie deinen Initiativewert und ist unmittelbar nach dir am Zug.\n\nBis der Zauber endet, kannst du als Bonusaktion jeder Kreatur, die du mit diesem Zauber erschaffen hast, gedanklich Befehle erteilen, sofern sie höchstens 500 Fuß von dir entfernt ist (kontrollierst du mehrere, kannst du allen gleichzeitig denselben Befehl geben). Gibst du keinen Befehl, führt die Kreatur die Aktion Ausweichen aus und bewegt sich nur, um Schaden zu entgehen. Fällt die Kreatur auf 0 Trefferpunkte, wird sie wieder zum Gegenstand, und überschüssiger Schaden geht auf den Gegenstand über.\n\n**Mit einem höheren Zauberplatz:** Der Schaden des Hiebs der Kreatur steigt je Grad des Zauberplatzes über 5 um 1W4 (mittelgroß oder kleiner), 1W6 (groß) bzw. 1W12 (riesig).\n\n**Belebter Gegenstand**\n\n*Riesiges oder kleineres Konstrukt, ohne Gesinnung*\n\n**RK** 15 · **TP** 10 (mittelgroß oder kleiner), 20 (groß), 40 (riesig) · **Bewegungsrate** 30 ft\n\n| Attribut | Wert | Mod. | RW |\n|---|---|---|---|\n| ST | 16 | +3 | +3 |\n| GE | 10 | +0 | +0 |\n| KO | 10 | +0 | +0 |\n| IN | 3 | −4 | −4 |\n| WE | 3 | −4 | −4 |\n| CH | 1 | −5 | −5 |\n\n**Immunitäten** Gift, psychisch; bezaubert, Erschöpfung, verängstigt, gelähmt, vergiftet · **Sinne** Blindsicht 30 ft; passive Wahrnehmung 6 · **Sprachen** versteht die Sprachen, die du kennst · **HG** keiner (Übungsbonus wie dein eigener)\n\n**Hieb.** *Nahkampfangriffswurf:* Bonus gleich deinem Zauberangriffsbonus, Reichweite 5 ft. *Treffer:* Energieschaden in Höhe von 1W4 + 3 (mittelgroß oder kleiner), 2W6 + 3 + dein Modifikator für das Zauberattribut (groß) bzw. 2W12 + 3 + dein Modifikator für das Zauberattribut (riesig)."
+  },
+  {
+    "id": "antilife-shell", "name": "Antilebenshülle", "en": "Antilife Shell",
+    "grad": 5, "schule": "bannmagie", "klassen": ["druide"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "selbst" },
+    "flaeche": { "form": "ausstrahlung", "groesse": 10, "ursprung": "selbst" },
+    "zielArt": "selbst",
+    "konzentration": true, "dauer": "bis zu 1 Stunde",
+    "komponenten": { "v": true, "g": true },
+    "text": "Für die Wirkungsdauer geht von dir eine Aura als 10-Fuß-Ausstrahlung aus. Die Aura hindert alle Kreaturen außer Konstrukten und Untoten daran, sie zu durchqueren oder hindurchzugreifen. Betroffene Kreaturen können durch die Schranke hindurch Zauber wirken oder mit Fernkampf- oder Langwaffen angreifen.\n\nBewegst du dich so, dass eine betroffene Kreatur gezwungen wäre, die Schranke zu durchqueren, endet der Zauber."
+  },
+  {
+    "id": "antimagic-field", "name": "Antimagisches Feld", "en": "Antimagic Field",
+    "grad": 8, "schule": "bannmagie", "klassen": ["kleriker", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "selbst" },
+    "flaeche": { "form": "ausstrahlung", "groesse": 10, "ursprung": "selbst" },
+    "zielArt": "selbst",
+    "konzentration": true, "dauer": "bis zu 1 Stunde",
+    "komponenten": { "v": true, "g": true, "m": "Eisenspäne" },
+    "text": "Eine antimagische Aura umgibt dich als 10-Fuß-Ausstrahlung. Innerhalb der Aura kann niemand Zauber wirken, Magie-Aktionen ausführen oder andere magische Effekte erzeugen, und solche Dinge können nichts innerhalb der Aura als Ziel wählen oder anderweitig beeinflussen. Magische Eigenschaften magischer Gegenstände wirken innerhalb der Aura nicht, weder bei Gegenständen in ihr noch an ihnen selbst.\n\nWirkungsbereiche von Zaubern oder sonstiger Magie können nicht in die Aura hineinreichen. Niemand kann in sie hinein oder aus ihr heraus teleportieren oder dort Ebenenreisen unternehmen. Portale schließen sich vorübergehend, solange sie in der Aura liegen.\n\nLaufende Zauber, außer denen eines Artefakts oder einer Gottheit, werden im Bereich unterdrückt. Ein unterdrückter Effekt wirkt nicht, doch die Zeit der Unterdrückung zählt auf seine Wirkungsdauer an.\n\n*Magie bannen* hat auf die Aura keine Wirkung, und die Auren mehrerer *Antimagischer Felder* heben einander nicht auf."
+  },
+  {
+    "id": "antipathy-sympathy", "name": "Antipathie/Sympathie", "en": "Antipathy/Sympathy",
+    "grad": 8, "schule": "verzauberung", "klassen": ["barde", "druide", "magier"], "ritual": false,
+    "zeit": "1 Stunde", "zeitArt": "laenger",
+    "reichweite": { "art": "ft", "ft": 60 },
+    "ziele": 1, "zielArt": "kreatur-oder-gegenstand", "rettungswurf": "we",
+    "konzentration": false, "dauer": "10 Tage",
+    "komponenten": { "v": true, "g": true, "m": "eine Mischung aus Essig und Honig" },
+    "text": "Beim Wirken bestimmst du, ob der Zauber Antipathie oder Sympathie erzeugt, und wählst eine Kreatur oder einen Gegenstand von riesiger oder kleinerer Größe als Ziel. Dann legst du eine Art von Kreatur fest, etwa Rote Drachen, Goblins oder Vampire. Eine Kreatur der gewählten Art legt einen Weisheitsrettungswurf ab, sobald sie sich dem Ziel auf 120 Fuß oder weniger nähert. Deine Wahl zwischen Antipathie und Sympathie entscheidet darüber, was mit einer Kreatur geschieht, die diesen Wurf nicht besteht:\n\n**Antipathie.** Die Kreatur erhält den Zustand *Verängstigt*. Sie muss in ihren Zügen ihre Bewegung nutzen, um sich auf dem sichersten Weg so weit wie möglich vom Ziel zu entfernen.\n\n**Sympathie.** Die Kreatur erhält den Zustand *Bezaubert*. Sie muss in ihren Zügen ihre Bewegung nutzen, um sich auf dem sichersten Weg dem Ziel so weit wie möglich zu nähern. Ist sie höchstens 5 Fuß vom Ziel entfernt, kann sie sich nicht freiwillig davon wegbewegen. Verletzt das Ziel die bezauberte Kreatur, kann diese einen Weisheitsrettungswurf ablegen, um den Effekt zu beenden, wie unten beschrieben.\n\n**Effekt beenden.** Beendet die verängstigte oder bezauberte Kreatur ihren Zug mehr als 120 Fuß vom Ziel entfernt, legt sie einen Weisheitsrettungswurf ab. Bei einem Erfolg wirkt das Ziel nicht mehr auf sie. Eine Kreatur, die diesen Rettungswurf besteht, ist 1 Minute lang gegen den Effekt immun und kann danach wieder betroffen werden."
+  },
+  {
+    "id": "arcane-eye", "name": "Arkanes Auge", "en": "Arcane Eye",
+    "grad": 4, "schule": "erkenntnis", "klassen": ["magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 30 },
+    "zielArt": "punkt",
+    "konzentration": true, "dauer": "bis zu 1 Stunde",
+    "komponenten": { "v": true, "g": true, "m": "ein Büschel Fledermausfell" },
+    "text": "Du erschaffst in Reichweite ein unsichtbares, unverwundbares Auge, das für die Wirkungsdauer in der Luft schwebt. Du empfängst gedanklich die visuellen Eindrücke des Auges, das in alle Richtungen sehen kann. Es besitzt außerdem Dunkelsicht mit einer Reichweite von 30 Fuß.\n\nAls Bonusaktion kannst du das Auge bis zu 30 Fuß in beliebiger Richtung bewegen. Feste Hindernisse blockieren seine Bewegung, doch es kann durch Öffnungen von nur 1 Zoll Durchmesser schlüpfen."
+  },
+  {
+    "id": "arcane-hand", "name": "Arkane Hand", "en": "Arcane Hand",
+    "grad": 5, "schule": "hervorrufung", "klassen": ["zauberer", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 120 },
+    "zielArt": "punkt", "angriff": "nah",
+    "schaden": [{ "wuerfel": "5W8", "art": "energie" }, { "wuerfel": "4W6+Mod.", "art": "wucht" }],
+    "skalierung": { "art": "grad", "text": "Der Schaden der Geballten Faust steigt um 2W8 und der Schaden der Greifenden Hand um 2W6 je Grad des Zauberplatzes über 5." },
+    "konzentration": true, "dauer": "bis zu 1 Minute",
+    "komponenten": { "v": true, "g": true, "m": "eine Eierschale und ein Handschuh" },
+    "text": "Du erschaffst in einem freien Feld in Reichweite, das du sehen kannst, eine große Hand aus schimmernder magischer Energie. Sie bleibt für die Wirkungsdauer bestehen und bewegt sich auf deinen Befehl, wobei sie die Bewegungen deiner eigenen Hand nachahmt.\n\nDie Hand ist ein Gegenstand mit RK 20 und Trefferpunkten in Höhe deines Trefferpunktemaximums. Fällt sie auf 0 Trefferpunkte, endet der Zauber. Die Hand nimmt in ihrem Feld keinen Platz ein.\n\nBeim Wirken des Zaubers und in deinen späteren Zügen als Bonusaktion kannst du die Hand bis zu 60 Fuß bewegen und dann einen der folgenden Effekte auslösen:\n\n**Geballte Faust.** Die Hand schlägt ein Ziel im Umkreis von 5 Fuß um sie zu. Führe einen Nahkampf-Zauberangriff aus. Bei einem Treffer erleidet das Ziel 5W8 Energieschaden.\n\n**Stoßende Hand.** Die Hand versucht, eine riesige oder kleinere Kreatur im Umkreis von 5 Fuß um sie wegzuschieben. Das Ziel muss einen Stärkerettungswurf bestehen, sonst schiebt die Hand es um 5 Fuß plus das Fünffache deines Modifikators für das Zauberattribut in Fuß weg. Die Hand bewegt sich mit dem Ziel mit und bleibt im Umkreis von 5 Fuß um es.\n\n**Greifende Hand.** Die Hand versucht, eine riesige oder kleinere Kreatur im Umkreis von 5 Fuß um sie zu packen. Das Ziel muss einen Geschicklichkeitsrettungswurf bestehen, sonst erhält es den Zustand *Gepackt*, wobei der Befreiungs-SG deinem Zauberrettungswurf-SG entspricht. Solange die Hand das Ziel gepackt hält, kannst du als Bonusaktion die Hand zudrücken lassen; das Ziel erleidet dann Wuchtschaden in Höhe von 4W6 plus deinem Modifikator für das Zauberattribut.\n\n**Abschirmende Hand.** Die Hand gewährt dir halbe Deckung gegen Angriffe und andere Effekte, die von ihrem Feld ausgehen oder durch es hindurchführen. Zusätzlich gilt ihr Feld für deine Feinde als schwieriges Gelände.\n\n**Mit einem höheren Zauberplatz:** Der Schaden der Geballten Faust steigt um 2W8 und der Schaden der Greifenden Hand um 2W6 je Grad des Zauberplatzes über 5."
+  },
+  {
+    "id": "arcane-lock", "name": "Arkanes Schloss", "en": "Arcane Lock",
+    "grad": 2, "schule": "bannmagie", "klassen": ["magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "beruehrung" },
+    "ziele": 1, "zielArt": "gegenstand",
+    "konzentration": false, "dauer": "bis gebannt",
+    "komponenten": { "v": true, "g": true, "m": "Goldstaub im Wert von mindestens 25 GM, den der Zauber verbraucht", "kosten": 25, "verbraucht": true },
+    "text": "Du berührst eine geschlossene Tür, ein Fenster, ein Tor, einen Behälter oder eine Luke und verschließt sie magisch für die Wirkungsdauer. Dieses Schloss lässt sich mit nichtmagischen Mitteln nicht öffnen. Du und alle Kreaturen, die du beim Wirken bestimmst, können das Objekt trotz des Schlosses öffnen und schließen. Du kannst außerdem ein Passwort festlegen, das das Objekt für 1 Minute entriegelt, wenn es im Umkreis von 5 Fuß darum ausgesprochen wird."
+  },
+  {
+    "id": "arcane-sword", "name": "Arkanes Schwert", "en": "Arcane Sword",
+    "grad": 7, "schule": "hervorrufung", "klassen": ["barde", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 90 },
+    "zielArt": "punkt", "angriff": "nah",
+    "schaden": [{ "wuerfel": "4W12+Mod.", "art": "energie" }],
+    "konzentration": true, "dauer": "bis zu 1 Minute",
+    "komponenten": { "v": true, "g": true, "m": "ein Miniaturschwert im Wert von mindestens 250 GM", "kosten": 250 },
+    "text": "Du erschaffst ein geisterhaftes Schwert, das für die Wirkungsdauer in Reichweite schwebt.\n\nSobald das Schwert erscheint, führst du einen Nahkampf-Zauberangriff gegen ein Ziel im Umkreis von 5 Fuß um das Schwert aus. Bei einem Treffer erleidet das Ziel Energieschaden in Höhe von 4W12 plus deinem Modifikator für das Zauberattribut.\n\nIn deinen späteren Zügen kannst du als Bonusaktion das Schwert bis zu 30 Fuß an eine Stelle bewegen, die du sehen kannst, und den Angriff gegen dasselbe oder ein anderes Ziel wiederholen."
+  },
+  {
+    "id": "arcanists-magic-aura", "name": "Magische Aura des Arkanisten", "en": "Arcanist's Magic Aura",
+    "grad": 2, "schule": "illusion", "klassen": ["magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "beruehrung" },
+    "ziele": 1, "zielArt": "kreatur-oder-gegenstand",
+    "konzentration": false, "dauer": "24 Stunden",
+    "komponenten": { "v": true, "g": true, "m": "ein kleines Stück Seide" },
+    "text": "Mit einer Berührung legst du eine Illusion auf eine einwillige Kreatur oder auf einen Gegenstand, der nicht getragen oder gehalten wird. Eine Kreatur erhält den unten beschriebenen Effekt Maske, ein Gegenstand den Effekt Falsche Aura. Der Effekt hält für die Wirkungsdauer an. Wirkst du den Zauber 30 Tage lang täglich auf dasselbe Ziel, hält die Illusion an, bis sie gebannt wird.\n\n**Maske (Kreatur).** Wähle einen Kreaturentyp, der nicht dem tatsächlichen Typ des Ziels entspricht. Zauber und andere magische Effekte behandeln das Ziel, als wäre es eine Kreatur des gewählten Typs.\n\n**Falsche Aura (Gegenstand).** Du veränderst, wie das Ziel für Zauber und magische Effekte erscheint, die magische Auren aufspüren, etwa *Magie entdecken*. Du kannst einen nichtmagischen Gegenstand magisch erscheinen lassen, einen magischen Gegenstand nichtmagisch oder die Aura des Gegenstands so verändern, dass sie zu einer Schule der Magie deiner Wahl zu gehören scheint."
+  }
+]

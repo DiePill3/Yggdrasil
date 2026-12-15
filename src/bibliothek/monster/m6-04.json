@@ -1,0 +1,83 @@
+[
+  {
+    "id": "ice-devil", "name": "Eisteufel", "en": "Ice Devil",
+    "typ": "unhold", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Unhold (Teufel)", "gesinnung": "rechtschaffen böse",
+    "rk": 18, "rkText": "", "tp": 228, "tpFormel": "24W10 + 96", "bewegung": "40 ft", "initiative": 7,
+    "attribute": { "st": 21, "ge": 14, "ko": 18, "in": 18, "we": 15, "ch": 18 },
+    "rettungswuerfe": ["ge", "ko", "we", "ch"], "fertigkeiten": { "motiv": 1, "wahrnehmung": 1, "ueberzeugen": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "Kälte, Feuer, Gift", "zustandsimmunitaeten": "vergiftet",
+    "sinne": "Blindsicht 120 ft", "sprachen": "Infernalisch; Telepathie 120 ft", "hg": "14",
+    "merkmale": [
+      { "name": "Teuflische Wiederherstellung", "text": "Stirbt der Teufel außerhalb der Neun Höllen, verschwindet sein Körper in schwefligem Rauch. Er erhält augenblicklich einen neuen Körper und kehrt mit allen TP irgendwo in den Neun Höllen zurück." },
+      { "name": "Magieresistenz", "text": "Der Teufel hat Vorteil bei Rettungswürfen gegen Zauber und andere magische Effekte." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Teufel führt drei Angriffe mit Eisspeer aus. Einen davon kann er durch einen Angriff mit Schwanz ersetzen." },
+      { "name": "Eisspeer", "text": "*Nah- oder Fernkampfangriffswurf:* +10, Reichweite 5 ft oder 30/120 ft. 14 (2W8 + 5) Stichschaden plus 10 (3W6) Kälteschaden. Bis zum Ende seines nächsten Zuges kann das Ziel weder Bonusaktionen noch Reaktionen ausführen, seine Bewegungsrate sinkt um 10 Fuß, und es kann in seinem Zug entweder sich bewegen oder eine Aktion ausführen, nicht beides. *Treffer oder Fehlschlag:* Nach einem Fernkampfangriff kehrt der Speer magisch sofort in die Hand des Teufels zurück.",
+        "angriff": { "art": "nahfern", "bonus": 10, "reichweite": 5, "fern": 30, "fernMax": 120, "schaden": "14 (2W8 + 5) Stich + 10 (3W6) Kälte" } },
+      { "name": "Schwanz", "text": "*Nahkampfangriffswurf:* +10, Reichweite 10 ft. 15 (3W6 + 5) Wuchtschaden plus 18 (4W8) Kälteschaden.",
+        "angriff": { "art": "nah", "bonus": 10, "reichweite": 10, "schaden": "15 (3W6 + 5) Wucht + 18 (4W8) Kälte" } },
+      { "name": "Eiswand (Aufladung 6)", "text": "Der Teufel wirkt *Eiswand* (Fassung des 8. Grades), ohne Zauberkomponenten und mit Intelligenz als Zauberattribut (Zauberrettungswurf-SG 17)." }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "roc", "name": "Roch", "en": "Roc",
+    "typ": "monstrositaet", "groessen": ["gigantisch"],
+    "groesse": "Gigantisch", "kreaturtyp": "Monstrosität", "gesinnung": "ohne Gesinnung",
+    "rk": 15, "rkText": "", "tp": 248, "tpFormel": "16W20 + 80", "bewegung": "20 ft, Fliegen 120 ft", "initiative": 8,
+    "attribute": { "st": 28, "ge": 10, "ko": 20, "in": 3, "we": 10, "ch": 9 },
+    "rettungswuerfe": ["ge", "we"], "fertigkeiten": { "wahrnehmung": 2 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "", "sprachen": "keine", "hg": "11",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Roch führt zwei Angriffe mit Schnabel aus. Einen davon kann er durch einen Angriff mit Fängen ersetzen." },
+      { "name": "Schnabel", "text": "*Nahkampfangriffswurf:* +13, Reichweite 10 ft. 28 (3W12 + 9) Stichschaden.",
+        "angriff": { "art": "nah", "bonus": 13, "reichweite": 10, "schaden": "28 (3W12 + 9) Stich" } },
+      { "name": "Fänge", "text": "*Nahkampfangriffswurf:* +13, Reichweite 5 ft. 23 (4W6 + 9) Hiebschaden. Ist das Ziel eine riesige oder kleinere Kreatur, erhält es den Zustand *Gepackt* (Befreiungs-SG 19) von beiden Fängen und zusätzlich den Zustand *Festgesetzt*, bis das Packen endet.",
+        "angriff": { "art": "nah", "bonus": 13, "reichweite": 5, "schaden": "23 (4W6 + 9) Hieb" } }
+    ],
+    "bonusaktionen": [
+      { "name": "Sturzflug (Aufladung 5–6)", "text": "Hält der Roch eine Kreatur gepackt, fliegt er bis zur Hälfte seiner Flugbewegungsrate, ohne dadurch Gelegenheitsangriffe auszulösen, und lässt die Kreatur fallen." }
+    ],
+    "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "solar", "name": "Solar", "en": "Solar",
+    "typ": "himmlischer", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Himmlischer (Engel)", "gesinnung": "rechtschaffen gut",
+    "rk": 21, "rkText": "", "tp": 297, "tpFormel": "22W10 + 176", "bewegung": "50 ft, Fliegen 150 ft (Schweben)", "initiative": 20,
+    "attribute": { "st": 26, "ge": 22, "ko": 26, "in": 25, "we": 25, "ch": 30 },
+    "rettungswuerfe": [], "fertigkeiten": { "wahrnehmung": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "Gift, gleißend", "zustandsimmunitaeten": "bezaubert, Erschöpfung, verängstigt, vergiftet",
+    "sinne": "Wahrsicht 120 ft", "sprachen": "alle Sprachen; Telepathie 120 ft", "hg": "21",
+    "merkmale": [
+      { "name": "Göttliches Gespür", "text": "Der Solar weiß, wenn er eine Lüge hört." },
+      { "name": "Erhabene Wiederherstellung", "text": "Stirbt der Solar außerhalb des Bergs Celestia, verschwindet sein Körper. Er erhält augenblicklich einen neuen Körper und kehrt mit allen TP irgendwo auf dem Berg Celestia zurück." },
+      { "name": "Legendäre Resistenz (4/Tag)", "text": "Schlägt dem Solar ein Rettungswurf fehl, kann er stattdessen entscheiden, dass er gelingt." },
+      { "name": "Magieresistenz", "text": "Der Solar hat Vorteil bei Rettungswürfen gegen Zauber und andere magische Effekte." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Solar führt zwei Angriffe mit Fliegendem Schwert aus. Einen davon kann er durch einen Einsatz von Tötungsbogen ersetzen." },
+      { "name": "Fliegendes Schwert", "text": "*Nah- oder Fernkampfangriffswurf:* +15, Reichweite 10 ft oder 120 ft. 22 (4W6 + 8) Hiebschaden plus 36 (8W8) gleißender Schaden. *Treffer oder Fehlschlag:* Nach einem Fernkampfangriff kehrt das Schwert magisch sofort in die Hand des Solars zurück oder schwebt höchstens 5 Fuß von ihm entfernt.",
+        "angriff": { "art": "nahfern", "bonus": 15, "reichweite": 10, "fern": 120, "schaden": "22 (4W6 + 8) Hieb + 36 (8W8) gleißend" } },
+      { "name": "Tötungsbogen", "text": "*Geschicklichkeitsrettungswurf:* SG 21, eine Kreatur, die der Solar sehen kann und die höchstens 600 Fuß entfernt ist. *Fehlschlag:* Hat die Kreatur 100 TP oder weniger, stirbt sie. Andernfalls erleidet sie 24 (4W8 + 6) Stichschaden plus 36 (8W8) gleißenden Schaden." },
+      { "name": "Zauberwirken", "text": "Der Solar wirkt einen der folgenden Zauber, ohne Materialkomponenten, mit Charisma als Zauberattribut (Zauberrettungswurf-SG 25):\n**Beliebig oft:** *Gut und Böse entdecken*\n**Je 1/Tag:** *Göttliche Zwiesprache*, *Wetterkontrolle*, *Gut und Böse bannen*, *Auferstehung*" }
+    ],
+    "bonusaktionen": [
+      { "name": "Göttlicher Beistand (3/Tag)", "text": "Der Solar wirkt *Wunden heilen* (Fassung des 2. Grades), *Schwache Genesung* oder *Fluch brechen*, mit demselben Zauberattribut wie beim Zauberwirken." }
+    ],
+    "reaktionen": [],
+    "legendaerAnzahl": 3,
+    "legendaerText": "Legendäre Aktionen: 3. Direkt nach dem Zug einer anderen Kreatur kann der Solar eine Option ausgeben; zu Beginn seines Zuges hat er alle wieder.",
+    "legendaer": [
+      { "name": "Blendender Blick", "text": "*Konstitutionsrettungswurf:* SG 25, eine Kreatur, die der Solar sehen kann und die höchstens 120 Fuß entfernt ist. *Fehlschlag:* Das Ziel erhält 1 Minute lang den Zustand *Blind*. *Fehlschlag oder Erfolg:* Der Solar kann diese Aktion erst zu Beginn seines nächsten Zuges wieder einsetzen." },
+      { "name": "Gleißende Teleportation", "text": "Der Solar teleportiert sich bis zu 60 Fuß weit in einen freien Bereich, den er sehen kann. *Geschicklichkeitsrettungswurf:* SG 25, jede Kreatur in einer 10-Fuß-Ausstrahlung, die vom Solar an seinem Zielort ausgeht. *Fehlschlag:* 11 (2W10) gleißender Schaden. *Erfolg:* halber Schaden." }
+    ],
+    "text": ""
+  }
+]

@@ -1,0 +1,332 @@
+[
+  {
+    "id": "incendiary-cloud",
+    "name": "Brandwolke",
+    "en": "Incendiary Cloud",
+    "grad": 8,
+    "schule": "beschwoerung",
+    "klassen": [
+      "druide",
+      "zauberer",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 150
+    },
+    "flaeche": {
+      "form": "kugel",
+      "groesse": 20,
+      "ursprung": "punkt"
+    },
+    "zielArt": "punkt",
+    "rettungswurf": "ge",
+    "schaden": [
+      {
+        "wuerfel": "10W8",
+        "art": "feuer"
+      }
+    ],
+    "konzentration": true,
+    "dauer": "bis zu 1 Minute",
+    "komponenten": {
+      "v": true,
+      "g": true
+    },
+    "text": "Eine wirbelnde Wolke aus Glut und Rauch füllt eine Kugel mit 20 Fuß Radius um einen Punkt in Reichweite. Der Bereich der Wolke ist stark verschleiert. Sie hält für die Wirkungsdauer an oder bis ein starker Wind (etwa von *Windstoß*) sie zerstreut.\n\nWenn die Wolke erscheint, legt jede Kreatur darin einen Geschicklichkeitsrettungswurf ab und erleidet bei einem Fehlschlag 10W8 Feuerschaden, bei einem Erfolg die Hälfte. Diesen Rettungswurf muss eine Kreatur auch ablegen, wenn sich die Kugel in ihr Feld bewegt, wenn sie die Kugel betritt oder wenn sie dort ihren Zug beendet. Eine Kreatur legt diesen Rettungswurf nur einmal pro Zug ab.\n\nZu Beginn jedes deiner Züge bewegt sich die Wolke 10 Fuß von dir weg, in eine Richtung deiner Wahl."
+  },
+  {
+    "id": "inflict-wounds",
+    "name": "Wunden verursachen",
+    "en": "Inflict Wounds",
+    "grad": 1,
+    "schule": "nekromantie",
+    "klassen": [
+      "kleriker"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "beruehrung"
+    },
+    "zielArt": "kreatur",
+    "ziele": 1,
+    "rettungswurf": "ko",
+    "schaden": [
+      {
+        "wuerfel": "2W10",
+        "art": "nekrotisch"
+      }
+    ],
+    "skalierung": {
+      "art": "grad",
+      "wuerfel": "1W10",
+      "text": "Der Schaden steigt um 1W10 je Grad des Zauberplatzes über 1."
+    },
+    "konzentration": false,
+    "dauer": "Sofort",
+    "komponenten": {
+      "v": true,
+      "g": true
+    },
+    "text": "Eine Kreatur, die du berührst, legt einen Konstitutionsrettungswurf ab und erleidet bei einem Fehlschlag 2W10 nekrotischen Schaden, bei einem Erfolg die Hälfte.\n\n**Mit einem höheren Zauberplatz:** Der Schaden steigt um 1W10 je Grad des Zauberplatzes über 1."
+  },
+  {
+    "id": "insect-plague",
+    "name": "Insektenplage",
+    "en": "Insect Plague",
+    "grad": 5,
+    "schule": "beschwoerung",
+    "klassen": [
+      "kleriker",
+      "druide",
+      "zauberer"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 300
+    },
+    "flaeche": {
+      "form": "kugel",
+      "groesse": 20,
+      "ursprung": "punkt"
+    },
+    "zielArt": "punkt",
+    "rettungswurf": "ko",
+    "schaden": [
+      {
+        "wuerfel": "4W10",
+        "art": "stich"
+      }
+    ],
+    "skalierung": {
+      "art": "grad",
+      "wuerfel": "1W10",
+      "text": "Der Schaden steigt um 1W10 je Grad des Zauberplatzes über 5."
+    },
+    "konzentration": true,
+    "dauer": "bis zu 10 Minuten",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "eine Heuschrecke"
+    },
+    "text": "Ein Schwarm von Heuschrecken füllt eine Kugel mit 20 Fuß Radius um einen Punkt deiner Wahl in Reichweite. Die Kugel bleibt für die Wirkungsdauer bestehen; ihr Bereich ist leicht verschleiert und schwieriges Gelände.\n\nWenn der Schwarm erscheint, legt jede Kreatur darin einen Konstitutionsrettungswurf ab und erleidet bei einem Fehlschlag 4W10 Stichschaden, bei einem Erfolg die Hälfte. Diesen Rettungswurf legt eine Kreatur auch ab, wenn sie den Bereich des Zaubers in einem Zug zum ersten Mal betritt oder dort ihren Zug beendet. Eine Kreatur legt diesen Rettungswurf nur einmal pro Zug ab.\n\n**Mit einem höheren Zauberplatz:** Der Schaden steigt um 1W10 je Grad des Zauberplatzes über 5."
+  },
+  {
+    "id": "instant-summons",
+    "name": "Sofortiges Herbeiholen",
+    "en": "Instant Summons",
+    "grad": 6,
+    "schule": "beschwoerung",
+    "klassen": [
+      "magier"
+    ],
+    "ritual": true,
+    "zeit": "1 Minute",
+    "zeitArt": "laenger",
+    "reichweite": {
+      "art": "beruehrung"
+    },
+    "zielArt": "gegenstand",
+    "ziele": 1,
+    "konzentration": false,
+    "dauer": "bis gebannt",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "ein Saphir im Wert von mindestens 1.000 GM",
+      "kosten": 1000
+    },
+    "text": "Du berührst den beim Wirken verwendeten Saphir und einen Gegenstand, der höchstens 10 Pfund wiegt und dessen längste Ausdehnung höchstens 6 Fuß beträgt. Der Zauber hinterlässt auf dem Gegenstand eine unsichtbare Markierung und ritzt den Namen des Gegenstands unsichtbar in den Saphir. Jedes Mal, wenn du diesen Zauber wirkst, musst du einen anderen Saphir verwenden.\n\nDanach kannst du die Aktion „Magie“ ausführen, den Namen des Gegenstands sprechen und den Saphir zerdrücken. Der Gegenstand erscheint sofort in deiner Hand, unabhängig von körperlichen oder planaren Entfernungen, und der Zauber endet.\n\nHält oder trägt eine andere Kreatur den Gegenstand, befördert das Zerdrücken des Saphirs ihn nicht herbei; stattdessen erfährst du, wer diese Kreatur ist und wo sie sich gerade befindet."
+  },
+  {
+    "id": "invisibility",
+    "name": "Unsichtbarkeit",
+    "en": "Invisibility",
+    "grad": 2,
+    "schule": "illusion",
+    "klassen": [
+      "barde",
+      "zauberer",
+      "hexenmeister",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "beruehrung"
+    },
+    "zielArt": "kreatur",
+    "ziele": 1,
+    "skalierung": {
+      "art": "grad",
+      "ziele": 1,
+      "text": "Du kannst je Grad des Zauberplatzes über 2 eine zusätzliche Kreatur als Ziel wählen."
+    },
+    "konzentration": true,
+    "dauer": "bis zu 1 Stunde",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "eine Wimper in Gummiarabikum"
+    },
+    "text": "Eine Kreatur, die du berührst, hat bis zum Ende des Zaubers den Zustand *Unsichtbar*. Der Zauber endet vorzeitig unmittelbar nachdem das Ziel einen Angriffswurf ausgeführt, Schaden verursacht oder einen Zauber gewirkt hat.\n\n**Mit einem höheren Zauberplatz:** Du kannst je Grad des Zauberplatzes über 2 eine zusätzliche Kreatur als Ziel wählen."
+  },
+  {
+    "id": "irresistible-dance",
+    "name": "Unwiderstehlicher Tanz",
+    "en": "Irresistible Dance",
+    "grad": 6,
+    "schule": "verzauberung",
+    "klassen": [
+      "barde",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 30
+    },
+    "zielArt": "kreatur",
+    "ziele": 1,
+    "rettungswurf": "we",
+    "konzentration": true,
+    "dauer": "bis zu 1 Minute",
+    "komponenten": {
+      "v": true,
+      "g": false
+    },
+    "text": "Eine Kreatur, die du in Reichweite sehen kannst, muss einen Weisheitsrettungswurf ablegen. Bei einem Erfolg tanzt das Ziel bis zum Ende seines nächsten Zuges komisch umher und muss dabei seine gesamte Bewegung aufwenden, um auf der Stelle zu tanzen.\n\nBei einem Fehlschlag hat das Ziel für die Wirkungsdauer den Zustand *Bezaubert*. Solange es bezaubert ist, tanzt es komisch umher, muss seine gesamte Bewegung aufwenden, um auf der Stelle zu tanzen, hat Nachteil bei Geschicklichkeitsrettungswürfen und Angriffswürfen, und andere Kreaturen haben Vorteil bei Angriffswürfen gegen es. In jedem seiner Züge kann das Ziel eine Aktion aufwenden, um sich zu sammeln und den Rettungswurf zu wiederholen; bei einem Erfolg endet der Zauber für es."
+  },
+  {
+    "id": "jump",
+    "name": "Springen",
+    "en": "Jump",
+    "grad": 1,
+    "schule": "verwandlung",
+    "klassen": [
+      "druide",
+      "waldlaeufer",
+      "zauberer",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Bonusaktion",
+    "zeitArt": "bonusaktion",
+    "reichweite": {
+      "art": "beruehrung"
+    },
+    "zielArt": "kreatur",
+    "ziele": 1,
+    "skalierung": {
+      "art": "grad",
+      "ziele": 1,
+      "text": "Du kannst je Grad des Zauberplatzes über 1 eine zusätzliche Kreatur als Ziel wählen."
+    },
+    "konzentration": false,
+    "dauer": "1 Minute",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "das Hinterbein einer Heuschrecke"
+    },
+    "text": "Du berührst eine willige Kreatur. Bis zum Ende des Zaubers kann sie einmal in jedem ihrer Züge bis zu 30 Fuß weit springen und verbraucht dafür 10 Fuß Bewegung.\n\n**Mit einem höheren Zauberplatz:** Du kannst je Grad des Zauberplatzes über 1 eine zusätzliche Kreatur als Ziel wählen."
+  },
+  {
+    "id": "knock",
+    "name": "Klopfen",
+    "en": "Knock",
+    "grad": 2,
+    "schule": "verwandlung",
+    "klassen": [
+      "barde",
+      "zauberer",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 60
+    },
+    "zielArt": "gegenstand",
+    "ziele": 1,
+    "konzentration": false,
+    "dauer": "Sofort",
+    "komponenten": {
+      "v": true,
+      "g": false
+    },
+    "text": "Wähle einen Gegenstand in Reichweite, den du sehen kannst. Es kann eine Tür, ein Behälter, eine Truhe, ein Satz Handschellen, ein Vorhängeschloss oder ein anderer Gegenstand sein, der durch eine gewöhnliche oder magische Vorrichtung den Zugang versperrt.\n\nEin Ziel, das durch ein gewöhnliches Schloss verschlossen oder das verklemmt oder verriegelt ist, wird entsperrt, gelöst oder entriegelt. Hat der Gegenstand mehrere Schlösser, wird nur eines davon geöffnet.\n\nIst das Ziel durch *Arkanes Schloss* verschlossen, wird dieser Zauber für 10 Minuten unterdrückt; in dieser Zeit lässt sich das Ziel öffnen und schließen.\n\nBeim Wirken geht vom Ziel ein lautes Klopfen aus, das bis zu 300 Fuß weit zu hören ist."
+  },
+  {
+    "id": "legend-lore",
+    "name": "Legendenkunde",
+    "en": "Legend Lore",
+    "grad": 5,
+    "schule": "erkenntnis",
+    "klassen": [
+      "barde",
+      "kleriker",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "10 Minuten",
+    "zeitArt": "laenger",
+    "reichweite": {
+      "art": "selbst"
+    },
+    "zielArt": "selbst",
+    "konzentration": false,
+    "dauer": "Sofort",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "Weihrauch im Wert von mindestens 250 GM, den der Zauber verbraucht, und vier Elfenbeinstreifen im Wert von je mindestens 50 GM",
+      "kosten": 450,
+      "verbraucht": true
+    },
+    "text": "Nenne oder beschreibe eine berühmte Person, einen berühmten Ort oder Gegenstand. Der Zauber ruft dir eine kurze Zusammenfassung des bedeutsamen Wissens über diese berühmte Sache ins Gedächtnis, wie es die Spielleitung vorträgt.\n\nDas Wissen kann aus wichtigen Einzelheiten, amüsanten Enthüllungen oder sogar geheimem Wissen bestehen, das nie weit verbreitet war. Je mehr du schon über die Sache weißt, desto genauer und ausführlicher ist die Information, die du erhältst. Sie ist zutreffend, kann aber in Bildersprache oder Dichtung gekleidet sein, wie die Spielleitung es bestimmt.\n\nIst die gewählte Sache in Wahrheit gar nicht berühmt, hörst du traurige Töne einer Posaune, und der Zauber schlägt fehl."
+  },
+  {
+    "id": "lesser-restoration",
+    "name": "Schwache Genesung",
+    "en": "Lesser Restoration",
+    "grad": 2,
+    "schule": "bannmagie",
+    "klassen": [
+      "barde",
+      "kleriker",
+      "druide",
+      "paladin",
+      "waldlaeufer"
+    ],
+    "ritual": false,
+    "zeit": "Bonusaktion",
+    "zeitArt": "bonusaktion",
+    "reichweite": {
+      "art": "beruehrung"
+    },
+    "zielArt": "kreatur",
+    "ziele": 1,
+    "konzentration": false,
+    "dauer": "Sofort",
+    "komponenten": {
+      "v": true,
+      "g": true
+    },
+    "text": "Du berührst eine Kreatur und beendest einen Zustand bei ihr: *Blind*, *Taub*, *Gelähmt* oder *Vergiftet*."
+  }
+]

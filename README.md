@@ -292,7 +292,7 @@ npm run import:obsidian -- C:\Pfad\zu\MeinemVault MeineWelt
 
 ## Bibliothek und Quellenangabe
 
-Die Bibliothek (📚 in der Kopfzeile, „Gegenstand aus der Bibliothek“ im 5e-Charakterbogen) enthält die Gegenstände aus dem
+Die Bibliothek (📚 in der Kopfzeile, „Gegenstand aus der Bibliothek“ im 5e-Charakterbogen) enthält Gegenstände, Monster und Zauber aus dem
 System Reference Document 5.2.1 in eigener deutscher Übersetzung (Daten: `src/bibliothek/`, Begriffe: `src/bibliothek/glossar.md`).
 Für diese Inhalte gilt die Creative-Commons-Lizenz CC BY 4.0 mit folgender Quellenangabe:
 

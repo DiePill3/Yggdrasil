@@ -1,0 +1,201 @@
+[
+  {
+    "id": "mimic", "name": "Mimik", "en": "Mimic",
+    "typ": "monstrositaet", "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Monstrosität", "gesinnung": "neutral",
+    "rk": 12, "rkText": "", "tp": 58, "tpFormel": "9W8 + 18", "bewegung": "20 ft", "initiative": 3,
+    "attribute": { "st": 17, "ge": 12, "ko": 15, "in": 5, "we": 13, "ch": 8 },
+    "rettungswuerfe": [], "fertigkeiten": { "heimlichkeit": 2 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "Säure", "zustandsimmunitaeten": "liegend",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "keine", "hg": "2",
+    "merkmale": [
+      { "name": "Klebrig (nur in Gegenstandsgestalt)", "text": "Die Mimik klebt an allem fest, was sie berührt. Eine riesige oder kleinere Kreatur, die an der Mimik klebt, hat den Zustand *Gepackt* (Befreiungs-SG 13). Attributswürfe, um sich aus diesem Haltegriff zu befreien, erfolgen mit Nachteil." }
+    ],
+    "aktionen": [
+      { "name": "Biss", "text": "*Nahkampfangriffswurf:* +5 (mit Vorteil, wenn das Ziel von der Mimik gepackt ist), Reichweite 5 ft. *Treffer:* 7 (1W8 + 3) Stichschaden – oder 12 (2W8 + 3) Stichschaden, wenn das Ziel von der Mimik gepackt ist – plus 4 (1W8) Säureschaden.",
+        "angriff": { "art": "nah", "bonus": 5, "reichweite": 5, "schaden": "7 (1W8 + 3) Stich (12 (2W8 + 3) bei gepacktem Ziel) + 4 (1W8) Säure" } },
+      { "name": "Scheinfuß", "text": "*Nahkampfangriffswurf:* +5, Reichweite 5 ft. *Treffer:* 7 (1W8 + 3) Wuchtschaden plus 4 (1W8) Säureschaden. Ist das Ziel eine große oder kleinere Kreatur, hat es den Zustand *Gepackt* (Befreiungs-SG 13). Attributswürfe, um sich aus diesem Haltegriff zu befreien, erfolgen mit Nachteil.",
+        "angriff": { "art": "nah", "bonus": 5, "reichweite": 5, "schaden": "7 (1W8 + 3) Wucht + 4 (1W8) Säure" } }
+    ],
+    "bonusaktionen": [
+      { "name": "Gestaltwandel", "text": "Die Mimik nimmt die Gestalt eines mittelgroßen oder kleinen Gegenstands an, wobei ihre Spielwerte erhalten bleiben, oder kehrt in ihre wahre Klumpengestalt zurück. Getragene oder gehaltene Ausrüstung verwandelt sich nicht mit." }
+    ],
+    "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "nightmare", "name": "Nachtmahr", "en": "Nightmare",
+    "typ": "unhold", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Unhold", "gesinnung": "neutral böse",
+    "rk": 13, "rkText": "", "tp": 68, "tpFormel": "8W10 + 24", "bewegung": "60 ft, Fliegen 90 ft (Schweben)", "initiative": 2,
+    "attribute": { "st": 18, "ge": 15, "ko": 16, "in": 10, "we": 13, "ch": 15 },
+    "rettungswuerfe": [], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "Feuer", "zustandsimmunitaeten": "",
+    "sinne": "", "sprachen": "versteht Abyssisch, Gemeinsprache und Infernalisch, kann aber nicht sprechen", "hg": "3",
+    "merkmale": [
+      { "name": "Feuerresistenz verleihen", "text": "Der Nachtmahr kann einem Reiter, solange dieser auf ihm sitzt, Resistenz gegen Feuerschaden verleihen." },
+      { "name": "Leuchten", "text": "Der Nachtmahr strahlt in einem Radius von 10 Fuß helles Licht und weitere 10 Fuß dämmriges Licht aus." }
+    ],
+    "aktionen": [
+      { "name": "Hufe", "text": "*Nahkampfangriffswurf:* +6, Reichweite 5 ft. *Treffer:* 13 (2W8 + 4) Wuchtschaden plus 10 (3W6) Feuerschaden.",
+        "angriff": { "art": "nah", "bonus": 6, "reichweite": 5, "schaden": "13 (2W8 + 4) Wucht + 10 (3W6) Feuer" } },
+      { "name": "Ätherschritt", "text": "Der Nachtmahr und bis zu drei einwilligende Kreaturen innerhalb von 5 Fuß um ihn teleportieren von der Materiellen Ebene auf die Ätherebene oder umgekehrt." }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "owlbear", "name": "Eulenbär", "en": "Owlbear",
+    "typ": "monstrositaet", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Monstrosität", "gesinnung": "ohne Gesinnung",
+    "rk": 13, "rkText": "", "tp": 59, "tpFormel": "7W10 + 21", "bewegung": "40 ft, Klettern 40 ft", "initiative": 1,
+    "attribute": { "st": 20, "ge": 12, "ko": 17, "in": 3, "we": 12, "ch": 7 },
+    "rettungswuerfe": [], "fertigkeiten": { "wahrnehmung": 2 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "keine", "hg": "3",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Eulenbär führt zwei Angriffe mit Zerfleischen aus." },
+      { "name": "Zerfleischen", "text": "*Nahkampfangriffswurf:* +7, Reichweite 5 ft. *Treffer:* 14 (2W8 + 5) Hiebschaden.",
+        "angriff": { "art": "nah", "bonus": 7, "reichweite": 5, "schaden": "14 (2W8 + 5) Hieb" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "priest", "name": "Priester", "en": "Priest",
+    "typ": "humanoide", "groessen": ["mittelgross", "klein"],
+    "groesse": "Mittelgroß oder klein", "kreaturtyp": "Humanoide (Kleriker)", "gesinnung": "neutral",
+    "rk": 13, "rkText": "", "tp": 38, "tpFormel": "7W8 + 7", "bewegung": "30 ft", "initiative": 0,
+    "attribute": { "st": 16, "ge": 10, "ko": 12, "in": 13, "we": 16, "ch": 13 },
+    "rettungswuerfe": [], "fertigkeiten": { "heilkunde": 2, "wahrnehmung": 1, "religion": 2 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "", "sprachen": "Gemeinsprache und eine weitere Sprache", "hg": "2",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Priester führt zwei Angriffe aus, wobei er Streitkolben und Gleißende Flamme beliebig kombinieren kann." },
+      { "name": "Streitkolben", "text": "*Nahkampfangriffswurf:* +5, Reichweite 5 ft. *Treffer:* 6 (1W6 + 3) Wuchtschaden plus 5 (2W4) gleißender Schaden.",
+        "angriff": { "art": "nah", "bonus": 5, "reichweite": 5, "schaden": "6 (1W6 + 3) Wucht + 5 (2W4) gleißend" } },
+      { "name": "Gleißende Flamme", "text": "*Fernkampfangriffswurf:* +5, Reichweite 60 ft. *Treffer:* 11 (2W10) gleißender Schaden.",
+        "angriff": { "art": "fern", "bonus": 5, "fern": 60, "schaden": "11 (2W10) gleißend" } },
+      { "name": "Zauberwirken", "text": "Der Priester wirkt einen der folgenden Zauber; sein Zauberattribut ist Weisheit:\n**Beliebig oft:** *Licht*, *Thaumaturgie*\n**Je 1/Tag:** *Schutzgeister*" }
+    ],
+    "bonusaktionen": [
+      { "name": "Göttlicher Beistand (3/Tag)", "text": "Der Priester wirkt *Segnen*, *Magie bannen*, *Heilendes Wort* oder *Schwache Genesung*; er nutzt dasselbe Zauberattribut wie bei Zauberwirken." }
+    ],
+    "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "knight", "name": "Ritter", "en": "Knight",
+    "typ": "humanoide", "groessen": ["mittelgross", "klein"],
+    "groesse": "Mittelgroß oder klein", "kreaturtyp": "Humanoide", "gesinnung": "neutral",
+    "rk": 18, "rkText": "", "tp": 52, "tpFormel": "8W8 + 16", "bewegung": "30 ft", "initiative": 0,
+    "attribute": { "st": 16, "ge": 11, "ko": 14, "in": 11, "we": 11, "ch": 15 },
+    "rettungswuerfe": ["ko", "we"], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "verängstigt",
+    "sinne": "", "sprachen": "Gemeinsprache und eine weitere Sprache", "hg": "3",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Ritter führt zwei Angriffe aus, wobei er Zweihandschwert und Schwere Armbrust beliebig kombinieren kann." },
+      { "name": "Zweihandschwert", "text": "*Nahkampfangriffswurf:* +5, Reichweite 5 ft. *Treffer:* 10 (2W6 + 3) Hiebschaden plus 4 (1W8) gleißender Schaden.",
+        "angriff": { "art": "nah", "bonus": 5, "reichweite": 5, "schaden": "10 (2W6 + 3) Hieb + 4 (1W8) gleißend" } },
+      { "name": "Schwere Armbrust", "text": "*Fernkampfangriffswurf:* +2, Reichweite 100/400 ft. *Treffer:* 11 (2W10) Stichschaden plus 4 (1W8) gleißender Schaden.",
+        "angriff": { "art": "fern", "bonus": 2, "fern": 100, "fernMax": 400, "schaden": "11 (2W10) Stich + 4 (1W8) gleißend" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "succubus", "name": "Sukkubus", "en": "Succubus",
+    "typ": "unhold", "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Unhold", "gesinnung": "neutral böse",
+    "rk": 15, "rkText": "", "tp": 71, "tpFormel": "13W8 + 13", "bewegung": "30 ft, Fliegen 60 ft", "initiative": 3,
+    "attribute": { "st": 8, "ge": 17, "ko": 13, "in": 15, "we": 12, "ch": 20 },
+    "rettungswuerfe": [], "fertigkeiten": { "taeuschen": 2, "motiv": 2, "wahrnehmung": 2, "ueberzeugen": 2, "heimlichkeit": 2 },
+    "anfaelligkeiten": "", "resistenzen": "Kälte, Feuer, Gift, psychisch", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "Abyssisch, Gemeinsprache, Infernalisch; Telepathie 60 ft", "hg": "4",
+    "merkmale": [
+      { "name": "Inkubusgestalt", "text": "Nach einer langen Rast kann sich die Sukkubus in einen *Inkubus* verwandeln und dessen Werteblock statt dieses hier verwenden." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Die Sukkubus führt einen Angriff mit Unholdischer Berührung aus und setzt Bezaubern oder Saugenden Kuss ein." },
+      { "name": "Unholdische Berührung", "text": "*Nahkampfangriffswurf:* +7, Reichweite 5 ft. *Treffer:* 16 (2W10 + 5) psychischer Schaden.",
+        "angriff": { "art": "nah", "bonus": 7, "reichweite": 5, "schaden": "16 (2W10 + 5) psychisch" } },
+      { "name": "Bezaubern", "text": "Die Sukkubus wirkt *Person beherrschen* (Fassung des 8. Grades), ohne Zauberkomponenten zu benötigen; ihr Zauberattribut ist Charisma (Zauberrettungswurf-SG 15)." },
+      { "name": "Saugender Kuss", "text": "*Konstitutionsrettungswurf:* SG 15, eine von der Sukkubus bezauberte Kreatur innerhalb von 5 Fuß. *Fehlschlag:* 13 (3W8) psychischer Schaden. *Erfolg:* halber Schaden. *Fehlschlag oder Erfolg:* Das Trefferpunktemaximum des Ziels sinkt um den erlittenen Schaden." }
+    ],
+    "bonusaktionen": [
+      { "name": "Gestaltwandel", "text": "Die Sukkubus nimmt die Gestalt eines mittelgroßen oder kleinen Humanoiden an oder kehrt in ihre wahre Gestalt zurück. Ihre Spielwerte sind in jeder Gestalt gleich, nur die Flugbewegungsrate steht ihr ausschließlich in der wahren Gestalt zur Verfügung. Getragene oder gehaltene Ausrüstung verwandelt sich nicht mit." }
+    ],
+    "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "wraith", "name": "Todesalb", "en": "Wraith",
+    "typ": "untoter", "groessen": ["mittelgross", "klein"],
+    "groesse": "Mittelgroß oder klein", "kreaturtyp": "Untoter", "gesinnung": "neutral böse",
+    "rk": 13, "rkText": "", "tp": 67, "tpFormel": "9W8 + 27", "bewegung": "5 ft, Fliegen 60 ft (Schweben)", "initiative": 3,
+    "attribute": { "st": 6, "ge": 16, "ko": 16, "in": 12, "we": 14, "ch": 15 },
+    "rettungswuerfe": [], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "Säure, Kälte, Feuer, Wucht, Stich, Hieb", "immunitaeten": "nekrotisch, Gift", "zustandsimmunitaeten": "bezaubert, Erschöpfung, gepackt, gelähmt, versteinert, vergiftet, liegend, festgesetzt, bewusstlos",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "Gemeinsprache und zwei weitere Sprachen", "hg": "5",
+    "merkmale": [
+      { "name": "Unkörperliche Bewegung", "text": "Der Todesalb kann sich durch andere Kreaturen und Gegenstände bewegen, als wären sie schwieriges Gelände. Beendet er seinen Zug in einem Gegenstand, erleidet er 5 (1W10) Energieschaden." },
+      { "name": "Sonnenlichtempfindlichkeit", "text": "Im Sonnenlicht hat der Todesalb Nachteil auf Attributswürfe und Angriffswürfe." }
+    ],
+    "aktionen": [
+      { "name": "Lebensentzug", "text": "*Nahkampfangriffswurf:* +6, Reichweite 5 ft. *Treffer:* 21 (4W8 + 3) nekrotischer Schaden. Ist das Ziel eine Kreatur, sinkt ihr Trefferpunktemaximum um den erlittenen Schaden.",
+        "angriff": { "art": "nah", "bonus": 6, "reichweite": 5, "schaden": "21 (4W8 + 3) nekrotisch" } },
+      { "name": "Spuk erschaffen", "text": "Der Todesalb wählt die Leiche eines Humanoiden innerhalb von 10 Fuß um sich, die seit höchstens 1 Minute tot ist. Der Geist des Toten erhebt sich als *Spuk* im Raum der Leiche oder im nächsten freien Raum und steht unter der Kontrolle des Todesalbs. Der Todesalb kann höchstens sieben Spuke gleichzeitig kontrollieren." }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "young-copper-dragon", "name": "Junger Kupferdrache", "en": "Young Copper Dragon",
+    "typ": "drache", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Drache (metallisch)", "gesinnung": "chaotisch gut",
+    "rk": 17, "rkText": "", "tp": 119, "tpFormel": "14W10 + 42", "bewegung": "40 ft, Klettern 40 ft, Fliegen 80 ft", "initiative": 4,
+    "attribute": { "st": 19, "ge": 12, "ko": 17, "in": 16, "we": 13, "ch": 15 },
+    "rettungswuerfe": ["ge", "we"], "fertigkeiten": { "taeuschen": 1, "wahrnehmung": 2, "heimlichkeit": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "Säure", "zustandsimmunitaeten": "",
+    "sinne": "Blindsicht 30 ft, Dunkelsicht 120 ft", "sprachen": "Gemeinsprache, Drakonisch", "hg": "7",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Drache führt drei Angriffe mit Zerfleischen aus. Er kann einen Angriff durch den Einsatz von Verlangsamendem Atem ersetzen." },
+      { "name": "Zerfleischen", "text": "*Nahkampfangriffswurf:* +7, Reichweite 10 ft. *Treffer:* 15 (2W10 + 4) Hiebschaden.",
+        "angriff": { "art": "nah", "bonus": 7, "reichweite": 10, "schaden": "15 (2W10 + 4) Hieb" } },
+      { "name": "Säureatem (Aufladung 5–6)", "text": "*Geschicklichkeitsrettungswurf:* SG 14, jede Kreatur in einer Linie von 40 Fuß Länge und 5 Fuß Breite. *Fehlschlag:* 40 (9W8) Säureschaden. *Erfolg:* halber Schaden." },
+      { "name": "Verlangsamender Atem", "text": "*Konstitutionsrettungswurf:* SG 14, jede Kreatur in einem 30-Fuß-Kegel. *Fehlschlag:* Das Ziel kann keine Reaktionen ausführen, seine Bewegungsrate ist halbiert, und es kann in seinem Zug entweder eine Aktion oder eine Bonusaktion ausführen, nicht beides. Diese Wirkung hält bis zum Ende seines nächsten Zuges an." }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "weretiger", "name": "Wertiger", "en": "Weretiger",
+    "typ": "monstrositaet", "groessen": ["mittelgross", "klein"],
+    "groesse": "Mittelgroß oder klein", "kreaturtyp": "Monstrosität (Lykanthrop)", "gesinnung": "neutral",
+    "rk": 12, "rkText": "", "tp": 120, "tpFormel": "16W8 + 48", "bewegung": "30 ft, 40 ft (nur in Tigergestalt)", "initiative": 2,
+    "attribute": { "st": 17, "ge": 15, "ko": 16, "in": 10, "we": 13, "ch": 11 },
+    "rettungswuerfe": [], "fertigkeiten": { "wahrnehmung": 2, "heimlichkeit": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "Gemeinsprache (kann in Tigergestalt nicht sprechen)", "hg": "4",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Wertiger führt zwei Angriffe aus, wobei er Kratzer und Langbogen beliebig kombinieren kann. Er kann einen Angriff durch einen Biss ersetzen." },
+      { "name": "Biss (nur in Tiger- oder Hybridgestalt)", "text": "*Nahkampfangriffswurf:* +5, Reichweite 5 ft. *Treffer:* 12 (2W8 + 3) Stichschaden. Ist das Ziel ein Humanoider, unterliegt es folgendem Effekt: *Konstitutionsrettungswurf:* SG 13. *Fehlschlag:* Das Ziel ist verflucht. Sinken die Trefferpunkte des verfluchten Ziels auf 0, wird es stattdessen zu einem Wertiger unter Kontrolle der Spielleitung und hat 10 Trefferpunkte. *Erfolg:* Das Ziel ist 24 Stunden lang immun gegen den Fluch dieses Wertigers.",
+        "angriff": { "art": "nah", "bonus": 5, "reichweite": 5, "schaden": "12 (2W8 + 3) Stich" } },
+      { "name": "Kratzer", "text": "*Nahkampfangriffswurf:* +5, Reichweite 5 ft. *Treffer:* 10 (2W6 + 3) Hiebschaden.",
+        "angriff": { "art": "nah", "bonus": 5, "reichweite": 5, "schaden": "10 (2W6 + 3) Hieb" } },
+      { "name": "Langbogen (nur in Humanoiden- oder Hybridgestalt)", "text": "*Fernkampfangriffswurf:* +4, Reichweite 150/600 ft. *Treffer:* 11 (2W8 + 2) Stichschaden.",
+        "angriff": { "art": "fern", "bonus": 4, "fern": 150, "fernMax": 600, "schaden": "11 (2W8 + 2) Stich" } }
+    ],
+    "bonusaktionen": [
+      { "name": "Anpirschen (nur in Tiger- oder Hybridgestalt)", "text": "Der Wertiger bewegt sich bis zu seiner Bewegungsrate, ohne Gelegenheitsangriffe auszulösen. Am Ende dieser Bewegung kann er die Aktion Verstecken ausführen." },
+      { "name": "Gestaltwandel", "text": "Der Wertiger nimmt die Gestalt eines großen Tiger-Humanoiden-Hybriden oder eines großen Tigers an oder kehrt in seine wahre humanoide Gestalt zurück. Seine Spielwerte bleiben in jeder Gestalt gleich, abgesehen von der Größe. Getragene oder gehaltene Ausrüstung verwandelt sich nicht mit." }
+    ],
+    "reaktionen": [], "legendaer": [],
+    "text": ""
+  }
+]

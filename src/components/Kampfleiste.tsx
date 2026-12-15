@@ -41,7 +41,7 @@ export function iniBonus(t: KampfTeilnehmer, d: GefechtsDaten, doks: Dokument[])
     if (b) return { wert: bogenWerte(charakterbogen(b.daten)).initiative, quelle: 'bogen' };
   } else {
     const w = dokVon(doks, d.stempel.find((s) => s.id === t.id)?.wertblock, 'wertblock5e');
-    if (w) return { wert: blockWerte(wertblock(w.daten)).mod.ge, quelle: 'wertblock' };
+    if (w) return { wert: blockWerte(wertblock(w.daten)).initiative, quelle: 'wertblock' };
   }
   return { wert: t.bonus ?? 0, quelle: 'hand' };
 }

@@ -1,0 +1,214 @@
+[
+  {
+    "id": "bandit", "name": "Bandit", "en": "Bandit",
+    "typ": "humanoide", "groessen": ["mittelgross", "klein"],
+    "groesse": "Mittelgroß oder klein", "kreaturtyp": "Humanoide", "gesinnung": "neutral",
+    "rk": 12, "rkText": "", "tp": 11, "tpFormel": "2W8 + 2", "bewegung": "30 ft", "initiative": 1,
+    "attribute": { "st": 11, "ge": 12, "ko": 12, "in": 10, "we": 10, "ch": 10 },
+    "rettungswuerfe": [], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "", "sprachen": "Gemeinsprache, Diebessprache", "hg": "1/8",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Krummsäbel", "text": "*Nahkampfangriffswurf:* +3, Reichweite 5 ft. 4 (1W6 + 1) Hiebschaden.",
+        "angriff": { "art": "nah", "bonus": 3, "reichweite": 5, "schaden": "4 (1W6 + 1) Hieb" } },
+      { "name": "Leichte Armbrust", "text": "*Fernkampfangriffswurf:* +3, Reichweite 80/320 ft. 5 (1W8 + 1) Stichschaden.",
+        "angriff": { "art": "fern", "bonus": 3, "fern": 80, "fernMax": 320, "schaden": "5 (1W8 + 1) Stich" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "black-dragon-wyrmling", "name": "Schwarzer Drachen-Nestling", "en": "Black Dragon Wyrmling",
+    "typ": "drache", "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Drache (chromatisch)", "gesinnung": "chaotisch böse",
+    "rk": 17, "rkText": "", "tp": 33, "tpFormel": "6W8 + 6", "bewegung": "30 ft, Fliegen 60 ft, Schwimmen 30 ft", "initiative": 4,
+    "attribute": { "st": 15, "ge": 14, "ko": 13, "in": 10, "we": 11, "ch": 13 },
+    "rettungswuerfe": ["ge", "we"], "fertigkeiten": { "wahrnehmung": 2, "heimlichkeit": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "Säure", "zustandsimmunitaeten": "",
+    "sinne": "Blindsicht 10 ft, Dunkelsicht 60 ft", "sprachen": "Drakonisch", "hg": "2",
+    "merkmale": [
+      { "name": "Amphibisch", "text": "Der Drache kann Luft und Wasser atmen." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Drache führt zwei Angriffe mit Zerfleischen aus." },
+      { "name": "Zerfleischen", "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. 5 (1W6 + 2) Hiebschaden plus 2 (1W4) Säureschaden.",
+        "angriff": { "art": "nah", "bonus": 4, "reichweite": 5, "schaden": "5 (1W6 + 2) Hieb + 2 (1W4) Säure" } },
+      { "name": "Säureatem (Aufladung 5–6)", "text": "*Geschicklichkeitsrettungswurf:* SG 11, jede Kreatur in einer Linie von 15 Fuß Länge und 5 Fuß Breite. *Fehlschlag:* 22 (5W8) Säureschaden. *Erfolg:* halber Schaden." }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "bugbear-stalker", "name": "Grottenschrat-Pirscher", "en": "Bugbear Stalker",
+    "typ": "feenwesen", "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Feenwesen (Goblinoid)", "gesinnung": "chaotisch böse",
+    "rk": 15, "rkText": "", "tp": 65, "tpFormel": "10W8 + 20", "bewegung": "30 ft", "initiative": 2,
+    "attribute": { "st": 17, "ge": 14, "ko": 14, "in": 11, "we": 12, "ch": 11 },
+    "rettungswuerfe": ["ko", "we"], "fertigkeiten": { "heimlichkeit": 2, "ueberleben": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "Gemeinsprache, Goblinisch", "hg": "3",
+    "merkmale": [
+      { "name": "Verschleppen", "text": "Der Grottenschrat muss keine zusätzliche Bewegung aufwenden, um eine Kreatur zu bewegen, die er gepackt hält." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Grottenschrat führt zwei Angriffe mit Wurfspeer oder Morgenstern aus." },
+      { "name": "Wurfspeer", "text": "*Nah- oder Fernkampfangriffswurf:* +5, Reichweite 10 ft oder 30/120 ft. 13 (3W6 + 3) Stichschaden.",
+        "angriff": { "art": "nahfern", "bonus": 5, "reichweite": 10, "fern": 30, "fernMax": 120, "schaden": "13 (3W6 + 3) Stich" } },
+      { "name": "Morgenstern", "text": "*Nahkampfangriffswurf:* +5 (mit Vorteil, wenn das Ziel vom Grottenschrat gepackt ist), Reichweite 10 ft. 12 (2W8 + 3) Stichschaden.",
+        "angriff": { "art": "nah", "bonus": 5, "reichweite": 10, "schaden": "12 (2W8 + 3) Stich" } }
+    ],
+    "bonusaktionen": [
+      { "name": "Schneller Griff", "text": "*Geschicklichkeitsrettungswurf:* SG 13, eine mittelgroße oder kleinere Kreatur, die der Grottenschrat sehen kann und die höchstens 10 Fuß entfernt ist. *Fehlschlag:* Das Ziel erhält den Zustand *Gepackt* (Befreiungs-SG 13)." }
+    ],
+    "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "clay-golem", "name": "Lehmgolem", "en": "Clay Golem",
+    "typ": "konstrukt", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Konstrukt", "gesinnung": "ohne Gesinnung",
+    "rk": 14, "rkText": "", "tp": 123, "tpFormel": "13W10 + 52", "bewegung": "30 ft", "initiative": 3,
+    "attribute": { "st": 20, "ge": 9, "ko": 18, "in": 3, "we": 8, "ch": 1 },
+    "rettungswuerfe": [], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "Hieb, Stich, Wucht", "immunitaeten": "Säure, Gift, psychisch", "zustandsimmunitaeten": "bezaubert, Erschöpfung, verängstigt, gelähmt, versteinert, vergiftet",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "Gemeinsprache plus eine weitere Sprache", "hg": "9",
+    "merkmale": [
+      { "name": "Säureabsorption", "text": "Erleidet der Golem Säureschaden, nimmt er keinen Schaden, sondern erhält so viele TP zurück, wie der Säureschaden betragen hätte." },
+      { "name": "Raserei", "text": "Beginnt der Golem seinen Zug angeschlagen (höchstens halbe TP), würfelt er 1W6. Bei einer 6 gerät er in Raserei. In jedem seiner Züge greift er dann die nächste Kreatur an, die er sehen kann; ist keine nah genug, um sie zu erreichen und anzugreifen, greift er einen Gegenstand an. Die Raserei hält an, bis der Golem zerstört wird oder nicht mehr angeschlagen ist." },
+      { "name": "Unveränderliche Gestalt", "text": "Der Golem kann seine Gestalt nicht wechseln." },
+      { "name": "Magieresistenz", "text": "Der Golem hat Vorteil bei Rettungswürfen gegen Zauber und andere magische Effekte." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Golem führt zwei Angriffe mit Wuchtschlag aus, bei drei Angriffen, wenn er in diesem Zug Beschleunigen eingesetzt hat." },
+      { "name": "Wuchtschlag", "text": "*Nahkampfangriffswurf:* +9, Reichweite 5 ft. 10 (1W10 + 5) Wuchtschaden plus 6 (1W12) Säureschaden; außerdem sinkt das TP-Maximum des Ziels um den erlittenen Säureschaden.",
+        "angriff": { "art": "nah", "bonus": 9, "reichweite": 5, "schaden": "10 (1W10 + 5) Wucht + 6 (1W12) Säure" } }
+    ],
+    "bonusaktionen": [
+      { "name": "Beschleunigen (Aufladung 5–6)", "text": "Der Golem führt die Aktionen Spurt und Rückzug aus." }
+    ],
+    "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "cultist", "name": "Kultist", "en": "Cultist",
+    "typ": "humanoide", "groessen": ["mittelgross", "klein"],
+    "groesse": "Mittelgroß oder klein", "kreaturtyp": "Humanoide", "gesinnung": "neutral",
+    "rk": 12, "rkText": "", "tp": 9, "tpFormel": "2W8", "bewegung": "30 ft", "initiative": 1,
+    "attribute": { "st": 11, "ge": 12, "ko": 10, "in": 10, "we": 11, "ch": 10 },
+    "rettungswuerfe": ["we"], "fertigkeiten": { "taeuschen": 1, "religion": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "", "sprachen": "Gemeinsprache", "hg": "1/8",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Ritualsichel", "text": "*Nahkampfangriffswurf:* +3, Reichweite 5 ft. 3 (1W4 + 1) Hiebschaden plus 1 nekrotischer Schaden.",
+        "angriff": { "art": "nah", "bonus": 3, "reichweite": 5, "schaden": "3 (1W4 + 1) Hieb + 1 nekrotisch" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "frost-giant", "name": "Frostriese", "en": "Frost Giant",
+    "typ": "riese", "groessen": ["riesig"],
+    "groesse": "Riesig", "kreaturtyp": "Riese", "gesinnung": "neutral böse",
+    "rk": 15, "rkText": "", "tp": 149, "tpFormel": "13W12 + 65", "bewegung": "40 ft", "initiative": 2,
+    "attribute": { "st": 23, "ge": 9, "ko": 21, "in": 9, "we": 10, "ch": 12 },
+    "rettungswuerfe": ["ko", "we", "ch"], "fertigkeiten": { "athletik": 1, "wahrnehmung": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "Kälte", "zustandsimmunitaeten": "",
+    "sinne": "", "sprachen": "Riesisch", "hg": "8",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Riese führt zwei Angriffe aus, wahlweise mit Frostaxt und Großbogen in beliebiger Kombination." },
+      { "name": "Frostaxt", "text": "*Nahkampfangriffswurf:* +9, Reichweite 10 ft. 19 (2W12 + 6) Hiebschaden plus 9 (2W8) Kälteschaden.",
+        "angriff": { "art": "nah", "bonus": 9, "reichweite": 10, "schaden": "19 (2W12 + 6) Hieb + 9 (2W8) Kälte" } },
+      { "name": "Großbogen", "text": "*Fernkampfangriffswurf:* +9, Reichweite 150/600 ft. 17 (2W10 + 6) Stichschaden plus 7 (2W6) Kälteschaden; außerdem sinkt die Bewegungsrate des Ziels bis zum Ende seines nächsten Zuges um 10 Fuß.",
+        "angriff": { "art": "fern", "bonus": 9, "fern": 150, "fernMax": 600, "schaden": "17 (2W10 + 6) Stich + 7 (2W6) Kälte" } }
+    ],
+    "bonusaktionen": [
+      { "name": "Schlachtruf (Aufladung 5–6)", "text": "Der Riese oder eine Kreatur seiner Wahl, die ihn sehen oder hören kann, erhält 16 (2W10 + 5) temporäre TP und hat bis zum Beginn des nächsten Zuges des Riesen Vorteil auf Angriffswürfe." }
+    ],
+    "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "glabrezu", "name": "Glabrezu", "en": "Glabrezu",
+    "typ": "unhold", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Unhold (Dämon)", "gesinnung": "chaotisch böse",
+    "rk": 17, "rkText": "", "tp": 189, "tpFormel": "18W10 + 90", "bewegung": "40 ft", "initiative": 6,
+    "attribute": { "st": 20, "ge": 15, "ko": 21, "in": 19, "we": 17, "ch": 16 },
+    "rettungswuerfe": ["st", "ko", "we", "ch"], "fertigkeiten": { "taeuschen": 1, "wahrnehmung": 1 },
+    "anfaelligkeiten": "", "resistenzen": "Kälte, Feuer, Blitz", "immunitaeten": "Gift", "zustandsimmunitaeten": "vergiftet",
+    "sinne": "Wahrsicht 120 ft", "sprachen": "Abyssisch; Telepathie 120 ft", "hg": "9",
+    "merkmale": [
+      { "name": "Dämonische Wiederherstellung", "text": "Stirbt der Glabrezu außerhalb des Abyss, löst sich sein Körper zu Ichor auf. Er erhält augenblicklich einen neuen Körper und kehrt mit allen TP irgendwo im Abyss zurück." },
+      { "name": "Magieresistenz", "text": "Der Glabrezu hat Vorteil bei Rettungswürfen gegen Zauber und andere magische Effekte." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Glabrezu führt zwei Angriffe mit Zange aus und setzt Verprügeln oder Zauberwirken ein." },
+      { "name": "Zange", "text": "*Nahkampfangriffswurf:* +9, Reichweite 10 ft. 16 (2W10 + 5) Hiebschaden. Ist das Ziel eine mittelgroße oder kleinere Kreatur, erhält es den Zustand *Gepackt* (Befreiungs-SG 15), und zwar in einer von zwei Zangen.",
+        "angriff": { "art": "nah", "bonus": 9, "reichweite": 10, "schaden": "16 (2W10 + 5) Hieb" } },
+      { "name": "Verprügeln", "text": "*Geschicklichkeitsrettungswurf:* SG 17, eine Kreatur, die der Glabrezu gepackt hält. *Fehlschlag:* 15 (3W6 + 5) Wuchtschaden. *Erfolg:* halber Schaden." },
+      { "name": "Zauberwirken", "text": "Der Glabrezu wirkt einen der folgenden Zauber, ohne Materialkomponenten, mit Intelligenz als Zauberattribut (Zauberrettungswurf-SG 16):\n**Beliebig oft:** *Dunkelheit*, *Magie entdecken*, *Magie bannen*\n**Je 1/Tag:** *Verwirrung*, *Fliegen*, *Machtwort Betäubung*" }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "gorgon", "name": "Gorgone", "en": "Gorgon",
+    "typ": "konstrukt", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Konstrukt", "gesinnung": "ohne Gesinnung",
+    "rk": 19, "rkText": "", "tp": 114, "tpFormel": "12W10 + 48", "bewegung": "40 ft", "initiative": 0,
+    "attribute": { "st": 20, "ge": 11, "ko": 18, "in": 2, "we": 12, "ch": 7 },
+    "rettungswuerfe": [], "fertigkeiten": { "wahrnehmung": 2 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "Erschöpfung, versteinert",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "keine", "hg": "5",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Aufspießen", "text": "*Nahkampfangriffswurf:* +8, Reichweite 5 ft. 18 (2W12 + 5) Stichschaden. Ist das Ziel eine große oder kleinere Kreatur und hat sich die Gorgone unmittelbar vor dem Treffer mindestens 20 Fuß geradlinig auf sie zubewegt, erhält das Ziel den Zustand *Liegend*.",
+        "angriff": { "art": "nah", "bonus": 8, "reichweite": 5, "schaden": "18 (2W12 + 5) Stich" } },
+      { "name": "Versteinernder Atem (Aufladung 5–6)", "text": "*Konstitutionsrettungswurf:* SG 15, jede Kreatur in einem 30-Fuß-Kegel. *Erster Fehlschlag:* Das Ziel erhält den Zustand *Festgesetzt* und wiederholt den Rettungswurf am Ende seines nächsten Zuges, falls es noch festgesetzt ist; bei einem Erfolg endet der Effekt für das Ziel. *Zweiter Fehlschlag:* Das Ziel erhält statt *Festgesetzt* den Zustand *Versteinert*." }
+    ],
+    "bonusaktionen": [
+      { "name": "Niedertrampeln", "text": "*Geschicklichkeitsrettungswurf:* SG 16, eine Kreatur mit dem Zustand *Liegend* im Umkreis von 5 Fuß. *Fehlschlag:* 16 (2W10 + 5) Wuchtschaden. *Erfolg:* halber Schaden." }
+    ],
+    "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "guard", "name": "Wache", "en": "Guard",
+    "typ": "humanoide", "groessen": ["mittelgross", "klein"],
+    "groesse": "Mittelgroß oder klein", "kreaturtyp": "Humanoide", "gesinnung": "neutral",
+    "rk": 16, "rkText": "", "tp": 11, "tpFormel": "2W8 + 2", "bewegung": "30 ft", "initiative": 1,
+    "attribute": { "st": 13, "ge": 12, "ko": 12, "in": 10, "we": 11, "ch": 10 },
+    "rettungswuerfe": [], "fertigkeiten": { "wahrnehmung": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "", "sprachen": "Gemeinsprache", "hg": "1/8",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Speer", "text": "*Nah- oder Fernkampfangriffswurf:* +3, Reichweite 5 ft oder 20/60 ft. 4 (1W6 + 1) Stichschaden.",
+        "angriff": { "art": "nahfern", "bonus": 3, "reichweite": 5, "fern": 20, "fernMax": 60, "schaden": "4 (1W6 + 1) Stich" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "hill-giant", "name": "Hügelriese", "en": "Hill Giant",
+    "typ": "riese", "groessen": ["riesig"],
+    "groesse": "Riesig", "kreaturtyp": "Riese", "gesinnung": "chaotisch böse",
+    "rk": 13, "rkText": "", "tp": 105, "tpFormel": "10W12 + 40", "bewegung": "40 ft", "initiative": 2,
+    "attribute": { "st": 21, "ge": 8, "ko": 19, "in": 5, "we": 9, "ch": 6 },
+    "rettungswuerfe": [], "fertigkeiten": { "wahrnehmung": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "", "sprachen": "Riesisch", "hg": "5",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Riese führt zwei Angriffe aus, wahlweise mit Baumkeule und Müllwurf in beliebiger Kombination." },
+      { "name": "Baumkeule", "text": "*Nahkampfangriffswurf:* +8, Reichweite 10 ft. 18 (3W8 + 5) Wuchtschaden. Ist das Ziel eine große oder kleinere Kreatur, erhält es den Zustand *Liegend*.",
+        "angriff": { "art": "nah", "bonus": 8, "reichweite": 10, "schaden": "18 (3W8 + 5) Wucht" } },
+      { "name": "Müllwurf", "text": "*Fernkampfangriffswurf:* +8, Reichweite 60/240 ft. 16 (2W10 + 5) Wuchtschaden; außerdem erhält das Ziel bis zum Ende seines nächsten Zuges den Zustand *Vergiftet*.",
+        "angriff": { "art": "fern", "bonus": 8, "fern": 60, "fernMax": 240, "schaden": "16 (2W10 + 5) Wucht" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  }
+]

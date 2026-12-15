@@ -1,6 +1,6 @@
 # Glossar der Bibliothek (SRD 5.2 → Deutsch)
 
-Eigene Übersetzung für Yggdrasil. Gilt für alle Daten unter `src/bibliothek/` (Gegenstände, später Monster und Zauber, P8).
+Eigene Übersetzung für Yggdrasil. Gilt für alle Daten unter `src/bibliothek/` (Gegenstände P13, Monster und Zauber P8).
 Neue Begriffe hier ergänzen, bevor sie in Daten auftauchen. Anrede im Text: **du**.
 
 ## Grundbegriffe
@@ -199,3 +199,194 @@ Bullets, Sling Schleuderkugeln · Half Plate Armor Halbplattenrüstung · Plate 
 Lederrüstung · Chain Mail Kettenpanzer · Chain Shirt Kettenhemd · Scale Mail Schuppenpanzer.
 Zauberfokus-Formen: Arcane Focus Arkaner Fokus (Kristall, Kugel, Zepter, Stab, Zauberstab) · Druidic Focus Druidischer Fokus
 (Mistelzweig, Holzstab, Eibenzauberstab) · Holy Symbol Heiliges Symbol (Amulett, Emblem, Reliquiar).
+
+## Zauber (P8) – Begriffe
+Schulen: Abjuration Bannmagie (`bannmagie`) · Conjuration Beschwörung (`beschwoerung`) · Divination Erkenntnismagie (`erkenntnis`) ·
+Enchantment Verzauberung (`verzauberung`) · Evocation Hervorrufung (`hervorrufung`) · Illusion Illusion (`illusion`) ·
+Necromancy Nekromantie (`nekromantie`) · Transmutation Verwandlung (`verwandlung`).
+Kopfzeile: „Hervorrufung des 3. Grades“, „Zaubertrick der Nekromantie“. Casting Time Zeitaufwand · Range Reichweite ·
+Components Komponenten (V verbal, G Geste, M Material) · Duration Wirkungsdauer · Instantaneous Sofort ·
+„Concentration, up to 1 minute“ „Konzentration, bis zu 1 Minute“ · Ritual Ritual · Self Selbst · Touch Berührung ·
+Sight Sicht · Unlimited Unbegrenzt · Special Speziell · „Using a Higher-Level Spell Slot“ „Mit einem höheren Zauberplatz“ ·
+„Cantrip Upgrade“ „Zaubertrick-Verbesserung“ · spell slot level above 3 „je Grad des Zauberplatzes über 3“.
+Material mit Preis: „eine Perle im Wert von mindestens 100 GM, die der Zauber verbraucht“.
+Emanation: „eine 10-Fuß-Ausstrahlung, die von dir ausgeht“. Sphere: „Kugel mit 20 Fuß Radius“. Cone: „15-Fuß-Kegel“.
+Line: „Linie von 100 Fuß Länge und 5 Fuß Breite“. Cube: „10-Fuß-Würfel“. Cylinder: „Zylinder mit 10 Fuß Radius und 40 Fuß Höhe“.
+
+## Zaubernamen (P8, vollständige Liste SRD 5.2.1)
+Gilt für die Zauber-Daten **und** für jede Erwähnung in Monster- und Gegenstandstexten (kursiv).
+Acid Arrow Säurepfeil · Acid Splash Säurespritzer · Aid Beistand · Alarm Alarm · Alter Self Gestalt verändern ·
+Animal Friendship Tierfreundschaft · Animal Messenger Tierbote · Animal Shapes Tiergestalten · Animate Dead Tote beleben ·
+Animate Objects Gegenstände beleben · Antilife Shell Antilebenshülle · Antimagic Field Antimagisches Feld ·
+Antipathy/Sympathy Antipathie/Sympathie · Arcane Eye Arkanes Auge · Arcane Hand Arkane Hand · Arcane Lock Arkanes Schloss ·
+Arcane Sword Arkanes Schwert · Arcanist's Magic Aura Magische Aura des Arkanisten · Astral Projection Astrale Projektion ·
+Augury Omen · Aura of Life Aura des Lebens · Awaken Erwecken · Bane Unheil · Banishment Verbannung · Barkskin Rindenhaut ·
+Beacon of Hope Leuchtfeuer der Hoffnung · Befuddlement Geistesverwirrung · Bestow Curse Fluch auferlegen ·
+Black Tentacles Schwarze Tentakel · Blade Barrier Klingenbarriere · Bless Segnen · Blight Verdorren ·
+Blindness/Deafness Blindheit/Taubheit · Blink Blinzeln · Blur Verschwimmen · Burning Hands Brennende Hände ·
+Call Lightning Blitze herbeirufen · Calm Emotions Gefühle beruhigen · Chain Lightning Kettenblitz ·
+Charm Monster Monster bezaubern · Charm Person Person bezaubern · Chill Touch Eisige Berührung ·
+Chromatic Orb Chromatische Kugel · Circle of Death Todeskreis · Clairvoyance Hellsehen · Clone Klon · Cloudkill Todeswolke ·
+Color Spray Farbstrahl · Command Befehl · Commune Göttliche Zwiesprache · Commune with Nature Zwiesprache mit der Natur ·
+Comprehend Languages Sprachen verstehen · Compulsion Zwang · Cone of Cold Kältekegel · Confusion Verwirrung ·
+Conjure Animals Tiere beschwören · Conjure Celestial Himmlischen beschwören · Conjure Elemental Elementar beschwören ·
+Conjure Fey Feenwesen beschwören · Conjure Minor Elementals Niedere Elementare beschwören ·
+Conjure Woodland Beings Waldwesen beschwören · Contact Other Plane Kontakt zu anderen Ebenen · Contagion Ansteckung ·
+Contingency Vorsorge · Continual Flame Immerwährende Flamme · Control Water Wasser kontrollieren ·
+Control Weather Wetterkontrolle · Counterspell Gegenzauber · Create Food and Water Speise und Trank erschaffen ·
+Create or Destroy Water Wasser erschaffen oder zerstören · Create Undead Untote erschaffen · Creation Erschaffung ·
+Cure Wounds Wunden heilen · Dancing Lights Tanzende Lichter · Darkness Dunkelheit · Darkvision Dunkelsicht ·
+Daylight Tageslicht · Death Ward Todesschutz · Delayed Blast Fireball Verzögerter Feuerball · Demiplane Halbebene ·
+Detect Evil and Good Gut und Böse entdecken · Detect Magic Magie entdecken · Detect Poison and Disease Gift und Krankheit entdecken ·
+Detect Thoughts Gedanken wahrnehmen · Dimension Door Dimensionstür · Disguise Self Selbstverkleidung ·
+Disintegrate Auflösung · Dispel Evil and Good Gut und Böse bannen · Dispel Magic Magie bannen ·
+Dissonant Whispers Dissonantes Flüstern · Divination Weissagung · Divine Favor Göttliche Gunst ·
+Divine Smite Göttliches Niederstrecken · Divine Word Göttliches Wort · Dominate Beast Tier beherrschen ·
+Dominate Monster Monster beherrschen · Dominate Person Person beherrschen · Dragon's Breath Drachenodem · Dream Traum ·
+Druidcraft Druidenkunst · Earthquake Erdbeben · Eldritch Blast Schauerlicher Strahl · Elementalism Elementarkunst ·
+Enhance Ability Attribut verbessern · Enlarge/Reduce Vergrößern/Verkleinern · Ensnaring Strike Fesselnder Schlag ·
+Entangle Verstricken · Enthrall In den Bann ziehen · Etherealness Ätherischer Wandel · Expeditious Retreat Eiliger Rückzug ·
+Eyebite Bannblick · Fabricate Fertigen · Faerie Fire Feenfeuer · Faithful Hound Treuer Hund · False Life Falsches Leben ·
+Fear Furcht · Feather Fall Federfall · Find Familiar Vertrauten finden · Find Steed Ross finden · Find the Path Pfad finden ·
+Find Traps Fallen finden · Finger of Death Finger des Todes · Fire Bolt Feuerpfeil · Fire Shield Feuerschild ·
+Fire Storm Feuersturm · Fireball Feuerball · Flame Blade Flammenklinge · Flame Strike Flammenschlag ·
+Flaming Sphere Flammenkugel · Flesh to Stone Fleisch zu Stein · Floating Disk Schwebende Scheibe · Fly Fliegen ·
+Fog Cloud Nebelwolke · Forbiddance Verbot · Forcecage Energiekäfig · Foresight Voraussicht ·
+Freedom of Movement Bewegungsfreiheit · Freezing Sphere Gefrierende Kugel · Gaseous Form Gasförmige Gestalt · Gate Tor ·
+Geas Geas · Gentle Repose Sanfte Ruhe · Giant Insect Riesiges Ungeziefer · Glibness Zungenfertigkeit ·
+Globe of Invulnerability Kugel der Unverwundbarkeit · Glyph of Warding Schutzglyphe · Goodberry Gute Beeren ·
+Grease Schmieren · Greater Invisibility Mächtige Unsichtbarkeit · Greater Restoration Mächtige Genesung ·
+Guardian of Faith Wächter des Glaubens · Guards and Wards Wachen und Schutzzeichen · Guidance Führung ·
+Guiding Bolt Lenkendes Geschoss · Gust of Wind Windstoß · Hallow Weihen · Hallucinatory Terrain Halluzinatorisches Gelände ·
+Harm Leid · Haste Hast · Heal Heilung · Healing Word Heilendes Wort · Heat Metal Metall erhitzen ·
+Hellish Rebuke Höllische Vergeltung · Heroes' Feast Heldenmahl · Heroism Heldenmut · Hex Verhexen ·
+Hideous Laughter Grässliches Gelächter · Hold Monster Monster festhalten · Hold Person Person festhalten ·
+Holy Aura Heilige Aura · Hunter's Mark Mal des Jägers · Hypnotic Pattern Hypnotisches Muster · Ice Knife Eismesser ·
+Ice Storm Eissturm · Identify Identifizieren · Illusory Script Illusionsschrift · Imprisonment Einkerkerung ·
+Incendiary Cloud Brandwolke · Inflict Wounds Wunden verursachen · Insect Plague Insektenplage ·
+Instant Summons Sofortiges Herbeiholen · Invisibility Unsichtbarkeit · Irresistible Dance Unwiderstehlicher Tanz ·
+Jump Springen · Knock Klopfen · Legend Lore Legendenkunde · Lesser Restoration Schwache Genesung · Levitate Schweben ·
+Light Licht · Lightning Bolt Blitzstrahl · Locate Animals or Plants Tiere oder Pflanzen aufspüren ·
+Locate Creature Kreatur aufspüren · Locate Object Gegenstand aufspüren · Longstrider Weiter Schritt ·
+Mage Armor Magierrüstung · Mage Hand Magierhand · Magic Circle Magischer Kreis · Magic Jar Magisches Gefäß ·
+Magic Missile Magisches Geschoss · Magic Mouth Magischer Mund · Magic Weapon Magische Waffe ·
+Magnificent Mansion Prächtiges Herrenhaus · Major Image Großes Trugbild · Mass Cure Wounds Massen-Wunden heilen ·
+Mass Heal Massenheilung · Mass Healing Word Massen-Heilendes Wort · Mass Suggestion Massen-Einflüsterung · Maze Labyrinth ·
+Meld into Stone Mit Stein verschmelzen · Mending Ausbessern · Message Nachricht · Meteor Swarm Meteoritenschwarm ·
+Mind Blank Gedankenleere · Mind Spike Gedankenstachel · Minor Illusion Kleine Illusion · Mirage Arcane Arkane Spiegelung ·
+Mirror Image Spiegelbilder · Mislead Irreführen · Misty Step Nebelschritt · Modify Memory Erinnerung verändern ·
+Moonbeam Mondstrahl · Move Earth Erde bewegen · Nondetection Unauffindbarkeit · Pass without Trace Spurloses Gehen ·
+Passwall Passwand · Phantasmal Force Phantastisches Trugbild · Phantasmal Killer Phantastischer Mörder ·
+Phantom Steed Phantomross · Planar Ally Planarer Verbündeter · Planar Binding Planare Bindung · Plane Shift Ebenenwechsel ·
+Plant Growth Pflanzenwachstum · Poison Spray Giftspritzer · Polymorph Verwandlung · Power Word Heal Machtwort Heilung ·
+Power Word Kill Machtwort Tod · Power Word Stun Machtwort Betäubung · Prayer of Healing Heilgebet ·
+Prestidigitation Taschenspielerei · Prismatic Spray Prismatischer Strahl · Prismatic Wall Prismatische Wand ·
+Private Sanctum Privates Refugium · Produce Flame Flamme erzeugen · Programmed Illusion Programmierte Illusion ·
+Project Image Abbild projizieren · Protection from Energy Schutz vor Energie ·
+Protection from Evil and Good Schutz vor Gut und Böse · Protection from Poison Schutz vor Gift ·
+Purify Food and Drink Speise und Trank reinigen · Raise Dead Tote erwecken · Ray of Enfeeblement Strahl der Schwächung ·
+Ray of Frost Froststrahl · Ray of Sickness Strahl der Übelkeit · Regenerate Regenerieren · Reincarnate Reinkarnation ·
+Remove Curse Fluch brechen · Resilient Sphere Widerstandsfähige Kugel · Resistance Widerstand · Resurrection Auferstehung ·
+Reverse Gravity Umgekehrte Schwerkraft · Revivify Wiederbeleben · Rope Trick Seiltrick · Sacred Flame Heilige Flamme ·
+Sanctuary Heiligtum · Scorching Ray Sengender Strahl · Scrying Ausspähen · Searing Smite Sengendes Niederstrecken ·
+Secret Chest Geheime Truhe · See Invisibility Unsichtbares sehen · Seeming Anschein · Sending Verständigung ·
+Sequester Verwahren · Shapechange Gestaltwandel · Shatter Zerspringen · Shield Schild · Shield of Faith Schild des Glaubens ·
+Shillelagh Shillelagh · Shining Smite Gleißendes Niederstrecken · Shocking Grasp Schockgriff · Silence Stille ·
+Silent Image Lautloses Trugbild · Simulacrum Simulakrum · Sleep Schlaf · Sleet Storm Graupelsturm · Slow Verlangsamen ·
+Sorcerous Burst Zauberausbruch · Spare the Dying Verschonung der Sterbenden · Speak with Animals Mit Tieren sprechen ·
+Speak with Dead Mit Toten sprechen · Speak with Plants Mit Pflanzen sprechen · Spider Climb Spinnenklettern ·
+Spike Growth Dornenwuchs · Spirit Guardians Schutzgeister · Spiritual Weapon Spirituelle Waffe · Starry Wisp Sternenfunke ·
+Stinking Cloud Stinkende Wolke · Stone Shape Stein formen · Stoneskin Steinhaut · Storm of Vengeance Sturm der Vergeltung ·
+Suggestion Einflüsterung · Summon Dragon Drache herbeirufen · Sunbeam Sonnenstrahl · Sunburst Sonnenexplosion ·
+Symbol Symbol · Telekinesis Telekinese · Telepathic Bond Telepathisches Band · Teleport Teleportieren ·
+Teleportation Circle Teleportationskreis · Thaumaturgy Thaumaturgie · Thunderwave Donnerwoge · Time Stop Zeitstopp ·
+Tiny Hut Winzige Hütte · Tongues Zungen · Transport via Plants Reise durch Pflanzen · Tree Stride Baumschreiten ·
+True Polymorph Wahre Verwandlung · True Resurrection Wahre Auferstehung · True Seeing Wahrer Blick · True Strike Wahrer Schlag ·
+Tsunami Tsunami · Unseen Servant Unsichtbarer Diener · Vampiric Touch Vampirgriff · Vicious Mockery Bösartiger Spott ·
+Vitriolic Sphere Ätzende Kugel · Wall of Fire Feuerwand · Wall of Force Energiewand · Wall of Ice Eiswand ·
+Wall of Stone Steinwand · Wall of Thorns Dornenwand · Warding Bond Schutzbund · Water Breathing Wasseratmung ·
+Water Walk Wasserwandeln · Web Netz · Weird Grauen · Wind Walk Windwandeln · Wind Wall Windwand · Wish Wunsch ·
+Word of Recall Wort der Rückkehr · Zone of Truth Zone der Wahrheit.
+
+## Wertblock (P8) – Begriffe
+Kopf: „Mittelgroß oder klein Humanoide, neutral“, „Riesig Drache (chromatisch), chaotisch böse“. Gesinnung klein: „rechtschaffen gut“,
+„ohne Gesinnung“ (Unaligned), „neutral“, „jede Gesinnung“. Initiative „+12 (22)“. Speed: „40 ft, Klettern 40 ft, Fliegen 80 ft (Schweben)“,
+„Graben 20 ft“, „Schwimmen 30 ft“. Senses: „Blindsicht 60 ft, Dunkelsicht 120 ft“ (passive Wahrnehmung rechnet der Wertblock).
+Languages: Common Gemeinsprache, Draconic Drakonisch, Dwarvish Zwergisch, Elvish Elfisch, Giant Riesisch, Gnomish Gnomisch,
+Goblin Goblinisch, Halfling Halblingisch, Orc Orkisch, Abyssal Abyssisch, Celestial Celestisch, Deep Speech Tiefensprache,
+Infernal Infernalisch, Primordial Urtümlich (Aquan, Auran, Ignan, Terran), Sylvan Sylvanisch, Undercommon Gemeinsprache der Unterreiche,
+Thieves' Cant Diebessprache, Druidic Druidisch; telepathy 120 ft „Telepathie 120 ft“; „versteht Gemeinsprache, kann aber nicht sprechen“; „keine“.
+Abschnitte: Traits Merkmale · Actions Aktionen · Bonus Actions Bonusaktionen · Reactions Reaktionen · Legendary Actions Legendäre Aktionen ·
+Gear Ausrüstung · Multiattack Mehrfachangriff · Spellcasting Zauberwirken · Legendary Resistance Legendäre Resistenz ·
+Recharge 5–6 „Aufladung 5–6“ · 3/Day „3/Tag“ · „3/Day Each“ „je 3/Tag“ · At Will „Beliebig oft“ · „(4/Day in Lair)“ „(4/Tag im Hort)“.
+Angriffe: „*Nahkampfangriffswurf:* +4, Reichweite 5 ft. 5 (1W6 + 2) Hiebschaden.“ · „*Fernkampfangriffswurf:* +4, Reichweite 80/320 ft. …“ ·
+„*Nah- oder Fernkampfangriffswurf:* +6, Reichweite 5 ft oder 120 ft. …“. Rettungswurf-Effekte: „*Geschicklichkeitsrettungswurf:* SG 21,
+jede Kreatur in einem 60-Fuß-Kegel. *Fehlschlag:* 59 (17W6) Feuerschaden. *Erfolg:* halber Schaden.“ · Hit: *Treffer:* · Failure or Success: *Fehlschlag oder Erfolg:*.
+Zustandsnamen und Schadensarten wie oben, Zaubernamen kursiv nach der Liste oben (ohne englischen Namen dahinter).
+In den P8-Daten steht der englische Name nur im Feld `en` und in der Quellenzeile, nicht im Fließtext.
+Häufige Namen in Wertblöcken: Bite Biss · Claw Klaue · Rend Zerfleischen · Slam Schlag · Gore Aufspießen · Hooves Hufe · Beak Schnabel ·
+Tentacle Tentakel · Tail Schwanz · Pounce Anspringen · Charge Rammen · Swallow Verschlingen · Pack Tactics Rudeltaktik ·
+Nimble Escape Flinke Flucht · Spider Climb Spinnenklettern · Web Walker Netzläufer · Amphibious Amphibisch · Hold Breath Luft anhalten ·
+Flyby Vorbeiflug · Magic Resistance Magieresistenz · Shape-Shift Gestaltwandel · Sunlight Sensitivity Sonnenlichtempfindlichkeit ·
+Incorporeal Movement Körperlose Bewegung · Regeneration Regeneration · Death Burst Todesexplosion · Fire/Lightning/Cold/Acid Breath Feuer-/Blitz-/Kälte-/Säureatem ·
+Opportunity Attack Gelegenheitsangriff · Bloodied „angeschlagen“ (höchstens halbe TP).
+
+## Kreaturnamen (P8, vollständige Liste SRD 5.2.1)
+Drachen nach Alter: Wyrmling „…drachen-Nestling“ (Roter Drachen-Nestling, Messingdrachen-Nestling), Young „Junger …“, Adult „Ausgewachsener …“,
+Ancient „Uralter …“; Farben: Black Schwarzer Drache, Blue Blauer, Green Grüner, Red Roter, White Weißer; Brass Messingdrache, Bronze Bronzedrache,
+Copper Kupferdrache, Gold Golddrache, Silver Silberdrache (also „Junger Messingdrache“, „Uralter Roter Drache“, „Schwarzer Drachen-Nestling“).
+Chromatic chromatisch · Metallic metallisch · Demon Dämon · Devil Teufel · Shapechanger Gestaltwandler · Swarm Schwarm.
+Aboleth Aboleth · Air Elemental Luftelementar · Allosaurus Allosaurus · Animated Armor Belebte Rüstung · Animated Flying Sword Belebtes fliegendes Schwert ·
+Animated Rug of Smothering Belebter Erstickungsteppich · Ankheg Ankheg · Ankylosaurus Ankylosaurus · Ape Menschenaffe · Archelon Archelon ·
+Archmage Erzmagier · Assassin Assassine · Awakened Shrub Erweckter Strauch · Awakened Tree Erweckter Baum · Axe Beak Axtschnabel ·
+Azer Sentinel Azer-Wächter · Baboon Pavian · Badger Dachs · Balor Balor · Bandit Bandit · Bandit Captain Banditenhauptmann ·
+Barbed Devil Dornenteufel · Basilisk Basilisk · Bat Fledermaus · Bearded Devil Bartteufel · Behir Behir · Berserker Berserker ·
+Black Bear Schwarzbär · Black Pudding Schwarzer Pudding · Blink Dog Blinkhund · Blood Hawk Blutfalke · Boar Wildschwein ·
+Bone Devil Knochenteufel · Brown Bear Braunbär · Bugbear Stalker Grottenschrat-Pirscher · Bugbear Warrior Grottenschrat-Krieger ·
+Bulette Bulette · Camel Kamel · Cat Katze · Centaur Trooper Zentauren-Soldat · Chain Devil Kettenteufel · Chimera Chimäre · Chuul Chuul ·
+Clay Golem Lehmgolem · Cloaker Mantler · Cloud Giant Wolkenriese · Cockatrice Kockatrice · Commoner Bürger · Constrictor Snake Würgeschlange ·
+Couatl Couatl · Crab Krabbe · Crocodile Krokodil · Cultist Kultist · Cultist Fanatic Kultfanatiker · Darkmantle Dunkelmantel ·
+Death Dog Todeshund · Deer Hirsch · Deva Deva · Dire Wolf Schreckenswolf · Djinni Dschinn · Doppelganger Doppelgänger ·
+Draft Horse Zugpferd · Dragon Turtle Drachenschildkröte · Dretch Dretch · Drider Drider · Druid Druide · Dryad Dryade ·
+Dust Mephit Staubmephit · Eagle Adler · Earth Elemental Erdelementar · Efreeti Ifrit · Elephant Elefant · Elk Elch · Erinyes Erinnye ·
+Ettercap Ettercap · Ettin Ettin · Fire Elemental Feuerelementar · Fire Giant Feuerriese · Flesh Golem Fleischgolem · Flying Snake Flugschlange ·
+Frog Frosch · Frost Giant Frostriese · Gargoyle Gargyl · Gelatinous Cube Gallertwürfel · Ghast Ghast · Ghost Gespenst · Ghoul Ghul ·
+Giant Ape Riesenaffe · Giant Badger Riesendachs · Giant Bat Riesenfledermaus · Giant Boar Riesenwildschwein ·
+Giant Centipede Riesentausendfüßler · Giant Constrictor Snake Riesenwürgeschlange · Giant Crab Riesenkrabbe ·
+Giant Crocodile Riesenkrokodil · Giant Eagle Riesenadler · Giant Elk Riesenelch · Giant Fire Beetle Riesenfeuerkäfer ·
+Giant Fly Riesenfliege · Giant Frog Riesenfrosch · Giant Goat Riesenziege · Giant Hyena Riesenhyäne · Giant Lizard Riesenechse ·
+Giant Octopus Riesenoktopus · Giant Owl Rieseneule · Giant Rat Riesenratte · Giant Scorpion Riesenskorpion ·
+Giant Seahorse Riesenseepferdchen · Giant Shark Riesenhai · Giant Spider Riesenspinne · Giant Toad Riesenkröte ·
+Giant Venomous Snake Riesengiftschlange · Giant Vulture Riesengeier · Giant Wasp Riesenwespe · Giant Weasel Riesenwiesel ·
+Giant Wolf Spider Riesenwolfsspinne · Gibbering Mouther Brabbelnder Schlund · Glabrezu Glabrezu · Gladiator Gladiator ·
+Gnoll Warrior Gnoll-Krieger · Goat Ziege · Goblin Boss Goblin-Anführer · Goblin Minion Goblin-Handlanger · Goblin Warrior Goblin-Krieger ·
+Gorgon Gorgone · Gray Ooze Grauer Schlick · Green Hag Grüne Vettel · Grick Grick · Griffon Greif · Grimlock Grimlock · Guard Wache ·
+Guard Captain Wachhauptmann · Guardian Naga Wächternaga · Half-Dragon Halbdrache · Harpy Harpyie · Hawk Falke · Hell Hound Höllenhund ·
+Hezrou Hezrou · Hill Giant Hügelriese · Hippogriff Hippogreif · Hippopotamus Flusspferd · Hobgoblin Captain Hobgoblin-Hauptmann ·
+Hobgoblin Warrior Hobgoblin-Krieger · Homunculus Homunkulus · Horned Devil Hornteufel · Hunter Shark Jagdhai · Hydra Hydra ·
+Hyena Hyäne · Ice Devil Eisteufel · Ice Mephit Eismephit · Imp Imp · Incubus Inkubus · Invisible Stalker Unsichtbarer Pirscher ·
+Iron Golem Eisengolem · Jackal Schakal · Killer Whale Schwertwal · Knight Ritter · Kobold Warrior Kobold-Krieger · Kraken Kraken ·
+Lamia Lamia · Lemure Lemure · Lich Lich · Lion Löwe · Lizard Echse · Mage Magier · Magma Mephit Magmamephit · Magmin Magmin ·
+Mammoth Mammut · Manticore Mantikor · Marilith Marilith · Mastiff Mastiff · Medusa Medusa · Merfolk Skirmisher Meervolk-Plänkler ·
+Merrow Merrow · Mimic Mimik · Minotaur of Baphomet Minotaurus des Baphomet · Minotaur Skeleton Minotaurenskelett · Mule Maultier ·
+Mummy Mumie · Mummy Lord Mumienfürst · Nalfeshnee Nalfeshnee · Night Hag Nachtvettel · Nightmare Nachtmahr · Noble Adeliger ·
+Ochre Jelly Ockergallert · Octopus Oktopus · Ogre Oger · Ogre Zombie Ogerzombie · Oni Oni · Otyugh Otyugh · Owl Eule · Owlbear Eulenbär ·
+Panther Panther · Pegasus Pegasus · Phase Spider Phasenspinne · Piranha Piranha · Pirate Pirat · Pirate Captain Piratenkapitän ·
+Pit Fiend Grubenunhold · Planetar Planetar · Plesiosaurus Plesiosaurus · Polar Bear Eisbär · Pony Pony · Priest Priester ·
+Priest Acolyte Priester-Akolyth · Pseudodragon Pseudodrache · Pteranodon Pteranodon · Purple Worm Purpurwurm · Quasit Quasit ·
+Rakshasa Rakshasa · Rat Ratte · Raven Rabe · Reef Shark Riffhai · Remorhaz Remorhaz · Rhinoceros Nashorn · Riding Horse Reitpferd ·
+Roc Roch · Roper Schlinger · Rust Monster Rostmonster · Saber-Toothed Tiger Säbelzahntiger · Sahuagin Warrior Sahuagin-Krieger ·
+Salamander Salamander · Satyr Satyr · Scorpion Skorpion · Scout Kundschafter · Sea Hag Meervettel · Seahorse Seepferdchen ·
+Shadow Schatten · Shambling Mound Schlurfender Hügel · Shield Guardian Schildwächter · Shrieker Fungus Kreischpilz · Skeleton Skelett ·
+Solar Solar · Specter Spuk · Sphinx of Lore Sphinx des Wissens · Sphinx of Valor Sphinx der Tapferkeit · Sphinx of Wonder Sphinx des Staunens ·
+Spider Spinne · Spirit Naga Geisternaga · Sprite Sprite · Spy Spion · Steam Mephit Dampfmephit · Stirge Stirge · Stone Giant Steinriese ·
+Stone Golem Steingolem · Storm Giant Sturmriese · Succubus Sukkubus · Swarm of Bats Fledermausschwarm ·
+Swarm of Crawling Claws Schwarm kriechender Klauen · Swarm of Insects Insektenschwarm · Swarm of Piranhas Piranhaschwarm ·
+Swarm of Rats Rattenschwarm · Swarm of Ravens Rabenschwarm · Swarm of Venomous Snakes Giftschlangenschwarm · Tarrasque Tarraske ·
+Tiger Tiger · Tough Schläger · Tough Boss Schläger-Anführer · Treant Treant · Triceratops Triceratops · Troll Troll · Troll Limb Trollglied ·
+Tyrannosaurus Rex Tyrannosaurus Rex · Unicorn Einhorn · Vampire Vampir · Vampire Familiar Vampirvertrauter · Vampire Spawn Vampirbrut ·
+Venomous Snake Giftschlange · Violet Fungus Violetter Pilz · Vrock Vrock · Vulture Geier · Warhorse Schlachtross ·
+Warhorse Skeleton Schlachtross-Skelett · Warrior Infantry Krieger-Fußsoldat · Warrior Veteran Kriegsveteran ·
+Water Elemental Wasserelementar · Weasel Wiesel · Werebear Werbär · Wereboar Werwildschwein · Wererat Werratte · Weretiger Wertiger ·
+Werewolf Werwolf · Wight Grabunhold · Will-o'-Wisp Irrlicht · Winter Wolf Winterwolf · Wolf Wolf · Worg Worg · Wraith Todesalb ·
+Wyvern Wyvern · Xorn Xorn · Zombie Zombie.

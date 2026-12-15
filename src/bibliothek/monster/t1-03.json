@@ -1,0 +1,627 @@
+[
+  {
+    "id": "giant-owl",
+    "name": "Rieseneule",
+    "en": "Giant Owl",
+    "typ": "himmlischer",
+    "groessen": [
+      "gross"
+    ],
+    "tier": true,
+    "groesse": "Groß",
+    "kreaturtyp": "Himmlischer",
+    "gesinnung": "neutral",
+    "rk": 12,
+    "rkText": "",
+    "tp": 19,
+    "tpFormel": "3W10 + 3",
+    "bewegung": "5 ft, Fliegen 60 ft",
+    "initiative": 2,
+    "attribute": {
+      "st": 13,
+      "ge": 15,
+      "ko": 12,
+      "in": 10,
+      "we": 14,
+      "ch": 10
+    },
+    "rettungswuerfe": [
+      "we"
+    ],
+    "fertigkeiten": {
+      "wahrnehmung": 2,
+      "heimlichkeit": 2
+    },
+    "anfaelligkeiten": "",
+    "resistenzen": "nekrotisch, gleißend",
+    "immunitaeten": "",
+    "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 120 ft",
+    "sprachen": "Celestisch; versteht Gemeinsprache, Elfisch und Sylvanisch, kann sie aber nicht sprechen",
+    "hg": "1/4",
+    "merkmale": [
+      {
+        "name": "Vorbeiflug",
+        "text": "Die Eule löst keinen Gelegenheitsangriff aus, wenn sie aus der Reichweite eines Feindes fliegt."
+      }
+    ],
+    "aktionen": [
+      {
+        "name": "Krallen",
+        "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. *Treffer:* 7 (1W10 + 2) Hiebschaden.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 4,
+          "reichweite": 5,
+          "schaden": "7 (1W10 + 2) Hieb"
+        }
+      },
+      {
+        "name": "Zauberwirken",
+        "text": "Die Eule wirkt einen der folgenden Zauber, ohne Zauberkomponenten zu benötigen, und nutzt Weisheit als Zauberattribut:\n**Beliebig oft:** *Gut und Böse entdecken*, *Magie entdecken*\n**Je 1/Tag:** *Hellsehen*"
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "giant-scorpion",
+    "name": "Riesenskorpion",
+    "en": "Giant Scorpion",
+    "typ": "tier",
+    "groessen": [
+      "gross"
+    ],
+    "tier": true,
+    "groesse": "Groß",
+    "kreaturtyp": "Tier",
+    "gesinnung": "ohne Gesinnung",
+    "rk": 15,
+    "rkText": "",
+    "tp": 52,
+    "tpFormel": "7W10 + 14",
+    "bewegung": "40 ft",
+    "initiative": 1,
+    "attribute": {
+      "st": 16,
+      "ge": 13,
+      "ko": 15,
+      "in": 1,
+      "we": 9,
+      "ch": 3
+    },
+    "rettungswuerfe": [],
+    "fertigkeiten": {},
+    "anfaelligkeiten": "",
+    "resistenzen": "",
+    "immunitaeten": "",
+    "zustandsimmunitaeten": "",
+    "sinne": "Blindsicht 60 ft",
+    "sprachen": "keine",
+    "hg": "3",
+    "merkmale": [],
+    "aktionen": [
+      {
+        "name": "Mehrfachangriff",
+        "text": "Der Skorpion führt zwei Scherenangriffe und einen Stachelangriff aus."
+      },
+      {
+        "name": "Schere",
+        "text": "*Nahkampfangriffswurf:* +5, Reichweite 5 ft. *Treffer:* 6 (1W6 + 3) Wuchtschaden. Ist das Ziel eine große oder kleinere Kreatur, hat es den Zustand *Gepackt* (Entkommen-SG 13); der Skorpion packt mit einer seiner zwei Scheren.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 5,
+          "reichweite": 5,
+          "schaden": "6 (1W6 + 3) Wucht"
+        }
+      },
+      {
+        "name": "Stachel",
+        "text": "*Nahkampfangriffswurf:* +5, Reichweite 5 ft. *Treffer:* 7 (1W8 + 3) Stichschaden plus 11 (2W10) Giftschaden.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 5,
+          "reichweite": 5,
+          "schaden": "7 (1W8 + 3) Stich + 11 (2W10) Gift"
+        }
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "giant-shark",
+    "name": "Riesenhai",
+    "en": "Giant Shark",
+    "typ": "tier",
+    "groessen": [
+      "riesig"
+    ],
+    "tier": true,
+    "groesse": "Riesig",
+    "kreaturtyp": "Tier",
+    "gesinnung": "ohne Gesinnung",
+    "rk": 13,
+    "rkText": "",
+    "tp": 92,
+    "tpFormel": "8W12 + 40",
+    "bewegung": "5 ft, Schwimmen 60 ft",
+    "initiative": 3,
+    "attribute": {
+      "st": 23,
+      "ge": 11,
+      "ko": 21,
+      "in": 1,
+      "we": 10,
+      "ch": 5
+    },
+    "rettungswuerfe": [],
+    "fertigkeiten": {
+      "wahrnehmung": 1
+    },
+    "anfaelligkeiten": "",
+    "resistenzen": "",
+    "immunitaeten": "",
+    "zustandsimmunitaeten": "",
+    "sinne": "Blindsicht 60 ft",
+    "sprachen": "keine",
+    "hg": "5",
+    "merkmale": [
+      {
+        "name": "Wasseratmung",
+        "text": "Der Hai kann nur unter Wasser atmen."
+      }
+    ],
+    "aktionen": [
+      {
+        "name": "Mehrfachangriff",
+        "text": "Der Hai führt zwei Bissangriffe aus."
+      },
+      {
+        "name": "Biss",
+        "text": "*Nahkampfangriffswurf:* +9 (mit Vorteil, wenn das Ziel nicht alle seine Trefferpunkte hat), Reichweite 5 ft. *Treffer:* 22 (3W10 + 6) Stichschaden.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 9,
+          "reichweite": 5,
+          "schaden": "22 (3W10 + 6) Stich"
+        }
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "giant-toad",
+    "name": "Riesenkröte",
+    "en": "Giant Toad",
+    "typ": "tier",
+    "groessen": [
+      "gross"
+    ],
+    "tier": true,
+    "groesse": "Groß",
+    "kreaturtyp": "Tier",
+    "gesinnung": "ohne Gesinnung",
+    "rk": 11,
+    "rkText": "",
+    "tp": 39,
+    "tpFormel": "6W10 + 6",
+    "bewegung": "30 ft, Schwimmen 30 ft",
+    "initiative": 1,
+    "attribute": {
+      "st": 15,
+      "ge": 13,
+      "ko": 13,
+      "in": 2,
+      "we": 10,
+      "ch": 3
+    },
+    "rettungswuerfe": [],
+    "fertigkeiten": {},
+    "anfaelligkeiten": "",
+    "resistenzen": "",
+    "immunitaeten": "",
+    "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft",
+    "sprachen": "keine",
+    "hg": "1",
+    "merkmale": [
+      {
+        "name": "Amphibisch",
+        "text": "Die Kröte kann Luft und Wasser atmen."
+      },
+      {
+        "name": "Standsprung",
+        "text": "Der Weitsprung der Kröte beträgt bis zu 20 Fuß und ihr Hochsprung bis zu 10 Fuß, jeweils mit oder ohne Anlauf."
+      }
+    ],
+    "aktionen": [
+      {
+        "name": "Biss",
+        "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. *Treffer:* 5 (1W6 + 2) Stichschaden plus 5 (2W4) Giftschaden. Ist das Ziel eine mittelgroße oder kleinere Kreatur, hat es den Zustand *Gepackt* (Entkommen-SG 12).",
+        "angriff": {
+          "art": "nah",
+          "bonus": 4,
+          "reichweite": 5,
+          "schaden": "5 (1W6 + 2) Stich + 5 (2W4) Gift"
+        }
+      },
+      {
+        "name": "Verschlingen",
+        "text": "Die Kröte verschluckt ein mittelgroßes oder kleineres Ziel, das sie gepackt hält. Solange das Ziel verschluckt ist, hat es nicht mehr den Zustand *Gepackt*, dafür aber die Zustände *Blind* und *Festgesetzt* und genießt volle Deckung gegen Angriffe und andere Effekte außerhalb der Kröte. Außerdem erleidet es am Ende jedes Zuges der Kröte 10 (3W6) Säureschaden. Die Kröte kann nur ein Ziel gleichzeitig verschluckt halten und kann ihren Biss nicht einsetzen, solange sie ein verschlucktes Ziel hat. Stirbt die Kröte, ist eine verschluckte Kreatur nicht mehr *Festgesetzt* und kann sich aus dem Kadaver befreien, indem sie 5 Fuß Bewegung aufwendet; sie kommt mit dem Zustand *Liegend* heraus."
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "giant-vulture",
+    "name": "Riesengeier",
+    "en": "Giant Vulture",
+    "typ": "monstrositaet",
+    "groessen": [
+      "gross"
+    ],
+    "tier": true,
+    "groesse": "Groß",
+    "kreaturtyp": "Monstrosität",
+    "gesinnung": "neutral böse",
+    "rk": 10,
+    "rkText": "",
+    "tp": 25,
+    "tpFormel": "3W10 + 9",
+    "bewegung": "10 ft, Fliegen 60 ft",
+    "initiative": 0,
+    "attribute": {
+      "st": 15,
+      "ge": 10,
+      "ko": 16,
+      "in": 6,
+      "we": 12,
+      "ch": 7
+    },
+    "rettungswuerfe": [],
+    "fertigkeiten": {
+      "wahrnehmung": 1
+    },
+    "anfaelligkeiten": "",
+    "resistenzen": "nekrotisch",
+    "immunitaeten": "",
+    "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft",
+    "sprachen": "versteht Gemeinsprache, kann aber nicht sprechen",
+    "hg": "1",
+    "merkmale": [
+      {
+        "name": "Rudeltaktik",
+        "text": "Der Geier hat Vorteil auf Angriffswürfe gegen eine Kreatur, wenn sich mindestens ein Verbündeter in 5 Fuß Entfernung zu ihr befindet und dieser Verbündete nicht den Zustand *Kampfunfähig* hat."
+      }
+    ],
+    "aktionen": [
+      {
+        "name": "Hacken",
+        "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. *Treffer:* 9 (2W6 + 2) Stichschaden, und das Ziel hat den Zustand *Vergiftet* bis zum Ende seines nächsten Zuges.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 4,
+          "reichweite": 5,
+          "schaden": "9 (2W6 + 2) Stich"
+        }
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "giant-weasel",
+    "name": "Riesenwiesel",
+    "en": "Giant Weasel",
+    "typ": "tier",
+    "groessen": [
+      "mittelgross"
+    ],
+    "tier": true,
+    "groesse": "Mittelgroß",
+    "kreaturtyp": "Tier",
+    "gesinnung": "ohne Gesinnung",
+    "rk": 13,
+    "rkText": "",
+    "tp": 9,
+    "tpFormel": "2W8",
+    "bewegung": "40 ft, Klettern 30 ft",
+    "initiative": 3,
+    "attribute": {
+      "st": 11,
+      "ge": 17,
+      "ko": 10,
+      "in": 4,
+      "we": 12,
+      "ch": 5
+    },
+    "rettungswuerfe": [],
+    "fertigkeiten": {
+      "akrobatik": 1,
+      "wahrnehmung": 1,
+      "heimlichkeit": 1
+    },
+    "anfaelligkeiten": "",
+    "resistenzen": "",
+    "immunitaeten": "",
+    "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft",
+    "sprachen": "keine",
+    "hg": "1/8",
+    "merkmale": [],
+    "aktionen": [
+      {
+        "name": "Biss",
+        "text": "*Nahkampfangriffswurf:* +5, Reichweite 5 ft. *Treffer:* 5 (1W4 + 3) Stichschaden.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 5,
+          "reichweite": 5,
+          "schaden": "5 (1W4 + 3) Stich"
+        }
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "goat",
+    "name": "Ziege",
+    "en": "Goat",
+    "typ": "tier",
+    "groessen": [
+      "mittelgross"
+    ],
+    "tier": true,
+    "groesse": "Mittelgroß",
+    "kreaturtyp": "Tier",
+    "gesinnung": "ohne Gesinnung",
+    "rk": 10,
+    "rkText": "",
+    "tp": 4,
+    "tpFormel": "1W8",
+    "bewegung": "40 ft, Klettern 30 ft",
+    "initiative": 0,
+    "attribute": {
+      "st": 11,
+      "ge": 10,
+      "ko": 11,
+      "in": 2,
+      "we": 10,
+      "ch": 5
+    },
+    "rettungswuerfe": [
+      "st"
+    ],
+    "fertigkeiten": {
+      "wahrnehmung": 1
+    },
+    "anfaelligkeiten": "",
+    "resistenzen": "",
+    "immunitaeten": "",
+    "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft",
+    "sprachen": "keine",
+    "hg": "0",
+    "merkmale": [],
+    "aktionen": [
+      {
+        "name": "Rammen",
+        "text": "*Nahkampfangriffswurf:* +2, Reichweite 5 ft. *Treffer:* 1 Wuchtschaden, oder 2 (1W4) Wuchtschaden, wenn sich die Ziege unmittelbar vor dem Treffer mindestens 20 Fuß geradlinig auf das Ziel zubewegt hat.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 2,
+          "reichweite": 5,
+          "schaden": "1 Wucht, 2 (1W4) Wucht nach 20 ft Anlauf"
+        }
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "hippopotamus",
+    "name": "Flusspferd",
+    "en": "Hippopotamus",
+    "typ": "tier",
+    "groessen": [
+      "gross"
+    ],
+    "tier": true,
+    "groesse": "Groß",
+    "kreaturtyp": "Tier",
+    "gesinnung": "ohne Gesinnung",
+    "rk": 14,
+    "rkText": "",
+    "tp": 82,
+    "tpFormel": "11W10 + 22",
+    "bewegung": "30 ft, Schwimmen 30 ft",
+    "initiative": -2,
+    "attribute": {
+      "st": 21,
+      "ge": 7,
+      "ko": 15,
+      "in": 2,
+      "we": 12,
+      "ch": 4
+    },
+    "rettungswuerfe": [
+      "st"
+    ],
+    "fertigkeiten": {
+      "wahrnehmung": 1
+    },
+    "anfaelligkeiten": "",
+    "resistenzen": "",
+    "immunitaeten": "",
+    "zustandsimmunitaeten": "",
+    "sinne": "",
+    "sprachen": "keine",
+    "hg": "4",
+    "merkmale": [
+      {
+        "name": "Luft anhalten",
+        "text": "Das Flusspferd kann den Atem 10 Minuten lang anhalten."
+      }
+    ],
+    "aktionen": [
+      {
+        "name": "Mehrfachangriff",
+        "text": "Das Flusspferd führt zwei Bissangriffe aus."
+      },
+      {
+        "name": "Biss",
+        "text": "*Nahkampfangriffswurf:* +7, Reichweite 5 ft. *Treffer:* 16 (2W10 + 5) Stichschaden.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 7,
+          "reichweite": 5,
+          "schaden": "16 (2W10 + 5) Stich"
+        }
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "hyena",
+    "name": "Hyäne",
+    "en": "Hyena",
+    "typ": "tier",
+    "groessen": [
+      "mittelgross"
+    ],
+    "tier": true,
+    "groesse": "Mittelgroß",
+    "kreaturtyp": "Tier",
+    "gesinnung": "ohne Gesinnung",
+    "rk": 11,
+    "rkText": "",
+    "tp": 5,
+    "tpFormel": "1W8 + 1",
+    "bewegung": "50 ft",
+    "initiative": 1,
+    "attribute": {
+      "st": 11,
+      "ge": 13,
+      "ko": 12,
+      "in": 2,
+      "we": 12,
+      "ch": 5
+    },
+    "rettungswuerfe": [],
+    "fertigkeiten": {
+      "wahrnehmung": 1
+    },
+    "anfaelligkeiten": "",
+    "resistenzen": "",
+    "immunitaeten": "",
+    "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft",
+    "sprachen": "keine",
+    "hg": "0",
+    "merkmale": [
+      {
+        "name": "Rudeltaktik",
+        "text": "Die Hyäne hat Vorteil auf Angriffswürfe gegen eine Kreatur, wenn sich mindestens ein Verbündeter in 5 Fuß Entfernung zu ihr befindet und dieser Verbündete nicht den Zustand *Kampfunfähig* hat."
+      }
+    ],
+    "aktionen": [
+      {
+        "name": "Biss",
+        "text": "*Nahkampfangriffswurf:* +2, Reichweite 5 ft. *Treffer:* 3 (1W6) Stichschaden.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 2,
+          "reichweite": 5,
+          "schaden": "3 (1W6) Stich"
+        }
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "killer-whale",
+    "name": "Schwertwal",
+    "en": "Killer Whale",
+    "typ": "tier",
+    "groessen": [
+      "riesig"
+    ],
+    "tier": true,
+    "groesse": "Riesig",
+    "kreaturtyp": "Tier",
+    "gesinnung": "ohne Gesinnung",
+    "rk": 12,
+    "rkText": "",
+    "tp": 90,
+    "tpFormel": "12W12 + 12",
+    "bewegung": "5 ft, Schwimmen 60 ft",
+    "initiative": 2,
+    "attribute": {
+      "st": 19,
+      "ge": 14,
+      "ko": 13,
+      "in": 3,
+      "we": 12,
+      "ch": 7
+    },
+    "rettungswuerfe": [],
+    "fertigkeiten": {
+      "wahrnehmung": 1,
+      "heimlichkeit": 1
+    },
+    "anfaelligkeiten": "",
+    "resistenzen": "",
+    "immunitaeten": "",
+    "zustandsimmunitaeten": "",
+    "sinne": "Blindsicht 120 ft",
+    "sprachen": "keine",
+    "hg": "3",
+    "merkmale": [
+      {
+        "name": "Luft anhalten",
+        "text": "Der Wal kann den Atem 30 Minuten lang anhalten."
+      }
+    ],
+    "aktionen": [
+      {
+        "name": "Biss",
+        "text": "*Nahkampfangriffswurf:* +6, Reichweite 5 ft. *Treffer:* 21 (5W6 + 4) Stichschaden.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 6,
+          "reichweite": 5,
+          "schaden": "21 (5W6 + 4) Stich"
+        }
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  }
+]

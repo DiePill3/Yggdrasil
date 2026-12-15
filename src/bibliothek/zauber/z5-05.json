@@ -1,0 +1,46 @@
+[
+  {
+    "id": "private-sanctum", "name": "Privates Refugium", "en": "Private Sanctum",
+    "grad": 4, "schule": "bannmagie", "klassen": ["magier"], "ritual": false,
+    "zeit": "10 Minuten", "zeitArt": "laenger",
+    "reichweite": { "art": "ft", "ft": 120 },
+    "zielArt": "punkt",
+    "skalierung": { "art": "grad", "text": "Du kannst die Kantenlänge des Würfels um 100 Fuß je Grad des Zauberplatzes über 4 vergrößern." },
+    "konzentration": false, "dauer": "24 Stunden",
+    "komponenten": { "v": true, "g": true, "m": "eine dünne Bleiplatte" },
+    "text": "Du sicherst einen Bereich in Reichweite magisch ab. Der Bereich ist ein Würfel mit Kantenlängen von 5 bis zu 100 Fuß. Der Zauber besteht für die Wirkungsdauer.\n\nBeim Wirken bestimmst du, welche Art von Schutz der Zauber bietet, und wählst beliebige der folgenden Eigenschaften:\n\n- Schall dringt nicht durch die Grenze des geschützten Bereichs.\n- Die Grenze des geschützten Bereichs erscheint dunkel und neblig und verhindert die Sicht (auch mit Dunkelsicht) hindurch.\n- Sensoren, die durch Erkenntnismagie erschaffen wurden, können nicht im geschützten Bereich erscheinen oder die Grenze durchdringen.\n- Kreaturen im Bereich können nicht von Zaubern der Erkenntnismagie als Ziel gewählt werden.\n- Nichts kann in den geschützten Bereich hinein oder aus ihm heraus teleportieren.\n- Reisen zwischen den Ebenen sind im geschützten Bereich blockiert.\n\nWirkst du den Zauber 365 Tage lang jeden Tag auf dieselbe Stelle, hält er an, bis er gebannt wird.\n\n**Mit einem höheren Zauberplatz:** Du kannst die Kantenlänge des Würfels um 100 Fuß je Grad des Zauberplatzes über 4 vergrößern."
+  },
+  {
+    "id": "produce-flame", "name": "Flamme erzeugen", "en": "Produce Flame",
+    "grad": 0, "schule": "beschwoerung", "klassen": ["druide"], "ritual": false,
+    "zeit": "Bonusaktion", "zeitArt": "bonusaktion",
+    "reichweite": { "art": "selbst" },
+    "zielArt": "selbst", "angriff": "fern",
+    "schaden": [{ "wuerfel": "1W8", "art": "feuer" }],
+    "skalierung": { "art": "stufe", "wuerfel": "1W8", "text": "Der Schaden steigt um 1W8 auf den Stufen 5 (2W8), 11 (3W8) und 17 (4W8)." },
+    "konzentration": false, "dauer": "10 Minuten",
+    "komponenten": { "v": true, "g": true },
+    "text": "In deiner Hand erscheint eine flackernde Flamme und bleibt für die Wirkungsdauer dort. Die Flamme gibt keine Hitze ab und entzündet nichts; sie spendet helles Licht in 20 Fuß Radius und dämmriges Licht für weitere 20 Fuß. Der Zauber endet, wenn du ihn erneut wirkst.\n\nBis der Zauber endet, kannst du die Aktion „Magie“ ausführen, um Feuer auf eine Kreatur oder einen Gegenstand in höchstens 60 Fuß Entfernung zu schleudern. Führe einen Fernkampf-Zauberangriff aus. Bei einem Treffer erleidet das Ziel 1W8 Feuerschaden.\n\n**Zaubertrick-Verbesserung:** Der Schaden steigt um 1W8 auf den Stufen 5 (2W8), 11 (3W8) und 17 (4W8)."
+  },
+  {
+    "id": "programmed-illusion", "name": "Programmierte Illusion", "en": "Programmed Illusion",
+    "grad": 6, "schule": "illusion", "klassen": ["barde", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 120 },
+    "flaeche": { "form": "wuerfel", "groesse": 30, "ursprung": "punkt" },
+    "zielArt": "punkt",
+    "konzentration": false, "dauer": "bis gebannt",
+    "komponenten": { "v": true, "g": true, "m": "Jadestaub im Wert von mindestens 25 GM", "kosten": 25 },
+    "text": "Du erschaffst in Reichweite die Illusion eines Gegenstands, einer Kreatur oder einer anderen sichtbaren Erscheinung, die sich aktiviert, wenn ein bestimmter Auslöser eintritt. Bis dahin ist die Illusion nicht wahrnehmbar. Sie darf nicht größer als ein 30-Fuß-Würfel sein, und beim Wirken legst du fest, wie sie sich verhält und welche Geräusche sie macht. Diese vorbereitete Vorführung kann bis zu 5 Minuten dauern.\n\nTritt der von dir festgelegte Auslöser ein, entsteht die Illusion und führt auf die beschriebene Weise ihre Vorführung aus. Ist die Vorführung beendet, verschwindet die Illusion und ruht 10 Minuten lang; danach kann sie erneut ausgelöst werden.\n\nDer Auslöser kann so allgemein oder so genau sein, wie du willst, muss aber auf sichtbaren oder hörbaren Vorgängen beruhen, die sich innerhalb von 30 Fuß um den Bereich abspielen. Du könntest zum Beispiel eine Illusion von dir erscheinen lassen, die andere warnt, die versuchen, eine gesicherte Tür zu öffnen.\n\nKörperlicher Kontakt mit dem Bild verrät die Illusion, denn man kann hindurchgreifen. Eine Kreatur, die die Aktion „Studieren“ ausführt, um das Bild zu untersuchen, erkennt es mit einem erfolgreichen Intelligenzwurf (Nachforschungen) gegen deinen Zauberrettungswurf-SG als Illusion. Durchschaut eine Kreatur die Illusion, kann sie hindurchsehen, und die Geräusche des Bildes klingen für sie hohl."
+  },
+  {
+    "id": "project-image", "name": "Abbild projizieren", "en": "Project Image",
+    "grad": 7, "schule": "illusion", "klassen": ["barde", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "meilen", "meilen": 500 },
+    "zielArt": "punkt",
+    "konzentration": true, "dauer": "bis zu 1 Tag",
+    "komponenten": { "v": true, "g": true, "m": "eine Statuette von dir selbst im Wert von mindestens 5 GM", "kosten": 5 },
+    "text": "Du erschaffst eine illusorische Kopie deiner selbst, die für die Wirkungsdauer besteht. Die Kopie kann an jedem Ort in Reichweite erscheinen, den du schon einmal gesehen hast, unabhängig von dazwischenliegenden Hindernissen. Die Illusion sieht aus und klingt wie du, ist aber körperlos. Erleidet die Illusion Schaden, verschwindet sie, und der Zauber endet.\n\nDu kannst durch die Augen der Illusion sehen und mit ihren Ohren hören, als befändest du dich an ihrem Ort. Mit der Aktion „Magie“ kannst du sie bis zu 60 Fuß weit bewegen und sie gestikulieren, sprechen und sich beliebig verhalten lassen. Sie ahmt deine Eigenheiten perfekt nach.\n\nKörperlicher Kontakt mit dem Bild verrät die Illusion, denn man kann hindurchgreifen. Eine Kreatur, die die Aktion „Studieren“ ausführt, um das Bild zu untersuchen, erkennt es mit einem erfolgreichen Intelligenzwurf (Nachforschungen) gegen deinen Zauberrettungswurf-SG als Illusion. Durchschaut eine Kreatur die Illusion, kann sie hindurchsehen, und die Geräusche des Bildes klingen für sie hohl."
+  }
+]

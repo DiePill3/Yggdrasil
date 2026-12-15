@@ -1,0 +1,111 @@
+[
+  {
+    "id": "meteor-swarm", "name": "Meteoritenschwarm", "en": "Meteor Swarm",
+    "grad": 9, "schule": "hervorrufung", "klassen": ["zauberer", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "meilen", "meilen": 1 },
+    "flaeche": { "form": "kugel", "groesse": 40, "ursprung": "punkt" },
+    "ziele": 4, "zielArt": "punkt", "rettungswurf": "ge",
+    "schaden": [{ "wuerfel": "20W6", "art": "feuer" }, { "wuerfel": "20W6", "art": "wucht" }],
+    "konzentration": false, "dauer": "Sofort",
+    "komponenten": { "v": true, "g": true },
+    "text": "Glühende Feuerkugeln stürzen an vier verschiedenen Punkten, die du in Reichweite sehen kannst, zu Boden. Jede Kreatur in einer Kugel mit 40 Fuß Radius um jeden dieser Punkte legt einen Geschicklichkeitsrettungswurf ab. Bei einem Fehlschlag erleidet sie 20W6 Feuerschaden und 20W6 Wuchtschaden, bei einem Erfolg die Hälfte. Befindet sich eine Kreatur im Bereich mehrerer feuriger Kugeln, wird sie nur einmal getroffen.\n\nEin nichtmagischer Gegenstand, der weder getragen noch gehalten wird, erleidet ebenfalls den Schaden, wenn er im Wirkungsbereich liegt, und fängt Feuer, sofern er brennbar ist."
+  },
+  {
+    "id": "mind-blank", "name": "Gedankenleere", "en": "Mind Blank",
+    "grad": 8, "schule": "bannmagie", "klassen": ["barde", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "beruehrung" },
+    "ziele": 1, "zielArt": "kreatur",
+    "konzentration": false, "dauer": "24 Stunden",
+    "komponenten": { "v": true, "g": true },
+    "text": "Bis der Zauber endet, ist eine willige Kreatur, die du berührst, immun gegen psychischen Schaden und gegen den Zustand *Bezaubert*. Außerdem wirkt auf das Ziel nichts, was seine Gefühle oder Gesinnung erspürt, seine Gedanken liest oder seinen Aufenthaltsort magisch aufspürt. Kein Zauber, nicht einmal *Wunsch*, kann Informationen über das Ziel sammeln, es aus der Ferne beobachten oder seinen Geist beherrschen."
+  },
+  {
+    "id": "mind-spike", "name": "Gedankenstachel", "en": "Mind Spike",
+    "grad": 2, "schule": "erkenntnis", "klassen": ["zauberer", "hexenmeister", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 120 },
+    "ziele": 1, "zielArt": "kreatur", "rettungswurf": "we",
+    "schaden": [{ "wuerfel": "3W8", "art": "psychisch" }],
+    "skalierung": { "art": "grad", "wuerfel": "1W8", "text": "Der Schaden steigt um 1W8 je Grad des Zauberplatzes über 2." },
+    "konzentration": true, "dauer": "bis zu 1 Stunde",
+    "komponenten": { "v": false, "g": true },
+    "text": "Du treibst einen Stachel psionischer Energie in den Geist einer Kreatur, die du in Reichweite sehen kannst. Das Ziel legt einen Weisheitsrettungswurf ab und erleidet bei einem Fehlschlag 3W8 psychischen Schaden, bei einem Erfolg die Hälfte. Bei einem Fehlschlag kennst du außerdem bis zum Ende des Zaubers jederzeit den Aufenthaltsort des Ziels, allerdings nur, solange ihr euch auf derselben Existenzebene befindet. Solange du dieses Wissen hast, kann sich das Ziel nicht vor dir verbergen, und hat es den Zustand *Unsichtbar*, zieht es dir gegenüber keinen Nutzen daraus.\n\n**Mit einem höheren Zauberplatz:** Der Schaden steigt um 1W8 je Grad des Zauberplatzes über 2."
+  },
+  {
+    "id": "minor-illusion", "name": "Kleine Illusion", "en": "Minor Illusion",
+    "grad": 0, "schule": "illusion", "klassen": ["barde", "zauberer", "hexenmeister", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 30 },
+    "flaeche": { "form": "wuerfel", "groesse": 5, "ursprung": "punkt" },
+    "zielArt": "punkt",
+    "konzentration": false, "dauer": "1 Minute",
+    "komponenten": { "v": false, "g": true, "m": "ein Stück Vlies" },
+    "text": "Du erschaffst ein Geräusch oder das Bild eines Gegenstands in Reichweite, das für die Wirkungsdauer bestehen bleibt. Die Wirkungen beider Möglichkeiten stehen unten. Die Illusion endet, wenn du den Zauber erneut wirkst.\n\nFührt eine Kreatur die Aktion „Studieren“ aus, um das Geräusch oder Bild zu untersuchen, erkennt sie es mit einem erfolgreichen Intelligenzwurf (Nachforschungen) gegen deinen Zauberrettungswurf-SG als Illusion. Durchschaut eine Kreatur die Illusion, wirkt diese für sie nur noch schwach.\n\n**Geräusch.** Erschaffst du ein Geräusch, kann seine Lautstärke vom Flüstern bis zum Schrei reichen. Es kann deine Stimme sein, die Stimme eines anderen, das Brüllen eines Löwen, Trommelschlag oder jedes andere Geräusch deiner Wahl. Das Geräusch hält die gesamte Wirkungsdauer unverändert an, oder du lässt vor dem Ende des Zaubers einzelne Geräusche zu verschiedenen Zeiten erklingen.\n\n**Bild.** Erschaffst du das Bild eines Gegenstands, etwa eines Stuhls, schlammiger Fußspuren oder einer kleinen Truhe, darf es nicht größer als ein 5-Fuß-Würfel sein. Das Bild erzeugt weder Geräusche noch Licht, Gerüche oder andere Sinneseindrücke. Körperlicher Kontakt mit dem Bild verrät die Illusion, denn man kann hindurchgreifen."
+  },
+  {
+    "id": "mirage-arcane", "name": "Arkane Spiegelung", "en": "Mirage Arcane",
+    "grad": 7, "schule": "illusion", "klassen": ["barde", "druide", "magier"], "ritual": false,
+    "zeit": "10 Minuten", "zeitArt": "laenger",
+    "reichweite": { "art": "sicht" },
+    "zielArt": "punkt",
+    "konzentration": false, "dauer": "10 Tage",
+    "komponenten": { "v": true, "g": true },
+    "text": "Du lässt Gelände in einem Gebiet von bis zu 1 Meile im Quadrat so aussehen, klingen, riechen und sich sogar so anfühlen wie eine andere Art von Gelände. Offene Felder oder eine Straße können einem Sumpf, einem Hügel, einer Spalte oder anderem unwegsamem oder unpassierbarem Gelände gleichen. Ein Teich kann wie eine grasbewachsene Wiese wirken, ein Abgrund wie ein sanfter Hang und eine geröllübersäte Schlucht wie eine breite, glatte Straße.\n\nEbenso kannst du das Aussehen von Bauwerken verändern oder Bauwerke hinzufügen, wo keine stehen. Der Zauber tarnt, verbirgt oder erschafft jedoch keine Kreaturen.\n\nDie Illusion umfasst hörbare, sichtbare, tastbare und riechbare Elemente. Sie kann daher freien Boden in schwieriges Gelände verwandeln (oder umgekehrt) oder die Bewegung durch das Gebiet auf andere Weise behindern. Jedes Stück des illusorischen Geländes (etwa ein Stein oder ein Stock), das aus dem Wirkungsbereich entfernt wird, verschwindet sofort.\n\nKreaturen mit Wahrsicht sehen durch die Illusion hindurch die wahre Gestalt des Geländes. Alle übrigen Elemente der Illusion bleiben aber bestehen. Die Kreatur weiß also von der Illusion, kann aber dennoch körperlich mit ihr in Wechselwirkung treten."
+  },
+  {
+    "id": "mirror-image", "name": "Spiegelbilder", "en": "Mirror Image",
+    "grad": 2, "schule": "illusion", "klassen": ["barde", "zauberer", "hexenmeister", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "selbst" },
+    "zielArt": "selbst",
+    "konzentration": false, "dauer": "1 Minute",
+    "komponenten": { "v": true, "g": true },
+    "text": "Drei illusorische Doppelgänger von dir erscheinen in deinem Bereich. Bis der Zauber endet, bewegen sich die Doppelgänger mit dir und ahmen deine Handlungen nach, wobei sie ihre Positionen so wechseln, dass nicht zu erkennen ist, welches Bild echt ist.\n\nJedes Mal, wenn dich während der Wirkungsdauer eine Kreatur mit einem Angriffswurf trifft, würfelst du für jeden verbliebenen Doppelgänger einen W6. Zeigt mindestens einer dieser W6 eine 3 oder höher, wird stattdessen einer der Doppelgänger getroffen und zerstört. Anderen Schaden und andere Wirkungen ignorieren die Doppelgänger. Der Zauber endet, wenn alle drei Doppelgänger zerstört sind.\n\nEine Kreatur wird von diesem Zauber nicht beeinflusst, wenn sie den Zustand *Blind*, Blindsicht oder Wahrsicht hat."
+  },
+  {
+    "id": "mislead", "name": "Irreführen", "en": "Mislead",
+    "grad": 5, "schule": "illusion", "klassen": ["barde", "hexenmeister", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "selbst" },
+    "zielArt": "selbst",
+    "konzentration": true, "dauer": "bis zu 1 Stunde",
+    "komponenten": { "v": false, "g": true },
+    "text": "Du erhältst den Zustand *Unsichtbar*, und im selben Moment erscheint an deiner Stelle ein illusorischer Doppelgänger. Der Doppelgänger besteht für die Wirkungsdauer, die Unsichtbarkeit endet aber sofort, nachdem du einen Angriffswurf gemacht, Schaden verursacht oder einen Zauber gewirkt hast.\n\nMit der Aktion „Magie“ kannst du den Doppelgänger bis zum Doppelten deiner Bewegungsrate bewegen und ihn gestikulieren, sprechen und sich beliebig verhalten lassen. Er ist körperlos und unverwundbar.\n\nDu kannst durch seine Augen sehen und mit seinen Ohren hören, als befändest du dich an seinem Ort."
+  },
+  {
+    "id": "misty-step", "name": "Nebelschritt", "en": "Misty Step",
+    "grad": 2, "schule": "beschwoerung", "klassen": ["zauberer", "hexenmeister", "magier"], "ritual": false,
+    "zeit": "Bonusaktion", "zeitArt": "bonusaktion",
+    "reichweite": { "art": "selbst" },
+    "zielArt": "selbst",
+    "konzentration": false, "dauer": "Sofort",
+    "komponenten": { "v": true, "g": false },
+    "text": "Kurz von silbrigem Nebel umhüllt, teleportierst du dich bis zu 30 Fuß weit in einen freien Bereich, den du sehen kannst."
+  },
+  {
+    "id": "modify-memory", "name": "Erinnerung verändern", "en": "Modify Memory",
+    "grad": 5, "schule": "verzauberung", "klassen": ["barde", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 30 },
+    "ziele": 1, "zielArt": "kreatur", "rettungswurf": "we",
+    "skalierung": { "art": "grad", "text": "Du kannst die Erinnerung des Ziels an ein Ereignis verändern, das bis zu 7 Tage zurückliegt (Zauberplatz des 6. Grades), bis zu 30 Tage (7. Grad), bis zu 365 Tage (8. Grad) oder zu einem beliebigen Zeitpunkt in der Vergangenheit der Kreatur (9. Grad)." },
+    "konzentration": true, "dauer": "bis zu 1 Minute",
+    "komponenten": { "v": true, "g": true },
+    "text": "Du versuchst, die Erinnerungen einer anderen Kreatur umzuformen. Eine Kreatur, die du in Reichweite sehen kannst, legt einen Weisheitsrettungswurf ab. Kämpfst du gerade gegen die Kreatur, hat sie Vorteil auf den Rettungswurf. Bei einem Fehlschlag hat das Ziel für die Wirkungsdauer den Zustand *Bezaubert*. Solange es auf diese Weise bezaubert ist, hat das Ziel außerdem den Zustand *Kampfunfähig* und nimmt seine Umgebung nicht wahr, kann dich aber hören. Nimmt es Schaden oder wird es von einem anderen Zauber als Ziel gewählt, endet dieser Zauber, und keine Erinnerung wird verändert.\n\nSolange die Bezauberung anhält, kannst du die Erinnerung des Ziels an ein Ereignis beeinflussen, das es in den letzten 24 Stunden erlebt hat und das höchstens 10 Minuten dauerte. Du kannst die Erinnerung an das Ereignis dauerhaft auslöschen, das Ziel das Ereignis in vollkommener Klarheit erinnern lassen, seine Erinnerung an die Einzelheiten des Ereignisses abwandeln oder die Erinnerung an ein ganz anderes Ereignis erschaffen.\n\nDu musst mit dem Ziel sprechen und beschreiben, wie sich seine Erinnerungen verändern; es muss deine Sprache verstehen, damit die veränderten Erinnerungen Wurzeln schlagen. Lücken in deiner Beschreibung füllt sein Geist von selbst. Endet der Zauber, bevor du die veränderten Erinnerungen vollständig beschrieben hast, bleibt die Erinnerung der Kreatur unverändert. Andernfalls setzen sich die veränderten Erinnerungen fest, wenn der Zauber endet.\n\nEine veränderte Erinnerung beeinflusst das Verhalten einer Kreatur nicht zwingend, besonders wenn sie ihren natürlichen Neigungen, ihrer Gesinnung oder ihren Überzeugungen widerspricht. Eine unlogische veränderte Erinnerung, etwa die falsche Erinnerung daran, wie sehr die Kreatur es genoss, in Säure zu schwimmen, wird als Albtraum abgetan. Die Spielleitung kann eine veränderte Erinnerung für zu unsinnig erklären, um eine Kreatur zu beeinflussen.\n\nEin auf das Ziel gewirkter Zauber *Fluch brechen* oder *Mächtige Genesung* stellt die wahre Erinnerung der Kreatur wieder her.\n\n**Mit einem höheren Zauberplatz:** Du kannst die Erinnerung des Ziels an ein Ereignis verändern, das bis zu 7 Tage zurückliegt (Zauberplatz des 6. Grades), bis zu 30 Tage (7. Grad), bis zu 365 Tage (8. Grad) oder zu einem beliebigen Zeitpunkt in der Vergangenheit der Kreatur (9. Grad)."
+  },
+  {
+    "id": "moonbeam", "name": "Mondstrahl", "en": "Moonbeam",
+    "grad": 2, "schule": "hervorrufung", "klassen": ["druide"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 120 },
+    "flaeche": { "form": "zylinder", "groesse": 5, "hoehe": 40, "ursprung": "punkt" },
+    "zielArt": "punkt", "rettungswurf": "ko",
+    "schaden": [{ "wuerfel": "2W10", "art": "gleissend" }],
+    "skalierung": { "art": "grad", "wuerfel": "1W10", "text": "Der Schaden steigt um 1W10 je Grad des Zauberplatzes über 2." },
+    "konzentration": true, "dauer": "bis zu 1 Minute",
+    "komponenten": { "v": true, "g": true, "m": "ein Blatt der Mondsamenpflanze" },
+    "text": "Ein silberner Strahl blassen Lichts fällt in einem Zylinder mit 5 Fuß Radius und 40 Fuß Höhe um einen Punkt in Reichweite herab. Bis der Zauber endet, füllt dämmriges Licht den Zylinder, und du kannst in späteren Zügen die Aktion „Magie“ ausführen, um den Zylinder bis zu 60 Fuß weit zu bewegen.\n\nWenn der Zylinder erscheint, legt jede Kreatur darin einen Konstitutionsrettungswurf ab. Bei einem Fehlschlag erleidet sie 2W10 gleißenden Schaden, und ist sie gestaltgewandelt (etwa durch den Zauber *Verwandlung*), kehrt sie in ihre wahre Gestalt zurück und kann sich nicht wieder verwandeln, bis sie den Zylinder verlässt. Bei einem Erfolg erleidet sie nur den halben Schaden. Eine Kreatur legt diesen Rettungswurf auch ab, wenn sich der Wirkungsbereich in ihren Bereich bewegt, wenn sie ihn betritt oder wenn sie dort ihren Zug beendet. Sie legt ihn aber nur einmal pro Zug ab.\n\n**Mit einem höheren Zauberplatz:** Der Schaden steigt um 1W10 je Grad des Zauberplatzes über 2."
+  }
+]

@@ -1,0 +1,112 @@
+[
+  {
+    "id": "shield-of-faith", "name": "Schild des Glaubens", "en": "Shield of Faith",
+    "grad": 1, "schule": "bannmagie", "klassen": ["kleriker", "paladin"], "ritual": false,
+    "zeit": "Bonusaktion", "zeitArt": "bonusaktion",
+    "reichweite": { "art": "ft", "ft": 60 },
+    "ziele": 1, "zielArt": "kreatur",
+    "konzentration": true, "dauer": "bis zu 10 Minuten",
+    "komponenten": { "v": true, "g": true, "m": "eine Gebetsrolle" },
+    "text": "Ein schimmerndes Feld umgibt eine Kreatur deiner Wahl in Reichweite und verleiht ihr für die Wirkungsdauer einen Bonus von +2 auf die RK."
+  },
+  {
+    "id": "shillelagh", "name": "Shillelagh", "en": "Shillelagh",
+    "grad": 0, "schule": "verwandlung", "klassen": ["druide"], "ritual": false,
+    "zeit": "Bonusaktion", "zeitArt": "bonusaktion",
+    "reichweite": { "art": "selbst" },
+    "zielArt": "gegenstand",
+    "skalierung": { "art": "stufe", "text": "Der Schadenswürfel ändert sich, wenn du die Stufen 5 (W10), 11 (W12) und 17 (2W6) erreichst." },
+    "konzentration": false, "dauer": "1 Minute",
+    "komponenten": { "v": true, "g": true, "m": "ein Mistelzweig" },
+    "text": "Ein Knüppel oder Kampfstab, den du hältst, wird von der Kraft der Natur erfüllt. Für die Wirkungsdauer kannst du für die Angriffs- und Schadenswürfe von Nahkampfangriffen mit dieser Waffe dein Zauberattribut statt Stärke verwenden, und der Schadenswürfel der Waffe wird zu einem W8. Verursacht der Angriff Schaden, kann es Energieschaden oder die normale Schadensart der Waffe sein (nach deiner Wahl).\n\nDer Zauber endet vorzeitig, wenn du ihn erneut wirkst oder die Waffe loslässt.\n\n**Zaubertrick-Verbesserung:** Der Schadenswürfel ändert sich, wenn du die Stufen 5 (W10), 11 (W12) und 17 (2W6) erreichst."
+  },
+  {
+    "id": "shining-smite", "name": "Gleißendes Niederstrecken", "en": "Shining Smite",
+    "grad": 2, "schule": "verwandlung", "klassen": ["paladin"], "ritual": false,
+    "zeit": "Bonusaktion, die du unmittelbar nach einem Treffer mit einer Nahkampfwaffe oder einem Waffenlosen Schlag gegen eine Kreatur ausführst", "zeitArt": "bonusaktion",
+    "reichweite": { "art": "selbst" },
+    "zielArt": "selbst",
+    "schaden": [{ "wuerfel": "2W6", "art": "gleissend" }],
+    "skalierung": { "art": "grad", "wuerfel": "1W6", "text": "Der Schaden steigt um 1W6 je Grad des Zauberplatzes über 2." },
+    "konzentration": true, "dauer": "bis zu 1 Minute",
+    "komponenten": { "v": true, "g": false },
+    "text": "Das von dem Schlag getroffene Ziel erleidet zusätzlich 2W6 gleißenden Schaden durch den Angriff. Bis der Zauber endet, strahlt das Ziel in einem Radius von 5 Fuß helles Licht aus, Angriffswürfe gegen es haben Vorteil, und es kann nicht vom Zustand *Unsichtbar* profitieren.\n\n**Mit einem höheren Zauberplatz:** Der Schaden steigt um 1W6 je Grad des Zauberplatzes über 2."
+  },
+  {
+    "id": "shocking-grasp", "name": "Schockgriff", "en": "Shocking Grasp",
+    "grad": 0, "schule": "hervorrufung", "klassen": ["zauberer", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "beruehrung" },
+    "ziele": 1, "zielArt": "kreatur", "angriff": "nah",
+    "schaden": [{ "wuerfel": "1W8", "art": "blitz" }],
+    "skalierung": { "art": "stufe", "wuerfel": "1W8", "text": "Der Schaden steigt um 1W8, wenn du die Stufen 5 (2W8), 11 (3W8) und 17 (4W8) erreichst." },
+    "konzentration": false, "dauer": "Sofort",
+    "komponenten": { "v": true, "g": true },
+    "text": "Ein Blitz springt von dir auf eine Kreatur über, die du zu berühren versuchst. Führe einen Nahkampf-Zauberangriff gegen das Ziel aus. Bei einem Treffer erleidet es 1W8 Blitzschaden und kann bis zum Beginn seines nächsten Zuges keine Gelegenheitsangriffe ausführen.\n\n**Zaubertrick-Verbesserung:** Der Schaden steigt um 1W8, wenn du die Stufen 5 (2W8), 11 (3W8) und 17 (4W8) erreichst."
+  },
+  {
+    "id": "silence", "name": "Stille", "en": "Silence",
+    "grad": 2, "schule": "illusion", "klassen": ["barde", "kleriker", "waldlaeufer"], "ritual": true,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 120 },
+    "flaeche": { "form": "kugel", "groesse": 20, "ursprung": "punkt" },
+    "zielArt": "punkt",
+    "konzentration": true, "dauer": "bis zu 10 Minuten",
+    "komponenten": { "v": true, "g": true },
+    "text": "Für die Wirkungsdauer kann in einer Kugel mit 20 Fuß Radius um einen Punkt deiner Wahl in Reichweite kein Geräusch entstehen oder hindurchdringen. Jede Kreatur und jeder Gegenstand, die sich vollständig in der Kugel befinden, besitzen Immunität gegen Schallschaden, und Kreaturen haben den Zustand *Taub*, solange sie sich vollständig darin aufhalten. Zauber mit verbaler Komponente zu wirken ist dort unmöglich."
+  },
+  {
+    "id": "silent-image", "name": "Lautloses Trugbild", "en": "Silent Image",
+    "grad": 1, "schule": "illusion", "klassen": ["barde", "zauberer", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 60 },
+    "flaeche": { "form": "wuerfel", "groesse": 15, "ursprung": "punkt" },
+    "zielArt": "punkt",
+    "konzentration": true, "dauer": "bis zu 10 Minuten",
+    "komponenten": { "v": true, "g": true, "m": "ein Büschel Wolle" },
+    "text": "Du erschaffst das Bild eines Gegenstands, einer Kreatur oder einer anderen sichtbaren Erscheinung, die nicht größer ist als ein 15-Fuß-Würfel. Das Bild erscheint an einer Stelle in Reichweite und besteht für die Wirkungsdauer. Es ist rein optisch und wird nicht von Geräuschen, Gerüchen oder anderen Sinneseindrücken begleitet.\n\nAls Aktion „Magie“ kannst du das Bild an eine beliebige Stelle in Reichweite bewegen. Dabei kannst du sein Aussehen so anpassen, dass die Bewegung natürlich wirkt. Erschaffst du etwa das Bild einer Kreatur und bewegst es, kannst du es gehend erscheinen lassen.\n\nWer körperlich mit dem Bild in Berührung kommt, erkennt die Illusion, da Dinge hindurchgreifen. Eine Kreatur, die die Aktion „Studieren“ ausführt, um das Bild zu untersuchen, erkennt mit einem erfolgreichen Intelligenzwurf (Nachforschungen) gegen deinen Zauberrettungswurf-SG, dass es eine Illusion ist. Durchschaut eine Kreatur die Illusion, kann sie durch das Bild hindurchsehen."
+  },
+  {
+    "id": "simulacrum", "name": "Simulakrum", "en": "Simulacrum",
+    "grad": 7, "schule": "illusion", "klassen": ["magier"], "ritual": false,
+    "zeit": "12 Stunden", "zeitArt": "laenger",
+    "reichweite": { "art": "beruehrung" },
+    "ziele": 1, "zielArt": "kreatur",
+    "konzentration": false, "dauer": "bis gebannt",
+    "komponenten": { "v": true, "g": true, "m": "Rubinstaub im Wert von mindestens 1.500 GM, den der Zauber verbraucht", "kosten": 1500, "verbraucht": true },
+    "text": "Du erschaffst ein Simulakrum eines Tiers oder Humanoiden, das sich während der gesamten Dauer des Zauberwirkens höchstens 10 Fuß von dir entfernt befindet. Du schließt das Wirken ab, indem du die Kreatur und einen Haufen Eis oder Schnee von gleicher Größe berührst. Der Haufen verwandelt sich in das Simulakrum, eine Kreatur. Es verwendet die Spielwerte der ursprünglichen Kreatur zum Zeitpunkt des Zauberwirkens, ist jedoch ein Konstrukt, hat nur halb so viele maximale Trefferpunkte und kann diesen Zauber nicht wirken.\n\nDas Simulakrum ist dir und den von dir bestimmten Kreaturen gegenüber freundlich gesinnt. Es befolgt deine Befehle und handelt im Kampf in deinem Zug. Es kann keine Stufen gewinnen und keine kurzen oder langen Rasten einlegen.\n\nErleidet das Simulakrum Schaden, lassen sich seine Trefferpunkte nur wiederherstellen, indem du es während einer langen Rast reparierst und dabei Komponenten im Wert von 100 GM je wiederhergestelltem Trefferpunkt aufwendest. Das Simulakrum muss sich dafür höchstens 5 Fuß von dir entfernt aufhalten.\n\nDas Simulakrum besteht, bis es auf 0 Trefferpunkte fällt; dann wird es wieder zu Schnee und schmilzt dahin. Wirkst du den Zauber erneut, wird jedes zuvor mit ihm erschaffene Simulakrum sofort zerstört."
+  },
+  {
+    "id": "sleep", "name": "Schlaf", "en": "Sleep",
+    "grad": 1, "schule": "verzauberung", "klassen": ["barde", "zauberer", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 60 },
+    "flaeche": { "form": "kugel", "groesse": 5, "ursprung": "punkt" },
+    "zielArt": "punkt", "rettungswurf": "we",
+    "konzentration": true, "dauer": "bis zu 1 Minute",
+    "komponenten": { "v": true, "g": true, "m": "eine Prise Sand oder Rosenblätter" },
+    "text": "Jede Kreatur deiner Wahl in einer Kugel mit 5 Fuß Radius um einen Punkt in Reichweite muss einen Weisheitsrettungswurf bestehen, sonst hat sie bis zum Ende ihres nächsten Zuges den Zustand *Kampfunfähig*; dann muss sie den Rettungswurf wiederholen. Scheitert das Ziel am zweiten Rettungswurf, hat es für die Wirkungsdauer den Zustand *Bewusstlos*. Der Zauber endet für ein Ziel, wenn es Schaden erleidet oder jemand innerhalb von 5 Fuß um es eine Aktion aufwendet, um es aus der Wirkung zu rütteln.\n\nKreaturen, die nicht schlafen (etwa Elfen) oder die Immunität gegen den Zustand Erschöpfung besitzen, bestehen Rettungswürfe gegen diesen Zauber automatisch."
+  },
+  {
+    "id": "sleet-storm", "name": "Graupelsturm", "en": "Sleet Storm",
+    "grad": 3, "schule": "beschwoerung", "klassen": ["druide", "zauberer", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 150 },
+    "flaeche": { "form": "zylinder", "groesse": 20, "hoehe": 40, "ursprung": "punkt" },
+    "zielArt": "punkt", "rettungswurf": "ge",
+    "konzentration": true, "dauer": "bis zu 1 Minute",
+    "komponenten": { "v": true, "g": true, "m": "ein winziger Regenschirm" },
+    "text": "Bis der Zauber endet, fällt Graupel in einem Zylinder mit 20 Fuß Radius und 40 Fuß Höhe um einen Punkt deiner Wahl in Reichweite. Der Bereich ist stark verschleiert, und ungeschützte Flammen darin werden gelöscht.\n\nDer Boden im Zylinder ist schwieriges Gelände. Betritt eine Kreatur den Zylinder in einem Zug zum ersten Mal oder beginnt sie dort ihren Zug, muss sie einen Geschicklichkeitsrettungswurf bestehen, sonst hat sie den Zustand *Liegend* und verliert ihre Konzentration."
+  },
+  {
+    "id": "slow", "name": "Verlangsamen", "en": "Slow",
+    "grad": 3, "schule": "verwandlung", "klassen": ["barde", "zauberer", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 120 },
+    "flaeche": { "form": "wuerfel", "groesse": 40, "ursprung": "punkt" },
+    "ziele": 6, "zielArt": "kreatur", "rettungswurf": "we",
+    "konzentration": true, "dauer": "bis zu 1 Minute",
+    "komponenten": { "v": true, "g": true, "m": "ein Tropfen Melasse" },
+    "text": "Du veränderst die Zeit um bis zu sechs Kreaturen deiner Wahl in einem 40-Fuß-Würfel in Reichweite. Jedes Ziel muss einen Weisheitsrettungswurf bestehen, sonst wird es für die Wirkungsdauer von dem Zauber betroffen.\n\nDie Bewegungsrate eines betroffenen Ziels halbiert sich, es erleidet einen Malus von −2 auf RK und Geschicklichkeitsrettungswürfe und kann keine Reaktionen ausführen. In seinen Zügen kann es entweder eine Aktion oder eine Bonusaktion ausführen, nicht beides, und bei der Aktion „Angriff“ nur einen einzigen Angriff ausführen. Wirkt es einen Zauber mit Gestenkomponente, besteht eine Wahrscheinlichkeit von 25 Prozent, dass der Zauber misslingt, weil das Ziel die Gesten zu langsam ausführt.\n\nEin betroffenes Ziel wiederholt den Rettungswurf am Ende jedes seiner Züge; bei einem Erfolg endet der Zauber für es."
+  }
+]

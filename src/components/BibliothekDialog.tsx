@@ -1,6 +1,7 @@
 // Auswahl-Dialog der Bibliothek (P13): Standard-Gegenstände suchen, filtern, ansehen und als Karte anlegen.
 // Spieler legen immer für die eigene Figur an (der Server prüft das), die Spielleitung wählt optional einen Besitzer.
 import { useEffect, useMemo, useState } from 'react';
+import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
@@ -11,6 +12,8 @@ import type { BibGegenstand, GegKategorie, Seltenheit } from '../bibliothek';
 import { KATEGORIEN, SELTENHEIT_NAMEN, bibTrifft, istGewoehnlich, ladeGegenstaende } from '../bibliothek';
 import { ausfuehrung, preisVon } from '../bibliothek/gegenstandKarte.mjs';
 import { SRD_HINWEIS, SRD_QUELLE } from '../bibliothek/quelle';
+import type { BibZauber } from '../bibliothek';
+import { MonsterBereich, ZauberBereich } from './BestiariumBereich';
 import '../styles/bibliothek.css';
 
 /** Besitzer-Vorgabe der Spielleitung: Spieler-ID, Kartenname oder keiner */
@@ -26,6 +29,58 @@ interface Props {
   boegen?: Dokument[];
   onAngelegt?: (titel: string, neu: boolean) => void;
   onSchliessen: () => void;
+  /** Bereich beim Öffnen (P8); Spieler sehen keine Monster */
+  bereich?: BibBereich;
+  /** Aus dem 5e-Bogen: Zauber dort eintragen (P8) */
+  onZauber?: (z: BibZauber) => void;
+}
+
+export type BibBereich = 'gegenstaende' | 'monster' | 'zauber';
+const BEREICHE: { id: BibBereich; label: string }[] = [
+  { id: 'gegenstaende', label: '🎒 Gegenstände' },
+  { id: 'monster', label: '🐉 Monster' },
+  { id: 'zauber', label: '✨ Zauber' },
+];
+
+/** Rahmen des Dialogs mit Reitern für die Bereiche (P8); Gegenstände bleiben wie in P13 */
+export default function BibliothekDialog(p: Props) {
+  const dm = p.rolle === 'dm';
+  const [bereich, setBereich] = useState<BibBereich>(p.bereich && (dm || p.bereich !== 'monster') ? p.bereich : 'gegenstaende');
+  if (bereich === 'gegenstaende') return <GegenstaendeDialog {...p} reiter={<Reiter dm={dm} bereich={bereich} setBereich={setBereich} />} />;
+  return createPortal(
+    <div className="dialog-hintergrund" onClick={p.onSchliessen}>
+      <div className="dialog breit bib-dialog" onClick={(e) => e.stopPropagation()}>
+        <div className="dialog-kopf">
+          <h2>📚 Bibliothek</h2>
+          <Reiter dm={dm} bereich={bereich} setBereich={setBereich} />
+          <button onClick={p.onSchliessen} title="Schließen">
+            ✕
+          </button>
+        </div>
+        {bereich === 'monster' ? (
+          <MonsterBereich welt={p.welt} dm={dm} onAngelegt={p.onAngelegt} />
+        ) : (
+          <ZauberBereich welt={p.welt} dm={dm} onAngelegt={p.onAngelegt} onZauber={p.onZauber} />
+        )}
+        <p className="bib-quelle">
+          {SRD_QUELLE} {SRD_HINWEIS}
+        </p>
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+function Reiter({ dm, bereich, setBereich }: { dm: boolean; bereich: BibBereich; setBereich: (b: BibBereich) => void }) {
+  return (
+    <div className="bib-reiter" role="tablist">
+      {BEREICHE.filter((b) => dm || b.id !== 'monster').map((b) => (
+        <button key={b.id} role="tab" aria-selected={b.id === bereich} className={b.id === bereich ? 'aktiv' : ''} onClick={() => setBereich(b.id)}>
+          {b.label}
+        </button>
+      ))}
+    </div>
+  );
 }
 
 const PREISSTUFEN: { label: string; max: number }[] = [
@@ -49,7 +104,7 @@ const ICON: Record<GegKategorie, string> = {
 
 const html = (md: string) => DOMPurify.sanitize(marked.parse(md, { async: false }) as string);
 
-export default function BibliothekDialog(p: Props) {
+function GegenstaendeDialog(p: Props & { reiter: ReactNode }) {
   const [alle, setAlle] = useState<BibGegenstand[] | null>(null);
   const [fehler, setFehler] = useState('');
   const [suche, setSuche] = useState('');
@@ -131,7 +186,8 @@ export default function BibliothekDialog(p: Props) {
     <div className="dialog-hintergrund" onClick={p.onSchliessen}>
       <div className="dialog breit bib-dialog" onClick={(e) => e.stopPropagation()}>
         <div className="dialog-kopf">
-          <h2>📚 Bibliothek: Gegenstände</h2>
+          <h2>📚 Bibliothek</h2>
+          {p.reiter}
           <button onClick={p.onSchliessen} title="Schließen">
             ✕
           </button>

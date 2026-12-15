@@ -1,0 +1,790 @@
+[
+  {
+    "id": "adult-gold-dragon",
+    "name": "Ausgewachsener Golddrache",
+    "en": "Adult Gold Dragon",
+    "typ": "drache",
+    "groessen": [
+      "riesig"
+    ],
+    "groesse": "Riesig",
+    "kreaturtyp": "Drache (metallisch)",
+    "gesinnung": "rechtschaffen gut",
+    "rk": 19,
+    "rkText": "",
+    "tp": 243,
+    "tpFormel": "18W12 + 126",
+    "bewegung": "40 ft, Fliegen 80 ft, Schwimmen 40 ft",
+    "initiative": 14,
+    "attribute": {
+      "st": 27,
+      "ge": 14,
+      "ko": 25,
+      "in": 16,
+      "we": 15,
+      "ch": 24
+    },
+    "rettungswuerfe": [
+      "ge",
+      "we"
+    ],
+    "fertigkeiten": {
+      "motiv": 1,
+      "wahrnehmung": 2,
+      "ueberzeugen": 1,
+      "heimlichkeit": 1
+    },
+    "anfaelligkeiten": "",
+    "resistenzen": "",
+    "immunitaeten": "Feuer",
+    "zustandsimmunitaeten": "",
+    "sinne": "Blindsicht 60 ft, Dunkelsicht 120 ft",
+    "sprachen": "Gemeinsprache, Drakonisch",
+    "hg": "17",
+    "merkmale": [
+      {
+        "name": "Amphibisch",
+        "text": "Der Drache kann Luft und Wasser atmen."
+      },
+      {
+        "name": "Legendäre Resistenz (3/Tag, im Hort 4/Tag)",
+        "text": "Misslingt dem Drachen ein Rettungswurf, kann er stattdessen einen Erfolg wählen."
+      }
+    ],
+    "aktionen": [
+      {
+        "name": "Mehrfachangriff",
+        "text": "Der Drache führt drei Angriffe mit Zerfleischen aus. Einen davon kann er ersetzen, entweder durch Zauberwirken, um *Lenkendes Geschoss* (Fassung des 2. Grades) zu wirken, oder durch Schwächenden Atem."
+      },
+      {
+        "name": "Zerfleischen",
+        "text": "*Nahkampfangriffswurf:* +14, Reichweite 10 ft. *Treffer:* 17 (2W8 + 8) Hiebschaden plus 4 (1W8) Feuerschaden.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 14,
+          "reichweite": 10,
+          "schaden": "17 (2W8 + 8) Hieb + 4 (1W8) Feuer"
+        }
+      },
+      {
+        "name": "Feueratem (Aufladung 5–6)",
+        "text": "*Geschicklichkeitsrettungswurf:* SG 21, jede Kreatur in einem 60-Fuß-Kegel. *Fehlschlag:* 66 (12W10) Feuerschaden. *Erfolg:* halber Schaden."
+      },
+      {
+        "name": "Schwächender Atem",
+        "text": "*Stärkerettungswurf:* SG 21, jede Kreatur in einem 60-Fuß-Kegel, die nicht bereits von diesem Atem betroffen ist. *Fehlschlag:* Das Ziel hat Nachteil bei W20-Tests auf Stärkebasis und zieht von seinen Schadenswürfen 3 (1W6) ab. Am Ende jedes seiner Züge wiederholt es den Rettungswurf; bei einem Erfolg endet die Wirkung für es. Nach 1 Minute gelingt der Wurf automatisch."
+      },
+      {
+        "name": "Zauberwirken",
+        "text": "Der Drache wirkt einen der folgenden Zauber, ohne Materialkomponenten zu benötigen; Zauberattribut ist Charisma (Zauberrettungswurf-SG 21, +13 auf Zauberangriffe):\n**Beliebig oft:** *Magie entdecken*, *Lenkendes Geschoss*, *Gestaltwandel*\n**Je 1/Tag:** *Flammenschlag*, *Zone der Wahrheit*"
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaerAnzahl": 3,
+    "legendaerText": "Legendäre Aktionen: 3 (im Hort 4). Direkt nach dem Zug einer anderen Kreatur kann der Drache eine Option ausgeben; zu Beginn seines Zuges hat er alle wieder.",
+    "legendaer": [
+      {
+        "name": "Verbannen",
+        "text": "*Charismarettungswurf:* SG 21, eine Kreatur, die der Drache innerhalb von 120 Fuß sehen kann. *Fehlschlag:* 10 (3W6) Energieschaden; das Ziel ist kampfunfähig und wird in eine harmlose Halbebene versetzt, bis der nächste Zug des Drachen beginnt. Dann erscheint es in einem freien Bereich seiner Wahl innerhalb von 120 Fuß um den Drachen wieder. *Fehlschlag oder Erfolg:* Der Drache kann diese Aktion erst zu Beginn seines nächsten Zuges wieder einsetzen."
+      },
+      {
+        "name": "Leitendes Licht",
+        "text": "Der Drache nutzt Zauberwirken, um *Lenkendes Geschoss* (Fassung des 2. Grades) zu wirken."
+      },
+      {
+        "name": "Satz",
+        "text": "Der Drache bewegt sich bis zur Hälfte seiner Bewegungsrate und führt einen Angriff mit Zerfleischen aus."
+      }
+    ],
+    "text": ""
+  },
+  {
+    "id": "ancient-blue-dragon",
+    "name": "Uralter Blauer Drache",
+    "en": "Ancient Blue Dragon",
+    "typ": "drache",
+    "groessen": [
+      "gigantisch"
+    ],
+    "groesse": "Gigantisch",
+    "kreaturtyp": "Drache (chromatisch)",
+    "gesinnung": "rechtschaffen böse",
+    "rk": 22,
+    "rkText": "",
+    "tp": 481,
+    "tpFormel": "26W20 + 208",
+    "bewegung": "40 ft, Graben 40 ft, Fliegen 80 ft",
+    "initiative": 14,
+    "attribute": {
+      "st": 29,
+      "ge": 10,
+      "ko": 27,
+      "in": 18,
+      "we": 17,
+      "ch": 25
+    },
+    "rettungswuerfe": [
+      "ge",
+      "we"
+    ],
+    "fertigkeiten": {
+      "wahrnehmung": 2,
+      "heimlichkeit": 1
+    },
+    "anfaelligkeiten": "",
+    "resistenzen": "",
+    "immunitaeten": "Blitz",
+    "zustandsimmunitaeten": "",
+    "sinne": "Blindsicht 60 ft, Dunkelsicht 120 ft",
+    "sprachen": "Gemeinsprache, Drakonisch",
+    "hg": "23",
+    "merkmale": [
+      {
+        "name": "Legendäre Resistenz (4/Tag, im Hort 5/Tag)",
+        "text": "Misslingt dem Drachen ein Rettungswurf, kann er stattdessen einen Erfolg wählen."
+      }
+    ],
+    "aktionen": [
+      {
+        "name": "Mehrfachangriff",
+        "text": "Der Drache führt drei Angriffe mit Zerfleischen aus. Einen davon kann er durch Zauberwirken ersetzen, um *Zerspringen* (Fassung des 3. Grades) zu wirken."
+      },
+      {
+        "name": "Zerfleischen",
+        "text": "*Nahkampfangriffswurf:* +16, Reichweite 15 ft. *Treffer:* 18 (2W8 + 9) Hiebschaden plus 11 (2W10) Blitzschaden.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 16,
+          "reichweite": 15,
+          "schaden": "18 (2W8 + 9) Hieb + 11 (2W10) Blitz"
+        }
+      },
+      {
+        "name": "Blitzatem (Aufladung 5–6)",
+        "text": "*Geschicklichkeitsrettungswurf:* SG 23, jede Kreatur in einer Linie von 120 Fuß Länge und 10 Fuß Breite. *Fehlschlag:* 88 (16W10) Blitzschaden. *Erfolg:* halber Schaden."
+      },
+      {
+        "name": "Zauberwirken",
+        "text": "Der Drache wirkt einen der folgenden Zauber, ohne Materialkomponenten zu benötigen; Zauberattribut ist Charisma (Zauberrettungswurf-SG 22):\n**Beliebig oft:** *Magie entdecken*, *Unsichtbarkeit*, *Magierhand*, *Zerspringen*\n**Je 1/Tag:** *Ausspähen*, *Verständigung*"
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaerAnzahl": 3,
+    "legendaerText": "Legendäre Aktionen: 3 (im Hort 4). Direkt nach dem Zug einer anderen Kreatur kann der Drache eine Option ausgeben; zu Beginn seines Zuges hat er alle wieder.",
+    "legendaer": [
+      {
+        "name": "Getarnter Flug",
+        "text": "Der Drache nutzt Zauberwirken, um *Unsichtbarkeit* auf sich selbst zu wirken, und kann bis zur Hälfte seiner Flugbewegungsrate fliegen. Diese Aktion kann er erst zu Beginn seines nächsten Zuges wieder einsetzen."
+      },
+      {
+        "name": "Überschallknall",
+        "text": "Der Drache nutzt Zauberwirken, um *Zerspringen* (Fassung des 3. Grades) zu wirken. Diese Aktion kann er erst zu Beginn seines nächsten Zuges wieder einsetzen."
+      },
+      {
+        "name": "Schwanzhieb",
+        "text": "Der Drache führt einen Angriff mit Zerfleischen aus."
+      }
+    ],
+    "text": ""
+  },
+  {
+    "id": "ancient-silver-dragon",
+    "name": "Uralter Silberdrache",
+    "en": "Ancient Silver Dragon",
+    "typ": "drache",
+    "groessen": [
+      "gigantisch"
+    ],
+    "groesse": "Gigantisch",
+    "kreaturtyp": "Drache (metallisch)",
+    "gesinnung": "rechtschaffen gut",
+    "rk": 22,
+    "rkText": "",
+    "tp": 468,
+    "tpFormel": "24W20 + 216",
+    "bewegung": "40 ft, Fliegen 80 ft",
+    "initiative": 14,
+    "attribute": {
+      "st": 30,
+      "ge": 10,
+      "ko": 29,
+      "in": 18,
+      "we": 15,
+      "ch": 26
+    },
+    "rettungswuerfe": [
+      "ge",
+      "we"
+    ],
+    "fertigkeiten": {
+      "geschichte": 1,
+      "wahrnehmung": 2,
+      "heimlichkeit": 1
+    },
+    "anfaelligkeiten": "",
+    "resistenzen": "",
+    "immunitaeten": "Kälte",
+    "zustandsimmunitaeten": "",
+    "sinne": "Blindsicht 60 ft, Dunkelsicht 120 ft",
+    "sprachen": "Gemeinsprache, Drakonisch",
+    "hg": "23",
+    "merkmale": [
+      {
+        "name": "Legendäre Resistenz (4/Tag, im Hort 5/Tag)",
+        "text": "Misslingt dem Drachen ein Rettungswurf, kann er stattdessen einen Erfolg wählen."
+      }
+    ],
+    "aktionen": [
+      {
+        "name": "Mehrfachangriff",
+        "text": "Der Drache führt drei Angriffe mit Zerfleischen aus. Einen davon kann er ersetzen, entweder durch Lähmenden Atem oder durch Zauberwirken, um *Eismesser* (Fassung des 2. Grades) zu wirken."
+      },
+      {
+        "name": "Zerfleischen",
+        "text": "*Nahkampfangriffswurf:* +17, Reichweite 15 ft. *Treffer:* 19 (2W8 + 10) Hiebschaden plus 9 (2W8) Kälteschaden.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 17,
+          "reichweite": 15,
+          "schaden": "19 (2W8 + 10) Hieb + 9 (2W8) Kälte"
+        }
+      },
+      {
+        "name": "Kälteatem (Aufladung 5–6)",
+        "text": "*Konstitutionsrettungswurf:* SG 24, jede Kreatur in einem 90-Fuß-Kegel. *Fehlschlag:* 67 (15W8) Kälteschaden. *Erfolg:* halber Schaden."
+      },
+      {
+        "name": "Lähmender Atem",
+        "text": "*Konstitutionsrettungswurf:* SG 24, jede Kreatur in einem 90-Fuß-Kegel. *Erster Fehlschlag:* Das Ziel ist bis zum Ende seines nächsten Zuges kampfunfähig; dann wiederholt es den Rettungswurf. *Zweiter Fehlschlag:* Das Ziel ist gelähmt und wiederholt den Rettungswurf am Ende jedes seiner Züge; bei einem Erfolg endet die Wirkung für es. Nach 1 Minute gelingt der Wurf automatisch."
+      },
+      {
+        "name": "Zauberwirken",
+        "text": "Der Drache wirkt einen der folgenden Zauber, ohne Materialkomponenten zu benötigen; Zauberattribut ist Charisma (Zauberrettungswurf-SG 23, +15 auf Zauberangriffe):\n**Beliebig oft:** *Magie entdecken*, *Monster festhalten*, *Eismesser*, *Gestaltwandel*\n**Je 1/Tag:** *Wetterkontrolle*, *Eissturm*, *Teleportieren*, *Zone der Wahrheit*"
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaerAnzahl": 3,
+    "legendaerText": "Legendäre Aktionen: 3 (im Hort 4). Direkt nach dem Zug einer anderen Kreatur kann der Drache eine Option ausgeben; zu Beginn seines Zuges hat er alle wieder.",
+    "legendaer": [
+      {
+        "name": "Frost",
+        "text": "Der Drache nutzt Zauberwirken, um *Monster festhalten* zu wirken. Diese Aktion kann er erst zu Beginn seines nächsten Zuges wieder einsetzen."
+      },
+      {
+        "name": "Kalter Sturm",
+        "text": "*Geschicklichkeitsrettungswurf:* SG 23, jede Kreatur in einer Linie von 60 Fuß Länge und 10 Fuß Breite. *Fehlschlag:* 14 (4W6) Kälteschaden, und das Ziel wird bis zu 30 Fuß geradlinig vom Drachen weggestoßen. *Erfolg:* halber Schaden, kein Stoß. *Fehlschlag oder Erfolg:* Der Drache kann diese Aktion erst zu Beginn seines nächsten Zuges wieder einsetzen."
+      },
+      {
+        "name": "Satz",
+        "text": "Der Drache bewegt sich bis zur Hälfte seiner Bewegungsrate und führt einen Angriff mit Zerfleischen aus."
+      }
+    ],
+    "text": ""
+  },
+  {
+    "id": "assassin",
+    "name": "Assassine",
+    "en": "Assassin",
+    "typ": "humanoide",
+    "groessen": [
+      "mittelgross",
+      "klein"
+    ],
+    "groesse": "Mittelgroß oder klein",
+    "kreaturtyp": "Humanoide",
+    "gesinnung": "neutral",
+    "rk": 16,
+    "rkText": "",
+    "tp": 97,
+    "tpFormel": "15W8 + 30",
+    "bewegung": "30 ft",
+    "initiative": 10,
+    "attribute": {
+      "st": 11,
+      "ge": 18,
+      "ko": 14,
+      "in": 16,
+      "we": 11,
+      "ch": 10
+    },
+    "rettungswuerfe": [
+      "ge",
+      "in"
+    ],
+    "fertigkeiten": {
+      "akrobatik": 1,
+      "wahrnehmung": 2,
+      "heimlichkeit": 2
+    },
+    "anfaelligkeiten": "",
+    "resistenzen": "Gift",
+    "immunitaeten": "",
+    "zustandsimmunitaeten": "",
+    "sinne": "",
+    "sprachen": "Gemeinsprache, Diebessprache",
+    "hg": "8",
+    "merkmale": [
+      {
+        "name": "Entrinnen",
+        "text": "Unterliegt die Assassine einem Effekt, bei dem ein Geschicklichkeitsrettungswurf den Schaden nur halbiert, erleidet sie bei einem Erfolg gar keinen und bei einem Fehlschlag nur den halben Schaden. Ist sie kampfunfähig, kann sie dieses Merkmal nicht nutzen."
+      }
+    ],
+    "aktionen": [
+      {
+        "name": "Mehrfachangriff",
+        "text": "Die Assassine führt drei Angriffe aus, wahlweise mit Kurzschwert oder Leichter Armbrust in beliebiger Mischung."
+      },
+      {
+        "name": "Kurzschwert",
+        "text": "*Nahkampfangriffswurf:* +7, Reichweite 5 ft. *Treffer:* 7 (1W6 + 4) Stichschaden plus 17 (5W6) Giftschaden; das Ziel erhält bis zum Beginn des nächsten Zuges der Assassine den Zustand *Vergiftet*.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 7,
+          "reichweite": 5,
+          "schaden": "7 (1W6 + 4) Stich + 17 (5W6) Gift"
+        }
+      },
+      {
+        "name": "Leichte Armbrust",
+        "text": "*Fernkampfangriffswurf:* +7, Reichweite 80/320 ft. *Treffer:* 8 (1W8 + 4) Stichschaden plus 21 (6W6) Giftschaden.",
+        "angriff": {
+          "art": "fern",
+          "bonus": 7,
+          "fern": 80,
+          "fernMax": 320,
+          "schaden": "8 (1W8 + 4) Stich + 21 (6W6) Gift"
+        }
+      }
+    ],
+    "bonusaktionen": [
+      {
+        "name": "Gerissene Aktion",
+        "text": "Die Assassine führt die Aktion Spurt, Rückzug oder Verstecken aus."
+      }
+    ],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "bandit-captain",
+    "name": "Banditenhauptmann",
+    "en": "Bandit Captain",
+    "typ": "humanoide",
+    "groessen": [
+      "mittelgross",
+      "klein"
+    ],
+    "groesse": "Mittelgroß oder klein",
+    "kreaturtyp": "Humanoide",
+    "gesinnung": "neutral",
+    "rk": 15,
+    "rkText": "",
+    "tp": 52,
+    "tpFormel": "8W8 + 16",
+    "bewegung": "30 ft",
+    "initiative": 3,
+    "attribute": {
+      "st": 15,
+      "ge": 16,
+      "ko": 14,
+      "in": 14,
+      "we": 11,
+      "ch": 14
+    },
+    "rettungswuerfe": [
+      "st",
+      "ge",
+      "we"
+    ],
+    "fertigkeiten": {
+      "athletik": 1,
+      "taeuschen": 1
+    },
+    "anfaelligkeiten": "",
+    "resistenzen": "",
+    "immunitaeten": "",
+    "zustandsimmunitaeten": "",
+    "sinne": "",
+    "sprachen": "Gemeinsprache, Diebessprache",
+    "hg": "2",
+    "merkmale": [],
+    "aktionen": [
+      {
+        "name": "Mehrfachangriff",
+        "text": "Der Bandit führt zwei Angriffe aus, wahlweise mit Krummsäbel oder Pistole in beliebiger Mischung."
+      },
+      {
+        "name": "Krummsäbel",
+        "text": "*Nahkampfangriffswurf:* +5, Reichweite 5 ft. *Treffer:* 6 (1W6 + 3) Hiebschaden.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 5,
+          "reichweite": 5,
+          "schaden": "6 (1W6 + 3) Hieb"
+        }
+      },
+      {
+        "name": "Pistole",
+        "text": "*Fernkampfangriffswurf:* +5, Reichweite 30/90 ft. *Treffer:* 8 (1W10 + 3) Stichschaden.",
+        "angriff": {
+          "art": "fern",
+          "bonus": 5,
+          "fern": 30,
+          "fernMax": 90,
+          "schaden": "8 (1W10 + 3) Stich"
+        }
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "black-pudding",
+    "name": "Schwarzer Pudding",
+    "en": "Black Pudding",
+    "typ": "schlick",
+    "groessen": [
+      "gross"
+    ],
+    "groesse": "Groß",
+    "kreaturtyp": "Schlick",
+    "gesinnung": "ohne Gesinnung",
+    "rk": 7,
+    "rkText": "",
+    "tp": 68,
+    "tpFormel": "8W10 + 24",
+    "bewegung": "20 ft, Klettern 20 ft",
+    "initiative": -3,
+    "attribute": {
+      "st": 16,
+      "ge": 5,
+      "ko": 16,
+      "in": 1,
+      "we": 6,
+      "ch": 1
+    },
+    "rettungswuerfe": [],
+    "fertigkeiten": {},
+    "anfaelligkeiten": "",
+    "resistenzen": "",
+    "immunitaeten": "Säure, Kälte, Blitz, Hieb",
+    "zustandsimmunitaeten": "bezaubert, taub, Erschöpfung, verängstigt, gepackt, liegend, festgesetzt",
+    "sinne": "Blindsicht 60 ft",
+    "sprachen": "keine",
+    "hg": "4",
+    "merkmale": [
+      {
+        "name": "Amorph",
+        "text": "Der Pudding kann sich durch einen nur 1 Zoll breiten Spalt zwängen, ohne dafür zusätzliche Bewegung aufzuwenden."
+      },
+      {
+        "name": "Ätzende Gestalt",
+        "text": "Eine Kreatur, die den Pudding mit einem Nahkampfangriffswurf trifft, erleidet 4 (1W8) Säureschaden. Nichtmagische Munition wird zerstört, sobald sie den Pudding getroffen und Schaden verursacht hat. Jede nichtmagische Waffe erhält einen kumulativen Malus von -1 auf Angriffswürfe, sobald sie dem Pudding Schaden zugefügt hat und mit ihm in Berührung gekommen ist; erreicht der Malus -5, wird die Waffe zerstört. Der Malus lässt sich beseitigen, indem man *Ausbessern* auf die Waffe wirkt.\n\nIn 1 Minute kann sich der Pudding durch 2 Fuß nichtmagisches Holz oder Metall fressen."
+      },
+      {
+        "name": "Spinnenklettern",
+        "text": "Der Pudding kann auch schwierige Flächen, etwa Decken, erklettern, ohne dafür einen Attributswurf ablegen zu müssen."
+      }
+    ],
+    "aktionen": [
+      {
+        "name": "Auflösender Scheinfuß",
+        "text": "*Nahkampfangriffswurf:* +5, Reichweite 10 ft. *Treffer:* 17 (4W6 + 3) Säureschaden. Nichtmagische Rüstung, die das Ziel trägt, erhält einen Malus von -1 auf die RK, die sie bietet; sinkt diese RK dadurch auf 10, wird die Rüstung zerstört. Der Malus lässt sich beseitigen, indem man *Ausbessern* auf die Rüstung wirkt.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 5,
+          "reichweite": 10,
+          "schaden": "17 (4W6 + 3) Säure"
+        }
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "bugbear-warrior",
+    "name": "Grottenschrat-Krieger",
+    "en": "Bugbear Warrior",
+    "typ": "feenwesen",
+    "groessen": [
+      "mittelgross"
+    ],
+    "groesse": "Mittelgroß",
+    "kreaturtyp": "Feenwesen (Goblinoid)",
+    "gesinnung": "chaotisch böse",
+    "rk": 14,
+    "rkText": "",
+    "tp": 33,
+    "tpFormel": "6W8 + 6",
+    "bewegung": "30 ft",
+    "initiative": 2,
+    "attribute": {
+      "st": 15,
+      "ge": 14,
+      "ko": 13,
+      "in": 8,
+      "we": 11,
+      "ch": 9
+    },
+    "rettungswuerfe": [],
+    "fertigkeiten": {
+      "heimlichkeit": 2,
+      "ueberleben": 1
+    },
+    "anfaelligkeiten": "",
+    "resistenzen": "",
+    "immunitaeten": "",
+    "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft",
+    "sprachen": "Gemeinsprache, Goblinisch",
+    "hg": "1",
+    "merkmale": [
+      {
+        "name": "Verschleppen",
+        "text": "Der Grottenschrat muss keine zusätzliche Bewegung aufwenden, um eine Kreatur zu bewegen, die er gepackt hält."
+      }
+    ],
+    "aktionen": [
+      {
+        "name": "Packen",
+        "text": "*Nahkampfangriffswurf:* +4, Reichweite 10 ft. *Treffer:* 9 (2W6 + 2) Wuchtschaden. Ist das Ziel mittelgroß oder kleiner, erhält es den Zustand *Gepackt* (Entkommen-SG 12).",
+        "angriff": {
+          "art": "nah",
+          "bonus": 4,
+          "reichweite": 10,
+          "schaden": "9 (2W6 + 2) Wucht"
+        }
+      },
+      {
+        "name": "Leichter Hammer",
+        "text": "*Nah- oder Fernkampfangriffswurf:* +4 (mit Vorteil, wenn das Ziel vom Grottenschrat gepackt ist), Reichweite 10 ft oder 20/60 ft. *Treffer:* 9 (3W4 + 2) Wuchtschaden.",
+        "angriff": {
+          "art": "nahfern",
+          "bonus": 4,
+          "reichweite": 10,
+          "fern": 20,
+          "fernMax": 60,
+          "schaden": "9 (3W4 + 2) Wucht"
+        }
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "cloaker",
+    "name": "Mantler",
+    "en": "Cloaker",
+    "typ": "aberration",
+    "groessen": [
+      "gross"
+    ],
+    "groesse": "Groß",
+    "kreaturtyp": "Aberration",
+    "gesinnung": "chaotisch neutral",
+    "rk": 14,
+    "rkText": "",
+    "tp": 91,
+    "tpFormel": "14W10 + 14",
+    "bewegung": "10 ft, Fliegen 40 ft",
+    "initiative": 5,
+    "attribute": {
+      "st": 17,
+      "ge": 15,
+      "ko": 12,
+      "in": 13,
+      "we": 14,
+      "ch": 7
+    },
+    "rettungswuerfe": [],
+    "fertigkeiten": {
+      "heimlichkeit": 1
+    },
+    "anfaelligkeiten": "",
+    "resistenzen": "",
+    "immunitaeten": "",
+    "zustandsimmunitaeten": "verängstigt",
+    "sinne": "Dunkelsicht 120 ft",
+    "sprachen": "Tiefensprache, Gemeinsprache der Unterreiche",
+    "hg": "8",
+    "merkmale": [
+      {
+        "name": "Lichtempfindlichkeit",
+        "text": "In hellem Licht hat der Mantler Nachteil auf Angriffswürfe."
+      }
+    ],
+    "aktionen": [
+      {
+        "name": "Mehrfachangriff",
+        "text": "Der Mantler führt einen Angriff mit Anheften und zwei Angriffe mit Schwanz aus."
+      },
+      {
+        "name": "Anheften",
+        "text": "*Nahkampfangriffswurf:* +6, Reichweite 5 ft. *Treffer:* 13 (3W6 + 3) Stichschaden. Ist das Ziel groß oder kleiner, heftet sich der Mantler an es. Solange er angeheftet ist, hat das Ziel den Zustand *Blind*, und der Mantler kann keine Angriffe mit Anheften gegen andere Ziele ausführen. Außerdem halbiert der Mantler (abgerundet) allen Schaden, den er erleidet, und das Ziel erleidet genau denselben Betrag.\n\nDer Mantler kann sich lösen, indem er 5 Fuß Bewegung aufwendet. Das Ziel oder eine Kreatur innerhalb von 5 Fuß um es kann mit einer Aktion versuchen, den Mantler abzureißen, was einen Stärkewurf (Athletik) gegen SG 14 erfordert.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 6,
+          "reichweite": 5,
+          "schaden": "13 (3W6 + 3) Stich"
+        }
+      },
+      {
+        "name": "Schwanz",
+        "text": "*Nahkampfangriffswurf:* +6, Reichweite 10 ft. *Treffer:* 8 (1W10 + 3) Hiebschaden.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 6,
+          "reichweite": 10,
+          "schaden": "8 (1W10 + 3) Hieb"
+        }
+      }
+    ],
+    "bonusaktionen": [
+      {
+        "name": "Stöhnen",
+        "text": "*Weisheitsrettungswurf:* SG 13, jede Kreatur in einer 60-Fuß-Ausstrahlung, die vom Mantler ausgeht. *Fehlschlag:* Das Ziel hat bis zum Ende des nächsten Zuges des Mantlers den Zustand *Verängstigt*. *Erfolg:* Das Ziel ist die nächsten 24 Stunden immun gegen das Stöhnen dieses Mantlers."
+      },
+      {
+        "name": "Trugbilder (Aufladung nach kurzer oder langer Rast)",
+        "text": "Der Mantler wirkt den Zauber *Spiegelbilder*, ohne Zauberkomponenten zu benötigen; Zauberattribut ist Weisheit. Der Zauber endet vorzeitig, wenn der Mantler seinen Zug in hellem Licht beginnt oder beendet."
+      }
+    ],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "cultist-fanatic",
+    "name": "Kultfanatiker",
+    "en": "Cultist Fanatic",
+    "typ": "humanoide",
+    "groessen": [
+      "mittelgross",
+      "klein"
+    ],
+    "groesse": "Mittelgroß oder klein",
+    "kreaturtyp": "Humanoide",
+    "gesinnung": "neutral",
+    "rk": 13,
+    "rkText": "",
+    "tp": 44,
+    "tpFormel": "8W8 + 8",
+    "bewegung": "30 ft",
+    "initiative": 2,
+    "attribute": {
+      "st": 11,
+      "ge": 14,
+      "ko": 12,
+      "in": 10,
+      "we": 14,
+      "ch": 13
+    },
+    "rettungswuerfe": [
+      "we"
+    ],
+    "fertigkeiten": {
+      "taeuschen": 1,
+      "ueberzeugen": 1,
+      "religion": 1
+    },
+    "anfaelligkeiten": "",
+    "resistenzen": "",
+    "immunitaeten": "",
+    "zustandsimmunitaeten": "",
+    "sinne": "",
+    "sprachen": "Gemeinsprache",
+    "hg": "2",
+    "merkmale": [],
+    "aktionen": [
+      {
+        "name": "Paktklinge",
+        "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. *Treffer:* 6 (1W8 + 2) Hiebschaden plus 7 (2W6) nekrotischer Schaden.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 4,
+          "reichweite": 5,
+          "schaden": "6 (1W8 + 2) Hieb + 7 (2W6) nekrotisch"
+        }
+      },
+      {
+        "name": "Zauberwirken",
+        "text": "Der Kultist wirkt einen der folgenden Zauber; Zauberattribut ist Weisheit (Zauberrettungswurf-SG 12, +4 auf Zauberangriffe):\n**Beliebig oft:** *Licht*, *Thaumaturgie*\n**Je 1/Tag:** *Person festhalten*\n**Je 2/Tag:** *Befehl*"
+      }
+    ],
+    "bonusaktionen": [
+      {
+        "name": "Spirituelle Waffe (2/Tag)",
+        "text": "Der Kultist wirkt den Zauber *Spirituelle Waffe* mit demselben Zauberattribut wie beim Zauberwirken."
+      }
+    ],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "dretch",
+    "name": "Dretch",
+    "en": "Dretch",
+    "typ": "unhold",
+    "groessen": [
+      "klein"
+    ],
+    "groesse": "Klein",
+    "kreaturtyp": "Unhold (Dämon)",
+    "gesinnung": "chaotisch böse",
+    "rk": 11,
+    "rkText": "",
+    "tp": 18,
+    "tpFormel": "4W6 + 4",
+    "bewegung": "20 ft",
+    "initiative": 0,
+    "attribute": {
+      "st": 12,
+      "ge": 11,
+      "ko": 12,
+      "in": 5,
+      "we": 8,
+      "ch": 3
+    },
+    "rettungswuerfe": [],
+    "fertigkeiten": {},
+    "anfaelligkeiten": "",
+    "resistenzen": "Kälte, Feuer, Blitz",
+    "immunitaeten": "Gift",
+    "zustandsimmunitaeten": "vergiftet",
+    "sinne": "Dunkelsicht 60 ft",
+    "sprachen": "Abyssisch; Telepathie 60 ft (wirkt nur bei Kreaturen, die Abyssisch verstehen)",
+    "hg": "1/4",
+    "merkmale": [],
+    "aktionen": [
+      {
+        "name": "Zerfleischen",
+        "text": "*Nahkampfangriffswurf:* +3, Reichweite 5 ft. *Treffer:* 4 (1W6 + 1) Hiebschaden.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 3,
+          "reichweite": 5,
+          "schaden": "4 (1W6 + 1) Hieb"
+        }
+      },
+      {
+        "name": "Fauliger Dunst (1/Tag)",
+        "text": "*Konstitutionsrettungswurf:* SG 11, jede Kreatur in einer 10-Fuß-Ausstrahlung, die vom Dretch ausgeht. *Fehlschlag:* Das Ziel hat bis zum Ende seines nächsten Zuges den Zustand *Vergiftet*. Solange es vergiftet ist, kann es in seinem Zug entweder eine Aktion oder eine Bonusaktion ausführen, nicht beides, und keine Reaktionen nutzen."
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  }
+]

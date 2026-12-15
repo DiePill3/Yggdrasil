@@ -1,0 +1,340 @@
+[
+  {
+    "id": "flesh-to-stone",
+    "name": "Fleisch zu Stein",
+    "en": "Flesh to Stone",
+    "grad": 6,
+    "schule": "verwandlung",
+    "klassen": [
+      "druide",
+      "zauberer",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 60
+    },
+    "ziele": 1,
+    "zielArt": "kreatur",
+    "rettungswurf": "ko",
+    "konzentration": true,
+    "dauer": "bis zu 1 Minute",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "eine Kockatrice-Feder"
+    },
+    "text": "Du versuchst, eine Kreatur, die du in Reichweite sehen kannst, in Stein zu verwandeln. Das Ziel legt einen Konstitutionsrettungswurf ab. Bei einem Fehlschlag hat es für die Wirkungsdauer den Zustand *Festgesetzt*. Bei einem Erfolg ist seine Bewegungsrate bis zum Beginn deines nächsten Zuges 0. Konstrukte bestehen den Rettungswurf automatisch.\n\nEin festgesetztes Ziel legt am Ende jedes seiner Züge einen weiteren Konstitutionsrettungswurf ab. Besteht es ihn dreimal, endet der Zauber. Misslingt er ihm dreimal, wird es zu Stein und hat für die Wirkungsdauer den Zustand *Versteinert*. Erfolge und Fehlschläge müssen nicht aufeinanderfolgen; zähle beide mit, bis das Ziel dreimal dasselbe Ergebnis erreicht hat.\n\nHältst du die Konzentration auf diesen Zauber über die gesamte mögliche Wirkungsdauer aufrecht, bleibt das Ziel versteinert, bis der Zustand durch *Mächtige Genesung* oder ähnliche Magie beendet wird."
+  },
+  {
+    "id": "floating-disk",
+    "name": "Schwebende Scheibe",
+    "en": "Floating Disk",
+    "grad": 1,
+    "schule": "beschwoerung",
+    "klassen": [
+      "magier"
+    ],
+    "ritual": true,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 30
+    },
+    "zielArt": "punkt",
+    "konzentration": false,
+    "dauer": "1 Stunde",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "ein Tropfen Quecksilber"
+    },
+    "text": "Der Zauber erschafft eine kreisrunde, waagerechte Kraftfläche mit 3 Fuß Durchmesser und 1 Zoll Dicke, die 3 Fuß über dem Boden schwebt, in einem freien Feld deiner Wahl in Reichweite, das du sehen kannst. Die Scheibe bleibt für die Wirkungsdauer bestehen und kann bis zu 500 Pfund tragen. Wird sie stärker belastet, endet der Zauber, und alles auf der Scheibe fällt zu Boden.\n\nSolange du dich höchstens 20 Fuß von der Scheibe entfernt befindest, bewegt sie sich nicht. Entfernst du dich weiter als 20 Fuß, folgt sie dir, sodass sie in höchstens 20 Fuß Entfernung von dir bleibt. Sie kann über unebenes Gelände, Treppen, Hänge und Ähnliches gleiten, aber keinen Höhenunterschied von 10 Fuß oder mehr überwinden. So kann sie weder eine 10 Fuß tiefe Grube überqueren noch aus einer solchen Grube herauskommen, wenn sie an deren Grund erschaffen wurde.\n\nEntfernst du dich mehr als 100 Fuß von der Scheibe (meist weil sie einem Hindernis nicht ausweichen kann, um dir zu folgen), endet der Zauber."
+  },
+  {
+    "id": "fly",
+    "name": "Fliegen",
+    "en": "Fly",
+    "grad": 3,
+    "schule": "verwandlung",
+    "klassen": [
+      "zauberer",
+      "hexenmeister",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "beruehrung"
+    },
+    "ziele": 1,
+    "zielArt": "kreatur",
+    "skalierung": {
+      "art": "grad",
+      "ziele": 1,
+      "text": "Du kannst für jeden Grad des Zauberplatzes über 3 eine weitere Kreatur als Ziel wählen."
+    },
+    "konzentration": true,
+    "dauer": "bis zu 10 Minuten",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "eine Feder"
+    },
+    "text": "Du berührst eine willige Kreatur. Für die Wirkungsdauer erhält das Ziel eine Flugbewegungsrate von 60 Fuß und kann schweben. Endet der Zauber, stürzt das Ziel ab, falls es sich noch in der Luft befindet und den Sturz nicht aufhalten kann.\n\n**Mit einem höheren Zauberplatz:** Du kannst für jeden Grad des Zauberplatzes über 3 eine weitere Kreatur als Ziel wählen."
+  },
+  {
+    "id": "fog-cloud",
+    "name": "Nebelwolke",
+    "en": "Fog Cloud",
+    "grad": 1,
+    "schule": "beschwoerung",
+    "klassen": [
+      "druide",
+      "waldlaeufer",
+      "zauberer",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 120
+    },
+    "flaeche": {
+      "form": "kugel",
+      "groesse": 20,
+      "ursprung": "punkt"
+    },
+    "zielArt": "punkt",
+    "skalierung": {
+      "art": "grad",
+      "text": "Der Radius des Nebels steigt um 20 Fuß je Grad des Zauberplatzes über 1."
+    },
+    "konzentration": true,
+    "dauer": "bis zu 1 Stunde",
+    "komponenten": {
+      "v": true,
+      "g": true
+    },
+    "text": "Du erschaffst eine Nebelkugel mit 20 Fuß Radius um einen Punkt in Reichweite. Die Kugel ist stark verschleiert. Sie bleibt für die Wirkungsdauer bestehen oder bis ein starker Wind (etwa von *Windstoß* erzeugt) sie zerstreut.\n\n**Mit einem höheren Zauberplatz:** Der Radius des Nebels steigt um 20 Fuß je Grad des Zauberplatzes über 1."
+  },
+  {
+    "id": "forbiddance",
+    "name": "Verbot",
+    "en": "Forbiddance",
+    "grad": 6,
+    "schule": "bannmagie",
+    "klassen": [
+      "kleriker"
+    ],
+    "ritual": true,
+    "zeit": "10 Minuten",
+    "zeitArt": "laenger",
+    "reichweite": {
+      "art": "beruehrung"
+    },
+    "zielArt": "punkt",
+    "schaden": [
+      {
+        "wuerfel": "5W10",
+        "art": "gleissend"
+      },
+      {
+        "wuerfel": "5W10",
+        "art": "nekrotisch"
+      }
+    ],
+    "konzentration": false,
+    "dauer": "1 Tag",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "Rubinstaub im Wert von mindestens 1.000 GM",
+      "kosten": 1000
+    },
+    "text": "Du erschaffst einen Schutz gegen magisches Reisen, der bis zu 40.000 Quadratfuß Bodenfläche bis zu einer Höhe von 30 Fuß über dem Boden abdeckt. Für die Wirkungsdauer können Kreaturen weder in die Fläche teleportieren noch Portale nutzen, etwa solche, die der Zauber *Tor* erschafft, um sie zu betreten. Der Zauber sichert die Fläche gegen Ebenenreisen ab und verhindert daher, dass Kreaturen sie über die Astralebene, die Ätherebene, die Feenwildnis, das Schattenfell oder den Zauber *Ebenenwechsel* erreichen.\n\nAußerdem schadet der Zauber Kreaturentypen, die du beim Wirken wählst. Wähle einen oder mehrere der folgenden: Aberrationen, Himmlische, Elementare, Feenwesen, Unholde und Untote. Betritt eine Kreatur eines gewählten Typs die Fläche zum ersten Mal in einem Zug oder beendet sie dort ihren Zug, erleidet sie 5W10 gleißenden oder nekrotischen Schaden (deine Wahl beim Wirken).\n\nBeim Wirken kannst du ein Passwort festlegen. Eine Kreatur, die beim Betreten der Fläche das Passwort spricht, erleidet durch den Zauber keinen Schaden.\n\nDie Fläche darf sich nicht mit der Fläche eines anderen Zaubers *Verbot* überschneiden. Wirkst du *Verbot* 30 Tage lang jeden Tag am selben Ort, hält der Zauber an, bis er gebannt wird, und die Materialkomponenten werden beim letzten Wirken verbraucht."
+  },
+  {
+    "id": "forcecage",
+    "name": "Energiekäfig",
+    "en": "Forcecage",
+    "grad": 7,
+    "schule": "hervorrufung",
+    "klassen": [
+      "barde",
+      "hexenmeister",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 100
+    },
+    "flaeche": {
+      "form": "wuerfel",
+      "groesse": 20,
+      "ursprung": "punkt"
+    },
+    "zielArt": "punkt",
+    "rettungswurf": "ch",
+    "konzentration": true,
+    "dauer": "bis zu 1 Stunde",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "Rubinstaub im Wert von mindestens 1.500 GM, den der Zauber verbraucht",
+      "kosten": 1500,
+      "verbraucht": true
+    },
+    "text": "Ein unbeweglicher, unsichtbarer, würfelförmiger Kerker aus magischer Kraft entsteht um einen Bereich deiner Wahl in Reichweite. Der Kerker kann ein Käfig oder eine massive Kiste sein, wie du bestimmst.\n\nEin Kerker in Käfigform kann bis zu 20 Fuß Seitenlänge haben und besteht aus Stäben mit ½ Zoll Durchmesser im Abstand von ½ Zoll. Ein Kerker in Kistenform kann bis zu 10 Fuß Seitenlänge haben; er bildet eine massive Barriere, durch die keine Materie dringt und die Zauber blockiert, die in den Bereich hinein oder aus ihm heraus gewirkt werden.\n\nWenn du den Zauber wirkst, ist jede Kreatur gefangen, die sich vollständig im Bereich des Käfigs befindet. Kreaturen, die nur teilweise im Bereich stehen oder zu groß hineinzupassen, werden vom Mittelpunkt weggeschoben, bis sie vollständig außerhalb sind.\n\nEine Kreatur im Käfig kann ihn nicht mit nichtmagischen Mitteln verlassen. Versucht sie, Teleportation oder Ebenenreisen zum Verlassen zu nutzen, muss sie zuerst einen Charismarettungswurf ablegen. Bei einem Erfolg kann sie diese Magie nutzen, um den Käfig zu verlassen. Bei einem Fehlschlag verlässt sie den Käfig nicht, und der Zauber oder Effekt ist verschwendet. Der Käfig reicht auch in die Ätherebene hinein und blockiert ätherisches Reisen.\n\nDieser Zauber kann nicht mit *Magie bannen* gebannt werden."
+  },
+  {
+    "id": "foresight",
+    "name": "Voraussicht",
+    "en": "Foresight",
+    "grad": 9,
+    "schule": "erkenntnis",
+    "klassen": [
+      "barde",
+      "druide",
+      "hexenmeister",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "1 Minute",
+    "zeitArt": "laenger",
+    "reichweite": {
+      "art": "beruehrung"
+    },
+    "ziele": 1,
+    "zielArt": "kreatur",
+    "konzentration": false,
+    "dauer": "8 Stunden",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "eine Kolibrifeder"
+    },
+    "text": "Du berührst eine willige Kreatur und verleihst ihr die begrenzte Fähigkeit, in die unmittelbare Zukunft zu blicken. Für die Wirkungsdauer hat das Ziel Vorteil auf W20-Tests, und andere Kreaturen haben Nachteil auf Angriffswürfe gegen es. Der Zauber endet vorzeitig, wenn du ihn erneut wirkst."
+  },
+  {
+    "id": "freedom-of-movement",
+    "name": "Bewegungsfreiheit",
+    "en": "Freedom of Movement",
+    "grad": 4,
+    "schule": "bannmagie",
+    "klassen": [
+      "barde",
+      "kleriker",
+      "druide",
+      "waldlaeufer"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "beruehrung"
+    },
+    "ziele": 1,
+    "zielArt": "kreatur",
+    "skalierung": {
+      "art": "grad",
+      "ziele": 1,
+      "text": "Du kannst für jeden Grad des Zauberplatzes über 4 eine weitere Kreatur als Ziel wählen."
+    },
+    "konzentration": false,
+    "dauer": "1 Stunde",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "ein Lederriemen"
+    },
+    "text": "Du berührst eine willige Kreatur. Für die Wirkungsdauer wird die Bewegung des Ziels nicht von schwierigem Gelände behindert, und Zauber und andere magische Effekte können weder seine Bewegungsrate senken noch bewirken, dass es die Zustände *Gelähmt* oder *Festgesetzt* hat. Das Ziel hat außerdem eine Schwimmbewegungsrate in Höhe seiner Bewegungsrate.\n\nZusätzlich kann das Ziel 5 Fuß seiner Bewegung aufwenden, um sich automatisch aus nichtmagischen Fesseln zu befreien, etwa aus Handschellen oder dem Griff einer Kreatur, die ihm den Zustand *Gepackt* auferlegt.\n\n**Mit einem höheren Zauberplatz:** Du kannst für jeden Grad des Zauberplatzes über 4 eine weitere Kreatur als Ziel wählen."
+  },
+  {
+    "id": "freezing-sphere",
+    "name": "Gefrierende Kugel",
+    "en": "Freezing Sphere",
+    "grad": 6,
+    "schule": "hervorrufung",
+    "klassen": [
+      "zauberer",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 300
+    },
+    "flaeche": {
+      "form": "kugel",
+      "groesse": 60,
+      "ursprung": "punkt"
+    },
+    "zielArt": "punkt",
+    "rettungswurf": "ko",
+    "schaden": [
+      {
+        "wuerfel": "10W6",
+        "art": "kaelte"
+      }
+    ],
+    "skalierung": {
+      "art": "grad",
+      "wuerfel": "1W6",
+      "text": "Der Schaden steigt um 1W6 je Grad des Zauberplatzes über 6."
+    },
+    "konzentration": false,
+    "dauer": "Sofort",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "eine winzige Kristallkugel"
+    },
+    "text": "Eine eisige Kugel rast von dir zu einem Punkt deiner Wahl in Reichweite und explodiert dort in einer Kugel mit 60 Fuß Radius. Jede Kreatur in dieser Fläche legt einen Konstitutionsrettungswurf ab und erleidet bei einem Fehlschlag 10W6 Kälteschaden, bei einem Erfolg die Hälfte.\n\nTrifft die Kugel ein Gewässer, gefriert dieses bis in 6 Zoll Tiefe auf einer quadratischen Fläche von 30 Fuß Seitenlänge. Das Eis hält 1 Minute. Kreaturen, die auf der Oberfläche des gefrorenen Wassers geschwommen sind, sitzen im Eis fest und haben den Zustand *Festgesetzt*. Eine gefangene Kreatur kann eine Aktion nutzen, um einen Stärkewurf (Athletik) gegen deinen Zauberrettungswurf-SG abzulegen und sich zu befreien.\n\nDu kannst darauf verzichten, die Kugel nach dem Wirken abzufeuern. Dann erscheint in deiner Hand eine kühle Kugel von der Größe einer Schleuderkugel. Du oder eine Kreatur, der du die Kugel gibst, könnt sie jederzeit werfen (bis zu 40 Fuß weit) oder mit einer Schleuder schleudern (bis zur normalen Reichweite der Schleuder). Beim Aufprall zerspringt sie mit derselben Wirkung wie beim normalen Wirken des Zaubers. Du kannst die Kugel auch ablegen, ohne dass sie zerspringt. Ist sie nach 1 Minute noch nicht zersprungen, explodiert sie.\n\n**Mit einem höheren Zauberplatz:** Der Schaden steigt um 1W6 je Grad des Zauberplatzes über 6."
+  },
+  {
+    "id": "gaseous-form",
+    "name": "Gasförmige Gestalt",
+    "en": "Gaseous Form",
+    "grad": 3,
+    "schule": "verwandlung",
+    "klassen": [
+      "zauberer",
+      "hexenmeister",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "beruehrung"
+    },
+    "ziele": 1,
+    "zielArt": "kreatur",
+    "skalierung": {
+      "art": "grad",
+      "ziele": 1,
+      "text": "Du kannst für jeden Grad des Zauberplatzes über 3 eine weitere Kreatur als Ziel wählen."
+    },
+    "konzentration": true,
+    "dauer": "bis zu 1 Stunde",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "ein Fetzen Gaze"
+    },
+    "text": "Eine willige Kreatur, die du berührst, verwandelt sich samt allem, was sie trägt und am Körper hat, für die Wirkungsdauer in eine Nebelwolke. Der Zauber endet für das Ziel, wenn seine TP auf 0 fallen oder wenn es die Aktion „Magie“ nutzt, um den Zauber an sich selbst zu beenden.\n\nIn dieser Gestalt kann sich das Ziel nur mit einer Flugbewegungsrate von 10 Fuß fortbewegen und kann schweben. Es kann in das Feld einer anderen Kreatur eindringen und es besetzen. Das Ziel hat Resistenz gegen Wucht-, Stich- und Hiebschaden, Immunität gegen den Zustand *Liegend* und Vorteil auf Stärke-, Geschicklichkeits- und Konstitutionsrettungswürfe. Es kann durch enge Öffnungen dringen, behandelt Flüssigkeiten aber wie feste Oberflächen.\n\nDas Ziel kann weder sprechen noch Gegenstände handhaben, und alles, was es trägt oder hält, kann nicht fallen gelassen, benutzt oder anderweitig verwendet werden. Außerdem kann das Ziel weder angreifen noch Zauber wirken.\n\n**Mit einem höheren Zauberplatz:** Du kannst für jeden Grad des Zauberplatzes über 3 eine weitere Kreatur als Ziel wählen."
+  }
+]

@@ -1,0 +1,240 @@
+[
+  {
+    "id": "vrock", "name": "Vrock", "en": "Vrock",
+    "typ": "unhold", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Unhold (Dämon)", "gesinnung": "chaotisch böse",
+    "rk": 15, "rkText": "", "tp": 152, "tpFormel": "16W10 + 64", "bewegung": "40 ft, Fliegen 60 ft", "initiative": 2,
+    "attribute": { "st": 17, "ge": 15, "ko": 18, "in": 8, "we": 13, "ch": 8 },
+    "rettungswuerfe": ["ge", "we", "ch"], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "Kälte, Feuer, Blitz", "immunitaeten": "Gift", "zustandsimmunitaeten": "vergiftet",
+    "sinne": "Dunkelsicht 120 ft", "sprachen": "Abyssisch; Telepathie 120 ft", "hg": "6",
+    "merkmale": [
+      { "name": "Dämonische Wiederherstellung", "text": "Stirbt der Vrock außerhalb des Abyss, löst sich sein Körper in Dämonenblut auf, und er erhält sofort einen neuen Körper: Er kehrt mit allen TP irgendwo im Abyss ins Leben zurück." },
+      { "name": "Magieresistenz", "text": "Der Vrock hat Vorteil bei Rettungswürfen gegen Zauber und andere magische Effekte." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Vrock führt zwei Angriffe mit Zerfetzen aus." },
+      { "name": "Zerfetzen", "text": "*Nahkampfangriffswurf:* +6, Reichweite 5 ft. *Treffer:* 10 (2W6 + 3) Stichschaden plus 10 (3W6) Giftschaden.",
+        "angriff": { "art": "nah", "bonus": 6, "reichweite": 5, "schaden": "10 (2W6 + 3) Stich + 10 (3W6) Gift" } },
+      { "name": "Sporen (Aufladung 6)", "text": "*Konstitutionsrettungswurf:* SG 15, jede Kreatur in einer 20-Fuß-Ausstrahlung, die vom Vrock ausgeht. *Fehlschlag:* Das Ziel hat den Zustand *Vergiftet* und wiederholt den Rettungswurf am Ende jedes seiner Züge; bei einem Erfolg endet der Effekt für das Ziel. Solange es vergiftet ist, erleidet es zu Beginn jedes seiner Züge 5 (1W10) Giftschaden. Eine auf dem Ziel ausgeleerte Flasche *Weihwasser* beendet den Effekt vorzeitig." },
+      { "name": "Betäubender Schrei (1/Tag)", "text": "*Konstitutionsrettungswurf:* SG 15, jede Kreatur in einer 20-Fuß-Ausstrahlung, die vom Vrock ausgeht (Dämonen bestehen automatisch). *Fehlschlag:* 10 (3W6) Schallschaden, und das Ziel ist *Betäubt* bis zum Ende des nächsten Zuges des Vrocks." }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "wererat", "name": "Werratte", "en": "Wererat",
+    "typ": "monstrositaet", "groessen": ["mittelgross", "klein"],
+    "groesse": "Mittelgroß oder klein", "kreaturtyp": "Monstrosität (Werwesen)", "gesinnung": "rechtschaffen böse",
+    "rk": 13, "rkText": "", "tp": 60, "tpFormel": "11W8 + 11", "bewegung": "30 ft, Klettern 30 ft", "initiative": 3,
+    "attribute": { "st": 10, "ge": 16, "ko": 12, "in": 11, "we": 10, "ch": 8 },
+    "rettungswuerfe": [], "fertigkeiten": { "wahrnehmung": 2, "heimlichkeit": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "Gemeinsprache (kann in Rattengestalt nicht sprechen)", "hg": "2",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Die Werratte führt zwei Angriffe aus, wobei sie Kratzer und Handarmbrust beliebig kombinieren kann. Einen der Angriffe kann sie durch einen Bissangriff ersetzen." },
+      { "name": "Biss (nur Ratten- oder Hybridgestalt)", "text": "*Nahkampfangriffswurf:* +5, Reichweite 5 ft. *Treffer:* 8 (2W4 + 3) Stichschaden. Ist das Ziel ein Humanoide, wirkt folgender Effekt auf es. *Konstitutionsrettungswurf:* SG 11. *Fehlschlag:* Das Ziel ist verflucht. Fällt das verfluchte Ziel auf 0 TP, wird es stattdessen zur Werratte unter Kontrolle der Spielleitung und hat 10 TP. *Erfolg:* Das Ziel ist 24 Stunden lang immun gegen den Fluch dieser Werratte.",
+        "angriff": { "art": "nah", "bonus": 5, "reichweite": 5, "schaden": "8 (2W4 + 3) Stich" } },
+      { "name": "Kratzer", "text": "*Nahkampfangriffswurf:* +5, Reichweite 5 ft. *Treffer:* 6 (1W6 + 3) Hiebschaden.",
+        "angriff": { "art": "nah", "bonus": 5, "reichweite": 5, "schaden": "6 (1W6 + 3) Hieb" } },
+      { "name": "Handarmbrust (nur Humanoiden- oder Hybridgestalt)", "text": "*Fernkampfangriffswurf:* +5, Reichweite 30/120 ft. *Treffer:* 6 (1W6 + 3) Stichschaden.",
+        "angriff": { "art": "fern", "bonus": 5, "fern": 30, "fernMax": 120, "schaden": "6 (1W6 + 3) Stich" } }
+    ],
+    "bonusaktionen": [
+      { "name": "Gestaltwandel", "text": "Die Werratte verwandelt sich in einen mittelgroßen Ratten-Humanoiden-Hybriden oder in eine kleine Ratte oder kehrt in ihre wahre humanoide Gestalt zurück. Abgesehen von der Größe bleiben ihre Spielwerte in jeder Gestalt gleich. Getragene oder mitgeführte Ausrüstung wird nicht mitverwandelt." }
+    ],
+    "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "worg", "name": "Worg", "en": "Worg",
+    "typ": "feenwesen", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Feenwesen", "gesinnung": "neutral böse",
+    "rk": 13, "rkText": "", "tp": 26, "tpFormel": "4W10 + 4", "bewegung": "50 ft", "initiative": 1,
+    "attribute": { "st": 16, "ge": 13, "ko": 13, "in": 7, "we": 11, "ch": 8 },
+    "rettungswuerfe": [], "fertigkeiten": { "wahrnehmung": 2 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "Goblinisch, Worg", "hg": "1/2",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Biss", "text": "*Nahkampfangriffswurf:* +5, Reichweite 5 ft. *Treffer:* 7 (1W8 + 3) Stichschaden, und der nächste Angriffswurf gegen das Ziel, der vor Beginn des nächsten Zuges des Worgs erfolgt, hat Vorteil.",
+        "angriff": { "art": "nah", "bonus": 5, "reichweite": 5, "schaden": "7 (1W8 + 3) Stich" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "zombie", "name": "Zombie", "en": "Zombie",
+    "typ": "untoter", "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Untoter", "gesinnung": "neutral böse",
+    "rk": 8, "rkText": "", "tp": 15, "tpFormel": "2W8 + 6", "bewegung": "20 ft", "initiative": -2,
+    "attribute": { "st": 13, "ge": 6, "ko": 16, "in": 3, "we": 6, "ch": 5 },
+    "rettungswuerfe": ["we"], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "Gift", "zustandsimmunitaeten": "Erschöpfung, vergiftet",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "versteht Gemeinsprache und eine weitere Sprache, kann aber nicht sprechen", "hg": "1/4",
+    "merkmale": [
+      { "name": "Untote Zähigkeit", "text": "Würde Schaden den Zombie auf 0 TP senken, legt er einen Konstitutionsrettungswurf ab (SG 5 plus erlittener Schaden) – es sei denn, der Schaden ist gleißend oder stammt von einem kritischen Treffer. Bei einem Erfolg bleibt der Zombie stattdessen mit 1 TP stehen." }
+    ],
+    "aktionen": [
+      { "name": "Schlag", "text": "*Nahkampfangriffswurf:* +3, Reichweite 5 ft. *Treffer:* 5 (1W8 + 1) Wuchtschaden.",
+        "angriff": { "art": "nah", "bonus": 3, "reichweite": 5, "schaden": "5 (1W8 + 1) Wucht" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "young-bronze-dragon", "name": "Junger Bronzedrache", "en": "Young Bronze Dragon",
+    "typ": "drache", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Drache (metallisch)", "gesinnung": "rechtschaffen gut",
+    "rk": 17, "rkText": "", "tp": 142, "tpFormel": "15W10 + 60", "bewegung": "40 ft, Fliegen 80 ft, Schwimmen 40 ft", "initiative": 3,
+    "attribute": { "st": 21, "ge": 10, "ko": 19, "in": 14, "we": 13, "ch": 17 },
+    "rettungswuerfe": ["ge", "we"], "fertigkeiten": { "motiv": 1, "wahrnehmung": 2, "heimlichkeit": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "Blitz", "zustandsimmunitaeten": "",
+    "sinne": "Blindsicht 30 ft, Dunkelsicht 120 ft", "sprachen": "Gemeinsprache, Drakonisch", "hg": "8",
+    "merkmale": [
+      { "name": "Amphibisch", "text": "Der Drache kann Luft und Wasser atmen." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Drache führt drei Angriffe mit Zerfleischen aus. Einen davon kann er durch den Abstoßenden Atem ersetzen." },
+      { "name": "Zerfleischen", "text": "*Nahkampfangriffswurf:* +8, Reichweite 10 ft. *Treffer:* 16 (2W10 + 5) Hiebschaden.",
+        "angriff": { "art": "nah", "bonus": 8, "reichweite": 10, "schaden": "16 (2W10 + 5) Hieb" } },
+      { "name": "Blitzatem (Aufladung 5–6)", "text": "*Geschicklichkeitsrettungswurf:* SG 15, jede Kreatur in einer Linie von 60 Fuß Länge und 5 Fuß Breite. *Fehlschlag:* 49 (9W10) Blitzschaden. *Erfolg:* halber Schaden." },
+      { "name": "Abstoßender Atem", "text": "*Stärkerettungswurf:* SG 15, jede Kreatur in einem 30-Fuß-Kegel. *Fehlschlag:* Das Ziel wird bis zu 40 Fuß geradlinig vom Drachen weggestoßen und hat den Zustand *Liegend*." }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "adult-brass-dragon", "name": "Ausgewachsener Messingdrache", "en": "Adult Brass Dragon",
+    "typ": "drache", "groessen": ["riesig"],
+    "groesse": "Riesig", "kreaturtyp": "Drache (metallisch)", "gesinnung": "chaotisch gut",
+    "rk": 18, "rkText": "", "tp": 172, "tpFormel": "15W12 + 75", "bewegung": "40 ft, Graben 30 ft, Fliegen 80 ft", "initiative": 10,
+    "attribute": { "st": 23, "ge": 10, "ko": 21, "in": 14, "we": 13, "ch": 17 },
+    "rettungswuerfe": ["ge", "we"], "fertigkeiten": { "geschichte": 1, "wahrnehmung": 2, "ueberzeugen": 1, "heimlichkeit": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "Feuer", "zustandsimmunitaeten": "",
+    "sinne": "Blindsicht 60 ft, Dunkelsicht 120 ft", "sprachen": "Gemeinsprache, Drakonisch", "hg": "13",
+    "merkmale": [
+      { "name": "Legendäre Resistenz (3/Tag, im Hort 4/Tag)", "text": "Misslingt dem Drachen ein Rettungswurf, kann er stattdessen einen Erfolg wählen." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Drache führt drei Angriffe mit Zerfleischen aus. Einen davon kann er ersetzen durch (A) den Schlafatem oder (B) Zauberwirken, um *Sengender Strahl* zu wirken." },
+      { "name": "Zerfleischen", "text": "*Nahkampfangriffswurf:* +11, Reichweite 10 ft. *Treffer:* 17 (2W10 + 6) Hiebschaden plus 4 (1W8) Feuerschaden.",
+        "angriff": { "art": "nah", "bonus": 11, "reichweite": 10, "schaden": "17 (2W10 + 6) Hieb + 4 (1W8) Feuer" } },
+      { "name": "Feueratem (Aufladung 5–6)", "text": "*Geschicklichkeitsrettungswurf:* SG 18, jede Kreatur in einer Linie von 60 Fuß Länge und 5 Fuß Breite. *Fehlschlag:* 45 (10W8) Feuerschaden. *Erfolg:* halber Schaden." },
+      { "name": "Schlafatem", "text": "*Konstitutionsrettungswurf:* SG 18, jede Kreatur in einem 60-Fuß-Kegel. *Fehlschlag:* Das Ziel ist *Kampfunfähig* bis zum Ende seines nächsten Zuges und wiederholt dann den Rettungswurf. *Zweiter Fehlschlag:* Das Ziel ist 10 Minuten lang *Bewusstlos*. Der Effekt endet für das Ziel, wenn es Schaden erleidet oder eine Kreatur innerhalb von 5 Fuß um das Ziel eine Aktion aufwendet, um es zu wecken." },
+      { "name": "Zauberwirken", "text": "Der Drache wirkt einen der folgenden Zauber, ohne Materialkomponenten zu benötigen, und nutzt dabei Charisma als Zauberattribut (Zauberrettungswurf-SG 16):\n**Beliebig oft:** *Magie entdecken*, *Kleine Illusion*, *Sengender Strahl*, *Gestaltwandel*, *Mit Tieren sprechen*\n**Je 1/Tag:** *Gedanken wahrnehmen*, *Wetterkontrolle*" }
+    ],
+    "bonusaktionen": [], "reaktionen": [],
+    "legendaerAnzahl": 3,
+    "legendaerText": "Legendäre Aktionen: 3 (im Hort 4). Direkt nach dem Zug einer anderen Kreatur kann der Drache eine Option ausgeben; zu Beginn seines Zuges hat er alle wieder.",
+    "legendaer": [
+      { "name": "Gleißendes Feuerlicht", "text": "Der Drache setzt Zauberwirken ein, um *Sengender Strahl* zu wirken." },
+      { "name": "Anspringen", "text": "Der Drache bewegt sich bis zu seiner halben Bewegungsrate und führt einen Angriff mit Zerfleischen aus." },
+      { "name": "Sengender Sand", "text": "*Geschicklichkeitsrettungswurf:* SG 16, eine Kreatur, die der Drache innerhalb von 120 Fuß sehen kann. *Fehlschlag:* 27 (6W8) Feuerschaden, und die Bewegungsrate des Ziels ist bis zum Ende seines nächsten Zuges halbiert. *Fehlschlag oder Erfolg:* Der Drache kann diese Aktion erst zu Beginn seines nächsten Zuges wieder einsetzen." }
+    ],
+    "text": ""
+  },
+  {
+    "id": "adult-white-dragon", "name": "Ausgewachsener Weißer Drache", "en": "Adult White Dragon",
+    "typ": "drache", "groessen": ["riesig"],
+    "groesse": "Riesig", "kreaturtyp": "Drache (chromatisch)", "gesinnung": "chaotisch böse",
+    "rk": 18, "rkText": "", "tp": 200, "tpFormel": "16W12 + 96", "bewegung": "40 ft, Graben 30 ft, Fliegen 80 ft, Schwimmen 40 ft", "initiative": 10,
+    "attribute": { "st": 22, "ge": 10, "ko": 22, "in": 8, "we": 12, "ch": 12 },
+    "rettungswuerfe": ["ge", "we"], "fertigkeiten": { "wahrnehmung": 2, "heimlichkeit": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "Kälte", "zustandsimmunitaeten": "",
+    "sinne": "Blindsicht 60 ft, Dunkelsicht 120 ft", "sprachen": "Gemeinsprache, Drakonisch", "hg": "13",
+    "merkmale": [
+      { "name": "Eislauf", "text": "Der Drache kann sich ohne Attributswurf über vereiste Flächen bewegen und auf ihnen klettern. Schwieriges Gelände aus Eis oder Schnee kostet ihn keine zusätzliche Bewegung." },
+      { "name": "Legendäre Resistenz (3/Tag, im Hort 4/Tag)", "text": "Misslingt dem Drachen ein Rettungswurf, kann er stattdessen einen Erfolg wählen." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Drache führt drei Angriffe mit Zerfleischen aus." },
+      { "name": "Zerfleischen", "text": "*Nahkampfangriffswurf:* +11, Reichweite 10 ft. *Treffer:* 13 (2W6 + 6) Hiebschaden plus 4 (1W8) Kälteschaden.",
+        "angriff": { "art": "nah", "bonus": 11, "reichweite": 10, "schaden": "13 (2W6 + 6) Hieb + 4 (1W8) Kälte" } },
+      { "name": "Kälteatem (Aufladung 5–6)", "text": "*Konstitutionsrettungswurf:* SG 19, jede Kreatur in einem 60-Fuß-Kegel. *Fehlschlag:* 54 (12W8) Kälteschaden. *Erfolg:* halber Schaden." }
+    ],
+    "bonusaktionen": [], "reaktionen": [],
+    "legendaerAnzahl": 3,
+    "legendaerText": "Legendäre Aktionen: 3 (im Hort 4). Direkt nach dem Zug einer anderen Kreatur kann der Drache eine Option ausgeben; zu Beginn seines Zuges hat er alle wieder.",
+    "legendaer": [
+      { "name": "Frostexplosion", "text": "*Konstitutionsrettungswurf:* SG 14, jede Kreatur in einer Kugel mit 30 Fuß Radius um einen Punkt, den der Drache innerhalb von 120 Fuß sehen kann. *Fehlschlag:* 7 (2W6) Kälteschaden, und die Bewegungsrate des Ziels ist bis zum Ende seines nächsten Zuges 0. *Fehlschlag oder Erfolg:* Der Drache kann diese Aktion erst zu Beginn seines nächsten Zuges wieder einsetzen." },
+      { "name": "Anspringen", "text": "Der Drache bewegt sich bis zu seiner halben Bewegungsrate und führt einen Angriff mit Zerfleischen aus." },
+      { "name": "Furchteinflößende Präsenz", "text": "Der Drache wirkt *Furcht*, ohne Materialkomponenten zu benötigen, und nutzt Charisma als Zauberattribut (Zauberrettungswurf-SG 14). Er kann diese Aktion erst zu Beginn seines nächsten Zuges wieder einsetzen." }
+    ],
+    "text": ""
+  },
+  {
+    "id": "behir", "name": "Behir", "en": "Behir",
+    "typ": "monstrositaet", "groessen": ["riesig"],
+    "groesse": "Riesig", "kreaturtyp": "Monstrosität", "gesinnung": "neutral böse",
+    "rk": 17, "rkText": "", "tp": 168, "tpFormel": "16W12 + 64", "bewegung": "50 ft, Klettern 50 ft", "initiative": 3,
+    "attribute": { "st": 23, "ge": 16, "ko": 18, "in": 7, "we": 14, "ch": 12 },
+    "rettungswuerfe": [], "fertigkeiten": { "wahrnehmung": 1, "heimlichkeit": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "Blitz", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 90 ft", "sprachen": "Drakonisch", "hg": "11",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Behir führt einen Bissangriff aus und setzt Umschlingen ein." },
+      { "name": "Biss", "text": "*Nahkampfangriffswurf:* +10, Reichweite 10 ft. *Treffer:* 19 (2W12 + 6) Stichschaden plus 11 (2W10) Blitzschaden.",
+        "angriff": { "art": "nah", "bonus": 10, "reichweite": 10, "schaden": "19 (2W12 + 6) Stich + 11 (2W10) Blitz" } },
+      { "name": "Umschlingen", "text": "*Stärkerettungswurf:* SG 18, eine große oder kleinere Kreatur, die der Behir innerhalb von 5 Fuß sehen kann. *Fehlschlag:* 28 (5W8 + 6) Wuchtschaden. Das Ziel hat den Zustand *Gepackt* (Entkommen-SG 16) und ist *Festgesetzt*, bis der Haltegriff endet." },
+      { "name": "Blitzatem (Aufladung 5–6)", "text": "*Geschicklichkeitsrettungswurf:* SG 16, jede Kreatur in einer Linie von 90 Fuß Länge und 5 Fuß Breite. *Fehlschlag:* 66 (12W10) Blitzschaden. *Erfolg:* halber Schaden." }
+    ],
+    "bonusaktionen": [
+      { "name": "Verschlingen", "text": "*Geschicklichkeitsrettungswurf:* SG 18, eine große oder kleinere Kreatur, die vom Behir gepackt ist (der Behir kann immer nur eine Kreatur verschlungen halten). *Fehlschlag:* Der Behir verschlingt das Ziel, das dadurch nicht mehr gepackt ist. Eine verschlungene Kreatur ist *Blind* und *Festgesetzt*, hat volle Deckung gegen Angriffe und andere Effekte von außerhalb des Behirs und erleidet zu Beginn jedes Zuges des Behirs 21 (6W6) Säureschaden.\n\nErleidet der Behir in einem einzigen Zug 30 Schaden oder mehr von der verschlungenen Kreatur, muss ihm am Ende dieses Zuges ein Konstitutionsrettungswurf (SG 14) gelingen, sonst würgt er die Kreatur wieder hervor; sie landet *Liegend* in einem Feld innerhalb von 10 Fuß um den Behir. Stirbt der Behir, ist eine verschlungene Kreatur nicht mehr festgesetzt und kann den Kadaver verlassen, indem sie 15 Fuß Bewegung aufwendet und dabei liegend austritt." }
+    ],
+    "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "djinni", "name": "Dschinn", "en": "Djinni",
+    "typ": "elementar", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Elementar (Dschinn)", "gesinnung": "neutral",
+    "rk": 17, "rkText": "", "tp": 218, "tpFormel": "19W10 + 114", "bewegung": "30 ft, Fliegen 90 ft (Schweben)", "initiative": 2,
+    "attribute": { "st": 21, "ge": 15, "ko": 22, "in": 15, "we": 16, "ch": 20 },
+    "rettungswuerfe": ["ge", "we"], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "Blitz, Schall", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 120 ft", "sprachen": "Urtümlich (Auran)", "hg": "11",
+    "merkmale": [
+      { "name": "Elementare Wiederherstellung", "text": "Stirbt der Dschinn außerhalb der Ebene der Luft, löst sich sein Körper in Nebel auf. Nach 1W4 Tagen erhält er einen neuen Körper und kehrt mit allen TP irgendwo auf der Ebene der Luft ins Leben zurück." },
+      { "name": "Magieresistenz", "text": "Der Dschinn hat Vorteil bei Rettungswürfen gegen Zauber und andere magische Effekte." },
+      { "name": "Wünsche", "text": "Mit einer Wahrscheinlichkeit von 30 Prozent beherrscht der Dschinn den Zauber *Wunsch*. Wenn ja, kann er ihn nur für eine Kreatur wirken, die kein Dschinn ist und ihren Wunsch auf eine für den Dschinn verständliche Weise äußert. Wirkt er den Zauber für eine Kreatur, erleidet er dessen Belastung nicht. Hat er den Zauber dreimal gewirkt, kann er es 365 Tage lang nicht mehr." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Dschinn führt drei Angriffe aus, wobei er Sturmklinge und Sturmblitz beliebig kombinieren kann." },
+      { "name": "Sturmklinge", "text": "*Nahkampfangriffswurf:* +9, Reichweite 5 ft. *Treffer:* 12 (2W6 + 5) Hiebschaden plus 7 (2W6) Blitzschaden.",
+        "angriff": { "art": "nah", "bonus": 9, "reichweite": 5, "schaden": "12 (2W6 + 5) Hieb + 7 (2W6) Blitz" } },
+      { "name": "Sturmblitz", "text": "*Fernkampfangriffswurf:* +9, Reichweite 120 ft. *Treffer:* 13 (3W8) Schallschaden. Ist das Ziel eine große oder kleinere Kreatur, hat es den Zustand *Liegend*.",
+        "angriff": { "art": "fern", "bonus": 9, "fern": 120, "schaden": "13 (3W8) Schall" } },
+      { "name": "Wirbelwind erschaffen", "text": "Der Dschinn lässt an einem Punkt, den er innerhalb von 120 Fuß sehen kann, einen Wirbelwind entstehen. Dieser füllt einen Zylinder mit 20 Fuß Radius und 60 Fuß Höhe um den Punkt und besteht, bis die Konzentration des Dschinns darauf endet. Zu Beginn jedes seiner Züge kann der Dschinn den Wirbelwind bis zu 20 Fuß bewegen.\n\nJede Kreatur, in deren Feld der Wirbelwind gelangt oder die in den Wirbelwind hineingerät, ist folgendem Effekt unterworfen. *Stärkerettungswurf:* SG 17 (eine Kreatur legt diesen Wurf nur einmal pro Zug ab; der Dschinn selbst ist nicht betroffen). *Fehlschlag:* Solange das Ziel im Wirbelwind ist, hat es den Zustand *Festgesetzt* und bewegt sich mit dem Wirbelwind mit. Zu Beginn jedes seiner Züge erleidet das festgesetzte Ziel 21 (6W6) Schallschaden. Am Ende jedes seiner Züge wiederholt es den Rettungswurf; bei einem Erfolg endet der Effekt für das Ziel." },
+      { "name": "Zauberwirken", "text": "Der Dschinn wirkt einen der folgenden Zauber, ohne Materialkomponenten zu benötigen, und nutzt dabei Charisma als Zauberattribut (Zauberrettungswurf-SG 17):\n**Beliebig oft:** *Gut und Böse entdecken*, *Magie entdecken*\n**Je 2/Tag:** *Speise und Trank erschaffen*, *Zungen*, *Windwandeln*\n**Je 1/Tag:** *Erschaffung*, *Gasförmige Gestalt*, *Unsichtbarkeit*, *Großes Trugbild*, *Ebenenwechsel*" }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "horned-devil", "name": "Hornteufel", "en": "Horned Devil",
+    "typ": "unhold", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Unhold (Teufel)", "gesinnung": "rechtschaffen böse",
+    "rk": 18, "rkText": "", "tp": 199, "tpFormel": "19W10 + 95", "bewegung": "30 ft, Fliegen 60 ft", "initiative": 7,
+    "attribute": { "st": 22, "ge": 17, "ko": 21, "in": 12, "we": 16, "ch": 18 },
+    "rettungswuerfe": ["st", "ge", "we", "ch"], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "Kälte", "immunitaeten": "Feuer, Gift", "zustandsimmunitaeten": "vergiftet",
+    "sinne": "Dunkelsicht 150 ft (durch magische Dunkelheit nicht behindert)", "sprachen": "Infernalisch; Telepathie 120 ft", "hg": "11",
+    "merkmale": [
+      { "name": "Teuflische Wiederherstellung", "text": "Stirbt der Teufel außerhalb der Neun Höllen, löst sich sein Körper in schwefligem Rauch auf, und er erhält sofort einen neuen Körper: Er kehrt mit allen TP irgendwo in den Neun Höllen ins Leben zurück." },
+      { "name": "Magieresistenz", "text": "Der Teufel hat Vorteil bei Rettungswürfen gegen Zauber und andere magische Effekte." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Teufel führt drei Angriffe aus, wobei er Sengende Gabel und Flammenwurf beliebig kombinieren kann. Einen der Angriffe kann er durch den Infernalischen Schwanz ersetzen." },
+      { "name": "Sengende Gabel", "text": "*Nahkampfangriffswurf:* +10, Reichweite 10 ft. *Treffer:* 15 (2W8 + 6) Stichschaden plus 9 (2W8) Feuerschaden.",
+        "angriff": { "art": "nah", "bonus": 10, "reichweite": 10, "schaden": "15 (2W8 + 6) Stich + 9 (2W8) Feuer" } },
+      { "name": "Flammenwurf", "text": "*Fernkampfangriffswurf:* +8, Reichweite 150 ft. *Treffer:* 26 (5W8 + 4) Feuerschaden. Ist das Ziel ein brennbarer Gegenstand, den niemand trägt oder hält, fängt er Feuer.",
+        "angriff": { "art": "fern", "bonus": 8, "fern": 150, "schaden": "26 (5W8 + 4) Feuer" } },
+      { "name": "Infernalischer Schwanz", "text": "*Geschicklichkeitsrettungswurf:* SG 17, eine Kreatur, die der Teufel innerhalb von 10 Fuß sehen kann. *Fehlschlag:* 10 (1W8 + 6) nekrotischer Schaden, und das Ziel erhält eine infernalische Wunde, falls es noch keine hat. Solange es verwundet ist, verliert das Ziel zu Beginn jedes seiner Züge 10 (3W6) TP. Die Wunde schließt sich nach 1 Minute, sobald ein Zauber dem Ziel TP zurückgibt oder wenn das Ziel oder eine Kreatur innerhalb von 5 Fuß um es eine Aktion aufwendet, um die Blutung zu stillen, und dabei einen Weisheitswurf (Heilkunde) gegen SG 17 besteht." }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  }
+]

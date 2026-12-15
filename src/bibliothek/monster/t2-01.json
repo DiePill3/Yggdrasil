@@ -1,0 +1,184 @@
+[
+  {
+    "id": "ankylosaurus", "name": "Ankylosaurus", "en": "Ankylosaurus",
+    "typ": "tier", "tier": true, "groessen": ["riesig"],
+    "groesse": "Riesig", "kreaturtyp": "Tier (Dinosaurier)", "gesinnung": "ohne Gesinnung",
+    "rk": 15, "rkText": "", "tp": 68, "tpFormel": "8W12 + 16", "bewegung": "30 ft", "initiative": 0,
+    "attribute": { "st": 19, "ge": 11, "ko": 15, "in": 2, "we": 12, "ch": 5 },
+    "rettungswuerfe": [], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "", "sprachen": "keine", "hg": "3",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Ankylosaurus führt zwei Schwanzangriffe aus." },
+      { "name": "Schwanz", "text": "*Nahkampfangriffswurf:* +6, Reichweite 10 ft. *Treffer:* 9 (1W10 + 4) Wuchtschaden. Ist das Ziel riesig oder kleiner, erhält es den Zustand *Liegend*.",
+        "angriff": { "art": "nah", "bonus": 6, "reichweite": 10, "schaden": "9 (1W10 + 4) Wucht" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "archelon", "name": "Archelon", "en": "Archelon",
+    "typ": "tier", "tier": true, "groessen": ["riesig"],
+    "groesse": "Riesig", "kreaturtyp": "Tier (Dinosaurier)", "gesinnung": "ohne Gesinnung",
+    "rk": 17, "rkText": "", "tp": 90, "tpFormel": "12W12 + 12", "bewegung": "20 ft, Schwimmen 80 ft", "initiative": 3,
+    "attribute": { "st": 18, "ge": 16, "ko": 13, "in": 4, "we": 14, "ch": 6 },
+    "rettungswuerfe": [], "fertigkeiten": { "heimlichkeit": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "", "sprachen": "keine", "hg": "4",
+    "merkmale": [
+      { "name": "Amphibisch", "text": "Der Archelon kann Luft und Wasser atmen." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Archelon führt zwei Bissangriffe aus." },
+      { "name": "Biss", "text": "*Nahkampfangriffswurf:* +6, Reichweite 5 ft. *Treffer:* 14 (3W6 + 4) Stichschaden.",
+        "angriff": { "art": "nah", "bonus": 6, "reichweite": 5, "schaden": "14 (3W6 + 4) Stich" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "badger", "name": "Dachs", "en": "Badger",
+    "typ": "tier", "tier": true, "groessen": ["winzig"],
+    "groesse": "Winzig", "kreaturtyp": "Tier", "gesinnung": "ohne Gesinnung",
+    "rk": 11, "rkText": "", "tp": 5, "tpFormel": "1W4 + 3", "bewegung": "20 ft, Graben 5 ft", "initiative": 0,
+    "attribute": { "st": 10, "ge": 11, "ko": 16, "in": 2, "we": 12, "ch": 5 },
+    "rettungswuerfe": [], "fertigkeiten": { "wahrnehmung": 1 },
+    "anfaelligkeiten": "", "resistenzen": "Gift", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 30 ft", "sprachen": "keine", "hg": "0",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Biss", "text": "*Nahkampfangriffswurf:* +2, Reichweite 5 ft. *Treffer:* 1 Stichschaden.",
+        "angriff": { "art": "nah", "bonus": 2, "reichweite": 5, "schaden": "1 Stich" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "black-bear", "name": "Schwarzbär", "en": "Black Bear",
+    "typ": "tier", "tier": true, "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Tier", "gesinnung": "ohne Gesinnung",
+    "rk": 11, "rkText": "", "tp": 19, "tpFormel": "3W8 + 6", "bewegung": "30 ft, Klettern 30 ft, Schwimmen 30 ft", "initiative": 1,
+    "attribute": { "st": 15, "ge": 12, "ko": 14, "in": 2, "we": 12, "ch": 7 },
+    "rettungswuerfe": [], "fertigkeiten": { "wahrnehmung": 2 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "keine", "hg": "1/2",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Bär führt zwei Zerfleischen-Angriffe aus." },
+      { "name": "Zerfleischen", "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. *Treffer:* 5 (1W6 + 2) Hiebschaden.",
+        "angriff": { "art": "nah", "bonus": 4, "reichweite": 5, "schaden": "5 (1W6 + 2) Hieb" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "boar", "name": "Wildschwein", "en": "Boar",
+    "typ": "tier", "tier": true, "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Tier", "gesinnung": "ohne Gesinnung",
+    "rk": 11, "rkText": "", "tp": 13, "tpFormel": "2W8 + 4", "bewegung": "40 ft", "initiative": 0,
+    "attribute": { "st": 13, "ge": 11, "ko": 14, "in": 2, "we": 9, "ch": 5 },
+    "rettungswuerfe": [], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "", "sprachen": "keine", "hg": "1/4",
+    "merkmale": [
+      { "name": "Wut des Angeschlagenen", "text": "Solange das Wildschwein angeschlagen ist (höchstens die Hälfte seiner TP), hat es Vorteil auf Angriffswürfe." }
+    ],
+    "aktionen": [
+      { "name": "Hauer", "text": "*Nahkampfangriffswurf:* +3, Reichweite 5 ft. *Treffer:* 4 (1W6 + 1) Stichschaden. Ist das Ziel mittelgroß oder kleiner und hat sich das Wildschwein unmittelbar vor dem Treffer mindestens 20 Fuß geradlinig auf es zu bewegt, erleidet das Ziel zusätzlich 3 (1W6) Stichschaden und erhält den Zustand *Liegend*.",
+        "angriff": { "art": "nah", "bonus": 3, "reichweite": 5, "schaden": "4 (1W6 + 1) Stich + 3 (1W6) Stich bei Ansturm" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "camel", "name": "Kamel", "en": "Camel",
+    "typ": "tier", "tier": true, "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Tier", "gesinnung": "ohne Gesinnung",
+    "rk": 10, "rkText": "", "tp": 17, "tpFormel": "2W10 + 6", "bewegung": "50 ft", "initiative": -1,
+    "attribute": { "st": 15, "ge": 8, "ko": 17, "in": 2, "we": 11, "ch": 5 },
+    "rettungswuerfe": ["ko"], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "keine", "hg": "1/8",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Biss", "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. *Treffer:* 4 (1W4 + 2) Wuchtschaden.",
+        "angriff": { "art": "nah", "bonus": 4, "reichweite": 5, "schaden": "4 (1W4 + 2) Wucht" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "constrictor-snake", "name": "Würgeschlange", "en": "Constrictor Snake",
+    "typ": "tier", "tier": true, "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Tier", "gesinnung": "ohne Gesinnung",
+    "rk": 13, "rkText": "", "tp": 13, "tpFormel": "2W10 + 2", "bewegung": "30 ft, Schwimmen 30 ft", "initiative": 2,
+    "attribute": { "st": 15, "ge": 14, "ko": 12, "in": 1, "we": 10, "ch": 3 },
+    "rettungswuerfe": [], "fertigkeiten": { "wahrnehmung": 1, "heimlichkeit": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Blindsicht 10 ft", "sprachen": "keine", "hg": "1/4",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Biss", "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. *Treffer:* 6 (1W8 + 2) Stichschaden.",
+        "angriff": { "art": "nah", "bonus": 4, "reichweite": 5, "schaden": "6 (1W8 + 2) Stich" } },
+      { "name": "Umschlingen", "text": "*Stärkerettungswurf:* SG 12, eine mittelgroße oder kleinere Kreatur, die die Schlange sehen kann und die höchstens 5 Fuß entfernt ist. *Fehlschlag:* 7 (3W4) Wuchtschaden, und das Ziel erhält den Zustand *Gepackt* (Befreiungs-SG 12)." }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "crocodile", "name": "Krokodil", "en": "Crocodile",
+    "typ": "tier", "tier": true, "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Tier", "gesinnung": "ohne Gesinnung",
+    "rk": 12, "rkText": "", "tp": 13, "tpFormel": "2W10 + 2", "bewegung": "20 ft, Schwimmen 30 ft", "initiative": 0,
+    "attribute": { "st": 15, "ge": 10, "ko": 13, "in": 2, "we": 10, "ch": 5 },
+    "rettungswuerfe": ["ko"], "fertigkeiten": { "heimlichkeit": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "", "sprachen": "keine", "hg": "1/2",
+    "merkmale": [
+      { "name": "Luft anhalten", "text": "Das Krokodil kann den Atem 1 Stunde lang anhalten." }
+    ],
+    "aktionen": [
+      { "name": "Biss", "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. *Treffer:* 6 (1W8 + 2) Stichschaden. Ist das Ziel mittelgroß oder kleiner, erhält es den Zustand *Gepackt* (Befreiungs-SG 12). Solange es gepackt ist, hat das Ziel zusätzlich den Zustand *Festgesetzt*.",
+        "angriff": { "art": "nah", "bonus": 4, "reichweite": 5, "schaden": "6 (1W8 + 2) Stich" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "dire-wolf", "name": "Schreckenswolf", "en": "Dire Wolf",
+    "typ": "tier", "tier": true, "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Tier", "gesinnung": "ohne Gesinnung",
+    "rk": 14, "rkText": "", "tp": 22, "tpFormel": "3W10 + 6", "bewegung": "50 ft", "initiative": 2,
+    "attribute": { "st": 17, "ge": 15, "ko": 15, "in": 3, "we": 12, "ch": 7 },
+    "rettungswuerfe": [], "fertigkeiten": { "wahrnehmung": 2, "heimlichkeit": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "keine", "hg": "1",
+    "merkmale": [
+      { "name": "Rudeltaktik", "text": "Der Wolf hat Vorteil auf einen Angriffswurf gegen eine Kreatur, wenn sich mindestens ein Verbündeter des Wolfs höchstens 5 Fuß von ihr entfernt befindet und dieser Verbündete nicht kampfunfähig ist." }
+    ],
+    "aktionen": [
+      { "name": "Biss", "text": "*Nahkampfangriffswurf:* +5, Reichweite 5 ft. *Treffer:* 8 (1W10 + 3) Stichschaden. Ist das Ziel groß oder kleiner, erhält es den Zustand *Liegend*.",
+        "angriff": { "art": "nah", "bonus": 5, "reichweite": 5, "schaden": "8 (1W10 + 3) Stich" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "eagle", "name": "Adler", "en": "Eagle",
+    "typ": "tier", "tier": true, "groessen": ["klein"],
+    "groesse": "Klein", "kreaturtyp": "Tier", "gesinnung": "ohne Gesinnung",
+    "rk": 12, "rkText": "", "tp": 4, "tpFormel": "1W6 + 1", "bewegung": "10 ft, Fliegen 60 ft", "initiative": 2,
+    "attribute": { "st": 6, "ge": 15, "ko": 12, "in": 2, "we": 14, "ch": 7 },
+    "rettungswuerfe": [], "fertigkeiten": { "wahrnehmung": 2 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "", "sprachen": "keine", "hg": "0",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Fänge", "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. *Treffer:* 4 (1W4 + 2) Hiebschaden.",
+        "angriff": { "art": "nah", "bonus": 4, "reichweite": 5, "schaden": "4 (1W4 + 2) Hieb" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  }
+]

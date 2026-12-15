@@ -1,0 +1,197 @@
+[
+  {
+    "id": "grimlock", "name": "Grimlock", "en": "Grimlock",
+    "typ": "aberration", "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Aberration", "gesinnung": "neutral böse",
+    "rk": 11, "rkText": "", "tp": 11, "tpFormel": "2W8 + 2", "bewegung": "30 ft, Klettern 30 ft", "initiative": 1,
+    "attribute": { "st": 16, "ge": 12, "ko": 12, "in": 9, "we": 8, "ch": 6 },
+    "rettungswuerfe": [], "fertigkeiten": { "athletik": 1, "wahrnehmung": 2, "heimlichkeit": 2 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Blindsicht 30 ft", "sprachen": "keine", "hg": "1/4",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Knochenkeule", "text": "*Nahkampfangriffswurf:* +5, Reichweite 5 ft. *Treffer:* 6 (1W6 + 3) Wuchtschaden plus 2 (1W4) psychischer Schaden.",
+        "angriff": { "art": "nah", "bonus": 5, "reichweite": 5, "schaden": "6 (1W6 + 3) Wucht + 2 (1W4) psychisch" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "skeleton", "name": "Skelett", "en": "Skeleton",
+    "typ": "untoter", "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Untoter", "gesinnung": "rechtschaffen böse",
+    "rk": 14, "rkText": "", "tp": 13, "tpFormel": "2W8 + 4", "bewegung": "30 ft", "initiative": 3,
+    "attribute": { "st": 10, "ge": 16, "ko": 15, "in": 6, "we": 8, "ch": 5 },
+    "rettungswuerfe": [], "fertigkeiten": {},
+    "anfaelligkeiten": "Wucht", "resistenzen": "", "immunitaeten": "Gift", "zustandsimmunitaeten": "Erschöpfung, vergiftet",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "versteht Gemeinsprache und eine weitere Sprache, kann aber nicht sprechen", "hg": "1/4",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Kurzschwert", "text": "*Nahkampfangriffswurf:* +5, Reichweite 5 ft. *Treffer:* 6 (1W6 + 3) Stichschaden.",
+        "angriff": { "art": "nah", "bonus": 5, "reichweite": 5, "schaden": "6 (1W6 + 3) Stich" } },
+      { "name": "Kurzbogen", "text": "*Fernkampfangriffswurf:* +5, Reichweite 80/320 ft. *Treffer:* 6 (1W6 + 3) Stichschaden.",
+        "angriff": { "art": "fern", "bonus": 5, "fern": 80, "fernMax": 320, "schaden": "6 (1W6 + 3) Stich" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "sprite", "name": "Sprite", "en": "Sprite",
+    "typ": "feenwesen", "groessen": ["winzig"],
+    "groesse": "Winzig", "kreaturtyp": "Feenwesen", "gesinnung": "neutral gut",
+    "rk": 15, "rkText": "", "tp": 10, "tpFormel": "4W4", "bewegung": "10 ft, Fliegen 40 ft", "initiative": 4,
+    "attribute": { "st": 3, "ge": 18, "ko": 10, "in": 14, "we": 13, "ch": 11 },
+    "rettungswuerfe": [], "fertigkeiten": { "wahrnehmung": 1, "heimlichkeit": 2 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "", "sprachen": "Gemeinsprache, Elfisch, Sylvanisch", "hg": "1/4",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Nadelschwert", "text": "*Nahkampfangriffswurf:* +6, Reichweite 5 ft. *Treffer:* 6 (1W4 + 4) Stichschaden.",
+        "angriff": { "art": "nah", "bonus": 6, "reichweite": 5, "schaden": "6 (1W4 + 4) Stich" } },
+      { "name": "Bannender Bogen", "text": "*Fernkampfangriffswurf:* +6, Reichweite 40/160 ft. *Treffer:* 1 Stichschaden, und das Ziel hat bis zum Beginn des nächsten Zuges des Sprites den Zustand *Bezaubert*.",
+        "angriff": { "art": "fern", "bonus": 6, "fern": 40, "fernMax": 160, "schaden": "1 Stich + bezaubert" } },
+      { "name": "Herzensblick", "text": "*Charismarettungswurf:* SG 10, eine Kreatur innerhalb von 5 Fuß, die der Sprite sehen kann (Himmlische, Unholde und Untote scheitern automatisch). *Fehlschlag:* Der Sprite kennt die Gefühle und die Gesinnung des Ziels." },
+      { "name": "Unsichtbarkeit", "text": "Der Sprite wirkt *Unsichtbarkeit* auf sich selbst, ohne Zauberkomponenten zu benötigen; sein Zauberattribut ist Charisma.\n**Beliebig oft:** *Unsichtbarkeit*" }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "magma-mephit", "name": "Magmamephit", "en": "Magma Mephit",
+    "typ": "elementar", "groessen": ["klein"],
+    "groesse": "Klein", "kreaturtyp": "Elementar", "gesinnung": "neutral böse",
+    "rk": 11, "rkText": "", "tp": 18, "tpFormel": "4W6 + 4", "bewegung": "30 ft, Fliegen 30 ft", "initiative": 1,
+    "attribute": { "st": 8, "ge": 12, "ko": 12, "in": 7, "we": 10, "ch": 10 },
+    "rettungswuerfe": [], "fertigkeiten": { "heimlichkeit": 1 },
+    "anfaelligkeiten": "Kälte", "resistenzen": "", "immunitaeten": "Feuer, Gift", "zustandsimmunitaeten": "Erschöpfung, vergiftet",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "Urtümlich (Ignan, Terran)", "hg": "1/2",
+    "merkmale": [
+      { "name": "Todesexplosion", "text": "Der Mephit explodiert, wenn er stirbt. *Geschicklichkeitsrettungswurf:* SG 11, jede Kreatur in einer 5-Fuß-Ausstrahlung, die vom Mephit ausgeht. *Fehlschlag:* 7 (2W6) Feuerschaden. *Erfolg:* halber Schaden." }
+    ],
+    "aktionen": [
+      { "name": "Klaue", "text": "*Nahkampfangriffswurf:* +3, Reichweite 5 ft. *Treffer:* 3 (1W4 + 1) Hiebschaden plus 3 (1W6) Feuerschaden.",
+        "angriff": { "art": "nah", "bonus": 3, "reichweite": 5, "schaden": "3 (1W4 + 1) Hieb + 3 (1W6) Feuer" } },
+      { "name": "Feueratem (Aufladung 6)", "text": "*Geschicklichkeitsrettungswurf:* SG 11, jede Kreatur in einem 15-Fuß-Kegel. *Fehlschlag:* 7 (2W6) Feuerschaden. *Erfolg:* halber Schaden." }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "scout", "name": "Kundschafter", "en": "Scout",
+    "typ": "humanoide", "groessen": ["mittelgross", "klein"],
+    "groesse": "Mittelgroß oder klein", "kreaturtyp": "Humanoide", "gesinnung": "neutral",
+    "rk": 13, "rkText": "", "tp": 16, "tpFormel": "3W8 + 3", "bewegung": "30 ft", "initiative": 2,
+    "attribute": { "st": 11, "ge": 14, "ko": 12, "in": 11, "we": 13, "ch": 11 },
+    "rettungswuerfe": [], "fertigkeiten": { "naturkunde": 2, "wahrnehmung": 2, "heimlichkeit": 2, "ueberleben": 2 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "", "sprachen": "Gemeinsprache und eine weitere Sprache", "hg": "1/2",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Kundschafter führt zwei Angriffe aus, wobei er Kurzschwert und Langbogen beliebig kombinieren kann." },
+      { "name": "Kurzschwert", "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. *Treffer:* 5 (1W6 + 2) Stichschaden.",
+        "angriff": { "art": "nah", "bonus": 4, "reichweite": 5, "schaden": "5 (1W6 + 2) Stich" } },
+      { "name": "Langbogen", "text": "*Fernkampfangriffswurf:* +4, Reichweite 150/600 ft. *Treffer:* 6 (1W8 + 2) Stichschaden.",
+        "angriff": { "art": "fern", "bonus": 4, "fern": 150, "fernMax": 600, "schaden": "6 (1W8 + 2) Stich" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "troll-limb", "name": "Trollglied", "en": "Troll Limb",
+    "typ": "riese", "groessen": ["klein"],
+    "groesse": "Klein", "kreaturtyp": "Riese", "gesinnung": "chaotisch böse",
+    "rk": 13, "rkText": "", "tp": 14, "tpFormel": "4W6", "bewegung": "20 ft", "initiative": 1,
+    "attribute": { "st": 18, "ge": 12, "ko": 10, "in": 1, "we": 9, "ch": 1 },
+    "rettungswuerfe": [], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "keine", "hg": "1/2",
+    "merkmale": [
+      { "name": "Regeneration", "text": "Das Glied erhält zu Beginn jedes seiner Züge 5 Trefferpunkte zurück. Erleidet es Säure- oder Feuerschaden, wirkt dieses Merkmal in seinem nächsten Zug nicht. Das Glied stirbt nur, wenn es seinen Zug mit 0 Trefferpunkten beginnt und sich nicht regeneriert." },
+      { "name": "Trollbrut", "text": "Das Glied verfügt auf unheimliche Weise über dieselben Sinne wie ein ganzer Troll. Wird es nicht innerhalb von 24 Stunden vernichtet, würfle 1W12. Bei einer 12 wächst es zu einem *Troll* heran, andernfalls verdorrt es." }
+    ],
+    "aktionen": [
+      { "name": "Zerfleischen", "text": "*Nahkampfangriffswurf:* +6, Reichweite 5 ft. *Treffer:* 9 (2W4 + 4) Hiebschaden.",
+        "angriff": { "art": "nah", "bonus": 6, "reichweite": 5, "schaden": "9 (2W4 + 4) Hieb" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "warhorse-skeleton", "name": "Schlachtross-Skelett", "en": "Warhorse Skeleton",
+    "typ": "untoter", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Untoter", "gesinnung": "rechtschaffen böse",
+    "rk": 13, "rkText": "", "tp": 22, "tpFormel": "3W10 + 6", "bewegung": "60 ft", "initiative": 1,
+    "attribute": { "st": 18, "ge": 12, "ko": 15, "in": 2, "we": 8, "ch": 5 },
+    "rettungswuerfe": [], "fertigkeiten": {},
+    "anfaelligkeiten": "Wucht", "resistenzen": "", "immunitaeten": "Gift", "zustandsimmunitaeten": "Erschöpfung, vergiftet",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "keine", "hg": "1/2",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Hufe", "text": "*Nahkampfangriffswurf:* +6, Reichweite 5 ft. *Treffer:* 7 (1W6 + 4) Wuchtschaden. Ist das Ziel eine große oder kleinere Kreatur und hat sich das Skelett unmittelbar vor dem Treffer mindestens 20 Fuß geradlinig auf sie zubewegt, hat das Ziel den Zustand *Liegend*.",
+        "angriff": { "art": "nah", "bonus": 6, "reichweite": 5, "schaden": "7 (1W6 + 4) Wucht" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "ankheg", "name": "Ankheg", "en": "Ankheg",
+    "typ": "monstrositaet", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Monstrosität", "gesinnung": "ohne Gesinnung",
+    "rk": 14, "rkText": "", "tp": 45, "tpFormel": "6W10 + 12", "bewegung": "30 ft, Graben 10 ft", "initiative": 0,
+    "attribute": { "st": 17, "ge": 11, "ko": 14, "in": 1, "we": 13, "ch": 6 },
+    "rettungswuerfe": [], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft, Erschütterungssinn 60 ft", "sprachen": "keine", "hg": "2",
+    "merkmale": [
+      { "name": "Tunnelgräber", "text": "Der Ankheg kann mit der Hälfte seiner Grabbewegungsrate durch massiven Fels graben und hinterlässt dabei einen Tunnel mit 10 Fuß Durchmesser." }
+    ],
+    "aktionen": [
+      { "name": "Biss", "text": "*Nahkampfangriffswurf:* +5 (mit Vorteil, wenn das Ziel vom Ankheg gepackt ist), Reichweite 5 ft. *Treffer:* 10 (2W6 + 3) Hiebschaden plus 3 (1W6) Säureschaden. Ist das Ziel eine große oder kleinere Kreatur, hat es den Zustand *Gepackt* (Befreiungs-SG 13).",
+        "angriff": { "art": "nah", "bonus": 5, "reichweite": 5, "schaden": "10 (2W6 + 3) Hieb + 3 (1W6) Säure" } },
+      { "name": "Säurespritzer (Aufladung 6)", "text": "*Geschicklichkeitsrettungswurf:* SG 12, jede Kreatur in einer Linie von 30 Fuß Länge und 5 Fuß Breite. *Fehlschlag:* 14 (4W6) Säureschaden. *Erfolg:* halber Schaden." }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "berserker", "name": "Berserker", "en": "Berserker",
+    "typ": "humanoide", "groessen": ["mittelgross", "klein"],
+    "groesse": "Mittelgroß oder klein", "kreaturtyp": "Humanoide", "gesinnung": "neutral",
+    "rk": 13, "rkText": "", "tp": 67, "tpFormel": "9W8 + 27", "bewegung": "30 ft", "initiative": 1,
+    "attribute": { "st": 16, "ge": 12, "ko": 17, "in": 9, "we": 11, "ch": 9 },
+    "rettungswuerfe": [], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "", "sprachen": "Gemeinsprache", "hg": "2",
+    "merkmale": [
+      { "name": "Blutrausch", "text": "Solange der Berserker *angeschlagen* ist (höchstens die Hälfte seiner Trefferpunkte), hat er Vorteil auf Angriffswürfe und Rettungswürfe." }
+    ],
+    "aktionen": [
+      { "name": "Zweihandaxt", "text": "*Nahkampfangriffswurf:* +5, Reichweite 5 ft. *Treffer:* 9 (1W12 + 3) Hiebschaden.",
+        "angriff": { "art": "nah", "bonus": 5, "reichweite": 5, "schaden": "9 (1W12 + 3) Hieb" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "bronze-dragon-wyrmling", "name": "Bronzedrachen-Nestling", "en": "Bronze Dragon Wyrmling",
+    "typ": "drache", "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Drache (metallisch)", "gesinnung": "rechtschaffen gut",
+    "rk": 15, "rkText": "", "tp": 39, "tpFormel": "6W8 + 12", "bewegung": "30 ft, Fliegen 60 ft, Schwimmen 30 ft", "initiative": 2,
+    "attribute": { "st": 17, "ge": 10, "ko": 15, "in": 12, "we": 11, "ch": 15 },
+    "rettungswuerfe": ["ge", "we"], "fertigkeiten": { "wahrnehmung": 2, "heimlichkeit": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "Blitz", "zustandsimmunitaeten": "",
+    "sinne": "Blindsicht 10 ft, Dunkelsicht 60 ft", "sprachen": "Drakonisch", "hg": "2",
+    "merkmale": [
+      { "name": "Amphibisch", "text": "Der Drache kann Luft und Wasser atmen." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Drache führt zwei Angriffe mit Zerfleischen aus." },
+      { "name": "Zerfleischen", "text": "*Nahkampfangriffswurf:* +5, Reichweite 5 ft. *Treffer:* 8 (1W10 + 3) Hiebschaden.",
+        "angriff": { "art": "nah", "bonus": 5, "reichweite": 5, "schaden": "8 (1W10 + 3) Hieb" } },
+      { "name": "Blitzatem (Aufladung 5–6)", "text": "*Geschicklichkeitsrettungswurf:* SG 12, jede Kreatur in einer Linie von 40 Fuß Länge und 5 Fuß Breite. *Fehlschlag:* 16 (3W10) Blitzschaden. *Erfolg:* halber Schaden." },
+      { "name": "Abstoßungsatem", "text": "*Stärkerettungswurf:* SG 12, jede Kreatur in einem 30-Fuß-Kegel. *Fehlschlag:* Das Ziel wird bis zu 30 Fuß geradlinig vom Drachen weggestoßen und hat den Zustand *Liegend*." }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  }
+]

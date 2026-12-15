@@ -1,0 +1,148 @@
+[
+  {
+    "id": "mass-suggestion",
+    "name": "Massen-Einflüsterung",
+    "en": "Mass Suggestion",
+    "grad": 6,
+    "schule": "verzauberung",
+    "klassen": [
+      "barde",
+      "zauberer",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 60
+    },
+    "ziele": 12,
+    "zielArt": "kreatur",
+    "rettungswurf": "we",
+    "skalierung": {
+      "art": "grad",
+      "text": "Die Wirkungsdauer verlängert sich mit einem Zauberplatz des 7. Grades auf 10 Tage, des 8. Grades auf 30 Tage und des 9. Grades auf 366 Tage."
+    },
+    "konzentration": false,
+    "dauer": "24 Stunden",
+    "komponenten": {
+      "v": true,
+      "g": false,
+      "m": "eine Schlangenzunge"
+    },
+    "text": "Du schlägst bis zu zwölf Kreaturen in Reichweite, die du sehen kannst und die dich hören und verstehen können, ein bestimmtes Vorgehen vor. Der Vorschlag darf höchstens 25 Wörter lang sein. Er muss machbar klingen und darf nichts verlangen, das einem der Ziele oder dessen Verbündeten offensichtlich Schaden zufügen würde. Du könntest etwa sagen: „Geht die Straße hinunter ins Dorf und helft den Leuten dort bis Sonnenuntergang bei der Ernte.“ Oder: „Jetzt ist keine Zeit für Gewalt. Lasst die Waffen fallen und tanzt! Hört in einer Stunde damit auf.“\n\nJedes Ziel legt einen Weisheitsrettungswurf ab. Bei einem Fehlschlag erhält es für die Wirkungsdauer den Zustand *Bezaubert* oder bis du oder deine Verbündeten ihm Schaden zufügen. Jedes bezauberte Ziel verfolgt den Vorschlag nach besten Kräften. Die vorgeschlagene Tätigkeit kann die gesamte Wirkungsdauer anhalten; lässt sie sich schneller erledigen, endet der Zauber für ein Ziel, sobald es sie abgeschlossen hat.\n\n**Mit einem höheren Zauberplatz:** Die Wirkungsdauer verlängert sich mit einem Zauberplatz des 7. Grades auf 10 Tage, des 8. Grades auf 30 Tage und des 9. Grades auf 366 Tage."
+  },
+  {
+    "id": "maze",
+    "name": "Labyrinth",
+    "en": "Maze",
+    "grad": 8,
+    "schule": "beschwoerung",
+    "klassen": [
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 60
+    },
+    "ziele": 1,
+    "zielArt": "kreatur",
+    "konzentration": true,
+    "dauer": "bis zu 10 Minuten",
+    "komponenten": {
+      "v": true,
+      "g": true
+    },
+    "text": "Du verbannst eine Kreatur in Reichweite, die du sehen kannst, in eine Halbebene voller verschlungener Gänge. Das Ziel bleibt dort für die Wirkungsdauer oder bis es aus dem Labyrinth entkommt.\n\nDas Ziel kann die Aktion Studieren ausführen, um einen Ausweg zu suchen. Dabei legt es einen Intelligenzwurf (Nachforschungen) gegen SG 20 ab. Gelingt er, entkommt es, und der Zauber endet.\n\nEndet der Zauber, taucht das Ziel wieder in dem Feld auf, das es verlassen hat, oder, falls dieses besetzt ist, im nächstgelegenen freien Feld."
+  },
+  {
+    "id": "meld-into-stone",
+    "name": "Mit Stein verschmelzen",
+    "en": "Meld into Stone",
+    "grad": 3,
+    "schule": "verwandlung",
+    "klassen": [
+      "kleriker",
+      "druide",
+      "waldlaeufer"
+    ],
+    "ritual": true,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "beruehrung"
+    },
+    "zielArt": "selbst",
+    "konzentration": false,
+    "dauer": "8 Stunden",
+    "komponenten": {
+      "v": true,
+      "g": true
+    },
+    "text": "Du trittst in einen Gegenstand oder eine Fläche aus Stein, die groß genug ist, um deinen ganzen Körper aufzunehmen, und verschmilzt für die Wirkungsdauer samt deiner Ausrüstung mit dem Stein. Dazu musst du den Stein berühren. Von dir bleibt nichts sichtbar oder auf andere Weise mit nichtmagischen Sinnen wahrnehmbar.\n\nSolange du mit dem Stein verschmolzen bist, siehst du nicht, was draußen geschieht, und Weisheitswürfe (Wahrnehmung), um Geräusche außerhalb zu hören, legst du mit Nachteil ab. Du behältst ein Gespür für die vergehende Zeit und kannst Zauber auf dich selbst wirken, während du im Stein steckst. Mit 5 Fuß Bewegung kannst du den Stein dort verlassen, wo du eingetreten bist; damit endet der Zauber. Ansonsten kannst du dich nicht bewegen.\n\nKleinere Beschädigungen am Stein schaden dir nicht. Wird er jedoch teilweise zerstört oder so verformt, dass du nicht mehr hineinpasst, wirst du hinausgestoßen und erleidest 6W6 Energieschaden. Wird der Stein vollständig zerstört oder in einen anderen Stoff verwandelt, wirst du hinausgestoßen und erleidest 50 Energieschaden. Wirst du hinausgestoßen, landest du im freien Feld, das deinem ursprünglichen Eintrittspunkt am nächsten liegt, und hast den Zustand *Liegend*."
+  },
+  {
+    "id": "mending",
+    "name": "Ausbessern",
+    "en": "Mending",
+    "grad": 0,
+    "schule": "verwandlung",
+    "klassen": [
+      "barde",
+      "kleriker",
+      "druide",
+      "zauberer",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "1 Minute",
+    "zeitArt": "laenger",
+    "reichweite": {
+      "art": "beruehrung"
+    },
+    "ziele": 1,
+    "zielArt": "gegenstand",
+    "konzentration": false,
+    "dauer": "Sofort",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "zwei Magnetsteine"
+    },
+    "text": "Dieser Zauber behebt einen einzelnen Bruch oder Riss an einem Gegenstand, den du berührst – etwa ein gesprungenes Kettenglied, die zwei Hälften eines zerbrochenen Schlüssels, einen zerrissenen Umhang oder einen undichten Weinschlauch. Ist der Schaden in keiner Richtung größer als 1 Fuß, reparierst du ihn, ohne dass eine Spur davon zurückbleibt.\n\nDer Zauber kann einen magischen Gegenstand körperlich instand setzen, ihm aber keine verlorene Magie zurückgeben."
+  },
+  {
+    "id": "message",
+    "name": "Nachricht",
+    "en": "Message",
+    "grad": 0,
+    "schule": "verwandlung",
+    "klassen": [
+      "barde",
+      "druide",
+      "zauberer",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 120
+    },
+    "ziele": 1,
+    "zielArt": "kreatur",
+    "konzentration": false,
+    "dauer": "1 Runde",
+    "komponenten": {
+      "v": false,
+      "g": true,
+      "m": "ein Kupferdraht"
+    },
+    "text": "Du zeigst auf eine Kreatur in Reichweite und flüsterst eine Nachricht. Nur das Ziel hört sie und kann flüsternd antworten, sodass allein du die Antwort hörst.\n\nDu kannst den Zauber durch feste Gegenstände hindurch wirken, wenn du das Ziel kennst und weißt, dass es sich hinter der Barriere befindet. Magische Stille, 1 Fuß Stein, Metall oder Holz oder eine dünne Bleischicht blockieren den Zauber."
+  }
+]

@@ -1,0 +1,171 @@
+[
+  {
+    "id": "sphinx-of-lore", "name": "Sphinx des Wissens", "en": "Sphinx of Lore",
+    "typ": "himmlischer", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Himmlischer", "gesinnung": "rechtschaffen neutral",
+    "rk": 17, "rkText": "", "tp": 170, "tpFormel": "20W10 + 60", "bewegung": "40 ft, Fliegen 60 ft", "initiative": 10,
+    "attribute": { "st": 18, "ge": 15, "ko": 16, "in": 18, "we": 18, "ch": 18 },
+    "rettungswuerfe": [], "fertigkeiten": { "arkane": 2, "geschichte": 2, "wahrnehmung": 1, "religion": 2 },
+    "anfaelligkeiten": "", "resistenzen": "nekrotisch, gleißend", "immunitaeten": "psychisch", "zustandsimmunitaeten": "bezaubert, verängstigt",
+    "sinne": "Wahrsicht 120 ft", "sprachen": "Celestisch, Gemeinsprache", "hg": "11",
+    "merkmale": [
+      { "name": "Undurchschaubar", "text": "Keine Magie kann die Sphinx ohne ihre Erlaubnis aus der Ferne beobachten oder ihre Gedanken wahrnehmen. Weisheitswürfe (Motiv erkennen), um ihre Absichten oder Aufrichtigkeit zu ergründen, erfolgen mit Nachteil." },
+      { "name": "Legendäre Resistenz (3/Tag, im Hort 4/Tag)", "text": "Misslingt der Sphinx ein Rettungswurf, kann sie stattdessen einen Erfolg wählen." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Die Sphinx führt drei Klauenangriffe aus." },
+      { "name": "Klaue", "text": "*Nahkampfangriffswurf:* +8, Reichweite 5 ft. *Treffer:* 14 (3W6 + 4) Hiebschaden.",
+        "angriff": { "art": "nah", "bonus": 8, "reichweite": 5, "schaden": "14 (3W6 + 4) Hieb" } },
+      { "name": "Geistzerreißendes Brüllen (Aufladung 5–6)", "text": "*Weisheitsrettungswurf:* SG 16, jeder Feind in einer 300-Fuß-Ausstrahlung, die von der Sphinx ausgeht. *Fehlschlag:* 35 (10W6) psychischer Schaden, und das Ziel ist bis zum Beginn des nächsten Zuges der Sphinx kampfunfähig." },
+      { "name": "Zauberwirken", "text": "Die Sphinx wirkt einen der folgenden Zauber. Materialkomponenten sind nicht nötig; Zauberattribut ist Intelligenz (Zauberrettungswurf-SG 16):\n**Beliebig oft:** *Magie entdecken*, *Identifizieren*, *Magierhand*, *Kleine Illusion*, *Taschenspielerei*\n**Je 1/Tag:** *Magie bannen*, *Legendenkunde*, *Gegenstand aufspüren*, *Ebenenwechsel*, *Fluch brechen*, *Zungen*" }
+    ],
+    "bonusaktionen": [], "reaktionen": [],
+    "legendaerAnzahl": 3,
+    "legendaerText": "Legendäre Aktionen: 3 (im Hort 4). Direkt nach dem Zug einer anderen Kreatur kann die Sphinx eine Option ausgeben; zu Beginn ihres Zuges hat sie alle wieder.",
+    "legendaer": [
+      { "name": "Arkanes Pirschen", "text": "Die Sphinx teleportiert sich bis zu 30 Fuß weit in einen freien Bereich, den sie sehen kann, und führt einen Klauenangriff aus." },
+      { "name": "Last der Jahre", "text": "*Konstitutionsrettungswurf:* SG 16, eine Kreatur, die die Sphinx sehen kann, in 120 ft Entfernung. *Fehlschlag:* Das Ziel erhält 1 Stufe Erschöpfung. Solange es Erschöpfungsstufen hat, wirkt es 3W10 Jahre älter. *Fehlschlag oder Erfolg:* Die Sphinx kann diese Aktion erst zu Beginn ihres nächsten Zuges erneut einsetzen." }
+    ],
+    "text": ""
+  },
+  {
+    "id": "marilith", "name": "Marilith", "en": "Marilith",
+    "typ": "unhold", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Unhold (Dämon)", "gesinnung": "chaotisch böse",
+    "rk": 16, "rkText": "", "tp": 220, "tpFormel": "21W10 + 105", "bewegung": "40 ft, Klettern 40 ft", "initiative": 10,
+    "attribute": { "st": 18, "ge": 20, "ko": 20, "in": 18, "we": 16, "ch": 20 },
+    "rettungswuerfe": ["st", "ko", "we", "ch"], "fertigkeiten": { "wahrnehmung": 1 },
+    "anfaelligkeiten": "", "resistenzen": "Kälte, Feuer, Blitz", "immunitaeten": "Gift", "zustandsimmunitaeten": "vergiftet",
+    "sinne": "Wahrsicht 120 ft", "sprachen": "Abyssisch, Telepathie 120 ft", "hg": "16",
+    "merkmale": [
+      { "name": "Dämonische Wiederkehr", "text": "Stirbt die Marilith außerhalb des Abyss, löst sich ihr Körper in Ichor auf, und sie erhält sofort einen neuen Körper: Sie kehrt mit allen Trefferpunkten irgendwo im Abyss zurück." },
+      { "name": "Magieresistenz", "text": "Die Marilith hat Vorteil auf Rettungswürfe gegen Zauber und andere magische Effekte." },
+      { "name": "Reaktionsschnell", "text": "Die Marilith kann in jedem Zug eines Kampfes eine Reaktion ausführen." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Die Marilith führt sechs Angriffe mit Paktklinge aus und setzt Umschlingen ein." },
+      { "name": "Paktklinge", "text": "*Nahkampfangriffswurf:* +10, Reichweite 5 ft. *Treffer:* 10 (1W10 + 5) Hiebschaden plus 7 (2W6) nekrotischer Schaden.",
+        "angriff": { "art": "nah", "bonus": 10, "reichweite": 5, "schaden": "10 (1W10 + 5) Hieb + 7 (2W6) nekrotisch" } },
+      { "name": "Umschlingen", "text": "*Stärkerettungswurf:* SG 17, eine mittelgroße oder kleinere Kreatur, die die Marilith sehen kann, in 5 ft Entfernung. *Fehlschlag:* 15 (2W10 + 4) Wuchtschaden. Das Ziel ist gepackt (Befreiungs-SG 14) und bis zum Ende des Haltegriffs festgesetzt." }
+    ],
+    "bonusaktionen": [
+      { "name": "Teleportieren (Aufladung 5–6)", "text": "Die Marilith teleportiert sich bis zu 120 Fuß weit in einen freien Bereich, den sie sehen kann." }
+    ],
+    "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "purple-worm", "name": "Purpurwurm", "en": "Purple Worm",
+    "typ": "monstrositaet", "groessen": ["gigantisch"],
+    "groesse": "Gigantisch", "kreaturtyp": "Monstrosität", "gesinnung": "ohne Gesinnung",
+    "rk": 18, "rkText": "", "tp": 247, "tpFormel": "15W20 + 90", "bewegung": "50 ft, Graben 50 ft", "initiative": 3,
+    "attribute": { "st": 28, "ge": 7, "ko": 22, "in": 1, "we": 8, "ch": 4 },
+    "rettungswuerfe": ["ko", "we"], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Blindsicht 30 ft, Erschütterungssinn 60 ft", "sprachen": "keine", "hg": "15",
+    "merkmale": [
+      { "name": "Tunnelgräber", "text": "Der Wurm kann sich mit der Hälfte seiner Grabbewegung durch massiven Fels graben und hinterlässt dabei einen Tunnel mit 10 Fuß Durchmesser." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Wurm führt einen Biss- und einen Schwanzstachelangriff aus." },
+      { "name": "Biss", "text": "*Nahkampfangriffswurf:* +14, Reichweite 10 ft. *Treffer:* 22 (3W8 + 9) Stichschaden. Ist das Ziel eine große oder kleinere Kreatur, ist es gepackt (Befreiungs-SG 19) und bis zum Ende des Haltegriffs festgesetzt.",
+        "angriff": { "art": "nah", "bonus": 14, "reichweite": 10, "schaden": "22 (3W8 + 9) Stich" } },
+      { "name": "Schwanzstachel", "text": "*Nahkampfangriffswurf:* +14, Reichweite 10 ft. *Treffer:* 16 (2W6 + 9) Stichschaden plus 35 (10W6) Giftschaden.",
+        "angriff": { "art": "nah", "bonus": 14, "reichweite": 10, "schaden": "16 (2W6 + 9) Stich + 35 (10W6) Gift" } }
+    ],
+    "bonusaktionen": [
+      { "name": "Verschlucken", "text": "*Stärkerettungswurf:* SG 19, eine große oder kleinere Kreatur, die vom Wurm gepackt ist (er kann bis zu drei Kreaturen gleichzeitig verschluckt halten). *Fehlschlag:* Das Ziel wird vom Wurm verschluckt, und der Zustand Gepackt endet. Eine verschluckte Kreatur ist blind und festgesetzt, hat volle Deckung gegen Angriffe und andere Effekte von außerhalb des Wurms und erleidet zu Beginn jedes Zuges des Wurms 17 (5W6) Säureschaden.\nErleidet der Wurm in einem einzigen Zug 30 oder mehr Schaden von Kreaturen in seinem Inneren, muss ihm am Ende dieses Zuges ein Konstitutionsrettungswurf gegen SG 21 gelingen. Andernfalls würgt er alle verschluckten Kreaturen wieder hervor; sie landen liegend in Bereichen in höchstens 5 ft Entfernung zum Wurm. Stirbt der Wurm, sind verschluckte Kreaturen nicht mehr festgesetzt und können mit 20 Fuß Bewegung aus dem Kadaver entkommen, wobei sie liegend herauskommen." }
+    ],
+    "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "adult-green-dragon", "name": "Ausgewachsener Grüner Drache", "en": "Adult Green Dragon",
+    "typ": "drache", "groessen": ["riesig"],
+    "groesse": "Riesig", "kreaturtyp": "Drache (chromatisch)", "gesinnung": "rechtschaffen böse",
+    "rk": 19, "rkText": "", "tp": 207, "tpFormel": "18W12 + 90", "bewegung": "40 ft, Fliegen 80 ft, Schwimmen 40 ft", "initiative": 11,
+    "attribute": { "st": 23, "ge": 12, "ko": 21, "in": 18, "we": 15, "ch": 18 },
+    "rettungswuerfe": ["ge", "we"], "fertigkeiten": { "taeuschen": 1, "wahrnehmung": 2, "ueberzeugen": 1, "heimlichkeit": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "Gift", "zustandsimmunitaeten": "vergiftet",
+    "sinne": "Blindsicht 60 ft, Dunkelsicht 120 ft", "sprachen": "Gemeinsprache, Drakonisch", "hg": "15",
+    "merkmale": [
+      { "name": "Amphibisch", "text": "Der Drache kann Luft und Wasser atmen." },
+      { "name": "Legendäre Resistenz (3/Tag, im Hort 4/Tag)", "text": "Misslingt dem Drachen ein Rettungswurf, kann er stattdessen einen Erfolg wählen." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Drache führt drei Zerfleischen-Angriffe aus. Einen Angriff kann er durch Zauberwirken ersetzen, um *Gedankenstachel* (Fassung des 3. Grades) zu wirken." },
+      { "name": "Zerfleischen", "text": "*Nahkampfangriffswurf:* +11, Reichweite 10 ft. *Treffer:* 15 (2W8 + 6) Hiebschaden plus 7 (2W6) Giftschaden.",
+        "angriff": { "art": "nah", "bonus": 11, "reichweite": 10, "schaden": "15 (2W8 + 6) Hieb + 7 (2W6) Gift" } },
+      { "name": "Giftodem (Aufladung 5–6)", "text": "*Konstitutionsrettungswurf:* SG 18, jede Kreatur in einem 60-Fuß-Kegel. *Fehlschlag:* 56 (16W6) Giftschaden. *Erfolg:* halber Schaden." },
+      { "name": "Zauberwirken", "text": "Der Drache wirkt einen der folgenden Zauber. Materialkomponenten sind nicht nötig; Zauberattribut ist Charisma (Zauberrettungswurf-SG 17):\n**Beliebig oft:** *Magie entdecken*, *Gedankenstachel*\n**Je 1/Tag:** *Geas*" }
+    ],
+    "bonusaktionen": [], "reaktionen": [],
+    "legendaerAnzahl": 3,
+    "legendaerText": "Legendäre Aktionen: 3 (im Hort 4). Direkt nach dem Zug einer anderen Kreatur kann der Drache eine Option ausgeben; zu Beginn seines Zuges hat er alle wieder.",
+    "legendaer": [
+      { "name": "Geistiger Übergriff", "text": "Der Drache wirkt per Zauberwirken *Gedankenstachel* (Fassung des 3. Grades)." },
+      { "name": "Giftiger Dunst", "text": "*Konstitutionsrettungswurf:* SG 17, jede Kreatur in einer Kugel mit 20 Fuß Radius um einen Punkt, den der Drache sehen kann, in 90 ft Entfernung. *Fehlschlag:* 7 (2W6) Giftschaden, und das Ziel hat bis zum Ende seines nächsten Zuges einen Malus von -2 auf die RK. *Fehlschlag oder Erfolg:* Der Drache kann diese Aktion erst zu Beginn seines nächsten Zuges erneut einsetzen." },
+      { "name": "Anspringen", "text": "Der Drache bewegt sich bis zur Hälfte seiner Bewegungsrate und führt einen Zerfleischen-Angriff aus." }
+    ],
+    "text": ""
+  },
+  {
+    "id": "ancient-brass-dragon", "name": "Uralter Messingdrache", "en": "Ancient Brass Dragon",
+    "typ": "drache", "groessen": ["gigantisch"],
+    "groesse": "Gigantisch", "kreaturtyp": "Drache (metallisch)", "gesinnung": "chaotisch gut",
+    "rk": 20, "rkText": "", "tp": 332, "tpFormel": "19W20 + 133", "bewegung": "40 ft, Graben 40 ft, Fliegen 80 ft", "initiative": 12,
+    "attribute": { "st": 27, "ge": 10, "ko": 25, "in": 16, "we": 15, "ch": 22 },
+    "rettungswuerfe": ["ge", "we"], "fertigkeiten": { "geschichte": 1, "wahrnehmung": 2, "ueberzeugen": 1, "heimlichkeit": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "Feuer", "zustandsimmunitaeten": "",
+    "sinne": "Blindsicht 60 ft, Dunkelsicht 120 ft", "sprachen": "Gemeinsprache, Drakonisch", "hg": "20",
+    "merkmale": [
+      { "name": "Legendäre Resistenz (4/Tag, im Hort 5/Tag)", "text": "Misslingt dem Drachen ein Rettungswurf, kann er stattdessen einen Erfolg wählen." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Drache führt drei Zerfleischen-Angriffe aus. Einen Angriff kann er ersetzen durch (A) Schlafodem oder (B) Zauberwirken, um *Sengender Strahl* (Fassung des 3. Grades) zu wirken." },
+      { "name": "Zerfleischen", "text": "*Nahkampfangriffswurf:* +14, Reichweite 15 ft. *Treffer:* 19 (2W10 + 8) Hiebschaden plus 7 (2W6) Feuerschaden.",
+        "angriff": { "art": "nah", "bonus": 14, "reichweite": 15, "schaden": "19 (2W10 + 8) Hieb + 7 (2W6) Feuer" } },
+      { "name": "Feuerodem (Aufladung 5–6)", "text": "*Geschicklichkeitsrettungswurf:* SG 21, jede Kreatur in einer Linie von 90 Fuß Länge und 5 Fuß Breite. *Fehlschlag:* 58 (13W8) Feuerschaden. *Erfolg:* halber Schaden." },
+      { "name": "Schlafodem", "text": "*Konstitutionsrettungswurf:* SG 21, jede Kreatur in einem 90-Fuß-Kegel. *Fehlschlag:* Das Ziel ist bis zum Ende seines nächsten Zuges kampfunfähig und wiederholt dann den Rettungswurf. *Zweiter Fehlschlag:* Das Ziel ist 10 Minuten lang bewusstlos. Der Effekt endet für das Ziel, wenn es Schaden nimmt oder eine Kreatur in 5 ft Entfernung eine Aktion aufwendet, um es zu wecken." },
+      { "name": "Zauberwirken", "text": "Der Drache wirkt einen der folgenden Zauber. Materialkomponenten sind nicht nötig; Zauberattribut ist Charisma (Zauberrettungswurf-SG 20):\n**Beliebig oft:** *Magie entdecken*, *Kleine Illusion*, *Sengender Strahl*, *Gestaltwandel*, *Mit Tieren sprechen*\n**Je 1/Tag:** *Wetterkontrolle*, *Gedanken wahrnehmen*" }
+    ],
+    "bonusaktionen": [], "reaktionen": [],
+    "legendaerAnzahl": 3,
+    "legendaerText": "Legendäre Aktionen: 3 (im Hort 4). Direkt nach dem Zug einer anderen Kreatur kann der Drache eine Option ausgeben; zu Beginn seines Zuges hat er alle wieder.",
+    "legendaer": [
+      { "name": "Flammendes Licht", "text": "Der Drache wirkt per Zauberwirken *Sengender Strahl* (Fassung des 3. Grades)." },
+      { "name": "Anspringen", "text": "Der Drache bewegt sich bis zur Hälfte seiner Bewegungsrate und führt einen Zerfleischen-Angriff aus." },
+      { "name": "Sengender Sand", "text": "*Geschicklichkeitsrettungswurf:* SG 20, eine Kreatur, die der Drache sehen kann, in 120 ft Entfernung. *Fehlschlag:* 36 (8W8) Feuerschaden, und die Bewegungsrate des Ziels ist bis zum Ende seines nächsten Zuges halbiert. *Fehlschlag oder Erfolg:* Der Drache kann diese Aktion erst zu Beginn seines nächsten Zuges erneut einsetzen." }
+    ],
+    "text": ""
+  },
+  {
+    "id": "ancient-white-dragon", "name": "Uralter Weißer Drache", "en": "Ancient White Dragon",
+    "typ": "drache", "groessen": ["gigantisch"],
+    "groesse": "Gigantisch", "kreaturtyp": "Drache (chromatisch)", "gesinnung": "chaotisch böse",
+    "rk": 20, "rkText": "", "tp": 333, "tpFormel": "18W20 + 144", "bewegung": "40 ft, Graben 40 ft, Fliegen 80 ft, Schwimmen 40 ft", "initiative": 12,
+    "attribute": { "st": 26, "ge": 10, "ko": 26, "in": 10, "we": 13, "ch": 18 },
+    "rettungswuerfe": ["ge", "we"], "fertigkeiten": { "wahrnehmung": 2, "heimlichkeit": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "Kälte", "zustandsimmunitaeten": "",
+    "sinne": "Blindsicht 60 ft, Dunkelsicht 120 ft", "sprachen": "Gemeinsprache, Drakonisch", "hg": "20",
+    "merkmale": [
+      { "name": "Eislauf", "text": "Der Drache kann sich ohne Attributswurf über vereiste Flächen bewegen und sie erklimmen. Außerdem kostet ihn schwieriges Gelände aus Eis oder Schnee keine zusätzliche Bewegung." },
+      { "name": "Legendäre Resistenz (4/Tag, im Hort 5/Tag)", "text": "Misslingt dem Drachen ein Rettungswurf, kann er stattdessen einen Erfolg wählen." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Drache führt drei Zerfleischen-Angriffe aus." },
+      { "name": "Zerfleischen", "text": "*Nahkampfangriffswurf:* +14, Reichweite 15 ft. *Treffer:* 17 (2W8 + 8) Hiebschaden plus 7 (2W6) Kälteschaden.",
+        "angriff": { "art": "nah", "bonus": 14, "reichweite": 15, "schaden": "17 (2W8 + 8) Hieb + 7 (2W6) Kälte" } },
+      { "name": "Kälteodem (Aufladung 5–6)", "text": "*Konstitutionsrettungswurf:* SG 22, jede Kreatur in einem 90-Fuß-Kegel. *Fehlschlag:* 63 (14W8) Kälteschaden. *Erfolg:* halber Schaden." }
+    ],
+    "bonusaktionen": [], "reaktionen": [],
+    "legendaerAnzahl": 3,
+    "legendaerText": "Legendäre Aktionen: 3 (im Hort 4). Direkt nach dem Zug einer anderen Kreatur kann der Drache eine Option ausgeben; zu Beginn seines Zuges hat er alle wieder.",
+    "legendaer": [
+      { "name": "Frostexplosion", "text": "*Konstitutionsrettungswurf:* SG 20, jede Kreatur in einer Kugel mit 30 Fuß Radius um einen Punkt, den der Drache sehen kann, in 120 ft Entfernung. *Fehlschlag:* 14 (4W6) Kälteschaden, und die Bewegungsrate des Ziels ist bis zum Ende seines nächsten Zuges 0. *Fehlschlag oder Erfolg:* Der Drache kann diese Aktion erst zu Beginn seines nächsten Zuges erneut einsetzen." },
+      { "name": "Anspringen", "text": "Der Drache bewegt sich bis zur Hälfte seiner Bewegungsrate und führt einen Zerfleischen-Angriff aus." },
+      { "name": "Furchterregende Präsenz", "text": "Der Drache wirkt *Furcht*. Materialkomponenten sind nicht nötig; Zauberattribut ist Charisma (Zauberrettungswurf-SG 18). Er kann diese Aktion erst zu Beginn seines nächsten Zuges erneut einsetzen." }
+    ],
+    "text": ""
+  }
+]

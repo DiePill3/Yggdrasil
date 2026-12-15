@@ -1,0 +1,187 @@
+[
+  {
+    "id": "animated-flying-sword", "name": "Belebtes fliegendes Schwert", "en": "Animated Flying Sword",
+    "typ": "konstrukt", "groessen": ["klein"],
+    "groesse": "Klein", "kreaturtyp": "Konstrukt", "gesinnung": "ohne Gesinnung",
+    "rk": 17, "rkText": "", "tp": 14, "tpFormel": "4W6", "bewegung": "5 ft, Fliegen 50 ft (Schweben)", "initiative": 4,
+    "attribute": { "st": 12, "ge": 15, "ko": 11, "in": 1, "we": 5, "ch": 1 },
+    "rettungswuerfe": [], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "Gift, psychisch", "zustandsimmunitaeten": "bezaubert, taub, Erschöpfung, verängstigt, gelähmt, versteinert, vergiftet",
+    "sinne": "Blindsicht 60 ft", "sprachen": "keine", "hg": "1/4",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Hieb", "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. *Treffer:* 6 (1W8 + 2) Hiebschaden.",
+        "angriff": { "art": "nah", "bonus": 4, "reichweite": 5, "schaden": "6 (1W8 + 2) Hieb" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "axe-beak", "name": "Axtschnabel", "en": "Axe Beak",
+    "typ": "monstrositaet", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Monstrosität", "gesinnung": "ohne Gesinnung",
+    "rk": 11, "rkText": "", "tp": 19, "tpFormel": "3W10 + 3", "bewegung": "50 ft", "initiative": 1,
+    "attribute": { "st": 14, "ge": 12, "ko": 12, "in": 2, "we": 10, "ch": 5 },
+    "rettungswuerfe": [], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "", "sprachen": "keine", "hg": "1/4",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Schnabel", "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. *Treffer:* 5 (1W6 + 2) Hiebschaden.",
+        "angriff": { "art": "nah", "bonus": 4, "reichweite": 5, "schaden": "5 (1W6 + 2) Hieb" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "commoner", "name": "Bürger", "en": "Commoner",
+    "typ": "humanoide", "groessen": ["mittelgross", "klein"],
+    "groesse": "Mittelgroß oder klein", "kreaturtyp": "Humanoide", "gesinnung": "neutral",
+    "rk": 10, "rkText": "", "tp": 4, "tpFormel": "1W8", "bewegung": "30 ft", "initiative": 0,
+    "attribute": { "st": 10, "ge": 10, "ko": 10, "in": 10, "we": 10, "ch": 10 },
+    "rettungswuerfe": [], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "", "sprachen": "Gemeinsprache", "hg": "0",
+    "merkmale": [
+      { "name": "Ausbildung", "text": "Der Bürger ist in einer Fertigkeit nach Wahl der Spielleitung geübt und hat Vorteil auf jeden Attributswurf mit dieser Fertigkeit." }
+    ],
+    "aktionen": [
+      { "name": "Knüppel", "text": "*Nahkampfangriffswurf:* +2, Reichweite 5 ft. *Treffer:* 2 (1W4) Wuchtschaden.",
+        "angriff": { "art": "nah", "bonus": 2, "reichweite": 5, "schaden": "2 (1W4) Wucht" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "goblin-minion", "name": "Goblin-Handlanger", "en": "Goblin Minion",
+    "typ": "feenwesen", "groessen": ["klein"],
+    "groesse": "Klein", "kreaturtyp": "Feenwesen (Goblinoid)", "gesinnung": "chaotisch neutral",
+    "rk": 12, "rkText": "", "tp": 7, "tpFormel": "2W6", "bewegung": "30 ft", "initiative": 2,
+    "attribute": { "st": 8, "ge": 15, "ko": 10, "in": 10, "we": 8, "ch": 8 },
+    "rettungswuerfe": [], "fertigkeiten": { "heimlichkeit": 2 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "Gemeinsprache, Goblinisch", "hg": "1/8",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Dolch", "text": "*Nah- oder Fernkampfangriffswurf:* +4, Reichweite 5 ft oder 20/60 ft. *Treffer:* 4 (1W4 + 2) Stichschaden.",
+        "angriff": { "art": "nahfern", "bonus": 4, "reichweite": 5, "fern": 20, "fernMax": 60, "schaden": "4 (1W4 + 2) Stich" } }
+    ],
+    "bonusaktionen": [
+      { "name": "Flinke Flucht", "text": "Der Goblin führt die Aktion Rückzug oder Verstecken aus." }
+    ],
+    "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "grick", "name": "Grick", "en": "Grick",
+    "typ": "aberration", "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Aberration", "gesinnung": "ohne Gesinnung",
+    "rk": 14, "rkText": "", "tp": 54, "tpFormel": "12W8", "bewegung": "30 ft, Klettern 30 ft", "initiative": 2,
+    "attribute": { "st": 14, "ge": 14, "ko": 11, "in": 3, "we": 14, "ch": 5 },
+    "rettungswuerfe": [], "fertigkeiten": { "heimlichkeit": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "keine", "hg": "2",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Grick führt einen Angriff mit dem Schnabel und einen mit den Tentakeln aus." },
+      { "name": "Schnabel", "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. *Treffer:* 9 (2W6 + 2) Stichschaden.",
+        "angriff": { "art": "nah", "bonus": 4, "reichweite": 5, "schaden": "9 (2W6 + 2) Stich" } },
+      { "name": "Tentakel", "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. *Treffer:* 7 (1W10 + 2) Hiebschaden. Ist das Ziel mittelgroß oder kleiner, hat es den Zustand *Gepackt* (Entkommen-SG 12), gehalten von allen vier Tentakeln.",
+        "angriff": { "art": "nah", "bonus": 4, "reichweite": 5, "schaden": "7 (1W10 + 2) Hieb" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "harpy", "name": "Harpyie", "en": "Harpy",
+    "typ": "monstrositaet", "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Monstrosität", "gesinnung": "chaotisch böse",
+    "rk": 11, "rkText": "", "tp": 38, "tpFormel": "7W8 + 7", "bewegung": "20 ft, Fliegen 40 ft", "initiative": 1,
+    "attribute": { "st": 12, "ge": 13, "ko": 12, "in": 7, "we": 10, "ch": 13 },
+    "rettungswuerfe": [], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "", "sprachen": "Gemeinsprache", "hg": "1",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Klaue", "text": "*Nahkampfangriffswurf:* +3, Reichweite 5 ft. *Treffer:* 6 (2W4 + 1) Hiebschaden.",
+        "angriff": { "art": "nah", "bonus": 3, "reichweite": 5, "schaden": "6 (2W4 + 1) Hieb" } },
+      { "name": "Lockgesang", "text": "Die Harpyie singt eine magische Melodie, die anhält, bis ihre Konzentration darauf endet.\n*Weisheitsrettungswurf:* SG 11, jeder Humanoide und jeder Riese in einer 300-Fuß-Ausstrahlung, die von der Harpyie ausgeht, wenn das Lied beginnt. *Fehlschlag:* Das Ziel hat den Zustand *Bezaubert*, bis das Lied endet, und wiederholt den Rettungswurf am Ende jedes seiner Züge. Solange es bezaubert ist, hat das Ziel den Zustand *Kampfunfähig* und ignoriert den Lockgesang anderer Harpyien. Ist das Ziel mehr als 5 ft von der Harpyie entfernt, bewegt es sich in seinem Zug auf dem direktesten Weg auf sie zu und versucht, auf 5 ft an sie heranzukommen. Gelegenheitsangriffe vermeidet es dabei nicht; bevor es sich in gefährliches Gelände (etwa Lava oder eine Grube) bewegt und jedes Mal, wenn es von etwas anderem als der Harpyie Schaden erleidet, wiederholt das Ziel den Rettungswurf. *Erfolg:* Das Ziel ist 24 Stunden lang immun gegen den Lockgesang dieser Harpyie." }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "homunculus", "name": "Homunkulus", "en": "Homunculus",
+    "typ": "konstrukt", "groessen": ["winzig"],
+    "groesse": "Winzig", "kreaturtyp": "Konstrukt", "gesinnung": "neutral",
+    "rk": 13, "rkText": "", "tp": 4, "tpFormel": "1W4 + 2", "bewegung": "20 ft, Fliegen 40 ft", "initiative": 2,
+    "attribute": { "st": 4, "ge": 15, "ko": 14, "in": 10, "we": 10, "ch": 7 },
+    "rettungswuerfe": ["we", "ch"], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "Gift", "zustandsimmunitaeten": "bezaubert, vergiftet",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "versteht Gemeinsprache und eine weitere Sprache, kann aber nicht sprechen", "hg": "0",
+    "merkmale": [
+      { "name": "Telepathisches Band", "text": "Solange sich der Homunkulus auf derselben Existenzebene wie sein Meister befindet, können die beiden telepathisch miteinander sprechen." }
+    ],
+    "aktionen": [
+      { "name": "Biss", "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. *Treffer:* 1 Stichschaden, und das Ziel ist folgendem Effekt ausgesetzt:\n*Konstitutionsrettungswurf:* SG 12. *Fehlschlag:* Das Ziel hat den Zustand *Vergiftet* bis zum Ende des nächsten Zuges des Homunkulus. *Fehlschlag um 5 oder mehr:* Das Ziel hat den Zustand *Vergiftet* für 1 Minute. Solange es vergiftet ist, hat das Ziel den Zustand *Bewusstlos*, der vorzeitig endet, wenn das Ziel Schaden erleidet.",
+        "angriff": { "art": "nah", "bonus": 4, "reichweite": 5, "schaden": "1 Stich" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "invisible-stalker", "name": "Unsichtbarer Pirscher", "en": "Invisible Stalker",
+    "typ": "elementar", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Elementar", "gesinnung": "neutral",
+    "rk": 14, "rkText": "", "tp": 97, "tpFormel": "13W10 + 26", "bewegung": "50 ft, Fliegen 50 ft (Schweben)", "initiative": 7,
+    "attribute": { "st": 16, "ge": 19, "ko": 14, "in": 10, "we": 15, "ch": 11 },
+    "rettungswuerfe": [], "fertigkeiten": { "wahrnehmung": 2, "heimlichkeit": 2 },
+    "anfaelligkeiten": "", "resistenzen": "Wucht, Stich, Hieb", "immunitaeten": "Gift", "zustandsimmunitaeten": "Erschöpfung, gepackt, gelähmt, versteinert, vergiftet, liegend, festgesetzt, bewusstlos",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "Gemeinsprache, Urtümlich (Auran)", "hg": "6",
+    "merkmale": [
+      { "name": "Luftgestalt", "text": "Der Pirscher kann den Bereich eines Feindes betreten und dort stehen bleiben. Er kann sich durch einen Raum zwängen, der nur 1 Zoll breit ist, ohne dafür zusätzliche Bewegung aufzuwenden." },
+      { "name": "Unsichtbarkeit", "text": "Der Pirscher hat den Zustand *Unsichtbar*." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Pirscher führt drei Angriffe mit Windhieb aus. Einen davon kann er durch den Einsatz von Wirbel ersetzen." },
+      { "name": "Windhieb", "text": "*Nahkampfangriffswurf:* +7, Reichweite 5 ft. *Treffer:* 11 (2W6 + 4) Energieschaden.",
+        "angriff": { "art": "nah", "bonus": 7, "reichweite": 5, "schaden": "11 (2W6 + 4) Energie" } },
+      { "name": "Wirbel", "text": "*Konstitutionsrettungswurf:* SG 14, eine große oder kleinere Kreatur im Bereich des Pirschers. *Fehlschlag:* 7 (1W8 + 3) Schallschaden, und das Ziel hat den Zustand *Gepackt* (Entkommen-SG 13). Solange der Haltegriff besteht, kann das Ziel keine Zauber mit verbaler Komponente wirken und erleidet zu Beginn jedes Zuges des Pirschers 7 (2W6) Schallschaden." }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "merfolk-skirmisher", "name": "Meervolk-Plänkler", "en": "Merfolk Skirmisher",
+    "typ": "elementar", "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Elementar", "gesinnung": "neutral",
+    "rk": 11, "rkText": "", "tp": 11, "tpFormel": "2W8 + 2", "bewegung": "10 ft, Schwimmen 40 ft", "initiative": 1,
+    "attribute": { "st": 10, "ge": 13, "ko": 12, "in": 11, "we": 14, "ch": 12 },
+    "rettungswuerfe": [], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "", "sprachen": "Gemeinsprache, Urtümlich (Aquan)", "hg": "1/8",
+    "merkmale": [
+      { "name": "Amphibisch", "text": "Der Meervolk-Plänkler kann Luft und Wasser atmen." }
+    ],
+    "aktionen": [
+      { "name": "Ozeanspeer", "text": "*Nah- oder Fernkampfangriffswurf:* +2, Reichweite 5 ft oder 20/60 ft. *Treffer:* 3 (1W6) Stichschaden plus 2 (1W4) Kälteschaden. Ist das Ziel eine Kreatur, sinkt ihre Bewegungsrate bis zum Ende ihres nächsten Zuges um 10 ft. *Treffer oder Fehlschlag:* Nach einem Fernkampfangriff kehrt der Speer magisch sofort in die Hand des Meervolk-Plänklers zurück.",
+        "angriff": { "art": "nahfern", "bonus": 2, "reichweite": 5, "fern": 20, "fernMax": 60, "schaden": "3 (1W6) Stich + 2 (1W4) Kälte" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "shrieker-fungus", "name": "Kreischpilz", "en": "Shrieker Fungus",
+    "typ": "pflanze", "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Pflanze", "gesinnung": "ohne Gesinnung",
+    "rk": 5, "rkText": "", "tp": 13, "tpFormel": "3W8", "bewegung": "5 ft", "initiative": -5,
+    "attribute": { "st": 1, "ge": 1, "ko": 10, "in": 1, "we": 3, "ch": 1 },
+    "rettungswuerfe": [], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "blind, bezaubert, taub, verängstigt",
+    "sinne": "Blindsicht 30 ft", "sprachen": "keine", "hg": "0",
+    "merkmale": [],
+    "aktionen": [],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  }
+]

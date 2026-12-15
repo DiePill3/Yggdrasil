@@ -1,0 +1,13 @@
+[
+  {
+    "id": "command", "name": "Befehl", "en": "Command",
+    "grad": 1, "schule": "verzauberung", "klassen": ["barde", "kleriker", "paladin"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 60 },
+    "ziele": 1, "zielArt": "kreatur", "rettungswurf": "we",
+    "skalierung": { "art": "grad", "ziele": 1, "text": "Du kannst je Grad des Zauberplatzes über 1 eine weitere Kreatur beeinflussen." },
+    "konzentration": false, "dauer": "Sofort",
+    "komponenten": { "v": true, "g": false },
+    "text": "Du sprichst einer Kreatur in Reichweite, die du sehen kannst, einen Befehl aus einem einzigen Wort. Das Ziel muss einen Weisheitsrettungswurf bestehen, sonst befolgt es den Befehl in seinem nächsten Zug. Wähle den Befehl aus diesen Optionen:\n\n**Herkommen.** Das Ziel bewegt sich auf dem kürzesten und direktesten Weg auf dich zu und beendet seinen Zug, wenn es sich bis auf 5 Fuß an dich annähert.\n\n**Fallenlassen.** Das Ziel lässt alles fallen, was es hält, und beendet dann seinen Zug.\n\n**Fliehen.** Das Ziel verbringt seinen Zug damit, sich auf schnellstmögliche Weise von dir wegzubewegen.\n\n**Kriechen.** Das Ziel hat den Zustand *Liegend* und beendet dann seinen Zug.\n\n**Halt.** Das Ziel bewegt sich in seinem Zug nicht und führt weder Aktion noch Bonusaktion aus.\n\n**Mit einem höheren Zauberplatz:** Du kannst je Grad des Zauberplatzes über 1 eine weitere Kreatur beeinflussen."
+  }
+]

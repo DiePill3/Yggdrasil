@@ -1,0 +1,54 @@
+[
+  {
+    "id": "wind-walk", "name": "Windwandeln", "en": "Wind Walk",
+    "grad": 6, "schule": "verwandlung", "klassen": ["druide"], "ritual": false,
+    "zeit": "1 Minute", "zeitArt": "laenger",
+    "reichweite": { "art": "ft", "ft": 30 },
+    "ziele": 11, "zielArt": "kreatur",
+    "konzentration": false, "dauer": "8 Stunden",
+    "komponenten": { "v": true, "g": true, "m": "eine Kerze" },
+    "text": "Du und bis zu zehn bereitwillige Kreaturen deiner Wahl in Reichweite nehmt für die Wirkungsdauer gasförmige Gestalt an und erscheint als Wolkenfetzen. In dieser Wolkengestalt hat ein Ziel eine Flugbewegungsrate von 300 Fuß und kann schweben, ist immun gegen den Zustand *Liegend* und hat Resistenz gegen Wucht-, Stich- und Hiebschaden. In dieser Form kann ein Ziel nur die Aktion Spurt ausführen oder die Aktion „Magie“, um mit der Rückverwandlung in seine normale Gestalt zu beginnen. Die Rückverwandlung dauert 1 Minute, in der das Ziel den Zustand *Betäubt* hat. Bis der Zauber endet, kann das Ziel erneut die Wolkengestalt annehmen, was ebenfalls eine Aktion „Magie“ und eine Verwandlung von 1 Minute erfordert.\n\nIst ein Ziel in Wolkengestalt und fliegt, wenn die Wirkung endet, sinkt es 1 Minute lang um 60 Fuß je Runde, bis es landet, was ohne Schaden geschieht. Kann es nach 1 Minute nicht landen, stürzt es die restliche Strecke ab."
+  },
+  {
+    "id": "wind-wall", "name": "Windwand", "en": "Wind Wall",
+    "grad": 3, "schule": "hervorrufung", "klassen": ["druide", "waldlaeufer"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 120 },
+    "zielArt": "punkt", "rettungswurf": "st",
+    "schaden": [{ "wuerfel": "4W8", "art": "wucht" }],
+    "konzentration": true, "dauer": "bis zu 1 Minute",
+    "komponenten": { "v": true, "g": true, "m": "ein Fächer und eine Feder" },
+    "text": "An einem Punkt deiner Wahl in Reichweite erhebt sich eine Wand aus starkem Wind vom Boden. Sie kann bis zu 50 Fuß lang, 15 Fuß hoch und 1 Fuß dick sein. Du kannst sie beliebig formen, solange sie einen durchgehenden Verlauf am Boden bildet. Die Wand bleibt für die Wirkungsdauer bestehen.\n\nWenn die Wand erscheint, legt jede Kreatur in ihrem Bereich einen Stärkerettungswurf ab und erleidet bei einem Fehlschlag 4W8 Wuchtschaden, bei einem Erfolg die Hälfte.\n\nDer starke Wind hält Nebel, Rauch und andere Gase fern. Fliegende Kreaturen oder Gegenstände von höchstens kleiner Größe können die Wand nicht durchqueren. Lose, leichte Materialien, die in die Wand geraten, fliegen nach oben. Pfeile, Bolzen und andere gewöhnliche Geschosse, die auf Ziele hinter der Wand abgefeuert werden, werden nach oben abgelenkt und verfehlen automatisch. Felsbrocken, die von Riesen geschleudert werden, Belagerungswaffen und ähnliche Geschosse bleiben unbeeinflusst. Kreaturen in gasförmiger Gestalt können sie nicht durchqueren."
+  },
+  {
+    "id": "wish", "name": "Wunsch", "en": "Wish",
+    "grad": 9, "schule": "beschwoerung", "klassen": ["zauberer", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "selbst" },
+    "zielArt": "selbst",
+    "konzentration": false, "dauer": "Sofort",
+    "komponenten": { "v": true, "g": false },
+    "text": "*Wunsch* ist der mächtigste Zauber, den Sterbliche wirken können. Allein durch lautes Aussprechen kannst du die Wirklichkeit selbst verändern.\n\nDie grundlegende Verwendung dieses Zaubers ist, einen beliebigen anderen Zauber des 8. Grades oder niedriger nachzuahmen. Verwendest du ihn so, musst du keine Voraussetzungen für das Wirken dieses Zaubers erfüllen, auch keine kostspieligen Komponenten. Der Zauber tritt einfach ein.\n\nAlternativ kannst du eine der folgenden Wirkungen deiner Wahl erzeugen:\n\n- **Gegenstandserschaffung.** Du erschaffst einen Gegenstand im Wert von bis zu 25.000 GM, der kein magischer Gegenstand ist. Er darf in keiner Richtung mehr als 300 Fuß messen und erscheint an einer freien Stelle am Boden, die du sehen kannst.\n- **Sofortige Heilung.** Du lässt dich selbst und bis zu zwanzig Kreaturen, die du sehen kannst, alle TP zurückerhalten und beendest alle Wirkungen auf ihnen, die der Zauber *Mächtige Genesung* aufführt.\n- **Resistenz.** Du verleihst bis zu zehn Kreaturen, die du sehen kannst, Resistenz gegen eine Schadensart deiner Wahl. Diese Resistenz ist dauerhaft.\n- **Zauberimmunität.** Du verleihst bis zu zehn Kreaturen, die du sehen kannst, 8 Stunden lang Immunität gegen einen einzelnen Zauber oder eine andere magische Wirkung.\n- **Plötzliches Lernen.** Du ersetzt eines deiner Talente durch ein anderes, für das du die Voraussetzungen erfüllst. Du verlierst alle Vorteile des alten Talents und erhältst die des neuen. Ein Talent, das Voraussetzung für eines deiner anderen Talente ist, kannst du nicht ersetzen.\n- **Wurf wiederholen.** Du machst ein einzelnes jüngeres Ereignis ungeschehen, indem du die Wiederholung eines Würfelwurfs erzwingst, der innerhalb der letzten Runde (einschließlich deines letzten Zuges) gemacht wurde. Die Wirklichkeit gestaltet sich um, um das neue Ergebnis aufzunehmen. So könnte ein *Wunsch* etwa den misslungenen Rettungswurf eines Verbündeten oder den kritischen Treffer eines Gegners ungeschehen machen. Du kannst bestimmen, dass der neue Wurf mit Vorteil oder Nachteil erfolgt, und du entscheidest, ob du den neuen oder den ursprünglichen Wurf gelten lässt.\n- **Wirklichkeit umformen.** Du kannst dir etwas wünschen, das in keiner der anderen Wirkungen enthalten ist. Nenne dazu der Spielleitung deinen Wunsch so genau wie möglich. Die Spielleitung hat großen Spielraum bei der Entscheidung, was geschieht; je größer der Wunsch, desto wahrscheinlicher geht etwas schief. Der Zauber könnte einfach scheitern, die gewünschte Wirkung könnte nur teilweise eintreten, oder du könntest wegen der Formulierung deines Wunsches eine unvorhergesehene Folge erleiden. Wünschst du dir etwa, ein Schurke wäre tot, könntest du in eine Zeit versetzt werden, in der er nicht mehr lebt, und damit faktisch aus dem Spiel genommen werden.\n\nEbenso könnte der Wunsch nach einem legendären magischen Gegenstand oder einem Artefakt dich augenblicklich zum jetzigen Besitzer des Gegenstands versetzen. Hat dein erfüllter Wunsch Folgen für eine ganze Gemeinschaft, Region oder Welt, ziehst du wahrscheinlich mächtige Feinde an. Beträfe dein Wunsch eine Gottheit, könnten deren göttliche Diener augenblicklich eingreifen, um ihn zu verhindern oder dich zu einer bestimmten Formulierung zu drängen. Würde dein Wunsch das Multiversum selbst aufheben, scheitert er.\n\nDie Belastung, *Wunsch* für eine andere Wirkung als das Nachahmen eines Zaubers zu wirken, schwächt dich. Hast du diese Belastung erlitten, erleidest du bei jedem Zauber, den du bis zum Ende einer langen Rast wirkst, 1W10 nekrotischen Schaden je Grad dieses Zaubers. Dieser Schaden kann auf keine Weise verringert oder verhindert werden. Außerdem sinkt dein Stärkewert für 2W4 Tage auf 3. Für jeden dieser Tage, den du mit Ausruhen und nicht mehr als leichter Tätigkeit verbringst, verkürzt sich die verbleibende Erholungszeit um 2 Tage. Schließlich besteht bei dieser Belastung eine Wahrscheinlichkeit von 33 Prozent, dass du *Wunsch* nie wieder wirken kannst."
+  },
+  {
+    "id": "word-of-recall", "name": "Wort der Rückkehr", "en": "Word of Recall",
+    "grad": 6, "schule": "beschwoerung", "klassen": ["kleriker"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 5 },
+    "ziele": 6, "zielArt": "kreatur",
+    "konzentration": false, "dauer": "Sofort",
+    "komponenten": { "v": true, "g": false },
+    "text": "Du und bis zu fünf bereitwillige Kreaturen, die sich bis zu 5 Fuß von dir entfernt befinden, werden augenblicklich zu einem zuvor bestimmten Zufluchtsort teleportiert. Du und alle mitteleportierten Kreaturen erscheint im nächsten freien Bereich bei der Stelle, die du beim Einrichten deines Zufluchtsorts bestimmt hast (siehe unten). Wirkst du den Zauber, ohne zuvor einen Zufluchtsort eingerichtet zu haben, bleibt er ohne Wirkung.\n\nEinen Ort, etwa einen Tempel, bestimmst du zum Zufluchtsort, indem du den Zauber dort wirkst."
+  },
+  {
+    "id": "zone-of-truth", "name": "Zone der Wahrheit", "en": "Zone of Truth",
+    "grad": 2, "schule": "verzauberung", "klassen": ["barde", "kleriker", "paladin"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 60 },
+    "flaeche": { "form": "kugel", "groesse": 15, "ursprung": "punkt" },
+    "zielArt": "punkt", "rettungswurf": "ch",
+    "konzentration": false, "dauer": "10 Minuten",
+    "komponenten": { "v": true, "g": true },
+    "text": "Du erschaffst in einer Kugel mit 15 Fuß Radius um einen Punkt in Reichweite eine magische Zone, die vor Täuschung schützt. Bis der Zauber endet, legt eine Kreatur, die den Bereich in einem Zug erstmals betritt oder ihren Zug dort beginnt, einen Charismarettungswurf ab. Bei einem Fehlschlag kann sie innerhalb des Radius keine absichtliche Lüge aussprechen. Du weißt, ob eine Kreatur den Rettungswurf besteht oder nicht.\n\nEine betroffene Kreatur weiß um den Zauber und kann Fragen ausweichen, auf die sie normalerweise mit einer Lüge antworten würde. Sie kann ausweichend sein, muss aber wahrheitsgemäß bleiben."
+  }
+]

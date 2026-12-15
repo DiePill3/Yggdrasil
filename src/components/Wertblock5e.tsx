@@ -176,6 +176,9 @@ export function WertblockAnsicht({ w, ersatzName }: { w: Wertblock; ersatzName: 
       <p className="fe-wb-zeile">
         <strong>Bewegungsrate</strong> {w.bewegung || '–'}
       </p>
+      <p className="fe-wb-zeile">
+        <strong>Initiative</strong> {mitVorzeichen(r.initiative)} ({10 + r.initiative})
+      </p>
       <Trenner />
       <div className="fe-wb-attribute">
         {ATTRIBUTE.map((a) => (
@@ -280,6 +283,16 @@ function Formular({
             platzhalter={r.tpSchnitt !== undefined ? `Ø ${r.tpSchnitt}` : '–'}
             titel="Leer lassen für den Durchschnitt der Formel"
             onAendern={(n) => set('tp', n)}
+          />
+        </label>
+        <label className="fe-feld schmal">
+          <span>Initiative</span>
+          <Zahl
+            wert={w.initiative}
+            leerErlaubt
+            platzhalter={mitVorzeichen(r.mod.ge)}
+            titel="Initiativebonus; leer lassen für den GE-Modifikator"
+            onAendern={(n) => set('initiative', n)}
           />
         </label>
         <label className="fe-feld breit">

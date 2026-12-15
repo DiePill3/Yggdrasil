@@ -16,11 +16,10 @@ Stand: [STAND.md](STAND.md) · Erledigtes: [TECHNIK.md](TECHNIK.md) · Funktions
 
 ## P – Ausbau nach Vergleich mit Foundry VTT und vvd (Stand 2026-12-14)
 Nur Funktionsidee übernehmen, Aussehen und Texte eigen. Reihenfolge = Nutzen für eine kleine 5e-Runde. Größe S/M/L.
-Paare, die sich keine Dateien teilen: P10 · P2+P7 · P3+P9 · P4+P11 · P5 · P8 (nutzt die Bibliothek aus P13, `src/bibliothek/`) · P6 · P12 · P14 (nach P9) · P15 (nach P4, P6, P8).
+Paare, die sich keine Dateien teilen: P10 · P2+P7 · P3+P9 · P4+P11 · P5 · P6 · P12 · P14 (nach P9) · P15 (nach P4, P6; P8 ✅).
 
 - **P5 Zeigen und Herholen (S, nach P1).** Langer Klick = Ping für alle; DM „Alle hierher“ zieht alle Ansichten auf eine Stelle.
 - **P6 Wurfkarten (M, nach P1/P2).** Angriffe und Zauber aus dem 5e-Bogen/Wertblock erzeugen Karten im Wurfprotokoll (Treffer, Schaden, Rettungswurf) mit „Schaden auf Ziel anwenden“.
-- **P8 Bestiarium und Zauber (M–L).** Bibliothek mit SRD-5.2.1-Inhalten auf Deutsch wie P13 (CC BY 4.0, Quelle nennen, englischer Name als Alias), Suche/Filter, auf die Gefechtskarte ziehen = Gegner mit Wertblock; eigene Kopien als Homebrew.
 - **P10 Zufallstabellen (S).** Neues Werkzeug: gewichtete Tabellen (Beute, Begegnungen, Namen), verschachtelbar, Ergebnis ins Wurfprotokoll, als Block in Karten.
 - **P12 Dächer und Stockwerke (L).** Dachkacheln, die bei Figuren darunter ausblenden; mehrere Ebenen/Stockwerke je Gefechtskarte mit Treppen; Sicht je Stockwerk.
 - **P14 Ton der Spielleitung übertragen (M, nach P9).** Nur die Spielleitung braucht ein Konto: Sie spielt Musik in einem eigenen Browser-Tab (Spotify, YouTube oder anderes) und teilt den Ton dieses Tabs über „🎵 Ton teilen“ (Bildschirmfreigabe des Browsers mit Tab-Audio, nur Ton wird verwendet). Der Ton geht per WebRTC direkt an die verbundenen Spieler; Verbindungsaufbau (Angebot/Antwort/ICE) über die P1-Ereignisse bzw. eine kleine Server-Route, im lokalen Netz ohne fremde Server. Spieler hören mit eigener Lautstärke und Stumm wie bei P9, „Ton an“ bei Autoplay-Sperre; wer später dazukommt, wird automatisch verbunden. Anzeige bei der Spielleitung, wer verbunden ist, und „Freigabe beenden“. Grenzen in der Oberfläche nennen: Tab-Audio können Chrome/Edge (Firefox nur eingeschränkt), Freigabe muss je Sitzung neu bestätigt werden, kurze Verzögerung. Kein Herunterladen oder Speichern der Inhalte. Hinweis für die Spielleitung: Streamingdienste erlauben in ihren Bedingungen meist nur privates Hören – Nutzung in der privaten Runde liegt in ihrer Verantwortung.

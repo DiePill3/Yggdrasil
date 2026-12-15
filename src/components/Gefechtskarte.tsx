@@ -53,6 +53,11 @@ import type { FlaechenVorgabe } from './GefechtsMessen';
 import { flaeche as flaecheBereinigen, flaechenNachRueckgaengig, FLAECHEN_FARBEN } from '../flaechen.mjs';
 import type { Flaeche } from '../flaechen.mjs';
 import { STANDARD_GROESSE, flaechenUrsprung, ftText, getroffeneFelder, wegAbschnitte, wegFelder, wegpunktDazu, winkelZu } from '../messen';
+import BestiariumPalette, { MONSTER_ZIEHEN } from './BestiariumPalette';
+import type { BibMonster } from '../bibliothek';
+import { ladeMonster } from '../bibliothek';
+import { ORDNER_BESTIARIUM, gegnerMarkerFuer, monsterSchluessel, wertblockAusMonster } from '../bibliothek/bestiarium';
+import { wertblock } from '../dnd5e';
 import '../styles/gefechtskarte.css';
 import '../styles/sicht.css';
 
@@ -79,6 +84,8 @@ interface Props {
   spielerId?: string;
   /** Spieltisch: Zug an den Server melden */
   onZug?: (z: GefechtsZug) => void;
+  /** Bestiarium (P8): neues Dokument (Wertblock) anlegen und in die Welt übernehmen */
+  onDokAnlegen?: (d: Partial<Dokument>) => Promise<Dokument>;
 }
 
 type Werkzeug = 'auswahl' | 'hand' | 'messen' | 'setzen' | 'flaeche';
@@ -330,6 +337,40 @@ export default function Gefechtskarte(p: Props) {
       ...(katalog?.gruppe === 'gegner' ? { farbe: vorgabe.farbe, name: String(gleicheArt + 1) } : {}),
     };
     aendern((d) => ({ ...d, stempel: [...d.stempel, s], ebenen: d.ebenen.map((e) => (e.id === ebeneId ? { ...e, sichtbar: true } : e)) }));
+  };
+
+  /**
+   * Bestiarium (P8): Kreatur als Gegner-Marker setzen. Der Wertblock (Dokument mit `bibliothek` = srd:monster:<id>)
+   * wird wiederverwendet oder einmal angelegt; Marker-Größe nach der Größe der Kreatur, Beschriftung fortlaufend.
+   */
+  const monsterSetzen = async (m: BibMonster, pt: Punkt) => {
+    try {
+      const schluessel = monsterSchluessel(m.id);
+      let wb = (p.dokumente ?? []).find((d) => d.art === 'wertblock5e' && wertblock(d.daten).bibliothek === schluessel);
+      if (!wb) {
+        if (!p.onDokAnlegen) return;
+        wb = await p.onDokAnlegen({ art: 'wertblock5e', titel: m.name, ordner: ORDNER_BESTIARIUM, verborgen: true, daten: wertblockAusMonster(m) });
+      }
+      const wbId = wb.id;
+      const { art, skala } = gegnerMarkerFuer(m);
+      const katalog = stempelArt(art);
+      const lage = einrastLage(art, pt, 0);
+      const id = neueId();
+      aendern((d) => {
+        const ebeneId = d.ebenen.some((e) => e.id === katalog?.ebene) ? katalog!.ebene : d.ebenen[0].id;
+        const nr = d.stempel.filter((x) => x.wertblock === wbId).length + 1;
+        const neu: GkStempel = { id, art, ...lage, skala, ebene: ebeneId, farbe: vorgabe.farbe, name: String(nr), wertblock: wbId };
+        return { ...d, stempel: [...d.stempel, neu], ebenen: d.ebenen.map((e) => (e.id === ebeneId ? { ...e, sichtbar: true } : e)) };
+      });
+      werkzeugWaehlen('auswahl');
+      setAuswahl(id);
+    } catch (e) {
+      p.onFehler(e);
+    }
+  };
+  const ansichtsMitte = (): Punkt => {
+    const r = flaeche.current!.getBoundingClientRect();
+    return weltPunkt(r.left + r.width / 2, r.top + r.height / 2);
   };
 
   const entfernen = useCallback(() => {
@@ -1267,6 +1308,21 @@ export default function Gefechtskarte(p: Props) {
           onPointerCancel={loslassen}
           onPointerLeave={() => setMaus(null)}
           onDoubleClick={doppelklick}
+          onDragOver={(e) => {
+            if (p.nurLesen || !e.dataTransfer.types.includes(MONSTER_ZIEHEN)) return;
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'copy';
+          }}
+          onDrop={(e) => {
+            const id = e.dataTransfer.getData(MONSTER_ZIEHEN);
+            if (p.nurLesen || !id) return;
+            e.preventDefault();
+            const pt = weltPunkt(e.clientX, e.clientY);
+            void ladeMonster().then((alle) => {
+              const m = alle.find((x) => x.id === id);
+              if (m) void monsterSetzen(m, pt);
+            });
+          }}
           onContextMenu={(e) => {
             if (werkzeug === 'messen' && linealRef.current) {
               e.preventDefault();
@@ -1371,6 +1427,7 @@ export default function Gefechtskarte(p: Props) {
                 ))}
               </div>
             </section>
+            {p.onDokAnlegen && <BestiariumPalette onWaehlen={(m) => void monsterSetzen(m, ansichtsMitte())} />}
             {GRUPPEN.map((g) => (
               <section key={g.id}>
                 <h4>{g.name}</h4>
