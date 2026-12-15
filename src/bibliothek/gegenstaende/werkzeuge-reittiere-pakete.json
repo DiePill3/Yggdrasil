@@ -1,0 +1,1023 @@
+[
+  {
+    "id": "alchemists-supplies",
+    "name": "Alchimistenbedarf",
+    "en": "Alchemist's Supplies",
+    "kategorie": "werkzeug",
+    "art": "Handwerkerwerkzeug",
+    "seltenheit": "gewöhnlich",
+    "preis": "50 GM",
+    "gewicht": 8,
+    "werte": {
+      "Attribut": "Intelligenz",
+      "Benutzen": "Eine Substanz bestimmen (SG 15) oder ein Feuer entfachen (SG 15)",
+      "Herstellen": "Säure, Alchemistenfeuer, Komponentenbeutel, Öl, Papier, Parfüm"
+    },
+    "text": "Kolben, Mörser, Reagenzien und Glasgefäße, mit denen sich Stoffe untersuchen, mischen und umwandeln lassen.\n\nBist du im Umgang mit dem Werkzeug geübt, addierst du deinen Übungsbonus auf jeden Attributswurf, den du damit ablegst. Bist du zusätzlich in einer Fertigkeit geübt, die für denselben Wurf gilt, hast du dabei Vorteil.\n\nMit **Herstellen** sind die Gegenstände genannt, die du mit diesem Werkzeug anfertigen kannst, sofern du darin geübt bist."
+  },
+  {
+    "id": "brewers-supplies",
+    "name": "Brauerbedarf",
+    "en": "Brewer's Supplies",
+    "kategorie": "werkzeug",
+    "art": "Handwerkerwerkzeug",
+    "seltenheit": "gewöhnlich",
+    "preis": "20 GM",
+    "gewicht": 9,
+    "werte": {
+      "Attribut": "Intelligenz",
+      "Benutzen": "Ein vergiftetes Getränk erkennen (SG 15) oder ein alkoholisches Getränk bestimmen (SG 10)",
+      "Herstellen": "Gegengift"
+    },
+    "text": "Kessel, Schläuche, Hopfen und Hefe – alles, um Bier und andere Getränke zu brauen.\n\nBist du im Umgang mit dem Werkzeug geübt, addierst du deinen Übungsbonus auf jeden Attributswurf, den du damit ablegst. Bist du zusätzlich in einer Fertigkeit geübt, die für denselben Wurf gilt, hast du dabei Vorteil.\n\nMit **Herstellen** sind die Gegenstände genannt, die du mit diesem Werkzeug anfertigen kannst, sofern du darin geübt bist."
+  },
+  {
+    "id": "calligraphers-supplies",
+    "name": "Kalligrafenbedarf",
+    "en": "Calligrapher's Supplies",
+    "kategorie": "werkzeug",
+    "art": "Handwerkerwerkzeug",
+    "seltenheit": "gewöhnlich",
+    "preis": "10 GM",
+    "gewicht": 5,
+    "werte": {
+      "Attribut": "Geschicklichkeit",
+      "Benutzen": "Einen Text mit kunstvollen Schnörkeln schreiben, die vor Fälschung schützen (SG 15)",
+      "Herstellen": "Tinte, Zauberschriftrolle"
+    },
+    "text": "Federn, Tinten, Pinsel und Pergament für Schönschrift und sorgfältig gestaltete Schriftstücke.\n\nBist du im Umgang mit dem Werkzeug geübt, addierst du deinen Übungsbonus auf jeden Attributswurf, den du damit ablegst. Bist du zusätzlich in einer Fertigkeit geübt, die für denselben Wurf gilt, hast du dabei Vorteil.\n\nMit **Herstellen** sind die Gegenstände genannt, die du mit diesem Werkzeug anfertigen kannst, sofern du darin geübt bist."
+  },
+  {
+    "id": "carpenters-tools",
+    "name": "Zimmermannswerkzeug",
+    "en": "Carpenter's Tools",
+    "kategorie": "werkzeug",
+    "art": "Handwerkerwerkzeug",
+    "seltenheit": "gewöhnlich",
+    "preis": "8 GM",
+    "gewicht": 6,
+    "werte": {
+      "Attribut": "Stärke",
+      "Benutzen": "Eine Tür oder einen Behälter versiegeln oder aufstemmen (SG 20)",
+      "Herstellen": "Knüppel, Großknüppel, Kampfstab, Fass, Truhe, Leiter, Stange, tragbarer Rammbock, Fackel"
+    },
+    "text": "Säge, Hammer, Nägel, Beil, Winkel und Hobel für die Arbeit mit Holz.\n\nBist du im Umgang mit dem Werkzeug geübt, addierst du deinen Übungsbonus auf jeden Attributswurf, den du damit ablegst. Bist du zusätzlich in einer Fertigkeit geübt, die für denselben Wurf gilt, hast du dabei Vorteil.\n\nMit **Herstellen** sind die Gegenstände genannt, die du mit diesem Werkzeug anfertigen kannst, sofern du darin geübt bist."
+  },
+  {
+    "id": "cartographers-tools",
+    "name": "Kartografenwerkzeug",
+    "en": "Cartographer's Tools",
+    "kategorie": "werkzeug",
+    "art": "Handwerkerwerkzeug",
+    "seltenheit": "gewöhnlich",
+    "preis": "15 GM",
+    "gewicht": 6,
+    "werte": {
+      "Attribut": "Weisheit",
+      "Benutzen": "Eine Karte eines kleinen Gebiets zeichnen (SG 15)",
+      "Herstellen": "Landkarte"
+    },
+    "text": "Zirkel, Lineal, Tusche und Pergament, um Gelände zu vermessen und Karten zu zeichnen.\n\nBist du im Umgang mit dem Werkzeug geübt, addierst du deinen Übungsbonus auf jeden Attributswurf, den du damit ablegst. Bist du zusätzlich in einer Fertigkeit geübt, die für denselben Wurf gilt, hast du dabei Vorteil.\n\nMit **Herstellen** sind die Gegenstände genannt, die du mit diesem Werkzeug anfertigen kannst, sofern du darin geübt bist."
+  },
+  {
+    "id": "cobblers-tools",
+    "name": "Schusterwerkzeug",
+    "en": "Cobbler's Tools",
+    "kategorie": "werkzeug",
+    "art": "Handwerkerwerkzeug",
+    "seltenheit": "gewöhnlich",
+    "preis": "5 GM",
+    "gewicht": 5,
+    "werte": {
+      "Attribut": "Geschicklichkeit",
+      "Benutzen": "Schuhwerk so anpassen, dass der Träger beim nächsten Geschicklichkeitswurf (Akrobatik) Vorteil hat (SG 10)",
+      "Herstellen": "Kletterausrüstung"
+    },
+    "text": "Leisten, Ahle, Hammer, Leder und Garn, um Schuhe und Stiefel anzufertigen und auszubessern.\n\nBist du im Umgang mit dem Werkzeug geübt, addierst du deinen Übungsbonus auf jeden Attributswurf, den du damit ablegst. Bist du zusätzlich in einer Fertigkeit geübt, die für denselben Wurf gilt, hast du dabei Vorteil.\n\nMit **Herstellen** sind die Gegenstände genannt, die du mit diesem Werkzeug anfertigen kannst, sofern du darin geübt bist."
+  },
+  {
+    "id": "cooks-utensils",
+    "name": "Kochgeschirr",
+    "en": "Cook's Utensils",
+    "kategorie": "werkzeug",
+    "art": "Handwerkerwerkzeug",
+    "seltenheit": "gewöhnlich",
+    "preis": "1 GM",
+    "gewicht": 8,
+    "werte": {
+      "Attribut": "Weisheit",
+      "Benutzen": "Den Geschmack von Speisen verbessern (SG 10) oder verdorbene oder vergiftete Speisen erkennen (SG 15)",
+      "Herstellen": "Rationen"
+    },
+    "text": "Topf, Pfanne, Messer, Kellen und Gewürze, um unterwegs schmackhafte Mahlzeiten zuzubereiten.\n\nBist du im Umgang mit dem Werkzeug geübt, addierst du deinen Übungsbonus auf jeden Attributswurf, den du damit ablegst. Bist du zusätzlich in einer Fertigkeit geübt, die für denselben Wurf gilt, hast du dabei Vorteil.\n\nMit **Herstellen** sind die Gegenstände genannt, die du mit diesem Werkzeug anfertigen kannst, sofern du darin geübt bist."
+  },
+  {
+    "id": "glassblowers-tools",
+    "name": "Glasbläserwerkzeug",
+    "en": "Glassblower's Tools",
+    "kategorie": "werkzeug",
+    "art": "Handwerkerwerkzeug",
+    "seltenheit": "gewöhnlich",
+    "preis": "30 GM",
+    "gewicht": 5,
+    "werte": {
+      "Attribut": "Intelligenz",
+      "Benutzen": "Erkennen, was ein Glasgegenstand in den letzten 24 Stunden enthalten hat (SG 15)",
+      "Herstellen": "Glasflasche, Lupe, Fernrohr, Phiole"
+    },
+    "text": "Blasrohr, Zangen und Formhölzer, um geschmolzenes Glas zu formen.\n\nBist du im Umgang mit dem Werkzeug geübt, addierst du deinen Übungsbonus auf jeden Attributswurf, den du damit ablegst. Bist du zusätzlich in einer Fertigkeit geübt, die für denselben Wurf gilt, hast du dabei Vorteil.\n\nMit **Herstellen** sind die Gegenstände genannt, die du mit diesem Werkzeug anfertigen kannst, sofern du darin geübt bist."
+  },
+  {
+    "id": "jewelers-tools",
+    "name": "Juwelierwerkzeug",
+    "en": "Jeweler's Tools",
+    "kategorie": "werkzeug",
+    "art": "Handwerkerwerkzeug",
+    "seltenheit": "gewöhnlich",
+    "preis": "25 GM",
+    "gewicht": 2,
+    "werte": {
+      "Attribut": "Intelligenz",
+      "Benutzen": "Den Wert eines Edelsteins bestimmen (SG 15)",
+      "Herstellen": "arkaner Fokus, heiliges Symbol"
+    },
+    "text": "Feine Zangen, Feilen, eine Lupe und kleine Sägen für die Arbeit mit Edelsteinen und Edelmetallen.\n\nBist du im Umgang mit dem Werkzeug geübt, addierst du deinen Übungsbonus auf jeden Attributswurf, den du damit ablegst. Bist du zusätzlich in einer Fertigkeit geübt, die für denselben Wurf gilt, hast du dabei Vorteil.\n\nMit **Herstellen** sind die Gegenstände genannt, die du mit diesem Werkzeug anfertigen kannst, sofern du darin geübt bist."
+  },
+  {
+    "id": "leatherworkers-tools",
+    "name": "Lederarbeiterwerkzeug",
+    "en": "Leatherworker's Tools",
+    "kategorie": "werkzeug",
+    "art": "Handwerkerwerkzeug",
+    "seltenheit": "gewöhnlich",
+    "preis": "5 GM",
+    "gewicht": 5,
+    "werte": {
+      "Attribut": "Geschicklichkeit",
+      "Benutzen": "Einen Ledergegenstand mit einem Muster verzieren (SG 10)",
+      "Herstellen": "Schleuder, Peitsche, Fellrüstung, Lederrüstung, beschlagene Lederrüstung, Rucksack, Bolzenköcher, Karten- oder Schriftrollenbehälter, Pergament, Beutel, Köcher, Wasserschlauch"
+    },
+    "text": "Messer, Ahle, Punzen und gewachstes Garn, um Leder zu schneiden, zu nähen und zu verzieren.\n\nBist du im Umgang mit dem Werkzeug geübt, addierst du deinen Übungsbonus auf jeden Attributswurf, den du damit ablegst. Bist du zusätzlich in einer Fertigkeit geübt, die für denselben Wurf gilt, hast du dabei Vorteil.\n\nMit **Herstellen** sind die Gegenstände genannt, die du mit diesem Werkzeug anfertigen kannst, sofern du darin geübt bist."
+  },
+  {
+    "id": "masons-tools",
+    "name": "Steinmetzwerkzeug",
+    "en": "Mason's Tools",
+    "kategorie": "werkzeug",
+    "art": "Handwerkerwerkzeug",
+    "seltenheit": "gewöhnlich",
+    "preis": "10 GM",
+    "gewicht": 8,
+    "werte": {
+      "Attribut": "Stärke",
+      "Benutzen": "Ein Zeichen oder ein Loch in Stein meißeln (SG 10)",
+      "Herstellen": "Flaschenzug"
+    },
+    "text": "Meißel, Fäustel, Kelle und Senkblei für die Arbeit mit Stein und Mauerwerk.\n\nBist du im Umgang mit dem Werkzeug geübt, addierst du deinen Übungsbonus auf jeden Attributswurf, den du damit ablegst. Bist du zusätzlich in einer Fertigkeit geübt, die für denselben Wurf gilt, hast du dabei Vorteil.\n\nMit **Herstellen** sind die Gegenstände genannt, die du mit diesem Werkzeug anfertigen kannst, sofern du darin geübt bist."
+  },
+  {
+    "id": "painters-supplies",
+    "name": "Malerbedarf",
+    "en": "Painter's Supplies",
+    "kategorie": "werkzeug",
+    "art": "Handwerkerwerkzeug",
+    "seltenheit": "gewöhnlich",
+    "preis": "10 GM",
+    "gewicht": 5,
+    "werte": {
+      "Attribut": "Weisheit",
+      "Benutzen": "Ein erkennbares Bild von etwas malen, das du gesehen hast (SG 10)",
+      "Herstellen": "druidischer Fokus, heiliges Symbol"
+    },
+    "text": "Staffelei, Leinwand, Pinsel, Kohlestifte und Farben.\n\nBist du im Umgang mit dem Werkzeug geübt, addierst du deinen Übungsbonus auf jeden Attributswurf, den du damit ablegst. Bist du zusätzlich in einer Fertigkeit geübt, die für denselben Wurf gilt, hast du dabei Vorteil.\n\nMit **Herstellen** sind die Gegenstände genannt, die du mit diesem Werkzeug anfertigen kannst, sofern du darin geübt bist."
+  },
+  {
+    "id": "potters-tools",
+    "name": "Töpferwerkzeug",
+    "en": "Potter's Tools",
+    "kategorie": "werkzeug",
+    "art": "Handwerkerwerkzeug",
+    "seltenheit": "gewöhnlich",
+    "preis": "10 GM",
+    "gewicht": 3,
+    "werte": {
+      "Attribut": "Intelligenz",
+      "Benutzen": "Erkennen, was ein Keramikgegenstand in den letzten 24 Stunden enthalten hat (SG 15)",
+      "Herstellen": "Krug, Lampe"
+    },
+    "text": "Modellierhölzer, Schaber, Schneidedraht und Glasuren, um Ton zu formen und zu brennen.\n\nBist du im Umgang mit dem Werkzeug geübt, addierst du deinen Übungsbonus auf jeden Attributswurf, den du damit ablegst. Bist du zusätzlich in einer Fertigkeit geübt, die für denselben Wurf gilt, hast du dabei Vorteil.\n\nMit **Herstellen** sind die Gegenstände genannt, die du mit diesem Werkzeug anfertigen kannst, sofern du darin geübt bist."
+  },
+  {
+    "id": "smiths-tools",
+    "name": "Schmiedewerkzeug",
+    "en": "Smith's Tools",
+    "kategorie": "werkzeug",
+    "art": "Handwerkerwerkzeug",
+    "seltenheit": "gewöhnlich",
+    "preis": "20 GM",
+    "gewicht": 8,
+    "werte": {
+      "Attribut": "Stärke",
+      "Benutzen": "Eine Tür oder einen Behälter aufstemmen (SG 20)",
+      "Herstellen": "jede Nahkampfwaffe (außer Knüppel, Großknüppel, Kampfstab und Peitsche), mittelschwere Rüstung (außer Fellrüstung), schwere Rüstung, Stahlkugeln, Eimer, Krähenfüße, Kette, Brecheisen, Feuerwaffenkugeln, Enterhaken, Eisentopf, Eisennägel, Schleuderkugeln"
+    },
+    "text": "Hämmer, Zangen, Holzkohle und Feilen, um Metall zu schmieden.\n\nBist du im Umgang mit dem Werkzeug geübt, addierst du deinen Übungsbonus auf jeden Attributswurf, den du damit ablegst. Bist du zusätzlich in einer Fertigkeit geübt, die für denselben Wurf gilt, hast du dabei Vorteil.\n\nMit **Herstellen** sind die Gegenstände genannt, die du mit diesem Werkzeug anfertigen kannst, sofern du darin geübt bist."
+  },
+  {
+    "id": "tinkers-tools",
+    "name": "Tüftlerwerkzeug",
+    "en": "Tinker's Tools",
+    "kategorie": "werkzeug",
+    "art": "Handwerkerwerkzeug",
+    "seltenheit": "gewöhnlich",
+    "preis": "50 GM",
+    "gewicht": 10,
+    "werte": {
+      "Attribut": "Geschicklichkeit",
+      "Benutzen": "Aus Schrott einen winzigen Gegenstand zusammenbauen, der nach 1 Minute auseinanderfällt (SG 20)",
+      "Herstellen": "Muskete, Pistole, Glocke, Blendlaterne, Flasche, Sturmlaterne, Fangeisen, Schloss, Handschellen, Spiegel, Schaufel, Signalpfeife, Zunderkästchen"
+    },
+    "text": "Allerlei Kleinwerkzeug, Draht, Schrauben und Ersatzteile, um Mechanismen zu bauen und zu reparieren.\n\nBist du im Umgang mit dem Werkzeug geübt, addierst du deinen Übungsbonus auf jeden Attributswurf, den du damit ablegst. Bist du zusätzlich in einer Fertigkeit geübt, die für denselben Wurf gilt, hast du dabei Vorteil.\n\nMit **Herstellen** sind die Gegenstände genannt, die du mit diesem Werkzeug anfertigen kannst, sofern du darin geübt bist."
+  },
+  {
+    "id": "weavers-tools",
+    "name": "Weberwerkzeug",
+    "en": "Weaver's Tools",
+    "kategorie": "werkzeug",
+    "art": "Handwerkerwerkzeug",
+    "seltenheit": "gewöhnlich",
+    "preis": "1 GM",
+    "gewicht": 5,
+    "werte": {
+      "Attribut": "Geschicklichkeit",
+      "Benutzen": "Einen Riss in Kleidung flicken (SG 10) oder ein winziges Muster einsticken (SG 10)",
+      "Herstellen": "gepolsterte Rüstung, Korb, Schlafrolle, Decke, edle Kleidung, Netz, Robe, Seil, Sack, Schnur, Zelt, Reisekleidung"
+    },
+    "text": "Spindel, Nadeln, Garn und ein kleiner Webrahmen für Stoffe und Flechtwerk.\n\nBist du im Umgang mit dem Werkzeug geübt, addierst du deinen Übungsbonus auf jeden Attributswurf, den du damit ablegst. Bist du zusätzlich in einer Fertigkeit geübt, die für denselben Wurf gilt, hast du dabei Vorteil.\n\nMit **Herstellen** sind die Gegenstände genannt, die du mit diesem Werkzeug anfertigen kannst, sofern du darin geübt bist."
+  },
+  {
+    "id": "woodcarvers-tools",
+    "name": "Holzschnitzerwerkzeug",
+    "en": "Woodcarver's Tools",
+    "kategorie": "werkzeug",
+    "art": "Handwerkerwerkzeug",
+    "seltenheit": "gewöhnlich",
+    "preis": "1 GM",
+    "gewicht": 5,
+    "werte": {
+      "Attribut": "Geschicklichkeit",
+      "Benutzen": "Ein Muster in Holz schnitzen (SG 10)",
+      "Herstellen": "Knüppel, Großknüppel, Kampfstab, Fernkampfwaffen (außer Pistole, Muskete und Schleuder), arkaner Fokus, Pfeile, Bolzen, druidischer Fokus, Schreibfeder, Blasrohrnadeln"
+    },
+    "text": "Schnitzmesser, Hohleisen und eine kleine Säge für feine Holzarbeiten.\n\nBist du im Umgang mit dem Werkzeug geübt, addierst du deinen Übungsbonus auf jeden Attributswurf, den du damit ablegst. Bist du zusätzlich in einer Fertigkeit geübt, die für denselben Wurf gilt, hast du dabei Vorteil.\n\nMit **Herstellen** sind die Gegenstände genannt, die du mit diesem Werkzeug anfertigen kannst, sofern du darin geübt bist."
+  },
+  {
+    "id": "disguise-kit",
+    "name": "Verkleidungsset",
+    "en": "Disguise Kit",
+    "kategorie": "werkzeug",
+    "art": "Sonstiges Werkzeug",
+    "seltenheit": "gewöhnlich",
+    "preis": "25 GM",
+    "gewicht": 3,
+    "werte": {
+      "Attribut": "Charisma",
+      "Benutzen": "Schminke auftragen (SG 10)",
+      "Herstellen": "Kostüm"
+    },
+    "text": "Schminke, Puder, Haarfarbe und kleine Requisiten, mit denen du dein Aussehen verändern kannst.\n\nBist du im Umgang mit dem Werkzeug geübt, addierst du deinen Übungsbonus auf jeden Attributswurf, den du damit ablegst. Bist du zusätzlich in einer Fertigkeit geübt, die für denselben Wurf gilt, hast du dabei Vorteil.\n\nMit **Herstellen** sind die Gegenstände genannt, die du mit diesem Werkzeug anfertigen kannst, sofern du darin geübt bist."
+  },
+  {
+    "id": "forgery-kit",
+    "name": "Fälscherset",
+    "en": "Forgery Kit",
+    "kategorie": "werkzeug",
+    "art": "Sonstiges Werkzeug",
+    "seltenheit": "gewöhnlich",
+    "preis": "15 GM",
+    "gewicht": 5,
+    "werte": {
+      "Attribut": "Geschicklichkeit",
+      "Benutzen": "Höchstens 10 Wörter in der Handschrift einer anderen Person nachahmen (SG 15) oder ein Wachssiegel nachbilden (SG 20)"
+    },
+    "text": "Papiere, Pergamente, Tinten, Federn, Siegelwachs und Stempel, um Urkunden und Schriftstücke nachzumachen.\n\nBist du im Umgang mit dem Werkzeug geübt, addierst du deinen Übungsbonus auf jeden Attributswurf, den du damit ablegst. Bist du zusätzlich in einer Fertigkeit geübt, die für denselben Wurf gilt, hast du dabei Vorteil."
+  },
+  {
+    "id": "herbalism-kit",
+    "name": "Kräuterkundeset",
+    "en": "Herbalism Kit",
+    "kategorie": "werkzeug",
+    "art": "Sonstiges Werkzeug",
+    "seltenheit": "gewöhnlich",
+    "preis": "5 GM",
+    "gewicht": 3,
+    "werte": {
+      "Attribut": "Intelligenz",
+      "Benutzen": "Eine Pflanze bestimmen (SG 15)",
+      "Herstellen": "Gegengift, Kerze, Heilertasche, Heiltrank"
+    },
+    "text": "Gartenschere, Mörser und Stößel, Beutel und Fläschchen, um Kräuter zu sammeln und zu Heilmitteln zu verarbeiten.\n\nBist du im Umgang mit dem Werkzeug geübt, addierst du deinen Übungsbonus auf jeden Attributswurf, den du damit ablegst. Bist du zusätzlich in einer Fertigkeit geübt, die für denselben Wurf gilt, hast du dabei Vorteil.\n\nMit **Herstellen** sind die Gegenstände genannt, die du mit diesem Werkzeug anfertigen kannst, sofern du darin geübt bist."
+  },
+  {
+    "id": "navigators-tools",
+    "name": "Navigationswerkzeug",
+    "en": "Navigator's Tools",
+    "kategorie": "werkzeug",
+    "art": "Sonstiges Werkzeug",
+    "seltenheit": "gewöhnlich",
+    "preis": "25 GM",
+    "gewicht": 2,
+    "werte": {
+      "Attribut": "Weisheit",
+      "Benutzen": "Einen Kurs abstecken (SG 10) oder die eigene Position anhand der Sterne bestimmen (SG 15)"
+    },
+    "text": "Sextant, Kompass, Zirkel, Lineal und Seekarten, um auf See und über Land den Weg zu finden.\n\nBist du im Umgang mit dem Werkzeug geübt, addierst du deinen Übungsbonus auf jeden Attributswurf, den du damit ablegst. Bist du zusätzlich in einer Fertigkeit geübt, die für denselben Wurf gilt, hast du dabei Vorteil."
+  },
+  {
+    "id": "poisoners-kit",
+    "name": "Giftmischerset",
+    "en": "Poisoner's Kit",
+    "kategorie": "werkzeug",
+    "art": "Sonstiges Werkzeug",
+    "seltenheit": "gewöhnlich",
+    "preis": "50 GM",
+    "gewicht": 2,
+    "werte": {
+      "Attribut": "Intelligenz",
+      "Benutzen": "Einen vergifteten Gegenstand erkennen (SG 10)",
+      "Herstellen": "einfaches Gift"
+    },
+    "text": "Phiolen, Chemikalien und Gerätschaften, um Gifte herzustellen und zu erkennen.\n\nBist du im Umgang mit dem Werkzeug geübt, addierst du deinen Übungsbonus auf jeden Attributswurf, den du damit ablegst. Bist du zusätzlich in einer Fertigkeit geübt, die für denselben Wurf gilt, hast du dabei Vorteil.\n\nMit **Herstellen** sind die Gegenstände genannt, die du mit diesem Werkzeug anfertigen kannst, sofern du darin geübt bist."
+  },
+  {
+    "id": "thieves-tools",
+    "name": "Diebeswerkzeug",
+    "en": "Thieves' Tools",
+    "kategorie": "werkzeug",
+    "art": "Sonstiges Werkzeug",
+    "seltenheit": "gewöhnlich",
+    "preis": "25 GM",
+    "gewicht": 1,
+    "werte": {
+      "Attribut": "Geschicklichkeit",
+      "Benutzen": "Ein Schloss knacken (SG 15) oder eine Falle entschärfen (SG 15)"
+    },
+    "text": "Dietriche, eine kleine Feile, ein Spiegel an einem Stiel, eine schmale Schere und eine Zange.\n\nBist du im Umgang mit dem Werkzeug geübt, addierst du deinen Übungsbonus auf jeden Attributswurf, den du damit ablegst. Bist du zusätzlich in einer Fertigkeit geübt, die für denselben Wurf gilt, hast du dabei Vorteil."
+  },
+  {
+    "id": "gaming-set-dice",
+    "name": "Spielset (Würfel)",
+    "en": "Gaming Set (Dice)",
+    "kategorie": "werkzeug",
+    "art": "Spielset",
+    "seltenheit": "gewöhnlich",
+    "preis": "1 SP",
+    "gewicht": null,
+    "werte": {
+      "Attribut": "Weisheit",
+      "Benutzen": "Erkennen, ob jemand betrügt (SG 10), oder das Spiel gewinnen (SG 20)"
+    },
+    "text": "Ein Satz Würfel samt Becher für Glücksspiele. Ein Spielset gibt es in verschiedenen Ausführungen; jede Ausführung ist ein eigenes Werkzeug, in dem du geübt sein musst.\n\nBist du im Umgang mit dem Werkzeug geübt, addierst du deinen Übungsbonus auf jeden Attributswurf, den du damit ablegst. Bist du zusätzlich in einer Fertigkeit geübt, die für denselben Wurf gilt, hast du dabei Vorteil."
+  },
+  {
+    "id": "gaming-set-dragonchess",
+    "name": "Spielset (Drachenschach)",
+    "en": "Gaming Set (Dragonchess)",
+    "kategorie": "werkzeug",
+    "art": "Spielset",
+    "seltenheit": "gewöhnlich",
+    "preis": "1 GM",
+    "gewicht": null,
+    "werte": {
+      "Attribut": "Weisheit",
+      "Benutzen": "Erkennen, ob jemand betrügt (SG 10), oder das Spiel gewinnen (SG 20)"
+    },
+    "text": "Brett und Figuren für Drachenschach, ein Strategiespiel auf mehreren Ebenen. Ein Spielset gibt es in verschiedenen Ausführungen; jede Ausführung ist ein eigenes Werkzeug, in dem du geübt sein musst.\n\nBist du im Umgang mit dem Werkzeug geübt, addierst du deinen Übungsbonus auf jeden Attributswurf, den du damit ablegst. Bist du zusätzlich in einer Fertigkeit geübt, die für denselben Wurf gilt, hast du dabei Vorteil."
+  },
+  {
+    "id": "gaming-set-playing-cards",
+    "name": "Spielset (Spielkarten)",
+    "en": "Gaming Set (Playing Cards)",
+    "kategorie": "werkzeug",
+    "art": "Spielset",
+    "seltenheit": "gewöhnlich",
+    "preis": "5 SP",
+    "gewicht": null,
+    "werte": {
+      "Attribut": "Weisheit",
+      "Benutzen": "Erkennen, ob jemand betrügt (SG 10), oder das Spiel gewinnen (SG 20)"
+    },
+    "text": "Ein Kartenspiel für allerlei Glücks- und Geschicklichkeitsspiele. Ein Spielset gibt es in verschiedenen Ausführungen; jede Ausführung ist ein eigenes Werkzeug, in dem du geübt sein musst.\n\nBist du im Umgang mit dem Werkzeug geübt, addierst du deinen Übungsbonus auf jeden Attributswurf, den du damit ablegst. Bist du zusätzlich in einer Fertigkeit geübt, die für denselben Wurf gilt, hast du dabei Vorteil."
+  },
+  {
+    "id": "gaming-set-three-dragon-ante",
+    "name": "Spielset (Drei-Drachen-Ante)",
+    "en": "Gaming Set (Three-Dragon Ante)",
+    "kategorie": "werkzeug",
+    "art": "Spielset",
+    "seltenheit": "gewöhnlich",
+    "preis": "1 GM",
+    "gewicht": null,
+    "werte": {
+      "Attribut": "Weisheit",
+      "Benutzen": "Erkennen, ob jemand betrügt (SG 10), oder das Spiel gewinnen (SG 20)"
+    },
+    "text": "Ein Kartenspiel um Einsätze, bei dem Drachenkarten gegeneinander antreten. Ein Spielset gibt es in verschiedenen Ausführungen; jede Ausführung ist ein eigenes Werkzeug, in dem du geübt sein musst.\n\nBist du im Umgang mit dem Werkzeug geübt, addierst du deinen Übungsbonus auf jeden Attributswurf, den du damit ablegst. Bist du zusätzlich in einer Fertigkeit geübt, die für denselben Wurf gilt, hast du dabei Vorteil."
+  },
+  {
+    "id": "musical-instrument-bagpipes",
+    "name": "Dudelsack",
+    "en": "Musical Instrument, Bagpipes",
+    "kategorie": "werkzeug",
+    "art": "Musikinstrument",
+    "seltenheit": "gewöhnlich",
+    "preis": "30 GM",
+    "gewicht": 6,
+    "werte": {
+      "Attribut": "Charisma",
+      "Benutzen": "Ein bekanntes Musikstück spielen (SG 10) oder ein Lied aus dem Stegreif spielen (SG 15)"
+    },
+    "text": "Ein Blasinstrument mit Luftsack und mehreren Pfeifen. Jedes Musikinstrument ist ein eigenes Werkzeug, in dem du geübt sein musst.\n\nBist du im Umgang mit dem Werkzeug geübt, addierst du deinen Übungsbonus auf jeden Attributswurf, den du damit ablegst. Bist du zusätzlich in einer Fertigkeit geübt, die für denselben Wurf gilt, hast du dabei Vorteil."
+  },
+  {
+    "id": "musical-instrument-drum",
+    "name": "Trommel",
+    "en": "Musical Instrument, Drum",
+    "kategorie": "werkzeug",
+    "art": "Musikinstrument",
+    "seltenheit": "gewöhnlich",
+    "preis": "6 GM",
+    "gewicht": 3,
+    "werte": {
+      "Attribut": "Charisma",
+      "Benutzen": "Ein bekanntes Musikstück spielen (SG 10) oder ein Lied aus dem Stegreif spielen (SG 15)"
+    },
+    "text": "Ein Schlaginstrument mit gespanntem Fell. Jedes Musikinstrument ist ein eigenes Werkzeug, in dem du geübt sein musst.\n\nBist du im Umgang mit dem Werkzeug geübt, addierst du deinen Übungsbonus auf jeden Attributswurf, den du damit ablegst. Bist du zusätzlich in einer Fertigkeit geübt, die für denselben Wurf gilt, hast du dabei Vorteil."
+  },
+  {
+    "id": "musical-instrument-dulcimer",
+    "name": "Hackbrett",
+    "en": "Musical Instrument, Dulcimer",
+    "kategorie": "werkzeug",
+    "art": "Musikinstrument",
+    "seltenheit": "gewöhnlich",
+    "preis": "25 GM",
+    "gewicht": 10,
+    "werte": {
+      "Attribut": "Charisma",
+      "Benutzen": "Ein bekanntes Musikstück spielen (SG 10) oder ein Lied aus dem Stegreif spielen (SG 15)"
+    },
+    "text": "Ein Saiteninstrument, dessen Saiten mit Klöppeln angeschlagen werden. Jedes Musikinstrument ist ein eigenes Werkzeug, in dem du geübt sein musst.\n\nBist du im Umgang mit dem Werkzeug geübt, addierst du deinen Übungsbonus auf jeden Attributswurf, den du damit ablegst. Bist du zusätzlich in einer Fertigkeit geübt, die für denselben Wurf gilt, hast du dabei Vorteil."
+  },
+  {
+    "id": "musical-instrument-flute",
+    "name": "Flöte",
+    "en": "Musical Instrument, Flute",
+    "kategorie": "werkzeug",
+    "art": "Musikinstrument",
+    "seltenheit": "gewöhnlich",
+    "preis": "2 GM",
+    "gewicht": 1,
+    "werte": {
+      "Attribut": "Charisma",
+      "Benutzen": "Ein bekanntes Musikstück spielen (SG 10) oder ein Lied aus dem Stegreif spielen (SG 15)"
+    },
+    "text": "Ein Holzblasinstrument mit Grifflöchern. Jedes Musikinstrument ist ein eigenes Werkzeug, in dem du geübt sein musst.\n\nBist du im Umgang mit dem Werkzeug geübt, addierst du deinen Übungsbonus auf jeden Attributswurf, den du damit ablegst. Bist du zusätzlich in einer Fertigkeit geübt, die für denselben Wurf gilt, hast du dabei Vorteil."
+  },
+  {
+    "id": "musical-instrument-horn",
+    "name": "Horn",
+    "en": "Musical Instrument, Horn",
+    "kategorie": "werkzeug",
+    "art": "Musikinstrument",
+    "seltenheit": "gewöhnlich",
+    "preis": "3 GM",
+    "gewicht": 2,
+    "werte": {
+      "Attribut": "Charisma",
+      "Benutzen": "Ein bekanntes Musikstück spielen (SG 10) oder ein Lied aus dem Stegreif spielen (SG 15)"
+    },
+    "text": "Ein Blasinstrument aus Tierhorn oder Messing. Jedes Musikinstrument ist ein eigenes Werkzeug, in dem du geübt sein musst.\n\nBist du im Umgang mit dem Werkzeug geübt, addierst du deinen Übungsbonus auf jeden Attributswurf, den du damit ablegst. Bist du zusätzlich in einer Fertigkeit geübt, die für denselben Wurf gilt, hast du dabei Vorteil."
+  },
+  {
+    "id": "musical-instrument-lute",
+    "name": "Laute",
+    "en": "Musical Instrument, Lute",
+    "kategorie": "werkzeug",
+    "art": "Musikinstrument",
+    "seltenheit": "gewöhnlich",
+    "preis": "35 GM",
+    "gewicht": 2,
+    "werte": {
+      "Attribut": "Charisma",
+      "Benutzen": "Ein bekanntes Musikstück spielen (SG 10) oder ein Lied aus dem Stegreif spielen (SG 15)"
+    },
+    "text": "Ein gezupftes Saiteninstrument mit bauchigem Korpus. Jedes Musikinstrument ist ein eigenes Werkzeug, in dem du geübt sein musst.\n\nBist du im Umgang mit dem Werkzeug geübt, addierst du deinen Übungsbonus auf jeden Attributswurf, den du damit ablegst. Bist du zusätzlich in einer Fertigkeit geübt, die für denselben Wurf gilt, hast du dabei Vorteil."
+  },
+  {
+    "id": "musical-instrument-lyre",
+    "name": "Leier",
+    "en": "Musical Instrument, Lyre",
+    "kategorie": "werkzeug",
+    "art": "Musikinstrument",
+    "seltenheit": "gewöhnlich",
+    "preis": "30 GM",
+    "gewicht": 2,
+    "werte": {
+      "Attribut": "Charisma",
+      "Benutzen": "Ein bekanntes Musikstück spielen (SG 10) oder ein Lied aus dem Stegreif spielen (SG 15)"
+    },
+    "text": "Ein kleines, gezupftes Saiteninstrument mit Rahmen. Jedes Musikinstrument ist ein eigenes Werkzeug, in dem du geübt sein musst.\n\nBist du im Umgang mit dem Werkzeug geübt, addierst du deinen Übungsbonus auf jeden Attributswurf, den du damit ablegst. Bist du zusätzlich in einer Fertigkeit geübt, die für denselben Wurf gilt, hast du dabei Vorteil."
+  },
+  {
+    "id": "musical-instrument-pan-flute",
+    "name": "Panflöte",
+    "en": "Musical Instrument, Pan Flute",
+    "kategorie": "werkzeug",
+    "art": "Musikinstrument",
+    "seltenheit": "gewöhnlich",
+    "preis": "12 GM",
+    "gewicht": 2,
+    "werte": {
+      "Attribut": "Charisma",
+      "Benutzen": "Ein bekanntes Musikstück spielen (SG 10) oder ein Lied aus dem Stegreif spielen (SG 15)"
+    },
+    "text": "Mehrere verbundene Pfeifen unterschiedlicher Länge. Jedes Musikinstrument ist ein eigenes Werkzeug, in dem du geübt sein musst.\n\nBist du im Umgang mit dem Werkzeug geübt, addierst du deinen Übungsbonus auf jeden Attributswurf, den du damit ablegst. Bist du zusätzlich in einer Fertigkeit geübt, die für denselben Wurf gilt, hast du dabei Vorteil."
+  },
+  {
+    "id": "musical-instrument-shawm",
+    "name": "Schalmei",
+    "en": "Musical Instrument, Shawm",
+    "kategorie": "werkzeug",
+    "art": "Musikinstrument",
+    "seltenheit": "gewöhnlich",
+    "preis": "2 GM",
+    "gewicht": 1,
+    "werte": {
+      "Attribut": "Charisma",
+      "Benutzen": "Ein bekanntes Musikstück spielen (SG 10) oder ein Lied aus dem Stegreif spielen (SG 15)"
+    },
+    "text": "Ein Holzblasinstrument mit Doppelrohrblatt und kräftigem Klang. Jedes Musikinstrument ist ein eigenes Werkzeug, in dem du geübt sein musst.\n\nBist du im Umgang mit dem Werkzeug geübt, addierst du deinen Übungsbonus auf jeden Attributswurf, den du damit ablegst. Bist du zusätzlich in einer Fertigkeit geübt, die für denselben Wurf gilt, hast du dabei Vorteil."
+  },
+  {
+    "id": "musical-instrument-viol",
+    "name": "Gambe",
+    "en": "Musical Instrument, Viol",
+    "kategorie": "werkzeug",
+    "art": "Musikinstrument",
+    "seltenheit": "gewöhnlich",
+    "preis": "30 GM",
+    "gewicht": 1,
+    "werte": {
+      "Attribut": "Charisma",
+      "Benutzen": "Ein bekanntes Musikstück spielen (SG 10) oder ein Lied aus dem Stegreif spielen (SG 15)"
+    },
+    "text": "Ein mit dem Bogen gestrichenes Saiteninstrument. Jedes Musikinstrument ist ein eigenes Werkzeug, in dem du geübt sein musst.\n\nBist du im Umgang mit dem Werkzeug geübt, addierst du deinen Übungsbonus auf jeden Attributswurf, den du damit ablegst. Bist du zusätzlich in einer Fertigkeit geübt, die für denselben Wurf gilt, hast du dabei Vorteil."
+  },
+  {
+    "id": "climbers-kit",
+    "name": "Kletterausrüstung",
+    "en": "Climber's Kit",
+    "kategorie": "ausruestung",
+    "art": "Abenteuerausrüstung",
+    "seltenheit": "gewöhnlich",
+    "preis": "25 GM",
+    "gewicht": 12,
+    "text": "Eine Kletterausrüstung besteht aus Stiefelspitzen, Handschuhen, Kletterhaken und einem Gurt. Mit der Aktion „Benutzen“ kannst du dich damit sichern: Du kannst dann nicht mehr als 25 Fuß von dem Sicherungspunkt abstürzen und dich nicht weiter als 25 Fuß davon entfernen, ohne die Sicherung mit einer Bonusaktion zu lösen."
+  },
+  {
+    "id": "healers-kit",
+    "name": "Heilertasche",
+    "en": "Healer's Kit",
+    "kategorie": "ausruestung",
+    "art": "Abenteuerausrüstung",
+    "seltenheit": "gewöhnlich",
+    "preis": "5 GM",
+    "gewicht": 3,
+    "verbrauch": true,
+    "werte": {
+      "Ladungen": "10 Anwendungen"
+    },
+    "text": "Eine Heilertasche reicht für zehn Anwendungen. Mit der Aktion „Benutzen“ kannst du eine Anwendung verbrauchen, um eine bewusstlose Kreatur mit 0 Trefferpunkten zu stabilisieren, ohne einen Weisheitswurf (Heilkunde) ablegen zu müssen."
+  },
+  {
+    "id": "backpack",
+    "name": "Rucksack",
+    "en": "Backpack",
+    "kategorie": "ausruestung",
+    "art": "Behälter",
+    "seltenheit": "gewöhnlich",
+    "preis": "2 GM",
+    "gewicht": 5,
+    "text": "Ein Rucksack fasst bis zu 30 Pfund in 1 Kubikfuß. Er lässt sich auch als Satteltasche verwenden."
+  },
+  {
+    "id": "burglars-pack",
+    "name": "Einbrecherpaket",
+    "en": "Burglar's Pack",
+    "kategorie": "paket",
+    "art": "Ausrüstungspaket",
+    "seltenheit": "gewöhnlich",
+    "preis": "16 GM",
+    "gewicht": 42,
+    "werte": {
+      "Inhalt": "Rucksack, Stahlkugeln, Glocke, 10 Kerzen, Brecheisen, Sturmlaterne, 7 Flaschen Öl, Rationen für 5 Tage, Seil, Zunderkästchen, Wasserschlauch"
+    },
+    "text": "Ein Einbrecherpaket enthält: Rucksack, Stahlkugeln, Glocke, 10 Kerzen, Brecheisen, Sturmlaterne, 7 Flaschen Öl, Rationen für 5 Tage, Seil, Zunderkästchen, Wasserschlauch."
+  },
+  {
+    "id": "diplomats-pack",
+    "name": "Diplomatenpaket",
+    "en": "Diplomat's Pack",
+    "kategorie": "paket",
+    "art": "Ausrüstungspaket",
+    "seltenheit": "gewöhnlich",
+    "preis": "39 GM",
+    "gewicht": 39,
+    "werte": {
+      "Inhalt": "Truhe, edle Kleidung, Tinte, 5 Schreibfedern, Lampe, 2 Karten- oder Schriftrollenbehälter, 4 Flaschen Öl, 5 Blatt Papier, 5 Blatt Pergament, Parfüm, Zunderkästchen"
+    },
+    "text": "Ein Diplomatenpaket enthält: Truhe, edle Kleidung, Tinte, 5 Schreibfedern, Lampe, 2 Karten- oder Schriftrollenbehälter, 4 Flaschen Öl, 5 Blatt Papier, 5 Blatt Pergament, Parfüm, Zunderkästchen."
+  },
+  {
+    "id": "dungeoneers-pack",
+    "name": "Gewölbeforscherpaket",
+    "en": "Dungeoneer's Pack",
+    "kategorie": "paket",
+    "art": "Ausrüstungspaket",
+    "seltenheit": "gewöhnlich",
+    "preis": "12 GM",
+    "gewicht": 55,
+    "werte": {
+      "Inhalt": "Rucksack, Krähenfüße, Brecheisen, 2 Flaschen Öl, Rationen für 10 Tage, Seil, Zunderkästchen, 10 Fackeln, Wasserschlauch"
+    },
+    "text": "Ein Gewölbeforscherpaket enthält: Rucksack, Krähenfüße, Brecheisen, 2 Flaschen Öl, Rationen für 10 Tage, Seil, Zunderkästchen, 10 Fackeln, Wasserschlauch."
+  },
+  {
+    "id": "entertainers-pack",
+    "name": "Unterhalterpaket",
+    "en": "Entertainer's Pack",
+    "kategorie": "paket",
+    "art": "Ausrüstungspaket",
+    "seltenheit": "gewöhnlich",
+    "preis": "40 GM",
+    "gewicht": 58.5,
+    "werte": {
+      "Inhalt": "Rucksack, Schlafrolle, Glocke, Blendlaterne, 3 Kostüme, Spiegel, 8 Flaschen Öl, Rationen für 9 Tage, Zunderkästchen, Wasserschlauch"
+    },
+    "text": "Ein Unterhalterpaket enthält: Rucksack, Schlafrolle, Glocke, Blendlaterne, 3 Kostüme, Spiegel, 8 Flaschen Öl, Rationen für 9 Tage, Zunderkästchen, Wasserschlauch."
+  },
+  {
+    "id": "explorers-pack",
+    "name": "Entdeckerpaket",
+    "en": "Explorer's Pack",
+    "kategorie": "paket",
+    "art": "Ausrüstungspaket",
+    "seltenheit": "gewöhnlich",
+    "preis": "10 GM",
+    "gewicht": 55,
+    "werte": {
+      "Inhalt": "Rucksack, Schlafrolle, 2 Flaschen Öl, Rationen für 10 Tage, Seil, Zunderkästchen, 10 Fackeln, Wasserschlauch"
+    },
+    "text": "Ein Entdeckerpaket enthält: Rucksack, Schlafrolle, 2 Flaschen Öl, Rationen für 10 Tage, Seil, Zunderkästchen, 10 Fackeln, Wasserschlauch."
+  },
+  {
+    "id": "priests-pack",
+    "name": "Priesterpaket",
+    "en": "Priest's Pack",
+    "kategorie": "paket",
+    "art": "Ausrüstungspaket",
+    "seltenheit": "gewöhnlich",
+    "preis": "33 GM",
+    "gewicht": 29,
+    "werte": {
+      "Inhalt": "Rucksack, Decke, Weihwasser, Lampe, Rationen für 7 Tage, Robe, Zunderkästchen"
+    },
+    "text": "Ein Priesterpaket enthält: Rucksack, Decke, Weihwasser, Lampe, Rationen für 7 Tage, Robe, Zunderkästchen."
+  },
+  {
+    "id": "scholars-pack",
+    "name": "Gelehrtenpaket",
+    "en": "Scholar's Pack",
+    "kategorie": "paket",
+    "art": "Ausrüstungspaket",
+    "seltenheit": "gewöhnlich",
+    "preis": "40 GM",
+    "gewicht": 22,
+    "werte": {
+      "Inhalt": "Rucksack, Buch, Tinte, Schreibfeder, Lampe, 10 Flaschen Öl, 10 Blatt Pergament, Zunderkästchen"
+    },
+    "text": "Ein Gelehrtenpaket enthält: Rucksack, Buch, Tinte, Schreibfeder, Lampe, 10 Flaschen Öl, 10 Blatt Pergament, Zunderkästchen."
+  },
+  {
+    "id": "camel",
+    "name": "Kamel",
+    "en": "Camel",
+    "kategorie": "reittier",
+    "art": "Reittier",
+    "seltenheit": "gewöhnlich",
+    "preis": "50 GM",
+    "gewicht": null,
+    "werte": {
+      "Tempo": "50 ft",
+      "Traglast": "450 Pfd."
+    },
+    "text": "Ein genügsames Reit- und Lasttier, das in Wüsten zu Hause ist.\n\nDie Traglast gibt an, wie viel das Tier tragen kann. Zieht es ein Fahrzeug (Kutsche, Karren, Streitwagen, Schlitten oder Wagen), kann es bis zum Fünffachen seiner Traglast bewegen, das Gewicht des Fahrzeugs eingeschlossen. Ziehen mehrere Tiere dasselbe Fahrzeug, addieren sich ihre Traglasten."
+  },
+  {
+    "id": "elephant",
+    "name": "Elefant",
+    "en": "Elephant",
+    "kategorie": "reittier",
+    "art": "Reittier",
+    "seltenheit": "gewöhnlich",
+    "preis": "200 GM",
+    "gewicht": null,
+    "werte": {
+      "Tempo": "40 ft",
+      "Traglast": "1.320 Pfd."
+    },
+    "text": "Ein gewaltiges Reit- und Lasttier, das sehr schwere Lasten bewegen kann.\n\nDie Traglast gibt an, wie viel das Tier tragen kann. Zieht es ein Fahrzeug (Kutsche, Karren, Streitwagen, Schlitten oder Wagen), kann es bis zum Fünffachen seiner Traglast bewegen, das Gewicht des Fahrzeugs eingeschlossen. Ziehen mehrere Tiere dasselbe Fahrzeug, addieren sich ihre Traglasten."
+  },
+  {
+    "id": "horse-draft",
+    "name": "Pferd (Zugpferd)",
+    "en": "Horse, Draft",
+    "kategorie": "reittier",
+    "art": "Zugtier",
+    "seltenheit": "gewöhnlich",
+    "preis": "50 GM",
+    "gewicht": null,
+    "werte": {
+      "Tempo": "40 ft",
+      "Traglast": "540 Pfd."
+    },
+    "text": "Ein kräftiges Pferd, gezüchtet, um schwere Lasten zu ziehen.\n\nDie Traglast gibt an, wie viel das Tier tragen kann. Zieht es ein Fahrzeug (Kutsche, Karren, Streitwagen, Schlitten oder Wagen), kann es bis zum Fünffachen seiner Traglast bewegen, das Gewicht des Fahrzeugs eingeschlossen. Ziehen mehrere Tiere dasselbe Fahrzeug, addieren sich ihre Traglasten."
+  },
+  {
+    "id": "horse-riding",
+    "name": "Pferd (Reitpferd)",
+    "en": "Horse, Riding",
+    "kategorie": "reittier",
+    "art": "Reittier",
+    "seltenheit": "gewöhnlich",
+    "preis": "75 GM",
+    "gewicht": null,
+    "werte": {
+      "Tempo": "60 ft",
+      "Traglast": "480 Pfd."
+    },
+    "text": "Ein ausdauerndes Pferd zum Reiten und für mittlere Lasten.\n\nDie Traglast gibt an, wie viel das Tier tragen kann. Zieht es ein Fahrzeug (Kutsche, Karren, Streitwagen, Schlitten oder Wagen), kann es bis zum Fünffachen seiner Traglast bewegen, das Gewicht des Fahrzeugs eingeschlossen. Ziehen mehrere Tiere dasselbe Fahrzeug, addieren sich ihre Traglasten."
+  },
+  {
+    "id": "mastiff",
+    "name": "Mastiff",
+    "en": "Mastiff",
+    "kategorie": "reittier",
+    "art": "Reittier",
+    "seltenheit": "gewöhnlich",
+    "preis": "25 GM",
+    "gewicht": null,
+    "werte": {
+      "Tempo": "40 ft",
+      "Traglast": "195 Pfd."
+    },
+    "text": "Ein großer, für den Kampf abgerichteter Hund, der auch kleine Lasten oder einen kleinen Reiter tragen kann.\n\nDie Traglast gibt an, wie viel das Tier tragen kann. Zieht es ein Fahrzeug (Kutsche, Karren, Streitwagen, Schlitten oder Wagen), kann es bis zum Fünffachen seiner Traglast bewegen, das Gewicht des Fahrzeugs eingeschlossen. Ziehen mehrere Tiere dasselbe Fahrzeug, addieren sich ihre Traglasten."
+  },
+  {
+    "id": "mule",
+    "name": "Maultier",
+    "en": "Mule",
+    "kategorie": "reittier",
+    "art": "Lasttier",
+    "seltenheit": "gewöhnlich",
+    "preis": "8 GM",
+    "gewicht": null,
+    "werte": {
+      "Tempo": "40 ft",
+      "Traglast": "420 Pfd."
+    },
+    "text": "Ein zähes, trittsicheres Lasttier.\n\nDie Traglast gibt an, wie viel das Tier tragen kann. Zieht es ein Fahrzeug (Kutsche, Karren, Streitwagen, Schlitten oder Wagen), kann es bis zum Fünffachen seiner Traglast bewegen, das Gewicht des Fahrzeugs eingeschlossen. Ziehen mehrere Tiere dasselbe Fahrzeug, addieren sich ihre Traglasten."
+  },
+  {
+    "id": "pony",
+    "name": "Pony",
+    "en": "Pony",
+    "kategorie": "reittier",
+    "art": "Reittier",
+    "seltenheit": "gewöhnlich",
+    "preis": "30 GM",
+    "gewicht": null,
+    "werte": {
+      "Tempo": "40 ft",
+      "Traglast": "225 Pfd."
+    },
+    "text": "Ein kleines Pferd, geeignet für kleine Reiter und leichtere Lasten.\n\nDie Traglast gibt an, wie viel das Tier tragen kann. Zieht es ein Fahrzeug (Kutsche, Karren, Streitwagen, Schlitten oder Wagen), kann es bis zum Fünffachen seiner Traglast bewegen, das Gewicht des Fahrzeugs eingeschlossen. Ziehen mehrere Tiere dasselbe Fahrzeug, addieren sich ihre Traglasten."
+  },
+  {
+    "id": "warhorse",
+    "name": "Schlachtross",
+    "en": "Warhorse",
+    "kategorie": "reittier",
+    "art": "Reittier",
+    "seltenheit": "gewöhnlich",
+    "preis": "400 GM",
+    "gewicht": null,
+    "werte": {
+      "Tempo": "60 ft",
+      "Traglast": "540 Pfd."
+    },
+    "text": "Ein für den Kampf ausgebildetes Pferd, das auch schwere Lasten trägt.\n\nDie Traglast gibt an, wie viel das Tier tragen kann. Zieht es ein Fahrzeug (Kutsche, Karren, Streitwagen, Schlitten oder Wagen), kann es bis zum Fünffachen seiner Traglast bewegen, das Gewicht des Fahrzeugs eingeschlossen. Ziehen mehrere Tiere dasselbe Fahrzeug, addieren sich ihre Traglasten."
+  },
+  {
+    "id": "carriage",
+    "name": "Kutsche",
+    "en": "Carriage",
+    "kategorie": "fahrzeug",
+    "art": "Landfahrzeug",
+    "seltenheit": "gewöhnlich",
+    "preis": "100 GM",
+    "gewicht": 600,
+    "text": "Ein vierrädriges, von Pferden gezogenes Fahrzeug zur Beförderung von Fahrgästen.\n\nDas Fahrzeug wird von Zugtieren gezogen. Ein Zugtier kann bis zum Fünffachen seiner Traglast bewegen, das Gewicht des Fahrzeugs eingeschlossen; ziehen mehrere Tiere, addieren sich ihre Traglasten."
+  },
+  {
+    "id": "cart",
+    "name": "Karren",
+    "en": "Cart",
+    "kategorie": "fahrzeug",
+    "art": "Landfahrzeug",
+    "seltenheit": "gewöhnlich",
+    "preis": "15 GM",
+    "gewicht": 200,
+    "text": "Ein zweirädriges Fahrzeug für Fracht, gezogen von einem einzelnen Tier.\n\nDas Fahrzeug wird von Zugtieren gezogen. Ein Zugtier kann bis zum Fünffachen seiner Traglast bewegen, das Gewicht des Fahrzeugs eingeschlossen; ziehen mehrere Tiere, addieren sich ihre Traglasten."
+  },
+  {
+    "id": "chariot",
+    "name": "Streitwagen",
+    "en": "Chariot",
+    "kategorie": "fahrzeug",
+    "art": "Landfahrzeug",
+    "seltenheit": "gewöhnlich",
+    "preis": "250 GM",
+    "gewicht": 100,
+    "text": "Ein zweirädriges, von Pferden gezogenes Fahrzeug, gebaut für Geschwindigkeit und Kampf.\n\nDas Fahrzeug wird von Zugtieren gezogen. Ein Zugtier kann bis zum Fünffachen seiner Traglast bewegen, das Gewicht des Fahrzeugs eingeschlossen; ziehen mehrere Tiere, addieren sich ihre Traglasten."
+  },
+  {
+    "id": "sled",
+    "name": "Schlitten",
+    "en": "Sled",
+    "kategorie": "fahrzeug",
+    "art": "Landfahrzeug",
+    "seltenheit": "gewöhnlich",
+    "preis": "20 GM",
+    "gewicht": 300,
+    "text": "Ein Fahrzeug für Reisen über Schnee und Eis.\n\nDas Fahrzeug wird von Zugtieren gezogen. Ein Zugtier kann bis zum Fünffachen seiner Traglast bewegen, das Gewicht des Fahrzeugs eingeschlossen; ziehen mehrere Tiere, addieren sich ihre Traglasten."
+  },
+  {
+    "id": "wagon",
+    "name": "Wagen",
+    "en": "Wagon",
+    "kategorie": "fahrzeug",
+    "art": "Landfahrzeug",
+    "seltenheit": "gewöhnlich",
+    "preis": "35 GM",
+    "gewicht": 400,
+    "text": "Ein vierrädriges, von Zugtieren gezogenes Fahrzeug für schwere Fracht.\n\nDas Fahrzeug wird von Zugtieren gezogen. Ein Zugtier kann bis zum Fünffachen seiner Traglast bewegen, das Gewicht des Fahrzeugs eingeschlossen; ziehen mehrere Tiere, addieren sich ihre Traglasten."
+  },
+  {
+    "id": "airship",
+    "name": "Luftschiff",
+    "en": "Airship",
+    "kategorie": "fahrzeug",
+    "art": "Luftfahrzeug",
+    "seltenheit": "gewöhnlich",
+    "preis": "40.000 GM",
+    "gewicht": null,
+    "werte": {
+      "Tempo": "8 Meilen/Std.",
+      "Besatzung": "10",
+      "Passagiere": "20",
+      "Fracht": "1 Tonne",
+      "RK": "13",
+      "TP": "300"
+    },
+    "text": "Ein magisch angetriebenes Schiff, das durch die Luft fährt.\n\n**Besatzung:** Ein Schiff braucht die angegebene Mannschaft, um zu fahren. **Reparatur:** Ein beschädigtes Schiff lässt sich reparieren, während es vor Anker oder im Hafen liegt. Jeder wiederhergestellte Trefferpunkt kostet 1 Tag und 20 GM für Material und Arbeit."
+  },
+  {
+    "id": "galley",
+    "name": "Galeere",
+    "en": "Galley",
+    "kategorie": "fahrzeug",
+    "art": "Wasserfahrzeug",
+    "seltenheit": "gewöhnlich",
+    "preis": "30.000 GM",
+    "gewicht": null,
+    "werte": {
+      "Tempo": "4 Meilen/Std.",
+      "Besatzung": "80",
+      "Fracht": "150 Tonnen",
+      "RK": "15",
+      "TP": "500",
+      "Schadensschwelle": "20"
+    },
+    "text": "Ein großes Kriegsschiff, angetrieben von Rudern und Segeln.\n\n**Besatzung:** Ein Schiff braucht die angegebene Mannschaft, um zu fahren. **Reparatur:** Ein beschädigtes Schiff lässt sich reparieren, während es vor Anker oder im Hafen liegt. Jeder wiederhergestellte Trefferpunkt kostet 1 Tag und 20 GM für Material und Arbeit.\n\n**Schadensschwelle:** Hat ein Fahrzeug eine Schadensschwelle, ist es gegen jeden Schaden immun, außer es erleidet auf einmal mindestens so viel Schaden wie die Schwelle; dann erleidet es den Schaden normal. Schaden unterhalb der Schwelle gilt als oberflächlich und verringert die Trefferpunkte nicht."
+  },
+  {
+    "id": "keelboat",
+    "name": "Kielboot",
+    "en": "Keelboat",
+    "kategorie": "fahrzeug",
+    "art": "Wasserfahrzeug",
+    "seltenheit": "gewöhnlich",
+    "preis": "3.000 GM",
+    "gewicht": null,
+    "werte": {
+      "Tempo": "1 Meile/Std.",
+      "Besatzung": "1",
+      "Passagiere": "6",
+      "Fracht": "½ Tonne",
+      "RK": "15",
+      "TP": "100",
+      "Schadensschwelle": "10"
+    },
+    "text": "Ein kleines Flussboot mit Kiel.\n\nKielboote und Ruderboote fahren auf Seen und Flüssen. Flussabwärts addierst du die Geschwindigkeit der Strömung (meist 3 Meilen pro Stunde) zum Tempo. Gegen eine nennenswerte Strömung lassen sie sich nicht rudern, können aber von Zugtieren am Ufer stromaufwärts gezogen werden.\n\n**Besatzung:** Ein Schiff braucht die angegebene Mannschaft, um zu fahren. **Reparatur:** Ein beschädigtes Schiff lässt sich reparieren, während es vor Anker oder im Hafen liegt. Jeder wiederhergestellte Trefferpunkt kostet 1 Tag und 20 GM für Material und Arbeit.\n\n**Schadensschwelle:** Hat ein Fahrzeug eine Schadensschwelle, ist es gegen jeden Schaden immun, außer es erleidet auf einmal mindestens so viel Schaden wie die Schwelle; dann erleidet es den Schaden normal. Schaden unterhalb der Schwelle gilt als oberflächlich und verringert die Trefferpunkte nicht."
+  },
+  {
+    "id": "longship",
+    "name": "Langschiff",
+    "en": "Longship",
+    "kategorie": "fahrzeug",
+    "art": "Wasserfahrzeug",
+    "seltenheit": "gewöhnlich",
+    "preis": "10.000 GM",
+    "gewicht": null,
+    "werte": {
+      "Tempo": "3 Meilen/Std.",
+      "Besatzung": "40",
+      "Passagiere": "150",
+      "Fracht": "10 Tonnen",
+      "RK": "15",
+      "TP": "300",
+      "Schadensschwelle": "15"
+    },
+    "text": "Ein schnelles, schlankes Schiff für Raubzüge und Entdeckungsfahrten.\n\n**Besatzung:** Ein Schiff braucht die angegebene Mannschaft, um zu fahren. **Reparatur:** Ein beschädigtes Schiff lässt sich reparieren, während es vor Anker oder im Hafen liegt. Jeder wiederhergestellte Trefferpunkt kostet 1 Tag und 20 GM für Material und Arbeit.\n\n**Schadensschwelle:** Hat ein Fahrzeug eine Schadensschwelle, ist es gegen jeden Schaden immun, außer es erleidet auf einmal mindestens so viel Schaden wie die Schwelle; dann erleidet es den Schaden normal. Schaden unterhalb der Schwelle gilt als oberflächlich und verringert die Trefferpunkte nicht."
+  },
+  {
+    "id": "rowboat",
+    "name": "Ruderboot",
+    "en": "Rowboat",
+    "kategorie": "fahrzeug",
+    "art": "Wasserfahrzeug",
+    "seltenheit": "gewöhnlich",
+    "preis": "50 GM",
+    "gewicht": 100,
+    "werte": {
+      "Tempo": "1½ Meilen/Std.",
+      "Besatzung": "1",
+      "Passagiere": "3",
+      "RK": "11",
+      "TP": "50"
+    },
+    "text": "Ein kleines Boot, das mit Rudern bewegt wird.\n\nKielboote und Ruderboote fahren auf Seen und Flüssen. Flussabwärts addierst du die Geschwindigkeit der Strömung (meist 3 Meilen pro Stunde) zum Tempo. Gegen eine nennenswerte Strömung lassen sie sich nicht rudern, können aber von Zugtieren am Ufer stromaufwärts gezogen werden. Ein Ruderboot wiegt 100 Pfund, falls du es über Land tragen musst.\n\n**Besatzung:** Ein Schiff braucht die angegebene Mannschaft, um zu fahren. **Reparatur:** Ein beschädigtes Schiff lässt sich reparieren, während es vor Anker oder im Hafen liegt. Jeder wiederhergestellte Trefferpunkt kostet 1 Tag und 20 GM für Material und Arbeit."
+  },
+  {
+    "id": "sailing-ship",
+    "name": "Segelschiff",
+    "en": "Sailing Ship",
+    "kategorie": "fahrzeug",
+    "art": "Wasserfahrzeug",
+    "seltenheit": "gewöhnlich",
+    "preis": "10.000 GM",
+    "gewicht": null,
+    "werte": {
+      "Tempo": "2 Meilen/Std.",
+      "Besatzung": "20",
+      "Passagiere": "20",
+      "Fracht": "100 Tonnen",
+      "RK": "15",
+      "TP": "300",
+      "Schadensschwelle": "15"
+    },
+    "text": "Ein großes, von Segeln angetriebenes Schiff.\n\n**Besatzung:** Ein Schiff braucht die angegebene Mannschaft, um zu fahren. **Reparatur:** Ein beschädigtes Schiff lässt sich reparieren, während es vor Anker oder im Hafen liegt. Jeder wiederhergestellte Trefferpunkt kostet 1 Tag und 20 GM für Material und Arbeit.\n\n**Schadensschwelle:** Hat ein Fahrzeug eine Schadensschwelle, ist es gegen jeden Schaden immun, außer es erleidet auf einmal mindestens so viel Schaden wie die Schwelle; dann erleidet es den Schaden normal. Schaden unterhalb der Schwelle gilt als oberflächlich und verringert die Trefferpunkte nicht."
+  },
+  {
+    "id": "warship",
+    "name": "Kriegsschiff",
+    "en": "Warship",
+    "kategorie": "fahrzeug",
+    "art": "Wasserfahrzeug",
+    "seltenheit": "gewöhnlich",
+    "preis": "25.000 GM",
+    "gewicht": null,
+    "werte": {
+      "Tempo": "2½ Meilen/Std.",
+      "Besatzung": "60",
+      "Passagiere": "60",
+      "Fracht": "200 Tonnen",
+      "RK": "15",
+      "TP": "500",
+      "Schadensschwelle": "20"
+    },
+    "text": "Ein schwer bewaffnetes Schiff für den Seekampf.\n\n**Besatzung:** Ein Schiff braucht die angegebene Mannschaft, um zu fahren. **Reparatur:** Ein beschädigtes Schiff lässt sich reparieren, während es vor Anker oder im Hafen liegt. Jeder wiederhergestellte Trefferpunkt kostet 1 Tag und 20 GM für Material und Arbeit.\n\n**Schadensschwelle:** Hat ein Fahrzeug eine Schadensschwelle, ist es gegen jeden Schaden immun, außer es erleidet auf einmal mindestens so viel Schaden wie die Schwelle; dann erleidet es den Schaden normal. Schaden unterhalb der Schwelle gilt als oberflächlich und verringert die Trefferpunkte nicht."
+  }
+]

@@ -68,6 +68,8 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | `src/spiel.ts` | Spieltisch-Adresse, Einladungslink |
 | `src/live.ts`, `server/ereignisse.mjs` | Live-Abgleich (P1): eine Ereignis-Verbindung je Welt, `useLiveAbfrage` mit Rückfall auf 3-s-Abfrage; Verteilen und Filtern auf dem Server |
 | `src/wuerfel.ts`, `components/Wuerfel.tsx`, `server/wuerfe.mjs` | Würfelausdrücke lesen und würfeln, 🎲-Würfelleiste, Wurfprotokoll im Arbeitsspeicher des Servers |
+| `src/bibliothek/` (`typen.ts`, `index.ts`, `daten.ts`, `gegenstaende/*.json`, `glossar.md`, `quelle.ts`, `gegenstandKarte.mjs`) | Bibliothek (P13): Datenmodell für Gegenstände (später auch Monster/Zauber, P8), 461 SRD-Gegenstände in eigener deutscher Übersetzung (eigener Chunk, lädt erst beim Öffnen), Glossar, Quellenangabe, Karte aus Eintrag bauen (Browser und Server) |
+| `components/BibliothekDialog.tsx`, `BibliothekKnopf.tsx`, `server/bibliothek.mjs` | 📚-Auswahl (Suche deutsch/englisch, Filter Kategorie/Seltenheit/Preis, Detail, Besitzer, Anzahl); Route legt die Karte an oder erhöht die Anzahl und meldet die Änderung live |
 | `src/verschachtelt.ts`, `components/Verschachtelt.tsx` | Verschachtelte Karten: Ziele, Elternkette, Brotkrumen, Auswahl „Führt zu Karte …“, Hineinzoomen |
 | `src/baum.ts`, `zeitstrahl.ts`, `bildkarte.ts`, `leinwand.ts`, `kartenmaler.ts`, `dnd5e.ts`, `graph.ts` | Datenmodell und Rechenlogik je Werkzeug |
 | `src/vorlagen.ts`, `abschnitte.ts`, `links.ts`, `eigeneTypen.ts`, `arbeitsflaeche.ts` | Kartenvorlagen, `## `-Abschnitte, `[[Wikilinks]]`, eigene Typen, Arbeitsflächen-Hilfen |
@@ -122,6 +124,7 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 | `…/bogen` | GET | nur Spieler: der eigene 5e-Charakterbogen `{bogen}`; speichern per `PUT …/dokumente`, der Server prüft die Zuordnung |
 | `…/wuerfe` | GET, POST, DELETE | Wurfprotokoll lesen (Spieler ohne verdeckte Würfe), Wurf eintragen, leeren (nur Spielleitung) |
 | `…/ereignisse` | GET | Live-Abgleich (P1): Server-Sent Events `{art, …, quelle}` mit `art` = `hallo`, `tisch`, `wurf`, `figur`, `karte`, `dokument`, `welt`; für Spieler gefiltert (keine verdeckten Würfe, nichts zu verborgenen Karten/Dokumenten), ohne Zugang 401 |
+| `…/bibliothek` | GET, PUT, POST | Einstellung „Spieler nur gewöhnliche Gegenstände“ lesen/setzen (PUT nur Spielleitung); Gegenstand anlegen `{id, variante?, basis?, anzahl?, besitzer?/spieler?}` → Karte im Ordner „Gegenstände“ oder Anzahl erhöht. Spieler: nur für die eigene Figur |
 | `…/export` | POST | Wiki-Export schreiben |
 
 ## 5. Zugang, Rollen und Spieltisch (N1–N4)
@@ -177,6 +180,7 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
     .typen.json                eigene Kartentypen
     .spieler.json              eingeladene Spieler
     .tisch.json                gerade gezeigte Karte am Spieltisch
+    .bibliothek.json           Bibliothek-Einstellung (nurGewoehnlich)
 ```
 
 ## 7. Was in den Paketen gebaut wurde (Kurzfassung)
@@ -211,6 +215,7 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 - **N7 · Gefechtskarte:** Hexfeld-Raster (1 Feld = 5 ft, flache Oberseite), handgezeichnete Stempel (Wände, Türen, Tische, Stühle, Kisten, Fässer, Gegner-Marker, Blut) und eigene hochgeladene Stempel; Einrasten, Drehen in 60°-Schritten, Skalieren, Messen in ft, Ebenen mit „nur DM“, Rückgängig; PNG/PNG für Spieler; am Spieltisch mit Verschieben und Messen.
 - **N10 · Sicht der Spielfiguren:** Figuren (Größe, Farbe/Bild, Spieler, 5e-Bogen), Lichtquellen nach 5e (Kerze 5/10, Fackel 20/40, Laterne 30/60, Zauber „Licht“ 20/40 ft, an/aus), Grundhelligkeit, Dunkelsicht 60/120 ft; `src/sicht.ts` mit Prüffällen (`npm run pruefen:sicht`); Nebel und Erkundetes am Spieltisch; DM-Schalter „Sicht an“ und „Ansicht wie“; Türen per Doppelklick.
 - **N5:** Würfelausdrücke (`1w20+5`, `2W6`, `d8`, Vorteil/Nachteil), 🎲-Würfelleiste, Klick auf Werte im 5e-Bogen würfelt, gemeinsames Wurfprotokoll mit verdeckten Würfen der Spielleitung.
+- **P13 · Standard-Gegenstände:** Bibliothek aus dem SRD 5.2.1 (CC BY 4.0, Quellenangabe in README, Wiki-Fuß und Export): 38 Waffen, 13 Rüstungen/Schilde, 84 Abenteuerausrüstung (mit Munition und Foki), 37 Werkzeuge, 12 Reittiere/Zubehör, 12 Fahrzeuge, 7 Ausrüstungspakete, 258 magische Gegenstände (461). Spieler nehmen Gegenstände über „🧙 Mein Bogen“, die Spielleitung über 📚 in der Kopfleiste oder im 5e-Bogen; gleiche Gegenstände beim gleichen Besitzer erhöhen die Anzahl. Prüfung der Daten: `npm run pruefen:bibliothek`.
 
 ## 8. Bekannte Einschränkungen
 

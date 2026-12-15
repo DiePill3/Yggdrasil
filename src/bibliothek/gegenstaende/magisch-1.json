@@ -1,0 +1,820 @@
+[
+  {
+    "id": "adamantine-armor",
+    "name": "Adamantrüstung",
+    "en": "Adamantine Armor",
+    "kategorie": "magisch",
+    "art": "Rüstung (mittelschwere oder schwere, außer Fell)",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "basis": [
+      "breastplate",
+      "chain-mail",
+      "chain-shirt",
+      "half-plate-armor",
+      "plate-armor",
+      "ring-mail",
+      "scale-mail",
+      "splint-armor"
+    ],
+    "text": "Diese Rüstung ist mit Adamant verstärkt, einem der härtesten Stoffe, die es gibt. Solange du sie trägst, wird jeder kritische Treffer gegen dich zu einem normalen Treffer."
+  },
+  {
+    "id": "ammunition-plus-1-2-3",
+    "name": "Munition +1, +2 oder +3",
+    "en": "Ammunition, +1, +2, or +3",
+    "kategorie": "magisch",
+    "art": "Waffe (beliebige Munition)",
+    "seltenheit": "variiert",
+    "preis": null,
+    "gewicht": null,
+    "varianten": [
+      {
+        "id": "ammunition-plus-1",
+        "name": "Munition +1",
+        "en": "Ammunition, +1",
+        "seltenheit": "ungewöhnlich",
+        "werte": {
+          "Bonus": "+1"
+        }
+      },
+      {
+        "id": "ammunition-plus-2",
+        "name": "Munition +2",
+        "en": "Ammunition, +2",
+        "seltenheit": "selten",
+        "werte": {
+          "Bonus": "+2"
+        }
+      },
+      {
+        "id": "ammunition-plus-3",
+        "name": "Munition +3",
+        "en": "Ammunition, +3",
+        "seltenheit": "sehr selten",
+        "werte": {
+          "Bonus": "+3"
+        }
+      }
+    ],
+    "basis": [
+      "arrows-20",
+      "bolts-20",
+      "bullets-firearm-10",
+      "bullets-sling-20",
+      "needles-50"
+    ],
+    "verbrauch": true,
+    "text": "Auf Angriffs- und Schadenswürfe mit diesem magischen Geschoss erhältst du einen Bonus, der sich nach der Seltenheit der Munition richtet. Sobald die Munition ein Ziel trifft, verliert sie ihre Magie.\n\nSolche Munition wird meist in Mengen von zehn oder zwanzig Stück gefunden oder verkauft. Zehn Stück dieser Munition sind so viel wert wie ein Trank derselben Seltenheit.\n\n| Bonus | Seltenheit |\n|---|---|\n| +1 | ungewöhnlich |\n| +2 | selten |\n| +3 | sehr selten |"
+  },
+  {
+    "id": "ammunition-of-slaying",
+    "name": "Tötungsmunition",
+    "en": "Ammunition of Slaying",
+    "kategorie": "magisch",
+    "art": "Waffe (beliebige Munition)",
+    "seltenheit": "sehr selten",
+    "preis": null,
+    "gewicht": null,
+    "varianten": [
+      {
+        "id": "ammunition-of-aberration-slaying",
+        "name": "Tötungsmunition (Aberrationen)",
+        "en": "Ammunition of Aberration Slaying"
+      },
+      {
+        "id": "ammunition-of-beast-slaying",
+        "name": "Tötungsmunition (Tiere)",
+        "en": "Ammunition of Beast Slaying"
+      },
+      {
+        "id": "ammunition-of-celestial-slaying",
+        "name": "Tötungsmunition (Himmlische)",
+        "en": "Ammunition of Celestial Slaying"
+      },
+      {
+        "id": "ammunition-of-construct-slaying",
+        "name": "Tötungsmunition (Konstrukte)",
+        "en": "Ammunition of Construct Slaying"
+      },
+      {
+        "id": "ammunition-of-dragon-slaying",
+        "name": "Tötungsmunition (Drachen)",
+        "en": "Ammunition of Dragon Slaying"
+      },
+      {
+        "id": "ammunition-of-elemental-slaying",
+        "name": "Tötungsmunition (Elementare)",
+        "en": "Ammunition of Elemental Slaying"
+      },
+      {
+        "id": "ammunition-of-fey-slaying",
+        "name": "Tötungsmunition (Feenwesen)",
+        "en": "Ammunition of Fey Slaying"
+      },
+      {
+        "id": "ammunition-of-fiend-slaying",
+        "name": "Tötungsmunition (Unholde)",
+        "en": "Ammunition of Fiend Slaying"
+      },
+      {
+        "id": "ammunition-of-giant-slaying",
+        "name": "Tötungsmunition (Riesen)",
+        "en": "Ammunition of Giant Slaying"
+      },
+      {
+        "id": "ammunition-of-humanoid-slaying",
+        "name": "Tötungsmunition (Humanoide)",
+        "en": "Ammunition of Humanoid Slaying"
+      },
+      {
+        "id": "ammunition-of-monstrosity-slaying",
+        "name": "Tötungsmunition (Monstrositäten)",
+        "en": "Ammunition of Monstrosity Slaying"
+      },
+      {
+        "id": "ammunition-of-ooze-slaying",
+        "name": "Tötungsmunition (Schlicke)",
+        "en": "Ammunition of Ooze Slaying"
+      },
+      {
+        "id": "ammunition-of-plant-slaying",
+        "name": "Tötungsmunition (Pflanzen)",
+        "en": "Ammunition of Plant Slaying"
+      },
+      {
+        "id": "ammunition-of-undead-slaying",
+        "name": "Tötungsmunition (Untote)",
+        "en": "Ammunition of Undead Slaying"
+      }
+    ],
+    "basis": [
+      "arrows-20",
+      "bolts-20",
+      "bullets-firearm-10",
+      "bullets-sling-20",
+      "needles-50"
+    ],
+    "verbrauch": true,
+    "text": "Diese magische Munition ist dazu bestimmt, Kreaturen einer bestimmten Art zu töten. Die Spielleitung wählt die Art aus oder bestimmt sie zufällig mit der folgenden Tabelle. Erleidet eine Kreatur dieser Art Schaden durch die Munition, legt sie einen Konstitutionsrettungswurf gegen SG 17 ab. Bei einem Fehlschlag erleidet sie zusätzlich 6W10 Energieschaden, bei einem Erfolg die Hälfte davon.\n\nNachdem die Munition einer Kreatur ihren zusätzlichen Schaden zugefügt hat, wird sie nichtmagisch.\n\n| 1W100 | Kreaturenart |\n|---|---|\n| 01–10 | Aberrationen |\n| 11–15 | Tiere |\n| 16–20 | Himmlische |\n| 21–25 | Konstrukte |\n| 26–35 | Drachen |\n| 36–45 | Elementare |\n| 46–50 | Humanoide |\n| 51–60 | Feenwesen |\n| 61–70 | Unholde |\n| 71–75 | Riesen |\n| 76–80 | Monstrositäten |\n| 81–85 | Schlicke |\n| 86–90 | Pflanzen |\n| 91–00 | Untote |"
+  },
+  {
+    "id": "amulet-of-health",
+    "name": "Amulett der Gesundheit",
+    "en": "Amulet of Health",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Solange du dieses Amulett trägst, beträgt deine Konstitution 19. Ist deine Konstitution ohne das Amulett bereits 19 oder höher, hat es keine Wirkung auf dich."
+  },
+  {
+    "id": "amulet-of-proof-against-detection-and-location",
+    "name": "Amulett des Schutzes vor Entdeckung und Ortung",
+    "en": "Amulet of Proof against Detection and Location",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Solange du dieses Amulett trägst, kannst du nicht zum Ziel von Erkenntniszaubern werden und nicht durch magische Ausspähsensoren wahrgenommen werden, es sei denn, du lässt es zu."
+  },
+  {
+    "id": "amulet-of-the-planes",
+    "name": "Amulett der Ebenen",
+    "en": "Amulet of the Planes",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "sehr selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Solange du dieses Amulett trägst, kannst du mit der Aktion „Magie“ einen Ort auf einer anderen Existenzebene nennen, den du kennst. Lege dann einen Intelligenzwurf (Arkane Kunde) gegen SG 15 ab. Bei einem Erfolg wirkst du *Ebenenwechsel* (Plane Shift). Bei einem Fehlschlag reisen du und jede Kreatur und jeder Gegenstand im Umkreis von 15 Fuß um dich an ein zufälliges Ziel, das du mit 1W100 auf der folgenden Tabelle bestimmst.\n\n| 1W100 | Ziel |\n|---|---|\n| 01–60 | Zufälliger Ort auf der Ebene, die du genannt hast |\n| 61–70 | Zufälliger Ort auf einer Inneren Ebene, bestimmt mit 1W6: **1** Ebene der Luft, **2** Ebene der Erde, **3** Ebene des Feuers, **4** Ebene des Wassers, **5** Feenwildnis, **6** Schattenfell |\n| 71–80 | Zufälliger Ort auf einer Äußeren Ebene, bestimmt mit 1W8: **1** Arborea, **2** Arcadia, **3** Tierlande, **4** Bytopia, **5** Elysium, **6** Mechanus, **7** Berg Celestia, **8** Ysgard |\n| 81–90 | Zufälliger Ort auf einer Äußeren Ebene, bestimmt mit 1W8: **1** Abyss, **2** Acheron, **3** Carceri, **4** Gehenna, **5** Hades, **6** Limbus, **7** Neun Höllen, **8** Pandämonium |\n| 91–00 | Zufälliger Ort auf der Astralebene |"
+  },
+  {
+    "id": "animated-shield",
+    "name": "Belebter Schild",
+    "en": "Animated Shield",
+    "kategorie": "magisch",
+    "art": "Rüstung (Schild)",
+    "seltenheit": "sehr selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "basis": [
+      "shield"
+    ],
+    "text": "Solange du diesen Schild hältst, kannst du ihn mit einer Bonusaktion beleben. Der Schild springt in die Luft, schwebt in deinem Feld und schützt dich, als würdest du ihn führen – deine Hände bleiben dabei frei. Er bleibt 1 Minute lang belebt, bis du die Wirkung mit einer Bonusaktion beendest oder bis du stirbst oder den Zustand *Kampfunfähig* erhältst. Dann fällt der Schild zu Boden oder, wenn du eine Hand frei hast, in deine Hand."
+  },
+  {
+    "id": "apparatus-of-the-crab",
+    "name": "Krebsapparat",
+    "en": "Apparatus of the Crab",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "legendär",
+    "preis": null,
+    "gewicht": 500,
+    "werte": {
+      "RK": "20",
+      "TP": "200"
+    },
+    "text": "Auf den ersten Blick ist dieser Gegenstand ein verschlossenes Eisenfass von 500 Pfund. Das Fass hat einen verborgenen Riegel, den du mit einem erfolgreichen Intelligenzwurf (Nachforschungen) gegen SG 20 findest. Löst du den Riegel, entriegelt sich an einem Ende des Fasses eine Luke, durch die zwei mittelgroße oder kleinere Kreaturen hineinkriechen können. Am hinteren Ende sind zehn Hebel in einer Reihe angebracht, jeder in Mittelstellung und nach oben oder unten beweglich. Werden bestimmte Hebel betätigt, verwandelt sich der Apparat und sieht dann wie ein riesiger Hummer aus.\n\nDer *Krebsapparat* ist ein großer Gegenstand mit folgenden Werten: RK 20; TP 200; Bewegungsrate 30 Fuß, Schwimmbewegung 30 Fuß (jeweils 0 Fuß, wenn die Beine nicht ausgefahren sind); Immunität gegen Gift- und psychischen Schaden.\n\nAls Fahrzeug braucht der Apparat einen Steuernden. Solange die Luke geschlossen ist, ist der Innenraum luft- und wasserdicht. Die Luft darin reicht für 10 Stunden Atmung, geteilt durch die Zahl der atmenden Kreaturen im Inneren.\n\nDer Apparat schwimmt auf dem Wasser. Er kann auch bis in 900 Fuß Tiefe tauchen. Darunter erleidet das Fahrzeug durch den Druck jede Minute 2W6 Wuchtschaden.\n\nEine Kreatur im Innenraum kann mit der Aktion „Benutzen“ bis zu zwei Hebel nach oben oder unten bewegen. Nach jeder Benutzung kehrt ein Hebel in die Mittelstellung zurück. Die Hebel wirken von links nach rechts wie in der folgenden Tabelle.\n\n**Hebel des Krebsapparats**\n\n| Hebel | Oben | Unten |\n|---|---|---|\n| 1 | Die Beine fahren aus; der Apparat kann laufen und schwimmen. | Die Beine fahren ein; Bewegungsrate und Schwimmbewegung sinken auf 0, und der Apparat kann keine Boni auf seine Bewegungsrate nutzen. |\n| 2 | Die vordere Fensterklappe öffnet sich. | Die vordere Fensterklappe schließt sich. |\n| 3 | Die seitlichen Fensterklappen öffnen sich (zwei je Seite). | Die seitlichen Fensterklappen schließen sich (zwei je Seite). |\n| 4 | Vorn am Apparat fahren zwei Scheren aus. | Die Scheren fahren ein. |\n| 5 | Jede ausgefahrene Schere führt folgenden Nahkampfangriff aus: +8 auf Treffer, Reichweite 5 Fuß. *Treffer:* 7 (2W6) Wuchtschaden. | Jede ausgefahrene Schere führt folgenden Nahkampfangriff aus: +8 auf Treffer, Reichweite 5 Fuß. *Treffer:* Das Ziel erhält den Zustand *Gepackt* (Entkommen SG 15). |\n| 6 | Der Apparat läuft oder schwimmt vorwärts, sofern die Beine ausgefahren sind. | Der Apparat läuft oder schwimmt rückwärts, sofern die Beine ausgefahren sind. |\n| 7 | Der Apparat dreht sich um 90 Grad gegen den Uhrzeigersinn, sofern die Beine ausgefahren sind. | Der Apparat dreht sich um 90 Grad im Uhrzeigersinn, sofern die Beine ausgefahren sind. |\n| 8 | Augenartige Aufsätze verbreiten in einem Radius von 30 Fuß helles Licht und weitere 30 Fuß dämmriges Licht. | Das Licht erlischt. |\n| 9 | Der Apparat sinkt bis zu 20 Fuß, wenn er sich in einer Flüssigkeit befindet. | Der Apparat steigt bis zu 20 Fuß, wenn er sich in einer Flüssigkeit befindet. |\n| 10 | Die hintere Luke entriegelt und öffnet sich. | Die hintere Luke schließt und verriegelt sich. |"
+  },
+  {
+    "id": "armor-of-invulnerability",
+    "name": "Rüstung der Unverwundbarkeit",
+    "en": "Armor of Invulnerability",
+    "kategorie": "magisch",
+    "art": "Rüstung (Plattenrüstung)",
+    "seltenheit": "legendär",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "basis": [
+      "plate-armor"
+    ],
+    "text": "Solange du diese Rüstung trägst, hast du Resistenz gegen Wucht-, Stich- und Hiebschaden.\n\n**Metallhülle.** Mit der Aktion „Magie“ kannst du dir für 10 Minuten oder bis du die Rüstung nicht mehr trägst Immunität gegen Wucht-, Stich- und Hiebschaden verleihen. Danach kannst du diese Eigenschaft erst im nächsten Morgengrauen wieder nutzen."
+  },
+  {
+    "id": "armor-of-resistance",
+    "name": "Rüstung der Resistenz",
+    "en": "Armor of Resistance",
+    "kategorie": "magisch",
+    "art": "Rüstung (beliebige leichte, mittelschwere oder schwere)",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "basis": [
+      "breastplate",
+      "chain-mail",
+      "chain-shirt",
+      "half-plate-armor",
+      "hide-armor",
+      "leather-armor",
+      "padded-armor",
+      "plate-armor",
+      "ring-mail",
+      "scale-mail",
+      "splint-armor",
+      "studded-leather-armor"
+    ],
+    "text": "Solange du diese Rüstung trägst, hast du Resistenz gegen eine Schadensart. Die Spielleitung wählt die Art oder bestimmt sie zufällig mit der folgenden Tabelle.\n\n| 1W10 | Schadensart |\n|---|---|\n| 1 | Säure |\n| 2 | Kälte |\n| 3 | Feuer |\n| 4 | Energie |\n| 5 | Blitz |\n| 6 | Nekrotisch |\n| 7 | Gift |\n| 8 | Psychisch |\n| 9 | Gleißend |\n| 10 | Schall |"
+  },
+  {
+    "id": "armor-of-vulnerability",
+    "name": "Rüstung der Anfälligkeit",
+    "en": "Armor of Vulnerability",
+    "kategorie": "magisch",
+    "art": "Rüstung (beliebige leichte, mittelschwere oder schwere)",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "basis": [
+      "breastplate",
+      "chain-mail",
+      "chain-shirt",
+      "half-plate-armor",
+      "hide-armor",
+      "leather-armor",
+      "padded-armor",
+      "plate-armor",
+      "ring-mail",
+      "scale-mail",
+      "splint-armor",
+      "studded-leather-armor"
+    ],
+    "text": "Solange du diese Rüstung trägst, hast du Resistenz gegen eine der folgenden Schadensarten: Wucht, Stich oder Hieb. Die Spielleitung wählt die Art oder bestimmt sie zufällig.\n\n**Fluch.** Diese Rüstung ist verflucht. Das zeigt sich erst, wenn der Zauber *Identifizieren* (Identify) auf sie gewirkt wird oder du dich auf sie einstimmst. Durch die Einstimmung wirst du verflucht, bis du Ziel des Zaubers *Fluch brechen* (Remove Curse) oder ähnlicher Magie wirst; die Rüstung abzulegen, beendet den Fluch nicht. Solange du verflucht bist, hast du Anfälligkeit gegen zwei der drei Schadensarten, die mit der Rüstung verbunden sind (nicht gegen diejenige, gegen die sie dir Resistenz verleiht)."
+  },
+  {
+    "id": "arrow-catching-shield",
+    "name": "Pfeilfangender Schild",
+    "en": "Arrow-Catching Shield",
+    "kategorie": "magisch",
+    "art": "Rüstung (Schild)",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "basis": [
+      "shield"
+    ],
+    "text": "Solange du diesen Schild führst, erhältst du einen Bonus von +2 auf deine RK gegen Fernkampf-Angriffswürfe. Dieser Bonus kommt zum normalen RK-Bonus des Schilds hinzu. Immer wenn ein Angreifer einen Fernkampf-Angriffswurf gegen ein Ziel im Umkreis von 5 Fuß um dich macht, kannst du mit einer Reaktion stattdessen selbst zum Ziel des Angriffs werden."
+  },
+  {
+    "id": "bag-of-beans",
+    "name": "Bohnenbeutel",
+    "en": "Bag of Beans",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": 0.5,
+    "text": "In diesem schweren Stoffbeutel liegen beim Fund 3W4 getrocknete Bohnen. Der Beutel wiegt ein halbes Pfund, ganz gleich, wie viele Bohnen er enthält, und wird zu einem nichtmagischen Gegenstand, sobald keine Bohnen mehr darin sind.\n\nSchüttest du eine oder mehrere Bohnen aus dem Beutel, explodieren sie in einer Kugel mit 10 Fuß Radius, deren Mittelpunkt sie bilden. Alle ausgeschütteten Bohnen werden bei der Explosion zerstört, und jede Kreatur in der Kugel, auch du, legt einen Geschicklichkeitsrettungswurf gegen SG 15 ab. Bei einem Fehlschlag erleidet sie 5W4 Energieschaden, bei einem Erfolg die Hälfte.\n\nNimmst du eine Bohne aus dem Beutel, pflanzt sie in Erde oder Sand und gießt sie, verschwindet die Bohne und ruft 1 Minute später an der Pflanzstelle eine Wirkung hervor. Die Spielleitung kann eine Wirkung aus der folgenden Tabelle wählen oder sie zufällig bestimmen.\n\n| 1W100 | Wirkung |\n|---|---|\n| 01 | 5W4 Giftpilze sprießen. Isst eine Kreatur einen davon, wirf einen beliebigen Würfel. Bei einem ungeraden Ergebnis muss sie einen Konstitutionsrettungswurf gegen SG 15 schaffen, sonst erleidet sie 5W6 Giftschaden und hat 1 Stunde lang den Zustand *Vergiftet*. Bei einem geraden Ergebnis erhält sie für 1 Stunde 5W6 temporäre TP. |\n| 02–10 | Ein Geysir bricht hervor und speit 1W4 Minuten lang Wasser, Bier, Mayonnaise, Tee, Essig, Wein oder Öl (nach Wahl der Spielleitung) 30 Fuß hoch in die Luft. |\n| 11–20 | Ein **Treant** wächst empor. Wirf einen beliebigen Würfel. Bei einem ungeraden Ergebnis ist der Treant chaotisch böse, bei einem geraden chaotisch gut. |\n| 21–30 | Eine belebte, aber unbewegliche Steinstatue mit deinem Aussehen erhebt sich und stößt Drohungen gegen dich aus. Verlässt du sie und nähern sich andere, beschreibt sie dich als übelsten aller Schurken und fordert die Neuankömmlinge auf, dich zu suchen und anzugreifen. Befindest du dich auf derselben Existenzebene wie die Statue, weiß sie, wo du bist. Nach 24 Stunden erstarrt die Statue zu leblosem Stein. |\n| 31–40 | Ein Lagerfeuer mit grünen Flammen lodert auf und brennt 24 Stunden lang oder bis es gelöscht wird. |\n| 41–50 | Drei **Kreischpilze** sprießen. |\n| 51–60 | 1W4 + 4 leuchtend rosa Kröten kriechen hervor. Immer wenn eine Kröte berührt wird, verwandelt sie sich in ein großes oder kleineres Monster nach Wahl der Spielleitung, das seiner Gesinnung und seinem Wesen gemäß handelt. Das Monster bleibt 1 Minute lang und verschwindet dann in einer leuchtend rosa Rauchwolke. |\n| 61–70 | Ein hungriger **Bulette** gräbt sich nach oben und greift an. |\n| 71–80 | Ein Obstbaum wächst. Er trägt 1W10 + 20 Früchte, von denen 1W8 wie zufällig bestimmte Tränke wirken. Der Baum verschwindet nach 1 Stunde. Gepflückte Früchte bleiben und behalten ihre Magie 30 Tage lang. |\n| 81–90 | Ein Nest mit 1W4 + 3 regenbogenfarbenen Eiern entsteht. Jede Kreatur, die ein Ei isst, legt einen Konstitutionsrettungswurf gegen SG 20 ab. Bei einem Erfolg steigt ihr niedrigster Attributswert dauerhaft um 1 (bei Gleichstand zufällig unter den niedrigsten gewählt). Bei einem Fehlschlag erleidet sie durch eine Explosion in ihrem Inneren 10W6 Energieschaden. |\n| 91–95 | Eine Pyramide mit quadratischer Grundfläche von 60 Fuß Seitenlänge bricht aus dem Boden. Darin liegt eine Grabkammer mit einer **Mumie**, einem **Mumienfürsten** oder einem anderen Untoten nach Wahl der Spielleitung. Ihr Sarkophag enthält Schätze nach Wahl der Spielleitung. |\n| 96–00 | Eine riesige Bohnenranke sprießt und wächst so hoch, wie die Spielleitung es bestimmt. Ihre Spitze führt, wohin die Spielleitung will – etwa zu einer herrlichen Aussicht, zur Burg eines Wolkenriesen oder auf eine andere Existenzebene. |"
+  },
+  {
+    "id": "bag-of-devouring",
+    "name": "Verschlingender Beutel",
+    "en": "Bag of Devouring",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "sehr selten",
+    "preis": null,
+    "gewicht": null,
+    "text": "Dieser Beutel gleicht einem *Raumbeutel* (Bag of Holding), ist aber in Wahrheit die Fressöffnung einer gewaltigen außerdimensionalen Kreatur. Stülpst du den Beutel um, schließt sich die Öffnung.\n\nDie außerdimensionale Kreatur, die mit dem Beutel verbunden ist, spürt alles, was hineingelegt wird. Tierische oder pflanzliche Stoffe, die vollständig in den Beutel gelangen, werden verschlungen und sind für immer verloren. Gerät ein Teil einer lebenden Kreatur in den Beutel – etwa wenn jemand hineingreift –, wird die Kreatur mit einer Wahrscheinlichkeit von 50 Prozent hineingezogen. Eine Kreatur im Beutel kann mit einer Aktion versuchen zu entkommen; das gelingt mit einem erfolgreichen Stärkewurf (Athletik) gegen SG 15. Eine andere Kreatur kann mit einer Aktion in den Beutel greifen, um eine Kreatur herauszuziehen; das gelingt mit einem erfolgreichen Stärkewurf (Athletik) gegen SG 20, sofern die ziehende Kreatur nicht zuvor selbst hineingezogen wird. Jede Kreatur, die ihren Zug im Beutel beginnt, wird verschlungen und ihr Körper vernichtet.\n\nUnbelebte Gegenstände lassen sich im Beutel aufbewahren; er fasst einen Kubikfuß davon. Einmal am Tag verschluckt der Beutel jedoch alle Gegenstände darin und spuckt sie auf einer anderen Existenzebene wieder aus. Zeitpunkt und Ebene bestimmt die Spielleitung.\n\nWird der Beutel durchstochen oder zerrissen, wird er zerstört, und alles darin wird an einen zufälligen Ort auf der Astralebene versetzt."
+  },
+  {
+    "id": "bag-of-holding",
+    "name": "Raumbeutel",
+    "en": "Bag of Holding",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": 5,
+    "text": "Dieser Beutel ist innen deutlich größer als außen – etwa 2 Fuß im Quadrat und 4 Fuß tief. Er fasst bis zu 500 Pfund, höchstens aber 64 Kubikfuß. Der Beutel wiegt unabhängig vom Inhalt 5 Pfund. Einen Gegenstand aus dem Beutel zu holen, erfordert die Aktion „Benutzen“.\n\nWird der Beutel überladen, durchstochen oder zerrissen, wird er zerstört, und sein Inhalt verstreut sich auf der Astralebene. Stülpst du den Beutel um, fällt sein Inhalt unversehrt heraus, doch du musst ihn zurückstülpen, bevor du ihn wieder benutzen kannst. Die Luft im Beutel reicht für 10 Minuten Atmung, geteilt durch die Zahl der atmenden Kreaturen darin.\n\nWird ein *Raumbeutel* in einen außerdimensionalen Raum gesteckt, den ein *Handlicher Tornister* (Handy Haversack), ein *Tragbares Loch* (Portable Hole) oder ein ähnlicher Gegenstand erzeugt, werden beide Gegenstände sofort zerstört, und ein Tor zur Astralebene öffnet sich. Das Tor entsteht dort, wo der eine Gegenstand in den anderen gesteckt wurde. Jede Kreatur in einer Kugel mit 10 Fuß Radius um das Tor wird hindurchgesogen und an einen zufälligen Ort auf der Astralebene versetzt. Danach schließt sich das Tor. Es führt nur in eine Richtung und lässt sich nicht wieder öffnen."
+  },
+  {
+    "id": "bag-of-tricks",
+    "name": "Trickbeutel",
+    "en": "Bag of Tricks",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "text": "Dieser Beutel aus grauem, rostrotem oder hellbraunem Stoff scheint leer zu sein. Greifst du jedoch hinein, ertastest du einen kleinen, flauschigen Gegenstand.\n\nMit der Aktion „Magie“ kannst du den flauschigen Gegenstand herausziehen und bis zu 20 Fuß weit werfen. Wo er landet, verwandelt er sich in eine Kreatur, die du mit der Tabelle für die Farbe des Beutels auswürfelst. Die Spielwerte der Kreatur findest du bei den Monstern. Die Kreatur verschwindet im nächsten Morgengrauen oder wenn ihre Trefferpunkte auf 0 sinken.\n\nDie Kreatur ist dir und deinen Verbündeten freundlich gesinnt und handelt bei deiner Initiative direkt nach dir. Mit einer Bonusaktion kannst du bestimmen, wie sich die Kreatur bewegt und welche Aktion sie in ihrem nächsten Zug ausführt, etwa einen Feind anzugreifen. Ohne solche Befehle handelt sie ihrem Wesen gemäß.\n\nWurden drei flauschige Gegenstände aus dem Beutel gezogen, kann er erst im nächsten Morgengrauen wieder benutzt werden.\n\n**Grauer Trickbeutel**\n\n| 1W8 | Kreatur |\n|---|---|\n| 1 | Wiesel |\n| 2 | Riesenratte |\n| 3 | Dachs |\n| 4 | Wildschwein |\n| 5 | Panther |\n| 6 | Riesendachs |\n| 7 | Schreckenswolf |\n| 8 | Riesenelch |\n\n**Rostroter Trickbeutel**\n\n| 1W8 | Kreatur |\n|---|---|\n| 1 | Ratte |\n| 2 | Eule |\n| 3 | Mastiff |\n| 4 | Ziege |\n| 5 | Riesenziege |\n| 6 | Riesenwildschwein |\n| 7 | Löwe |\n| 8 | Braunbär |\n\n**Hellbrauner Trickbeutel**\n\n| 1W8 | Kreatur |\n|---|---|\n| 1 | Schakal |\n| 2 | Menschenaffe |\n| 3 | Pavian |\n| 4 | Axtschnabel |\n| 5 | Schwarzbär |\n| 6 | Riesenwiesel |\n| 7 | Riesenhyäne |\n| 8 | Tiger |"
+  },
+  {
+    "id": "weapon-plus-1-2-3",
+    "name": "Waffe +1, +2 oder +3",
+    "en": "Weapon, +1, +2, or +3",
+    "kategorie": "magisch",
+    "art": "Waffe (beliebige einfache oder Kriegswaffe)",
+    "seltenheit": "variiert",
+    "preis": null,
+    "gewicht": null,
+    "varianten": [
+      {
+        "id": "weapon-plus-1",
+        "name": "Waffe +1",
+        "en": "Weapon, +1",
+        "seltenheit": "ungewöhnlich",
+        "werte": {
+          "Bonus": "+1"
+        }
+      },
+      {
+        "id": "weapon-plus-2",
+        "name": "Waffe +2",
+        "en": "Weapon, +2",
+        "seltenheit": "selten",
+        "werte": {
+          "Bonus": "+2"
+        }
+      },
+      {
+        "id": "weapon-plus-3",
+        "name": "Waffe +3",
+        "en": "Weapon, +3",
+        "seltenheit": "sehr selten",
+        "werte": {
+          "Bonus": "+3"
+        }
+      }
+    ],
+    "basis": [
+      "battleaxe",
+      "blowgun",
+      "club",
+      "dagger",
+      "dart",
+      "flail",
+      "glaive",
+      "greataxe",
+      "greatclub",
+      "greatsword",
+      "halberd",
+      "hand-crossbow",
+      "handaxe",
+      "heavy-crossbow",
+      "javelin",
+      "lance",
+      "light-crossbow",
+      "light-hammer",
+      "longbow",
+      "longsword",
+      "mace",
+      "maul",
+      "morningstar",
+      "musket",
+      "pike",
+      "pistol",
+      "quarterstaff",
+      "rapier",
+      "scimitar",
+      "shortbow",
+      "shortsword",
+      "sickle",
+      "sling",
+      "spear",
+      "trident",
+      "war-pick",
+      "warhammer",
+      "whip"
+    ],
+    "text": "Auf Angriffs- und Schadenswürfe mit dieser magischen Waffe erhältst du einen Bonus, der sich nach der Seltenheit der Waffe richtet.\n\n| Bonus | Seltenheit |\n|---|---|\n| +1 | ungewöhnlich |\n| +2 | selten |\n| +3 | sehr selten |"
+  },
+  {
+    "id": "bead-of-force",
+    "name": "Energieperle",
+    "en": "Bead of Force",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": 0.0625,
+    "verbrauch": true,
+    "text": "Diese kleine schwarze Kugel misst 3/4 Zoll im Durchmesser und wiegt eine Unze. Meist findet man 1W4 + 4 *Energieperlen* zusammen.\n\nMit der Aktion „Magie“ kannst du die Perle bis zu 60 Fuß weit werfen. Beim Aufprall explodiert sie in einer Kugel mit 10 Fuß Radius und wird zerstört. Jede Kreatur in der Kugel muss einen Geschicklichkeitsrettungswurf gegen SG 15 schaffen, sonst erleidet sie 5W4 Energieschaden. Danach umschließt 1 Minute lang eine Kugel aus durchsichtiger Energie den Bereich. Jede Kreatur, deren Rettungswurf misslungen ist und die sich vollständig im Bereich befindet, ist in dieser Kugel gefangen. Kreaturen, denen der Rettungswurf gelungen ist oder die sich nur teilweise im Bereich befinden, werden vom Mittelpunkt weggeschoben, bis sie nicht mehr in der Kugel sind. Nur atembare Luft dringt durch die Wand der Kugel; kein Angriff und keine andere Wirkung kann sie durchdringen.\n\nEine eingeschlossene Kreatur kann mit der Aktion „Benutzen“ gegen die Wand drücken und die Kugel so um bis zu die Hälfte ihrer Bewegungsrate verschieben. Die Kugel lässt sich aufheben; durch ihre Magie wiegt sie nur 1 Pfund, ganz gleich, wie schwer die Kreaturen darin sind."
+  },
+  {
+    "id": "belt-of-dwarvenkind",
+    "name": "Gürtel des Zwergenvolks",
+    "en": "Belt of Dwarvenkind",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Solange du diesen Gürtel trägst, erhältst du folgende Vorteile:\n\n**Zwergisch.** Du beherrschst die Sprache Zwergisch.\n\n**Freund des Zwergenvolks.** Du hast Vorteil auf Charismawürfe (Überzeugen) im Umgang mit Zwergen und Duergar.\n\n**Zähigkeit.** Deine Konstitution steigt um 2, bis höchstens 20.\n\nAußerdem besteht, solange du auf den Gürtel eingestimmt bist, jeden Tag im Morgengrauen eine Wahrscheinlichkeit von 50 Prozent, dass dir ein voller Bart wächst, falls dir einer wachsen kann – oder dass dein vorhandener Bart dichter wird.\n\nBist du weder Zwerg noch Duergar, erhältst du beim Tragen des Gürtels zusätzlich folgende Vorteile:\n\n**Dunkelsicht.** Du hast Dunkelsicht mit einer Reichweite von 60 Fuß.\n\n**Widerstandskraft.** Du hast Resistenz gegen Giftschaden. Außerdem hast du Vorteil auf Rettungswürfe, um den Zustand *Vergiftet* zu vermeiden oder zu beenden."
+  },
+  {
+    "id": "belt-of-giant-strength",
+    "name": "Gürtel der Riesenstärke",
+    "en": "Belt of Giant Strength",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "variiert",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "varianten": [
+      {
+        "id": "belt-of-hill-giant-strength",
+        "name": "Gürtel der Hügelriesenstärke",
+        "en": "Belt of Giant Strength (Hill)",
+        "seltenheit": "selten",
+        "werte": {
+          "Stärke": "21"
+        }
+      },
+      {
+        "id": "belt-of-frost-or-stone-giant-strength",
+        "name": "Gürtel der Frost- oder Steinriesenstärke",
+        "en": "Belt of Giant Strength (Frost or Stone)",
+        "seltenheit": "sehr selten",
+        "werte": {
+          "Stärke": "23"
+        }
+      },
+      {
+        "id": "belt-of-fire-giant-strength",
+        "name": "Gürtel der Feuerriesenstärke",
+        "en": "Belt of Giant Strength (Fire)",
+        "seltenheit": "sehr selten",
+        "werte": {
+          "Stärke": "25"
+        }
+      },
+      {
+        "id": "belt-of-cloud-giant-strength",
+        "name": "Gürtel der Wolkenriesenstärke",
+        "en": "Belt of Giant Strength (Cloud)",
+        "seltenheit": "legendär",
+        "werte": {
+          "Stärke": "27"
+        }
+      },
+      {
+        "id": "belt-of-storm-giant-strength",
+        "name": "Gürtel der Sturmriesenstärke",
+        "en": "Belt of Giant Strength (Storm)",
+        "seltenheit": "legendär",
+        "werte": {
+          "Stärke": "29"
+        }
+      }
+    ],
+    "text": "Solange du diesen Gürtel trägst, ändert sich deine Stärke auf den Wert, den der Gürtel verleiht. Welcher Wert das ist, hängt von der Art des Riesen ab (siehe Tabelle). Ist deine Stärke ohne den Gürtel gleich hoch oder höher als der Wert des Gürtels, hat er keine Wirkung auf dich.\n\n| Gürtel | ST | Seltenheit |\n|---|---|---|\n| Gürtel der Riesenstärke (Hügel) | 21 | selten |\n| Gürtel der Riesenstärke (Frost oder Stein) | 23 | sehr selten |\n| Gürtel der Riesenstärke (Feuer) | 25 | sehr selten |\n| Gürtel der Riesenstärke (Wolken) | 27 | legendär |\n| Gürtel der Riesenstärke (Sturm) | 29 | legendär |"
+  },
+  {
+    "id": "berserker-axe",
+    "name": "Berserkeraxt",
+    "en": "Berserker Axe",
+    "kategorie": "magisch",
+    "art": "Waffe (Streitaxt, Zweihandaxt oder Hellebarde)",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "basis": [
+      "battleaxe",
+      "greataxe",
+      "halberd"
+    ],
+    "text": "Du erhältst einen Bonus von +1 auf Angriffs- und Schadenswürfe mit dieser magischen Waffe. Außerdem steigt dein Trefferpunktemaximum, solange du auf die Waffe eingestimmt bist, um 1 für jede Stufe, die du erreicht hast.\n\n**Fluch.** Diese Waffe ist verflucht, und wer sich auf sie einstimmt, auf den geht der Fluch über. Solange du verflucht bist, willst du dich nicht von der Waffe trennen und hast sie stets in Reichweite. Außerdem hast du Nachteil auf Angriffswürfe mit anderen Waffen als dieser.\n\nImmer wenn dir eine andere Kreatur Schaden zufügt, während du die Waffe besitzt, musst du einen Weisheitsrettungswurf gegen SG 15 schaffen, sonst gerätst du in Berserkerwut. Die Berserkerwut endet, wenn du deinen Zug beginnst und keine Kreatur im Umkreis von 60 Fuß ist, die du sehen oder hören kannst.\n\nWährend der Berserkerwut betrachtest du die nächste Kreatur, die du sehen oder hören kannst, als deinen Feind. Kommen mehrere Kreaturen infrage, wähle eine zufällig aus. In jedem deiner Züge musst du dich so nah wie möglich an diese Kreatur heranbewegen und die Aktion „Angriff“ gegen sie ausführen. Kommst du nicht nah genug heran, um sie mit der Waffe anzugreifen, endet dein Zug, sobald du deine gesamte Bewegung verbraucht hast. Stirbt die Kreatur oder kannst du sie weder sehen noch hören, wird die nächste Kreatur, die du sehen oder hören kannst, zu deinem neuen Ziel."
+  },
+  {
+    "id": "boots-of-elvenkind",
+    "name": "Stiefel des Elfenvolks",
+    "en": "Boots of Elvenkind",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "text": "Solange du diese Stiefel trägst, machen deine Schritte keinerlei Geräusch, ganz gleich, über welchen Untergrund du gehst. Außerdem hast du Vorteil auf Geschicklichkeitswürfe (Heimlichkeit)."
+  },
+  {
+    "id": "boots-of-levitation",
+    "name": "Stiefel des Schwebens",
+    "en": "Boots of Levitation",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Solange du diese Stiefel trägst, kannst du beliebig oft *Schweben* (Levitate) auf dich selbst wirken."
+  },
+  {
+    "id": "boots-of-speed",
+    "name": "Stiefel der Schnelligkeit",
+    "en": "Boots of Speed",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Solange du diese Stiefel trägst, kannst du mit einer Bonusaktion ihre Absätze zusammenschlagen. Dann verdoppeln die Stiefel deine Bewegungsrate, und jede Kreatur, die einen Gelegenheitsangriff gegen dich ausführt, hat Nachteil auf den Angriffswurf. Schlägst du die Absätze erneut zusammen, endet die Wirkung. Hast du die Eigenschaft der Stiefel insgesamt 10 Minuten lang genutzt, wirkt ihre Magie für dich erst wieder, wenn du eine lange Rast beendet hast."
+  },
+  {
+    "id": "boots-of-striding-and-springing",
+    "name": "Stiefel des Schreitens und Springens",
+    "en": "Boots of Striding and Springing",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Solange du diese Stiefel trägst, beträgt deine Bewegungsrate 30 Fuß, sofern sie nicht höher ist. Deine Bewegungsrate sinkt nicht, wenn du mehr trägst, als deine Tragfähigkeit erlaubt, oder schwere Rüstung trägst. Einmal in jedem deiner Züge kannst du bis zu 30 Fuß weit springen und verbrauchst dafür nur 10 Fuß Bewegung."
+  },
+  {
+    "id": "boots-of-the-winterlands",
+    "name": "Stiefel der Winterlande",
+    "en": "Boots of the Winterlands",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Diese pelzgefütterten Stiefel sitzen eng und fühlen sich warm an. Solange du sie trägst, erhältst du folgende Vorteile:\n\n**Kälteresistenz.** Du hast Resistenz gegen Kälteschaden und hältst Temperaturen von –18 °C (0 °F) oder darunter ohne weiteren Schutz aus.\n\n**Winterläufer.** Du ignorierst schwieriges Gelände, das durch Eis oder Schnee entsteht."
+  },
+  {
+    "id": "bowl-of-commanding-water-elementals",
+    "name": "Schale zum Befehligen von Wasserelementaren",
+    "en": "Bowl of Commanding Water Elementals",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "text": "Solange diese Schale mit Wasser gefüllt ist und du dich im Umkreis von 5 Fuß um sie befindest, kannst du mit der Aktion „Magie“ einen **Wasserelementar** herbeirufen. Der Elementar erscheint in einem freien Feld so nah wie möglich an der Schale, versteht deine Sprachen, gehorcht deinen Befehlen und ist bei deiner Initiative direkt nach dir am Zug. Er verschwindet nach 1 Stunde, wenn er stirbt oder wenn du ihn mit einer Bonusaktion entlässt. Danach kann die Schale erst im nächsten Morgengrauen wieder so benutzt werden.\n\nDie Schale hat etwa 1 Fuß Durchmesser, ist halb so tief und fasst rund 3 Gallonen."
+  },
+  {
+    "id": "bracers-of-archery",
+    "name": "Armschienen des Bogenschießens",
+    "en": "Bracers of Archery",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Solange du diese Armschienen trägst, bist du im Umgang mit Langbogen und Kurzbogen geübt und erhältst einen Bonus von +2 auf Schadenswürfe mit diesen Waffen."
+  },
+  {
+    "id": "bracers-of-defense",
+    "name": "Armschienen der Verteidigung",
+    "en": "Bracers of Defense",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Solange du diese Armschienen trägst, erhältst du einen Bonus von +2 auf deine RK, wenn du keine Rüstung trägst und keinen Schild benutzt."
+  },
+  {
+    "id": "brazier-of-commanding-fire-elementals",
+    "name": "Kohlenbecken zum Befehligen von Feuerelementaren",
+    "en": "Brazier of Commanding Fire Elementals",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "text": "Solange du dich im Umkreis von 5 Fuß um dieses Kohlenbecken befindest, kannst du mit der Aktion „Magie“ einen **Feuerelementar** herbeirufen. Der Elementar erscheint in einem freien Feld so nah wie möglich am Kohlenbecken, versteht deine Sprachen, gehorcht deinen Befehlen und ist bei deiner Initiative direkt nach dir am Zug. Er verschwindet nach 1 Stunde, wenn er stirbt oder wenn du ihn mit einer Bonusaktion entlässt. Danach kann das Kohlenbecken erst im nächsten Morgengrauen wieder so benutzt werden."
+  },
+  {
+    "id": "armor-plus-1-2-3",
+    "name": "Rüstung +1, +2 oder +3",
+    "en": "Armor, +1, +2, or +3",
+    "kategorie": "magisch",
+    "art": "Rüstung (beliebige leichte, mittelschwere oder schwere)",
+    "seltenheit": "variiert",
+    "preis": null,
+    "gewicht": null,
+    "varianten": [
+      {
+        "id": "armor-plus-1",
+        "name": "Rüstung +1",
+        "en": "Armor, +1",
+        "seltenheit": "selten",
+        "werte": {
+          "RK": "+1"
+        }
+      },
+      {
+        "id": "armor-plus-2",
+        "name": "Rüstung +2",
+        "en": "Armor, +2",
+        "seltenheit": "sehr selten",
+        "werte": {
+          "RK": "+2"
+        }
+      },
+      {
+        "id": "armor-plus-3",
+        "name": "Rüstung +3",
+        "en": "Armor, +3",
+        "seltenheit": "legendär",
+        "werte": {
+          "RK": "+3"
+        }
+      }
+    ],
+    "basis": [
+      "breastplate",
+      "chain-mail",
+      "chain-shirt",
+      "half-plate-armor",
+      "hide-armor",
+      "leather-armor",
+      "padded-armor",
+      "plate-armor",
+      "ring-mail",
+      "scale-mail",
+      "splint-armor",
+      "studded-leather-armor"
+    ],
+    "text": "Solange du diese Rüstung trägst, erhältst du einen Bonus auf deine RK, der sich nach ihrer Seltenheit richtet.\n\n| Bonus | Seltenheit |\n|---|---|\n| +1 | selten |\n| +2 | sehr selten |\n| +3 | legendär |"
+  },
+  {
+    "id": "brooch-of-shielding",
+    "name": "Schutzbrosche",
+    "en": "Brooch of Shielding",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Solange du diese Brosche trägst, hast du Resistenz gegen Energieschaden und Immunität gegen Schaden durch den Zauber *Magisches Geschoss* (Magic Missile)."
+  },
+  {
+    "id": "broom-of-flying",
+    "name": "Fliegender Besen",
+    "en": "Broom of Flying",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Dieser Holzbesen funktioniert wie ein gewöhnlicher Besen, bis du dich rittlings daraufstellst und ihn mit der Aktion „Magie“ unter dir schweben lässt. Dann kannst du auf ihm durch die Luft reiten. Er hat eine Flugbewegung von 50 Fuß. Er trägt bis zu 400 Pfund, doch trägt er mehr als 200 Pfund, sinkt seine Flugbewegung auf 30 Fuß. Der Besen hört auf zu schweben, wenn du landest oder nicht mehr auf ihm reitest.\n\nMit der Aktion „Magie“ kannst du den Besen allein zu einem Ziel im Umkreis von 1 Meile um dich schicken, wenn du den Ort nennst und ihn kennst. Der Besen kehrt zu dir zurück, wenn du die Aktion „Magie“ ausführst und ein Befehlswort sprichst, sofern er sich noch im Umkreis von 1 Meile um dich befindet."
+  },
+  {
+    "id": "candle-of-invocation",
+    "name": "Kerze der Anrufung",
+    "en": "Candle of Invocation",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "sehr selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Die Magie dieser Kerze erwacht, wenn sie angezündet wird; das erfordert die Aktion „Magie“. Nach 4 Stunden Brenndauer wird die Kerze zerstört. Du kannst sie vorher löschen, um sie später weiterzuverwenden. Ziehe die gebrannte Zeit in Schritten von 1 Minute von der Gesamtbrenndauer ab.\n\nSolange die Kerze brennt, verbreitet sie in einem Radius von 30 Fuß dämmriges Licht. Solange du dich in diesem Licht befindest, hast du Vorteil auf W20-Tests. Außerdem können Kleriker und Druiden in dem Licht vorbereitete Zauber des 1. Grades wirken, ohne Zauberplätze zu verbrauchen.\n\nAlternativ kannst du, wenn du die Kerze zum ersten Mal anzündest, mit ihr *Tor* (Gate) wirken. Dadurch wird die Kerze zerstört. Das Portal des Zaubers führt zu einer bestimmten Äußeren Ebene, die die Spielleitung wählt oder mit der folgenden Tabelle auswürfelt.\n\n| 1W100 | Äußere Ebene |\n|---|---|\n| 01–05 | Abyss |\n| 06–10 | Acheron |\n| 11–17 | Arborea |\n| 18–25 | Arcadia |\n| 26–33 | Tierlande |\n| 34–41 | Bytopia |\n| 42–46 | Carceri |\n| 47–54 | Elysium |\n| 55–59 | Gehenna |\n| 60–64 | Hades |\n| 65–69 | Limbus |\n| 70–77 | Mechanus |\n| 78–85 | Berg Celestia |\n| 86–90 | Neun Höllen |\n| 91–95 | Pandämonium |\n| 96–00 | Ysgard |"
+  },
+  {
+    "id": "cape-of-the-mountebank",
+    "name": "Umhang des Gauklers",
+    "en": "Cape of the Mountebank",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "text": "Dieser Umhang riecht schwach nach Schwefel. Solange du ihn trägst, kannst du mit ihm als Aktion „Magie“ *Dimensionstür* (Dimension Door) wirken. Diese Eigenschaft kann erst im nächsten Morgengrauen wieder genutzt werden. Wenn du dich mit dem Zauber teleportierst, bleibt eine Rauchwolke zurück: Das Feld, das du verlassen hast, ist bis zum Ende deines nächsten Zugs durch den Rauch leicht verschleiert."
+  },
+  {
+    "id": "carpet-of-flying",
+    "name": "Fliegender Teppich",
+    "en": "Carpet of Flying",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "sehr selten",
+    "preis": null,
+    "gewicht": null,
+    "text": "Mit der Aktion „Magie“ und dem Befehlswort des Teppichs kannst du ihn schweben und fliegen lassen. Er bewegt sich nach deinen Anweisungen, solange du dich im Umkreis von 30 Fuß um ihn befindest.\n\nEs gibt den *Fliegenden Teppich* in vier Größen. Die Spielleitung wählt die Größe eines Teppichs oder würfelt sie mit der folgenden Tabelle aus. Ein Teppich kann bis zum Doppelten des angegebenen Gewichts tragen, doch trägt er mehr als seine normale Traglast, halbiert sich seine Flugbewegung.\n\n| 1W100 | Größe | Traglast | Flugbewegung |\n|---|---|---|---|\n| 01–20 | 3 × 5 Fuß | 200 Pfund | 80 Fuß |\n| 21–55 | 4 × 6 Fuß | 400 Pfund | 60 Fuß |\n| 56–80 | 5 × 7 Fuß | 600 Pfund | 40 Fuß |\n| 81–00 | 6 × 9 Fuß | 800 Pfund | 30 Fuß |"
+  },
+  {
+    "id": "censer-of-controlling-air-elementals",
+    "name": "Räuchergefäß zum Lenken von Luftelementaren",
+    "en": "Censer of Controlling Air Elementals",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "text": "Während du dieses Räuchergefäß sanft schwenkst, kannst du mit der Aktion „Magie“ einen **Luftelementar** herbeirufen. Der Elementar erscheint in einem freien Feld so nah wie möglich am Räuchergefäß, versteht deine Sprachen, gehorcht deinen Befehlen und ist bei deiner Initiative direkt nach dir am Zug. Er verschwindet nach 1 Stunde, wenn er stirbt oder wenn du ihn mit einer Bonusaktion entlässt. Danach kann das Räuchergefäß erst im nächsten Morgengrauen wieder so benutzt werden."
+  },
+  {
+    "id": "chime-of-opening",
+    "name": "Klangrohr des Öffnens",
+    "en": "Chime of Opening",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": 1,
+    "text": "Dieses hohle Metallrohr ist etwa 1 Fuß lang und wiegt 1 Pfund. Mit der Aktion „Magie“ kannst du es anschlagen, um *Klopfen* (Knock) zu wirken. Statt des üblichen Klopfgeräuschs des Zaubers erklingt der helle Ton des Rohrs, der bis in 300 Fuß Entfernung zu hören ist. Das Klangrohr kann 10-mal benutzt werden. Nach dem zehnten Mal bekommt es einen Sprung und wird nutzlos."
+  },
+  {
+    "id": "circlet-of-blasting",
+    "name": "Stirnreif der Feuerstrahlen",
+    "en": "Circlet of Blasting",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "text": "Solange du diesen Stirnreif trägst, kannst du mit ihm *Sengender Strahl* (Scorching Ray) wirken (+5 auf Treffer). Der Stirnreif kann diesen Zauber erst im nächsten Morgengrauen wieder wirken."
+  },
+  {
+    "id": "cloak-of-arachnida",
+    "name": "Umhang der Spinnen",
+    "en": "Cloak of Arachnida",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "sehr selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Dieses feine Gewand besteht aus schwarzer Seide, durchwirkt mit zarten Silberfäden. Solange du es trägst, erhältst du folgende Vorteile:\n\n**Giftresistenz.** Du hast Resistenz gegen Giftschaden.\n\n**Spinnenklettern.** Du hast eine Kletterbewegung in Höhe deiner Bewegungsrate und kannst dich an senkrechten Flächen hinauf, hinab und quer sowie kopfüber an Decken entlang bewegen, wobei deine Hände frei bleiben.\n\n**Spinnengang.** Du kannst dich in keiner Art von Netz verfangen und bewegst dich durch Netze, als wären sie schwieriges Gelände.\n\n**Netz.** Du kannst *Netz* (Web) wirken (Rettungswurf-SG 13). Das Netz des Zaubers füllt die doppelte Fläche aus. Danach kann diese Eigenschaft erst im nächsten Morgengrauen wieder genutzt werden."
+  },
+  {
+    "id": "cloak-of-displacement",
+    "name": "Umhang der Verschiebung",
+    "en": "Cloak of Displacement",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Solange du diesen Umhang trägst, erzeugt er durch Magie eine Illusion, die dich an einer Stelle nahe deinem tatsächlichen Standort erscheinen lässt. Dadurch hat jede Kreatur Nachteil auf Angriffswürfe gegen dich. Erleidest du Schaden, wirkt die Eigenschaft bis zum Beginn deines nächsten Zugs nicht. Solange deine Bewegungsrate 0 beträgt, ist die Eigenschaft unterdrückt."
+  },
+  {
+    "id": "cloak-of-elvenkind",
+    "name": "Umhang des Elfenvolks",
+    "en": "Cloak of Elvenkind",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Solange du diesen Umhang trägst, haben Weisheitswürfe (Wahrnehmung), um dich wahrzunehmen, Nachteil, und du hast Vorteil auf Geschicklichkeitswürfe (Heimlichkeit)."
+  }
+]

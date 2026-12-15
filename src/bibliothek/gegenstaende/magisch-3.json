@@ -1,0 +1,673 @@
+[
+  {
+    "id": "flame-tongue",
+    "name": "Flammenzunge",
+    "en": "Flame Tongue",
+    "kategorie": "magisch",
+    "art": "Waffe (beliebige Nahkampfwaffe)",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "basis": [
+      "battleaxe",
+      "club",
+      "dagger",
+      "flail",
+      "glaive",
+      "greataxe",
+      "greatclub",
+      "greatsword",
+      "halberd",
+      "handaxe",
+      "javelin",
+      "lance",
+      "light-hammer",
+      "longsword",
+      "mace",
+      "maul",
+      "morningstar",
+      "pike",
+      "quarterstaff",
+      "rapier",
+      "scimitar",
+      "shortsword",
+      "sickle",
+      "spear",
+      "trident",
+      "war-pick",
+      "warhammer",
+      "whip"
+    ],
+    "text": "Während du diese magische Waffe hältst, kannst du eine Bonusaktion nutzen und ein Befehlswort sprechen, damit Flammen den schadenbringenden Teil der Waffe umhüllen. Die Flammen verbreiten helles Licht in einem Radius von 40 Fuß und dämmriges Licht für weitere 40 Fuß. Solange die Waffe brennt, verursacht sie bei einem Treffer zusätzlich 2W6 Feuerschaden.\n\nDie Flammen brennen, bis du mit einer Bonusaktion erneut das Befehlswort sprichst oder bis du die Waffe fallen lässt, verstaust oder in die Scheide steckst."
+  },
+  {
+    "id": "folding-boat",
+    "name": "Faltboot",
+    "en": "Folding Boat",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": 4,
+    "text": "Dieser Gegenstand sieht aus wie eine Holzkiste von 12 Zoll Länge, 6 Zoll Breite und 6 Zoll Tiefe. Sie wiegt 4 Pfund und schwimmt. Man kann sie öffnen und Dinge darin aufbewahren. Der Gegenstand kennt drei Befehlswörter; jedes zu nutzen erfordert die Aktion „Magie“:\n\n**Erstes Befehlswort.** Die Kiste entfaltet sich zu einem Ruderboot.\n\n**Zweites Befehlswort.** Die Kiste entfaltet sich zu einem Kielboot.\n\n**Drittes Befehlswort.** Das Faltboot faltet sich wieder zur Kiste zusammen, sofern sich keine Kreaturen an Bord befinden. Gegenstände im Boot, die nicht in die Kiste passen, bleiben beim Zusammenfalten außerhalb liegen; alles, was hineinpasst, landet in der Kiste.\n\nWird die Kiste zum Boot, nimmt sie das Gewicht eines gewöhnlichen Boots dieser Größe an, und alles, was in der Kiste lag, bleibt im Boot. Die Werte für Ruderboot und Kielboot findest du im Kapitel „Ausrüstung“. Sinkt eines der beiden Boote auf 0 Trefferpunkte, wird das Faltboot zerstört."
+  },
+  {
+    "id": "frost-brand",
+    "name": "Frostbrand",
+    "en": "Frost Brand",
+    "kategorie": "magisch",
+    "art": "Waffe (Glefe, Zweihandschwert, Langschwert, Rapier, Krummsäbel oder Kurzschwert)",
+    "seltenheit": "sehr selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "basis": [
+      "glaive",
+      "greatsword",
+      "longsword",
+      "rapier",
+      "scimitar",
+      "shortsword"
+    ],
+    "text": "Triffst du mit einem Angriffswurf mit dieser magischen Waffe, erleidet das Ziel zusätzlich 1W6 Kälteschaden. Außerdem hast du, solange du die Waffe hältst, Resistenz gegen Feuerschaden.\n\nBei Temperaturen unter dem Gefrierpunkt verbreitet die Waffe helles Licht in einem Radius von 10 Fuß und dämmriges Licht für weitere 10 Fuß.\n\nWenn du die Waffe ziehst, kannst du alle nichtmagischen Flammen im Umkreis von 30 Fuß um dich löschen. Danach kannst du diese Eigenschaft 1 Stunde lang nicht erneut nutzen."
+  },
+  {
+    "id": "gauntlets-of-ogre-power",
+    "name": "Handschuhe der Ogerkraft",
+    "en": "Gauntlets of Ogre Power",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Solange du diese Panzerhandschuhe trägst, beträgt deine Stärke 19. Ist deine Stärke ohne sie bereits 19 oder höher, haben sie keine Wirkung auf dich."
+  },
+  {
+    "id": "gem-of-brightness",
+    "name": "Edelstein der Helligkeit",
+    "en": "Gem of Brightness",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "werte": {
+      "Ladungen": "50"
+    },
+    "text": "Dieses Prisma hat 50 Ladungen. Während du es hältst, kannst du die Aktion „Magie“ nutzen und eines von drei Befehlswörtern sprechen, um eine der folgenden Wirkungen hervorzurufen:\n\n**Erstes Befehlswort.** Der Edelstein verbreitet helles Licht in einem Radius von 30 Fuß und dämmriges Licht für weitere 30 Fuß. Diese Wirkung verbraucht keine Ladung. Sie hält an, bis du mit einer Bonusaktion das Befehlswort wiederholst oder eine andere Funktion des Edelsteins nutzt.\n\n**Zweites Befehlswort.** Du verbrauchst 1 Ladung, und der Edelstein schießt einen gleißenden Lichtstrahl auf eine Kreatur in bis zu 60 Fuß Entfernung, die du sehen kannst. Die Kreatur muss einen Konstitutionsrettungswurf gegen SG 15 bestehen, sonst erhält sie für 1 Minute den Zustand *Blind*. Sie wiederholt den Rettungswurf am Ende jedes ihrer Züge und beendet die Wirkung bei einem Erfolg.\n\n**Drittes Befehlswort.** Du verbrauchst 5 Ladungen, und der Edelstein flammt in einem Kegel von 30 Fuß mit grellem Licht auf. Jede Kreatur im Kegel legt einen Rettungswurf ab, als wäre sie vom Strahl des zweiten Befehlsworts getroffen worden.\n\nSind alle Ladungen verbraucht, wird der Edelstein zu einem nichtmagischen Juwel im Wert von 50 GM."
+  },
+  {
+    "id": "gem-of-seeing",
+    "name": "Edelstein des Sehens",
+    "en": "Gem of Seeing",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "werte": {
+      "Ladungen": "3 (1W3 je Morgengrauen)"
+    },
+    "text": "Dieser Edelstein hat 3 Ladungen. Mit der Aktion „Magie“ kannst du 1 Ladung verbrauchen. Für die nächsten 10 Minuten hast du Wahrsicht bis 120 Fuß, wenn du durch den Edelstein blickst.\n\nDer Edelstein erhält jeden Tag im Morgengrauen 1W3 verbrauchte Ladungen zurück."
+  },
+  {
+    "id": "giant-slayer",
+    "name": "Riesentöter",
+    "en": "Giant Slayer",
+    "kategorie": "magisch",
+    "art": "Waffe (beliebige einfache oder Kriegswaffe)",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "basis": [
+      "battleaxe",
+      "blowgun",
+      "club",
+      "dagger",
+      "dart",
+      "flail",
+      "glaive",
+      "greataxe",
+      "greatclub",
+      "greatsword",
+      "halberd",
+      "hand-crossbow",
+      "handaxe",
+      "heavy-crossbow",
+      "javelin",
+      "lance",
+      "light-crossbow",
+      "light-hammer",
+      "longbow",
+      "longsword",
+      "mace",
+      "maul",
+      "morningstar",
+      "musket",
+      "pike",
+      "pistol",
+      "quarterstaff",
+      "rapier",
+      "scimitar",
+      "shortbow",
+      "shortsword",
+      "sickle",
+      "sling",
+      "spear",
+      "trident",
+      "war-pick",
+      "warhammer",
+      "whip"
+    ],
+    "text": "Du erhältst einen Bonus von +1 auf Angriffs- und Schadenswürfe mit dieser magischen Waffe.\n\nTriffst du einen Riesen mit dieser Waffe, erleidet er zusätzlich 2W6 Schaden der Schadensart der Waffe und muss einen Stärkerettungswurf gegen SG 15 bestehen, sonst erhält er den Zustand *Liegend*."
+  },
+  {
+    "id": "sword-of-life-stealing",
+    "name": "Schwert des Lebensraubs",
+    "en": "Sword of Life Stealing",
+    "kategorie": "magisch",
+    "art": "Waffe (Glefe, Zweihandschwert, Langschwert, Rapier, Krummsäbel oder Kurzschwert)",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "basis": [
+      "glaive",
+      "greatsword",
+      "longsword",
+      "rapier",
+      "scimitar",
+      "shortsword"
+    ],
+    "text": "Greifst du eine Kreatur mit dieser magischen Waffe an und würfelst beim Angriffswurf eine 20 auf dem W20, erleidet das Ziel zusätzlich 15 nekrotischen Schaden, sofern es weder ein Konstrukt noch ein Untoter ist. Du erhältst temporäre TP in Höhe des erlittenen nekrotischen Schadens."
+  },
+  {
+    "id": "sword-of-sharpness",
+    "name": "Schwert der Schärfe",
+    "en": "Sword of Sharpness",
+    "kategorie": "magisch",
+    "art": "Waffe (Glefe, Zweihandschwert, Langschwert oder Krummsäbel)",
+    "seltenheit": "sehr selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "basis": [
+      "glaive",
+      "greatsword",
+      "longsword",
+      "scimitar"
+    ],
+    "text": "Greifst du mit dieser magischen Waffe einen Gegenstand an und triffst, zählen deine Schadenswürfel der Waffe gegen dieses Ziel mit ihrem Höchstwert.\n\nGreifst du eine Kreatur mit dieser Waffe an und würfelst beim Angriffswurf eine 20 auf dem W20, erleidet das Ziel zusätzlich 14 Hiebschaden und erhält 1 Erschöpfungsstufe."
+  },
+  {
+    "id": "sword-of-wounding",
+    "name": "Schwert der Verwundung",
+    "en": "Sword of Wounding",
+    "kategorie": "magisch",
+    "art": "Waffe (Glefe, Zweihandschwert, Langschwert, Rapier, Krummsäbel oder Kurzschwert)",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "basis": [
+      "glaive",
+      "greatsword",
+      "longsword",
+      "rapier",
+      "scimitar",
+      "shortsword"
+    ],
+    "text": "Triffst du eine Kreatur mit einem Angriff mit dieser magischen Waffe, erleidet das Ziel zusätzlich 2W6 nekrotischen Schaden und muss einen Konstitutionsrettungswurf gegen SG 15 bestehen, sonst kann es 1 Stunde lang keine Trefferpunkte zurückerhalten. Das Ziel wiederholt den Rettungswurf am Ende jedes seiner Züge und beendet die Wirkung bei einem Erfolg."
+  },
+  {
+    "id": "glamoured-studded-leather",
+    "name": "Beschlagenes Leder des Blendwerks",
+    "en": "Glamoured Studded Leather",
+    "kategorie": "magisch",
+    "art": "Rüstung (beschlagenes Leder)",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "werte": {
+      "RK": "13 + GE-Mod."
+    },
+    "text": "Solange du diese Rüstung trägst, erhältst du einen Bonus von +1 auf deine Rüstungsklasse.\n\nAußerdem kannst du mit einer Bonusaktion bewirken, dass die Rüstung wie gewöhnliche Kleidung oder wie eine andere Art von Rüstung aussieht. Du bestimmst das Aussehen – Farbe, Schnitt und Zubehör –, doch die Rüstung behält ihren tatsächlichen Umfang und ihr Gewicht. Die Illusion hält an, bis du diese Eigenschaft erneut nutzt oder die Rüstung ablegst."
+  },
+  {
+    "id": "gloves-of-missile-snaring",
+    "name": "Handschuhe des Geschossfangens",
+    "en": "Gloves of Missile Snaring",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Wirst du, während du diese Handschuhe trägst, von einem Angriffswurf mit einer Fernkampf- oder Wurfwaffe getroffen und hast eine Hand frei, kannst du mit deiner Reaktion den Schaden um 1W10 plus deinen Geschicklichkeitsmodifikator verringern.\n\nSenkst du den Schaden dadurch auf 0, kannst du die Munition oder Waffe auffangen, sofern sie klein genug ist, um sie in dieser Hand zu halten."
+  },
+  {
+    "id": "gloves-of-swimming-and-climbing",
+    "name": "Handschuhe des Schwimmens und Kletterns",
+    "en": "Gloves of Swimming and Climbing",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Solange du diese Handschuhe trägst, hast du eine Kletter- und eine Schwimmbewegung in Höhe deiner Bewegungsrate, und du erhältst einen Bonus von +5 auf Stärkewürfe (Athletik), um zu klettern oder zu schwimmen."
+  },
+  {
+    "id": "goggles-of-night",
+    "name": "Nachtbrille",
+    "en": "Goggles of Night",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "text": "Solange du diese dunklen Gläser trägst, hast du Dunkelsicht bis 60 Fuß. Hast du bereits Dunkelsicht, erhöht die Brille deren Reichweite um 60 Fuß."
+  },
+  {
+    "id": "plate-armor-of-etherealness",
+    "name": "Plattenrüstung der Ätherischkeit",
+    "en": "Plate Armor of Etherealness",
+    "kategorie": "magisch",
+    "art": "Rüstung (Halbplattenrüstung oder Plattenrüstung)",
+    "seltenheit": "legendär",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "basis": [
+      "half-plate-armor",
+      "plate-armor"
+    ],
+    "text": "Solange du diese Rüstung trägst, kannst du die Aktion „Magie“ nutzen und ein Befehlswort sprechen, um die Wirkung des Zaubers *Ätherischer Wandel* (Etherealness) zu erhalten. Der Zauber endet sofort, wenn du die Rüstung ablegst oder mit der Aktion „Magie“ das Befehlswort wiederholst.\n\nDiese Eigenschaft der Rüstung kann erst im nächsten Morgengrauen wieder genutzt werden."
+  },
+  {
+    "id": "hammer-of-thunderbolts",
+    "name": "Donnerkeilhammer",
+    "en": "Hammer of Thunderbolts",
+    "kategorie": "magisch",
+    "art": "Waffe (Zweihandhammer oder Kriegshammer)",
+    "seltenheit": "legendär",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "basis": [
+      "maul",
+      "warhammer"
+    ],
+    "werte": {
+      "Ladungen": "5 (1W4 + 1 je Morgengrauen)"
+    },
+    "text": "Du erhältst einen Bonus von +1 auf Angriffs- und Schadenswürfe mit dieser magischen Waffe.\n\nDie Waffe hat 5 Ladungen. Du kannst 1 Ladung verbrauchen und mit der Waffe einen Fernkampfangriff ausführen, indem du sie schleuderst, als hätte sie die Eigenschaft „Wurfwaffe“ mit einer normalen Reichweite von 20 Fuß und einer maximalen Reichweite von 60 Fuß. Trifft der Angriff, entfesselt die Waffe einen Donnerschlag, der bis in 300 Fuß Entfernung zu hören ist. Das Ziel und jede andere Kreatur außer dir im Umkreis von 30 Fuß um das Ziel müssen einen Konstitutionsrettungswurf gegen SG 17 bestehen, sonst erhalten sie bis zum Ende deines nächsten Zuges den Zustand *Betäubt*. Unmittelbar nach dem Treffer oder Fehlschlag fliegt die Waffe in deine Hand zurück.\n\nDie Waffe erhält jeden Tag im Morgengrauen 1W4 + 1 verbrauchte Ladungen zurück.\n\n**Riesenbann.** Solange du auf die Waffe eingestimmt bist und einen *Gürtel der Riesenstärke* (Belt of Giant Strength) oder *Handschuhe der Ogerkraft* (Gauntlets of Ogre Power) trägst, auf die du ebenfalls eingestimmt bist, erhältst du folgende Vorteile:\n\n**Verderben der Riesen.** Würfelst du bei einem Angriffswurf mit dieser Waffe gegen einen Riesen eine 20 auf dem W20, muss die Kreatur einen Konstitutionsrettungswurf gegen SG 17 bestehen, sonst stirbt sie.\n\n**Macht der Riesen.** Der Stärkewert, den dir dein Gürtel der Riesenstärke oder deine Handschuhe der Ogerkraft verleihen, steigt um 4, höchstens auf 30."
+  },
+  {
+    "id": "handy-haversack",
+    "name": "Handlicher Tornister",
+    "en": "Handy Haversack",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": 5,
+    "text": "Dieser Rucksack hat eine Mitteltasche und zwei Seitentaschen; jede davon ist ein extradimensionaler Raum. Jede Seitentasche fasst bis zu 200 Pfund, höchstens 25 Kubikfuß Rauminhalt. Die Mitteltasche fasst bis zu 500 Pfund, höchstens 64 Kubikfuß. Der Tornister wiegt unabhängig vom Inhalt stets 5 Pfund.\n\nEinen Gegenstand aus dem Tornister zu holen, erfordert nach deiner Wahl die Aktion „Benutzen“ oder eine Bonusaktion. Greifst du nach einem bestimmten Gegenstand, liegt er durch Magie immer obenauf.\n\nWird eine der Taschen überladen, durchstochen oder zerrissen, platzt der Tornister und ist zerstört. Dann ist sein Inhalt für immer verloren, wobei ein Artefakt stets irgendwo wieder auftaucht. Wird der Tornister auf links gedreht, fällt sein Inhalt unbeschadet heraus, und er muss erst wieder richtig herum gedreht werden, bevor man ihn erneut benutzen kann.\n\nJede Tasche enthält genug Luft für 10 Minuten Atmung, geteilt durch die Zahl der atmenden Kreaturen darin.\n\nWird der Tornister in einen extradimensionalen Raum gesteckt, den ein *Raumbeutel* (Bag of Holding), ein *Tragbares Loch* (Portable Hole) oder ein ähnlicher Gegenstand erzeugt, werden beide Gegenstände sofort zerstört, und ein Tor zur Astralebene öffnet sich. Das Tor entsteht an der Stelle, an der der eine Gegenstand in den anderen gesteckt wurde. Jede Kreatur im Umkreis von 10 Fuß um das Tor, die nicht hinter voller Deckung ist, wird hindurchgesogen und an einem zufälligen Ort der Astralebene abgesetzt. Danach schließt sich das Tor. Es führt nur in eine Richtung und lässt sich nicht wieder öffnen."
+  },
+  {
+    "id": "hat-of-disguise",
+    "name": "Hut der Verkleidung",
+    "en": "Hat of Disguise",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Solange du diesen Hut trägst, kannst du den Zauber *Selbstverkleidung* (Disguise Self) wirken. Der Zauber endet, wenn du den Hut absetzt."
+  },
+  {
+    "id": "headband-of-intellect",
+    "name": "Stirnband des Intellekts",
+    "en": "Headband of Intellect",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Solange du dieses Stirnband trägst, beträgt deine Intelligenz 19. Ist deine Intelligenz ohne es bereits 19 oder höher, hat es keine Wirkung auf dich."
+  },
+  {
+    "id": "helm-of-brilliance",
+    "name": "Funkelnder Helm",
+    "en": "Helm of Brilliance",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "sehr selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "In diesen Helm sind 1W10 Diamanten, 2W10 Rubine, 3W10 Feueropale und 4W10 Opale eingesetzt. Jeder herausgebrochene Edelstein zerfällt zu Staub. Sind alle Edelsteine entfernt oder zerstört, verliert der Helm seine Magie.\n\nSolange du den Helm trägst, erhältst du folgende Vorteile:\n\n**Diamantlicht.** Solange der Helm mindestens einen Diamanten hat, geht von ihm eine Ausstrahlung von 30 Fuß aus. Befindet sich mindestens ein Untoter in diesem Bereich, ist die Ausstrahlung von dämmrigem Licht erfüllt. Jeder Untote, der seinen Zug in diesem Bereich beginnt, erleidet 1W6 gleißenden Schaden.\n\n**Feueropalflammen.** Solange der Helm mindestens einen Feueropal hat, kannst du mit der Aktion „Magie“ eine Waffe, die du hältst, in Flammen aufgehen lassen. Die Flammen verbreiten helles Licht in einem Radius von 10 Fuß und dämmriges Licht für weitere 10 Fuß. Sie schaden weder dir noch der Waffe. Triffst du mit einem Angriff mit der brennenden Waffe, erleidet das Ziel zusätzlich 1W6 Feuerschaden. Die Flammen brennen, bis du sie mit einer Bonusaktion löschst oder die Waffe fallen lässt oder verstaust.\n\n**Rubinresistenz.** Solange der Helm mindestens einen Rubin hat, hast du Resistenz gegen Feuerschaden.\n\n**Zauber.** Du kannst einen der folgenden Zauber wirken (Rettungswurf-SG 18) und dabei einen Edelstein der angegebenen Art aus dem Helm als Komponente verwenden: *Tageslicht* (Daylight; Opal), *Feuerball* (Fireball; Feueropal), *Prismatischer Strahl* (Prismatic Spray; Diamant) oder *Feuerwand* (Wall of Fire; Rubin). Der Edelstein wird beim Wirken zerstört und verschwindet aus dem Helm.\n\n**Feuerschaden erleiden.** Trägst du den Helm und erleidest Feuerschaden, weil du einen Rettungswurf gegen einen Zauber nicht bestanden hast, würfle 1W20. Bei einer 1 sendet der Helm Lichtstrahlen aus seinen verbliebenen Edelsteinen aus und wird dann zerstört. Jede Kreatur in einer Ausstrahlung von 60 Fuß, die von dir ausgeht, muss einen Geschicklichkeitsrettungswurf gegen SG 17 bestehen, sonst wird sie von einem Strahl getroffen und erleidet gleißenden Schaden in Höhe der Zahl der Edelsteine im Helm."
+  },
+  {
+    "id": "helm-of-comprehending-languages",
+    "name": "Helm des Sprachverstehens",
+    "en": "Helm of Comprehending Languages",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "text": "Solange du diesen Helm trägst, kannst du durch ihn den Zauber *Sprachen verstehen* (Comprehend Languages) wirken."
+  },
+  {
+    "id": "helm-of-telepathy",
+    "name": "Helm der Telepathie",
+    "en": "Helm of Telepathy",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Solange du diesen Helm trägst, hast du Telepathie mit einer Reichweite von 30 Fuß, und du kannst durch den Helm die Zauber *Gedanken wahrnehmen* (Detect Thoughts) oder *Einflüsterung* (Suggestion) wirken (Rettungswurf-SG 13).\n\nHast du einen der beiden Zauber durch den Helm gewirkt, kannst du genau diesen Zauber erst im nächsten Morgengrauen wieder durch ihn wirken."
+  },
+  {
+    "id": "helm-of-teleportation",
+    "name": "Helm der Teleportation",
+    "en": "Helm of Teleportation",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "werte": {
+      "Ladungen": "3 (1W3 je Morgengrauen)"
+    },
+    "text": "Dieser Helm hat 3 Ladungen. Solange du ihn trägst, kannst du 1 Ladung verbrauchen, um durch ihn den Zauber *Teleportieren* (Teleport) zu wirken.\n\nDer Helm erhält jeden Tag im Morgengrauen 1W3 verbrauchte Ladungen zurück."
+  },
+  {
+    "id": "holy-avenger",
+    "name": "Heiliger Rächer",
+    "en": "Holy Avenger",
+    "kategorie": "magisch",
+    "art": "Waffe (beliebige einfache oder Kriegswaffe)",
+    "seltenheit": "legendär",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "durch einen Paladin",
+    "basis": [
+      "battleaxe",
+      "blowgun",
+      "club",
+      "dagger",
+      "dart",
+      "flail",
+      "glaive",
+      "greataxe",
+      "greatclub",
+      "greatsword",
+      "halberd",
+      "hand-crossbow",
+      "handaxe",
+      "heavy-crossbow",
+      "javelin",
+      "lance",
+      "light-crossbow",
+      "light-hammer",
+      "longbow",
+      "longsword",
+      "mace",
+      "maul",
+      "morningstar",
+      "musket",
+      "pike",
+      "pistol",
+      "quarterstaff",
+      "rapier",
+      "scimitar",
+      "shortbow",
+      "shortsword",
+      "sickle",
+      "sling",
+      "spear",
+      "trident",
+      "war-pick",
+      "warhammer",
+      "whip"
+    ],
+    "text": "Du erhältst einen Bonus von +3 auf Angriffs- und Schadenswürfe mit dieser magischen Waffe. Triffst du damit einen Unhold oder einen Untoten, erleidet diese Kreatur zusätzlich 2W10 gleißenden Schaden.\n\nSolange du die gezogene Waffe hältst, erzeugt sie eine Ausstrahlung von 10 Fuß, die von dir ausgeht. Du und alle dir freundlich gesinnten Kreaturen in der Ausstrahlung habt Vorteil bei Rettungswürfen gegen Zauber und andere magische Wirkungen. Hast du 17 oder mehr Stufen in der Klasse Paladin, wächst die Ausstrahlung auf 30 Fuß."
+  },
+  {
+    "id": "horn-of-blasting",
+    "name": "Sprenghorn",
+    "en": "Horn of Blasting",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "text": "Mit der Aktion „Magie“ kannst du in das Horn blasen. Es stößt in einem Kegel von 30 Fuß einen donnernden Schall aus, der bis in 600 Fuß Entfernung zu hören ist. Jede Kreatur im Kegel legt einen Konstitutionsrettungswurf gegen SG 15 ab. Bei einem Misserfolg erleidet sie 5W8 Schallschaden und erhält für 1 Minute den Zustand *Taub*. Bei einem Erfolg erleidet sie nur den halben Schaden. Gegenstände aus Glas oder Kristall im Kegel, die weder getragen noch gehalten werden, erleiden 10W8 Schallschaden.\n\nBei jeder Nutzung der Magie des Horns besteht eine Wahrscheinlichkeit von 20 Prozent, dass es explodiert. Die Explosion fügt dem Benutzer 10W6 Energieschaden zu und zerstört das Horn."
+  },
+  {
+    "id": "horn-of-valhalla",
+    "name": "Horn von Walhall",
+    "en": "Horn of Valhalla",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "variiert",
+    "preis": null,
+    "gewicht": null,
+    "varianten": [
+      {
+        "id": "horn-of-valhalla-silver",
+        "name": "Horn von Walhall (Silber)",
+        "en": "Horn of Valhalla (Silver)",
+        "seltenheit": "selten",
+        "werte": {
+          "Geister": "2",
+          "Voraussetzung": "keine"
+        }
+      },
+      {
+        "id": "horn-of-valhalla-brass",
+        "name": "Horn von Walhall (Messing)",
+        "en": "Horn of Valhalla (Brass)",
+        "seltenheit": "selten",
+        "werte": {
+          "Geister": "3",
+          "Voraussetzung": "Geübt mit allen einfachen Waffen"
+        }
+      },
+      {
+        "id": "horn-of-valhalla-bronze",
+        "name": "Horn von Walhall (Bronze)",
+        "en": "Horn of Valhalla (Bronze)",
+        "seltenheit": "sehr selten",
+        "werte": {
+          "Geister": "4",
+          "Voraussetzung": "Geübt mit allen mittelschweren Rüstungen"
+        }
+      },
+      {
+        "id": "horn-of-valhalla-iron",
+        "name": "Horn von Walhall (Eisen)",
+        "en": "Horn of Valhalla (Iron)",
+        "seltenheit": "legendär",
+        "werte": {
+          "Geister": "5",
+          "Voraussetzung": "Geübt mit allen Kriegswaffen"
+        }
+      }
+    ],
+    "text": "Mit der Aktion „Magie“ kannst du in dieses Horn blasen. Daraufhin erscheinen Kriegergeister von der Ebene Ysgard in freien Feldern im Umkreis von 60 Fuß um dich. Jeder Geist nutzt den Werteblock **Berserker** und kehrt nach 1 Stunde oder wenn er auf 0 Trefferpunkte sinkt nach Ysgard zurück. Die Geister sehen wie lebende, atmende Krieger aus und sind immun gegen die Zustände *Bezaubert* und *Verängstigt*. Hast du das Horn benutzt, kannst du es erst nach Ablauf von 7 Tagen erneut benutzen.\n\nEs sind vier Arten des *Horns von Walhall* bekannt, jede aus einem anderen Metall. Die Art bestimmt, wie viele Geister das Horn herbeiruft und welche Voraussetzung du für seine Nutzung erfüllen musst. Die Spielleitung wählt die Art oder bestimmt sie zufällig mit der folgenden Tabelle.\n\nBläst du das Horn, ohne seine Voraussetzung zu erfüllen, greifen dich die herbeigerufenen Geister an. Erfüllst du sie, sind sie dir und deinen Verbündeten freundlich gesinnt und befolgen deine Befehle.\n\n| 1W100 | Art des Horns | Geister | Voraussetzung |\n|---|---|---|---|\n| 01–40 | Silber | 2 | keine |\n| 41–75 | Messing | 3 | Geübt mit allen einfachen Waffen |\n| 76–90 | Bronze | 4 | Geübt mit allen mittelschweren Rüstungen |\n| 91–00 | Eisen | 5 | Geübt mit allen Kriegswaffen |"
+  },
+  {
+    "id": "horseshoes-of-a-zephyr",
+    "name": "Hufeisen des Zephirs",
+    "en": "Horseshoes of a Zephyr",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "sehr selten",
+    "preis": null,
+    "gewicht": null,
+    "text": "Diese Hufeisen gibt es als Satz von vier Stück. Mit der Aktion „Magie“ kannst du eines der Hufeisen an den Huf eines Pferdes oder einer ähnlichen Kreatur halten, woraufhin es sich am Huf festsetzt. Ein Hufeisen wieder abzunehmen, erfordert ebenfalls die Aktion „Magie“.\n\nSind alle vier Hufeisen an den Hufen eines Pferdes oder einer ähnlichen Kreatur befestigt, kann sich die Kreatur normal bewegen, schwebt dabei aber 4 Zoll über dem Untergrund. So kann sie nicht feste oder instabile Oberflächen wie Wasser oder Lava überqueren oder darauf stehen. Die Kreatur hinterlässt keine Spuren und ignoriert schwieriges Gelände. Außerdem kann sie bis zu 12 Stunden am Tag reisen, ohne durch lange Reisen Erschöpfungsstufen zu erhalten."
+  },
+  {
+    "id": "horseshoes-of-speed",
+    "name": "Hufeisen der Schnelligkeit",
+    "en": "Horseshoes of Speed",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "text": "Diese Hufeisen gibt es als Satz von vier Stück. Mit der Aktion „Magie“ kannst du eines der Hufeisen an den Huf eines Pferdes oder einer ähnlichen Kreatur halten, woraufhin es sich am Huf festsetzt. Ein Hufeisen wieder abzunehmen, erfordert ebenfalls die Aktion „Magie“.\n\nSind alle vier Hufeisen an derselben Kreatur befestigt, erhöht sich deren Bewegungsrate um 30 Fuß."
+  },
+  {
+    "id": "immovable-rod",
+    "name": "Unbewegliches Zepter",
+    "en": "Immovable Rod",
+    "kategorie": "magisch",
+    "art": "Zepter",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "text": "Dieser Eisenstab hat an einem Ende einen Knopf. Mit der Aktion „Benutzen“ kannst du den Knopf drücken, wodurch das Zepter magisch an Ort und Stelle fixiert wird. Bis du oder eine andere Kreatur den Knopf mit der Aktion „Benutzen“ erneut drückt, bewegt sich das Zepter nicht, selbst wenn es dabei der Schwerkraft trotzt.\n\nDas Zepter kann bis zu 8.000 Pfund Gewicht halten. Bei mehr Gewicht schaltet es sich ab und fällt herunter.\n\nEine Kreatur kann mit der Aktion „Benutzen“ einen Stärkewurf (Athletik) gegen SG 30 ablegen; bei Erfolg verschiebt sie das fixierte Zepter um bis zu 10 Fuß."
+  },
+  {
+    "id": "instant-fortress",
+    "name": "Augenblicksfestung",
+    "en": "Instant Fortress",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Mit der Aktion „Magie“ kannst du diese 1 Zoll große Statuette aus Adamant auf den Boden stellen und mit einem Befehlswort bewirken, dass sie rasch zu einem quadratischen Turm aus Adamant anwächst. Wiederholst du das Befehlswort, schrumpft der Turm wieder zur Statuette – das funktioniert nur, wenn er leer ist.\n\nJede Kreatur in dem Bereich, in dem der Turm erscheint, wird in ein freies Feld unmittelbar neben dem Turm geschoben. Gegenstände in dem Bereich, die weder getragen noch gehalten werden, werden ebenfalls aus dem Weg geschoben.\n\nDer Turm misst 20 Fuß im Quadrat und ist 30 Fuß hoch, hat auf allen Seiten Schießscharten und oben eine Brustwehr. Innen ist er in zwei Stockwerke geteilt, die durch eine Leiter, Treppe oder Rampe (nach deiner Wahl) verbunden sind. Diese endet an einer Falltür, die aufs Dach führt. Beim Entstehen hat der Turm eine einzige Tür im Erdgeschoss auf der dir zugewandten Seite. Die Tür öffnet sich nur auf deinen Befehl, den du als Bonusaktion geben kannst. Sie ist immun gegen den Zauber *Klopfen* (Knock) und ähnliche Magie. Magie verhindert, dass der Turm umgestoßen werden kann.\n\nDach, Tür und Wände haben jeweils RK 20, 100 TP, Immunität gegen Wucht-, Stich- und Hiebschaden außer durch Belagerungsgerät sowie Resistenz gegen alle anderen Schadensarten. Schrumpft der Turm zur Statuette, wird sein Schaden dadurch nicht behoben. Nur der Zauber *Wunsch* (Wish) kann den Turm reparieren (diese Nutzung zählt als Nachahmung eines Zaubers bis zum 8. Grad). Jedes Wirken von *Wunsch* stellt alle Trefferpunkte des Turms wieder her."
+  },
+  {
+    "id": "iron-bands",
+    "name": "Eiserne Bänder",
+    "en": "Iron Bands",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": 1,
+    "text": "Diese rostige Eisenkugel hat einen Durchmesser von 3 Zoll und wiegt 1 Pfund. Mit der Aktion „Magie“ kannst du die Kugel auf eine höchstens riesige Kreatur in bis zu 60 Fuß Entfernung werfen, die du sehen kannst. Im Flug entfaltet sich die Kugel zu einem Gewirr aus Metallbändern.\n\nLege einen Fernkampf-Angriffswurf ab; dein Angriffsbonus entspricht deinem Geschicklichkeitsmodifikator plus deinem Übungsbonus. Bei einem Treffer erhält das Ziel den Zustand *Festgesetzt*, bis du mit einer Bonusaktion einen Befehl gibst, der es freigibt. Tust du das oder verfehlst du mit dem Angriff, ziehen sich die Bänder zusammen und werden wieder zur Kugel.\n\nEine Kreatur, die die Bänder berühren kann – auch die festgesetzte –, kann mit einer Aktion einen Stärkewurf (Athletik) gegen SG 20 ablegen, um die Eisenbänder zu sprengen. Bei Erfolg wird der Gegenstand zerstört und die festgesetzte Kreatur befreit. Bei einem Misserfolg scheitern alle weiteren Versuche dieser Kreatur automatisch, bis 24 Stunden vergangen sind.\n\nSind die Bänder einmal benutzt worden, können sie erst im nächsten Morgengrauen wieder benutzt werden."
+  },
+  {
+    "id": "iron-flask",
+    "name": "Eiserne Flasche",
+    "en": "Iron Flask",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "legendär",
+    "preis": null,
+    "gewicht": null,
+    "text": "Während du diese Eisenflasche mit Messingstöpsel hältst, kannst du mit der Aktion „Magie“ eine Kreatur in bis zu 60 Fuß Entfernung anvisieren, die du sehen kannst. Ist die Flasche leer und stammt das Ziel von einer anderen Existenzebene als der, auf der du dich befindest, muss es einen Weisheitsrettungswurf gegen SG 17 bestehen, sonst wird es in der Flasche gefangen. War das Ziel schon einmal in der Flasche gefangen, hat es Vorteil bei diesem Rettungswurf. Eine gefangene Kreatur bleibt in der Flasche, bis sie freigelassen wird. Die Flasche kann immer nur eine Kreatur aufnehmen. Eine darin gefangene Kreatur altert nicht und muss weder atmen noch essen oder trinken.\n\nMit der Aktion „Magie“ kannst du den Stöpsel entfernen und die Kreatur in der Flasche freilassen. Die Kreatur gehorcht dann 1 Stunde lang deinen Befehlen und versteht sie auch, wenn sie die Sprache, in der du sie gibst, nicht beherrscht. Gibst du keine Befehle oder einen Befehl, der wahrscheinlich zu ihrem Tod oder ihrer Gefangenschaft führt, verteidigt sie sich, unternimmt aber sonst nichts. Nach Ablauf der Dauer handelt die Kreatur gemäß ihrer gewöhnlichen Wesensart und Gesinnung.\n\nDer Zauber *Identifizieren* (Identify) verrät, ob die Flasche eine Kreatur enthält; welche Art von Kreatur es ist, lässt sich aber nur durch Öffnen der Flasche feststellen. Eine neu gefundene *Eiserne Flasche* kann bereits eine von der Spielleitung gewählte Kreatur enthalten."
+  },
+  {
+    "id": "javelin-of-lightning",
+    "name": "Blitzwurfspeer",
+    "en": "Javelin of Lightning",
+    "kategorie": "magisch",
+    "art": "Waffe (Wurfspeer)",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "text": "Jedes Mal, wenn du mit einem Angriffswurf mit dieser magischen Waffe triffst, kannst du sie Blitzschaden statt Stichschaden verursachen lassen.\n\n**Blitzstrahl.** Wirfst du diese Waffe auf ein Ziel, das höchstens 120 Fuß von dir entfernt ist, kannst du auf den Fernkampf-Angriffswurf verzichten und die Waffe stattdessen in einen Blitzstrahl verwandeln. Dieser Strahl bildet eine 5 Fuß breite Linie zwischen dir und dem Ziel. Das Ziel und jede andere Kreatur in der Linie (außer dir) legen einen Geschicklichkeitsrettungswurf gegen SG 13 ab und erleiden bei einem Misserfolg 4W6 Blitzschaden, bei einem Erfolg die Hälfte. Unmittelbar nachdem der Schaden zugefügt wurde, erscheint die Waffe wieder in deiner Hand. Diese Eigenschaft kann erst im nächsten Morgengrauen wieder genutzt werden."
+  },
+  {
+    "id": "lantern-of-revealing",
+    "name": "Laterne der Enthüllung",
+    "en": "Lantern of Revealing",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "text": "Angezündet brennt diese Sturmlaterne 6 Stunden lang mit 1 Pint Öl und verbreitet helles Licht in einem Radius von 30 Fuß und dämmriges Licht für weitere 30 Fuß. Unsichtbare Kreaturen und Gegenstände sind sichtbar, solange sie sich im hellen Licht der Laterne befinden.\n\nMit der Aktion „Benutzen“ kannst du die Blende senken; dann gibt die Laterne nur noch dämmriges Licht in einem Radius von 5 Fuß ab."
+  },
+  {
+    "id": "luck-blade",
+    "name": "Glücksklinge",
+    "en": "Luck Blade",
+    "kategorie": "magisch",
+    "art": "Waffe (Glefe, Zweihandschwert, Langschwert, Rapier, Krummsäbel, Kurzschwert oder Sichel)",
+    "seltenheit": "legendär",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "basis": [
+      "glaive",
+      "greatsword",
+      "longsword",
+      "rapier",
+      "scimitar",
+      "shortsword",
+      "sickle"
+    ],
+    "werte": {
+      "Ladungen": "1W3 (Wunsch, keine Erneuerung)"
+    },
+    "text": "Du erhältst einen Bonus von +1 auf Angriffs- und Schadenswürfe mit dieser magischen Waffe. Solange du die Waffe bei dir trägst, erhältst du außerdem einen Bonus von +1 auf Rettungswürfe.\n\n**Glück.** Trägst du die Waffe bei dir, kannst du ihr Glück anrufen (keine Aktion nötig), um einen misslungenen W20-Test zu wiederholen, sofern du nicht den Zustand *Kampfunfähig* hast. Du musst das zweite Ergebnis verwenden. Diese Eigenschaft kann erst im nächsten Morgengrauen wieder genutzt werden.\n\n**Wunsch.** Die Waffe hat 1W3 Ladungen. Während du sie hältst, kannst du 1 Ladung verbrauchen und durch sie den Zauber *Wunsch* (Wish) wirken. Diese Eigenschaft kann erst im nächsten Morgengrauen wieder genutzt werden. Hat die Waffe keine Ladungen mehr, verliert sie diese Eigenschaft."
+  },
+  {
+    "id": "mace-of-disruption",
+    "name": "Streitkolben der Auflösung",
+    "en": "Mace of Disruption",
+    "kategorie": "magisch",
+    "art": "Waffe (Streitkolben)",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Triffst du einen Unhold oder einen Untoten mit dieser magischen Waffe, erleidet die Kreatur zusätzlich 2W6 gleißenden Schaden. Hat das Ziel nach diesem Schaden 25 Trefferpunkte oder weniger, muss es einen Weisheitsrettungswurf gegen SG 15 bestehen, sonst wird es vernichtet. Bei einem erfolgreichen Rettungswurf erhält die Kreatur bis zum Ende deines nächsten Zuges den Zustand *Verängstigt*.\n\n**Licht.** Solange du diese Waffe hältst, verbreitet sie helles Licht in einem Radius von 20 Fuß und dämmriges Licht für weitere 20 Fuß."
+  },
+  {
+    "id": "mace-of-smiting",
+    "name": "Streitkolben des Niederschmetterns",
+    "en": "Mace of Smiting",
+    "kategorie": "magisch",
+    "art": "Waffe (Streitkolben)",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "text": "Du erhältst einen Bonus von +1 auf Angriffs- und Schadenswürfe mit dieser magischen Waffe. Greifst du damit ein Konstrukt an, steigt der Bonus auf +3.\n\nWürfelst du bei einem Angriffswurf mit dieser Waffe eine 20, erleidet das Ziel zusätzlich 7 Wuchtschaden, bei einem Konstrukt 14 Wuchtschaden. Hat ein Konstrukt nach diesem Schaden 25 Trefferpunkte oder weniger, wird es zerstört."
+  },
+  {
+    "id": "mace-of-terror",
+    "name": "Streitkolben des Schreckens",
+    "en": "Mace of Terror",
+    "kategorie": "magisch",
+    "art": "Waffe (Streitkolben)",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "werte": {
+      "Ladungen": "3 (1W3 je Morgengrauen)"
+    },
+    "text": "Diese magische Waffe hat 3 Ladungen und erhält jeden Tag im Morgengrauen 1W3 verbrauchte Ladungen zurück. Während du die Waffe hältst, kannst du mit der Aktion „Magie“ 1 Ladung verbrauchen, um eine Welle des Schreckens von ihr ausgehen zu lassen. Jede Kreatur deiner Wahl im Umkreis von 30 Fuß um dich muss einen Weisheitsrettungswurf gegen SG 15 bestehen, sonst erhält sie für 1 Minute den Zustand *Verängstigt*.\n\nSolange eine Kreatur auf diese Weise verängstigt ist, muss sie ihre Züge darauf verwenden, sich so weit wie möglich von dir zu entfernen, und sie kann keine Gelegenheitsangriffe ausführen. Als Aktion kann sie nur die Aktion „Spurt“ nutzen oder versuchen, sich einer Wirkung zu entziehen, die sie an der Bewegung hindert. Kann sie sich nirgendwohin bewegen, kann sie die Aktion „Ausweichen“ nutzen. Am Ende jedes ihrer Züge wiederholt die Kreatur den Rettungswurf und beendet die Wirkung bei einem Erfolg."
+  },
+  {
+    "id": "mantle-of-spell-resistance",
+    "name": "Mantel der Zauberresistenz",
+    "en": "Mantle of Spell Resistance",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Solange du diesen Umhang trägst, hast du Vorteil bei Rettungswürfen gegen Zauber."
+  }
+]

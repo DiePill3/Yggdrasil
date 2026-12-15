@@ -1,0 +1,592 @@
+[
+  {
+    "id": "cloak-of-protection",
+    "name": "Umhang des Schutzes",
+    "en": "Cloak of Protection",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Solange du diesen Umhang trägst, erhältst du einen Bonus von +1 auf deine Rüstungsklasse und deine Rettungswürfe."
+  },
+  {
+    "id": "cloak-of-the-bat",
+    "name": "Umhang der Fledermaus",
+    "en": "Cloak of the Bat",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Solange du diesen Umhang trägst, hast du Vorteil auf Geschicklichkeitswürfe (Heimlichkeit). In einem Bereich mit dämmrigem Licht oder Dunkelheit kannst du die Ränder des Umhangs greifen und ihn nutzen, um eine Flugbewegung von 40 Fuß zu erhalten. Hältst du die Ränder während eines solchen Flugs einmal nicht fest oder befindest du dich nicht mehr in dämmrigem Licht oder Dunkelheit, verlierst du diese Flugbewegung.\n\nSolange du den Umhang in einem Bereich mit dämmrigem Licht oder Dunkelheit trägst, kannst du *Verwandlung* (Polymorph) auf dich selbst wirken und dich in eine Fledermaus verwandeln. In dieser Gestalt behältst du deine Werte für Intelligenz, Weisheit und Charisma. Der Umhang kann auf diese Weise erst im nächsten Morgengrauen wieder benutzt werden."
+  },
+  {
+    "id": "cloak-of-the-manta-ray",
+    "name": "Umhang des Mantarochens",
+    "en": "Cloak of the Manta Ray",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Solange du diesen Umhang trägst, kannst du unter Wasser atmen und hast eine Schwimmbewegung von 60 Fuß."
+  },
+  {
+    "id": "crystal-ball",
+    "name": "Kristallkugel",
+    "en": "Crystal Ball",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "sehr selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Solange du diese Kristallkugel berührst, kannst du mit ihr *Ausspähen* (Scrying) wirken (Rettungswurf-SG 17)."
+  },
+  {
+    "id": "crystal-ball-of-mind-reading",
+    "name": "Kristallkugel des Gedankenlesens",
+    "en": "Crystal Ball of Mind Reading",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "legendär",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Solange du diese Kristallkugel berührst, kannst du mit ihr *Ausspähen* (Scrying) wirken (Rettungswurf-SG 17). Zusätzlich kannst du *Gedanken wahrnehmen* (Detect Thoughts) wirken (Rettungswurf-SG 17) und dabei Kreaturen als Ziel wählen, die du im Umkreis von 30 Fuß um den Sensor des Zaubers sehen kannst. Du musst dich auf diesen Zauber *Gedanken wahrnehmen* nicht konzentrieren, um ihn für seine Wirkungsdauer aufrechtzuerhalten, er endet aber, wenn *Ausspähen* endet."
+  },
+  {
+    "id": "crystal-ball-of-telepathy",
+    "name": "Kristallkugel der Telepathie",
+    "en": "Crystal Ball of Telepathy",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "legendär",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Solange du diese Kristallkugel berührst, kannst du mit ihr *Ausspähen* (Scrying) wirken (Rettungswurf-SG 17). Zusätzlich kannst du dich telepathisch mit Kreaturen verständigen, die du im Umkreis von 30 Fuß um den Sensor des Zaubers sehen kannst. Außerdem kannst du durch den Sensor *Einflüsterung* (Suggestion) auf eine dieser Kreaturen wirken (Rettungswurf-SG 17). Du musst dich auf diese *Einflüsterung* nicht konzentrieren, um sie für ihre Wirkungsdauer aufrechtzuerhalten, sie endet aber, wenn *Ausspähen* endet. Auf diese Weise kannst du *Einflüsterung* erst im nächsten Morgengrauen wieder wirken."
+  },
+  {
+    "id": "crystal-ball-of-true-seeing",
+    "name": "Kristallkugel des wahren Blicks",
+    "en": "Crystal Ball of True Seeing",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "legendär",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Solange du diese Kristallkugel berührst, kannst du mit ihr *Ausspähen* (Scrying) wirken (Rettungswurf-SG 17). Zusätzlich hast du Wahrsicht mit einer Reichweite von 120 Fuß, ausgehend vom Sensor des Zaubers."
+  },
+  {
+    "id": "cube-of-force",
+    "name": "Würfel der Energie",
+    "en": "Cube of Force",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "werte": {
+      "Ladungen": "10, erhält täglich im Morgengrauen 1W6 zurück"
+    },
+    "text": "Dieser Würfel misst etwa einen Zoll an jeder Kante. Jede seiner Seiten trägt ein eigenes Zeichen. Du kannst eine dieser Seiten drücken, die dafür nötige Anzahl an Ladungen verbrauchen und so den zugehörigen Zauber wirken (Rettungswurf-SG 17), wie in der Tabelle „Seiten des Würfels der Energie“ angegeben.\n\nDer Würfel beginnt mit 10 Ladungen und erhält täglich im Morgengrauen 1W6 verbrauchte Ladungen zurück.\n\n**Seiten des Würfels der Energie**\n\n| Zauber | Ladungen |\n|---|---|\n| *Magierrüstung* (Mage Armor) | 1 |\n| *Schild* (Shield) | 1 |\n| *Winzige Hütte* (Tiny Hut) | 3 |\n| *Privates Refugium* (Private Sanctum) | 4 |\n| *Widerstandsfähige Kugel* (Resilient Sphere) | 4 |\n| *Energiewand* (Wall of Force) | 5 |"
+  },
+  {
+    "id": "cubic-gate",
+    "name": "Würfeltor",
+    "en": "Cubic Gate",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "legendär",
+    "preis": null,
+    "gewicht": null,
+    "werte": {
+      "Ladungen": "3, erhält täglich im Morgengrauen 1W3 zurück"
+    },
+    "text": "Dieser Würfel misst 3 Zoll an jeder Kante und strahlt spürbare magische Energie aus. Jede seiner sechs Seiten ist auf eine andere Existenzebene abgestimmt, eine davon auf die Materielle Ebene. Mit welchen Ebenen die übrigen Seiten verbunden sind, legt die Spielleitung fest.\n\nDer Würfel hat 3 Ladungen und erhält täglich im Morgengrauen 1W3 verbrauchte Ladungen zurück. Mit der Aktion „Magie“ kannst du 1 Ladung des Würfels verbrauchen, um mit ihm einen der folgenden Zauber zu wirken.\n\n**Tor.** Du drückst eine Seite des Würfels einmal und wirkst *Tor* (Gate), wodurch sich ein Portal zu der Existenzebene öffnet, auf die diese Seite abgestimmt ist.\n\n**Ebenenwechsel.** Du drückst eine Seite des Würfels zweimal und wirkst *Ebenenwechsel* (Plane Shift), der die Ziele zu der Existenzebene bringt, auf die diese Seite abgestimmt ist."
+  },
+  {
+    "id": "dagger-of-venom",
+    "name": "Giftdolch",
+    "en": "Dagger of Venom",
+    "kategorie": "magisch",
+    "art": "Waffe (Dolch)",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "basis": [
+      "dagger"
+    ],
+    "text": "Du erhältst einen Bonus von +1 auf Angriffs- und Schadenswürfe, die du mit dieser magischen Waffe ausführst.\n\nAls Bonusaktion kannst du die Klinge auf magische Weise mit Gift überziehen. Das Gift hält 1 Minute lang oder bis ein Angriff mit dieser Waffe eine Kreatur trifft. Diese Kreatur muss einen Konstitutionsrettungswurf gegen SG 15 bestehen, sonst erleidet sie 2W10 Giftschaden und hat 1 Minute lang den Zustand *Vergiftet*. Die Waffe kann auf diese Weise erst im nächsten Morgengrauen wieder benutzt werden."
+  },
+  {
+    "id": "dancing-sword",
+    "name": "Tanzendes Schwert",
+    "en": "Dancing Sword",
+    "kategorie": "magisch",
+    "art": "Waffe (Zweihandschwert, Langschwert, Rapier, Krummsäbel oder Kurzschwert)",
+    "seltenheit": "sehr selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "basis": [
+      "greatsword",
+      "longsword",
+      "rapier",
+      "scimitar",
+      "shortsword"
+    ],
+    "text": "Als Bonusaktion kannst du diese magische Waffe in die Luft werfen. Dann beginnt sie zu schweben, fliegt bis zu 30 Fuß weit und greift eine Kreatur deiner Wahl im Umkreis von 5 Fuß um sich selbst an. Die Waffe verwendet deinen Angriffswurf und addiert deinen Attributsmodifikator zu den Schadenswürfen.\n\nSolange die Waffe schwebt, kannst du sie als Bonusaktion bis zu 30 Fuß weit an eine andere Stelle im Umkreis von 30 Fuß um dich fliegen lassen. Als Teil derselben Bonusaktion kannst du die Waffe eine Kreatur im Umkreis von 5 Fuß um sie angreifen lassen.\n\nNachdem die schwebende Waffe zum vierten Mal angegriffen hat, fliegt sie zu dir zurück und versucht, in deine Hand zurückzukehren. Hast du keine Hand frei, fällt die Waffe in deinem Feld zu Boden. Hat die Waffe keinen freien Weg zu dir, bewegt sie sich so nah wie möglich an dich heran und fällt dann zu Boden. Sie hört außerdem auf zu schweben, wenn du sie ergreifst oder mehr als 30 Fuß von ihr entfernt bist."
+  },
+  {
+    "id": "decanter-of-endless-water",
+    "name": "Karaffe des endlosen Wassers",
+    "en": "Decanter of Endless Water",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": 2,
+    "text": "Diese verkorkte Flasche gluckert beim Schütteln, als ob Wasser darin wäre. Die Karaffe wiegt 2 Pfund.\n\nMit der Aktion „Magie“ kannst du den Stopfen herausziehen und eines von drei Befehlswörtern sprechen, woraufhin eine Menge Süß- oder Salzwasser (nach deiner Wahl) aus der Flasche strömt. Das Wasser hört zu Beginn deines nächsten Zuges auf zu fließen. Wähle eines der folgenden Befehlswörter:\n\n**Spritzer.** Die Karaffe gibt 1 Gallone Wasser ab.\n\n**Quelle.** Die Karaffe gibt 5 Gallonen Wasser ab.\n\n**Geysir.** Die Karaffe gibt 30 Gallonen Wasser ab, die in einer Linie von 30 Fuß Länge und 1 Fuß Breite hervorschießen. Hältst du die Karaffe, kannst du den Geysir in eine Richtung lenken (keine Aktion erforderlich). Eine Kreatur deiner Wahl in der Linie muss einen Stärkerettungswurf gegen SG 13 bestehen, sonst erleidet sie 1W4 Wuchtschaden und hat den Zustand *Liegend*. Statt einer Kreatur kannst du einen Gegenstand in der Linie als Ziel wählen, der weder getragen noch gehalten wird und höchstens 200 Pfund wiegt. Der Geysir wirft diesen Gegenstand um."
+  },
+  {
+    "id": "deck-of-illusions",
+    "name": "Kartenspiel der Illusionen",
+    "en": "Deck of Illusions",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "text": "Diese Schachtel enthält einen Satz Karten. Ein vollständiges Spiel umfasst 34 Karten: 32 zeigen bestimmte Kreaturen, zwei haben eine spiegelnde Oberfläche. In einem als Schatz gefundenen Spiel fehlen meist 1W20 − 1 Karten.\n\nDie Magie des Spiels wirkt nur, wenn die Karten zufällig gezogen werden. Mit der Aktion „Magie“ kannst du zufällig eine Karte aus dem Spiel ziehen und sie an einem Punkt im Umkreis von 30 Fuß um dich auf den Boden werfen. Über der geworfenen Karte entsteht die Illusion einer Kreatur, die du auf der Tabelle „Kartenspiel der Illusionen“ auswürfelst; sie bleibt bestehen, bis sie gebannt wird. Die illusorische Kreatur sieht aus und verhält sich wie eine echte Kreatur ihrer Art, kann aber keinen Schaden anrichten. Solange du dich im Umkreis von 120 Fuß um die illusorische Kreatur befindest und sie sehen kannst, kannst du sie mit der Aktion „Magie“ an einen beliebigen Ort im Umkreis von 30 Fuß um ihre Karte bewegen.\n\nJede körperliche Berührung entlarvt die illusorische Kreatur als unecht, weil Gegenstände durch sie hindurchgehen. Eine Kreatur, die mit der Aktion „Studieren“ die illusorische Kreatur genau betrachtet, erkennt sie mit einem erfolgreichen Intelligenzwurf (Nachforschungen) gegen SG 15 als Illusion. Die Illusion hält an, bis ihre Karte bewegt oder die Illusion gebannt wird (durch den Zauber *Magie bannen* (Dispel Magic) oder eine ähnliche Wirkung). Endet die Illusion, verschwindet das Bild von ihrer Karte, und die Karte kann nicht erneut benutzt werden.\n\n**Kartenspiel der Illusionen**\n\n| 1W100 | Illusion* |\n|---|---|\n| 01–03 | Erwachsener roter Drache |\n| 04–06 | Erzmagier |\n| 07–09 | Assassine |\n| 10–12 | Banditenhauptmann |\n| 13–15 | Basilisk |\n| 16–18 | Berserker |\n| 19–21 | Grottenschrat-Krieger |\n| 22–24 | Wolkenriese |\n| 25–27 | Druide |\n| 28–30 | Erinnye |\n| 31–33 | Ettin |\n| 34–36 | Feuerriese |\n| 37–39 | Frostriese |\n| 40–42 | Gnoll-Krieger |\n| 43–45 | Goblin-Krieger |\n| 46–48 | Wächternaga |\n| 49–51 | Hügelriese |\n| 52–54 | Hobgoblin-Krieger |\n| 55–57 | Inkubus |\n| 58–60 | Eisengolem |\n| 61–63 | Ritter |\n| 64–66 | Kobold-Krieger |\n| 67–69 | Lich |\n| 70–72 | Medusa |\n| 73–75 | Nachtvettel |\n| 76–78 | Oger |\n| 79–81 | Oni |\n| 82–84 | Priester |\n| 85–87 | Sukkubus |\n| 88–90 | Troll |\n| 91–93 | Kriegsveteran |\n| 94–96 | Wyvern |\n| 97–00 | Wer die Karte zieht |\n\n\\* Die Spielwerte dieser Kreaturen (außer der ziehenden Person) stehen im Abschnitt „Monster“."
+  },
+  {
+    "id": "defender",
+    "name": "Verteidiger",
+    "en": "Defender",
+    "kategorie": "magisch",
+    "art": "Waffe (beliebige Nahkampfwaffe)",
+    "seltenheit": "legendär",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "basis": [
+      "battleaxe",
+      "club",
+      "dagger",
+      "flail",
+      "glaive",
+      "greataxe",
+      "greatclub",
+      "greatsword",
+      "halberd",
+      "handaxe",
+      "javelin",
+      "lance",
+      "light-hammer",
+      "longsword",
+      "mace",
+      "maul",
+      "morningstar",
+      "pike",
+      "quarterstaff",
+      "rapier",
+      "scimitar",
+      "shortsword",
+      "sickle",
+      "spear",
+      "trident",
+      "war-pick",
+      "warhammer",
+      "whip"
+    ],
+    "text": "Du erhältst einen Bonus von +3 auf Angriffs- und Schadenswürfe, die du mit dieser magischen Waffe ausführst.\n\nWenn du in einem deiner Züge zum ersten Mal mit der Waffe angreifst, kannst du einen Teil des Waffenbonus oder den ganzen Bonus auf deine Rüstungsklasse übertragen. Du könntest zum Beispiel den Bonus auf deine Angriffs- und Schadenswürfe auf +1 senken und dafür einen Bonus von +2 auf deine RK erhalten. Die angepassten Boni gelten bis zum Beginn deines nächsten Zuges, den Bonus auf die RK erhältst du aber nur, solange du die Waffe hältst."
+  },
+  {
+    "id": "demon-armor",
+    "name": "Dämonenrüstung",
+    "en": "Demon Armor",
+    "kategorie": "magisch",
+    "art": "Rüstung (beliebige leichte, mittelschwere oder schwere)",
+    "seltenheit": "sehr selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "basis": [
+      "breastplate",
+      "chain-mail",
+      "chain-shirt",
+      "half-plate-armor",
+      "hide-armor",
+      "leather-armor",
+      "padded-armor",
+      "plate-armor",
+      "ring-mail",
+      "scale-mail",
+      "splint-armor",
+      "studded-leather-armor"
+    ],
+    "text": "Solange du diese Rüstung trägst, erhältst du einen Bonus von +1 auf deine Rüstungsklasse und beherrschst die Sprache Abyssisch. Außerdem verursachen deine waffenlosen Schläge dank der klauenbewehrten Panzerhandschuhe der Rüstung 1W8 Hiebschaden statt des üblichen Wuchtschadens, und du erhältst einen Bonus von +1 auf Angriffs- und Schadenswürfe deiner waffenlosen Schläge.\n\n**Fluch.** Sobald du diese verfluchte Rüstung angelegt hast, kannst du sie nicht mehr ablegen, es sei denn, du bist Ziel des Zaubers *Fluch brechen* (Remove Curse) oder ähnlicher Magie. Solange du die Rüstung trägst, hast du Nachteil auf Angriffswürfe gegen Dämonen und auf Rettungswürfe gegen ihre Zauber und besonderen Fähigkeiten."
+  },
+  {
+    "id": "dimensional-shackles",
+    "name": "Dimensionsfesseln",
+    "en": "Dimensional Shackles",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "text": "Mit der Aktion „Benutzen“ kannst du diese Fesseln einer Kreatur anlegen, die den Zustand *Kampfunfähig* hat. Die Fesseln passen sich an Kreaturen der Größe klein bis groß an. Eine damit gefesselte Kreatur kann keine Art der extradimensionalen Fortbewegung nutzen, auch keine Teleportation und keine Reise auf eine andere Existenzebene. Sie hindern die Kreatur nicht daran, durch ein interdimensionales Portal zu gehen.\n\nDu und jede Kreatur, die du beim Anlegen der Fesseln bestimmst, können sie mit der Aktion „Benutzen“ wieder abnehmen. Einmal alle 30 Tage kann die gefesselte Kreatur einen Stärkewurf (Athletik) gegen SG 30 ablegen. Gelingt er, befreit sie sich und zerstört die Fesseln."
+  },
+  {
+    "id": "dragon-orb",
+    "name": "Drachenkugel",
+    "en": "Dragon Orb",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "artefakt",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "werte": {
+      "Ladungen": "7, erhält täglich im Morgengrauen 1W4 + 3 zurück"
+    },
+    "text": "Eine solche Kugel ist ein gravierter Kristallball mit etwa 10 Zoll Durchmesser. Wird sie benutzt, wächst sie auf etwa 20 Zoll Durchmesser an, und in ihrem Inneren wirbelt Nebel.\n\nSolange du auf eine Kugel eingestimmt bist, kannst du mit der Aktion „Magie“ in ihre Tiefen blicken. Danach musst du einen Charismarettungswurf gegen SG 15 ablegen. Bei einem Erfolg beherrschst du die Kugel, solange du auf sie eingestimmt bleibst. Bei einem Misserfolg versetzt dich die Kugel in den Zustand *Bezaubert*, solange du auf sie eingestimmt bleibst.\n\nSolange du von der Kugel bezaubert bist, kannst du deine Einstimmung auf sie nicht freiwillig beenden, und die Kugel wirkt nach Belieben *Einflüsterung* (Suggestion) auf dich (Rettungswurf-SG 18), um dich zur Arbeit an den bösen Zielen zu drängen, die sie verfolgt. Die Drachenessenz in der Kugel kann vieles wollen: die Vernichtung einer bestimmten Gesellschaft oder Organisation, die Befreiung aus der Kugel, die Verbreitung von Leid in der Welt, die Förderung der Verehrung Tiamats oder etwas anderes, das die Spielleitung festlegt.\n\n**Zauber.** Die Kugel hat 7 Ladungen und erhält täglich im Morgengrauen 1W4 + 3 verbrauchte Ladungen zurück. Wenn du die Kugel beherrschst, kannst du mit ihr einen der Zauber aus der folgenden Tabelle wirken. Die Tabelle gibt an, wie viele Ladungen du dafür verbrauchen musst.\n\n| Zauber | Ladungen |\n|---|---|\n| *Wunden heilen* (Cure Wounds; Fassung des 9. Grades) | 4 |\n| *Tageslicht* (Daylight) | 1 |\n| *Todesschutz* (Death Ward) | 2 |\n| *Magie entdecken* (Detect Magic) | 0 |\n| *Ausspähen* (Scrying; Rettungswurf-SG 18) | 3 |\n\n**Drachen rufen.** Solange du die Kugel beherrschst, kannst du sie mit der Aktion „Magie“ einen telepathischen Ruf aussenden lassen, der sich 40 Meilen weit in alle Richtungen ausbreitet. Chromatische Drachen in Reichweite fühlen sich gezwungen, so schnell wie möglich auf dem direktesten Weg zur Kugel zu kommen. Drachengottheiten wie Tiamat sind von diesem Ruf nicht betroffen. Chromatische Drachen, die zur Kugel gelockt wurden, sind dir gegenüber womöglich feindselig, weil du sie gegen ihren Willen gerufen hast. Nachdem du diese Eigenschaft benutzt hast, kannst du sie 1 Stunde lang nicht erneut benutzen.\n\n**Eine Kugel zerstören.** Eine *Drachenkugel* hat RK 20 und wird zerstört, wenn sie Schaden durch eine *Waffe +3* oder den Zauber *Auflösung* (Disintegrate) erleidet. Nichts anderes kann ihr schaden."
+  },
+  {
+    "id": "dragon-scale-mail",
+    "name": "Drachenschuppenpanzer",
+    "en": "Dragon Scale Mail",
+    "kategorie": "magisch",
+    "art": "Rüstung (Schuppenpanzer)",
+    "seltenheit": "sehr selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "basis": [
+      "scale-mail"
+    ],
+    "text": "Ein *Drachenschuppenpanzer* wird aus den Schuppen einer Drachenart gefertigt. Manchmal sammeln Drachen ihre abgeworfenen Schuppen und verschenken sie. In anderen Fällen bewahren Jäger die Haut eines toten Drachen sorgfältig auf. So oder so ist ein *Drachenschuppenpanzer* sehr begehrt.\n\nSolange du diese Rüstung trägst, erhältst du einen Bonus von +1 auf deine Rüstungsklasse, hast Vorteil auf Rettungswürfe gegen die Odemwaffen von Drachen und hast Resistenz gegen eine Schadensart, die von der Drachenart abhängt, von der die Schuppen stammen (siehe Tabelle).\n\nAußerdem kannst du mit der Aktion „Magie“ deine Sinne bündeln, um Entfernung und Richtung zum nächsten Drachen im Umkreis von 30 Meilen um dich zu erkennen, der von derselben Art ist wie die Rüstung. Diese Aktion kann erst im nächsten Morgengrauen wieder genutzt werden.\n\n| Drache | Resistenz |\n|---|---|\n| Schwarz | Säure |\n| Blau | Blitz |\n| Messing | Feuer |\n| Bronze | Blitz |\n| Kupfer | Säure |\n| Gold | Feuer |\n| Grün | Gift |\n| Rot | Feuer |\n| Silber | Kälte |\n| Weiß | Kälte |"
+  },
+  {
+    "id": "dragon-slayer",
+    "name": "Drachentöter",
+    "en": "Dragon Slayer",
+    "kategorie": "magisch",
+    "art": "Waffe (beliebige einfache oder Kriegswaffe)",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "text": "Du erhältst einen Bonus von +1 auf Angriffs- und Schadenswürfe, die du mit dieser magischen Waffe ausführst. Ist das Ziel ein Drache, verursacht die Waffe zusätzlich 3W6 Schaden der Schadensart der Waffe."
+  },
+  {
+    "id": "dust-of-disappearance",
+    "name": "Staub des Verschwindens",
+    "en": "Dust of Disappearance",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "verbrauch": true,
+    "text": "Dieses Pulver sieht aus wie feiner Sand. Es reicht für eine Anwendung. Wenn du den Staub mit der Aktion „Benutzen“ in die Luft wirfst, haben du sowie jede Kreatur und jeder Gegenstand in einer Ausstrahlung von 10 Fuß, die von dir ausgeht, 2W4 Minuten lang den Zustand *Unsichtbar*. Die Dauer ist für alle Betroffenen gleich, und der Staub wird verbraucht, sobald seine Magie wirkt. Unmittelbar nachdem eine betroffene Kreatur einen Angriffswurf ausführt, Schaden zufügt oder einen Zauber wirkt, endet für sie der Zustand *Unsichtbar*."
+  },
+  {
+    "id": "dust-of-dryness",
+    "name": "Staub der Trockenheit",
+    "en": "Dust of Dryness",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "verbrauch": true,
+    "text": "Dieses kleine Päckchen enthält 1W6 + 4 Prisen Staub. Mit der Aktion „Benutzen“ kannst du eine Prise des Staubs über Wasser streuen und dabei bis zu einen Würfel von 15 Fuß Wasser in ein murmelgroßes Kügelchen verwandeln, das in der Nähe der Stelle schwimmt oder liegt, an der du den Staub gestreut hast. Das Kügelchen wiegt so gut wie nichts.\n\nEine Kreatur kann das Kügelchen mit der Aktion „Benutzen“ auf eine harte Oberfläche schmettern, sodass es zerspringt und das vom Staub aufgenommene Wasser freigibt. Dadurch wird das Kügelchen zerstört, und seine Magie endet.\n\nMit der Aktion „Benutzen“ kannst du eine Prise des Staubs auf einen Elementar im Umkreis von 5 Fuß um dich streuen, der überwiegend aus Wasser besteht (etwa ein Wasserelementar). Eine solche Kreatur muss einen Konstitutionsrettungswurf gegen SG 13 ablegen. Bei einem Misserfolg erleidet sie 10W6 nekrotischen Schaden, bei einem Erfolg die Hälfte."
+  },
+  {
+    "id": "dust-of-sneezing-and-choking",
+    "name": "Staub des Niesens und Würgens",
+    "en": "Dust of Sneezing and Choking",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "verbrauch": true,
+    "text": "Dieses Pulver wird in einem kleinen Behälter gefunden. Es ähnelt dem *Staub des Verschwindens*, und auch *Identifizieren* (Identify) weist es als solchen aus. Es reicht für eine Anwendung.\n\nMit der Aktion „Benutzen“ kannst du den Staub in die Luft werfen. Dann müssen du und jede Kreatur in einer Ausstrahlung von 30 Fuß, die von dir ausgeht, einen Konstitutionsrettungswurf gegen SG 15 ablegen. Konstrukte, Elementare, Schlicke, Pflanzen und Untote bestehen diesen Rettungswurf automatisch. Bei einem Misserfolg beginnt eine Kreatur unkontrollierbar zu niesen; sie hat den Zustand *Kampfunfähig* und erstickt. Die Kreatur wiederholt den Rettungswurf am Ende jedes ihrer Züge und beendet die Wirkung bei einem Erfolg für sich. Die Wirkung endet außerdem für jede Kreatur, die Ziel des Zaubers *Schwache Genesung* (Lesser Restoration) wird."
+  },
+  {
+    "id": "dwarven-plate",
+    "name": "Zwergische Plattenrüstung",
+    "en": "Dwarven Plate",
+    "kategorie": "magisch",
+    "art": "Rüstung (Halbplattenrüstung oder Plattenrüstung)",
+    "seltenheit": "sehr selten",
+    "preis": null,
+    "gewicht": null,
+    "basis": [
+      "half-plate-armor",
+      "plate-armor"
+    ],
+    "text": "Solange du diese Rüstung trägst, erhältst du einen Bonus von +2 auf deine Rüstungsklasse. Wenn dich außerdem eine Wirkung gegen deinen Willen über den Boden bewegt, kannst du als Reaktion die Strecke, um die du bewegt wirst, um bis zu 10 Fuß verringern."
+  },
+  {
+    "id": "dwarven-thrower",
+    "name": "Zwergenwerfer",
+    "en": "Dwarven Thrower",
+    "kategorie": "magisch",
+    "art": "Waffe (Kriegshammer)",
+    "seltenheit": "sehr selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "durch einen Zwerg oder eine Kreatur, die auf einen Gürtel des Zwergenvolks eingestimmt ist",
+    "basis": [
+      "warhammer"
+    ],
+    "text": "Du erhältst einen Bonus von +3 auf Angriffs- und Schadenswürfe, die du mit dieser magischen Waffe ausführst. Sie hat die Eigenschaft Wurfwaffe mit einer normalen Reichweite von 20 Fuß und einer großen Reichweite von 60 Fuß.\n\nWenn du mit dieser Waffe bei einem Fernkampfangriff triffst, verursacht sie zusätzlich 1W8 Energieschaden, oder zusätzlich 2W8 Energieschaden, wenn das Ziel ein Riese ist. Unmittelbar nach dem Treffer oder Fehlschlag fliegt die Waffe in deine Hand zurück."
+  },
+  {
+    "id": "efficient-quiver",
+    "name": "Praktischer Köcher",
+    "en": "Efficient Quiver",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": 2,
+    "text": "Jedes der drei Fächer dieses Köchers ist mit einem extradimensionalen Raum verbunden, sodass der Köcher zahlreiche Gegenstände aufnehmen kann und dabei nie mehr als 2 Pfund wiegt. Das kürzeste Fach fasst bis zu 60 Pfeile, Bolzen oder ähnliche Gegenstände. Das mittlere Fach fasst bis zu 18 Wurfspeere oder ähnliche Gegenstände. Das längste Fach fasst bis zu 6 lange Gegenstände wie Bögen, Kampfstäbe oder Speere.\n\nDu kannst jeden Gegenstand aus dem Köcher ziehen, als zögest du ihn aus einem gewöhnlichen Köcher oder einer Scheide."
+  },
+  {
+    "id": "efreeti-bottle",
+    "name": "Ifritflasche",
+    "en": "Efreeti Bottle",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "sehr selten",
+    "preis": null,
+    "gewicht": null,
+    "text": "Wenn du mit der Aktion „Magie“ den Stopfen dieser bemalten Messingflasche entfernst, strömt eine Wolke dichten Rauchs heraus. Am Ende deines Zuges verschwindet der Rauch mit einem harmlosen Feuerblitz, und ein **Ifrit** erscheint in einem freien Feld im Umkreis von 30 Fuß um dich.\n\nWenn die Flasche zum ersten Mal geöffnet wird, würfelt die Spielleitung auf der folgenden Tabelle, was geschieht.\n\n| 1W10 | Wirkung |\n|---|---|\n| 1 | Der Ifrit greift dich an. Nach 5 Runden Kampf verschwindet er, und die Flasche verliert ihre Magie. |\n| 2–9 | Der Ifrit versteht deine Sprachen und gehorcht 1 Stunde lang deinen Befehlen. Danach kehrt er in die Flasche zurück, und ein neuer Stopfen schließt ihn ein. Der Stopfen kann 24 Stunden lang nicht entfernt werden. Bei den nächsten beiden Öffnungen der Flasche tritt dieselbe Wirkung ein. Wird die Flasche ein viertes Mal geöffnet, entkommt der Ifrit und verschwindet, und die Flasche verliert ihre Magie. |\n| 10 | Der Ifrit versteht deine Sprachen und kann einmal *Wunsch* (Wish) für dich wirken. Er verschwindet, sobald er den Wunsch erfüllt hat oder nach 1 Stunde, und die Flasche verliert ihre Magie. |"
+  },
+  {
+    "id": "elemental-gem",
+    "name": "Elementarjuwel",
+    "en": "Elemental Gem",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "verbrauch": true,
+    "text": "Dieses Juwel enthält einen Funken elementarer Energie. Wenn du das Juwel mit der Aktion „Benutzen“ zerbrichst, wird ein Elementar herbeigerufen (seine Spielwerte stehen im Abschnitt „Monster“), und das Juwel verliert seine Magie. Der Elementar erscheint in einem freien Feld so nah wie möglich am zerbrochenen Juwel, versteht deine Sprachen, gehorcht deinen Befehlen und handelt bei deiner Initiative unmittelbar nach dir. Der Elementar verschwindet nach 1 Stunde, wenn er stirbt oder wenn du ihn als Bonusaktion entlässt. Die Art des Juwels bestimmt den Elementar, wie in der folgenden Tabelle angegeben.\n\n| Juwel | Herbeigerufener Elementar |\n|---|---|\n| Blauer Saphir | Luftelementar |\n| Smaragd | Wasserelementar |\n| Roter Korund | Feuerelementar |\n| Gelber Diamant | Erdelementar |",
+    "varianten": [
+      {
+        "id": "elemental-gem-blue-sapphire",
+        "name": "Elementarjuwel (Blauer Saphir)",
+        "en": "Elemental Gem (Blue Sapphire)"
+      },
+      {
+        "id": "elemental-gem-emerald",
+        "name": "Elementarjuwel (Smaragd)",
+        "en": "Elemental Gem (Emerald)"
+      },
+      {
+        "id": "elemental-gem-red-corundum",
+        "name": "Elementarjuwel (Roter Korund)",
+        "en": "Elemental Gem (Red Corundum)"
+      },
+      {
+        "id": "elemental-gem-yellow-diamond",
+        "name": "Elementarjuwel (Gelber Diamant)",
+        "en": "Elemental Gem (Yellow Diamond)"
+      }
+    ]
+  },
+  {
+    "id": "elven-chain",
+    "name": "Elfenkette",
+    "en": "Elven Chain",
+    "kategorie": "magisch",
+    "art": "Rüstung (Kettenhemd oder Kettenpanzer)",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "basis": [
+      "chain-shirt",
+      "chain-mail"
+    ],
+    "text": "Solange du diese Rüstung trägst, erhältst du einen Bonus von +1 auf deine Rüstungsklasse. Du giltst als im Umgang mit dieser Rüstung geübt, auch wenn dir die Übung mit mittelschweren bzw. schweren Rüstungen fehlt."
+  },
+  {
+    "id": "eversmoking-bottle",
+    "name": "Ewig rauchende Flasche",
+    "en": "Eversmoking Bottle",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "text": "Mit der Aktion „Magie“ kannst du diese Flasche öffnen oder schließen. Wird die Flasche geöffnet, quillt dichter Rauch hervor und bildet eine Wolke, die eine Ausstrahlung von 60 Fuß ausfüllt, die von der Flasche ausgeht. Der Bereich im Rauch ist stark verschleiert. Für jede Minute, die die Flasche geöffnet bleibt, wächst die Ausstrahlung um 10 Fuß, bis sie ihre Höchstgröße von 120 Fuß erreicht.\n\nWird die Flasche geschlossen, bleibt die Wolke an ihrem Ort, bis sie sich nach 10 Minuten auflöst. Ein starker Wind (etwa durch den Zauber *Windstoß* (Gust of Wind)) zerstreut die Wolke nach 1 Minute."
+  },
+  {
+    "id": "eyes-of-charming",
+    "name": "Augen der Bezauberung",
+    "en": "Eyes of Charming",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "werte": {
+      "Ladungen": "3, erhält täglich im Morgengrauen alle zurück"
+    },
+    "text": "Diese Kristalllinsen werden über den Augen getragen. Sie haben 3 Ladungen. Solange du sie trägst, kannst du 1 oder mehr Ladungen verbrauchen, um *Person bezaubern* (Charm Person) zu wirken (Rettungswurf-SG 13). Für 1 Ladung wirkst du die Fassung des 1. Grades. Für jede weitere verbrauchte Ladung erhöht sich der Grad des Zaubers um eins. Die Linsen erhalten täglich im Morgengrauen alle verbrauchten Ladungen zurück."
+  },
+  {
+    "id": "eyes-of-minute-seeing",
+    "name": "Augen der Feinsicht",
+    "en": "Eyes of Minute Seeing",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "text": "Diese Kristalllinsen werden über den Augen getragen. Solange du sie trägst, verbessert sich deine Sicht bis zu einer Entfernung von 1 Fuß erheblich: Innerhalb dieser Reichweite hast du Dunkelsicht und Vorteil auf Intelligenzwürfe (Nachforschungen), mit denen du etwas untersuchst."
+  },
+  {
+    "id": "eyes-of-the-eagle",
+    "name": "Adleraugen",
+    "en": "Eyes of the Eagle",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "text": "Diese Kristalllinsen werden über den Augen getragen. Solange du sie trägst, hast du Vorteil auf Weisheitswürfe (Wahrnehmung), die auf dem Sehen beruhen. Bei klarer Sicht kannst du selbst an äußerst weit entfernten Kreaturen und Gegenständen Einzelheiten erkennen, die nur 2 Fuß groß sind."
+  },
+  {
+    "id": "feather-token",
+    "name": "Federmarke",
+    "en": "Feather Token",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "variiert",
+    "preis": null,
+    "gewicht": null,
+    "verbrauch": true,
+    "text": "Dieser Gegenstand sieht aus wie eine Feder. Es gibt verschiedene Arten von Federmarken, jede mit einer anderen, nur einmal nutzbaren Wirkung. Die Spielleitung wählt die Art der Marke oder bestimmt sie zufällig mit der Tabelle „Federmarken“. Die Art der Marke bestimmt ihre Seltenheit.\n\n**Anker (ungewöhnlich).** Mit der Aktion „Magie“ kannst du mit der Marke ein Boot oder Schiff berühren. Für die nächsten 24 Stunden kann das Wasserfahrzeug auf keine Weise bewegt werden. Berührst du das Fahrzeug erneut mit der Marke, endet die Wirkung. Endet die Wirkung, verschwindet die Marke.\n\n**Vogel (selten).** Mit der Aktion „Magie“ kannst du die Marke 5 Fuß hoch in die Luft werfen. Die Marke verschwindet, und an ihrer Stelle erscheint ein gewaltiger, vielfarbiger Vogel. Der Vogel hat die Spielwerte eines Rochs, kann aber nicht angreifen. Er gehorcht deinen einfachen Befehlen und kann bis zu 500 Pfund tragen, während er mit seiner Höchstgeschwindigkeit fliegt (16 Meilen pro Stunde, höchstens 144 Meilen pro Tag, mit 1 Stunde Rast nach je 3 Stunden Flug), oder 1.000 Pfund mit halber Geschwindigkeit. Der Vogel verschwindet, nachdem er seine Höchststrecke für einen Tag geflogen ist oder wenn er auf 0 Trefferpunkte sinkt. Du kannst den Vogel mit der Aktion „Magie“ entlassen.\n\n**Fächer (ungewöhnlich).** Wenn du dich auf einem Boot oder Schiff befindest, kannst du die Marke mit der Aktion „Magie“ bis zu 10 Fuß hoch in die Luft werfen. Die Marke verschwindet, und an ihrer Stelle erscheint ein riesiger, schlagender Fächer. Der Fächer schwebt und erzeugt einen starken Wind. Dieser Wind kann die Segel eines Schiffs füllen und dessen Geschwindigkeit 8 Stunden lang um 5 Meilen pro Stunde erhöhen. Du kannst den Fächer mit der Aktion „Magie“ entlassen.\n\n**Schwanenboot (selten).** Mit der Aktion „Magie“ kannst du mit der Marke ein Gewässer von mindestens 60 Fuß Durchmesser berühren. Die Marke verschwindet, und an ihrer Stelle erscheint ein 50 Fuß langes und 20 Fuß breites Boot in Gestalt eines Schwans. Das Boot treibt sich selbst an und bewegt sich mit 6 Meilen pro Stunde über das Wasser. Während du auf dem Boot bist, kannst du ihm mit der Aktion „Magie“ befehlen, sich zu bewegen oder um bis zu 90 Grad zu wenden. Das Boot bleibt 24 Stunden lang bestehen und verschwindet dann. Du kannst das Boot mit der Aktion „Magie“ entlassen.\n\n**Baum (ungewöhnlich).** Du musst dich im Freien befinden, um diese Marke zu benutzen. Mit der Aktion „Magie“ kannst du mit ihr ein freies Feld auf dem Boden berühren. Die Marke verschwindet, und an ihrer Stelle wächst augenblicklich eine nichtmagische Eiche empor. Der Baum ist 60 Fuß hoch, sein Stamm hat 5 Fuß Durchmesser, und seine Äste breiten sich oben in einem Radius von 20 Fuß aus.\n\n**Peitsche (selten).** Mit der Aktion „Magie“ kannst du die Marke an einen Punkt im Umkreis von 10 Fuß um dich werfen. Die Marke verschwindet, und an ihrer Stelle erscheint eine schwebende Peitsche. Danach kannst du als Bonusaktion einen Nahkampf-Zauberangriff mit einem Angriffsbonus von +9 gegen eine Kreatur im Umkreis von 10 Fuß um die Peitsche ausführen. Bei einem Treffer erleidet das Ziel 1W6 + 5 Energieschaden.\n\nAls Bonusaktion kannst du die Peitsche bis zu 20 Fuß weit fliegen lassen und den Angriff gegen eine Kreatur im Umkreis von 10 Fuß um die Peitsche wiederholen. Die Peitsche verschwindet nach 1 Stunde, wenn du sie mit der Aktion „Magie“ entlässt oder wenn du stirbst oder den Zustand *Kampfunfähig* hast.\n\n**Federmarken**\n\n| 1W100 | Marke | Seltenheit |\n|---|---|---|\n| 01–20 | Anker | ungewöhnlich |\n| 21–35 | Vogel | selten |\n| 36–50 | Fächer | ungewöhnlich |\n| 51–65 | Schwanenboot | selten |\n| 66–90 | Baum | ungewöhnlich |\n| 91–00 | Peitsche | selten |",
+    "varianten": [
+      {
+        "id": "feather-token-anchor",
+        "name": "Federmarke (Anker)",
+        "en": "Feather Token (Anchor)",
+        "seltenheit": "ungewöhnlich"
+      },
+      {
+        "id": "feather-token-bird",
+        "name": "Federmarke (Vogel)",
+        "en": "Feather Token (Bird)",
+        "seltenheit": "selten"
+      },
+      {
+        "id": "feather-token-fan",
+        "name": "Federmarke (Fächer)",
+        "en": "Feather Token (Fan)",
+        "seltenheit": "ungewöhnlich"
+      },
+      {
+        "id": "feather-token-swan-boat",
+        "name": "Federmarke (Schwanenboot)",
+        "en": "Feather Token (Swan Boat)",
+        "seltenheit": "selten"
+      },
+      {
+        "id": "feather-token-tree",
+        "name": "Federmarke (Baum)",
+        "en": "Feather Token (Tree)",
+        "seltenheit": "ungewöhnlich"
+      },
+      {
+        "id": "feather-token-whip",
+        "name": "Federmarke (Peitsche)",
+        "en": "Feather Token (Whip)",
+        "seltenheit": "selten"
+      }
+    ]
+  },
+  {
+    "id": "figurine-of-wondrous-power",
+    "name": "Figur der wundersamen Kraft",
+    "en": "Figurine of Wondrous Power",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "variiert",
+    "preis": null,
+    "gewicht": null,
+    "text": "Eine *Figur der wundersamen Kraft* ist eine Statuette, die klein genug ist, um in eine Tasche zu passen. Wirfst du die Figur mit der Aktion „Magie“ an einen Punkt auf dem Boden im Umkreis von 60 Fuß um dich, wird sie zu einer lebenden Kreatur, die in der Beschreibung der Figur unten angegeben ist. Ist das Feld, in dem die Kreatur erscheinen würde, von anderen Kreaturen oder Gegenständen besetzt oder reicht der Platz für die Kreatur nicht aus, wird die Figur nicht zur Kreatur.\n\nDie Kreatur ist dir und deinen Verbündeten gegenüber freundlich. Sie versteht deine Sprachen, gehorcht deinen Befehlen und handelt bei deiner Initiative unmittelbar nach dir. Gibst du keine Befehle, verteidigt sich die Kreatur, unternimmt aber keine anderen Aktionen.\n\nDie Kreatur besteht für eine Dauer, die von der jeweiligen Figur abhängt. Am Ende dieser Dauer wird die Kreatur wieder zur Figur. Sie wird vorzeitig wieder zur Figur, wenn ihre Kreaturengestalt auf 0 Trefferpunkte sinkt oder wenn du sie berührst und mit der Aktion „Magie“ in Figurengestalt zurückverwandelst. Ist die Kreatur wieder zur Figur geworden, kann ihre Eigenschaft erst nach einer bestimmten Zeit erneut genutzt werden, wie in der Beschreibung der Figur angegeben.\n\n**Bronzegreif (selten).** Diese Bronzestatuette zeigt einen aufgerichteten Greif. Sie kann bis zu 6 Stunden lang zu einem **Greif** werden. Nach einer Benutzung kann sie erst nach 5 Tagen wieder benutzt werden.\n\n**Ebenholzfliege (selten).** Diese Ebenholzstatuette ist einer Pferdebremse nachgebildet. Sie kann bis zu 12 Stunden lang zu einer **Riesenfliege** werden (siehe Spielwerte unten) und als Reittier geritten werden. Nach einer Benutzung kann sie erst nach 2 Tagen wieder benutzt werden.\n\n**Goldene Löwen (selten).** Diese goldenen Löwenstatuetten werden immer paarweise gefertigt. Du kannst eine Figur oder beide gleichzeitig benutzen. Jede kann bis zu 1 Stunde lang zu einem **Löwen** werden. Nach der Benutzung eines Löwen kann er erst nach 7 Tagen wieder benutzt werden.\n\n**Elfenbeinziegen (selten).** Diese Elfenbeinstatuetten von Ziegen werden immer zu dritt gefertigt. Jede Ziege sieht anders aus und wirkt anders:\n\n- *Ziege des Schreckens.* Diese Figur kann bis zu 3 Stunden lang zu einer **Riesenziege** werden. Die Ziege kann nicht angreifen, du kannst ihr aber (ohne ihr zu schaden) die Hörner abnehmen und sie als Waffen benutzen. Ein Horn wird zu einer *Lanze +1*, das andere zu einem *Langschwert +2*. Ein Horn abzunehmen erfordert die Aktion „Magie“; die Waffen verschwinden und die Hörner kehren zurück, wenn die Ziege wieder zur Figur wird. Solange du die Ziege reitest, muss jede feindselige Kreatur, die ihren Zug in einer Ausstrahlung von 30 Fuß beginnt, die von der Ziege ausgeht, einen Weisheitsrettungswurf gegen SG 15 bestehen, sonst hat sie den Zustand *Verängstigt* – für 1 Minute, bis du die Ziege nicht mehr reitest oder bis die Ziege wieder zur Figur wird. Die verängstigte Kreatur wiederholt den Rettungswurf am Ende jedes ihrer Züge und beendet die Wirkung bei einem Erfolg für sich. Hat eine Kreatur den Rettungswurf bestanden, ist sie für die nächsten 24 Stunden gegen diese Wirkung immun. Nach einer Benutzung kann die Figur erst nach 15 Tagen wieder benutzt werden.\n- *Ziege der Reise.* Diese Figur kann zu einer großen Ziege mit den Spielwerten eines **Reitpferds** werden. Sie hat 24 Ladungen, und jede angefangene Stunde in Ziegengestalt kostet 1 Ladung. Solange sie Ladungen hat, kannst du sie so oft benutzen, wie du willst. Sind ihre Ladungen aufgebraucht, wird sie wieder zur Figur und kann erst nach 7 Tagen wieder benutzt werden; dann erhält sie alle verbrauchten Ladungen zurück.\n- *Ziege der Mühsal.* Diese Figur kann bis zu 3 Stunden lang zu einer **Riesenziege** werden. Nach einer Benutzung kann sie erst nach 30 Tagen wieder benutzt werden.\n\n**Marmorelefant (selten).** Diese Marmorstatuette zeigt einen trompetenden Elefanten. Sie kann bis zu 24 Stunden lang zu einem **Elefanten** werden. Nach einer Benutzung kann sie erst nach 7 Tagen wieder benutzt werden.\n\n**Obsidianross (sehr selten).** Dieses polierte Obsidianpferd kann bis zu 24 Stunden lang zu einem **Nachtmahr** werden. Der Nachtmahr kämpft nur, um sich selbst zu verteidigen. Nach einer Benutzung kann die Figur erst nach 5 Tagen wieder benutzt werden.\n\nBei jeder Benutzung besteht eine Wahrscheinlichkeit von 10 Prozent, dass die Figur deine Befehle missachtet, auch den Befehl, wieder zur Figur zu werden. Steigst du auf den Nachtmahr, während er deine Befehle missachtet, werdet du und der Nachtmahr augenblicklich an einen zufälligen Ort auf der Ebene Hades versetzt, wo der Nachtmahr wieder zur Figur wird.\n\n**Onyxhund (selten).** Diese Onyxstatuette eines Hundes kann bis zu 6 Stunden lang zu einem **Mastiff** werden. Der Mastiff hat eine Intelligenz von 8 und kann die Gemeinsprache sprechen. Außerdem hat er Blindsicht mit einer Reichweite von 60 Fuß. Nach einer Benutzung kann die Figur erst nach 7 Tagen wieder benutzt werden.\n\n**Serpentineule (selten).** Diese Statuette aus Serpentin zeigt eine Eule. Sie kann bis zu 8 Stunden lang zu einer **Rieseneule** werden. Die Eule kann sich auf jede Entfernung telepathisch mit dir verständigen, solange ihr euch auf derselben Existenzebene befindet. Nach einer Benutzung kann die Figur erst nach 2 Tagen wieder benutzt werden.\n\n**Silberrabe (ungewöhnlich).** Diese Silberstatuette eines Raben kann bis zu 12 Stunden lang zu einem **Raben** werden. Nach einer Benutzung kann sie erst nach 2 Tagen wieder benutzt werden. Solange die Figur Rabengestalt hat, ermöglicht sie dir, *Tierbote* (Animal Messenger) auf sie zu wirken.\n\n**Riesenfliege**\n\n*Großes Tier, gesinnungslos*\n\n| Wert | Angabe |\n|---|---|\n| RK | 11 |\n| Initiative | +1 (11) |\n| TP | 15 (3W10 + 3) |\n| Bewegungsrate | 30 Fuß, Fliegen 60 Fuß |\n| Sinne | Dunkelsicht 60 Fuß, passive Wahrnehmung 10 |\n| Sprachen | keine |\n| HG | 0 (EP 0; ÜB +2) |\n\n| Attribut | Wert | Mod. | Rettungswurf |\n|---|---|---|---|\n| ST | 14 | +2 | +2 |\n| GE | 13 | +1 | +1 |\n| KO | 13 | +1 | +1 |\n| IN | 2 | −4 | −4 |\n| WE | 10 | +0 | +0 |\n| CH | 3 | −4 | −4 |",
+    "varianten": [
+      {
+        "id": "figurine-of-wondrous-power-bronze-griffon",
+        "name": "Figur der wundersamen Kraft (Bronzegreif)",
+        "en": "Figurine of Wondrous Power (Bronze Griffon)",
+        "seltenheit": "selten"
+      },
+      {
+        "id": "figurine-of-wondrous-power-ebony-fly",
+        "name": "Figur der wundersamen Kraft (Ebenholzfliege)",
+        "en": "Figurine of Wondrous Power (Ebony Fly)",
+        "seltenheit": "selten"
+      },
+      {
+        "id": "figurine-of-wondrous-power-golden-lions",
+        "name": "Figur der wundersamen Kraft (Goldene Löwen)",
+        "en": "Figurine of Wondrous Power (Golden Lions)",
+        "seltenheit": "selten"
+      },
+      {
+        "id": "figurine-of-wondrous-power-ivory-goats",
+        "name": "Figur der wundersamen Kraft (Elfenbeinziegen)",
+        "en": "Figurine of Wondrous Power (Ivory Goats)",
+        "seltenheit": "selten"
+      },
+      {
+        "id": "figurine-of-wondrous-power-marble-elephant",
+        "name": "Figur der wundersamen Kraft (Marmorelefant)",
+        "en": "Figurine of Wondrous Power (Marble Elephant)",
+        "seltenheit": "selten"
+      },
+      {
+        "id": "figurine-of-wondrous-power-obsidian-steed",
+        "name": "Figur der wundersamen Kraft (Obsidianross)",
+        "en": "Figurine of Wondrous Power (Obsidian Steed)",
+        "seltenheit": "sehr selten"
+      },
+      {
+        "id": "figurine-of-wondrous-power-onyx-dog",
+        "name": "Figur der wundersamen Kraft (Onyxhund)",
+        "en": "Figurine of Wondrous Power (Onyx Dog)",
+        "seltenheit": "selten"
+      },
+      {
+        "id": "figurine-of-wondrous-power-serpentine-owl",
+        "name": "Figur der wundersamen Kraft (Serpentineule)",
+        "en": "Figurine of Wondrous Power (Serpentine Owl)",
+        "seltenheit": "selten"
+      },
+      {
+        "id": "figurine-of-wondrous-power-silver-raven",
+        "name": "Figur der wundersamen Kraft (Silberrabe)",
+        "en": "Figurine of Wondrous Power (Silver Raven)",
+        "seltenheit": "ungewöhnlich"
+      }
+    ]
+  }
+]

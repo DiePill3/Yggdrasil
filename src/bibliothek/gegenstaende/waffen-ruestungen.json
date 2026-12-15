@@ -1,0 +1,956 @@
+[
+  {
+    "id": "battleaxe",
+    "name": "Streitaxt",
+    "en": "Battleaxe",
+    "kategorie": "waffe",
+    "art": "Kriegswaffe (Nahkampf)",
+    "seltenheit": "gewöhnlich",
+    "preis": "10 GM",
+    "gewicht": 4,
+    "werte": {
+      "Schaden": "1W8 Hieb",
+      "Eigenschaften": "Vielseitig (1W10)",
+      "Meisterschaft": "Umwerfen"
+    },
+    "text": "Eine Axt mit breitem Blatt, die du ein- oder beidhändig führst."
+  },
+  {
+    "id": "blowgun",
+    "name": "Blasrohr",
+    "en": "Blowgun",
+    "kategorie": "waffe",
+    "art": "Kriegswaffe (Fernkampf)",
+    "seltenheit": "gewöhnlich",
+    "preis": "10 GM",
+    "gewicht": 1,
+    "werte": {
+      "Schaden": "1 Stich",
+      "Eigenschaften": "Munition (Reichweite 25/100; Nadel), Nachladen",
+      "Meisterschaft": "Bedrängen"
+    },
+    "text": "Ein langes Rohr, durch das du Nadeln auf dein Ziel bläst."
+  },
+  {
+    "id": "club",
+    "name": "Knüppel",
+    "en": "Club",
+    "kategorie": "waffe",
+    "art": "Einfache Waffe (Nahkampf)",
+    "seltenheit": "gewöhnlich",
+    "preis": "1 SP",
+    "gewicht": 2,
+    "werte": {
+      "Schaden": "1W4 Wucht",
+      "Eigenschaften": "Leicht",
+      "Meisterschaft": "Verlangsamen"
+    },
+    "text": "Ein einfaches Stück Hartholz, mit dem du zuschlägst."
+  },
+  {
+    "id": "dagger",
+    "name": "Dolch",
+    "en": "Dagger",
+    "kategorie": "waffe",
+    "art": "Einfache Waffe (Nahkampf)",
+    "seltenheit": "gewöhnlich",
+    "preis": "2 GM",
+    "gewicht": 1,
+    "werte": {
+      "Schaden": "1W4 Stich",
+      "Eigenschaften": "Finesse, leicht, Wurfwaffe (Reichweite 20/60)",
+      "Meisterschaft": "Nachsetzen"
+    },
+    "text": "Eine kurze Stichklinge, die sich auch werfen lässt."
+  },
+  {
+    "id": "dart",
+    "name": "Wurfpfeil",
+    "en": "Dart",
+    "kategorie": "waffe",
+    "art": "Einfache Waffe (Fernkampf)",
+    "seltenheit": "gewöhnlich",
+    "preis": "5 KP",
+    "gewicht": 0.25,
+    "werte": {
+      "Schaden": "1W4 Stich",
+      "Eigenschaften": "Finesse, Wurfwaffe (Reichweite 20/60)",
+      "Meisterschaft": "Bedrängen"
+    },
+    "text": "Ein kleiner, beschwerter Pfeil, den du mit der Hand wirfst."
+  },
+  {
+    "id": "flail",
+    "name": "Flegel",
+    "en": "Flail",
+    "kategorie": "waffe",
+    "art": "Kriegswaffe (Nahkampf)",
+    "seltenheit": "gewöhnlich",
+    "preis": "10 GM",
+    "gewicht": 2,
+    "werte": {
+      "Schaden": "1W8 Wucht",
+      "Meisterschaft": "Schwächen"
+    },
+    "text": "Ein Griff, an dem über eine Kette ein schwerer Schlagkopf hängt."
+  },
+  {
+    "id": "glaive",
+    "name": "Glefe",
+    "en": "Glaive",
+    "kategorie": "waffe",
+    "art": "Kriegswaffe (Nahkampf)",
+    "seltenheit": "gewöhnlich",
+    "preis": "20 GM",
+    "gewicht": 6,
+    "werte": {
+      "Schaden": "1W10 Hieb",
+      "Eigenschaften": "Schwer, Langwaffe, zweihändig",
+      "Meisterschaft": "Streifen"
+    },
+    "text": "Eine Stangenwaffe mit einer messerartigen Klinge an der Spitze."
+  },
+  {
+    "id": "greataxe",
+    "name": "Zweihandaxt",
+    "en": "Greataxe",
+    "kategorie": "waffe",
+    "art": "Kriegswaffe (Nahkampf)",
+    "seltenheit": "gewöhnlich",
+    "preis": "30 GM",
+    "gewicht": 7,
+    "werte": {
+      "Schaden": "1W12 Hieb",
+      "Eigenschaften": "Schwer, zweihändig",
+      "Meisterschaft": "Spalten"
+    },
+    "text": "Eine wuchtige Axt mit langem Stiel, die du mit beiden Händen schwingst."
+  },
+  {
+    "id": "greatclub",
+    "name": "Großknüppel",
+    "en": "Greatclub",
+    "kategorie": "waffe",
+    "art": "Einfache Waffe (Nahkampf)",
+    "seltenheit": "gewöhnlich",
+    "preis": "2 SP",
+    "gewicht": 10,
+    "werte": {
+      "Schaden": "1W8 Wucht",
+      "Eigenschaften": "Zweihändig",
+      "Meisterschaft": "Stoßen"
+    },
+    "text": "Ein schwerer, mannshoher Knüppel für beide Hände."
+  },
+  {
+    "id": "greatsword",
+    "name": "Zweihandschwert",
+    "en": "Greatsword",
+    "kategorie": "waffe",
+    "art": "Kriegswaffe (Nahkampf)",
+    "seltenheit": "gewöhnlich",
+    "preis": "50 GM",
+    "gewicht": 6,
+    "werte": {
+      "Schaden": "2W6 Hieb",
+      "Eigenschaften": "Schwer, zweihändig",
+      "Meisterschaft": "Streifen"
+    },
+    "text": "Ein langes, schweres Schwert, das du mit beiden Händen führst."
+  },
+  {
+    "id": "halberd",
+    "name": "Hellebarde",
+    "en": "Halberd",
+    "kategorie": "waffe",
+    "art": "Kriegswaffe (Nahkampf)",
+    "seltenheit": "gewöhnlich",
+    "preis": "20 GM",
+    "gewicht": 6,
+    "werte": {
+      "Schaden": "1W10 Hieb",
+      "Eigenschaften": "Schwer, Langwaffe, zweihändig",
+      "Meisterschaft": "Spalten"
+    },
+    "text": "Eine Stangenwaffe mit Axtblatt und Spitze."
+  },
+  {
+    "id": "hand-crossbow",
+    "name": "Handarmbrust",
+    "en": "Hand Crossbow",
+    "kategorie": "waffe",
+    "art": "Kriegswaffe (Fernkampf)",
+    "seltenheit": "gewöhnlich",
+    "preis": "75 GM",
+    "gewicht": 3,
+    "werte": {
+      "Schaden": "1W6 Stich",
+      "Eigenschaften": "Munition (Reichweite 30/120; Bolzen), leicht, Nachladen",
+      "Meisterschaft": "Bedrängen"
+    },
+    "text": "Eine kleine Armbrust, die du mit einer Hand abfeuerst."
+  },
+  {
+    "id": "handaxe",
+    "name": "Handbeil",
+    "en": "Handaxe",
+    "kategorie": "waffe",
+    "art": "Einfache Waffe (Nahkampf)",
+    "seltenheit": "gewöhnlich",
+    "preis": "5 GM",
+    "gewicht": 2,
+    "werte": {
+      "Schaden": "1W6 Hieb",
+      "Eigenschaften": "Leicht, Wurfwaffe (Reichweite 20/60)",
+      "Meisterschaft": "Bedrängen"
+    },
+    "text": "Ein kleines, gut ausbalanciertes Beil, das sich auch zum Werfen eignet."
+  },
+  {
+    "id": "heavy-crossbow",
+    "name": "Schwere Armbrust",
+    "en": "Heavy Crossbow",
+    "kategorie": "waffe",
+    "art": "Kriegswaffe (Fernkampf)",
+    "seltenheit": "gewöhnlich",
+    "preis": "50 GM",
+    "gewicht": 18,
+    "werte": {
+      "Schaden": "1W10 Stich",
+      "Eigenschaften": "Munition (Reichweite 100/400; Bolzen), schwer, Nachladen, zweihändig",
+      "Meisterschaft": "Stoßen"
+    },
+    "text": "Eine große, kräftig gespannte Armbrust mit hoher Durchschlagskraft."
+  },
+  {
+    "id": "javelin",
+    "name": "Wurfspeer",
+    "en": "Javelin",
+    "kategorie": "waffe",
+    "art": "Einfache Waffe (Nahkampf)",
+    "seltenheit": "gewöhnlich",
+    "preis": "5 SP",
+    "gewicht": 2,
+    "werte": {
+      "Schaden": "1W6 Stich",
+      "Eigenschaften": "Wurfwaffe (Reichweite 30/120)",
+      "Meisterschaft": "Verlangsamen"
+    },
+    "text": "Ein leichter Speer, der vor allem zum Werfen gedacht ist."
+  },
+  {
+    "id": "lance",
+    "name": "Lanze",
+    "en": "Lance",
+    "kategorie": "waffe",
+    "art": "Kriegswaffe (Nahkampf)",
+    "seltenheit": "gewöhnlich",
+    "preis": "10 GM",
+    "gewicht": 6,
+    "werte": {
+      "Schaden": "1W10 Stich",
+      "Eigenschaften": "Schwer, Langwaffe, zweihändig (außer beritten)",
+      "Meisterschaft": "Umwerfen"
+    },
+    "text": "Eine lange Stoßwaffe für den Kampf vom Rücken eines Reittiers."
+  },
+  {
+    "id": "light-crossbow",
+    "name": "Leichte Armbrust",
+    "en": "Light Crossbow",
+    "kategorie": "waffe",
+    "art": "Einfache Waffe (Fernkampf)",
+    "seltenheit": "gewöhnlich",
+    "preis": "25 GM",
+    "gewicht": 5,
+    "werte": {
+      "Schaden": "1W8 Stich",
+      "Eigenschaften": "Munition (Reichweite 80/320; Bolzen), Nachladen, zweihändig",
+      "Meisterschaft": "Verlangsamen"
+    },
+    "text": "Eine handliche Armbrust, die du mit beiden Händen spannst und abfeuerst."
+  },
+  {
+    "id": "light-hammer",
+    "name": "Leichter Hammer",
+    "en": "Light Hammer",
+    "kategorie": "waffe",
+    "art": "Einfache Waffe (Nahkampf)",
+    "seltenheit": "gewöhnlich",
+    "preis": "2 GM",
+    "gewicht": 2,
+    "werte": {
+      "Schaden": "1W4 Wucht",
+      "Eigenschaften": "Leicht, Wurfwaffe (Reichweite 20/60)",
+      "Meisterschaft": "Nachsetzen"
+    },
+    "text": "Ein kleiner Hammer, der sich auch werfen lässt."
+  },
+  {
+    "id": "longbow",
+    "name": "Langbogen",
+    "en": "Longbow",
+    "kategorie": "waffe",
+    "art": "Kriegswaffe (Fernkampf)",
+    "seltenheit": "gewöhnlich",
+    "preis": "50 GM",
+    "gewicht": 2,
+    "werte": {
+      "Schaden": "1W8 Stich",
+      "Eigenschaften": "Munition (Reichweite 150/600; Pfeil), schwer, zweihändig",
+      "Meisterschaft": "Verlangsamen"
+    },
+    "text": "Ein mannshoher Bogen mit großer Reichweite."
+  },
+  {
+    "id": "longsword",
+    "name": "Langschwert",
+    "en": "Longsword",
+    "kategorie": "waffe",
+    "art": "Kriegswaffe (Nahkampf)",
+    "seltenheit": "gewöhnlich",
+    "preis": "15 GM",
+    "gewicht": 3,
+    "werte": {
+      "Schaden": "1W8 Hieb",
+      "Eigenschaften": "Vielseitig (1W10)",
+      "Meisterschaft": "Schwächen"
+    },
+    "text": "Ein gerades, zweischneidiges Schwert, das du ein- oder beidhändig führst."
+  },
+  {
+    "id": "mace",
+    "name": "Streitkolben",
+    "en": "Mace",
+    "kategorie": "waffe",
+    "art": "Einfache Waffe (Nahkampf)",
+    "seltenheit": "gewöhnlich",
+    "preis": "5 GM",
+    "gewicht": 4,
+    "werte": {
+      "Schaden": "1W6 Wucht",
+      "Meisterschaft": "Schwächen"
+    },
+    "text": "Ein Schaft mit schwerem, oft geripptem Metallkopf."
+  },
+  {
+    "id": "maul",
+    "name": "Zweihandhammer",
+    "en": "Maul",
+    "kategorie": "waffe",
+    "art": "Kriegswaffe (Nahkampf)",
+    "seltenheit": "gewöhnlich",
+    "preis": "10 GM",
+    "gewicht": 10,
+    "werte": {
+      "Schaden": "2W6 Wucht",
+      "Eigenschaften": "Schwer, zweihändig",
+      "Meisterschaft": "Umwerfen"
+    },
+    "text": "Ein gewaltiger Hammer, den du nur mit beiden Händen schwingen kannst."
+  },
+  {
+    "id": "morningstar",
+    "name": "Morgenstern",
+    "en": "Morningstar",
+    "kategorie": "waffe",
+    "art": "Kriegswaffe (Nahkampf)",
+    "seltenheit": "gewöhnlich",
+    "preis": "15 GM",
+    "gewicht": 4,
+    "werte": {
+      "Schaden": "1W8 Stich",
+      "Meisterschaft": "Schwächen"
+    },
+    "text": "Eine Schlagwaffe, deren Kopf mit Dornen besetzt ist."
+  },
+  {
+    "id": "musket",
+    "name": "Muskete",
+    "en": "Musket",
+    "kategorie": "waffe",
+    "art": "Kriegswaffe (Fernkampf)",
+    "seltenheit": "gewöhnlich",
+    "preis": "500 GM",
+    "gewicht": 10,
+    "werte": {
+      "Schaden": "1W12 Stich",
+      "Eigenschaften": "Munition (Reichweite 40/120; Kugel), Nachladen, zweihändig",
+      "Meisterschaft": "Verlangsamen"
+    },
+    "text": "Eine lange Feuerwaffe, die Kugeln mit Schwarzpulver verschießt."
+  },
+  {
+    "id": "pike",
+    "name": "Pike",
+    "en": "Pike",
+    "kategorie": "waffe",
+    "art": "Kriegswaffe (Nahkampf)",
+    "seltenheit": "gewöhnlich",
+    "preis": "5 GM",
+    "gewicht": 18,
+    "werte": {
+      "Schaden": "1W10 Stich",
+      "Eigenschaften": "Schwer, Langwaffe, zweihändig",
+      "Meisterschaft": "Stoßen"
+    },
+    "text": "Ein sehr langer Spieß, mit dem du Gegner auf Abstand hältst."
+  },
+  {
+    "id": "pistol",
+    "name": "Pistole",
+    "en": "Pistol",
+    "kategorie": "waffe",
+    "art": "Kriegswaffe (Fernkampf)",
+    "seltenheit": "gewöhnlich",
+    "preis": "250 GM",
+    "gewicht": 3,
+    "werte": {
+      "Schaden": "1W10 Stich",
+      "Eigenschaften": "Munition (Reichweite 30/90; Kugel), Nachladen",
+      "Meisterschaft": "Bedrängen"
+    },
+    "text": "Eine kurze Feuerwaffe für eine Hand."
+  },
+  {
+    "id": "quarterstaff",
+    "name": "Kampfstab",
+    "en": "Quarterstaff",
+    "kategorie": "waffe",
+    "art": "Einfache Waffe (Nahkampf)",
+    "seltenheit": "gewöhnlich",
+    "preis": "2 SP",
+    "gewicht": 4,
+    "werte": {
+      "Schaden": "1W6 Wucht",
+      "Eigenschaften": "Vielseitig (1W8)",
+      "Meisterschaft": "Umwerfen"
+    },
+    "text": "Ein langer Stab aus Hartholz."
+  },
+  {
+    "id": "rapier",
+    "name": "Rapier",
+    "en": "Rapier",
+    "kategorie": "waffe",
+    "art": "Kriegswaffe (Nahkampf)",
+    "seltenheit": "gewöhnlich",
+    "preis": "25 GM",
+    "gewicht": 2,
+    "werte": {
+      "Schaden": "1W8 Stich",
+      "Eigenschaften": "Finesse",
+      "Meisterschaft": "Bedrängen"
+    },
+    "text": "Eine schlanke Stoßklinge für flinke Fechter."
+  },
+  {
+    "id": "scimitar",
+    "name": "Krummsäbel",
+    "en": "Scimitar",
+    "kategorie": "waffe",
+    "art": "Kriegswaffe (Nahkampf)",
+    "seltenheit": "gewöhnlich",
+    "preis": "25 GM",
+    "gewicht": 3,
+    "werte": {
+      "Schaden": "1W6 Hieb",
+      "Eigenschaften": "Finesse, leicht",
+      "Meisterschaft": "Nachsetzen"
+    },
+    "text": "Ein leichtes Schwert mit gebogener Klinge."
+  },
+  {
+    "id": "shortbow",
+    "name": "Kurzbogen",
+    "en": "Shortbow",
+    "kategorie": "waffe",
+    "art": "Einfache Waffe (Fernkampf)",
+    "seltenheit": "gewöhnlich",
+    "preis": "25 GM",
+    "gewicht": 2,
+    "werte": {
+      "Schaden": "1W6 Stich",
+      "Eigenschaften": "Munition (Reichweite 80/320; Pfeil), zweihändig",
+      "Meisterschaft": "Bedrängen"
+    },
+    "text": "Ein handlicher Bogen für kürzere Entfernungen."
+  },
+  {
+    "id": "shortsword",
+    "name": "Kurzschwert",
+    "en": "Shortsword",
+    "kategorie": "waffe",
+    "art": "Kriegswaffe (Nahkampf)",
+    "seltenheit": "gewöhnlich",
+    "preis": "10 GM",
+    "gewicht": 2,
+    "werte": {
+      "Schaden": "1W6 Stich",
+      "Eigenschaften": "Finesse, leicht",
+      "Meisterschaft": "Bedrängen"
+    },
+    "text": "Ein kurzes, wendiges Schwert."
+  },
+  {
+    "id": "sickle",
+    "name": "Sichel",
+    "en": "Sickle",
+    "kategorie": "waffe",
+    "art": "Einfache Waffe (Nahkampf)",
+    "seltenheit": "gewöhnlich",
+    "preis": "1 GM",
+    "gewicht": 2,
+    "werte": {
+      "Schaden": "1W4 Hieb",
+      "Eigenschaften": "Leicht",
+      "Meisterschaft": "Nachsetzen"
+    },
+    "text": "Eine gebogene Klinge an einem kurzen Griff, ursprünglich ein Erntewerkzeug."
+  },
+  {
+    "id": "sling",
+    "name": "Schleuder",
+    "en": "Sling",
+    "kategorie": "waffe",
+    "art": "Einfache Waffe (Fernkampf)",
+    "seltenheit": "gewöhnlich",
+    "preis": "1 SP",
+    "gewicht": null,
+    "werte": {
+      "Schaden": "1W4 Wucht",
+      "Eigenschaften": "Munition (Reichweite 30/120; Kugel)",
+      "Meisterschaft": "Verlangsamen"
+    },
+    "text": "Ein Lederriemen, mit dem du Kugeln schleuderst."
+  },
+  {
+    "id": "spear",
+    "name": "Speer",
+    "en": "Spear",
+    "kategorie": "waffe",
+    "art": "Einfache Waffe (Nahkampf)",
+    "seltenheit": "gewöhnlich",
+    "preis": "1 GM",
+    "gewicht": 3,
+    "werte": {
+      "Schaden": "1W6 Stich",
+      "Eigenschaften": "Wurfwaffe (Reichweite 20/60), vielseitig (1W8)",
+      "Meisterschaft": "Schwächen"
+    },
+    "text": "Ein Schaft mit Metallspitze, den du stoßen oder werfen kannst."
+  },
+  {
+    "id": "trident",
+    "name": "Dreizack",
+    "en": "Trident",
+    "kategorie": "waffe",
+    "art": "Kriegswaffe (Nahkampf)",
+    "seltenheit": "gewöhnlich",
+    "preis": "5 GM",
+    "gewicht": 4,
+    "werte": {
+      "Schaden": "1W8 Stich",
+      "Eigenschaften": "Wurfwaffe (Reichweite 20/60), vielseitig (1W10)",
+      "Meisterschaft": "Umwerfen"
+    },
+    "text": "Ein Speer mit drei Zinken."
+  },
+  {
+    "id": "war-pick",
+    "name": "Kriegspicke",
+    "en": "War Pick",
+    "kategorie": "waffe",
+    "art": "Kriegswaffe (Nahkampf)",
+    "seltenheit": "gewöhnlich",
+    "preis": "5 GM",
+    "gewicht": 2,
+    "werte": {
+      "Schaden": "1W8 Stich",
+      "Eigenschaften": "Vielseitig (1W10)",
+      "Meisterschaft": "Schwächen"
+    },
+    "text": "Ein Kriegshammer mit spitzem Dorn, der Rüstungen durchschlägt."
+  },
+  {
+    "id": "warhammer",
+    "name": "Kriegshammer",
+    "en": "Warhammer",
+    "kategorie": "waffe",
+    "art": "Kriegswaffe (Nahkampf)",
+    "seltenheit": "gewöhnlich",
+    "preis": "15 GM",
+    "gewicht": 5,
+    "werte": {
+      "Schaden": "1W8 Wucht",
+      "Eigenschaften": "Vielseitig (1W10)",
+      "Meisterschaft": "Stoßen"
+    },
+    "text": "Ein Hammer mit schwerem Metallkopf für den Kampf."
+  },
+  {
+    "id": "whip",
+    "name": "Peitsche",
+    "en": "Whip",
+    "kategorie": "waffe",
+    "art": "Kriegswaffe (Nahkampf)",
+    "seltenheit": "gewöhnlich",
+    "preis": "2 GM",
+    "gewicht": 3,
+    "werte": {
+      "Schaden": "1W4 Hieb",
+      "Eigenschaften": "Finesse, Langwaffe",
+      "Meisterschaft": "Verlangsamen"
+    },
+    "text": "Eine lange, geflochtene Lederpeitsche."
+  },
+  {
+    "id": "padded-armor",
+    "name": "Gepolsterte Rüstung",
+    "en": "Padded Armor",
+    "kategorie": "ruestung",
+    "art": "Leichte Rüstung",
+    "seltenheit": "gewöhnlich",
+    "preis": "5 GM",
+    "gewicht": 8,
+    "werte": {
+      "RK": "11 + GE-Mod.",
+      "Heimlichkeit": "Nachteil",
+      "Anlegen": "1 Minute",
+      "Ablegen": "1 Minute"
+    },
+    "text": "Mehrere Lagen gesteppten Stoffs und Wattierung. Sie behindert dich beim Schleichen: Du hast Nachteil auf Geschicklichkeitswürfe (Heimlichkeit)."
+  },
+  {
+    "id": "leather-armor",
+    "name": "Lederrüstung",
+    "en": "Leather Armor",
+    "kategorie": "ruestung",
+    "art": "Leichte Rüstung",
+    "seltenheit": "gewöhnlich",
+    "preis": "10 GM",
+    "gewicht": 10,
+    "werte": {
+      "RK": "11 + GE-Mod.",
+      "Anlegen": "1 Minute",
+      "Ablegen": "1 Minute"
+    },
+    "text": "Ein Brustschutz und Schulterstücke aus in Öl gehärtetem Leder, ergänzt um weichere Teile."
+  },
+  {
+    "id": "studded-leather-armor",
+    "name": "Beschlagene Lederrüstung",
+    "en": "Studded Leather Armor",
+    "kategorie": "ruestung",
+    "art": "Leichte Rüstung",
+    "seltenheit": "gewöhnlich",
+    "preis": "45 GM",
+    "gewicht": 13,
+    "werte": {
+      "RK": "12 + GE-Mod.",
+      "Anlegen": "1 Minute",
+      "Ablegen": "1 Minute"
+    },
+    "text": "Zähes Leder, verstärkt mit eng gesetzten Nieten oder Dornen."
+  },
+  {
+    "id": "hide-armor",
+    "name": "Fellrüstung",
+    "en": "Hide Armor",
+    "kategorie": "ruestung",
+    "art": "Mittelschwere Rüstung",
+    "seltenheit": "gewöhnlich",
+    "preis": "10 GM",
+    "gewicht": 12,
+    "werte": {
+      "RK": "12 + GE-Mod. (max. 2)",
+      "Anlegen": "5 Minuten",
+      "Ablegen": "1 Minute"
+    },
+    "text": "Eine grobe Rüstung aus dicken Fellen und Häuten."
+  },
+  {
+    "id": "chain-shirt",
+    "name": "Kettenhemd",
+    "en": "Chain Shirt",
+    "kategorie": "ruestung",
+    "art": "Mittelschwere Rüstung",
+    "seltenheit": "gewöhnlich",
+    "preis": "50 GM",
+    "gewicht": 20,
+    "werte": {
+      "RK": "13 + GE-Mod. (max. 2)",
+      "Anlegen": "5 Minuten",
+      "Ablegen": "1 Minute"
+    },
+    "text": "Ein Hemd aus ineinandergreifenden Metallringen, das unter oder zwischen Kleidung getragen wird."
+  },
+  {
+    "id": "scale-mail",
+    "name": "Schuppenpanzer",
+    "en": "Scale Mail",
+    "kategorie": "ruestung",
+    "art": "Mittelschwere Rüstung",
+    "seltenheit": "gewöhnlich",
+    "preis": "50 GM",
+    "gewicht": 45,
+    "werte": {
+      "RK": "14 + GE-Mod. (max. 2)",
+      "Heimlichkeit": "Nachteil",
+      "Anlegen": "5 Minuten",
+      "Ablegen": "1 Minute"
+    },
+    "text": "Ein Lederwams mit Beinlingen, bedeckt von überlappenden Metallschuppen. Sie behindert dich beim Schleichen: Du hast Nachteil auf Geschicklichkeitswürfe (Heimlichkeit)."
+  },
+  {
+    "id": "breastplate",
+    "name": "Brustplatte",
+    "en": "Breastplate",
+    "kategorie": "ruestung",
+    "art": "Mittelschwere Rüstung",
+    "seltenheit": "gewöhnlich",
+    "preis": "400 GM",
+    "gewicht": 20,
+    "werte": {
+      "RK": "14 + GE-Mod. (max. 2)",
+      "Anlegen": "5 Minuten",
+      "Ablegen": "1 Minute"
+    },
+    "text": "Ein angepasster Brustpanzer aus Metall, ergänzt um geschmeidiges Leder."
+  },
+  {
+    "id": "half-plate-armor",
+    "name": "Halbplattenrüstung",
+    "en": "Half Plate Armor",
+    "kategorie": "ruestung",
+    "art": "Mittelschwere Rüstung",
+    "seltenheit": "gewöhnlich",
+    "preis": "750 GM",
+    "gewicht": 40,
+    "werte": {
+      "RK": "15 + GE-Mod. (max. 2)",
+      "Heimlichkeit": "Nachteil",
+      "Anlegen": "5 Minuten",
+      "Ablegen": "1 Minute"
+    },
+    "text": "Geformte Metallplatten, die den größten Teil des Körpers schützen; die Beine bleiben nur leicht bedeckt. Sie behindert dich beim Schleichen: Du hast Nachteil auf Geschicklichkeitswürfe (Heimlichkeit)."
+  },
+  {
+    "id": "ring-mail",
+    "name": "Ringpanzer",
+    "en": "Ring Mail",
+    "kategorie": "ruestung",
+    "art": "Schwere Rüstung",
+    "seltenheit": "gewöhnlich",
+    "preis": "30 GM",
+    "gewicht": 40,
+    "werte": {
+      "RK": "14",
+      "Heimlichkeit": "Nachteil",
+      "Anlegen": "10 Minuten",
+      "Ablegen": "5 Minuten"
+    },
+    "text": "Eine Lederrüstung, auf die schwere Metallringe genäht sind. Sie behindert dich beim Schleichen: Du hast Nachteil auf Geschicklichkeitswürfe (Heimlichkeit)."
+  },
+  {
+    "id": "chain-mail",
+    "name": "Kettenpanzer",
+    "en": "Chain Mail",
+    "kategorie": "ruestung",
+    "art": "Schwere Rüstung",
+    "seltenheit": "gewöhnlich",
+    "preis": "75 GM",
+    "gewicht": 55,
+    "werte": {
+      "RK": "16",
+      "Stärke": "ST 13",
+      "Heimlichkeit": "Nachteil",
+      "Anlegen": "10 Minuten",
+      "Ablegen": "5 Minuten"
+    },
+    "text": "Ein vollständiger Panzer aus ineinandergreifenden Metallringen über einer gepolsterten Unterlage. Ist dein Stärkewert niedriger als 13, sinkt deine Bewegungsrate um 10 Fuß, solange du sie trägst. Sie behindert dich beim Schleichen: Du hast Nachteil auf Geschicklichkeitswürfe (Heimlichkeit)."
+  },
+  {
+    "id": "splint-armor",
+    "name": "Schienenpanzer",
+    "en": "Splint Armor",
+    "kategorie": "ruestung",
+    "art": "Schwere Rüstung",
+    "seltenheit": "gewöhnlich",
+    "preis": "200 GM",
+    "gewicht": 60,
+    "werte": {
+      "RK": "17",
+      "Stärke": "ST 15",
+      "Heimlichkeit": "Nachteil",
+      "Anlegen": "10 Minuten",
+      "Ablegen": "5 Minuten"
+    },
+    "text": "Senkrechte Metallstreifen, auf eine Lederunterlage genietet. Ist dein Stärkewert niedriger als 15, sinkt deine Bewegungsrate um 10 Fuß, solange du sie trägst. Sie behindert dich beim Schleichen: Du hast Nachteil auf Geschicklichkeitswürfe (Heimlichkeit)."
+  },
+  {
+    "id": "plate-armor",
+    "name": "Plattenrüstung",
+    "en": "Plate Armor",
+    "kategorie": "ruestung",
+    "art": "Schwere Rüstung",
+    "seltenheit": "gewöhnlich",
+    "preis": "1.500 GM",
+    "gewicht": 65,
+    "werte": {
+      "RK": "18",
+      "Stärke": "ST 15",
+      "Heimlichkeit": "Nachteil",
+      "Anlegen": "10 Minuten",
+      "Ablegen": "5 Minuten"
+    },
+    "text": "Ineinandergefügte, geformte Metallplatten, die den ganzen Körper bedecken. Ist dein Stärkewert niedriger als 15, sinkt deine Bewegungsrate um 10 Fuß, solange du sie trägst. Sie behindert dich beim Schleichen: Du hast Nachteil auf Geschicklichkeitswürfe (Heimlichkeit)."
+  },
+  {
+    "id": "shield",
+    "name": "Schild",
+    "en": "Shield",
+    "kategorie": "ruestung",
+    "art": "Schild",
+    "seltenheit": "gewöhnlich",
+    "preis": "10 GM",
+    "gewicht": 6,
+    "werte": {
+      "RK": "+2",
+      "Anlegen": "Aktion „Benutzen“",
+      "Ablegen": "Aktion „Benutzen“"
+    },
+    "text": "Ein Schild aus Holz oder Metall, den du in einer Hand trägst. Solange du ihn führst, steigt deine Rüstungsklasse um 2. Du kannst jeweils nur von einem Schild profitieren."
+  },
+  {
+    "id": "acid",
+    "name": "Säure",
+    "en": "Acid",
+    "kategorie": "ausruestung",
+    "art": "Abenteuerausrüstung",
+    "seltenheit": "gewöhnlich",
+    "preis": "25 GM",
+    "gewicht": 1,
+    "verbrauch": true,
+    "text": "Wenn du die Aktion „Angriff“ ausführst, kannst du einen deiner Angriffe dadurch ersetzen, dass du eine Phiole Säure wirfst. Ziel ist eine Kreatur oder ein Gegenstand im Umkreis von 20 Fuß, den du sehen kannst. Das Ziel muss einen Geschicklichkeitsrettungswurf (SG 8 + dein GE-Mod. + dein Übungsbonus) bestehen, sonst erleidet es 2W6 Säureschaden."
+  },
+  {
+    "id": "alchemists-fire",
+    "name": "Alchemistenfeuer",
+    "en": "Alchemist's Fire",
+    "kategorie": "ausruestung",
+    "art": "Abenteuerausrüstung",
+    "seltenheit": "gewöhnlich",
+    "preis": "50 GM",
+    "gewicht": 1,
+    "verbrauch": true,
+    "text": "Wenn du die Aktion „Angriff“ ausführst, kannst du einen deiner Angriffe dadurch ersetzen, dass du eine Flasche Alchemistenfeuer wirfst. Ziel ist eine Kreatur oder ein Gegenstand im Umkreis von 20 Fuß, den du sehen kannst. Das Ziel muss einen Geschicklichkeitsrettungswurf (SG 8 + dein GE-Mod. + dein Übungsbonus) bestehen, sonst erleidet es 1W4 Feuerschaden und beginnt zu brennen (siehe „Brennen“ im Regelglossar)."
+  },
+  {
+    "id": "holy-water",
+    "name": "Weihwasser",
+    "en": "Holy Water",
+    "kategorie": "ausruestung",
+    "art": "Abenteuerausrüstung",
+    "seltenheit": "gewöhnlich",
+    "preis": "25 GM",
+    "gewicht": 1,
+    "verbrauch": true,
+    "text": "Wenn du die Aktion „Angriff“ ausführst, kannst du einen deiner Angriffe dadurch ersetzen, dass du eine Flasche Weihwasser wirfst. Ziel ist eine Kreatur im Umkreis von 20 Fuß, die du sehen kannst. Das Ziel muss einen Geschicklichkeitsrettungswurf (SG 8 + dein GE-Mod. + dein Übungsbonus) bestehen; misslingt er und ist es ein Unhold oder Untoter, erleidet es 2W8 gleißenden Schaden."
+  },
+  {
+    "id": "net",
+    "name": "Netz",
+    "en": "Net",
+    "kategorie": "ausruestung",
+    "art": "Abenteuerausrüstung",
+    "seltenheit": "gewöhnlich",
+    "preis": "1 GM",
+    "gewicht": 3,
+    "text": "Wenn du die Aktion „Angriff“ ausführst, kannst du einen deiner Angriffe dadurch ersetzen, dass du ein Netz wirfst. Ziel ist eine Kreatur im Umkreis von 15 Fuß, die du sehen kannst. Das Ziel muss einen Geschicklichkeitsrettungswurf (SG 8 + dein GE-Mod. + dein Übungsbonus) bestehen, sonst hat es den Zustand *Festgesetzt*, bis es sich befreit. Ist das Ziel riesig oder größer, gelingt ihm der Rettungswurf automatisch.\n\nUm sich zu befreien, muss das Ziel oder eine Kreatur im Umkreis von 5 Fuß um es eine Aktion aufwenden und einen Stärkewurf (Athletik) gegen SG 10 ablegen; bei Erfolg ist die festgesetzte Kreatur frei. Auch wenn das Netz zerstört wird (RK 10; 5 TP; Immunität gegen Wucht-, Gift- und psychischen Schaden), ist das Ziel befreit und der Effekt endet."
+  },
+  {
+    "id": "oil",
+    "name": "Öl",
+    "en": "Oil",
+    "kategorie": "ausruestung",
+    "art": "Abenteuerausrüstung",
+    "seltenheit": "gewöhnlich",
+    "preis": "1 SP",
+    "gewicht": 1,
+    "verbrauch": true,
+    "text": "Du kannst eine Kreatur, einen Gegenstand oder eine Fläche mit Öl übergießen oder es als Brennstoff nutzen:\n\n**Kreatur oder Gegenstand übergießen.** Wenn du die Aktion „Angriff“ ausführst, kannst du einen deiner Angriffe dadurch ersetzen, dass du eine Ölflasche wirfst. Ziel ist eine Kreatur oder ein Gegenstand im Umkreis von 20 Fuß. Das Ziel muss einen Geschicklichkeitsrettungswurf (SG 8 + dein GE-Mod. + dein Übungsbonus) bestehen, sonst ist es mit Öl bedeckt. Erleidet es Feuerschaden, bevor das Öl getrocknet ist (nach 1 Minute), erleidet es zusätzlich 5 Feuerschaden durch das brennende Öl.\n\n**Fläche übergießen.** Mit der Aktion „Benutzen“ gießt du eine Ölflasche auf ebenen Boden und bedeckst ein Feld von 5 Fuß × 5 Fuß im Umkreis von 5 Fuß um dich. Wird das Öl entzündet, brennt es bis zum Ende des Zuges 2 Runden nach dem Entzünden (also 12 Sekunden). Jede Kreatur, die den Bereich betritt oder ihren Zug darin beendet, erleidet 5 Feuerschaden. Eine Kreatur kann diesen Schaden nur einmal pro Zug erleiden.\n\n**Brennstoff.** Öl dient als Brennstoff für Lampen und Laternen. Einmal entzündet, brennt eine Flasche Öl 6 Stunden lang in einer Lampe oder Laterne. Die Dauer muss nicht am Stück verstreichen: Du kannst das brennende Öl löschen (Aktion „Benutzen“) und später wieder entzünden, bis es insgesamt 6 Stunden gebrannt hat."
+  },
+  {
+    "id": "torch",
+    "name": "Fackel",
+    "en": "Torch",
+    "kategorie": "ausruestung",
+    "art": "Abenteuerausrüstung",
+    "seltenheit": "gewöhnlich",
+    "preis": "1 KP",
+    "gewicht": 1,
+    "verbrauch": true,
+    "text": "Eine Fackel brennt 1 Stunde lang und spendet in einem Radius von 20 Fuß helles Licht und weitere 20 Fuß dämmriges Licht. Wenn du die Aktion „Angriff“ ausführst, kannst du mit der Fackel angreifen und sie dabei als einfache Nahkampfwaffe verwenden. Bei einem Treffer erleidet das Ziel 1 Feuerschaden."
+  },
+  {
+    "id": "arrows-20",
+    "name": "Pfeile (20)",
+    "en": "Arrows (20)",
+    "kategorie": "ausruestung",
+    "art": "Munition",
+    "seltenheit": "gewöhnlich",
+    "preis": "1 GM",
+    "gewicht": 1,
+    "verbrauch": true,
+    "text": "Munition für Waffen, die Pfeile verschießen. Ein Bündel enthält 20 Stück und wird meist in einem Köcher aufbewahrt."
+  },
+  {
+    "id": "bolts-20",
+    "name": "Bolzen (20)",
+    "en": "Bolts (20)",
+    "kategorie": "ausruestung",
+    "art": "Munition",
+    "seltenheit": "gewöhnlich",
+    "preis": "1 GM",
+    "gewicht": 1.5,
+    "verbrauch": true,
+    "text": "Munition für Waffen, die Bolzen verschießen. Ein Bündel enthält 20 Stück und wird meist in einem Behälter aufbewahrt."
+  },
+  {
+    "id": "bullets-firearm-10",
+    "name": "Feuerwaffenkugeln (10)",
+    "en": "Bullets, Firearm (10)",
+    "kategorie": "ausruestung",
+    "art": "Munition",
+    "seltenheit": "gewöhnlich",
+    "preis": "3 GM",
+    "gewicht": 2,
+    "verbrauch": true,
+    "text": "Munition für Waffen, die Feuerwaffenkugeln verschießen. Ein Bündel enthält 10 Stück und wird meist in einem Beutel aufbewahrt."
+  },
+  {
+    "id": "bullets-sling-20",
+    "name": "Schleuderkugeln (20)",
+    "en": "Bullets, Sling (20)",
+    "kategorie": "ausruestung",
+    "art": "Munition",
+    "seltenheit": "gewöhnlich",
+    "preis": "4 KP",
+    "gewicht": 1.5,
+    "verbrauch": true,
+    "text": "Munition für Waffen, die Schleuderkugeln verschießen. Ein Bündel enthält 20 Stück und wird meist in einem Beutel aufbewahrt."
+  },
+  {
+    "id": "needles-50",
+    "name": "Blasrohrnadeln (50)",
+    "en": "Needles (50)",
+    "kategorie": "ausruestung",
+    "art": "Munition",
+    "seltenheit": "gewöhnlich",
+    "preis": "1 GM",
+    "gewicht": 1,
+    "verbrauch": true,
+    "text": "Munition für Waffen, die Nadeln verschießen. Ein Bündel enthält 50 Stück und wird meist in einem Beutel aufbewahrt."
+  }
+]

@@ -1,0 +1,204 @@
+[
+  {
+    "id": "bead-of-nourishment",
+    "name": "Perle der Sättigung",
+    "en": "Bead of Nourishment",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "gewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "verbrauch": true,
+    "text": "Diese geschmacklose, gallertartige Perle zergeht dir auf der Zunge und sättigt dich so sehr wie Rationen für 1 Tag."
+  },
+  {
+    "id": "cloak-of-invisibility",
+    "name": "Umhang der Unsichtbarkeit",
+    "en": "Cloak of Invisibility",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "legendär",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "werte": {
+      "Ladungen": "3 (1W3 je Morgengrauen)"
+    },
+    "text": "Dieser Umhang hat 3 Ladungen und erhält jeden Tag im Morgengrauen 1W3 verbrauchte Ladungen zurück. Während du den Umhang trägst, kannst du die Aktion „Magie“ nutzen, um dir die Kapuze über den Kopf zu ziehen, und 1 Ladung verbrauchen, um dir für 1 Stunde den Zustand *Unsichtbar* zu geben. Die Wirkung endet vorzeitig, wenn du die Kapuze zurückschiebst (keine Aktion nötig) oder den Umhang nicht mehr trägst."
+  },
+  {
+    "id": "elixir-of-health",
+    "name": "Elixier der Gesundheit",
+    "en": "Elixir of Health",
+    "kategorie": "magisch",
+    "art": "Trank",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "verbrauch": true,
+    "text": "Trinkst du diesen Trank, wirst du von allen magischen Krankheiten geheilt. Außerdem enden bei dir die folgenden Zustände: *Blind*, *Taub*, *Gelähmt* und *Vergiftet*.\n\nIn der klaren, roten Flüssigkeit schweben winzige Lichtbläschen."
+  },
+  {
+    "id": "energy-bow",
+    "name": "Energiebogen",
+    "en": "Energy Bow",
+    "kategorie": "magisch",
+    "art": "Waffe (Langbogen oder Kurzbogen)",
+    "seltenheit": "sehr selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "basis": [
+      "longbow",
+      "shortbow"
+    ],
+    "text": "Du erhältst einen Bonus von +1 auf Angriffs- und Schadenswürfe mit dieser magischen Waffe, die keine Sehne hat. Jedes Mal, wenn du den Arm wie zum Schuss zurückziehst, erscheint ein magischer Pfeil aus goldener Energie, eingelegt und schussbereit. Ein von dieser Waffe erzeugter Pfeil verursacht bei einem Treffer Energieschaden statt Stichschaden und verschwindet, sobald er sein Ziel trifft oder verfehlt. Bis er verschwindet, verbreitet der Pfeil in einem Radius von 20 Fuß helles Licht und weitere 20 Fuß dämmriges Licht.\n\nDie Waffe hat außerdem folgende Eigenschaften.\n\n**Fesselnder Pfeil.** Wann immer du mit dieser Waffe einen Fernkampfangriff gegen eine Kreatur ausführst, kannst du versuchen, das Ziel festzuhalten, statt ihm Schaden zuzufügen. Trifft der Pfeil, muss dem Ziel ein Stärkerettungswurf gegen SG 15 gelingen, sonst erhält es für 1 Minute den Zustand *Festgesetzt*. Eine von einem Pfeil festgesetzte Kreatur kann als Aktion einen Stärkewurf (Athletik) gegen SG 20 ablegen, um sich zu befreien; gelingt er, endet die Wirkung für sie.\n\n**Transportpfeil.** Mit der Aktion „Magie“ kannst du einen Energiepfeil aus dieser Waffe auf ein Ziel abschießen, das du im Umkreis von 60 Fuß sehen kannst. Das Ziel kann entweder eine bereitwillige Kreatur der Größe mittelgroß oder kleiner sein oder ein Gegenstand, der weder getragen noch gehalten wird und klein genug ist, um in einen Würfel mit 5 Fuß Kantenlänge zu passen. Der Pfeil teleportiert das Ziel in einen freien Bereich im Umkreis von 10 Fuß um dich, den du sehen kannst.\n\n**Energieleiter.** Mit der Aktion „Magie“ kannst du aus dieser Waffe eine Salve von Energiepfeilen auf eine Wand in bis zu 60 Fuß Entfernung abfeuern. Die Pfeile werden zu leuchtenden Sprossen, die aus der Wand ragen und an ihr eine magische Leiter von bis zu 60 Fuß Länge bilden. Die Leiter besteht 1 Minute lang, dann verschwindet sie."
+  },
+  {
+    "id": "gloves-of-thievery",
+    "name": "Diebeshandschuhe",
+    "en": "Gloves of Thievery",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "text": "Diese Handschuhe sind nicht wahrnehmbar, solange sie getragen werden. Während du sie trägst, erhältst du einen Bonus von +5 auf Geschicklichkeitswürfe (Fingerfertigkeit)."
+  },
+  {
+    "id": "hat-of-many-spells",
+    "name": "Hut der vielen Zauber",
+    "en": "Hat of Many Spells",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "sehr selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "durch einen Magier",
+    "text": "Dieser spitze Hut hat die folgenden Eigenschaften.\n\n**Zauberfokus.** Solange du den Hut hältst, kannst du ihn als Zauberfokus für deine Magierzauber verwenden. Jeder Zauber, den du mithilfe des Huts wirkst, erhält eine besondere Gestenkomponente: Du musst in den Hut greifen und den Zauber daraus „hervorziehen“.\n\n**Unbekannter Zauber.** Solange du den Hut hältst, kannst du versuchen, einen Zauber des 1. Grades oder höher zu wirken, den du nicht kennst. Der Zauber muss auf der Zauberliste des Magiers stehen, einen Grad haben, den du wirken kannst, und darf keine Materialkomponenten im Wert von mehr als 1.000 GM erfordern. Hast du dich für den Zauber entschieden, musst du einen Zauberplatz vom Grad des Zaubers verbrauchen. Um festzustellen, ob du den Zauber wirkst, legst du dann einen Intelligenzwurf (Arkane Kunde) ab (SG 10 plus Grad des Zaubers). Gelingt der Wurf, wirkst du den Zauber mit seinem normalen Zeitaufwand und kannst diese Eigenschaft erst nach einer kurzen oder langen Rast wieder nutzen. Misslingt er, wirkst du den Zauber nicht; stattdessen tritt eine zufällige Wirkung ein, die du mit der folgenden Tabelle auswürfelst.\n\nJeder Zauber, den du aus dem Hut wirkst, verwendet deinen Zauberrettungswurf-SG und deinen Zauberangriffsbonus.\n\n| 1W100 | Wirkung |\n|---|---|\n| 01–50 | Du wirkst einen zufälligen Zauber, den du mit 1W10 bestimmst: bei 1 *Vergrößern/Verkleinern* (Enlarge/Reduce; Vergrößern), bei 2 *Vergrößern/Verkleinern* (Verkleinern), bei 3 *Feenfeuer* (Faerie Fire), bei 4 *Feuerball* (Fireball), bei 5 *Windstoß* (Gust of Wind), bei 6 *Unsichtbarkeit* (Invisibility; auf dich selbst gewirkt), bei 7 *Blitzstrahl* (Lightning Bolt), bei 8 *Phantastisches Trugbild* (Phantasmal Force), bei 9 *Verwandlung* (Polymorph), bei 10 *Stinkende Wolke* (Stinking Cloud). |\n| 51–55 | Du hast bis zum Ende deines nächsten Zugs den Zustand *Betäubt*, weil du glaubst, gerade sei etwas Großartiges geschehen. |\n| 56–60 | Ein harmloser Schwarm Schmetterlinge füllt einen Würfel mit 10 Fuß Kantenlänge im Umkreis von 30 Fuß um dich. Der Schwarm zerstreut sich nach 1 Minute. |\n| 61–65 | Du ziehst einen nichtmagischen Gegenstand aus dem Hut. Bestimme ihn mit 1W4: bei 1 eine Phiole Säure, bei 2 eine Flasche Alchemistenfeuer, bei 3 ein Brecheisen, bei 4 eine brennende Fackel. |\n| 66–70 | Dich befällt ein Anfall von „Zauberübelkeit“, und du hast für 1 Stunde den Zustand *Vergiftet*. |\n| 71–75 | Du hast bis zum Ende deines nächsten Zugs den Zustand *Versteinert*. |\n| 76–80 | Du ziehst einen nichtmagischen Gegenstand aus dem Hut. Bestimme ihn mit 1W4: bei 1 ein Dolch, bei 2 ein Seil mit einem Enterhaken an einem Ende, bei 3 ein Beutel Krähenfüße, bei 4 ein Edelstein im Wert von 50 GM. |\n| 81–85 | Eine Kreatur erscheint in einem freien Bereich so nah wie möglich bei dir. Sie steht nicht unter deiner Kontrolle, handelt wie gewohnt und verschwindet nach 1 Stunde oder wenn ihre Trefferpunkte auf 0 sinken. Bestimme sie mit 1W4: bei 1 ein Kamel, bei 2 eine Würgeschlange, bei 3 ein Elefant, bei 4 ein Maultier. |\n| 86–90 | Ein feindseliger Fledermausschwarm fliegt aus dem Hut, besetzt deinen Bereich und greift dich an. |\n| 91–95 | Ein senkrechtes, in beide Richtungen passierbares Portal mit 10 Fuß Durchmesser zu einer anderen Existenzebene öffnet sich in einem freien Bereich im Umkreis von 30 Fuß um dich und bleibt bis zum Ende deines nächsten Zugs offen. Die Spielleitung bestimmt, wohin es führt. |\n| 96–00 | Du ziehst einen magischen Gegenstand aus dem Hut. Bestimme seine Seltenheit mit 1W6: bei 1–3 gewöhnlich, bei 4–5 ungewöhnlich, bei 6 selten. Die Spielleitung wählt den Gegenstand; er verschwindet nach 1 Stunde, sofern er bis dahin nicht verbraucht oder zerstört wurde. |"
+  },
+  {
+    "id": "potion-of-invulnerability",
+    "name": "Trank der Unverwundbarkeit",
+    "en": "Potion of Invulnerability",
+    "kategorie": "magisch",
+    "art": "Trank",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "verbrauch": true,
+    "text": "Für 1 Minute, nachdem du diesen Trank getrunken hast, hast du Resistenz gegen jeglichen Schaden.\n\nDie sirupartige Flüssigkeit dieses Tranks sieht aus wie verflüssigtes Eisen."
+  },
+  {
+    "id": "potion-of-longevity",
+    "name": "Trank der Langlebigkeit",
+    "en": "Potion of Longevity",
+    "kategorie": "magisch",
+    "art": "Trank",
+    "seltenheit": "sehr selten",
+    "preis": null,
+    "gewicht": null,
+    "verbrauch": true,
+    "text": "Trinkst du diesen Trank, sinkt dein körperliches Alter um 1W6 + 6 Jahre, höchstens jedoch bis auf 13 Jahre. Jedes Mal, wenn du danach erneut einen Trank der Langlebigkeit trinkst, besteht eine kumulative Wahrscheinlichkeit von 10 Prozent, dass du stattdessen um 1W6 + 6 Jahre alterst.\n\nIn dieser bernsteinfarbenen Flüssigkeit schwebt ein winziges Herz, das wider alle Vernunft noch schlägt. Diese Zutaten verschwinden, sobald der Trank geöffnet wird."
+  },
+  {
+    "id": "potion-of-vitality",
+    "name": "Trank der Lebenskraft",
+    "en": "Potion of Vitality",
+    "kategorie": "magisch",
+    "art": "Trank",
+    "seltenheit": "sehr selten",
+    "preis": null,
+    "gewicht": null,
+    "verbrauch": true,
+    "text": "Trinkst du diesen Trank, entfernt er alle deine Erschöpfungsstufen und beendet bei dir den Zustand *Vergiftet*. In den nächsten 24 Stunden erhältst du für jeden Trefferwürfel, den du ausgibst, die höchstmögliche Zahl an Trefferpunkten zurück.\n\nDie karmesinrote Flüssigkeit dieses Tranks pulsiert regelmäßig in mattem Licht und erinnert an einen Herzschlag."
+  },
+  {
+    "id": "quarterstaff-of-the-acrobat",
+    "name": "Kampfstab des Akrobaten",
+    "en": "Quarterstaff of the Acrobat",
+    "kategorie": "magisch",
+    "art": "Waffe (Kampfstab)",
+    "seltenheit": "sehr selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "basis": [
+      "quarterstaff"
+    ],
+    "text": "Du erhältst einen Bonus von +2 auf Angriffs- und Schadenswürfe mit dieser magischen Waffe.\n\nSolange du die Waffe hältst, kannst du sie als Bonusaktion oder nachdem du die Initiative ausgewürfelt hast, grünes dämmriges Licht in 10 Fuß Umkreis verbreiten lassen; als Bonusaktion kannst du das Licht wieder löschen.\n\nSolange du die Waffe hältst, kannst du mit einer Bonusaktion ihre Gestalt ändern: Sie wird zu einem 6 Zoll langen Stäbchen (damit sie sich leicht verstauen lässt) oder zu einer 10 Fuß langen Stange, oder sie wird wieder zum Kampfstab. Die Waffe verlängert sich nur so weit, wie der umgebende Raum es zulässt.\n\nIn bestimmten Gestalten hat die Waffe zusätzlich folgende Eigenschaften.\n\n**Akrobatische Hilfe (nur Kampfstab und 10-Fuß-Stange).** Solange du die Waffe hältst, hast du Vorteil auf Geschicklichkeitswürfe (Akrobatik).\n\n**Angriffe abwehren (nur Kampfstab).** Wirst du von einem Angriff getroffen, während du die Waffe hältst, kannst du als Reaktion die Waffe um dich wirbeln lassen und erhältst gegen den auslösenden Angriff einen Bonus von +5 auf deine Rüstungsklasse, sodass der Angriff dich möglicherweise verfehlt. Diese Eigenschaft kannst du erst nach einer kurzen oder langen Rast wieder nutzen.\n\n**Fernkampfwaffe (nur Kampfstab).** Die Waffe hat die Eigenschaft Wurfwaffe mit einer normalen Reichweite von 30 Fuß und einer großen Reichweite von 120 Fuß. Unmittelbar nachdem du mit der Waffe einen Fernkampfangriff ausgeführt hast, fliegt sie in deine Hand zurück."
+  },
+  {
+    "id": "rod-of-resurrection",
+    "name": "Zepter der Auferstehung",
+    "en": "Rod of Resurrection",
+    "kategorie": "magisch",
+    "art": "Zepter",
+    "seltenheit": "legendär",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "werte": {
+      "Ladungen": "5 (1 je Morgengrauen)"
+    },
+    "text": "Das Zepter hat 5 Ladungen. Solange du es hältst, kannst du einen der folgenden Zauber daraus wirken: *Heilung* (Heal; verbraucht 1 Ladung) oder *Auferstehung* (Resurrection; verbraucht 5 Ladungen).\n\nDas Zepter erhält jeden Tag im Morgengrauen 1 verbrauchte Ladung zurück. Verbrauchst du die letzte Ladung, wirf 1W20. Bei einer 1 verschwindet das Zepter in einem harmlosen Lichtschein."
+  },
+  {
+    "id": "sending-stones",
+    "name": "Botensteine",
+    "en": "Sending Stones",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "text": "Botensteine gibt es nur paarweise; jeder Stein ist passend zum anderen geschnitzt, sodass man das Paar leicht erkennt. Während du einen Stein berührst, kannst du daraus *Verständigung* (Sending) wirken. Ziel ist, wer den anderen Stein bei sich trägt. Trägt keine Kreatur den anderen Stein, weißt du das, sobald du den Stein benutzt, und der Zauber wird nicht gewirkt.\n\nWurde *Verständigung* mit einem der beiden Steine gewirkt, können die Steine erst im nächsten Morgengrauen wieder benutzt werden. Wird einer der Steine eines Paares zerstört, wird der andere nichtmagisch."
+  },
+  {
+    "id": "sentinel-shield",
+    "name": "Wächterschild",
+    "en": "Sentinel Shield",
+    "kategorie": "magisch",
+    "art": "Rüstung (Schild)",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "basis": [
+      "shield"
+    ],
+    "text": "Solange du diesen Schild hältst, hast du Vorteil auf Initiativewürfe und Weisheitswürfe (Wahrnehmung). Auf dem Schild prangt das Sinnbild eines Auges."
+  },
+  {
+    "id": "shield-of-the-cavalier",
+    "name": "Schild des Kavaliers",
+    "en": "Shield of the Cavalier",
+    "kategorie": "magisch",
+    "art": "Rüstung (Schild)",
+    "seltenheit": "sehr selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "basis": [
+      "shield"
+    ],
+    "werte": {
+      "RK": "+2 zusätzlich zum Schildbonus"
+    },
+    "text": "Solange du diesen Schild hältst, erhältst du einen Bonus von +2 auf deine Rüstungsklasse. Dieser Bonus kommt zum normalen RK-Bonus des Schilds hinzu.\n\nDer Schild hat zusätzlich folgende Eigenschaften, die du nutzen kannst, solange du ihn hältst.\n\n**Wuchtiger Stoß.** Wenn du die Aktion „Angriff“ ausführst, kannst du einen der Angriffswürfe mit dem Schild gegen ein Ziel im Umkreis von 5 Fuß um dich ablegen. Addiere deinen Übungsbonus und deinen Stärkemodifikator zum Angriffswurf. Bei einem Treffer fügt der Schild dem Ziel Energieschaden in Höhe von 2W6 + 2 plus deinem Stärkemodifikator zu, und ist das Ziel eine Kreatur, kannst du sie bis zu 10 Fuß direkt von dir wegstoßen. Ist die Kreatur höchstens so groß wie du, kannst du sie außerdem umwerfen und ihr den Zustand *Liegend* geben.\n\n**Schutzfeld.** Als Reaktion, wenn du oder ein Verbündeter im Umkreis von 5 Fuß, den du sehen kannst, Ziel eines Angriffs wird oder einen Rettungswurf gegen einen Flächeneffekt ablegt, kannst du mit dem Schild eine unbewegliche Ausstrahlung von 5 Fuß erzeugen, die von dir ausgeht. Wenn die Ausstrahlung erscheint, werden alle Kreaturen und Gegenstände, die sich nicht vollständig darin befinden, in die nächsten freien Bereiche außerhalb geschoben. Der Angriff oder Flächeneffekt, der die Reaktion ausgelöst hat, wirkt nicht auf Kreaturen und Gegenstände innerhalb der Ausstrahlung. Sie besteht, solange du die Konzentration aufrechterhältst, bis zu 1 Minute. Nichts kann in die Ausstrahlung hinein- oder aus ihr hinausgelangen. Eine Kreatur oder ein Gegenstand innerhalb der Ausstrahlung kann nicht durch Angriffe oder Effekte geschädigt werden, die von außerhalb ausgehen, und eine Kreatur darin kann nichts außerhalb Schaden zufügen. Hast du diese Eigenschaft genutzt, kannst du sie erst im nächsten Morgengrauen wieder nutzen."
+  },
+  {
+    "id": "thunderous-greatclub",
+    "name": "Donnernder Großknüppel",
+    "en": "Thunderous Greatclub",
+    "kategorie": "magisch",
+    "art": "Waffe (Großknüppel)",
+    "seltenheit": "sehr selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "basis": [
+      "greatclub"
+    ],
+    "text": "Solange du auf diese magische Waffe eingestimmt bist, beträgt deine Stärke 20, sofern sie nicht bereits so hoch oder höher ist. Die Waffe verursacht bei jeder Kreatur, die sie trifft, zusätzlich 1W8 Schallschaden und bei getroffenen Gegenständen, die weder getragen noch gehalten werden, zusätzlich 3W8 Schallschaden.\n\nDie Waffe hat außerdem folgende Eigenschaften.\n\n**Donnerschlag.** Mit der Aktion „Magie“ kannst du die Waffe gegen eine harte Oberfläche schlagen und einen lauten Donnerschlag erzeugen, der bis 300 Fuß weit zu hören ist. Außerdem erzeugst du einen Kegel von 30 Fuß aus donnernder Energie. Jeder Kreatur im Kegel muss ein Stärkerettungswurf gegen SG 15 gelingen, sonst erhält sie den Zustand *Liegend*. Nichtmagische Gegenstände im Kegel, die weder getragen noch gehalten werden, erleiden 3W8 Schallschaden.\n\n**Erdbeben.** Mit der Aktion „Magie“ kannst du die Waffe auf den Boden schlagen und eine heftige Erschütterung in einem Kreis mit 50 Fuß Radius um den Aufschlagpunkt auslösen. Bauwerke, die in diesem Bereich den Boden berühren, erleiden 50 Wuchtschaden, und jeder Kreatur in diesem Bereich, die sich auf dem Boden befindet, muss ein Geschicklichkeitsrettungswurf gegen SG 20 gelingen, sonst erhält sie den Zustand *Liegend*. Konzentriert sich diese Kreatur außerdem, muss ihr ein Konstitutionsrettungswurf gegen SG 20 gelingen, sonst endet ihre Konzentration. Zusätzlich kannst du an einer beliebigen Stelle im Bereich eine 30 Fuß tiefe und 10 Fuß breite Spalte im Boden aufreißen lassen. Jede Kreatur an einer Stelle, an der sich die Spalte öffnet, muss einen Geschicklichkeitsrettungswurf gegen SG 20 ablegen; misslingt er, stürzt sie in die Spalte, gelingt er, bewegt sie sich mit dem Rand der Spalte mit. Jedes Bauwerk an einer Stelle, an der sich die Spalte öffnet, stürzt in die Spalte. Hast du diese Eigenschaft genutzt, kannst du sie erst im nächsten Morgengrauen wieder nutzen."
+  }
+]
