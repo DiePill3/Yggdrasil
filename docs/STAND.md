@@ -45,6 +45,7 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | Kampfleiste auf der Gefechtskarte: Initiative, Runde/Zug, aktive Figur, TP, verborgene Gegner | P2 | ✅ |
 | Figuren-Schnellmenü: Zustände als Symbole, TP-Balken mit ±, Höhe in ft, Haltung als Randfarbe | P3 | ✅ |
 | Musik: Wiedergabelisten der Spielleitung laufen bei Spielern mit, Lautstärke je Spieler | P9 | ✅ |
+| Versionsverlauf (vergleichen, wiederherstellen) und Spoiler-Block `:::spoiler` | P11 | ✅ |
 
 ## 2. Aufbau
 
@@ -66,7 +67,8 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | `src/App.tsx` | Arbeitsfläche: Zustand, Ansichten, Adresse, Tabs, geteilte Ansicht, Tastenkürzel |
 | `src/types.ts` | Kartentypen, Eigenschaften, `Dokument`, `DokArt`, `DOK_ARTEN` |
 | `src/api.ts` | Aufrufe der Server-Routen; meldet 401 als Event `yggdrasil:abgemeldet` und wiederholt die Anfrage nach der Anmeldung |
-| `src/bloecke.ts` | Erkennen der Blöcke `{{dok:…}}`, `{{medien:…}}`, `:::notiz …` im Kartentext |
+| `src/bloecke.ts` | Erkennen der Blöcke `{{dok:…}}`, `{{medien:…}}`, `:::notiz …`, `:::spoiler …` im Kartentext |
+| `server/versionen.mjs`, `src/versionen.ts`, `src/components/Verlauf.tsx` | Versionsverlauf (P11): Ablage in `.versionen/` (Hooks in `saveCard`/`saveDokument`, Umziehen, Aufräumen), zeilenweiser Diff, Verlauf-Dialog; Prüffälle `npm run pruefen:versionen` (`scripts/versionen-pruefen.mjs`) |
 | `src/sichtbarkeit.mjs` (+ `.d.mts`) | Sichtbarkeitsregeln für Wiki, Export, Spieltisch und Server (eine Datei, läuft in Vite und Node) |
 | `src/wiki.ts`, `src/wikiExport.ts` | Wiki-Hilfen (Adresse, Markdown, Suche) auf Basis von `sichtbarkeit.mjs`, statischer Export |
 | `src/spiel.ts` | Spieltisch-Adresse, Einladungslink |
@@ -127,6 +129,7 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 | `…/bilder` | POST, GET `/<Datei>` | Bild (data-URL) oder Video/Ton (Rohdaten, `?name=`, bis 200 MB) hochladen; ausliefern mit Range |
 | `…/ordner` | POST, PATCH, DELETE `?pfad=` | Ordner anlegen, umbenennen/verschieben, löschen |
 | `…/papierkorb` | GET, POST, DELETE `?name=` | auflisten, wiederherstellen, endgültig löschen |
+| `…/versionen` | GET `?art=karte\|dokument&id=` (+ `&version=` oder `&aktuell=1`), POST `{art, id, version}` | Versionsverlauf (P11, nur Spielleitung, Spieler 403): Liste neueste zuerst, Rohtext einer Fassung bzw. der jetzigen Datei, Fassung wiederherstellen (legt selbst eine Version an, meldet `karte`/`dokument` wie PUT) |
 | `…/vorlagen` | GET, PUT, DELETE `?id=` | eigene Kartenvorlagen |
 | `…/typen` | GET, PUT | eigene Kartentypen |
 | `…/spieler` | GET, PUT, DELETE `?id=` | Spieler verwalten (nur Spielleitung; `neuerSchluessel: true` macht den alten Link ungültig) |
@@ -200,6 +203,8 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
     <ordner>/<slug>.md         Karte: YAML-Frontmatter + Markdown, Blöcke als eigene Zeilen
     <ordner>/<slug>.wb.json    Werkzeug-Dokument: { art, titel, daten, angeheftet?, verborgen? }
     .papierkorb/               Gelöschtes + index.json mit dem ursprünglichen Pfad
+    .versionen/karten/<id>~/<zeit>.md       frühere Fassungen einer Karte (P11), höchstens 50
+    .versionen/dokumente/<id>~/<zeit>.json  frühere Fassungen eines Werkzeug-Dokuments
     .bilder/                   Bilder, Videos, Ton
     .audio/                    Tondateien für die Musik (P9)
     .musik.json                Wiedergabelisten, Wiedergabe-Stand, Anzeigenamen der Tondateien
@@ -249,11 +254,14 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 - **P9 · Musik:** 🎵-Knopf neben dem 🎲 auf Arbeitsfläche und Spieltisch. Die Spielleitung lädt Tondateien hoch (MP3/OGG/WAV/M4A, bis 100 MB, landen gleich in der gewählten Liste), legt Wiedergabelisten an, ordnet Titel, spielt für alle ab (Pause, Weiter, Zurück, Stopp, Springen), wählt Wiederholen (einmal/Liste/Titel), Zufall, Überblenden (2–12 s) und eine Lautstärke für alle. Spieler hören live mit und steigen beim Laden an der laufenden Stelle ein; sperrt der Browser den Ton, erscheint „🔈 Ton an“ (jeder Klick auf der Seite schaltet frei). Eigene Lautstärke und Stumm je Browser (`localStorage`).
 - **P13 · Standard-Gegenstände:** Bibliothek aus dem SRD 5.2.1 (CC BY 4.0, Quellenangabe in README, Wiki-Fuß und Export): 38 Waffen, 13 Rüstungen/Schilde, 84 Abenteuerausrüstung (mit Munition und Foki), 37 Werkzeuge, 12 Reittiere/Zubehör, 12 Fahrzeuge, 7 Ausrüstungspakete, 258 magische Gegenstände (461). Spieler nehmen Gegenstände über „🧙 Mein Bogen“, die Spielleitung über 📚 in der Kopfleiste oder im 5e-Bogen; gleiche Gegenstände beim gleichen Besitzer erhöhen die Anzahl. Prüfung der Daten: `npm run pruefen:bibliothek`.
 
+- **P11 · Versionsverlauf und Spoiler:** Vor jedem Speichern einer Karte oder eines Werkzeug-Dokuments wird die vorige Fassung in `.versionen/` abgelegt (Speicherungen innerhalb von 5 Minuten zählen als eine, höchstens 50 je Eintrag); Papierkorb behält, Umbenennen/Verschieben nimmt mit, endgültiges Löschen räumt weg. 🕘 an der Karte bzw. „Verlauf …“ im Kontextmenü: Liste, zeilenweiser Vergleich zweier Fassungen, „Diese Fassung wiederherstellen“. Block `:::spoiler Titel` … `:::` (Editor: „🫣 Spoiler“): bei Spielern, im Wiki und im Export unscharf, Klick deckt nur im eigenen Browser auf; die Spielleitung sieht ihn offen mit Kennzeichnung. Prüffälle: `npm run pruefen:versionen`.
+
 ## 8. Bekannte Einschränkungen
 
 - `[[Links]]` auf verborgene Karten bleiben im Text für Spieler als Name stehen (wie im Wiki).
 - „Was die Gruppe weiß“ ordnet Karten nur über „Enthüllt“ oder den Freigabetag zu; Karten, die vor P7 freigegeben oder gleich sichtbar angelegt wurden, stehen unter „Schon vorher bekannt“.
 - Der Einladungslink lässt sich nur über HTTPS oder auf localhost in die Zwischenablage kopieren.
+- Spoiler (P11) sind keine Geheimhaltung: Der Inhalt geht an Spieler raus und lässt sich aufdecken (Geheimes in GM-Abschnitte). Versionsverlauf: Speicherungen innerhalb von 5 Minuten ergeben eine Version (Zwischenstände dieser Spanne fehlen); legt man nach dem Löschen eine gleichnamige Karte an, erbt sie den Verlauf der gelöschten.
 - Die Hilfsmodule der Werkzeuge bleiben im Start-Chunk, weil die Kartenansicht sie braucht.
 - Bearbeiten Spieler und Spielleitung denselben Bogen gleichzeitig, gewinnt der zuletzt gespeicherte Stand.
 - Es lässt sich nur eine Karte gleichzeitig zeigen. Steht der Live-Abgleich nicht (Proxy puffert Ereignisse, Verbindung weg), erscheinen Änderungen erst über die 3-s-Abfrage.

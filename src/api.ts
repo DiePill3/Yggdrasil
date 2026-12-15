@@ -4,6 +4,7 @@ import type { Flaeche } from './flaechen.mjs';
 import type { Vorlage } from './vorlagen';
 import type { EigenerTyp } from './eigeneTypen';
 import { TAB_ID } from './live';
+import type { VerlaufArt, VersionInfo } from './versionen';
 
 function call<T>(method: string, url: string, body?: unknown): Promise<T> {
   return mitAnmeldung<T>(() =>
@@ -105,6 +106,16 @@ export const api = {
   typenSpeichern: (welt: string, typen: EigenerTyp[]) => call<EigenerTyp[]>('PUT', `${w(welt)}/typen`, { typen }),
   wikiExport: (welt: string, dateien: Record<string, string>, bilder: string[]) =>
     call<{ ordner: string }>('POST', `${w(welt)}/export`, { dateien, bilder }),
+  // Versionsverlauf (P11, nur Spielleitung): Liste, Rohtext einer Fassung bzw. der jetzigen Datei, Wiederherstellen
+  versionen: (welt: string, art: VerlaufArt, id: string) =>
+    call<VersionInfo[]>('GET', `${w(welt)}/versionen?art=${art}&id=${encodeURIComponent(id)}`),
+  version: (welt: string, art: VerlaufArt, id: string, version: string | null) =>
+    call<{ roh: string }>(
+      'GET',
+      `${w(welt)}/versionen?art=${art}&id=${encodeURIComponent(id)}&${version ? 'version=' + encodeURIComponent(version) : 'aktuell=1'}`,
+    ),
+  versionWiederherstellen: (welt: string, art: VerlaufArt, id: string, version: string) =>
+    call<Card | Dokument>('POST', `${w(welt)}/versionen`, { art, id, version }),
   // Spieler (nur Spielleitung)
   spieler: (welt: string) => call<Spieler[]>('GET', `${w(welt)}/spieler`),
   spielerSpeichern: (welt: string, spieler: Partial<Spieler> & { name: string; neuerSchluessel?: boolean }) =>

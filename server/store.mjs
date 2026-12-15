@@ -4,6 +4,7 @@ import path from 'node:path';
 import YAML from 'yaml';
 import { inPapierkorb } from './arbeitsflaeche.mjs';
 import { fuerSpielerVerborgen } from '../src/sichtbarkeit.mjs';
+import { vorSpeichern, verlaufUmziehen } from './versionen.mjs';
 
 export const DATA_DIR = path.resolve(process.env.YGGDRASIL_DATA || process.env.WELTENBUCH_DATA || 'welten');
 export const TRASH = '.papierkorb';
@@ -172,8 +173,11 @@ export async function createFolder(world, pfad) {
   return rel;
 }
 
-/** Legt eine Card an oder aktualisiert sie. Ändern sich Titel oder Ordner, wird die Datei verschoben. */
-export async function saveCard(world, card) {
+/**
+ * Legt eine Card an oder aktualisiert sie. Ändern sich Titel oder Ordner, wird die Datei verschoben.
+ * Die bisherige Fassung kommt in den Versionsverlauf (P11, `versionErzwingen` beim Wiederherstellen).
+ */
+export async function saveCard(world, card, { versionErzwingen = false } = {}) {
   const root = worldDir(world);
   if (!(await exists(root))) throw new HttpError(404, 'Welt nicht gefunden');
   const meta = normalizeMeta(card.meta || {});
@@ -197,10 +201,13 @@ export async function saveCard(world, card) {
     }
   }
   const target = path.join(root, `${newId}.md`);
+  const inhalt = serializeCard(meta, card.text);
+  await vorSpeichern(world, 'karte', oldId, inhalt, { erzwingen: versionErzwingen });
   await fs.mkdir(path.dirname(target), { recursive: true });
-  await fs.writeFile(target, serializeCard(meta, card.text), 'utf8');
+  await fs.writeFile(target, inhalt, 'utf8');
   if (oldId && oldId !== newId) {
     await fs.rm(path.join(root, `${oldId}.md`), { force: true });
+    await verlaufUmziehen(world, 'karte', oldId, newId);
   }
   return { id: newId, ordner, meta, text: (card.text || '').trim() };
 }
@@ -209,8 +216,8 @@ export async function saveCard(world, card) {
 
 export const DOK_ENDUNG = '.wb.json';
 
-/** Legt ein Werkzeug-Dokument an oder aktualisiert es (Datei <titel>.wb.json). */
-export async function saveDokument(world, dok) {
+/** Legt ein Werkzeug-Dokument an oder aktualisiert es (Datei <titel>.wb.json); vorige Fassung → Versionsverlauf. */
+export async function saveDokument(world, dok, { versionErzwingen = false } = {}) {
   const root = worldDir(world);
   if (!(await exists(root))) throw new HttpError(404, 'Welt nicht gefunden');
   const titel = String(dok.titel || '').trim();
@@ -230,9 +237,12 @@ export async function saveDokument(world, dok) {
   const target = path.join(root, newId + DOK_ENDUNG);
   await fs.mkdir(path.dirname(target), { recursive: true });
   const merker = { ...(dok.angeheftet ? { angeheftet: true } : {}), ...(dok.verborgen ? { verborgen: true } : {}) };
-  await fs.writeFile(target, JSON.stringify({ art: dok.art, titel, ...merker, daten: dok.daten ?? {} }, null, 1), 'utf8');
+  const inhalt = JSON.stringify({ art: dok.art, titel, ...merker, daten: dok.daten ?? {} }, null, 1);
+  await vorSpeichern(world, 'dokument', oldId, inhalt, { erzwingen: versionErzwingen });
+  await fs.writeFile(target, inhalt, 'utf8');
   if (oldId && oldId !== newId) {
     await fs.rm(path.join(root, oldId + DOK_ENDUNG), { force: true });
+    await verlaufUmziehen(world, 'dokument', oldId, newId);
     await tischUmziehen(world, (id) => (id === oldId ? newId : id));
     await zieleUmziehen(world, (id) => (id === oldId ? newId : id));
   }

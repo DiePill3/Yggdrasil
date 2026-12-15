@@ -39,6 +39,8 @@ interface Props {
   onGmUmschalten?: (titel: string) => void;
   /** Werkzeug-Dokumente der Welt, für eingebettete Blöcke ({{dok:…}}) */
   dokumente?: Dokument[];
+  /** Öffnet den Versionsverlauf (P11) */
+  onVerlauf?: () => void;
 }
 
 export function NameLink({ name, resolve, onLink }: { name: string; resolve: Resolve; onLink: (n: string) => void }) {
@@ -115,6 +117,11 @@ export default function CardView(p: Props) {
               <button onClick={p.onDuplizieren} title="Duplizieren">
                 ⧉
               </button>
+              {p.onVerlauf && (
+                <button onClick={p.onVerlauf} title="Verlauf: frühere Fassungen vergleichen und wiederherstellen">
+                  🕘
+                </button>
+              )}
               <button className="gefahr" onClick={p.onLoeschen} title="In den Papierkorb">
                 🗑️
               </button>
@@ -203,6 +210,7 @@ export default function CardView(p: Props) {
                       Vorschau={DokVorschau}
                       name={(n) => resolve(n)?.meta.titel ?? n}
                       onDokOeffnen={p.onDokOeffnen}
+                      spoilerOffen
                     />
                   </Suspense>
                 ) : (
