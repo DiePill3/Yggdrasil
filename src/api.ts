@@ -1,4 +1,5 @@
 import type { Card, Dokument, Spieler, Welt } from './types';
+import type { Marken, MarkenAenderung } from './marken.mjs';
 import type { Vorlage } from './vorlagen';
 import type { EigenerTyp } from './eigeneTypen';
 import { TAB_ID } from './live';
@@ -119,6 +120,9 @@ export const api = {
   /** Nur Spieler (P2): Initiative und/oder TP der eigenen Figur in der Kampfleiste der gezeigten Gefechtskarte */
   kampfAktion: (welt: string, aktion: { dok: string; id: string; ini?: number; tp?: number }) =>
     call<{ ok: true }>('PUT', `${w(welt)}/kampf`, aktion),
+  // Figuren-Schnellmenü (P3): Spieler ändern Zustände, Erschöpfung, Höhe, Haltung ihrer eigenen Figur (null = entfernen)
+  markenAktion: (welt: string, aktion: { dok: string; id: string } & MarkenAenderung) =>
+    call<{ ok: true; marke: Marken }>('PUT', `${w(welt)}/marken`, aktion),
   // Bibliothek (P13): Standard-Gegenstand als Karte anlegen; gleicher Gegenstand beim selben Besitzer erhöht die Anzahl.
   // Spieler: immer für die eigene Figur. Spielleitung: `spieler` (ID) oder `besitzer` (Kartenname), ohne = freie Karte.
   bibEinstellung: (welt: string) => call<BibEinstellung>('GET', `${w(welt)}/bibliothek`),

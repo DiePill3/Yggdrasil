@@ -43,6 +43,7 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | Live-Abgleich (Server-Sent Events) für Spieltisch, Würfel, Gefechtskarte und Arbeitsfläche | P1 | ✅ |
 | Sitzungszentrale: Sitzungen planen, Rückblick-Buch, „Was die Gruppe weiß“ | P7 | ✅ |
 | Kampfleiste auf der Gefechtskarte: Initiative, Runde/Zug, aktive Figur, TP, verborgene Gegner | P2 | ✅ |
+| Figuren-Schnellmenü: Zustände als Symbole, TP-Balken mit ±, Höhe in ft, Haltung als Randfarbe | P3 | ✅ |
 
 ## 2. Aufbau
 
@@ -84,6 +85,7 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | `src/kartenstil.ts`, `src/ortsgrafiken.ts`, `src/components/KartenstilSvg.tsx` | Handgezeichneter Stil des Kartenmalers (N12): Raster → geglättete Geländeformen, Muster, Pergament auf der Leinwand (Editor, PNG) und als SVG (Vorschau); Ortsgrafiken je Pin-Art (Stadt, Dorf, Festung, Dungeon, Hafen, Tempel, Turm, Ruine, Höhle) |
 | `src/hex.ts` | Hexfeld-Mathematik (Achsenkoordinaten, Feld ↔ Pixel, Nachbarn, Abstand in Feldern/ft, Linie, Kanten); Prüffälle `npm run pruefen:hex` |
 | `src/gefechtskarte.ts`, `src/stempel.ts` | Datenmodell der Gefechtskarte; eigene SVG-Stempel nach Gruppen |
+| `src/marken.mjs` (+ `.d.mts`), `src/zustaende.ts`, `src/components/FigurMenue.tsx`, `FigurMarken.tsx` | Figuren-Schnellmenü (P3): Marken je Figur (Zustände, Erschöpfung, Höhe, Haltung) für Browser und Server, eigene Zustands-Symbole, Menü und SVG-Überlagerung an der Figur |
 | `src/kampf.ts`, `src/components/Kampfleiste.tsx` | Kampfverwaltung (P2): Teilnehmer, Sortierung/Gleichstand, Zugwechsel, TP-Eingabe; seitliche Kampfleiste für Spielleitung und Spieltisch |
 | `src/components/Gefechtskarte.tsx`, `GefechtsSvg.tsx` | Editor der Gefechtskarte (auch `nurLesen`); Karte als reines SVG für Editor, PNG und Vorschau, dazu Figuren, Lichter und Nebel |
 | `src/sicht.ts`, `src/components/GefechtsSichtPanels.tsx`, `server/gefecht.mjs` | Sicht der Spielfiguren (N10): Berechnung, Seitenleisten Sicht/Figur/Licht, Figur ziehen und Abgleich auf dem Server |
@@ -127,6 +129,7 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 | `…/spieler` | GET, PUT, DELETE `?id=` | Spieler verwalten (nur Spielleitung; `neuerSchluessel: true` macht den alten Link ungültig) |
 | `…/tisch` | GET, PUT | gezeigte Karte: Spielleitung setzt sie, Spieler bekommen das gefilterte Dokument oder `gezeigt: null` |
 | `…/figur` | PUT | nur Spieler (N10): eigene Figur auf der gezeigten Gefechtskarte ziehen `{dok, figur: {id, x, y}}` und/oder erkundete Felder melden `{dok, erkundet}` |
+| `…/marken` | PUT | nur Spieler (P3): Zustände, Erschöpfung, Höhe, Haltung der eigenen Figur auf der gezeigten Gefechtskarte `{dok, id, zustaende?, erschoepfung?, hoehe?, haltung?}`, `null` entfernt |
 | `…/kampf` | PUT | nur Spieler (P2): Initiative und/oder TP der eigenen Figur in der Kampfleiste der gezeigten Gefechtskarte `{dok, id, ini?, tp?}`; TP gehen auch in den 5e-Bogen der Figur |
 | `…/bogen` | GET | nur Spieler: der eigene 5e-Charakterbogen `{bogen}`; speichern per `PUT …/dokumente`, der Server prüft die Zuordnung |
 | `…/wuerfe` | GET, POST, DELETE | Wurfprotokoll lesen (Spieler ohne verdeckte Würfe), Wurf eintragen, leeren (nur Spielleitung) |
@@ -169,6 +172,10 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
   würfelt Initiative (alle / nur NSC) und schaltet Züge weiter. Spieler sehen am Spieltisch Reihenfolge, Runde und die
   Figur am Zug (Ring auf der Karte), aber keine verborgenen Gegner und von Gegnern nur grobe TP-Stufen; gefiltert in
   `kampfFuerSpieler` (`sichtbarkeit.mjs`). Eigene Initiative und TP setzen sie über `PUT …/kampf` (Server prüft die Figur).
+- **Figuren-Schnellmenü (P3):** Rechtsklick auf Figur oder Gegner-Marker öffnet ein Menü mit den Kampf-Punkten aus P2,
+  TP mit ±-Eingabe (Daten der Kampfleiste), Zuständen, Erschöpfung, Höhe in ft und Haltung. An der Figur erscheinen
+  Symbole, TP-Balken, Höhen-Plakette und Randfarbe. Spieler öffnen das Menü nur an ihrer eigenen Figur (`PUT …/marken`,
+  Server prüft), sehen an Gegnern nur den groben TP-Balken und keine Marken an „nur DM“-Markern.
 - **Würfeln (N5):** Der 🎲-Knopf unten rechts (Spieltisch und Arbeitsfläche) öffnet die Würfelleiste. Gewürfelt wird im
   Browser, das Ergebnis geht an `…/wuerfe`; der Server setzt Name und Zeit, hält die letzten 100 Würfe je Welt im
   Arbeitsspeicher und gibt Spielern verdeckte Würfe der Spielleitung nicht heraus. Neue Würfe kommen über den Live-Abgleich (P1).
@@ -228,6 +235,7 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 - **N5:** Würfelausdrücke (`1w20+5`, `2W6`, `d8`, Vorteil/Nachteil), 🎲-Würfelleiste, Klick auf Werte im 5e-Bogen würfelt, gemeinsames Wurfprotokoll mit verdeckten Würfen der Spielleitung.
 - **P7 · Sitzungszentrale:** Vorlage „Sitzung“ (Nummer, Datum, Datum im Spiel, Status Geplant/Gespielt, Anwesend, Orte, Enthüllt; GM-Abschnitte Planung und Vorbereitete Szenen, Rückblick für Spieler), neue Sitzung mit nächster Nummer vorausgefüllt; 📅 Sitzungsübersicht als Zeitachse mit „Neue Sitzung“, „Als gespielt markieren“, Rückblick direkt schreiben und dem, was je Sitzung freigegeben wurde (Liste „Enthüllt“ plus Freigabetag, den der Server setzt); Rückblick-Buch am Spieltisch (Doppelseite, Blättern per Klick, ← →, Wischen, Inhaltsverzeichnis), im Wiki und Export als Seitenfolge; „Was die Gruppe weiß“ nach Sitzung mit Suche. Geplante Sitzungen gelten für Spieler als verborgen (Regel in `sichtbarkeit.mjs`).
 - **P2 · Kampfverwaltung:** Kampfleiste auf der Gefechtskarte (seitlich, einklappbar): Teilnehmer per Rechtsklick oder Mehrfachauswahl, Gegner-Marker optional mit Wertblock; Initiative für alle oder nur NSC mit Bonus aus Bogen/Wertblock (sonst von Hand), Würfe im Protokoll, NSC verdeckt; Sortierung mit Gleichstands-Regel, Umstellen per Ziehen; Runde/Zug vor und zurück, aktive Figur mit Ring und auf Wunsch zentriert; TP als Wert oder ±, mit dem 5e-Bogen synchron, TP 0 = besiegt (überspringbar); verborgene Gegner; „Kampf beenden“ räumt auf. Spieler würfeln und pflegen TP der eigenen Figur. Prüffälle: `npm run pruefen:kampf`.
+- **P3 · Figuren-Schnellmenü:** Rechtsklick auf Figur/Gegner-Marker: Kampf-Punkte aus P2, TP mit ± (dieselben Daten wie die Kampfleiste, Bogen wird mitgeschrieben), 15 Zustände plus Erschöpfung (Stufe 1–6) mit eigenen Symbolen an der Figur, Höhe in ft als Plakette, Haltung freundlich/neutral/feindlich als Randfarbe. Spieler ändern nur die eigene Figur, sehen bei Gegnern nur grobe TP; live über P1. Prüffälle: `npm run pruefen:marken`.
 - **P13 · Standard-Gegenstände:** Bibliothek aus dem SRD 5.2.1 (CC BY 4.0, Quellenangabe in README, Wiki-Fuß und Export): 38 Waffen, 13 Rüstungen/Schilde, 84 Abenteuerausrüstung (mit Munition und Foki), 37 Werkzeuge, 12 Reittiere/Zubehör, 12 Fahrzeuge, 7 Ausrüstungspakete, 258 magische Gegenstände (461). Spieler nehmen Gegenstände über „🧙 Mein Bogen“, die Spielleitung über 📚 in der Kopfleiste oder im 5e-Bogen; gleiche Gegenstände beim gleichen Besitzer erhöhen die Anzahl. Prüfung der Daten: `npm run pruefen:bibliothek`.
 
 ## 8. Bekannte Einschränkungen

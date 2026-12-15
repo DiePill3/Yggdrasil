@@ -163,6 +163,23 @@ export function tpEingabe(eingabe: string, tp: number | undefined, max: number |
   return max !== undefined && max > 0 ? Math.min(max, Math.max(alt, 0) + n) : Math.max(alt, 0) + n;
 }
 
+/**
+ * TP-Eingabe als Änderung am Teilnehmer (Kampfleiste und Figuren-Schnellmenü, P3); null = ungültig oder unverändert.
+ * Hatte der Teilnehmer noch gar keine TP, wird der gesetzte Wert auch das Maximum.
+ */
+export function tpAenderung(t: Pick<KampfTeilnehmer, 'tp' | 'tpMax'>, eingabe: string): { tp: number; tpMax?: number } | null {
+  const neu = tpEingabe(eingabe, t.tp, t.tpMax);
+  if (neu === null || neu === t.tp) return null;
+  return { tp: neu, ...(t.tpMax === undefined && t.tp === undefined ? { tpMax: neu } : {}) };
+}
+
+/** Anteil der TP für einen Balken (0–1): Zahlen, sonst die grobe Stufe (Spieler bei Gegnern). */
+export function tpAnteil(t: Pick<KampfTeilnehmer, 'tp' | 'tpMax' | 'stufe'>): number | undefined {
+  if (t.tp !== undefined) return t.tpMax && t.tpMax > 0 ? Math.max(0, Math.min(1, t.tp / t.tpMax)) : t.tp > 0 ? 1 : 0;
+  if (!t.stufe) return undefined;
+  return { unverletzt: 1, angeschlagen: 0.7, schwer: 0.3, besiegt: 0 }[t.stufe];
+}
+
 /** Teilnehmer hinzufügen (vorhandene bleiben), neue in gegebener Reihenfolge ans Ende. */
 export function teilnehmerDazu(k: KampfDaten, neu: Omit<KampfTeilnehmer, 'zufall'>[], zufall: () => number = Math.random): KampfDaten {
   const da = new Set(k.teilnehmer.map((t) => t.id));

@@ -4,7 +4,10 @@
 // erkennbar am höheren `erkundetStand`). Gegenstück im Browser: `vomServerMischen` in src/gefechtskarte.ts.
 // Kampfleiste (P2): Spieler setzen Initiative und TP ihrer eigenen Figur (`spielerKampf`); beim Speichern der
 // Spielleitung gewinnt je Teilnehmer der neuere Stand (`t`), Gegenstück: `kampfMischen` in src/kampf.ts.
+// Figuren-Schnellmenü (P3): Marken (Zustände, Höhe, Haltung) je Figur, Spieler ändern nur ihre eigene (`spielerMarken`);
+// beim Speichern gewinnt je Figur der neuere Stand (`markenMischen` in src/marken.mjs, auch im Browser).
 import { HttpError, loadWorld, saveDokument, tischLesen } from './store.mjs';
+import { HALTUNGEN, MAX_ERSCHOEPFUNG, HOEHE_GRENZE, ZUSTAND_IDS, dingIds, markeAendern, markenMischen } from '../src/marken.mjs';
 
 const FELD = /^-?\d{1,4},-?\d{1,4}$/;
 const MAX_ERKUNDET = 20000;
@@ -30,7 +33,8 @@ export function gefechtMischen(alt, neu) {
       })
     : neu.figuren;
   const gleicherStand = (Number(alt.erkundetStand) || 0) === (Number(neu.erkundetStand) || 0);
-  return { ...neu, figuren, ...(gleicherStand ? { erkundet: vereinigen(alt.erkundet, neu.erkundet) } : {}), ...kampfMischen(alt.kampf, neu.kampf) };
+  return { ...neu, figuren, ...(gleicherStand ? { erkundet: vereinigen(alt.erkundet, neu.erkundet) } : {}), ...kampfMischen(alt.kampf, neu.kampf),
+    ...(istObjekt(alt.marken) || istObjekt(neu.marken) ? { marken: markenMischen(alt.marken, neu.marken, dingIds(neu)) } : {}) };
 }
 
 /** Kampfleiste: je Teilnehmer, den es in beiden Ständen gibt, gewinnen Initiative/TP mit dem neueren `t`. */
@@ -85,6 +89,42 @@ export async function spielerKampf(world, spieler, eingabe) {
   const teilnehmer = kampf.teilnehmer.map((x) => (x === tn ? neu : x));
   await saveDokument(world, { ...dok, daten: { ...dok.daten, kampf: { ...kampf, teilnehmer } } });
   return { ok: true, bogen };
+}
+
+/**
+ * Spieler ändert Marken der eigenen Figur (Schnellmenü, P3): { dok, id, zustaende?, erschoepfung?, hoehe?, haltung? };
+ * `null` entfernt ein Feld. Nur auf der gezeigten, nicht verborgenen Gefechtskarte.
+ */
+export async function spielerMarken(world, spieler, eingabe) {
+  const t = await tischLesen(world);
+  if (!eingabe || typeof eingabe.dok !== 'string' || eingabe.dok !== t.gezeigt) throw new HttpError(403, 'Diese Karte liegt nicht auf dem Spieltisch');
+  const dok = (await loadWorld(world)).dokumente.find((d) => d.id === eingabe.dok);
+  if (!dok || dok.verborgen || dok.art !== 'gefechtskarte' || !istObjekt(dok.daten)) throw new HttpError(404, 'Gefechtskarte nicht gefunden');
+  const figur = (Array.isArray(dok.daten.figuren) ? dok.daten.figuren : []).find((f) => istObjekt(f) && f.id === eingabe.id);
+  if (!figur) throw new HttpError(404, 'Figur nicht gefunden');
+  if (figur.spieler !== spieler.id) throw new HttpError(403, 'Du darfst nur deine eigene Figur ändern');
+  const aenderung = {};
+  if ('zustaende' in eingabe) {
+    const z = eingabe.zustaende;
+    if (z !== null && (!Array.isArray(z) || z.some((x) => !ZUSTAND_IDS.includes(x)))) throw new HttpError(400, 'Unbekannter Zustand');
+    aenderung.zustaende = z;
+  }
+  const zahlFeld = (k, min, max, text) => {
+    if (!(k in eingabe)) return;
+    const v = eingabe[k];
+    if (v !== null && !(typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max)) throw new HttpError(400, text);
+    aenderung[k] = v === null ? null : Math.round(v);
+  };
+  zahlFeld('erschoepfung', 0, MAX_ERSCHOEPFUNG, 'Ungültige Erschöpfungsstufe');
+  zahlFeld('hoehe', -HOEHE_GRENZE, HOEHE_GRENZE, 'Ungültige Höhe');
+  if ('haltung' in eingabe) {
+    if (eingabe.haltung !== null && !HALTUNGEN.includes(eingabe.haltung)) throw new HttpError(400, 'Unbekannte Haltung');
+    aenderung.haltung = eingabe.haltung;
+  }
+  const marken = istObjekt(dok.daten.marken) ? dok.daten.marken : {};
+  const neu = markeAendern(marken[figur.id], aenderung, Date.now());
+  await saveDokument(world, { ...dok, daten: { ...dok.daten, marken: { ...marken, [figur.id]: neu } } });
+  return { ok: true, marke: neu };
 }
 
 /** Beim Speichern durch die Spielleitung (PUT dokumente): Stand auf dem Server einbeziehen. */

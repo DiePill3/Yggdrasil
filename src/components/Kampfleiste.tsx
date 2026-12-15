@@ -7,7 +7,7 @@ import type { DragEvent } from 'react';
 import type { Dokument } from '../types';
 import { api } from '../api';
 import { blockWerte, bogenWerte, charakterbogen, mitVorzeichen, wertblock } from '../dnd5e';
-import { STUFEN_TEXT, istBesiegt, neuerKampf, ordnen, teilnehmerDazu, teilnehmerWeg, tpEingabe, tpStufe, verschieben, zugWechseln } from '../kampf';
+import { STUFEN_TEXT, istBesiegt, neuerKampf, ordnen, teilnehmerDazu, teilnehmerWeg, tpAenderung, tpStufe, verschieben, zugWechseln } from '../kampf';
 import type { KampfDaten, KampfTeilnehmer } from '../kampf';
 import type { GefechtsDaten } from '../gefechtskarte';
 import { stempelArt } from '../stempel';
@@ -170,14 +170,14 @@ export default function Kampfleiste(p: Props) {
   };
 
   const tpSetzen = (t: KampfTeilnehmer, wert: string) => {
-    const neu = tpEingabe(wert, t.tp, t.tpMax);
+    const a = tpAenderung(t, wert);
     setTpText(null);
-    if (neu === null || neu === t.tp) return;
+    if (!a) return;
     if (p.dm) {
-      tnAendern(t.id, { tp: neu, ...(t.tpMax === undefined && t.tp === undefined ? { tpMax: neu } : {}) }, true);
+      tnAendern(t.id, a, true);
       const bogen = t.art === 'figur' ? d.figuren.find((f) => f.id === t.id)?.bogen : undefined;
-      if (bogen && dokVon(doks, bogen, 'charakterbogen5e')) p.onBogenTp?.(bogen, neu);
-    } else if (eigen(t)) p.onSpielerAktion?.({ id: t.id, tp: neu });
+      if (bogen && dokVon(doks, bogen, 'charakterbogen5e')) p.onBogenTp?.(bogen, a.tp);
+    } else if (eigen(t)) p.onSpielerAktion?.({ id: t.id, tp: a.tp });
   };
 
   const selbstWuerfeln = (t: KampfTeilnehmer) => {
