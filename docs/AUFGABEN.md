@@ -18,7 +18,6 @@ Stand: [STAND.md](STAND.md) · Erledigtes: [TECHNIK.md](TECHNIK.md) · Funktions
 Nur Funktionsidee übernehmen, Aussehen und Texte eigen. Reihenfolge = Nutzen für eine kleine 5e-Runde. Größe S/M/L.
 Paare, die sich keine Dateien teilen: P10 · P2+P7 · P3+P9 · P4+P11 · P5 · P8 (nutzt die Bibliothek aus P13, `src/bibliothek/`) · P6 · P12.
 
-- **P4 Lineal und Zauberflächen (S–M).** Messen mit Zwischenpunkten und „Figur entlang des Wegs ziehen“; Flächen Kegel, Kugel/Kreis, Linie, Würfel in ft auf dem Hexraster, getroffene Felder markiert, an Figur anheftbar.
 - **P5 Zeigen und Herholen (S, nach P1).** Langer Klick = Ping für alle; DM „Alle hierher“ zieht alle Ansichten auf eine Stelle.
 - **P6 Wurfkarten (M, nach P1/P2).** Angriffe und Zauber aus dem 5e-Bogen/Wertblock erzeugen Karten im Wurfprotokoll (Treffer, Schaden, Rettungswurf) mit „Schaden auf Ziel anwenden“.
 - **P8 Bestiarium und Zauber (M–L).** Bibliothek mit SRD-5.2.1-Inhalten auf Deutsch wie P13 (CC BY 4.0, Quelle nennen, englischer Name als Alias), Suche/Filter, auf die Gefechtskarte ziehen = Gegner mit Wertblock; eigene Kopien als Homebrew.

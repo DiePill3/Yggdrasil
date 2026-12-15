@@ -1,6 +1,7 @@
 // Datenmodell der Gefechtskarte (N7): Hexfeld-Raster (ein Feld = 5 ft) mit Stempeln auf Ebenen.
 // Sicht der Spielfiguren (N10): Figuren, Lichtquellen, Grundhelligkeit, Sicht an/aus und erkundete Felder;
 // die Berechnung steht in sicht.ts, Wände/Türen kommen aus den Stempeln (`stempelArt(art).blockiert`).
+// Zauberflächen (P4): `flaechen`/`flaechenWeg`, Regeln in flaechen.mjs, Felder in messen.ts.
 import { kartenLayout, kartenMasse } from './hex';
 import type { HexLayout } from './hex';
 import { stempelArt } from './stempel';
@@ -10,6 +11,8 @@ import { kampfDaten, kampfMischen } from './kampf';
 import type { KampfDaten } from './kampf';
 import { dingIds, markenDaten, markenMischen } from './marken.mjs';
 import type { Marken } from './marken.mjs';
+import { flaechenDaten, flaechenMischen, wegDaten } from './flaechen.mjs';
+import type { Flaeche, FlaechenWeg } from './flaechen.mjs';
 
 /** Mitte → Ecke eines Feldes in Bildpunkten bei Zoom 1 (Feldbreite ≈ 52 px = 5 ft) */
 export const HEX_GROESSE = 30;
@@ -81,6 +84,10 @@ export interface GefechtsDaten {
   kampf?: KampfDaten;
   /** Figuren-Schnellmenü (P3): Zustände, Höhe, Haltung je Figur- bzw. Stempel-ID */
   marken: Record<string, Marken>;
+  /** Zauberflächen (P4), bleiben liegen, bis sie entfernt werden */
+  flaechen: Flaeche[];
+  /** Entfernte Flächen { id: Zeitpunkt } – damit das Zusammenführen sie nicht zurückbringt */
+  flaechenWeg: FlaechenWeg;
 }
 
 /** Spielfigur (N10): Position in Bildpunkten (Feldmitte), Größe in Feldern */
@@ -161,6 +168,8 @@ export function neueGefechtskarte(): GefechtsDaten {
     erkundet: [],
     erkundetStand: 0,
     marken: {},
+    flaechen: [],
+    flaechenWeg: {},
   };
 }
 
@@ -254,6 +263,8 @@ export function gefechtsDaten(roh: unknown): GefechtsDaten {
     eigene,
     kampf: kampfDaten(d.kampf),
     marken: markenDaten(d.marken, dingIds({ figuren, stempel })),
+    flaechen: flaechenDaten(d.flaechen),
+    flaechenWeg: wegDaten(d.flaechenWeg),
   };
 }
 
@@ -350,5 +361,13 @@ export function vomServerMischen(lokal: GefechtsDaten, server: GefechtsDaten): G
     marken = gemischt;
     geaendert = true;
   }
-  return geaendert ? { ...lokal, figuren, erkundet, marken, ...(kampf ? { kampf } : {}) } : null;
+  // Zauberflächen (P4): von Spielern gesetzte/entfernte Flächen
+  let flaechen = lokal.flaechen;
+  let flaechenWeg = lokal.flaechenWeg;
+  const fm = flaechenMischen(server, lokal);
+  if (JSON.stringify(fm.flaechen) !== JSON.stringify(lokal.flaechen) || JSON.stringify(fm.flaechenWeg) !== JSON.stringify(lokal.flaechenWeg)) {
+    ({ flaechen, flaechenWeg } = fm);
+    geaendert = true;
+  }
+  return geaendert ? { ...lokal, figuren, erkundet, marken, flaechen, flaechenWeg, ...(kampf ? { kampf } : {}) } : null;
 }

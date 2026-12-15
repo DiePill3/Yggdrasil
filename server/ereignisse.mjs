@@ -85,6 +85,27 @@ export function musikMelden(req, world) {
   senden(world, 'musik', { dm: {}, spieler: {} }, quelleVon(req));
 }
 
+/**
+ * Lineal (P4): laufende Messung live an alle anderen Tabs – { dok, punkte: [[q, r], …] | null (= beendet), figur? }.
+ * Nicht gespeichert und ohne Beobachter (kommt viele Male je Sekunde). Spieler bekommen nur Messungen auf der
+ * gezeigten Karte und dürfen nur dort messen; `wer` = Anzeigename aus der Anmeldung.
+ */
+export function messungMelden(req, world, eingabe, { wer, spieler }) {
+  const dok = typeof eingabe?.dok === 'string' && eingabe.dok.length <= 300 ? eingabe.dok : '';
+  if (!dok) throw new HttpError(400, 'Karte fehlt');
+  const ganz = (v) => Number.isInteger(v) && Math.abs(v) <= 5000;
+  const roh = eingabe.punkte;
+  if (roh !== null && !(Array.isArray(roh) && roh.length >= 1 && roh.length <= 64 && roh.every((x) => Array.isArray(x) && x.length === 2 && ganz(x[0]) && ganz(x[1]))))
+    throw new HttpError(400, 'Ungültige Messung');
+  const w = welten.get(world);
+  if (spieler && (!w || !mitSpielern(w) || dok !== w.tisch)) throw new HttpError(403, 'Diese Karte liegt nicht auf dem Spieltisch');
+  if (!w) return;
+  const figur = typeof eingabe.figur === 'string' && /^[\w-]{1,40}$/.test(eingabe.figur) ? eingabe.figur : undefined;
+  const quelle = quelleVon(req);
+  const daten = { art: 'messung', dok, wer, punkte: roh, ...(figur ? { figur } : {}), ...(quelle ? { quelle } : {}) };
+  for (const k of w.kunden) if (k.rolle === 'dm' || dok === w.tisch) schreiben(k, daten);
+}
+
 /** Die Spielleitung hat eine andere Karte auf den Spieltisch gelegt. */
 export async function tischMelden(req, world) {
   await tischPruefen(world, quelleVon(req), true);

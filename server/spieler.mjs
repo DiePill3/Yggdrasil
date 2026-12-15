@@ -5,11 +5,11 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { HttpError, worldDir, exists, loadWorld, listTypes, mediumInfo, tischLesen, saveDokument } from './store.mjs';
 import { wuerfeRoute } from './wuerfe.mjs';
-import { spielerKampf, spielerMarken, spielerZug } from './gefecht.mjs';
+import { spielerFlaeche, spielerKampf, spielerMarken, spielerZug } from './gefecht.mjs';
 import { spielerBibliothek } from './bibliothek.mjs';
 import { spielerMusik } from './musik.mjs';
 import { namensIndex, sichtbareWelt } from '../src/sichtbarkeit.mjs';
-import { aenderungMelden, beiAenderung, figurMelden } from './ereignisse.mjs';
+import { aenderungMelden, beiAenderung, figurMelden, messungMelden } from './ereignisse.mjs';
 
 const DATEI = '.spieler.json';
 
@@ -208,6 +208,19 @@ export async function spielerAnfrage(req, res, { world, sub, datei }, sitzung, {
     zwischen.delete(world);
     figurMelden(req, world, eingabe.dok);
     return send(res, 200, ergebnis);
+  }
+  if (req.method === 'PUT' && sub === 'flaechen') {
+    // Zauberflächen (P4): eigene Flächen setzen, ändern, entfernen
+    const eingabe = await readBody(req);
+    const ergebnis = await spielerFlaeche(world, sitzung.spieler, eingabe);
+    zwischen.delete(world);
+    figurMelden(req, world, eingabe.dok);
+    return send(res, 200, ergebnis);
+  }
+  if (req.method === 'PUT' && sub === 'messung') {
+    // Lineal (P4): laufende Messung live zeigen (nur auf der gezeigten Karte)
+    messungMelden(req, world, await readBody(req), { wer: sitzung.spieler.name, spieler: true });
+    return send(res, 200, { ok: true });
   }
   if (sub === 'bibliothek') {
     // Standard-Gegenstand für die eigene Figur (P13); die neue Karte gleich sichtbar machen

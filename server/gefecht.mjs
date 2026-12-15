@@ -6,8 +6,11 @@
 // Spielleitung gewinnt je Teilnehmer der neuere Stand (`t`), Gegenstück: `kampfMischen` in src/kampf.ts.
 // Figuren-Schnellmenü (P3): Marken (Zustände, Höhe, Haltung) je Figur, Spieler ändern nur ihre eigene (`spielerMarken`);
 // beim Speichern gewinnt je Figur der neuere Stand (`markenMischen` in src/marken.mjs, auch im Browser).
+// Zauberflächen (P4): Spieler setzen/entfernen eigene Flächen (`spielerFlaeche`); beim Speichern gewinnt je Fläche
+// das neuere `t`, Entferntes bleibt über `flaechenWeg` weg (`flaechenMischen` in src/flaechen.mjs, auch im Browser).
 import { HttpError, loadWorld, saveDokument, tischLesen } from './store.mjs';
 import { HALTUNGEN, MAX_ERSCHOEPFUNG, HOEHE_GRENZE, ZUSTAND_IDS, dingIds, markeAendern, markenMischen } from '../src/marken.mjs';
+import { flaechenMischen, spielerFlaecheAnwenden } from '../src/flaechen.mjs';
 
 const FELD = /^-?\d{1,4},-?\d{1,4}$/;
 const MAX_ERKUNDET = 20000;
@@ -34,7 +37,8 @@ export function gefechtMischen(alt, neu) {
     : neu.figuren;
   const gleicherStand = (Number(alt.erkundetStand) || 0) === (Number(neu.erkundetStand) || 0);
   return { ...neu, figuren, ...(gleicherStand ? { erkundet: vereinigen(alt.erkundet, neu.erkundet) } : {}), ...kampfMischen(alt.kampf, neu.kampf),
-    ...(istObjekt(alt.marken) || istObjekt(neu.marken) ? { marken: markenMischen(alt.marken, neu.marken, dingIds(neu)) } : {}) };
+    ...(istObjekt(alt.marken) || istObjekt(neu.marken) ? { marken: markenMischen(alt.marken, neu.marken, dingIds(neu)) } : {}),
+    ...(Array.isArray(alt.flaechen) || Array.isArray(neu.flaechen) ? flaechenMischen(alt, neu) : {}) };
 }
 
 /** Kampfleiste: je Teilnehmer, den es in beiden Ständen gibt, gewinnen Initiative/TP mit dem neueren `t`. */
@@ -125,6 +129,21 @@ export async function spielerMarken(world, spieler, eingabe) {
   const neu = markeAendern(marken[figur.id], aenderung, Date.now());
   await saveDokument(world, { ...dok, daten: { ...dok.daten, marken: { ...marken, [figur.id]: neu } } });
   return { ok: true, marke: neu };
+}
+
+/**
+ * Spieler setzt/ändert eine eigene Zauberfläche ({ dok, flaeche }) oder entfernt sie ({ dok, loeschen: id }).
+ * Nur auf der gezeigten, nicht verborgenen Gefechtskarte; Regeln in `spielerFlaecheAnwenden` (src/flaechen.mjs).
+ */
+export async function spielerFlaeche(world, spieler, eingabe) {
+  const t = await tischLesen(world);
+  if (!eingabe || typeof eingabe.dok !== 'string' || eingabe.dok !== t.gezeigt) throw new HttpError(403, 'Diese Karte liegt nicht auf dem Spieltisch');
+  const dok = (await loadWorld(world)).dokumente.find((d) => d.id === eingabe.dok);
+  if (!dok || dok.verborgen || dok.art !== 'gefechtskarte' || !istObjekt(dok.daten)) throw new HttpError(404, 'Gefechtskarte nicht gefunden');
+  const e = spielerFlaecheAnwenden(dok.daten, spieler.id, eingabe, Date.now());
+  if (e.fehler) throw new HttpError(e.status, e.fehler);
+  await saveDokument(world, { ...dok, daten: { ...dok.daten, flaechen: e.flaechen, flaechenWeg: e.flaechenWeg } });
+  return { ok: true };
 }
 
 /** Beim Speichern durch die Spielleitung (PUT dokumente): Stand auf dem Server einbeziehen. */

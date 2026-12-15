@@ -1,0 +1,37 @@
+/* Lineal und Zauberflächen (P4) auf der Gefechtskarte */
+.gk-messung-linie { fill: none; stroke: #1b3c57; stroke-linecap: round; stroke-linejoin: round; opacity: .75; }
+.gk-messung-punkt { fill: #fffdf6; stroke: #1b3c57; }
+.gk-messung-abschnitt { fill: #1b3c57; stroke: #fffdf6; paint-order: stroke; font-family: Georgia, serif; font-weight: 600; }
+.gk-messung-fremd path { fill: #c0741c2e; stroke: #c0741c; }
+.gk-messung-fremd .gk-messung-linie { stroke: #8a4f0c; }
+.gk-messung-fremd .gk-messung-punkt { stroke: #8a4f0c; }
+.gk-messung-fremd text { fill: #6b3c07; }
+.gk-messung-wer { font-weight: 600 !important; }
+
+.gk-zf-feld { fill-opacity: .26; stroke-opacity: .55; }
+.gk-zf-umriss { fill: currentColor; fill-opacity: .06; }
+.gk-zf-markiert .gk-zf-feld { fill-opacity: .38; }
+.gk-zf-geist { opacity: .75; }
+.gk-zf-griff { stroke: #fffdf6; }
+.gk-zf-griff.aktiv { cursor: pointer; }
+.gk-w-flaeche { cursor: crosshair; }
+
+.gk-flaechen-panel { width: 270px; }
+.gk-flaechen-formen { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; }
+.gk-flaechen-formen button { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 4px 2px; font-size: .72em; line-height: 1.15; border: 1px solid transparent; background: none; border-radius: 6px; }
+.gk-flaechen-formen button:hover { background: var(--akzent-hell); }
+.gk-flaechen-formen button.aktiv { border-color: var(--akzent); background: var(--akzent-hell); font-weight: 600; }
+.gk-flaechen-formen .gross { font-size: 1.6em; line-height: 26px; height: 26px; }
+.gk-ft-feld { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; }
+.gk-ft-feld input { width: 64px; }
+.gk-ft-feld button { padding: 1px 6px; font-size: .9em; }
+.gk-ft-feld button.aktiv { background: var(--akzent); color: var(--bg); border-color: var(--akzent); }
+.gk-flaechen-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.gk-flaechen-liste li { display: flex; align-items: stretch; gap: 3px; }
+.gk-flaechen-liste li.aktiv .gk-flaechen-eintrag { border-color: var(--akzent); background: var(--akzent-hell); }
+.gk-flaechen-eintrag { flex: 1; display: flex; align-items: center; gap: 6px; text-align: left; font-size: .85em; padding: 3px 6px; min-width: 0; }
+.gk-flaechen-weg { padding: 0 7px; }
+.gk-flaechen-punkt { width: 12px; height: 12px; border-radius: 50%; flex: none; box-shadow: 0 0 0 1px #0003; }
+.gk-zf-bearbeiten { display: flex; flex-direction: column; gap: 8px; }
+.gk-lineal-option { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; white-space: nowrap; }
+.gk-lese-leiste .gk-lineal-option { font-size: .75em; flex-direction: column; gap: 0; width: 36px; text-align: center; line-height: 1.1; }

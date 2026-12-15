@@ -1,5 +1,6 @@
 import type { Card, Dokument, Spieler, Welt } from './types';
 import type { Marken, MarkenAenderung } from './marken.mjs';
+import type { Flaeche } from './flaechen.mjs';
 import type { Vorlage } from './vorlagen';
 import type { EigenerTyp } from './eigeneTypen';
 import { TAB_ID } from './live';
@@ -123,6 +124,11 @@ export const api = {
   // Figuren-Schnellmenü (P3): Spieler ändern Zustände, Erschöpfung, Höhe, Haltung ihrer eigenen Figur (null = entfernen)
   markenAktion: (welt: string, aktion: { dok: string; id: string } & MarkenAenderung) =>
     call<{ ok: true; marke: Marken }>('PUT', `${w(welt)}/marken`, aktion),
+  // Zauberflächen (P4): Spieler setzen/ändern eigene Flächen oder entfernen sie (Server prüft)
+  flaecheAktion: (welt: string, aktion: { dok: string; flaeche: Flaeche } | { dok: string; loeschen: string }) =>
+    call<{ ok: true }>('PUT', `${w(welt)}/flaechen`, aktion),
+  // Lineal (P4): laufende Messung live zeigen (punkte = null: beendet); Spielleitung und Spieler
+  messung: (welt: string, m: { dok: string; punkte: [number, number][] | null; figur?: string }) => call<{ ok: true }>('PUT', `${w(welt)}/messung`, m),
   // Bibliothek (P13): Standard-Gegenstand als Karte anlegen; gleicher Gegenstand beim selben Besitzer erhöht die Anzahl.
   // Spieler: immer für die eigene Figur. Spielleitung: `spieler` (ID) oder `besitzer` (Kartenname), ohne = freie Karte.
   bibEinstellung: (welt: string) => call<BibEinstellung>('GET', `${w(welt)}/bibliothek`),

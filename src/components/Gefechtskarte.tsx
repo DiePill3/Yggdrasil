@@ -2,15 +2,16 @@
 // Palette → Setzen (rastet auf Feldmitte bzw. Wände/Türen auf Feldkanten ein), Drehen in 60°-Schritten, Skalieren,
 // Messen in ft, eigene Stempel hochladen, PNG-Export und „Den Spielern zeigen“; am Spieltisch mit `nurLesen`.
 // Sicht der Spielfiguren (N10): Figuren und Lichtquellen setzen, Nebel (sicht.ts), Spieler ziehen ihre eigene Figur.
+// Lineal und Zauberflächen (P4): Messen mit Wegpunkten (live für alle), Figur entlang des Wegs, Flächen in ft (GefechtsMessen.tsx).
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ChangeEvent, MouseEvent as RMouseEvent, PointerEvent as RPointerEvent } from 'react';
 import { flushSync } from 'react-dom';
 import type { Card, Dokument } from '../types';
 import type { Resolve } from '../links';
 import { alsDataUrl, api } from '../api';
-import { useLiveAbfrage } from '../live';
+import { useLive, useLiveAbfrage } from '../live';
 import { geheimPruefer, ohneNurDm, schwaerzen } from '../sichtbarkeit.mjs';
-import { abstand, FT_PRO_FELD, hexPfad, hexZuPixel, hexZuVersatz, imRaster, linie, naechsteKante, pixelZuHex } from '../hex';
+import { abstand, FT_PRO_FELD, hexGleich, hexPfad, hexZuPixel, hexZuVersatz, imRaster, naechsteKante, pixelZuHex } from '../hex';
 import type { Hex, Punkt } from '../hex';
 import {
   BOEDEN,
@@ -47,6 +48,11 @@ import type { MarkenAenderung } from '../marken.mjs';
 import { neuerKampf, ordnen, teilnehmerDazu, teilnehmerWeg, tpAenderung } from '../kampf';
 import type { KampfTeilnehmer } from '../kampf';
 import { charakterbogen } from '../dnd5e';
+import { FlaecheSvg, FlaechenPanel, MessungSvg } from './GefechtsMessen';
+import type { FlaechenVorgabe } from './GefechtsMessen';
+import { flaeche as flaecheBereinigen, flaechenNachRueckgaengig, FLAECHEN_FARBEN } from '../flaechen.mjs';
+import type { Flaeche } from '../flaechen.mjs';
+import { STANDARD_GROESSE, flaechenUrsprung, ftText, getroffeneFelder, wegAbschnitte, wegFelder, wegpunktDazu, winkelZu } from '../messen';
 import '../styles/gefechtskarte.css';
 import '../styles/sicht.css';
 
@@ -75,13 +81,18 @@ interface Props {
   onZug?: (z: GefechtsZug) => void;
 }
 
-type Werkzeug = 'auswahl' | 'hand' | 'messen' | 'setzen';
+type Werkzeug = 'auswahl' | 'hand' | 'messen' | 'setzen' | 'flaeche';
 type Sicht = { x: number; y: number; k: number };
 type Ding = 'stempel' | 'figur' | 'licht';
 type Zug =
   | { art: 'pan'; sx: number; sy: number; x0: number; y0: number }
   | { art: 'schieben'; ding: Ding; id: string; dx: number; dy: number; bewegt: boolean }
-  | { art: 'messen' };
+  | { art: 'messen' }
+  | { art: 'flaeche'; ursprung: Punkt; figur?: string; bewegt: boolean; winkel: number }
+  | { art: 'flaecheSchieben'; id: string; dx: number; dy: number; bewegt: boolean };
+/** Lineal (P4): feste Wegpunkte, Feld unter dem Zeiger, Art der Bedienung und ggf. mitgezogene Figur */
+type Lineal = { punkte: Hex[]; ende: Hex; modus: 'ziehen' | 'klicken'; figur?: string };
+const MAX_WEGPUNKTE = 60;
 
 /** Setz-Arten außer Stempeln: „figur“ und „licht:<LICHT_ARTEN-ID>“ */
 const FIGUR = 'figur';
@@ -109,11 +120,13 @@ async function alsDataUrlVon(url: string): Promise<string> {
   });
 }
 
-/** Rückgängig/Wiederholen: geänderte Marken (P3) neu stempeln, sonst hielte der Server sie für veraltet */
-const mitNeuenMarken = (d: GefechtsDaten, aktuell: GefechtsDaten): GefechtsDaten =>
-  d.marken === aktuell.marken ? d : { ...d, marken: markenNeuStempeln(d.marken, aktuell.marken, Date.now()) };
-
-const ftText = (felder: number) => `${(felder * FT_PRO_FELD).toLocaleString('de-DE')} ft`;
+/** Rückgängig/Wiederholen: geänderte Marken (P3) und Flächen (P4) neu stempeln, sonst hielte der Server sie für veraltet */
+function mitNeuenMarken(d: GefechtsDaten, aktuell: GefechtsDaten): GefechtsDaten {
+  const t = Date.now();
+  let n = d.marken === aktuell.marken ? d : { ...d, marken: markenNeuStempeln(d.marken, aktuell.marken, t) };
+  if (d.flaechen !== aktuell.flaechen || d.flaechenWeg !== aktuell.flaechenWeg) n = { ...n, ...flaechenNachRueckgaengig(d, aktuell, t) };
+  return n;
+}
 
 export default function Gefechtskarte(p: Props) {
   const [daten, setDaten] = useState<GefechtsDaten>(() => gefechtsDaten(p.dokument.daten));
@@ -126,7 +139,25 @@ export default function Gefechtskarte(p: Props) {
   const [einrasten, setEinrasten] = useState(true);
   const [maus, setMaus] = useState<Punkt | null>(null);
   const [alt, setAlt] = useState(false);
-  const [messung, setMessung] = useState<{ a: Hex; b: Hex } | null>(null);
+  const [lineal, setLineal] = useState<Lineal | null>(null);
+  const linealRef = useRef(lineal);
+  linealRef.current = lineal;
+  /** Lineal: Figur folgt dem gemessenen Weg */
+  const [linealFigur, setLinealFigur] = useState(true);
+  /** Messungen der anderen (live), Schlüssel = Tab */
+  const [fremde, setFremde] = useState<Record<string, { wer: string; punkte: Hex[]; t: number }>>({});
+  const [flaechenOffen, setFlaechenOffen] = useState(false);
+  const [flaecheId, setFlaecheId] = useState<string | null>(null);
+  const [flaechenGeist, setFlaechenGeist] = useState<{ ursprung: Punkt; figur?: string; winkel: number } | null>(null);
+  const [vorgabeFl, setVorgabeFl] = useState<FlaechenVorgabe>({
+    form: 'kegel',
+    groesse: { ...STANDARD_GROESSE },
+    breite: 5,
+    farbe: FLAECHEN_FARBEN[0],
+    anheften: true,
+    nurDm: false,
+    winkel: 30,
+  });
   const [einstellungen, setEinstellungen] = useState(false);
   const [laedt, setLaedt] = useState(false);
   const [exportDaten, setExportDaten] = useState<{ d: GefechtsDaten; nebel: boolean } | null>(null);
@@ -144,12 +175,16 @@ export default function Gefechtskarte(p: Props) {
   const dateiWahl = useRef<HTMLInputElement>(null);
   const zug = useRef<Zug | null>(null);
   const start = useRef<{ x: number; y: number } | null>(null);
+  /** Lineal (P4): Figur läuft gerade den gemessenen Weg ab */
+  const laeuft = useRef(false);
+  const laufUhr = useRef(0);
+  useEffect(() => () => window.clearTimeout(laufUhr.current), []);
 
   // ---------- Speichern, Lesemodus ----------
   const status = useAutoSpeichern(p.dokument, titel, daten, p.onSpeichern, p.nurLesen);
   useEffect(() => {
     // Während ein Spieler seine Figur zieht, nicht vom Abfrage-Takt zurücksetzen lassen
-    if (p.nurLesen && zug.current?.art !== 'schieben') setDaten(gefechtsDaten(p.dokument.daten));
+    if (p.nurLesen && zug.current?.art !== 'schieben' && zug.current?.art !== 'flaecheSchieben' && !laeuft.current) setDaten(gefechtsDaten(p.dokument.daten));
   }, [p.nurLesen, p.dokument.daten]);
 
   // ---------- Rückgängig ----------
@@ -348,28 +383,181 @@ export default function Gefechtskarte(p: Props) {
   const werkzeugWaehlen = (w: Werkzeug) => {
     setWerkzeug(w);
     if (w !== 'setzen') setSetzArt(null);
-    if (w !== 'messen') setMessung(null);
+    if (w !== 'messen') setLineal(null);
+    if (w !== 'flaeche') setFlaechenGeist(null);
+    else {
+      setFlaechenOffen(true);
+      setAuswahl(null);
+      setEinstellungen(false);
+      setSichtPanel(false);
+    }
   };
   const artWaehlen = (art: string) => {
     if (setzArt === art) return werkzeugWaehlen('auswahl');
     setSetzArt(art);
     setWerkzeug('setzen');
     setAuswahl(null);
-    setMessung(null);
+    setLineal(null);
     setVorgabe((v) => ({ ...v, drehung: 0 }));
   };
+
+  // ---------- Lineal (P4) ----------
+  const spielerModusFrueh = !!p.nurLesen && !!p.spielerId;
+  /** Darf diese Ansicht die Figur bewegen? Spielleitung jede, Spieler nur die eigene */
+  const darfZiehen = (f: GkFigur | undefined): f is GkFigur => !!f && (!p.nurLesen || (spielerModusFrueh && !!p.onZug && f.spieler === p.spielerId));
+  /** Figur läuft Feld für Feld den Weg ab; Spieler melden am Ende die neue Lage */
+  const wegLaufen = (id: string, felder: Hex[]) => {
+    if (felder.length < 2) return;
+    window.clearTimeout(laufUhr.current);
+    if (!p.nurLesen) merken();
+    laeuft.current = true;
+    let i = 1;
+    const schritt = () => {
+      const m = hexZuPixel(felder[i], LAYOUT);
+      const lage = { x: r1(m.x), y: r1(m.y) };
+      setDaten((d) => ({ ...d, figuren: d.figuren.map((f) => (f.id === id ? { ...f, ...lage, t: Date.now() } : f)) }));
+      i++;
+      if (i < felder.length) laufUhr.current = window.setTimeout(schritt, 90);
+      else {
+        laeuft.current = false;
+        if (p.nurLesen && p.onZug) p.onZug({ figur: { id, ...lage } });
+      }
+    };
+    schritt();
+  };
+  const linealBeenden = () => {
+    const l = linealRef.current;
+    if (!l) return;
+    setLineal(null);
+    if (l.figur && linealFigur) wegLaufen(l.figur, wegFelder(wegpunktDazu(l.punkte, l.ende)));
+  };
+  const wegpunktSetzen = () =>
+    setLineal((l) => (l && l.punkte.length < MAX_WEGPUNKTE ? { ...l, punkte: wegpunktDazu(l.punkte, l.ende) } : l));
+  /** Tasten während einer Messung: Leertaste = Wegpunkt, Enter = fertig, Esc = abbrechen */
+  const linealTaste = (e: KeyboardEvent) => {
+    if (!linealRef.current) return false;
+    if (e.key === 'Escape') setLineal(null);
+    else if (e.key === ' ') wegpunktSetzen();
+    else if (e.key === 'Enter') linealBeenden();
+    else return false;
+    e.preventDefault();
+    return true;
+  };
+  // Live (P1-Ereignisse): eigene Messung an alle anderen, höchstens etwa zehnmal je Sekunde
+  const kannSenden = !p.nurLesen || (spielerModusFrueh && !!p.onZug);
+  const senden = useRef({ letzte: 0, uhr: 0, aktiv: false, aus: false });
+  useEffect(() => {
+    const s = senden.current;
+    if (!kannSenden || s.aus || (!lineal && !s.aktiv)) return;
+    s.aktiv = !!lineal;
+    const nutz = lineal
+      ? { dok: p.dokument.id, punkte: wegpunktDazu(lineal.punkte, lineal.ende).map((h): [number, number] => [h.q, h.r]), ...(lineal.figur && linealFigur ? { figur: lineal.figur } : {}) }
+      : { dok: p.dokument.id, punkte: null };
+    const los = () => {
+      s.letzte = Date.now();
+      api.messung(p.welt, nutz).catch(() => {
+        s.aus = true; // z. B. Karte liegt nicht (mehr) auf dem Spieltisch – nicht weiter versuchen
+      });
+    };
+    window.clearTimeout(s.uhr);
+    const warte = lineal ? Math.max(0, 100 - (Date.now() - s.letzte)) : 0;
+    if (warte === 0) los();
+    else s.uhr = window.setTimeout(los, warte);
+  }, [lineal, linealFigur, kannSenden, p.welt, p.dokument.id]);
+  useEffect(
+    () => () => {
+      const s = senden.current;
+      window.clearTimeout(s.uhr);
+      if (s.aktiv && !s.aus) api.messung(p.welt, { dok: p.dokument.id, punkte: null }).catch(() => {});
+    },
+    [p.welt, p.dokument.id],
+  );
+  // Messungen der anderen empfangen; ohne Nachricht verschwinden sie nach 20 s
+  useLive(p.welt, (e) => {
+    if (e.art !== 'messung' || e.dok !== p.dokument.id) return;
+    const schluessel = e.quelle ?? e.wer ?? '?';
+    setFremde((m) => {
+      const n = { ...m };
+      if (!e.punkte) delete n[schluessel];
+      else n[schluessel] = { wer: e.wer ?? '?', punkte: e.punkte.map(([q, r]) => ({ q, r })), t: Date.now() };
+      return n;
+    });
+  });
+  const fremdeDa = Object.keys(fremde).length > 0;
+  useEffect(() => {
+    if (!fremdeDa) return;
+    const uhr = window.setInterval(() => {
+      const grenze = Date.now() - 20000;
+      setFremde((m) => (Object.values(m).some((x) => x.t < grenze) ? Object.fromEntries(Object.entries(m).filter(([, x]) => x.t >= grenze)) : m));
+    }, 5000);
+    return () => window.clearInterval(uhr);
+  }, [fremdeDa]);
+
+  // ---------- Zauberflächen (P4) ----------
+  const flaechenSpieler = spielerModusFrueh && !!p.onZug;
+  /** Spielleitung: alle Flächen; Spieler: eigene */
+  const darfFlaeche = (f: Flaeche) => !p.nurLesen || (flaechenSpieler && f.von === p.spielerId);
+  const darfFlaechenSetzen = !p.nurLesen || flaechenSpieler;
+  /** Setzen oder ändern: Spielleitung mit Rückgängig-Schritt, Spieler über den Server */
+  const flaecheSpeichern = (roh: Flaeche) => {
+    const neu = flaecheBereinigen({ ...roh, t: Date.now(), ...(p.nurLesen ? { von: p.spielerId } : {}) });
+    if (!neu) return;
+    const einsetzen = (d: GefechtsDaten): GefechtsDaten => ({
+      ...d,
+      flaechen: d.flaechen.some((x) => x.id === neu.id) ? d.flaechen.map((x) => (x.id === neu.id ? neu : x)) : [...d.flaechen, neu],
+    });
+    if (!p.nurLesen) return aendern(einsetzen);
+    if (!flaechenSpieler) return;
+    setDaten(einsetzen);
+    api.flaecheAktion(p.welt, { dok: p.dokument.id, flaeche: neu }).catch(p.onFehler);
+  };
+  const flaecheAendern = (id: string, a: Partial<Flaeche>) => {
+    const f = datenRef.current.flaechen.find((x) => x.id === id);
+    if (f && darfFlaeche(f)) flaecheSpeichern({ ...f, ...a });
+  };
+  const flaecheEntfernen = (id: string) => {
+    const f = datenRef.current.flaechen.find((x) => x.id === id);
+    if (!f || !darfFlaeche(f)) return;
+    if (flaecheId === id) setFlaecheId(null);
+    const weg = (d: GefechtsDaten): GefechtsDaten => ({ ...d, flaechen: d.flaechen.filter((x) => x.id !== id), flaechenWeg: { ...d.flaechenWeg, [id]: Date.now() } });
+    if (!p.nurLesen) return aendern(weg);
+    setDaten(weg);
+    api.flaecheAktion(p.welt, { dok: p.dokument.id, loeschen: id }).catch(p.onFehler);
+  };
+  /** Ziele zum Anheften: Spielleitung = Figuren und Gegner-Marker, Spieler = eigene Figuren */
+  const anheftZiele = useMemo(
+    () =>
+      p.nurLesen
+        ? daten.figuren.filter((f) => flaechenSpieler && f.spieler === p.spielerId).map((f) => ({ id: f.id, name: f.name }))
+        : [
+            ...daten.figuren.map((f) => ({ id: f.id, name: f.name })),
+            ...daten.stempel.filter((s) => istGegnerMarker(s.art)).map((s) => ({ id: s.id, name: stempelName(s, daten.eigene) })),
+          ],
+    [p.nurLesen, p.spielerId, flaechenSpieler, daten.figuren, daten.stempel, daten.eigene],
+  );
+  const dingeLage = useMemo(() => [...daten.figuren, ...daten.stempel], [daten.figuren, daten.stempel]);
+  const flaechenAnzeige = useMemo(
+    () =>
+      daten.flaechen.map((f) => {
+        const u = flaechenUrsprung(f, dingeLage);
+        return { f, u, felder: getroffeneFelder(f, u, LAYOUT, { breite: daten.breite, hoehe: daten.hoehe }) };
+      }),
+    [daten.flaechen, dingeLage, daten.breite, daten.hoehe],
+  );
+  const gewaehlteFlaeche = daten.flaechen.find((f) => f.id === flaecheId && darfFlaeche(f)) ?? null;
 
   // Tastatur
   useEffect(() => {
     const hoch = (e: KeyboardEvent) => e.key === 'Alt' && setAlt(false);
     const taste = (e: KeyboardEvent) => {
-      if (p.nurLesen) {
-        if (e.key === 'Escape') setMessung(null);
-        return;
-      }
       const ziel = e.target as HTMLElement;
       if (ziel.closest('input, textarea, select, [contenteditable]')) {
         if (e.key === 'Escape') ziel.blur();
+        return;
+      }
+      if (linealTaste(e)) return;
+      if (p.nurLesen) {
+        if (e.key === 'Escape') setFlaecheId(null);
         return;
       }
       if (e.key === 'Alt') {
@@ -392,7 +580,8 @@ export default function Gefechtskarte(p: Props) {
         return;
       } else if (e.key === 'Delete' || e.key === 'Backspace') {
         e.preventDefault();
-        entfernen();
+        if (flaecheId) flaecheEntfernen(flaecheId);
+        else entfernen();
       } else if (e.key === 'r' || e.key === 'R') {
         drehen(e.shiftKey ? -60 : 60);
       } else if (e.key === '+' || e.key === '=') {
@@ -400,8 +589,11 @@ export default function Gefechtskarte(p: Props) {
       } else if (e.key === '-') {
         skalieren(-1);
       } else if (e.key === 'Escape') {
-        if (werkzeug === 'setzen' || werkzeug === 'messen') werkzeugWaehlen('auswahl');
+        if (flaecheId) setFlaecheId(null);
+        else if (werkzeug === 'setzen' || werkzeug === 'messen' || werkzeug === 'flaeche') werkzeugWaehlen('auswahl');
         else setAuswahl(null);
+      } else if (e.key === 'f' || e.key === 'F') {
+        werkzeugWaehlen('flaeche');
       } else if (e.key === 'm' || e.key === 'M') {
         werkzeugWaehlen('messen');
       } else if (e.key === 'h' || e.key === 'H') {
@@ -430,9 +622,20 @@ export default function Gefechtskarte(p: Props) {
     const ziel = e.target as Element;
     const figurId = ziel.closest('[data-figur]')?.getAttribute('data-figur');
     const figur = figurId ? daten.figuren.find((f) => f.id === figurId) : undefined;
+    const griffId = ziel.closest('[data-flaeche]')?.getAttribute('data-flaeche');
+    const griff = griffId ? daten.flaechen.find((f) => f.id === griffId && darfFlaeche(f)) : undefined;
+    /** Fläche am Griff wählen und verschieben (löst sie von einer Figur) */
+    const flaecheGreifen = (f: Flaeche) => {
+      setFlaecheId(f.id);
+      setFlaechenOffen(true);
+      setAuswahl(null);
+      setEinstellungen(false);
+      setSichtPanel(false);
+      zug.current = { art: 'flaecheSchieben', id: f.id, dx: pt.x - f.x, dy: pt.y - f.y, bewegt: false };
+    };
     // Spieltisch: Spieler ziehen nur ihre eigene Figur (der Server prüft das noch einmal)
     if (p.nurLesen) {
-      if (e.button === 0 && werkzeug !== 'messen' && figur && p.spielerId && figur.spieler === p.spielerId && p.onZug) {
+      if (e.button === 0 && werkzeug !== 'messen' && werkzeug !== 'flaeche' && figur && p.spielerId && figur.spieler === p.spielerId && p.onZug) {
         zug.current = { art: 'schieben', ding: 'figur', id: figur.id, dx: pt.x - figur.x, dy: pt.y - figur.y, bewegt: false };
         return;
       }
@@ -442,12 +645,37 @@ export default function Gefechtskarte(p: Props) {
       setzen(pt);
       return;
     }
+    if (werkzeug === 'flaeche' && e.button === 0) {
+      if (griff) return flaecheGreifen(griff);
+      if (!darfFlaechenSetzen) return;
+      // Ursprung: angeheftet an die Figur (bzw. den Gegner-Marker) unter dem Zeiger, sonst Feldmitte
+      const stempelId = ziel.closest('[data-stempel]')?.getAttribute('data-stempel');
+      const anker = vorgabeFl.anheften
+        ? anheftZiele.find((z) => z.id === figur?.id || (!p.nurLesen && z.id === stempelId))
+        : undefined;
+      const lage = anker ? dingeLage.find((d) => d.id === anker.id) : undefined;
+      const ursprung = lage ? { x: lage.x, y: lage.y } : mitteLage(pt);
+      zug.current = { art: 'flaeche', ursprung, ...(lage ? { figur: lage.id } : {}), bewegt: false, winkel: vorgabeFl.winkel };
+      setFlaechenGeist({ ursprung, ...(lage ? { figur: lage.id } : {}), winkel: vorgabeFl.winkel });
+      setFlaecheId(null);
+      return;
+    }
     if (werkzeug === 'messen') {
       const h = pixelZuHex(pt, LAYOUT);
-      setMessung({ a: h, b: h });
+      const l = linealRef.current;
+      if (l && l.modus === 'klicken') {
+        // Klick = Wegpunkt; Klick aufs letzte Feld (oder Doppelklick) beendet
+        if (hexGleich(h, l.punkte[l.punkte.length - 1])) linealBeenden();
+        else setLineal({ ...l, punkte: l.punkte.length < MAX_WEGPUNKTE ? wegpunktDazu(l.punkte, h) : l.punkte, ende: h });
+        return;
+      }
+      const mitFigur = linealFigur && darfZiehen(figur) ? figur : undefined;
+      const anfang = mitFigur ? pixelZuHex(mitFigur, LAYOUT) : h;
+      setLineal({ punkte: [anfang], ende: h, modus: 'ziehen', ...(mitFigur ? { figur: mitFigur.id } : {}) });
       zug.current = { art: 'messen' };
       return;
     }
+    if (griff && werkzeug === 'auswahl' && !p.nurLesen) return flaecheGreifen(griff);
     // Auswahl: Figur, Licht oder Stempel getroffen?
     if (figur) {
       setAuswahl(figur.id);
@@ -475,13 +703,31 @@ export default function Gefechtskarte(p: Props) {
   const bewegen = (e: RPointerEvent<SVGSVGElement>) => {
     const pt = weltPunkt(e.clientX, e.clientY);
     setMaus(pt);
+    if (linealRef.current && werkzeug === 'messen') {
+      const h = pixelZuHex(pt, LAYOUT);
+      setLineal((l) => (l && !hexGleich(l.ende, h) ? { ...l, ende: h } : l));
+    }
     const z = zug.current;
     if (!z) return;
+    const s0 = start.current;
+    const weg = !!s0 && Math.hypot(e.clientX - s0.x, e.clientY - s0.y) >= KLICK_TOLERANZ;
     if (z.art === 'pan') {
       setSicht((s) => ({ ...s, x: z.x0 + e.clientX - z.sx, y: z.y0 + e.clientY - z.sy }));
-    } else if (z.art === 'messen') {
-      const h = pixelZuHex(pt, LAYOUT);
-      setMessung((m) => (m && (m.b.q !== h.q || m.b.r !== h.r) ? { ...m, b: h } : m));
+    } else if (z.art === 'flaeche') {
+      if (!z.bewegt && !weg) return;
+      z.bewegt = true;
+      z.winkel = winkelZu(z.ursprung, pt, alt ? 0 : 30);
+      const winkel = z.winkel;
+      setFlaechenGeist((g) => (g && g.winkel !== winkel ? { ...g, winkel } : g));
+    } else if (z.art === 'flaecheSchieben') {
+      if (!z.bewegt) {
+        if (!weg) return;
+        z.bewegt = true;
+        if (!p.nurLesen) merken();
+      }
+      const lage = mitteLage({ x: pt.x - z.dx, y: pt.y - z.dy });
+      const t = Date.now();
+      setDaten((d) => ({ ...d, flaechen: d.flaechen.map((f) => (f.id === z.id ? (flaecheBereinigen({ ...f, ...lage, figur: undefined, t }) ?? f) : f)) }));
     } else if (z.art === 'schieben') {
       const s0 = start.current;
       if (!z.bewegt) {
@@ -508,6 +754,39 @@ export default function Gefechtskarte(p: Props) {
     const z = zug.current;
     zug.current = null;
     start.current = null;
+    if (z?.art === 'messen') {
+      // Gezogen: Messung endet beim Loslassen; nur geklickt: weiter mit Klick-Wegpunkten
+      const l = linealRef.current;
+      if (l && l.modus === 'ziehen') {
+        if (l.punkte.length > 1 || !hexGleich(l.punkte[0], l.ende)) linealBeenden();
+        else setLineal({ ...l, modus: 'klicken' });
+      }
+      return;
+    }
+    if (z?.art === 'flaeche') {
+      const form = vorgabeFl.form;
+      const winkel = z.bewegt ? z.winkel : vorgabeFl.winkel;
+      setVorgabeFl((v) => ({ ...v, winkel }));
+      setFlaechenGeist(null);
+      flaecheSpeichern({
+        id: neueId(),
+        form,
+        x: r1(z.ursprung.x),
+        y: r1(z.ursprung.y),
+        winkel,
+        groesse: vorgabeFl.groesse[form],
+        ...(form === 'linie' ? { breite: vorgabeFl.breite } : {}),
+        farbe: vorgabeFl.farbe,
+        ...(z.figur ? { figur: z.figur } : {}),
+        ...(!p.nurLesen && vorgabeFl.nurDm ? { nurDm: true } : {}),
+      });
+      return;
+    }
+    if (z?.art === 'flaecheSchieben') {
+      const f = datenRef.current.flaechen.find((x) => x.id === z.id);
+      if (z.bewegt && f && p.nurLesen && flaechenSpieler) api.flaecheAktion(p.welt, { dok: p.dokument.id, flaeche: f }).catch(p.onFehler);
+      return;
+    }
     if (p.nurLesen && z?.art === 'schieben' && z.bewegt && p.onZug) {
       const f = datenRef.current.figuren.find((x) => x.id === z.id);
       if (f) p.onZug({ figur: { id: f.id, x: f.x, y: f.y } });
@@ -695,7 +974,7 @@ export default function Gefechtskarte(p: Props) {
       }
     },
     (e) => e.art === 'figur' && e.dok === p.dokument.id,
-    { aktiv: mitSpielerFiguren, sofort: false },
+    { aktiv: mitSpielerFiguren || spielerListe.length > 0, sofort: false },
   );
 
   // ---------- Kampfleiste (P2) ----------
@@ -903,9 +1182,18 @@ export default function Gefechtskarte(p: Props) {
     );
   };
 
-  const messFelder = messung ? linie(messung.a, messung.b) : [];
-  const messAbstand = messung ? abstand(messung.a, messung.b) : 0;
-  const messZiel = messung ? hexZuPixel(messung.b, LAYOUT) : null;
+  const linealWeg = lineal ? wegpunktDazu(lineal.punkte, lineal.ende) : [];
+  const linealMass = wegAbschnitte(linealWeg);
+  /** Vorschau einer neuen Fläche: beim Ziehen die gezogene, sonst am Zeiger */
+  const flaechenVorschau = (() => {
+    if (werkzeug !== 'flaeche' || !darfFlaechenSetzen) return null;
+    const g = flaechenGeist ?? (maus && !zug.current ? { ursprung: mitteLage(maus), winkel: vorgabeFl.winkel } : null);
+    if (!g) return null;
+    const f = { id: 'geist', form: vorgabeFl.form, winkel: g.winkel, groesse: vorgabeFl.groesse[vorgabeFl.form], breite: vorgabeFl.breite, farbe: vorgabeFl.farbe };
+    return <FlaecheSvg f={f} ursprung={g.ursprung} felder={getroffeneFelder(f, g.ursprung, LAYOUT, { breite: daten.breite, hoehe: daten.hoehe })} inv={inv} geist />;
+  })();
+  const flaechenSichtbar = flaechenOffen && (p.nurLesen ? flaechenSpieler : !einstellungen && !sichtPanel && !gewaehlteFigur && !gewaehltesLicht && !gewaehlt);
+  const kannFigurZiehen = !p.nurLesen || (flaechenSpieler && daten.figuren.some((f) => f.spieler === p.spielerId));
   const vonAuswahl = gewaehlt && mausFeld && werkzeug === 'auswahl' && !zug.current ? abstand(pixelZuHex(gewaehlt, LAYOUT), mausFeld) : null;
 
   const palettenArt = setzArt ? (stempelArt(setzArt) ?? null) : null;
@@ -980,7 +1268,12 @@ export default function Gefechtskarte(p: Props) {
           onPointerLeave={() => setMaus(null)}
           onDoubleClick={doppelklick}
           onContextMenu={(e) => {
-            if (werkzeug === 'setzen') {
+            if (werkzeug === 'messen' && linealRef.current) {
+              e.preventDefault();
+              wegpunktSetzen();
+            } else if (werkzeug === 'flaeche') {
+              e.preventDefault();
+            } else if (werkzeug === 'setzen') {
               e.preventDefault();
               werkzeugWaehlen('auswahl');
             } else kontextMenue(e);
@@ -1000,6 +1293,18 @@ export default function Gefechtskarte(p: Props) {
             {sichtbareLichter.map((l) => (
               <LichtSvg key={l.id} l={l} markiert={!p.nurLesen && l.id === auswahl} />
             ))}
+            {flaechenAnzeige.map(({ f, u, felder }) => (
+              <FlaecheSvg
+                key={f.id}
+                f={f}
+                ursprung={u}
+                felder={felder}
+                inv={inv}
+                markiert={f.id === flaecheId}
+                griff={(werkzeug === 'flaeche' || (!p.nurLesen && werkzeug === 'auswahl')) && darfFlaeche(f)}
+              />
+            ))}
+            {flaechenVorschau}
             {blick && erkundet && <NebelSvg breite={daten.breite} hoehe={daten.hoehe} sicht={blick} erkundet={erkundet} />}
             {sichtbareFiguren.map((f) => (
               <FigurSvg
@@ -1018,18 +1323,10 @@ export default function Gefechtskarte(p: Props) {
               </g>
             )}
             {gewaehlt && ebeneSichtbar(gewaehlt.ebene) && !p.nurLesen && auswahlRahmen(gewaehlt)}
-            {messFelder.length > 0 && (
-              <g pointerEvents="none" className="gk-messung">
-                {messFelder.map((h) => (
-                  <path key={h.q + ',' + h.r} d={hexPfad(h, LAYOUT)} />
-                ))}
-                {messZiel && (
-                  <text x={messZiel.x} y={messZiel.y - 18 * inv} fontSize={15 * inv} textAnchor="middle" strokeWidth={3 * inv}>
-                    {ftText(messAbstand)}
-                  </text>
-                )}
-              </g>
-            )}
+            {Object.entries(fremde).map(([k, m]) => (
+              <MessungSvg key={k} punkte={m.punkte} inv={inv} fremd wer={m.wer} />
+            ))}
+            {lineal && <MessungSvg punkte={linealWeg} inv={inv} />}
             {geist}
           </g>
         </svg>
@@ -1049,8 +1346,11 @@ export default function Gefechtskarte(p: Props) {
               <button className={werkzeug === 'hand' ? 'aktiv' : ''} onClick={() => werkzeugWaehlen('hand')} title="Ansicht verschieben (H)">
                 ✋
               </button>
-              <button className={werkzeug === 'messen' ? 'aktiv' : ''} onClick={() => werkzeugWaehlen('messen')} title="Entfernung in ft messen (M)">
+              <button className={werkzeug === 'messen' ? 'aktiv' : ''} onClick={() => werkzeugWaehlen('messen')} title="Entfernung in ft messen, mit Wegpunkten (M)">
                 📏
+              </button>
+              <button className={werkzeug === 'flaeche' ? 'aktiv' : ''} onClick={() => werkzeugWaehlen('flaeche')} title="Zauberflächen: Kegel, Kugel, Linie, Würfel (F)">
+                ✨
               </button>
               <label className="gk-einrasten" title="Stempel rasten auf Feldmitten bzw. Wände und Türen auf Feldkanten ein. Alt gedrückt halten = frei setzen.">
                 <input type="checkbox" checked={einrasten} onChange={(e) => setEinrasten(e.target.checked)} /> Einrasten
@@ -1125,16 +1425,38 @@ export default function Gefechtskarte(p: Props) {
             )}
           </div>
         )}
-        {werkzeug === 'messen' && !messung && <div className="baum-hinweis gk-hinweis">Von einem Feld zum anderen ziehen, um die Entfernung zu messen.</div>}
+        {werkzeug === 'messen' && (
+          <div className="baum-hinweis gk-hinweis">
+            {!lineal
+              ? 'Ziehen misst die Strecke · einfacher Klick startet eine Messung mit Wegpunkten'
+              : lineal.modus === 'ziehen'
+                ? 'Leertaste oder Rechtsklick: Wegpunkt · Loslassen beendet · Esc bricht ab'
+                : 'Klick: Wegpunkt · Klick aufs letzte Feld oder Enter beendet · Esc bricht ab'}
+            {kannFigurZiehen && (
+              <label className="gk-lineal-option" title={p.nurLesen ? 'Messung an deiner Figur beginnen: sie läuft den Weg danach ab' : 'Messung an einer Figur beginnen: sie läuft den Weg danach ab'}>
+                <input type="checkbox" checked={linealFigur} onChange={(e) => setLinealFigur(e.target.checked)} /> Figur entlang des Wegs ziehen
+              </label>
+            )}
+          </div>
+        )}
 
         {p.nurLesen && (
           <div className="gk-lese-leiste">
             <button className={werkzeug === 'hand' ? 'aktiv' : ''} onClick={() => werkzeugWaehlen('hand')} title="Ansicht verschieben">
               ✋
             </button>
-            <button className={werkzeug === 'messen' ? 'aktiv' : ''} onClick={() => werkzeugWaehlen('messen')} title="Entfernung in ft messen">
+            <button className={werkzeug === 'messen' ? 'aktiv' : ''} onClick={() => werkzeugWaehlen('messen')} title="Entfernung in ft messen, mit Wegpunkten">
               📏
             </button>
+            {flaechenSpieler && (
+              <button
+                className={werkzeug === 'flaeche' ? 'aktiv' : ''}
+                onClick={() => werkzeugWaehlen(werkzeug === 'flaeche' ? 'hand' : 'flaeche')}
+                title="Zauberflächen setzen: Kegel, Kugel, Linie, Würfel"
+              >
+                ✨
+              </button>
+            )}
             {spielerModus && daten.figuren.some((f) => f.spieler === p.spielerId) && <span className="gk-lese-tipp">Eigene Figur ziehen, um sie zu bewegen</span>}
           </div>
         )}
@@ -1142,7 +1464,8 @@ export default function Gefechtskarte(p: Props) {
         <div className="gk-info">
           {feldInfo ? `Feld ${feldInfo.spalte + 1}/${feldInfo.zeile + 1}` : `${daten.breite} × ${daten.hoehe} Felder`}
           {' · 1 Feld = 5 ft'}
-          {messung && ` · Messung: ${ftText(messAbstand)} (${messAbstand} ${messAbstand === 1 ? 'Feld' : 'Felder'})`}
+          {lineal &&
+            ` · Weg: ${ftText(linealMass.gesamt)} (${linealMass.gesamt} ${linealMass.gesamt === 1 ? 'Feld' : 'Felder'}${linealMass.abschnitte.length > 1 ? `, ${linealMass.abschnitte.length} Abschnitte` : ''})`}
           {vonAuswahl !== null && ` · vom gewählten Stempel: ${ftText(vonAuswahl)}`}
         </div>
         <div className="gk-zoom">
@@ -1166,7 +1489,7 @@ export default function Gefechtskarte(p: Props) {
           spielerId={p.spielerId}
           offen={kampfOffen}
           setOffen={setKampfOffen}
-          neben={!p.nurLesen && (einstellungen || sichtPanel || !!gewaehlteFigur || !!gewaehltesLicht || !!gewaehlt)}
+          neben={flaechenSichtbar || (!p.nurLesen && (einstellungen || sichtPanel || !!gewaehlteFigur || !!gewaehltesLicht || !!gewaehlt))}
           zentrieren={zentrieren}
           setZentrieren={setZentrieren}
           kampfAendern={p.nurLesen ? undefined : kampfAendern}
@@ -1179,6 +1502,26 @@ export default function Gefechtskarte(p: Props) {
             if (!p.nurLesen) setAuswahl(id);
           }}
         />
+        {flaechenSichtbar && (
+          <FlaechenPanel
+            dm={!p.nurLesen}
+            vorgabe={vorgabeFl}
+            setVorgabe={setVorgabeFl}
+            flaechen={daten.flaechen.filter(darfFlaeche)}
+            fremdeAnzahl={daten.flaechen.filter((f) => !darfFlaeche(f)).length}
+            gewaehlt={gewaehlteFlaeche}
+            onWaehlen={setFlaecheId}
+            onAendern={flaecheAendern}
+            onEntfernen={flaecheEntfernen}
+            ziele={anheftZiele}
+            spielerName={(id) => spielerListe.find((x) => x.id === id)?.name ?? 'Spieler'}
+            onSchliessen={() => {
+              setFlaechenOffen(false);
+              setFlaecheId(null);
+              if (werkzeug === 'flaeche') werkzeugWaehlen(p.nurLesen ? 'hand' : 'auswahl');
+            }}
+          />
+        )}
         {menue && (
           <FigurMenue
             x={menue.x}

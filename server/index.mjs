@@ -35,7 +35,7 @@ import { zugangLaden, zugangRoute, sitzung } from './zugang.mjs';
 import { spielerListe, spielerSpeichern, spielerLoeschen, spielerAnfrage, spielerUmziehen } from './spieler.mjs';
 import { wuerfeRoute } from './wuerfe.mjs';
 import { gefechtVorSpeichern } from './gefecht.mjs';
-import { ereignisseRoute, aenderungMelden, tischMelden, weltMelden } from './ereignisse.mjs';
+import { ereignisseRoute, aenderungMelden, tischMelden, weltMelden, messungMelden } from './ereignisse.mjs';
 import { bibliothekRoute } from './bibliothek.mjs';
 import { musikRoute } from './musik.mjs';
 import { fuerSpielerVerborgen } from '../src/sichtbarkeit.mjs';
@@ -231,6 +231,9 @@ async function handleApi(req, res, url) {
       await tischMelden(req, world);
       return send(res, 200, ergebnis);
     }
+  } else if (sub === 'messung' && req.method === 'PUT') {
+    messungMelden(req, world, await readBody(req), { wer: 'Spielleitung', spieler: false }); // Lineal (P4), nur live
+    return send(res, 200, { ok: true });
   } else if (sub === 'wuerfe') {
     return wuerfeRoute(req, res, world, wer, { send, readBody }); // Wurfprotokoll (N5.d)
   } else if (sub === 'bibliothek') {
