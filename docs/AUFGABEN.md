@@ -24,7 +24,7 @@ Paare, die sich keine Dateien teilen: P10 · P2+P7 · P3+P9 · P4+P11 · P5 · P
 - **P5 Zeigen und Herholen (S, nach P1).** Langer Klick = Ping für alle; DM „Alle hierher“ zieht alle Ansichten auf eine Stelle.
 - **P6 Wurfkarten (M, nach P1/P2).** Angriffe und Zauber aus dem 5e-Bogen/Wertblock erzeugen Karten im Wurfprotokoll (Treffer, Schaden, Rettungswurf) mit „Schaden auf Ziel anwenden“.
 - **P7 Sitzungszentrale (M).** Sitzungen planen (Karten-Vorlage „Sitzung“ ausbauen), nach der Sitzung Rückblick schreiben; Spieler blättern die Rückblicke als Buch am Spieltisch; „Was die Gruppe weiß“ = freigegebene Karten nach Sitzung.
-- **P8 Bestiarium und Zauber (M–L).** Bibliothek mit SRD-5.1-Inhalten (CC BY 4.0, Quelle nennen), Suche/Filter, auf die Gefechtskarte ziehen = Gegner mit Wertblock; eigene Kopien als Homebrew.
+- **P8 Bestiarium und Zauber (M–L).** Bibliothek mit SRD-5.2.1-Inhalten auf Deutsch wie P13 (CC BY 4.0, Quelle nennen, englischer Name als Alias), Suche/Filter, auf die Gefechtskarte ziehen = Gegner mit Wertblock; eigene Kopien als Homebrew.
 - **P9 Musik und Geräusche (S–M).** DM-Wiedergabeliste aus eigenen Audiodateien (`.audio`), läuft bei Spielern mit; Lautstärke je Spieler; optional Geräuschquelle auf der Karte mit Reichweite.
 - **P10 Zufallstabellen (S).** Neues Werkzeug: gewichtete Tabellen (Beute, Begegnungen, Namen), verschachtelbar, Ergebnis ins Wurfprotokoll, als Block in Karten.
 - **P11 Versionsverlauf und Spoiler (M).** Jede Speicherung einer Karte als Version (begrenzt), Vergleich und Wiederherstellen; Block `:::spoiler` erscheint bei Spielern unscharf und wird per Klick aufgedeckt.
