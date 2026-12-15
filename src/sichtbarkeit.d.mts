@@ -11,6 +11,10 @@ export function zerlege(md: string): Abschnitt[];
 export function zusammen(abschnitte: Abschnitt[]): string;
 
 export function istVerborgen(meta: Meta | undefined): boolean;
+export function eigenschaftWert(meta: Meta | undefined, name: string): string | string[] | undefined;
+export function istSitzung(meta: Meta | undefined): boolean;
+export function istGeplanteSitzung(meta: Meta | undefined): boolean;
+export function fuerSpielerVerborgen(meta: Meta | undefined): boolean;
 export function gmListe(meta: Meta | undefined): string[];
 export function istGmAbschnitt(meta: Meta, titel: string): boolean;
 export function oeffentlicheAbschnitte(card: Card): Abschnitt[];

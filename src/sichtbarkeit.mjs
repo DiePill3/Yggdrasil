@@ -39,6 +39,30 @@ export const zusammen = (abschnitte) =>
 /** Karte ist vor Mitspielern verborgen (`meta.verborgen`). */
 export const istVerborgen = (meta) => meta?.verborgen === true;
 
+// ---------- Sitzungen (P7) ----------
+
+/** Wert einer Eigenschaft (nach Name, ohne Groß/Klein); fehlt sie, undefined. */
+export function eigenschaftWert(meta, name) {
+  const e = (Array.isArray(meta?.eigenschaften) ? meta.eigenschaften : []).find((x) => norm(x?.name) === norm(name));
+  return e ? (e.wert ?? '') : undefined;
+}
+
+/** Sitzungskarte: Typ Ereignis, Untertyp „Sitzung“. */
+export const istSitzung = (meta) => meta?.typ === 'ereignis' && norm(meta?.untertyp) === 'sitzung';
+
+/**
+ * Geplante Sitzung: Sitzungskarte mit Eigenschaft „Status“, die nicht „Gespielt“ ist (auch leer).
+ * Ältere Sitzungskarten ohne „Status“ bleiben, wie sie waren.
+ */
+export function istGeplanteSitzung(meta) {
+  if (!istSitzung(meta)) return false;
+  const status = eigenschaftWert(meta, 'Status');
+  return status !== undefined && norm(Array.isArray(status) ? status[0] : status) !== 'gespielt';
+}
+
+/** Mitspieler sehen die Karte nicht: verborgen oder eine geplante Sitzung. */
+export const fuerSpielerVerborgen = (meta) => istVerborgen(meta) || istGeplanteSitzung(meta);
+
 /** Titel der Abschnitte, die nur die Spielleitung sieht (`meta.gm`). */
 export const gmListe = (meta) => (Array.isArray(meta?.gm) ? meta.gm : []);
 
@@ -53,18 +77,18 @@ export const oeffentlicheAbschnitte = (card) => zerlege(card.text).filter((a) =>
 /** Prüft, ob ein Name eine verborgene Karte meint. */
 export function geheimPruefer(cards) {
   const alle = namensIndex(cards);
-  return (name) => istVerborgen(alle(name)?.meta);
+  return (name) => fuerSpielerVerborgen(alle(name)?.meta);
 }
 
 /**
- * Alle Karten, wie Mitspieler sie sehen: ohne verborgene Karten, ohne GM-Abschnitte, ohne GM-Liste und Hinweise
+ * Alle Karten, wie Mitspieler sie sehen: ohne verborgene Karten und geplante Sitzungen, ohne GM-Abschnitte, ohne GM-Liste und Hinweise
  * und ohne Verweise (Eigenschaften, Beziehungen, Verknüpfungen) auf verborgene Karten.
  */
 export function sichtbareKarten(cards) {
   const geheim = geheimPruefer(cards);
   const ohneGeheim = (liste) => (Array.isArray(liste) ? liste.filter((n) => !geheim(n)) : liste);
   return cards
-    .filter((c) => !istVerborgen(c.meta))
+    .filter((c) => !fuerSpielerVerborgen(c.meta))
     .map((c) => {
       const { gm: _gm, hinweise: _hinweise, ...meta } = c.meta;
       if (Array.isArray(meta.eigenschaften))

@@ -10,7 +10,14 @@ import { typenAnwenden } from '../eigeneTypen';
 import { wikiDokumente, wikiKarten, wikiName, wikiTrifft } from '../wiki';
 import WikiKarte from './WikiKarte';
 import { SRD_QUELLE, nutztSrd } from '../bibliothek/quelle';
+import { gespielt, sitzungen } from '../sitzungen';
+import { RueckblickFolge } from './Rueckblicke';
+import GruppenWissen from './GruppenWissen';
 import '../styles/wiki.css';
+
+/** Wiki-Seiten der Sitzungszentrale (P7): Rückblicke als Seitenfolge und „Was die Gruppe weiß“ */
+const RUECKBLICKE_ID = '~rueckblicke';
+const WISSEN_ID = '~wissen';
 
 /** Liste aller Karten, nach Ordnern gruppiert (Navigation und Export-Startseite). */
 export function WikiListe({ cards, href, aktivId }: { cards: Card[]; href: (c: Card) => string; aktivId?: string }) {
@@ -110,6 +117,9 @@ export default function Wiki({ welt, id }: { welt: string; id: string }) {
   const doks = useMemo(() => wikiDokumente(dokumente, alle ?? []), [dokumente, alle]);
   const href = (c: Card) => `#/wiki/${encodeURIComponent(welt)}/${c.id.split('/').map(encodeURIComponent).join('/')}`;
   const karte = id ? cards.find((c) => c.id === id) : undefined;
+  const rueckblicke = useMemo(() => sitzungen(cards).filter(gespielt), [cards]);
+  const seiteHref = (sid: string) => `#/wiki/${encodeURIComponent(welt)}/${sid}`;
+  const sonder = id === RUECKBLICKE_ID || id === WISSEN_ID;
   const treffer = suche ? cards.filter((c) => wikiTrifft(c, suche)) : cards;
 
   return (
@@ -119,6 +129,8 @@ export default function Wiki({ welt, id }: { welt: string; id: string }) {
           📖 {welt}
         </a>
         <span className="wiki-marke">Wiki · Lesemodus</span>
+        {rueckblicke.length > 0 && <a href={seiteHref(RUECKBLICKE_ID)}>📖 Rückblicke</a>}
+        <a href={seiteHref(WISSEN_ID)}>🧠 Was die Gruppe weiß</a>
         <input type="search" placeholder="Im Wiki suchen …" value={suche} onChange={(e) => setSuche(e.target.value)} />
       </header>
       <div className="wiki-rumpf">
@@ -130,7 +142,19 @@ export default function Wiki({ welt, id }: { welt: string; id: string }) {
           {fehler && <p className="wk-leer">{fehler}</p>}
           {!fehler && alle === null && <p className="wk-leer">Lade …</p>}
           {alle && !id && <WikiStart welt={welt} cards={cards} href={href} />}
-          {alle && id && !karte && <p className="wk-leer">Diesen Eintrag gibt es im Wiki nicht.</p>}
+          {alle && id === RUECKBLICKE_ID && (
+            <RueckblickFolge
+              liste={rueckblicke}
+              resolve={resolve}
+              href={href}
+              bildUrl={(b) => api.bildUrl(welt, b)}
+              dokumente={doks}
+              Vorschau={DokVorschau}
+              name={name}
+            />
+          )}
+          {alle && id === WISSEN_ID && <GruppenWissen cards={cards} resolve={resolve} href={href} />}
+          {alle && id && !sonder && !karte && <p className="wk-leer">Diesen Eintrag gibt es im Wiki nicht.</p>}
           {karte && (
             <WikiKarte
               card={karte}

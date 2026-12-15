@@ -12,6 +12,7 @@ import { typenAnwenden } from '../eigeneTypen';
 import { wikiDokumente, wikiKarten, wikiName, wikiTrifft } from '../wiki';
 import { besitzVon, spielHref } from '../spiel';
 import { useLiveAbfrage } from '../live';
+import { gespielt, sitzungen } from '../sitzungen';
 import DokVorschau from './DokVorschau';
 import WikiKarte from './WikiKarte';
 import { SrdFuss, WikiListe, WikiStart } from './Wiki';
@@ -27,12 +28,18 @@ const Wuerfel = lazy(() => import('./Wuerfel'));
 const Kartenmaler = lazy(() => import('./Kartenmaler'));
 const Bildkarte = lazy(() => import('./Bildkarte'));
 const Gefechtskarte = lazy(() => import('./Gefechtskarte'));
+// Sitzungszentrale (P7): Rückblick-Buch und „Was die Gruppe weiß“
+const Rueckblickbuch = lazy(() => import('./Rueckblicke'));
+const GruppenWissen = lazy(() => import('./GruppenWissen'));
 const nichts = async () => {};
 
 /** Adresse der gezeigten Karte: #/spiel/<Welt>/~karte (Karten-IDs beginnen nie mit „~“) */
 const TISCH_ID = '~karte';
 /** Adresse des eigenen Charakterbogens (N4): #/spiel/<Welt>/~bogen */
 const BOGEN_ID = '~bogen';
+/** Rückblick-Buch (P7): #/spiel/<Welt>/~buch, „Was die Gruppe weiß“: ~wissen */
+const BUCH_ID = '~buch';
+const WISSEN_ID = '~wissen';
 
 const anzahlVon = (c: Card) => Number((c.meta.eigenschaften ?? []).find((e) => e.name === 'Anzahl')?.wert) || 1;
 
@@ -158,7 +165,11 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
   // Hineingehen aus dem Editor: den Übergang zeichnet das Werkzeug selbst (vk-hinein)
   const zielOeffnen = (id: string) => setInnen((alt) => [...alt, { id, x: 0, y: 0 }]);
   const aufBogen = id === BOGEN_ID;
-  const karte = id && !aufTisch && !aufBogen ? cards.find((c) => c.id === id) : undefined;
+  const aufBuch = id === BUCH_ID;
+  const aufWissen = id === WISSEN_ID;
+  const sonder = aufTisch || aufBogen || aufBuch || aufWissen;
+  const karte = id && !sonder ? cards.find((c) => c.id === id) : undefined;
+  const rueckblicke = useMemo(() => sitzungen(cards).filter(gespielt), [cards]);
   const treffer = suche ? cards.filter((c) => wikiTrifft(c, suche)) : cards;
   // Der eigene Charakter als Karte: direkt zugeordnet oder über das Feld „Karte“ des zugeordneten Bogens
   const bogenKarte = bogen && typeof bogen.daten === 'object' ? String((bogen.daten as { karte?: unknown }).karte ?? '').trim() : '';
@@ -196,6 +207,14 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
             🧙 Mein Bogen
           </a>
         )}
+        {rueckblicke.length > 0 && (
+          <a className={`st-knopf${aufBuch ? ' aktiv' : ''}`} href={spielHref(welt, BUCH_ID)} title="Rückblicke der gespielten Sitzungen">
+            📖 Rückblicke
+          </a>
+        )}
+        <a className={`st-knopf${aufWissen ? ' aktiv' : ''}`} href={spielHref(welt, WISSEN_ID)} title="Freigegebene Karten nach Sitzung">
+          🧠 Was wir wissen
+        </a>
         <input type="search" placeholder="Suchen …" value={suche} onChange={(e) => setSuche(e.target.value)} />
         {spieler && (
           <span className="st-wer">
@@ -347,7 +366,25 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
                     : 'Den eigenen Charakterbogen sehen nur Spieler; zuordnen im Spieler-Dialog.'}
               </p>
             ))}
-          {alle && id && !aufTisch && !aufBogen && !karte && <p className="wk-leer">Diesen Eintrag gibt es hier nicht.</p>}
+          {alle && (aufBuch || aufWissen) && (
+            <Suspense fallback={<p className="wk-leer">Lade …</p>}>
+              {aufBuch ? (
+                <Rueckblickbuch
+                  welt={welt}
+                  liste={rueckblicke}
+                  resolve={resolve}
+                  href={href}
+                  bildUrl={(b) => api.bildUrl(welt, b)}
+                  dokumente={doks}
+                  Vorschau={DokVorschau}
+                  name={name}
+                />
+              ) : (
+                <GruppenWissen cards={cards} resolve={resolve} href={href} />
+              )}
+            </Suspense>
+          )}
+          {alle && id && !sonder && !karte && <p className="wk-leer">Diesen Eintrag gibt es hier nicht.</p>}
           {karte && (
             <WikiKarte
               card={karte}
