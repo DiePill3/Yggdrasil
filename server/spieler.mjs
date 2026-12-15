@@ -7,6 +7,7 @@ import { HttpError, worldDir, exists, loadWorld, listTypes, mediumInfo, tischLes
 import { wuerfeRoute } from './wuerfe.mjs';
 import { spielerZug } from './gefecht.mjs';
 import { namensIndex, sichtbareWelt } from '../src/sichtbarkeit.mjs';
+import { aenderungMelden, beiAenderung, figurMelden } from './ereignisse.mjs';
 
 const DATEI = '.spieler.json';
 
@@ -108,6 +109,7 @@ export function weltFuerSpieler(welt) {
 
 // Kurzer Zwischenspeicher: eine Seite lädt die Welt und gleich danach mehrere Bilder.
 const zwischen = new Map(); // welt -> { bis, welt, json }
+beiAenderung((world) => zwischen.delete(world)); // Live-Abgleich (P1): nach Änderungen sofort frisch
 async function gefilterteWelt(world) {
   const z = zwischen.get(world);
   if (z && z.bis > Date.now()) return z;
@@ -176,12 +178,16 @@ export async function spielerAnfrage(req, res, { world, sub, datei }, sitzung, {
   if (sub === 'wuerfe') return wuerfeRoute(req, res, world, sitzung, { send, readBody }); // Wurfprotokoll (N5.d)
   if (req.method === 'PUT' && sub === 'dokumente') {
     const { dokument } = await readBody(req);
-    return send(res, 200, await bogenSpeichern(world, sitzung.spieler, dokument));
+    const bogen = await bogenSpeichern(world, sitzung.spieler, dokument);
+    await aenderungMelden(req, world, { art: 'dokument', alt: bogen.id, neu: bogen.id, verborgen: bogen.verborgen === true, typ: bogen.art });
+    return send(res, 200, bogen);
   }
   if (req.method === 'PUT' && sub === 'figur') {
     // Gefechtskarte (N10): eigene Figur ziehen, erkundete Felder melden
-    const ergebnis = await spielerZug(world, sitzung.spieler, await readBody(req));
+    const zug = await readBody(req);
+    const ergebnis = await spielerZug(world, sitzung.spieler, zug);
     zwischen.delete(world);
+    figurMelden(req, world, zug.dok);
     return send(res, 200, ergebnis);
   }
   if (lesen && sub === 'bilder' && datei) {

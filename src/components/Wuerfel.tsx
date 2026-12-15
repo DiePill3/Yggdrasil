@@ -3,12 +3,12 @@
 // Andere Komponenten (5e-Bogen) fordern Würfe per `wurfAnfordern` an (Event, siehe src/wuerfel.ts).
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../api';
+import { useLiveAbfrage } from '../live';
 import type { ProtokollWurf, WurfMeldung } from '../api';
 import type { Wurfart, WurfAnfrage } from '../wuerfel';
 import { WUERFEL, WURF_ANFRAGE, artAusKlick, wuerfeln, wurfText } from '../wuerfel';
 import '../styles/wuerfel.css';
 
-const ABFRAGE_MS = 3000;
 const ART_NAME: Record<Wurfart, string> = { normal: 'Normal', vorteil: 'Vorteil', nachteil: 'Nachteil' };
 let lokalZaehler = 0;
 
@@ -39,39 +39,28 @@ export default function Wuerfel({ welt, dm }: { welt: string; dm: boolean }) {
   const einst = useRef({ art, verdeckt });
   einst.current = { art, verdeckt };
 
-  // Protokoll abfragen, solange der Tab sichtbar ist (wie die gezeigte Karte am Spieltisch)
+  // Protokoll holen, sobald jemand würfelt (Live-Abgleich P1; verdeckte Würfe meldet der Server Spielern gar nicht),
+  // ohne Verbindung alle 3 s, solange der Tab sichtbar ist
+  const weltJetzt = useRef(welt);
   useEffect(() => {
-    let aus = false;
-    let uhr = 0;
-    const holen = async () => {
-      window.clearTimeout(uhr);
-      if (document.visibilityState === 'visible') {
-        try {
-          const server = await api.wuerfe(welt);
-          if (aus) return;
-          setLokal(false);
-          setListe((alt) => {
-            const ids = new Set(server.map((w) => w.id));
-            return [...alt.filter((w) => w.id.startsWith('lokal-') && !ids.has(w.id)), ...server];
-          });
-          setGesehenBis((g) => (g === undefined ? (server[0]?.id ?? null) : g));
-        } catch {
-          /* nächster Versuch beim nächsten Takt */
-        }
-      }
-      if (!aus) uhr = window.setTimeout(holen, ABFRAGE_MS);
-    };
+    weltJetzt.current = welt;
     setListe([]);
     setGesehenBis(undefined);
-    void holen();
-    const sichtbar = () => document.visibilityState === 'visible' && void holen();
-    document.addEventListener('visibilitychange', sichtbar);
-    return () => {
-      aus = true;
-      window.clearTimeout(uhr);
-      document.removeEventListener('visibilitychange', sichtbar);
-    };
   }, [welt]);
+  useLiveAbfrage(
+    welt,
+    async () => {
+      const server = await api.wuerfe(welt);
+      if (weltJetzt.current !== welt) return;
+      setLokal(false);
+      setListe((alt) => {
+        const ids = new Set(server.map((w) => w.id));
+        return [...alt.filter((w) => w.id.startsWith('lokal-') && !ids.has(w.id)), ...server];
+      });
+      setGesehenBis((g) => (g === undefined ? (server[0]?.id ?? null) : g));
+    },
+    (e) => e.art === 'wurf',
+  );
 
   /** Würfelt, zeigt den Wurf sofort und meldet ihn ans Protokoll. false bei ungültigem Ausdruck. */
   const wuerfle = (ausdruck: string, titel?: string, vorgabe?: Wurfart) => {

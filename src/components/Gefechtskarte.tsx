@@ -8,6 +8,7 @@ import { flushSync } from 'react-dom';
 import type { Card, Dokument } from '../types';
 import type { Resolve } from '../links';
 import { alsDataUrl, api } from '../api';
+import { useLiveAbfrage } from '../live';
 import { geheimPruefer, ohneNurDm, schwaerzen } from '../sichtbarkeit.mjs';
 import { abstand, FT_PRO_FELD, hexPfad, hexZuPixel, hexZuVersatz, imRaster, linie, naechsteKante, pixelZuHex } from '../hex';
 import type { Hex, Punkt } from '../hex';
@@ -656,31 +657,20 @@ export default function Gefechtskarte(p: Props) {
   useEffect(() => {
     if (!p.nurLesen) api.spieler(p.welt).then((l) => setSpielerListe(l.map((s) => ({ id: s.id, name: s.name }))), () => {});
   }, [p.nurLesen, p.welt]);
+  // Live-Abgleich (P1): bei jedem Spielerzug auf dieser Karte, ohne Verbindung alle 3 s
   const mitSpielerFiguren = !p.nurLesen && daten.figuren.some((f) => f.spieler);
-  useEffect(() => {
-    if (!mitSpielerFiguren) return;
-    let aus = false;
-    let uhr = 0;
-    const holen = async () => {
-      if (document.visibilityState === 'visible') {
-        try {
-          const t = await api.tisch(p.welt);
-          if (!aus && t.dokument && t.dokument.id === p.dokument.id) {
-            const server = gefechtsDaten(t.dokument.daten);
-            setDaten((d) => vomServerMischen(d, server) ?? d);
-          }
-        } catch {
-          /* nächster Takt */
-        }
+  useLiveAbfrage(
+    p.welt,
+    async () => {
+      const t = await api.tisch(p.welt);
+      if (t.dokument && t.dokument.id === p.dokument.id) {
+        const server = gefechtsDaten(t.dokument.daten);
+        setDaten((d) => vomServerMischen(d, server) ?? d);
       }
-      if (!aus) uhr = window.setTimeout(holen, 3000);
-    };
-    uhr = window.setTimeout(holen, 3000);
-    return () => {
-      aus = true;
-      window.clearTimeout(uhr);
-    };
-  }, [mitSpielerFiguren, p.welt, p.dokument.id]);
+    },
+    (e) => e.art === 'figur' && e.dok === p.dokument.id,
+    { aktiv: mitSpielerFiguren, sofort: false },
+  );
 
   const mausFeld = maus ? pixelZuHex(maus, LAYOUT) : null;
   const mausImRaster = mausFeld && imRaster(mausFeld, daten.breite, daten.hoehe);

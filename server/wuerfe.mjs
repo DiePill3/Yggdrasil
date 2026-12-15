@@ -2,6 +2,7 @@
 // (nach einem Neustart ist das Protokoll leer). Gewürfelt wird im Browser (src/wuerfel.ts), der Server
 // prüft nur die Form, setzt Name und Zeit und blendet verdeckte Würfe der Spielleitung für Spieler aus.
 import { HttpError, exists, worldDir } from './store.mjs';
+import { wurfMelden } from './ereignisse.mjs';
 
 const MAX = 100;
 /** Welt → Würfe, neueste zuerst */
@@ -42,9 +43,14 @@ export async function wuerfeRoute(req, res, world, sitzung, { send, readBody }) 
     const liste = protokolle.get(world) ?? [];
     return send(res, 200, sitzung.rolle === 'dm' ? liste : liste.filter((w) => !w.verdeckt));
   }
-  if (req.method === 'POST') return send(res, 201, eintragen(world, sitzung, await readBody(req)));
+  if (req.method === 'POST') {
+    const wurf = eintragen(world, sitzung, await readBody(req));
+    wurfMelden(req, world, wurf); // Live-Abgleich (P1): verdeckte Würfe nur an die Spielleitung
+    return send(res, 201, wurf);
+  }
   if (req.method === 'DELETE' && sitzung.rolle === 'dm') {
     protokolle.delete(world);
+    wurfMelden(req, world, null);
     return send(res, 200, { ok: true });
   }
   throw new HttpError(sitzung.rolle === 'dm' ? 405 : 403, 'Nur die Spielleitung darf das');

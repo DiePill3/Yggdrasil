@@ -11,6 +11,7 @@ import { buildBacklinks, buildIndex } from '../links';
 import { typenAnwenden } from '../eigeneTypen';
 import { wikiDokumente, wikiKarten, wikiName, wikiTrifft } from '../wiki';
 import { besitzVon, spielHref } from '../spiel';
+import { useLiveAbfrage } from '../live';
 import DokVorschau from './DokVorschau';
 import WikiKarte from './WikiKarte';
 import { WikiListe, WikiStart } from './Wiki';
@@ -32,7 +33,6 @@ const nichts = async () => {};
 const TISCH_ID = '~karte';
 /** Adresse des eigenen Charakterbogens (N4): #/spiel/<Welt>/~bogen */
 const BOGEN_ID = '~bogen';
-const ABFRAGE_MS = 3000;
 
 /** Gegenstände mit „Besitzer“ = eigener Charakter (N4.c); das Freitext-Inventar im Bogen bleibt daneben bestehen. */
 function MeinBesitz({ karten, href }: { karten: Card[]; href: (c: Card) => string }) {
@@ -64,52 +64,56 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
     if (spieler) api.meinBogen(welt).then((r) => setBogen(r.bogen), () => setBogen(null));
   }, [welt, spieler]);
 
+  // Welt laden; Änderungen der Spielleitung (Live-Abgleich P1) laden sie neu – für Spieler gefiltert vom Server
+  const weltGeladen = useRef(false);
   useEffect(() => {
-    Promise.all([api.welt(welt), api.typen(welt)])
-      .then(([d, t]) => {
-        typenAnwenden(t);
-        setAlle(d.cards);
-        setDokumente((d.dokumente ?? []).filter((x) => !x.verborgen));
-      })
-      .catch((e) => setFehler(e instanceof Error ? e.message : String(e)));
+    weltGeladen.current = false;
   }, [welt]);
+  useLiveAbfrage(
+    welt,
+    () =>
+      Promise.all([api.welt(welt), api.typen(welt)])
+        .then(([d, t]) => {
+          typenAnwenden(t);
+          setAlle(d.cards);
+          setDokumente((d.dokumente ?? []).filter((x) => !x.verborgen));
+          weltGeladen.current = true;
+        })
+        .catch((e) => {
+          if (!weltGeladen.current) setFehler(e instanceof Error ? e.message : String(e));
+        }),
+    // Speichert die Spielleitung die gezeigte Karte (Figuren ziehen), reicht es, den Tisch neu zu holen (unten)
+    (e) => e.art === 'karte' || e.art === 'welt' || (e.art === 'dokument' && (e.id ?? e.alt) !== zuletzt.current.id),
+    { nurLive: true },
+  );
 
-  // Gezeigte Karte (N3.b/c): alle paar Sekunden nachfragen, solange der Tab sichtbar ist (keine WebSockets).
+  // Gezeigte Karte (N3.b/c): neu holen bei Ereignissen des Live-Abgleichs (P1), ohne Verbindung alle 3 s.
   // Zeigt die Spielleitung eine neue Karte, springt der Spieltisch dorthin.
   const [tischRoh, setTisch] = useState<Dokument | null | undefined>(undefined);
   const zuletzt = useRef<{ json: string; id: string | null | undefined }>({ json: '', id: undefined });
   useEffect(() => {
-    let aus = false;
-    let uhr = 0;
-    const holen = async () => {
-      window.clearTimeout(uhr);
-      if (document.visibilityState === 'visible') {
-        try {
-          const t = await api.tisch(welt);
-          // In der Vorschau der Spielleitung zählt eine verborgene Karte wie nicht gezeigt (wie beim Server-Filter)
-          const dok = t.dokument && !t.dokument.verborgen ? t.dokument : null; // gefiltert wird unten (tisch)
-          const json = JSON.stringify(dok);
-          if (!aus && json !== zuletzt.current.json) {
-            const vorher = zuletzt.current.id;
-            zuletzt.current = { json, id: dok?.id ?? null };
-            setTisch(dok);
-            if (vorher !== undefined && dok && dok.id !== vorher) location.hash = spielHref(welt, TISCH_ID);
-          }
-        } catch {
-          /* nächster Versuch beim nächsten Takt */
-        }
-      }
-      if (!aus) uhr = window.setTimeout(holen, ABFRAGE_MS);
-    };
-    void holen();
-    const sichtbar = () => document.visibilityState === 'visible' && void holen();
-    document.addEventListener('visibilitychange', sichtbar);
-    return () => {
-      aus = true;
-      window.clearTimeout(uhr);
-      document.removeEventListener('visibilitychange', sichtbar);
-    };
+    zuletzt.current = { json: '', id: undefined };
   }, [welt]);
+  useLiveAbfrage(
+    welt,
+    async () => {
+      const t = await api.tisch(welt);
+      // In der Vorschau der Spielleitung zählt eine verborgene Karte wie nicht gezeigt (wie beim Server-Filter)
+      const dok = t.dokument && !t.dokument.verborgen ? t.dokument : null; // gefiltert wird unten (tisch)
+      const json = JSON.stringify(dok);
+      if (json !== zuletzt.current.json) {
+        const vorher = zuletzt.current.id;
+        zuletzt.current = { json, id: dok?.id ?? null };
+        setTisch(dok);
+        if (vorher !== undefined && dok && dok.id !== vorher) location.hash = spielHref(welt, TISCH_ID);
+      }
+    },
+    (e) =>
+      e.art === 'tisch' ||
+      e.art === 'welt' ||
+      (e.art === 'figur' && e.dok === zuletzt.current.id) ||
+      (e.art === 'dokument' && !!zuletzt.current.id && (e.id === zuletzt.current.id || e.alt === zuletzt.current.id)),
+  );
 
   useEffect(() => {
     document.title = `${welt} – Spieltisch`;
