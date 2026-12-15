@@ -58,6 +58,7 @@ const Gefechtskarte = lazy(() => import('./components/Gefechtskarte'));
 const Wuerfel = lazy(() => import('./components/Wuerfel'));
 const Musik = lazy(() => import('./components/Musik'));
 const Sitzungsuebersicht = lazy(() => import('./components/Sitzungsuebersicht'));
+const Verlauf = lazy(() => import('./components/Verlauf'));
 
 const Laedt = () => (
   <div className="leer">
@@ -108,6 +109,8 @@ export default function App() {
   const [menue, setMenue] = useState<{ x: number; y: number; punkte: MenuePunkt[] } | null>(null);
   const [umbenennen, setUmbenennen] = useState<string | null>(null);
   const [verschieben, setVerschieben] = useState<Ziel[] | null>(null);
+  /** Versionsverlauf (P11) einer Karte oder eines Werkzeug-Dokuments */
+  const [verlauf, setVerlauf] = useState<{ art: 'karte' | 'dokument'; id: string; titel: string } | null>(null);
   const [rueckgaengig, setRueckgaengig] = useState<{ text: string; namen: string[] } | null>(null);
   /** Dokument-IDs bzw. Ordner (mit „/“), die gerade gelöscht werden */
   const wirdGeloescht = useRef(new Set<string>());
@@ -617,6 +620,25 @@ export default function App() {
     }
   };
 
+  /** Nach „Diese Fassung wiederherstellen“ (P11): neu laden, geänderte ID nachziehen, offene Werkzeuge neu aufbauen. */
+  const nachWiederherstellen = async (v: { art: 'karte' | 'dokument'; id: string }, neu: { id: string }) => {
+    setVerlauf(null);
+    try {
+      if (v.art === 'dokument') {
+        if (neu.id !== v.id) await dokVerweiseAnpassen((id) => (id === v.id ? neu.id : id));
+        // erst den neuen Stand laden, dann mit neuem Schlüssel neu aufbauen – das Werkzeug hält sonst den alten
+        await ladeWelt(welt);
+        const frisch = '@' + Date.now();
+        alleTabs((a) => (a.art === 'dok' && a.id === v.id ? { ...a, id: neu.id, schluessel: neu.id + frisch } : a));
+        return;
+      }
+      if (neu.id !== v.id) idsErsetzen((id) => (id === v.id ? neu.id : id), 'karte');
+      await ladeWelt(welt);
+    } catch (e) {
+      melde(e);
+    }
+  };
+
   /** Entfernt Ziele, die in einem ebenfalls gewählten Ordner liegen (die wandern mit). */
   const ohneEnthaltene = (ziele: Ziel[]) => {
     const ordner = ziele.filter((z) => z.art === 'ordner').map((z) => (z as { pfad: string }).pfad);
@@ -806,6 +828,11 @@ export default function App() {
           },
         },
         { icon: '📂', label: 'In Ordner verschieben …', onClick: () => setVerschieben([z]) },
+        {
+          icon: '🕘',
+          label: 'Verlauf …',
+          onClick: () => setVerlauf(c ? { art: 'karte', id: c.id, titel: c.meta.titel } : { art: 'dokument', id: d!.id, titel: d!.titel }),
+        },
         { trenner: true },
         { icon: angeheftet ? '📍' : '📌', label: angeheftet ? 'Lösen' : 'Anheften', onClick: () => merkerSetzen([z], 'angeheftet', !angeheftet) },
         { icon: verborgen ? '👁' : '⦸', label: verborgen ? 'Im Wiki zeigen' : 'Vor Wiki verbergen', onClick: () => merkerSetzen([z], 'verborgen', !verborgen) },
@@ -909,6 +936,7 @@ export default function App() {
             onDuplizieren={() => duplizieren(card)}
             onSichtbarkeit={() => merkerSetzen([{ art: 'karte', id: card.id }], 'verborgen', !card.meta.verborgen)}
             onGmUmschalten={(titel) => gmUmschalten(card, titel)}
+            onVerlauf={() => setVerlauf({ art: 'karte', id: card.id, titel: card.meta.titel })}
             baumBezuege={baumBezuegeFuer(card)}
             zeitBezuege={zeitBezuegeFuer(card)}
             onDokOeffnen={(id) => setAnsicht({ art: 'dok', id, schluessel: id })}
@@ -1236,6 +1264,18 @@ export default function App() {
           onLoeschen={vorlageLoeschen}
           onSchliessen={() => setVorlagenFuer(null)}
         />
+      )}
+      {verlauf && (
+        <Suspense fallback={null}>
+          <Verlauf
+            key={verlauf.art + verlauf.id}
+            welt={welt}
+            {...verlauf}
+            onSchliessen={() => setVerlauf(null)}
+            onWiederhergestellt={(neu) => nachWiederherstellen(verlauf, neu)}
+            onFehler={melde}
+          />
+        </Suspense>
       )}
       {menue && <KontextMenue x={menue.x} y={menue.y} punkte={menue.punkte} onSchliessen={() => setMenue(null)} />}
       {verschieben && (

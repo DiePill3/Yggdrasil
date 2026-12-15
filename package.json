@@ -17,7 +17,8 @@
     "pruefen:hoehe": "node scripts/hoehenfeld-pruefen.mjs",
     "pruefen:bibliothek": "node scripts/bibliothek-pruefen.mjs",
     "pruefen:kampf": "node scripts/kampf-pruefen.mjs",
-    "pruefen:marken": "node scripts/marken-pruefen.mjs"
+    "pruefen:marken": "node scripts/marken-pruefen.mjs",
+    "pruefen:versionen": "node scripts/versionen-pruefen.mjs"
   },
   "dependencies": {
     "dompurify": "^3.5.1",

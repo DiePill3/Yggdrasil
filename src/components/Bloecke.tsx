@@ -1,6 +1,6 @@
 // Zeigt den Text eines Abschnitts mit eingebetteten Blöcken (Werkzeug-Dokumente, Medien, Hinweise).
 // Wird in der Kartenansicht, im Wiki und im statischen Export benutzt.
-import { Component } from 'react';
+import { Component, useId } from 'react';
 import type { ComponentType, ReactNode } from 'react';
 import type { Dokument } from '../types';
 import { DOK_ARTEN } from '../types';
@@ -24,6 +24,8 @@ export interface BloeckeProps {
   onDokOeffnen?: (id: string) => void;
   /** Dokument nicht zeigen (z. B. vor dem Wiki verborgen) */
   verbergen?: (d: Dokument) => boolean;
+  /** Spoiler offen zeigen (Kartenansicht der Spielleitung); sonst unscharf, bis man draufklickt (Wiki, Spieler, Export) */
+  spoilerOffen?: boolean;
 }
 
 class Fehlerfang extends Component<{ children: ReactNode }, { fehler: boolean }> {
@@ -99,6 +101,39 @@ function DokBlock(p: BloeckeProps & { id: string }) {
   );
 }
 
+/**
+ * Spoiler (P11): unscharf, bis man klickt – nur im eigenen Browser. Ohne JavaScript (statischer Export) über ein
+ * Kästchen mit zwei Beschriftungen (Kopf und Decke über dem Inhalt) und CSS; ein zweiter Klick auf den Kopf deckt wieder zu.
+ */
+function Spoiler(p: BloeckeProps & { titel: string; text: string }) {
+  const id = useId();
+  const kopf = <>🫣 {p.titel || 'Spoiler'}</>;
+  if (p.spoilerOffen)
+    return (
+      <div className="blk-spoiler blk-spoiler-dm">
+        <div className="blk-spoiler-kopf" title="Spieler sehen diesen Inhalt unscharf und decken ihn per Klick auf. Er wird trotzdem an sie übertragen – Geheimes gehört in einen GM-Abschnitt.">
+          {kopf} <span className="blk-leise">· Spoiler, bei Spielern unscharf</span>
+        </div>
+        {p.text && <Bloecke {...p} text={p.text} />}
+      </div>
+    );
+  return (
+    <div className="blk-spoiler">
+      <input type="checkbox" id={id} className="blk-spoiler-schalter" />
+      <label htmlFor={id} className="blk-spoiler-kopf" title="Aufdecken bzw. wieder verdecken">
+        {kopf} <span className="blk-leise blk-spoiler-zu">· zum Aufdecken klicken</span>
+        <span className="blk-leise blk-spoiler-auf">· zum Verdecken klicken</span>
+      </label>
+      <div className="blk-spoiler-rumpf">
+        <div className="blk-spoiler-inhalt">
+          {p.text && <Bloecke {...p} text={p.text} />}
+        </div>
+        <label htmlFor={id} className="blk-spoiler-decke" aria-label="Spoiler aufdecken" />
+      </div>
+    </div>
+  );
+}
+
 function TeilAnzeige(p: BloeckeProps & { teil: Teil }) {
   const t = p.teil;
   switch (t.art) {
@@ -121,6 +156,8 @@ function TeilAnzeige(p: BloeckeProps & { teil: Teil }) {
         </aside>
       );
     }
+    case 'spoiler':
+      return <Spoiler {...p} titel={t.titel} text={t.text} />;
   }
 }
 

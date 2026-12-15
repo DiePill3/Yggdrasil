@@ -38,6 +38,7 @@ import { gefechtVorSpeichern } from './gefecht.mjs';
 import { ereignisseRoute, aenderungMelden, tischMelden, weltMelden } from './ereignisse.mjs';
 import { bibliothekRoute } from './bibliothek.mjs';
 import { musikRoute } from './musik.mjs';
+import { versionenRoute } from './versionen.mjs';
 import { fuerSpielerVerborgen } from '../src/sichtbarkeit.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -237,6 +238,25 @@ async function handleApi(req, res, url) {
     return bibliothekRoute(req, res, world, { send, readBody, spielerListe }); // Standard-Gegenstände (P13)
   } else if (sub === 'musik' || sub === 'audio') {
     return musikRoute(req, res, world, { sub, datei, url }, { send, sendeMedium, readBody }); // Musik (P9)
+  } else if (sub === 'versionen') {
+    // Versionsverlauf (P11); Wiederherstellen speichert wie PUT und legt dabei selbst eine Version an
+    return versionenRoute(req, res, world, url, {
+      send,
+      readBody,
+      wiederherstellen: async (art, id, inhalt) => {
+        const ordner = id.includes('/') ? id.slice(0, id.lastIndexOf('/')) : '';
+        if (art === 'karte') {
+          const g = await saveCard(world, { id, ordner, meta: inhalt.meta, text: inhalt.text }, { versionErzwingen: true });
+          await spielerUmziehen(world, id, g.id);
+          await aenderungMelden(req, world, { art: 'karte', alt: id, neu: g.id, verborgen: fuerSpielerVerborgen(g.meta) });
+          return g;
+        }
+        const g = await saveDokument(world, { ...inhalt, id, ordner }, { versionErzwingen: true });
+        await spielerUmziehen(world, id, g.id);
+        await aenderungMelden(req, world, { art: 'dokument', alt: id, neu: g.id, verborgen: g.verborgen === true, typ: g.art });
+        return g;
+      },
+    });
   } else if (sub === 'export' && req.method === 'POST') {
     const { dateien, bilder } = await readBody(req);
     return send(res, 200, { ordner: await exportWiki(world, dateien, bilder) });

@@ -44,6 +44,8 @@ Legende: ✅ fertig · 🚧 in Arbeit · ⬜ geplant · ➖ bewusst weggelassen 
 | Verlinkung im Text (`[[Name]]`), Rückverweise | ja | ✅ |
 | Sichtbarkeit (Auge-Symbol: im Wiki zeigen/verbergen) | ja | ✅ |
 | GM-Abschnitte (einzelne Abschnitte nur für die Spielleitung) | ja | ✅ `meta.gm` oder „[GM]“ im Titel |
+| Versionsverlauf: frühere Fassungen vergleichen und wiederherstellen | – | ✅ P11 (Karten und Werkzeug-Dokumente, 🕘 an der Karte und „Verlauf …“ im Kontextmenü, zeilenweiser Vergleich, nur Spielleitung; 5-Minuten-Zusammenfassen, höchstens 50 je Eintrag) |
+| Spoiler-Block: bei Spielern unscharf, per Klick aufgedeckt | – | ✅ P11 (`:::spoiler Titel` … `:::`, auch im statischen Export ohne JavaScript; keine Geheimhaltung) |
 
 ### Eingebaute Vorlagen (eigene Formulierung)
 
@@ -110,5 +112,5 @@ Offene Pakete: `AUFGABEN.md`, Technik des Erledigten: `TECHNIK.md`.
 8. **Blöcke in Karten** (Werkzeuge in eine Karte einbetten). ✅
 9. **Kartenmaler** (2D-Gelände). ✅
 10. **Wiki-Ansicht**. ✅
-11. **Spieltisch** – N1 → N2 → N3 → N4 → N5 ✅, danach Sicht der Spielfiguren (N10 ✅). N11 (Editor-Darstellung am Spieltisch) ✅. Live-Abgleich (P1) ✅. Standard-Gegenstände (P13) ✅. Sitzungszentrale (P7) ✅. Kampfverwaltung (P2) ✅. Figuren-Schnellmenü (P3) ✅. Musik (P9) ✅.
+11. **Spieltisch** – N1 → N2 → N3 → N4 → N5 ✅, danach Sicht der Spielfiguren (N10 ✅). N11 (Editor-Darstellung am Spieltisch) ✅. Live-Abgleich (P1) ✅. Standard-Gegenstände (P13) ✅. Sitzungszentrale (P7) ✅. Kampfverwaltung (P2) ✅. Figuren-Schnellmenü (P3) ✅. Musik (P9) ✅. Versionsverlauf und Spoiler (P11) ✅.
 12. **Karten-Ausbau** – verschachtelte Karten (N6 ✅), Stempel (N7 ✅), 3D-Ansicht (N8 ✅), Brücken (N9), schönere Darstellung mit Ortsgrafiken (N12 ✅); unabhängig von 11.
