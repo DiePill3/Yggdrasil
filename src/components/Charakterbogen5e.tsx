@@ -1,10 +1,13 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { Suspense, lazy, useMemo, useState, type ReactNode } from 'react';
 import type { Card, Dokument } from '../types';
 import type { Resolve } from '../links';
 import type { Angriff, Attr, Charakterbogen, Gegenstand, Zauber } from '../dnd5e';
 import { ATTRIBUTE, FERTIGKEITEN, attrKurz, bogenWerte, charakterbogen, mitVorzeichen, neueId, uebungsbonusFuerStufe } from '../dnd5e';
 import { KarteVerknuepfung, UebungsKnopf, WerkzeugKopf, Zahl, useAutoSpeichern } from './Werkzeug5e';
 import { artAusKlick, w20Mit, wurfAmAnfang, wurfAnfordern } from '../wuerfel';
+import { besitzVonNamen } from '../spiel';
+
+const BibliothekDialog = lazy(() => import('./BibliothekDialog'));
 
 interface Props {
   welt: string;
@@ -17,6 +20,8 @@ interface Props {
   onLoeschen?: () => void;
   /** Spieltisch (N4): Titel und Karten-Verknüpfung legt die Spielleitung fest, der Spieler pflegt den Rest */
   spieler?: boolean;
+  /** Bibliothek (P13): nach dem Anlegen eines Standard-Gegenstands (Welt neu laden) */
+  onGegenstandAngelegt?: () => void;
 }
 
 /**
@@ -59,6 +64,11 @@ export default function Charakterbogen5e(p: Props) {
 
   /** Titel im Wurfprotokoll: „Name: Heimlichkeit“ */
   const wt = (was: string) => (b.name.trim() ? `${b.name.trim()}: ${was}` : was);
+
+  // Gegenstand-Karten mit „Besitzer“ = verknüpfte Karte oder dieser Bogen (P13): Inventar und Karten bleiben verknüpft
+  const besitzerName = (b.karte.trim() && p.resolve(b.karte.trim())?.meta.titel) || p.dokument.titel;
+  const besitz = useMemo(() => besitzVonNamen([besitzerName], p.cards, p.resolve), [besitzerName, p.cards, p.resolve]);
+  const [bibOffen, setBibOffen] = useState(false);
 
   const tpAnteil = b.tpMax > 0 ? Math.max(0, Math.min(1, b.tpAktuell / b.tpMax)) : 0;
   const zauberNachGrad = Array.from({ length: 10 }, (_, g) => b.zauber.filter((z) => z.grad === g));
@@ -419,6 +429,33 @@ export default function Charakterbogen5e(p: Props) {
                     + Gegenstand
                   </button>
                 </h3>
+                <button className="fe-bib-knopf" onClick={() => setBibOffen(true)} title="Standard-Gegenstand aus den 5e-Grundregeln als Karte anlegen">
+                  📚 Gegenstand aus der Bibliothek
+                </button>
+                {besitz.length > 0 && (
+                  <div className="fe-besitz" title="Gegenstand-Karten mit diesem Charakter als Besitzer">
+                    {besitz.map((c) => {
+                      const anzahl = (c.meta.eigenschaften ?? []).find((e) => e.name === 'Anzahl')?.wert;
+                      return (
+                        <button key={c.id} className="fe-besitz-karte" onClick={() => p.onKarteOeffnen(c.meta.titel)} title="Gegenstand-Karte öffnen">
+                          🗝️ {c.meta.titel}
+                          {anzahl && anzahl !== '1' ? <b> ×{String(anzahl)}</b> : null}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+                {bibOffen && (
+                  <Suspense fallback={null}>
+                    <BibliothekDialog
+                      welt={p.welt}
+                      rolle={p.spieler ? 'spieler' : 'dm'}
+                      vorgabe={p.spieler ? undefined : { besitzer: besitzerName, name: '🧙 ' + besitzerName }}
+                      onAngelegt={() => p.onGegenstandAngelegt?.()}
+                      onSchliessen={() => setBibOffen(false)}
+                    />
+                  </Suspense>
+                )}
                 {b.ausruestung.map((g) => (
                   <GegenstandZeile key={g.id} g={g} onAendern={(t) => listeAendern('ausruestung', g.id, t)} />
                 ))}

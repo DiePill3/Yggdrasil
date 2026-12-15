@@ -28,6 +28,7 @@ import { gmListe, istGmAbschnitt } from './wiki';
 import { dokIdsErsetzen } from './bloecke';
 import AbmeldenKnopf from './components/AbmeldenKnopf';
 import { SpielerKnopf } from './components/SpielerDialog';
+import { BibliothekKnopf } from './components/BibliothekKnopf';
 import { neuerZeitstrahl, zeitBezuegeFuerKarte, zeitstrahlDaten } from './zeitstrahl';
 import type { Ansicht, Arbeit, Seite, Ziel } from './arbeitsflaeche';
 import {
@@ -984,6 +985,7 @@ export default function App() {
             onSpeichern={dokSpeichern}
             onKarteOeffnen={(name) => oeffneName(name)}
             onLoeschen={() => loeschen([{ art: 'dok', id: dok.id }])}
+            onGegenstandAngelegt={() => ladeWelt(welt)}
           />
         )}
         {a.art === 'dok' && dok?.art === 'wertblock5e' && (
@@ -1119,6 +1121,7 @@ export default function App() {
         )}
         <WikiKnoepfe welt={welt} cards={daten.cards} typen={eigeneTypen} onTypenGeaendert={() => ladeWelt(welt)} onFehler={melde} />
         <SpielerKnopf welt={welt} daten={daten} onFehler={melde} />
+        <BibliothekKnopf welt={welt} boegen={daten.dokumente} onAngelegt={() => ladeWelt(welt)} />
         <AbmeldenKnopf onFehler={melde} />
       </header>
 

@@ -283,6 +283,17 @@ npm run import:obsidian -- C:\Pfad\zu\MeinemVault MeineWelt
 - Werkzeuge, Welt-Graph und Wiki werden erst beim Öffnen nachgeladen.
 - Funktionsübersicht: [docs/BAUPLAN.md](docs/BAUPLAN.md), Entwicklungsstand: [docs/STAND.md](docs/STAND.md), offene Aufgaben: [docs/AUFGABEN.md](docs/AUFGABEN.md).
 
+## Bibliothek und Quellenangabe
+
+Die Bibliothek (📚 in der Kopfzeile, „Gegenstand aus der Bibliothek“ im 5e-Charakterbogen) enthält die Gegenstände aus dem
+System Reference Document 5.2.1 in eigener deutscher Übersetzung (Daten: `src/bibliothek/`, Begriffe: `src/bibliothek/glossar.md`).
+Für diese Inhalte gilt die Creative-Commons-Lizenz CC BY 4.0 mit folgender Quellenangabe:
+
+> This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.
+
+Wiki, Spieltisch und statischer Export zeigen diese Angabe im Fuß, sobald eine Karte aus der Bibliothek stammt.
+Die Übersetzung ist eine Bearbeitung im Sinne der Lizenz; die MIT-/Commons-Clause-Lizenz unten gilt für den Programmcode, nicht für die SRD-Inhalte.
+
 ## Lizenz
 
 MIT mit „Commons Clause“ – siehe [LICENSE](LICENSE). Nutzen, Ändern und kostenloses Weitergeben sind erlaubt, auch beruflich. **Verkaufen ist verboten**: weder die App selbst noch ein Produkt oder Dienst (z. B. Hosting oder Support gegen Geld), dessen Wert im Wesentlichen aus Yggdrasil stammt.

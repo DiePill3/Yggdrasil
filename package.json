@@ -14,7 +14,8 @@
     "passwort": "node server/zugang.mjs",
     "pruefen:hex": "node scripts/hex-pruefen.mjs",
     "pruefen:sicht": "node scripts/sicht-pruefen.mjs",
-    "pruefen:hoehe": "node scripts/hoehenfeld-pruefen.mjs"
+    "pruefen:hoehe": "node scripts/hoehenfeld-pruefen.mjs",
+    "pruefen:bibliothek": "node scripts/bibliothek-pruefen.mjs"
   },
   "dependencies": {
     "dompurify": "^3.5.1",

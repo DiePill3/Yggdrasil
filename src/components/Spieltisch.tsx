@@ -13,7 +13,7 @@ import { wikiDokumente, wikiKarten, wikiName, wikiTrifft } from '../wiki';
 import { besitzVon, spielHref } from '../spiel';
 import DokVorschau from './DokVorschau';
 import WikiKarte from './WikiKarte';
-import { WikiListe, WikiStart } from './Wiki';
+import { SrdFuss, WikiListe, WikiStart } from './Wiki';
 import ZoomFlaeche from './ZoomFlaeche';
 import { Brotkrumen } from './Verschachtelt';
 import '../styles/wiki.css';
@@ -34,6 +34,8 @@ const TISCH_ID = '~karte';
 const BOGEN_ID = '~bogen';
 const ABFRAGE_MS = 3000;
 
+const anzahlVon = (c: Card) => Number((c.meta.eigenschaften ?? []).find((e) => e.name === 'Anzahl')?.wert) || 1;
+
 /** Gegenstände mit „Besitzer“ = eigener Charakter (N4.c); das Freitext-Inventar im Bogen bleibt daneben bestehen. */
 function MeinBesitz({ karten, href }: { karten: Card[]; href: (c: Card) => string }) {
   if (!karten.length) return null;
@@ -45,6 +47,7 @@ function MeinBesitz({ karten, href }: { karten: Card[]; href: (c: Card) => strin
           <a key={c.id} className="wk-chip wk-link" href={href(c)}>
             {typInfo(c.meta.typ).icon} {c.meta.titel}
             {c.meta.untertyp ? <span className="st-besitz-art"> · {c.meta.untertyp}</span> : null}
+            {anzahlVon(c) > 1 ? <b> ×{anzahlVon(c)}</b> : null}
           </a>
         ))}
       </div>
@@ -58,6 +61,8 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
   const [fehler, setFehler] = useState('');
   const [suche, setSuche] = useState('');
   const spieler = zugang.rolle === 'spieler';
+  /** Zähler: nach „Gegenstand aus der Bibliothek“ die Welt neu laden (P13) */
+  const [stand, setStand] = useState(0);
   // Eigener 5e-Bogen (N4.a/b): nur Spieler; der Server sucht ihn über die Zuordnung im Spieler-Dialog
   const [bogen, setBogen] = useState<Dokument | null | undefined>(spieler ? undefined : null);
   useEffect(() => {
@@ -72,7 +77,7 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
         setDokumente((d.dokumente ?? []).filter((x) => !x.verborgen));
       })
       .catch((e) => setFehler(e instanceof Error ? e.message : String(e)));
-  }, [welt]);
+  }, [welt, stand]);
 
   // Gezeigte Karte (N3.b/c): alle paar Sekunden nachfragen, solange der Tab sichtbar ist (keine WebSockets).
   // Zeigt die Spielleitung eine neue Karte, springt der Spieltisch dorthin.
@@ -301,7 +306,6 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
           {aufBogen &&
             (bogen && alle ? (
               <>
-                <MeinBesitz karten={besitz} href={href} />
                 <Suspense fallback={<p className="wk-leer">Lade …</p>}>
                   <Charakterbogen5e
                     key={bogen.id}
@@ -310,6 +314,7 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
                     cards={cards}
                     resolve={resolve}
                     spieler
+                    onGegenstandAngelegt={() => setStand((n) => n + 1)}
                     onSpeichern={async (d) => void (await api.dokumentSpeichern(welt, d))}
                     onKarteOeffnen={(n) => {
                       const c = resolve(n);
@@ -341,6 +346,7 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
             />
           )}
           {karte && karte.id === meinCharakter?.id && <MeinBesitz karten={besitz} href={href} />}
+          {!aufTisch && <SrdFuss cards={cards} />}
         </main>
       </div>
       <Suspense fallback={null}>

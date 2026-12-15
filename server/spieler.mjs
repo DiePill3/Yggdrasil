@@ -6,6 +6,7 @@ import path from 'node:path';
 import { HttpError, worldDir, exists, loadWorld, listTypes, mediumInfo, tischLesen, saveDokument } from './store.mjs';
 import { wuerfeRoute } from './wuerfe.mjs';
 import { spielerZug } from './gefecht.mjs';
+import { spielerBibliothek } from './bibliothek.mjs';
 import { namensIndex, sichtbareWelt } from '../src/sichtbarkeit.mjs';
 
 const DATEI = '.spieler.json';
@@ -183,6 +184,11 @@ export async function spielerAnfrage(req, res, { world, sub, datei }, sitzung, {
     const ergebnis = await spielerZug(world, sitzung.spieler, await readBody(req));
     zwischen.delete(world);
     return send(res, 200, ergebnis);
+  }
+  if (sub === 'bibliothek') {
+    // Standard-Gegenstand für die eigene Figur (P13); die neue Karte gleich sichtbar machen
+    zwischen.delete(world);
+    return spielerBibliothek(req, res, world, sitzung.spieler, { send, readBody }).finally(() => zwischen.delete(world));
   }
   if (lesen && sub === 'bilder' && datei) {
     // Ganzer Dateiname, nicht nur ein Teil davon („karte.png“ steckt auch in „1702-karte.png“)

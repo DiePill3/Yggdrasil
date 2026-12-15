@@ -9,6 +9,7 @@ import { buildBacklinks, buildIndex } from '../links';
 import { typenAnwenden } from '../eigeneTypen';
 import { wikiDokumente, wikiKarten, wikiName, wikiTrifft } from '../wiki';
 import WikiKarte from './WikiKarte';
+import { SRD_QUELLE, nutztSrd } from '../bibliothek/quelle';
 import '../styles/wiki.css';
 
 /** Liste aller Karten, nach Ordnern gruppiert (Navigation und Export-Startseite). */
@@ -142,8 +143,14 @@ export default function Wiki({ welt, id }: { welt: string; id: string }) {
               name={name}
             />
           )}
+          <SrdFuss cards={cards} />
         </main>
       </div>
     </div>
   );
+}
+
+/** Quellenangabe (CC BY 4.0), sobald Karten aus der Bibliothek (P13) stammen */
+export function SrdFuss({ cards }: { cards: Card[] }) {
+  return nutztSrd(cards) ? <footer className="wk-quelle">{SRD_QUELLE}</footer> : null;
 }

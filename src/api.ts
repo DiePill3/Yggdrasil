@@ -114,6 +114,11 @@ export const api = {
   /** Nur Spieler (N10): eigene Figur auf der gezeigten Gefechtskarte ziehen und/oder erkundete Felder melden */
   figurZiehen: (welt: string, zug: { dok: string; figur?: { id: string; x: number; y: number }; erkundet?: string[] }) =>
     call<{ ok: true }>('PUT', `${w(welt)}/figur`, zug),
+  // Bibliothek (P13): Standard-Gegenstand als Karte anlegen; gleicher Gegenstand beim selben Besitzer erhöht die Anzahl.
+  // Spieler: immer für die eigene Figur. Spielleitung: `spieler` (ID) oder `besitzer` (Kartenname), ohne = freie Karte.
+  bibEinstellung: (welt: string) => call<BibEinstellung>('GET', `${w(welt)}/bibliothek`),
+  bibEinstellungSpeichern: (welt: string, e: BibEinstellung) => call<BibEinstellung>('PUT', `${w(welt)}/bibliothek`, e),
+  bibAnlegen: (welt: string, wunsch: BibWunsch) => call<{ card: Card; neu: boolean }>('POST', `${w(welt)}/bibliothek`, wunsch),
   // Wurfprotokoll (N5.d): alle lesen und würfeln, nur die Spielleitung leert es
   wuerfe: (welt: string) => call<ProtokollWurf[]>('GET', `${w(welt)}/wuerfe`),
   wurfMelden: (welt: string, wurf: WurfMeldung) => call<ProtokollWurf>('POST', `${w(welt)}/wuerfe`, wurf),
@@ -180,3 +185,6 @@ export function alsDataUrl(datei: File): Promise<string> {
     r.readAsDataURL(datei);
   });
 }
+
+export type BibEinstellung = { nurGewoehnlich: boolean };
+export type BibWunsch = { id: string; variante?: string; basis?: string; anzahl?: number; spieler?: string; besitzer?: string };

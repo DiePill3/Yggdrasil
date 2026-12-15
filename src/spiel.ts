@@ -40,6 +40,28 @@ export function besitzVon(karte: Card, cards: Card[], resolve: Resolve): Card[] 
     .sort((a, b) => a.meta.titel.localeCompare(b.meta.titel, 'de'));
 }
 
+/**
+ * Besitz nach Namen (P13): Karten, deren „Besitzer“ einen der Namen nennt – direkt (z. B. Titel eines Bogens ohne Karte)
+ * oder über die Karte, auf die der Name zeigt.
+ */
+export function besitzVonNamen(namen: string[], cards: Card[], resolve: Resolve): Card[] {
+  const norm = (s: string) => s.trim().toLowerCase();
+  const ziele = new Set(namen.filter(Boolean).map(norm));
+  const ids = new Set(namen.map((n) => resolve(n.trim())?.id).filter(Boolean));
+  return cards
+    .filter((c) =>
+      (c.meta.eigenschaften ?? []).some(
+        (e) =>
+          e.art === 'verweis' &&
+          e.name.trim().toLowerCase() === 'besitzer' &&
+          (Array.isArray(e.wert) ? e.wert : e.wert ? [e.wert] : []).some(
+            (n) => !!n && (ziele.has(norm(n)) || ids.has(resolve(n.trim())?.id)),
+          ),
+      ),
+    )
+    .sort((a, b) => a.meta.titel.localeCompare(b.meta.titel, 'de'));
+}
+
 /** Vollständiger Einladungslink für einen Spieler. */
 export const einladungsLink = (welt: string, schluessel: string) =>
   `${location.origin}${location.pathname}${spielHref(welt)}?s=${encodeURIComponent(schluessel)}`;

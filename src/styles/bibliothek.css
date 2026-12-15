@@ -1,0 +1,39 @@
+/* Bibliothek (P13): Auswahl-Dialog für Standard-Gegenstände */
+.bib-dialog { width: min(1080px, 96vw); max-height: 90vh; }
+.bib-filter { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.bib-filter input[type='search'] { flex: 1 1 240px; }
+.bib-liste { width: 320px; }
+.bib-liste .dialog-eintrag { display: flex; align-items: baseline; gap: 4px; }
+.bib-preis { margin-left: auto; padding-left: 8px; color: var(--leise); font-size: 0.82em; white-space: nowrap; }
+.bib-detail h3 { margin: 0 0 4px; font-family: Georgia, serif; }
+.bib-en { margin-left: 8px; color: var(--leise); font-size: 0.75em; font-style: italic; font-weight: normal; }
+.bib-art { margin: 0 0 10px; color: var(--leise); }
+.bib-selten { font-weight: 600; }
+.bib-selten.s-ungewöhnlich { color: #2f8f46; }
+.bib-selten.s-selten { color: #2f6fbf; }
+.bib-selten.s-sehr-selten { color: #8a45c2; }
+.bib-selten.s-legendär { color: #c26a12; }
+.bib-selten.s-artefakt { color: #b5342c; }
+.bib-wahl { display: flex; gap: 8px; align-items: center; margin: 0 0 8px; }
+.bib-werte { border-collapse: collapse; margin: 6px 0 12px; font-size: 0.92em; }
+.bib-werte th { text-align: left; padding: 2px 12px 2px 0; color: var(--leise); font-weight: 600; vertical-align: top; }
+.bib-werte td { padding: 2px 0; }
+.bib-text { line-height: 1.5; }
+.bib-text table { border-collapse: collapse; margin: 8px 0; font-size: 0.92em; }
+.bib-text th, .bib-text td { border: 1px solid var(--rand); padding: 3px 8px; text-align: left; }
+.bib-fuss { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--rand); }
+.bib-fuss label { display: flex; gap: 6px; align-items: center; }
+.bib-fuss input[type='number'] { width: 64px; }
+.bib-hinweis { color: #b5342c; font-size: 0.9em; }
+.bib-meldung { font-weight: 600; }
+.bib-einstellung { font-size: 0.88em; }
+.bib-quelle { margin: 10px 0 0; color: var(--leise); font-size: 0.72em; line-height: 1.4; }
+@media (max-width: 760px) {
+  .bib-dialog .dialog-teilung { flex-direction: column; }
+  .bib-liste { width: auto; max-height: 30vh; }
+  .bib-detail { border-left: none; padding-left: 0; }
+}
+/* Besitz-Karten im 5e-Bogen */
+.fe-besitz { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 8px; }
+.fe-besitz-karte { font-size: 0.85em; padding: 2px 8px; border-radius: 999px; }
+.fe-bib-knopf { display: block; width: 100%; margin: 0 0 8px; padding: 5px 8px; font-size: 0.88em; }
