@@ -7,6 +7,7 @@ import { HttpError, worldDir, exists, loadWorld, listTypes, mediumInfo, tischLes
 import { wuerfeRoute } from './wuerfe.mjs';
 import { spielerKampf, spielerZug } from './gefecht.mjs';
 import { spielerBibliothek } from './bibliothek.mjs';
+import { spielerMusik } from './musik.mjs';
 import { namensIndex, sichtbareWelt } from '../src/sichtbarkeit.mjs';
 import { aenderungMelden, beiAenderung, figurMelden } from './ereignisse.mjs';
 
@@ -205,6 +206,7 @@ export async function spielerAnfrage(req, res, { world, sub, datei }, sitzung, {
     zwischen.delete(world);
     return spielerBibliothek(req, res, world, sitzung.spieler, { send, readBody }).finally(() => zwischen.delete(world));
   }
+  if (sub === 'musik' || sub === 'audio') return spielerMusik(req, res, world, { sub, datei }, { send, sendeMedium }); // Musik (P9): nur hören
   if (lesen && sub === 'bilder' && datei) {
     // Ganzer Dateiname, nicht nur ein Teil davon („karte.png“ steckt auch in „1702-karte.png“)
     const genau = new RegExp(`(^|[^\\w.-])${datei.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^\\w.-])`);

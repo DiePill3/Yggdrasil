@@ -24,6 +24,7 @@ import '../styles/spieltisch.css';
 
 const Charakterbogen5e = lazy(() => import('./Charakterbogen5e'));
 const Wuerfel = lazy(() => import('./Wuerfel'));
+const Musik = lazy(() => import('./Musik'));
 // Gezeigte Karte in der Darstellung des Editors (N11), nur zum Ansehen
 const Kartenmaler = lazy(() => import('./Kartenmaler'));
 const Bildkarte = lazy(() => import('./Bildkarte'));
@@ -403,6 +404,7 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
       </div>
       <Suspense fallback={null}>
         <Wuerfel welt={welt} dm={!spieler} />
+        <Musik key={welt} welt={welt} steuern={false} />
       </Suspense>
     </div>
   );

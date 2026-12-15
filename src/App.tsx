@@ -56,6 +56,7 @@ const Wertblock5e = lazy(() => import('./components/Wertblock5e'));
 const Kartenmaler = lazy(() => import('./components/Kartenmaler'));
 const Gefechtskarte = lazy(() => import('./components/Gefechtskarte'));
 const Wuerfel = lazy(() => import('./components/Wuerfel'));
+const Musik = lazy(() => import('./components/Musik'));
 const Sitzungsuebersicht = lazy(() => import('./components/Sitzungsuebersicht'));
 
 const Laedt = () => (
@@ -1250,6 +1251,7 @@ export default function App() {
       {welt && (
         <Suspense fallback={null}>
           <Wuerfel welt={welt} dm />
+          <Musik key={welt} welt={welt} steuern />
         </Suspense>
       )}
       {rueckgaengig && (

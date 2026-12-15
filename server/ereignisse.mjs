@@ -80,6 +80,11 @@ export function figurMelden(req, world, dok) {
   senden(world, 'figur', { dm: { dok }, spieler: { dok } }, quelleVon(req));
 }
 
+/** Musik (P9): Wiedergabe oder Listen geändert – alle holen den Stand neu (Spieler gefiltert über …/musik). */
+export function musikMelden(req, world) {
+  senden(world, 'musik', { dm: {}, spieler: {} }, quelleVon(req));
+}
+
 /** Die Spielleitung hat eine andere Karte auf den Spieltisch gelegt. */
 export async function tischMelden(req, world) {
   await tischPruefen(world, quelleVon(req), true);

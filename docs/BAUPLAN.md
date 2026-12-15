@@ -92,6 +92,7 @@ Offene Pakete: `AUFGABEN.md`, Technik des Erledigten: `TECHNIK.md`.
 | Kampfverwaltung: Kampfleiste mit Initiative, Runde/Zug, aktiver Figur und TP; Spieler sehen die Reihenfolge ohne verborgene Gegner | ✅ P2 (seitliche Leiste auf der Gefechtskarte, Rechtsklick oder Mehrfachauswahl „in den Kampf“, Bonus aus 5e-Bogen/Wertblock, Würfe im Protokoll (NSC verdeckt), Gleichstand: Bonus, dann Zufall, Ziehen zum Umstellen, TP als Wert oder ±, mit dem Bogen synchron, Besiegte überspringen; Spieler würfeln und pflegen TP der eigenen Figur über eine geprüfte Route, Gegner nur als TP-Stufe) |
 | Standard-Gegenstände aus den 5e-Grundregeln (SRD 5.2.1): Spieler und DM wählen aus einer Bibliothek, es entsteht sofort eine Gegenstand-Karte | ✅ P13 (📚-Dialog in der Kopfleiste und im 5e-Bogen, 461 Einträge, Anzahl statt Doppelkarten, Server prüft Besitzer) |
 | Sitzungen planen und nachbereiten, Rückblicke für Spieler, „Was die Gruppe weiß“ | ✅ P7 (Vorlage „Sitzung“ mit GM-Abschnitten Planung/Vorbereitete Szenen; 📅 Sitzungsübersicht mit Zeitachse, „Als gespielt markieren“, Rückblick schreiben, Freigegebenes je Sitzung; Rückblick-Buch am Spieltisch (Doppelseite, Klick/Pfeiltasten/Wischen, Inhaltsverzeichnis), im Wiki und Export als Seitenfolge; geplante Sitzungen sehen Spieler nicht) |
+| Musik und Geräusche: Wiedergabelisten der Spielleitung laufen bei allen Spielern mit, Lautstärke je Spieler | ✅ P9 (eigene Tondateien in `.audio`, 🎵-Feld neben dem 🎲: Listen, Abspielen/Pause/Weiter/Zurück/Stopp, Wiederholen Liste/Titel, Zufall, Überblenden, Lautstärke für alle; Spieler steigen an der laufenden Stelle ein, „Ton an“ bei Autoplay-Sperre, eigene Lautstärke und Stumm im Browser; Geräuschquellen auf der Gefechtskarte noch offen) |
 | Spieler sehen die gezeigte Karte in der Editor-Darstellung (schreibgeschützt, nur Freigegebenes) | ✅ Kartenmaler/Bildkarte mit `nurLesen`, Doppelklick auf Pins, „PNG für Spieler“ (N11); Wiki und Export bleiben bei der SVG-Vorschau |
 
 ---
@@ -108,5 +109,5 @@ Offene Pakete: `AUFGABEN.md`, Technik des Erledigten: `TECHNIK.md`.
 8. **Blöcke in Karten** (Werkzeuge in eine Karte einbetten). ✅
 9. **Kartenmaler** (2D-Gelände). ✅
 10. **Wiki-Ansicht**. ✅
-11. **Spieltisch** – N1 → N2 → N3 → N4 → N5 ✅, danach Sicht der Spielfiguren (N10 ✅). N11 (Editor-Darstellung am Spieltisch) ✅. Live-Abgleich (P1) ✅. Standard-Gegenstände (P13) ✅. Sitzungszentrale (P7) ✅. Kampfverwaltung (P2) ✅.
+11. **Spieltisch** – N1 → N2 → N3 → N4 → N5 ✅, danach Sicht der Spielfiguren (N10 ✅). N11 (Editor-Darstellung am Spieltisch) ✅. Live-Abgleich (P1) ✅. Standard-Gegenstände (P13) ✅. Sitzungszentrale (P7) ✅. Kampfverwaltung (P2) ✅. Musik (P9) ✅.
 12. **Karten-Ausbau** – verschachtelte Karten (N6 ✅), Stempel (N7 ✅), 3D-Ansicht (N8 ✅), Brücken (N9), schönere Darstellung mit Ortsgrafiken (N12 ✅); unabhängig von 11.

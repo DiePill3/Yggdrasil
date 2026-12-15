@@ -128,6 +128,21 @@ export const api = {
   wuerfe: (welt: string) => call<ProtokollWurf[]>('GET', `${w(welt)}/wuerfe`),
   wurfMelden: (welt: string, wurf: WurfMeldung) => call<ProtokollWurf>('POST', `${w(welt)}/wuerfe`, wurf),
   wuerfeLeeren: (welt: string) => call<{ ok: true }>('DELETE', `${w(welt)}/wuerfe`),
+  // Musik (P9): Spieler lesen nur den Stand und den laufenden Titel; Hochladen und Steuern nur die Spielleitung
+  musik: (welt: string) => call<MusikStand>('GET', `${w(welt)}/musik`),
+  musikListen: (welt: string, listen: MusikListe[]) => call<MusikStand>('PUT', `${w(welt)}/musik`, { listen }),
+  musikAktion: (welt: string, aktion: MusikAktion) => call<MusikStand>('POST', `${w(welt)}/musik`, aktion),
+  audioDateien: (welt: string) => call<AudioDatei[]>('GET', `${w(welt)}/audio`),
+  audioHochladen: (welt: string, datei: File) =>
+    mitAnmeldung<AudioDatei>(() =>
+      fetch(`${w(welt)}/audio?name=${encodeURIComponent(datei.name)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': datei.type || 'application/octet-stream', 'X-Tab': TAB_ID },
+        body: datei,
+      }),
+    ),
+  audioLoeschen: (welt: string, datei: string) => call<MusikStand>('DELETE', `${w(welt)}/audio?datei=${encodeURIComponent(datei)}`),
+  audioUrl: (welt: string, datei: string) => `${w(welt)}/audio/${encodeURIComponent(datei)}`,
   // Arbeitsfläche: Ordner und Papierkorb
   ordnerUmbenennen: (welt: string, von: string, nach: string) =>
     call<{ pfad: string }>('PATCH', `${w(welt)}/ordner`, { von, nach }),
@@ -193,3 +208,39 @@ export function alsDataUrl(datei: File): Promise<string> {
 
 export type BibEinstellung = { nurGewoehnlich: boolean };
 export type BibWunsch = { id: string; variante?: string; basis?: string; anzahl?: number; spieler?: string; besitzer?: string };
+
+// ---------- Musik (P9, server/musik.mjs) ----------
+
+export type AudioDatei = { datei: string; name: string; groesse: number };
+export type MusikTitel = { datei: string; name: string };
+export type MusikListe = { id: string; name: string; titel: MusikTitel[] };
+export type Wiederholen = 'aus' | 'liste' | 'titel';
+export interface MusikWiedergabe {
+  liste: string | null;
+  index: number;
+  datei: string | null;
+  laeuft: boolean;
+  /** Sekunden zum Zeitpunkt `stand` (ms, Uhr des Servers) */
+  pos: number;
+  stand: number;
+  wiederholen: Wiederholen;
+  zufall: boolean;
+  /** Sekunden Überblenden zwischen zwei Titeln (0 = aus) */
+  ueberblenden: number;
+  /** Gesamtlautstärke der Spielleitung 0–1 */
+  lautstaerke: number;
+}
+/** Antwort von …/musik: Spieler bekommen keine `listen` */
+export interface MusikStand {
+  wiedergabe: MusikWiedergabe;
+  titel: MusikTitel | null;
+  listen?: MusikListe[];
+  /** Uhrzeit des Servers beim Antworten (ms) */
+  jetzt: number;
+}
+export type MusikAktion =
+  | { aktion: 'spielen'; liste: string; index: number; pos?: number }
+  | { aktion: 'pause' | 'fortsetzen' | 'stopp' | 'weiter' | 'zurueck' }
+  | { aktion: 'springen'; pos: number }
+  | { aktion: 'ende'; stand: number; datei: string }
+  | { aktion: 'einstellung'; wiederholen?: Wiederholen; zufall?: boolean; ueberblenden?: number; lautstaerke?: number };

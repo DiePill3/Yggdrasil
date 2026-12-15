@@ -43,6 +43,7 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | Live-Abgleich (Server-Sent Events) für Spieltisch, Würfel, Gefechtskarte und Arbeitsfläche | P1 | ✅ |
 | Sitzungszentrale: Sitzungen planen, Rückblick-Buch, „Was die Gruppe weiß“ | P7 | ✅ |
 | Kampfleiste auf der Gefechtskarte: Initiative, Runde/Zug, aktive Figur, TP, verborgene Gegner | P2 | ✅ |
+| Musik: Wiedergabelisten der Spielleitung laufen bei Spielern mit, Lautstärke je Spieler | P9 | ✅ |
 
 ## 2. Aufbau
 
@@ -84,6 +85,7 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | `src/kartenstil.ts`, `src/ortsgrafiken.ts`, `src/components/KartenstilSvg.tsx` | Handgezeichneter Stil des Kartenmalers (N12): Raster → geglättete Geländeformen, Muster, Pergament auf der Leinwand (Editor, PNG) und als SVG (Vorschau); Ortsgrafiken je Pin-Art (Stadt, Dorf, Festung, Dungeon, Hafen, Tempel, Turm, Ruine, Höhle) |
 | `src/hex.ts` | Hexfeld-Mathematik (Achsenkoordinaten, Feld ↔ Pixel, Nachbarn, Abstand in Feldern/ft, Linie, Kanten); Prüffälle `npm run pruefen:hex` |
 | `src/gefechtskarte.ts`, `src/stempel.ts` | Datenmodell der Gefechtskarte; eigene SVG-Stempel nach Gruppen |
+| `server/musik.mjs`, `src/musik.ts`, `src/components/Musik.tsx` | Musik (P9): Tondateien in `.audio`, Listen und Wiedergabe-Stand in `.musik.json`; Abspielen mit zwei Decks (Überblenden) und Einstieg an der Stelle des Servers; 🎵-Feld neben dem 🎲 |
 | `src/kampf.ts`, `src/components/Kampfleiste.tsx` | Kampfverwaltung (P2): Teilnehmer, Sortierung/Gleichstand, Zugwechsel, TP-Eingabe; seitliche Kampfleiste für Spielleitung und Spieltisch |
 | `src/components/Gefechtskarte.tsx`, `GefechtsSvg.tsx` | Editor der Gefechtskarte (auch `nurLesen`); Karte als reines SVG für Editor, PNG und Vorschau, dazu Figuren, Lichter und Nebel |
 | `src/sicht.ts`, `src/components/GefechtsSichtPanels.tsx`, `server/gefecht.mjs` | Sicht der Spielfiguren (N10): Berechnung, Seitenleisten Sicht/Figur/Licht, Figur ziehen und Abgleich auf dem Server |
@@ -130,7 +132,9 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 | `…/kampf` | PUT | nur Spieler (P2): Initiative und/oder TP der eigenen Figur in der Kampfleiste der gezeigten Gefechtskarte `{dok, id, ini?, tp?}`; TP gehen auch in den 5e-Bogen der Figur |
 | `…/bogen` | GET | nur Spieler: der eigene 5e-Charakterbogen `{bogen}`; speichern per `PUT …/dokumente`, der Server prüft die Zuordnung |
 | `…/wuerfe` | GET, POST, DELETE | Wurfprotokoll lesen (Spieler ohne verdeckte Würfe), Wurf eintragen, leeren (nur Spielleitung) |
-| `…/ereignisse` | GET | Live-Abgleich (P1): Server-Sent Events `{art, …, quelle}` mit `art` = `hallo`, `tisch`, `wurf`, `figur`, `karte`, `dokument`, `welt`; für Spieler gefiltert (keine verdeckten Würfe, nichts zu verborgenen Karten/Dokumenten), ohne Zugang 401 |
+| `…/ereignisse` | GET | Live-Abgleich (P1): Server-Sent Events `{art, …, quelle}` mit `art` = `hallo`, `tisch`, `wurf`, `figur`, `karte`, `dokument`, `welt`, `musik`; für Spieler gefiltert (keine verdeckten Würfe, nichts zu verborgenen Karten/Dokumenten), ohne Zugang 401 |
+| `…/musik` | GET, PUT, POST | Musik (P9): Stand lesen (Spieler nur Wiedergabe + laufender Titel, ohne Listen); PUT `{listen}` und POST `{aktion: spielen/pause/fortsetzen/stopp/weiter/zurueck/springen/ende/einstellung}` nur Spielleitung; meldet `musik` (P1) |
+| `…/audio` | GET, POST, DELETE `?datei=` | Tondateien (MP3/OGG/WAV/M4A, Rohdaten `?name=`, bis 100 MB, Dateikopf geprüft) auflisten, hochladen, löschen – nur Spielleitung; GET `/<Datei>` mit Range, Spieler nur Titel der laufenden Liste |
 | `…/bibliothek` | GET, PUT, POST | Einstellung „Spieler nur gewöhnliche Gegenstände“ lesen/setzen (PUT nur Spielleitung); Gegenstand anlegen `{id, variante?, basis?, anzahl?, besitzer?/spieler?}` → Karte im Ordner „Gegenstände“ oder Anzahl erhöht. Spieler: nur für die eigene Figur |
 | `…/export` | POST | Wiki-Export schreiben |
 
@@ -187,6 +191,8 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
     <ordner>/<slug>.wb.json    Werkzeug-Dokument: { art, titel, daten, angeheftet?, verborgen? }
     .papierkorb/               Gelöschtes + index.json mit dem ursprünglichen Pfad
     .bilder/                   Bilder, Videos, Ton
+    .audio/                    Tondateien für die Musik (P9)
+    .musik.json                Wiedergabelisten, Wiedergabe-Stand, Anzeigenamen der Tondateien
     .vorlagen/<name>.json      eigene Kartenvorlagen
     .typen.json                eigene Kartentypen
     .spieler.json              eingeladene Spieler
@@ -228,6 +234,7 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 - **N5:** Würfelausdrücke (`1w20+5`, `2W6`, `d8`, Vorteil/Nachteil), 🎲-Würfelleiste, Klick auf Werte im 5e-Bogen würfelt, gemeinsames Wurfprotokoll mit verdeckten Würfen der Spielleitung.
 - **P7 · Sitzungszentrale:** Vorlage „Sitzung“ (Nummer, Datum, Datum im Spiel, Status Geplant/Gespielt, Anwesend, Orte, Enthüllt; GM-Abschnitte Planung und Vorbereitete Szenen, Rückblick für Spieler), neue Sitzung mit nächster Nummer vorausgefüllt; 📅 Sitzungsübersicht als Zeitachse mit „Neue Sitzung“, „Als gespielt markieren“, Rückblick direkt schreiben und dem, was je Sitzung freigegeben wurde (Liste „Enthüllt“ plus Freigabetag, den der Server setzt); Rückblick-Buch am Spieltisch (Doppelseite, Blättern per Klick, ← →, Wischen, Inhaltsverzeichnis), im Wiki und Export als Seitenfolge; „Was die Gruppe weiß“ nach Sitzung mit Suche. Geplante Sitzungen gelten für Spieler als verborgen (Regel in `sichtbarkeit.mjs`).
 - **P2 · Kampfverwaltung:** Kampfleiste auf der Gefechtskarte (seitlich, einklappbar): Teilnehmer per Rechtsklick oder Mehrfachauswahl, Gegner-Marker optional mit Wertblock; Initiative für alle oder nur NSC mit Bonus aus Bogen/Wertblock (sonst von Hand), Würfe im Protokoll, NSC verdeckt; Sortierung mit Gleichstands-Regel, Umstellen per Ziehen; Runde/Zug vor und zurück, aktive Figur mit Ring und auf Wunsch zentriert; TP als Wert oder ±, mit dem 5e-Bogen synchron, TP 0 = besiegt (überspringbar); verborgene Gegner; „Kampf beenden“ räumt auf. Spieler würfeln und pflegen TP der eigenen Figur. Prüffälle: `npm run pruefen:kampf`.
+- **P9 · Musik:** 🎵-Knopf neben dem 🎲 auf Arbeitsfläche und Spieltisch. Die Spielleitung lädt Tondateien hoch (MP3/OGG/WAV/M4A, bis 100 MB, landen gleich in der gewählten Liste), legt Wiedergabelisten an, ordnet Titel, spielt für alle ab (Pause, Weiter, Zurück, Stopp, Springen), wählt Wiederholen (einmal/Liste/Titel), Zufall, Überblenden (2–12 s) und eine Lautstärke für alle. Spieler hören live mit und steigen beim Laden an der laufenden Stelle ein; sperrt der Browser den Ton, erscheint „🔈 Ton an“ (jeder Klick auf der Seite schaltet frei). Eigene Lautstärke und Stumm je Browser (`localStorage`).
 - **P13 · Standard-Gegenstände:** Bibliothek aus dem SRD 5.2.1 (CC BY 4.0, Quellenangabe in README, Wiki-Fuß und Export): 38 Waffen, 13 Rüstungen/Schilde, 84 Abenteuerausrüstung (mit Munition und Foki), 37 Werkzeuge, 12 Reittiere/Zubehör, 12 Fahrzeuge, 7 Ausrüstungspakete, 258 magische Gegenstände (461). Spieler nehmen Gegenstände über „🧙 Mein Bogen“, die Spielleitung über 📚 in der Kopfleiste oder im 5e-Bogen; gleiche Gegenstände beim gleichen Besitzer erhöhen die Anzahl. Prüfung der Daten: `npm run pruefen:bibliothek`.
 
 ## 8. Bekannte Einschränkungen
@@ -241,4 +248,5 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 - Die Sicht der Spielfiguren (N10) verdeckt nur im Browser: Spieler bekommen die ganze Gefechtskarte, die Entwicklerwerkzeuge zeigen alles.
 - Gewürfelt wird im Browser, nicht auf dem Server: Wer die Entwicklerwerkzeuge bedient, kann Ergebnisse fälschen. Das Wurfprotokoll ist nach einem Neustart des Servers leer.
 - Wiki und statischer Export zeigen Karten als SVG-Vorschau, nicht in der Darstellung des Editors. „🖼️ PNG“ in Kartenmaler und Gefechtskarte enthält auch „nur DM“-Inhalte; „PNG für Spieler“ lässt sie weg.
+- Musik (P9): Weitergeschaltet wird am Titelende vom Browser der Spielleitung. Ist kein Tab der Spielleitung offen, endet die Musik nach dem laufenden Titel (Wiederholen „Titel“ läuft weiter). Mehrere offene Tabs der Spielleitung spielen jeweils mit. Geräuschquellen auf der Gefechtskarte (leiser mit Abstand) gibt es noch nicht.
 - Bewusst weggelassen: Konten im eigentlichen Sinn, Veröffentlichen über einen Dienst, Werkstatt für eigene Werkzeuge.

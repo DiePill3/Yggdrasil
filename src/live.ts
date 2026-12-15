@@ -4,7 +4,7 @@
 // fragt `useLiveAbfrage` wie früher alle 3 s nach.
 import { useEffect, useRef } from 'react';
 
-export type LiveArt = 'hallo' | 'tisch' | 'wurf' | 'figur' | 'karte' | 'dokument' | 'welt';
+export type LiveArt = 'hallo' | 'tisch' | 'wurf' | 'figur' | 'karte' | 'dokument' | 'welt' | 'musik';
 
 export type LiveEreignis = {
   art: LiveArt;

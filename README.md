@@ -116,6 +116,13 @@ Angriffsbonus oder Schaden mit dem passenden Modifikator (Umschalt = Vorteil, St
 einem gemeinsamen Protokoll, das alle am Tisch sehen; die Spielleitung kann verdeckt würfeln und das Protokoll leeren.
 Das Protokoll lebt nur, solange der Server läuft.
 
+**Musik.** Der 🎵-Knopf neben dem 🎲 öffnet die Musik. Die Spielleitung lädt eigene Tondateien hoch (MP3, OGG, WAV, M4A,
+bis 100 MB je Datei), stellt Wiedergabelisten zusammen und spielt sie für alle ab – mit Pause, Weiter, Zurück,
+Wiederholen (Liste oder Titel), Zufall, Überblenden und einer Lautstärke für alle. Am Spieltisch läuft die Musik mit,
+auch wer später dazukommt, steigt an der laufenden Stelle ein. Weil Browser Ton erst nach einem Klick erlauben, erscheint
+bei Bedarf „🔈 Ton an“. Jeder stellt seine eigene Lautstärke ein oder schaltet stumm; das merkt sich der Browser.
+Weitergeschaltet wird vom Browser der Spielleitung – bleibt ihr Tab offen, läuft die Liste durch.
+
 ## Funktionen
 
 ### Arbeitsfläche

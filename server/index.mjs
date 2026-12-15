@@ -37,6 +37,7 @@ import { wuerfeRoute } from './wuerfe.mjs';
 import { gefechtVorSpeichern } from './gefecht.mjs';
 import { ereignisseRoute, aenderungMelden, tischMelden, weltMelden } from './ereignisse.mjs';
 import { bibliothekRoute } from './bibliothek.mjs';
+import { musikRoute } from './musik.mjs';
 import { fuerSpielerVerborgen } from '../src/sichtbarkeit.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -234,6 +235,8 @@ async function handleApi(req, res, url) {
     return wuerfeRoute(req, res, world, wer, { send, readBody }); // Wurfprotokoll (N5.d)
   } else if (sub === 'bibliothek') {
     return bibliothekRoute(req, res, world, { send, readBody, spielerListe }); // Standard-Gegenstände (P13)
+  } else if (sub === 'musik' || sub === 'audio') {
+    return musikRoute(req, res, world, { sub, datei, url }, { send, sendeMedium, readBody }); // Musik (P9)
   } else if (sub === 'export' && req.method === 'POST') {
     const { dateien, bilder } = await readBody(req);
     return send(res, 200, { ordner: await exportWiki(world, dateien, bilder) });
