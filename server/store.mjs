@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import YAML from 'yaml';
 import { inPapierkorb } from './arbeitsflaeche.mjs';
+import { fuerSpielerVerborgen } from '../src/sichtbarkeit.mjs';
 
 export const DATA_DIR = path.resolve(process.env.YGGDRASIL_DATA || process.env.WELTENBUCH_DATA || 'welten');
 export const TRASH = '.papierkorb';
@@ -180,6 +181,11 @@ export async function saveCard(world, card) {
   if (!meta.titel) throw new HttpError(400, 'Titel fehlt');
   const ordner = cleanRel(card.ordner, { allowEmpty: true });
   const oldId = card.id ? cleanRel(card.id) : null;
+  // P7: Tag, an dem eine bisher verborgene Karte für Spieler sichtbar wird („Was die Gruppe weiß“)
+  if (oldId && !fuerSpielerVerborgen(meta)) {
+    const vorher = await fs.readFile(path.join(root, `${oldId}.md`), 'utf8').then((r) => parseCard(r).meta, () => null);
+    if (vorher && fuerSpielerVerborgen(vorher)) meta.freigegeben = new Date().toISOString().slice(0, 10);
+  }
 
   const base = slugify(meta.titel);
   let newId = ordner ? `${ordner}/${base}` : base;

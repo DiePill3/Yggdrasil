@@ -5,6 +5,8 @@ export interface VorlagenAbschnitt {
   titel: string;
   hinweis?: string;
   halb?: boolean;
+  /** Nur für die Spielleitung (landet in `meta.gm`) */
+  gm?: boolean;
 }
 
 export interface Vorlage {
@@ -24,7 +26,7 @@ const v = (name: string, art: Eigenschaft['art'] = 'text', extra: Partial<Eigens
   art,
   ...extra,
 });
-const a = (titel: string, hinweis: string, halb = false): VorlagenAbschnitt => ({ titel, hinweis, halb });
+const a = (titel: string, hinweis: string, halb = false, gm = false): VorlagenAbschnitt => ({ titel, hinweis, halb, ...(gm ? { gm } : {}) });
 
 const STATUS = v('Status', 'auswahl', { optionen: ['Lebendig', 'Tot', 'Verschollen', 'Untot', 'Unbekannt'] });
 
@@ -299,13 +301,20 @@ export const EINGEBAUTE_VORLAGEN: Vorlage[] = [
     name: 'Sitzung',
     typ: 'ereignis',
     untertyp: 'Sitzung',
-    eigenschaften: [v('Datum', 'datum'), v('Nummer', 'zahl'), v('Anwesend', 'verweis', { verweisTyp: 'charakter' })],
+    beschreibung: 'Spielabend planen, danach den Rückblick für die Gruppe schreiben. Geplante Sitzungen sehen Spieler nicht.',
+    eigenschaften: [
+      v('Nummer', 'zahl'),
+      v('Datum', 'datum'),
+      v('Datum im Spiel', 'datum'),
+      v('Status', 'auswahl', { optionen: ['Geplant', 'Gespielt'] }),
+      v('Anwesend', 'verweis', { verweisTyp: 'charakter' }),
+      v('Orte', 'verweis', { verweisTyp: 'ort' }),
+      v('Enthüllt', 'verweis'),
+    ],
     abschnitte: [
-      a('Zusammenfassung', 'Was passiert ist, in wenigen Absätzen.'),
-      a('Neue Figuren und Orte', '- \n- ', true),
-      a('Beute', '- \n- ', true),
-      a('Offene Fragen', '- \n- '),
-      a('Vorbereitung für nächstes Mal', 'Was ich als Spielleitung vorbereiten muss.'),
+      a('Planung', 'Worum es heute gehen soll, offene Fäden, was die Gruppe zuletzt vorhatte.', false, true),
+      a('Vorbereitete Szenen', '- Szene: [[Ort oder Figur]] – was passieren kann\n- Begegnung: [[Gegner]], Gefechtskarte über „Block einfügen“', false, true),
+      a('Rückblick', 'Was die Gruppe erlebt hat – so geschrieben, dass die Spieler es lesen dürfen.'),
     ],
   },
   {
@@ -342,10 +351,12 @@ export function vorlageAnwenden(meta: Meta, text: string, vorlage: Vorlage): { m
   const abschnitte = zerlege(text);
   const halb = new Set(meta.halb ?? []);
   const hinweise = { ...(meta.hinweise ?? {}) };
+  const gm = new Set(Array.isArray(meta.gm) ? (meta.gm as string[]) : []);
   for (const ab of vorlage.abschnitte) {
     if (!abschnitte.some((x) => x.titel === ab.titel)) abschnitte.push({ titel: ab.titel, text: '' });
     if (ab.halb) halb.add(ab.titel);
     if (ab.hinweis) hinweise[ab.titel] = ab.hinweis;
+    if (ab.gm) gm.add(ab.titel);
   }
   return {
     meta: {
@@ -355,6 +366,7 @@ export function vorlageAnwenden(meta: Meta, text: string, vorlage: Vorlage): { m
       eigenschaften: eig,
       halb: [...halb],
       hinweise,
+      ...(gm.size ? { gm: [...gm] } : {}),
     },
     text: zusammen(abschnitte),
   };
@@ -363,6 +375,7 @@ export function vorlageAnwenden(meta: Meta, text: string, vorlage: Vorlage): { m
 /** Macht aus einer Karte eine Vorlage (Struktur ohne Inhalte). */
 export function alsVorlage(meta: Meta, text: string, name: string): Omit<Vorlage, 'id'> {
   const halb = meta.halb ?? [];
+  const gm = Array.isArray(meta.gm) ? (meta.gm as string[]) : [];
   return {
     name,
     typ: meta.typ,
@@ -370,6 +383,6 @@ export function alsVorlage(meta: Meta, text: string, name: string): Omit<Vorlage
     eigenschaften: (meta.eigenschaften ?? []).map(({ wert: _w, ...rest }) => rest),
     abschnitte: zerlege(text)
       .filter((x) => x.titel)
-      .map((x) => ({ titel: x.titel, hinweis: meta.hinweise?.[x.titel], halb: halb.includes(x.titel) })),
+      .map((x) => ({ titel: x.titel, hinweis: meta.hinweise?.[x.titel], halb: halb.includes(x.titel), ...(gm.includes(x.titel) ? { gm: true } : {}) })),
   };
 }

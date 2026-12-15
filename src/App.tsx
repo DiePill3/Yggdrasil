@@ -28,6 +28,7 @@ import { gmListe, istGmAbschnitt } from './wiki';
 import { dokIdsErsetzen } from './bloecke';
 import AbmeldenKnopf from './components/AbmeldenKnopf';
 import { useLiveAbfrage } from './live';
+import { neueSitzungsKarte } from './sitzungen';
 import { SpielerKnopf } from './components/SpielerDialog';
 import { BibliothekKnopf } from './components/BibliothekKnopf';
 import { neuerZeitstrahl, zeitBezuegeFuerKarte, zeitstrahlDaten } from './zeitstrahl';
@@ -55,6 +56,7 @@ const Wertblock5e = lazy(() => import('./components/Wertblock5e'));
 const Kartenmaler = lazy(() => import('./components/Kartenmaler'));
 const Gefechtskarte = lazy(() => import('./components/Gefechtskarte'));
 const Wuerfel = lazy(() => import('./components/Wuerfel'));
+const Sitzungsuebersicht = lazy(() => import('./components/Sitzungsuebersicht'));
 
 const Laedt = () => (
   <div className="leer">
@@ -62,18 +64,21 @@ const Laedt = () => (
   </div>
 );
 
-/** Adresse: #/<Welt>/<Karten-ID>, #/<Welt>/~/<Dokument-ID> oder #/<Welt>/~graph[/<Karten-ID>] */
+/** Adresse: #/<Welt>/<Karten-ID>, #/<Welt>/~/<Dokument-ID>, #/<Welt>/~graph[/<Karten-ID>] oder #/<Welt>/~sitzungen */
 function readHash() {
   const [, welt, ...rest] = decodeURIComponent(location.hash.slice(1)).split('/');
   const dok = rest[0] === '~';
   const graph = rest[0] === '~graph';
-  return { welt: welt || '', id: (dok || graph ? rest.slice(1) : rest).join('/'), dok, graph };
+  const sitzungen = rest[0] === '~sitzungen';
+  return { welt: welt || '', id: (dok || graph || sitzungen ? rest.slice(1) : rest).join('/'), dok, graph, sitzungen };
 }
 
 const ansichtAusHash = (h: ReturnType<typeof readHash>): Ansicht =>
   h.graph
     ? { art: 'graph', fokus: h.id || undefined }
-    : !h.id
+    : h.sitzungen
+      ? { art: 'sitzungen' }
+      : !h.id
       ? { art: 'leer' }
       : h.dok
         ? { art: 'dok', id: h.id, schluessel: h.id }
@@ -163,7 +168,7 @@ export default function App() {
         setWelten(liste);
         const h = readHash();
         const start = liste.includes(h.welt) ? h.welt : liste[0] || '';
-        if (start) wechsleWelt(start, (h.id || h.graph) && start === h.welt ? ansichtAusHash(h) : undefined);
+        if (start) wechsleWelt(start, (h.id || h.graph || h.sitzungen) && start === h.welt ? ansichtAusHash(h) : undefined);
       })
       .catch(melde);
   }, [wechsleWelt, melde]);
@@ -194,7 +199,9 @@ export default function App() {
           ? '/~/' + ansicht.id
           : ansicht.art === 'graph'
             ? '/~graph' + (ansicht.fokus ? '/' + ansicht.fokus : '')
-            : ''
+            : ansicht.art === 'sitzungen'
+              ? '/~sitzungen'
+              : ''
     }`;
     if (decodeURIComponent(location.hash) !== ziel) history.pushState(null, '', ziel);
   }, [welt, ansicht]);
@@ -226,7 +233,7 @@ export default function App() {
   const titelTeil =
     aktiveCard?.meta.titel ??
     aktivesDok?.titel ??
-    (ansicht.art === 'graph' ? 'Welt-Graph' : ansicht.art === 'papierkorb' ? 'Papierkorb' : '');
+    (ansicht.art === 'graph' ? 'Welt-Graph' : ansicht.art === 'papierkorb' ? 'Papierkorb' : ansicht.art === 'sitzungen' ? 'Sitzungen' : '');
   useEffect(() => {
     document.title = [titelTeil, welt, 'Yggdrasil'].filter(Boolean).join(' – ');
   }, [titelTeil, welt]);
@@ -345,7 +352,11 @@ export default function App() {
   const neueCardAnlegen = (typ: Typ, untertyp?: string) => {
     setAnsicht({
       art: 'bearbeiten',
-      card: { ordner: neueKarte?.ordner ?? '', meta: { titel: '', typ, untertyp }, text: '' },
+      // Sitzung (P7): gleich mit Vorlage, nächster Nummer und Datum
+      card:
+        typ === 'ereignis' && untertyp === 'Sitzung'
+          ? neueSitzungsKarte(daten.cards, neueKarte?.ordner || undefined)
+          : { ordner: neueKarte?.ordner ?? '', meta: { titel: '', typ, untertyp }, text: '' },
     });
     setNeueKarte(null);
   };
@@ -1028,6 +1039,20 @@ export default function App() {
             onFehler={melde}
           />
         )}
+        {a.art === 'sitzungen' && (
+          <Sitzungsuebersicht
+            welt={welt}
+            cards={daten.cards}
+            resolve={resolve}
+            onOeffnen={(id) => setAnsicht({ art: 'card', id })}
+            onNeu={() => setAnsicht({ art: 'bearbeiten', card: neueSitzungsKarte(daten.cards) })}
+            onSpeichern={async (c) => {
+              await api.speichern(welt, c);
+              await ladeWelt(welt);
+            }}
+            onFehler={melde}
+          />
+        )}
         {a.art === 'graph' && (
           <WeltGraph
             cards={daten.cards}
@@ -1117,6 +1142,15 @@ export default function App() {
             title="Welt-Graph: alle Karten und ihre Verbindungen"
           >
             🕸️ Graph
+          </button>
+        )}
+        {welt && (
+          <button
+            className={ansicht.art === 'sitzungen' ? 'primaer' : ''}
+            onClick={() => setAnsicht(ansicht.art === 'sitzungen' ? { art: 'leer' } : { art: 'sitzungen' })}
+            title="Sitzungen planen, als gespielt markieren, Rückblicke schreiben"
+          >
+            📅 Sitzungen
           </button>
         )}
         <WikiKnoepfe welt={welt} cards={daten.cards} typen={eigeneTypen} onTypenGeaendert={() => ladeWelt(welt)} onFehler={melde} />

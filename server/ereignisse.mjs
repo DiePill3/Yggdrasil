@@ -4,7 +4,7 @@
 // erreicht sie auch hier nicht: verdeckte Würfe gehen nur an die Spielleitung, Karten und Dokumente nur,
 // wenn sie für Spieler sichtbar sind oder es bis eben waren (Regel `verborgen` aus src/sichtbarkeit.mjs).
 import { HttpError, exists, worldDir, loadWorld, tischLesen } from './store.mjs';
-import { istVerborgen } from '../src/sichtbarkeit.mjs';
+import { fuerSpielerVerborgen } from '../src/sichtbarkeit.mjs';
 
 const PING_MS = 25000;
 
@@ -29,7 +29,7 @@ const mitSpielern = (w) => !!w && [...w.kunden].some((k) => k.rolle === 'spieler
 async function sichtbarLaden(world, w) {
   const welt = await loadWorld(world);
   w.sichtbar = new Set([
-    ...welt.cards.filter((c) => !istVerborgen(c.meta)).map((c) => 'k:' + c.id),
+    ...welt.cards.filter((c) => !fuerSpielerVerborgen(c.meta)).map((c) => 'k:' + c.id),
     ...welt.dokumente.filter((d) => d.verborgen !== true).map((d) => 'd:' + d.id),
   ]);
   const t = await tischLesen(world);

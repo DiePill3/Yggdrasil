@@ -41,6 +41,7 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | Sicht der Spielfiguren: Licht, Dunkelsicht, Wände/Türen, Nebel und Erkundetes am Spieltisch | N10 | ✅ |
 | Kartenmaler schöner, Ortsgrafiken (handgezeichneter Stil, neun Ortsarten) | N12 | ✅ |
 | Live-Abgleich (Server-Sent Events) für Spieltisch, Würfel, Gefechtskarte und Arbeitsfläche | P1 | ✅ |
+| Sitzungszentrale: Sitzungen planen, Rückblick-Buch, „Was die Gruppe weiß“ | P7 | ✅ |
 
 ## 2. Aufbau
 
@@ -97,6 +98,9 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | `#/<Welt>/<Karten-ID>` | Karte |
 | `#/<Welt>/~/<Dokument-ID>` | Werkzeug-Dokument |
 | `#/<Welt>/~graph[/<Karten-ID>]` | Welt-Graph, optional mit Fokus |
+| `#/<Welt>/~sitzungen` | Sitzungsübersicht der Spielleitung (P7) |
+| `#/wiki/<Welt>/~rueckblicke`, `…/~wissen` | Wiki: Rückblicke als Seitenfolge, „Was die Gruppe weiß“ (P7) |
+| `#/spiel/<Welt>/~buch`, `…/~wissen` | Spieltisch: Rückblick-Buch, „Was die Gruppe weiß“ (P7) |
 | `#/wiki/<Welt>[/…]` | Wiki (Lesemodus) |
 | `#/spiel/<Welt>/~karte` | Spieltisch: die Karte, die die Spielleitung gerade zeigt |
 | `#/spiel/<Welt>[/<Karten-ID>]` | Spieltisch; mit `?s=<Schlüssel>` meldet der Link einen Spieler an, der Schlüssel wird sofort aus der Adresse entfernt |
@@ -215,11 +219,13 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 - **N7 · Gefechtskarte:** Hexfeld-Raster (1 Feld = 5 ft, flache Oberseite), handgezeichnete Stempel (Wände, Türen, Tische, Stühle, Kisten, Fässer, Gegner-Marker, Blut) und eigene hochgeladene Stempel; Einrasten, Drehen in 60°-Schritten, Skalieren, Messen in ft, Ebenen mit „nur DM“, Rückgängig; PNG/PNG für Spieler; am Spieltisch mit Verschieben und Messen.
 - **N10 · Sicht der Spielfiguren:** Figuren (Größe, Farbe/Bild, Spieler, 5e-Bogen), Lichtquellen nach 5e (Kerze 5/10, Fackel 20/40, Laterne 30/60, Zauber „Licht“ 20/40 ft, an/aus), Grundhelligkeit, Dunkelsicht 60/120 ft; `src/sicht.ts` mit Prüffällen (`npm run pruefen:sicht`); Nebel und Erkundetes am Spieltisch; DM-Schalter „Sicht an“ und „Ansicht wie“; Türen per Doppelklick.
 - **N5:** Würfelausdrücke (`1w20+5`, `2W6`, `d8`, Vorteil/Nachteil), 🎲-Würfelleiste, Klick auf Werte im 5e-Bogen würfelt, gemeinsames Wurfprotokoll mit verdeckten Würfen der Spielleitung.
+- **P7 · Sitzungszentrale:** Vorlage „Sitzung“ (Nummer, Datum, Datum im Spiel, Status Geplant/Gespielt, Anwesend, Orte, Enthüllt; GM-Abschnitte Planung und Vorbereitete Szenen, Rückblick für Spieler), neue Sitzung mit nächster Nummer vorausgefüllt; 📅 Sitzungsübersicht als Zeitachse mit „Neue Sitzung“, „Als gespielt markieren“, Rückblick direkt schreiben und dem, was je Sitzung freigegeben wurde (Liste „Enthüllt“ plus Freigabetag, den der Server setzt); Rückblick-Buch am Spieltisch (Doppelseite, Blättern per Klick, ← →, Wischen, Inhaltsverzeichnis), im Wiki und Export als Seitenfolge; „Was die Gruppe weiß“ nach Sitzung mit Suche. Geplante Sitzungen gelten für Spieler als verborgen (Regel in `sichtbarkeit.mjs`).
 - **P13 · Standard-Gegenstände:** Bibliothek aus dem SRD 5.2.1 (CC BY 4.0, Quellenangabe in README, Wiki-Fuß und Export): 38 Waffen, 13 Rüstungen/Schilde, 84 Abenteuerausrüstung (mit Munition und Foki), 37 Werkzeuge, 12 Reittiere/Zubehör, 12 Fahrzeuge, 7 Ausrüstungspakete, 258 magische Gegenstände (461). Spieler nehmen Gegenstände über „🧙 Mein Bogen“, die Spielleitung über 📚 in der Kopfleiste oder im 5e-Bogen; gleiche Gegenstände beim gleichen Besitzer erhöhen die Anzahl. Prüfung der Daten: `npm run pruefen:bibliothek`.
 
 ## 8. Bekannte Einschränkungen
 
 - `[[Links]]` auf verborgene Karten bleiben im Text für Spieler als Name stehen (wie im Wiki).
+- „Was die Gruppe weiß“ ordnet Karten nur über „Enthüllt“ oder den Freigabetag zu; Karten, die vor P7 freigegeben oder gleich sichtbar angelegt wurden, stehen unter „Schon vorher bekannt“.
 - Der Einladungslink lässt sich nur über HTTPS oder auf localhost in die Zwischenablage kopieren.
 - Die Hilfsmodule der Werkzeuge bleiben im Start-Chunk, weil die Kartenansicht sie braucht.
 - Bearbeiten Spieler und Spielleitung denselben Bogen gleichzeitig, gewinnt der zuletzt gespeicherte Stand.

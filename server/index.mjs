@@ -37,6 +37,7 @@ import { wuerfeRoute } from './wuerfe.mjs';
 import { gefechtVorSpeichern } from './gefecht.mjs';
 import { ereignisseRoute, aenderungMelden, tischMelden, weltMelden } from './ereignisse.mjs';
 import { bibliothekRoute } from './bibliothek.mjs';
+import { fuerSpielerVerborgen } from '../src/sichtbarkeit.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DEV = process.argv.includes('--dev');
@@ -133,7 +134,7 @@ async function handleApi(req, res, url) {
       const { card } = await readBody(req);
       const gespeichert = await saveCard(world, card || {});
       await spielerUmziehen(world, card?.id, gespeichert.id); // Zuordnung „Charakter“ zieht beim Umbenennen mit
-      await aenderungMelden(req, world, { art: 'karte', alt: card?.id, neu: gespeichert.id, verborgen: gespeichert.meta?.verborgen === true });
+      await aenderungMelden(req, world, { art: 'karte', alt: card?.id, neu: gespeichert.id, verborgen: fuerSpielerVerborgen(gespeichert.meta) });
       return send(res, 200, gespeichert);
     }
     if (req.method === 'DELETE') {

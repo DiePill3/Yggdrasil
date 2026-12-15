@@ -10,6 +10,7 @@ import { renderMarkdown } from '../links';
 import { zerlege, zeilen } from '../abschnitte';
 import { api } from '../api';
 import { istGmAbschnitt, istVerborgen } from '../wiki';
+import { istGeplanteSitzung } from '../sichtbarkeit.mjs';
 import '../styles/wiki-extras.css';
 import type { ZeitBezug } from '../zeitstrahl';
 import { ZeitstrahlBezuege } from './ZeitstrahlTeile';
@@ -91,6 +92,11 @@ export default function CardView(p: Props) {
             <h1>{meta.titel}</h1>
             <div className="knoepfe">
               {istVerborgen(meta) && <span className="badge-verborgen">Nicht im Wiki</span>}
+              {!istVerborgen(meta) && istGeplanteSitzung(meta) && (
+                <span className="badge-verborgen" title="Spieler sehen die Sitzung erst mit Status „Gespielt“">
+                  Geplant · nicht im Wiki
+                </span>
+              )}
               <span className="typ-badge" title={card.ordner || undefined}>
                 {typ.icon} {meta.untertyp || typ.label}
               </span>

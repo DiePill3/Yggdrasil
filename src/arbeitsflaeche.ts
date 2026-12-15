@@ -8,7 +8,8 @@ export type Ansicht =
   | { art: 'card'; id: string }
   | { art: 'bearbeiten'; card: Partial<Card> }
   | { art: 'dok'; id: string; schluessel: string }
-  | { art: 'graph'; fokus?: string };
+  | { art: 'graph'; fokus?: string }
+  | { art: 'sitzungen' };
 
 export interface Tab {
   nr: number;
@@ -56,6 +57,8 @@ export function tabBeschriftung(a: Ansicht, daten: Welt): { icon: string; titel:
       return { icon: '🗑️', titel: 'Papierkorb' };
     case 'graph':
       return { icon: '🕸️', titel: 'Welt-Graph' };
+    case 'sitzungen':
+      return { icon: '📅', titel: 'Sitzungen' };
     case 'card': {
       const c = daten.cards.find((x) => x.id === a.id);
       return { icon: c ? typInfo(c.meta.typ).icon : '❔', titel: c?.meta.titel ?? 'Fehlt' };

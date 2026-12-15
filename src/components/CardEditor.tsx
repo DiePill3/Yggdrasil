@@ -8,6 +8,7 @@ import { zerlege, zusammen } from '../abschnitte';
 import type { Vorlage } from '../vorlagen';
 import { gmListe } from '../wiki';
 import { vorlageAnwenden } from '../vorlagen';
+import { sitzungVorbelegen } from '../sitzungen';
 import { alsDataUrl, api } from '../api';
 
 interface Props {
@@ -259,7 +260,8 @@ export default function CardEditor(p: Props) {
 
   const anwenden = (v: Vorlage) => {
     const r = vorlageAnwenden({ ...meta, eigenschaften: eig }, zusammen(abschnitte), v);
-    setMeta(r.meta);
+    // Neue Sitzung (P7): nächste Nummer, Datum, Status „Geplant“, Anwesende der letzten Sitzung
+    setMeta(v.id === 'sitzung' && !p.card.id ? sitzungVorbelegen(r.meta, p.alleCards) : r.meta);
     const z = zerlege(r.text);
     setAbschnitte(z.length ? z : [{ titel: '', text: '' }]);
   };
