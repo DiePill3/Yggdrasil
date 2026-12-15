@@ -8,6 +8,8 @@ import { bogenSicht, lichtArt, waendeAusStempeln } from './sicht';
 import type { Auge, Grundlicht, Lichtquelle, SichtKarte } from './sicht';
 import { kampfDaten, kampfMischen } from './kampf';
 import type { KampfDaten } from './kampf';
+import { dingIds, markenDaten, markenMischen } from './marken.mjs';
+import type { Marken } from './marken.mjs';
 
 /** Mitte → Ecke eines Feldes in Bildpunkten bei Zoom 1 (Feldbreite ≈ 52 px = 5 ft) */
 export const HEX_GROESSE = 30;
@@ -77,6 +79,8 @@ export interface GefechtsDaten {
   erkundetStand: number;
   /** Kampfleiste (P2); fehlt = kein Kampf */
   kampf?: KampfDaten;
+  /** Figuren-Schnellmenü (P3): Zustände, Höhe, Haltung je Figur- bzw. Stempel-ID */
+  marken: Record<string, Marken>;
 }
 
 /** Spielfigur (N10): Position in Bildpunkten (Feldmitte), Größe in Feldern */
@@ -156,6 +160,7 @@ export function neueGefechtskarte(): GefechtsDaten {
     sicht: false,
     erkundet: [],
     erkundetStand: 0,
+    marken: {},
   };
 }
 
@@ -248,6 +253,7 @@ export function gefechtsDaten(roh: unknown): GefechtsDaten {
     stempel,
     eigene,
     kampf: kampfDaten(d.kampf),
+    marken: markenDaten(d.marken, dingIds({ figuren, stempel })),
   };
 }
 
@@ -337,5 +343,12 @@ export function vomServerMischen(lokal: GefechtsDaten, server: GefechtsDaten): G
   // Kampfleiste (P2): Initiative/TP, die Spieler für ihre Figur gesetzt haben
   const kampf = kampfMischen(lokal.kampf, server.kampf);
   if (kampf) geaendert = true;
-  return geaendert ? { ...lokal, figuren, erkundet, ...(kampf ? { kampf } : {}) } : null;
+  // Marken (P3): was Spieler an ihrer Figur geändert haben (neueres `t`)
+  let marken = lokal.marken;
+  const gemischt = markenMischen(server.marken, lokal.marken, dingIds(lokal));
+  if (JSON.stringify(gemischt) !== JSON.stringify(lokal.marken)) {
+    marken = gemischt;
+    geaendert = true;
+  }
+  return geaendert ? { ...lokal, figuren, erkundet, marken, ...(kampf ? { kampf } : {}) } : null;
 }

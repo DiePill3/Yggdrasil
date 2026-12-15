@@ -153,6 +153,12 @@ const ohneWertblock = (s) => {
 export function kampfFuerSpieler(daten) {
   if (!daten || typeof daten !== 'object' || Array.isArray(daten)) return daten;
   const stempel = Array.isArray(daten.stempel) ? daten.stempel.map(ohneWertblock) : daten.stempel;
+  // Figuren-Schnellmenü (P3): Marken (Zustände, Höhe, Haltung) nur für Figuren/Marker, die Spieler sehen
+  if (daten.marken && typeof daten.marken === 'object') {
+    const s = ohneNurDm({ ...daten, stempel });
+    const da = new Set([...(Array.isArray(s.figuren) ? s.figuren : []), ...(Array.isArray(s.stempel) ? s.stempel : [])].map((x) => x?.id));
+    daten = { ...daten, marken: Object.fromEntries(Object.entries(daten.marken).filter(([id]) => da.has(id))) };
+  }
   const k = daten.kampf;
   if (!k || typeof k !== 'object' || !Array.isArray(k.teilnehmer)) return { ...daten, stempel };
   const sichtbar = ohneNurDm({ ...daten, stempel });

@@ -39,9 +39,12 @@ import ZeigenKnopf from './ZeigenKnopf';
 import { masseOhneUebergang } from '../verschachtelt';
 import Kampfleiste, { iniBonus, istGegnerMarker, teilnehmerFuer, teilnehmerName, wertblockTp } from './Kampfleiste';
 import type { KampfAenderung } from './Kampfleiste';
-import KontextMenue from './KontextMenue';
 import type { MenuePunkt } from './KontextMenue';
-import { neuerKampf, ordnen, teilnehmerDazu, teilnehmerWeg } from '../kampf';
+import FigurMenue from './FigurMenue';
+import { MarkenEbene } from './FigurMarken';
+import { markeAendern, markenNeuStempeln } from '../marken.mjs';
+import type { MarkenAenderung } from '../marken.mjs';
+import { neuerKampf, ordnen, teilnehmerDazu, teilnehmerWeg, tpAenderung } from '../kampf';
 import type { KampfTeilnehmer } from '../kampf';
 import { charakterbogen } from '../dnd5e';
 import '../styles/gefechtskarte.css';
@@ -106,6 +109,10 @@ async function alsDataUrlVon(url: string): Promise<string> {
   });
 }
 
+/** Rückgängig/Wiederholen: geänderte Marken (P3) neu stempeln, sonst hielte der Server sie für veraltet */
+const mitNeuenMarken = (d: GefechtsDaten, aktuell: GefechtsDaten): GefechtsDaten =>
+  d.marken === aktuell.marken ? d : { ...d, marken: markenNeuStempeln(d.marken, aktuell.marken, Date.now()) };
+
 const ftText = (felder: number) => `${(felder * FT_PRO_FELD).toLocaleString('de-DE')} ft`;
 
 export default function Gefechtskarte(p: Props) {
@@ -131,6 +138,7 @@ export default function Gefechtskarte(p: Props) {
   const [kampfOffen, setKampfOffen] = useState(() => !!gefechtsDaten(p.dokument.daten).kampf);
   const [zentrieren, setZentrieren] = useState(false);
   const [menue, setMenue] = useState<{ x: number; y: number; id: string; art: KampfTeilnehmer['art'] } | null>(null);
+  const menueZu = useCallback(() => setMenue(null), []);
   const flaeche = useRef<SVGSVGElement>(null);
   const exportSvg = useRef<SVGSVGElement>(null);
   const dateiWahl = useRef<HTMLInputElement>(null);
@@ -166,13 +174,13 @@ export default function Gefechtskarte(p: Props) {
     const d = zurueck.current.pop();
     if (!d) return;
     vor.current.push(datenRef.current);
-    setDaten(d);
+    setDaten(mitNeuenMarken(d, datenRef.current));
   }, []);
   const wiederholen = useCallback(() => {
     const d = vor.current.pop();
     if (!d) return;
     zurueck.current.push(datenRef.current);
-    setDaten(d);
+    setDaten(mitNeuenMarken(d, datenRef.current));
   }, []);
 
   // ---------- Ansicht ----------
@@ -775,23 +783,50 @@ export default function Gefechtskarte(p: Props) {
     // nur beim Zugwechsel (oder Einschalten), nicht bei jeder Bewegung
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [aktivSchluessel, zentrieren]);
-  /** Rechtsklick auf Figur oder Gegner-Marker (Spielleitung): in den Kampf nehmen / herausnehmen */
+  /**
+   * Rechtsklick auf Figur oder Gegner-Marker: Figuren-Schnellmenü (P3) mit den Kampf-Punkten aus P2.
+   * Spieler am Spieltisch nur auf ihrer eigenen Figur (der Server prüft das noch einmal).
+   */
   const kontextMenue = (e: RMouseEvent<SVGSVGElement>) => {
-    if (p.nurLesen) return;
     const el = document.elementFromPoint(e.clientX, e.clientY);
     const figurId = el?.closest('[data-figur]')?.getAttribute('data-figur');
     const stempelId = el?.closest('[data-stempel]')?.getAttribute('data-stempel');
     const s = stempelId ? daten.stempel.find((x) => x.id === stempelId) : undefined;
     const ziel = figurId ? { id: figurId, art: 'figur' as const } : s && istGegnerMarker(s.art) ? { id: s.id, art: 'gegner' as const } : null;
     if (!ziel) return;
+    if (p.nurLesen && !(spielerModus && p.onZug && ziel.art === 'figur' && daten.figuren.find((f) => f.id === ziel.id)?.spieler === p.spielerId)) return;
     e.preventDefault();
     setMenue({ x: e.clientX, y: e.clientY, ...ziel });
   };
+  /** Marken einer Figur ändern: Spielleitung mit Rückgängig-Schritt, Spieler über den Server (eigene Figur) */
+  const markenAendern = (id: string, a: MarkenAenderung) => {
+    const jetzt = Date.now();
+    if (!p.nurLesen) {
+      aendern((d) => ({ ...d, marken: { ...d.marken, [id]: markeAendern(d.marken[id], a, jetzt) } }));
+      return;
+    }
+    if (!spielerModus || !p.onZug) return;
+    setDaten((d) => ({ ...d, marken: { ...d.marken, [id]: markeAendern(d.marken[id], a, jetzt) } }));
+    api.markenAktion(p.welt, { dok: p.dokument.id, id, ...a }).catch(p.onFehler);
+  };
+  /** TP aus dem Schnellmenü – dieselben Daten wie die Kampfleiste (bei Figuren mit 5e-Bogen auch dorthin) */
+  const tpSetzen = (id: string, eingabe: string) => {
+    const t = daten.kampf?.teilnehmer.find((x) => x.id === id);
+    const a = t && tpAenderung(t, eingabe);
+    if (!t || !a) return;
+    if (p.nurLesen) {
+      if (spielerModus && p.onZug) spielerAktion({ id, tp: a.tp });
+      return;
+    }
+    kampfAendern((alt) => alt && { ...alt, teilnehmer: alt.teilnehmer.map((x) => (x.id === id ? { ...x, ...a, t: Date.now() } : x)) });
+    const bogen = t.art === 'figur' ? daten.figuren.find((f) => f.id === id)?.bogen : undefined;
+    if (bogen) bogenTp(bogen, a.tp);
+  };
   const menuePunkte = (m: NonNullable<typeof menue>): MenuePunkt[] => {
+    if (p.nurLesen) return [];
     const t = daten.kampf?.teilnehmer.find((x) => x.id === m.id);
-    const name = teilnehmerName(m, daten, doks);
     const offeneGegner = daten.stempel.filter((x) => istGegnerMarker(x.art) && !daten.kampf?.teilnehmer.some((y) => y.id === x.id));
-    const punkte: MenuePunkt[] = [{ kopf: name }];
+    const punkte: MenuePunkt[] = [];
     if (!t)
       punkte.push({
         label: 'In den Kampf',
@@ -975,6 +1010,7 @@ export default function Gefechtskarte(p: Props) {
                 eigen={spielerModus && f.spieler === p.spielerId}
               />
             ))}
+            <MarkenEbene d={daten} figuren={sichtbareFiguren} stempel={sichtbareStempel} />
             {aktivLage && (
               <g className="kl-ring" transform={`translate(${aktivLage.x},${aktivLage.y})`} pointerEvents="none">
                 <circle className="kl-ring-puls" r={aktivLage.r} />
@@ -1143,7 +1179,19 @@ export default function Gefechtskarte(p: Props) {
             if (!p.nurLesen) setAuswahl(id);
           }}
         />
-        {menue && <KontextMenue x={menue.x} y={menue.y} punkte={menuePunkte(menue)} onSchliessen={() => setMenue(null)} />}
+        {menue && (
+          <FigurMenue
+            x={menue.x}
+            y={menue.y}
+            titel={p.nurLesen ? (daten.figuren.find((f) => f.id === menue.id)?.name ?? 'Figur') : teilnehmerName(menue, daten, doks)}
+            punkte={menuePunkte(menue)}
+            tp={daten.kampf?.teilnehmer.find((x) => x.id === menue.id)}
+            onTp={(eingabe) => tpSetzen(menue.id, eingabe)}
+            marken={daten.marken[menue.id] ?? {}}
+            onMarken={(a) => markenAendern(menue.id, a)}
+            onSchliessen={menueZu}
+          />
+        )}
 
         {!p.nurLesen && einstellungen && (
           <aside className="gk-panel">

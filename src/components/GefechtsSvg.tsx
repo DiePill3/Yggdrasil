@@ -7,6 +7,7 @@ import type { GefechtsDaten, GkEigenerStempel, GkFigur, GkLicht, GkStempel } fro
 import { TINTE, stempelArt } from '../stempel';
 import { lichtArt } from '../sicht';
 import type { Helligkeit } from '../sicht';
+import { MarkenEbene } from './FigurMarken';
 
 /** Umrisse aller Felder einer Karte als ein Pfad */
 export function rasterPfad(breite: number, hoehe: number): string {
@@ -90,6 +91,7 @@ export function GefechtsSvgInhalt({ d, bildUrl, pfad, nebel }: { d: GefechtsDate
           <StempelSvg key={s.id} s={s} eigene={d.eigene} bildUrl={bildUrl} />
         ))}
       {!verdeckt && d.figuren.map((f) => <FigurSvg key={f.id} f={f} bildUrl={bildUrl} />)}
+      {!verdeckt && <MarkenEbene d={d} figuren={d.figuren} stempel={zeichenFolge(d)} />}
       {verdeckt && <NebelSvg breite={d.breite} hoehe={d.hoehe} sicht={KEINE_SICHT} erkundet={erkundet} />}
     </>
   );

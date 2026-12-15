@@ -5,7 +5,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { HttpError, worldDir, exists, loadWorld, listTypes, mediumInfo, tischLesen, saveDokument } from './store.mjs';
 import { wuerfeRoute } from './wuerfe.mjs';
-import { spielerKampf, spielerZug } from './gefecht.mjs';
+import { spielerKampf, spielerMarken, spielerZug } from './gefecht.mjs';
 import { spielerBibliothek } from './bibliothek.mjs';
 import { spielerMusik } from './musik.mjs';
 import { namensIndex, sichtbareWelt } from '../src/sichtbarkeit.mjs';
@@ -200,6 +200,14 @@ export async function spielerAnfrage(req, res, { world, sub, datei }, sitzung, {
     if (bogen) await aenderungMelden(req, world, { art: 'dokument', alt: bogen.id, neu: bogen.id, verborgen: bogen.verborgen === true, typ: bogen.art });
     figurMelden(req, world, eingabe.dok);
     return send(res, 200, { ok: true });
+  }
+  if (req.method === 'PUT' && sub === 'marken') {
+    // Figuren-Schnellmenü (P3): Zustände, Höhe, Haltung der eigenen Figur
+    const eingabe = await readBody(req);
+    const ergebnis = await spielerMarken(world, sitzung.spieler, eingabe);
+    zwischen.delete(world);
+    figurMelden(req, world, eingabe.dok);
+    return send(res, 200, ergebnis);
   }
   if (sub === 'bibliothek') {
     // Standard-Gegenstand für die eigene Figur (P13); die neue Karte gleich sichtbar machen
