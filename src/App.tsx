@@ -27,6 +27,7 @@ import { typenAnwenden } from './eigeneTypen';
 import { gmListe, istGmAbschnitt } from './wiki';
 import { dokIdsErsetzen } from './bloecke';
 import AbmeldenKnopf from './components/AbmeldenKnopf';
+import { useLiveAbfrage } from './live';
 import { SpielerKnopf } from './components/SpielerDialog';
 import { BibliothekKnopf } from './components/BibliothekKnopf';
 import { neuerZeitstrahl, zeitBezuegeFuerKarte, zeitstrahlDaten } from './zeitstrahl';
@@ -167,9 +168,8 @@ export default function App() {
       .catch(melde);
   }, [wechsleWelt, melde]);
 
-  useEffect(() => {
-    void ladeWelt(welt);
-  }, [welt, ladeWelt]);
+  // Live-Abgleich (P1): Änderungen aus anderen Tabs (Karten, Dokumente, Spieler-Bögen, Ordner) neu laden
+  useLiveAbfrage(welt, () => ladeWelt(welt), (e) => e.art === 'karte' || e.art === 'dokument' || e.art === 'welt', { nurLive: true });
 
   useEffect(() => {
     if (welt) speichereArbeit(welt, arbeit);

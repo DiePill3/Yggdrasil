@@ -35,6 +35,7 @@ import { zugangLaden, zugangRoute, sitzung } from './zugang.mjs';
 import { spielerListe, spielerSpeichern, spielerLoeschen, spielerAnfrage, spielerUmziehen } from './spieler.mjs';
 import { wuerfeRoute } from './wuerfe.mjs';
 import { gefechtVorSpeichern } from './gefecht.mjs';
+import { ereignisseRoute, aenderungMelden, tischMelden, weltMelden } from './ereignisse.mjs';
 import { bibliothekRoute } from './bibliothek.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -111,6 +112,7 @@ async function handleApi(req, res, url) {
   const wer = await sitzung(req);
   if (!wer) throw new HttpError(401, 'Bitte anmelden');
   if (resource !== 'welten') throw new HttpError(404, 'Unbekannter Pfad');
+  if (world && sub === 'ereignisse') return ereignisseRoute(req, res, world, wer, () => sitzung(req)); // Live-Abgleich (P1)
   if (wer.rolle === 'spieler') return spielerAnfrage(req, res, { world, sub, datei }, wer, { send, sendeMedium, readBody });
 
   if (!world) {
@@ -123,16 +125,21 @@ async function handleApi(req, res, url) {
     if (req.method === 'GET') return send(res, 200, await loadWorld(world));
   } else if (sub === 'ordner' && req.method === 'POST') {
     const { pfad } = await readBody(req);
-    return send(res, 201, { pfad: await createFolder(world, pfad) });
+    const neu = await createFolder(world, pfad);
+    await weltMelden(req, world);
+    return send(res, 201, { pfad: neu });
   } else if (sub === 'cards') {
     if (req.method === 'PUT') {
       const { card } = await readBody(req);
       const gespeichert = await saveCard(world, card || {});
       await spielerUmziehen(world, card?.id, gespeichert.id); // Zuordnung „Charakter“ zieht beim Umbenennen mit
+      await aenderungMelden(req, world, { art: 'karte', alt: card?.id, neu: gespeichert.id, verborgen: gespeichert.meta?.verborgen === true });
       return send(res, 200, gespeichert);
     }
     if (req.method === 'DELETE') {
-      return send(res, 200, { ok: true, ...(await deleteCard(world, url.searchParams.get('id'))) });
+      const ergebnis = await deleteCard(world, url.searchParams.get('id'));
+      await aenderungMelden(req, world, { art: 'karte', alt: url.searchParams.get('id') });
+      return send(res, 200, { ok: true, ...ergebnis });
     }
   } else if (sub === 'dokumente') {
     if (req.method === 'PUT') {
@@ -140,10 +147,13 @@ async function handleApi(req, res, url) {
       // Gefechtskarte (N10): inzwischen von Spielern gezogene Figuren und erkundete Felder nicht überschreiben
       const gespeichert = await saveDokument(world, await gefechtVorSpeichern(world, dokument || {}));
       await spielerUmziehen(world, dokument?.id, gespeichert.id);
+      await aenderungMelden(req, world, { art: 'dokument', alt: dokument?.id, neu: gespeichert.id, verborgen: gespeichert.verborgen === true, typ: gespeichert.art });
       return send(res, 200, gespeichert);
     }
     if (req.method === 'DELETE') {
-      return send(res, 200, { ok: true, ...(await deleteDokument(world, url.searchParams.get('id'))) });
+      const ergebnis = await deleteDokument(world, url.searchParams.get('id'));
+      await aenderungMelden(req, world, { art: 'dokument', alt: url.searchParams.get('id') });
+      return send(res, 200, { ok: true, ...ergebnis });
     }
   } else if (sub === 'bilder') {
     if (req.method === 'POST' && !datei) {
@@ -159,14 +169,20 @@ async function handleApi(req, res, url) {
     if ((req.method === 'GET' || req.method === 'HEAD') && datei) return sendeMedium(req, res, await mediumInfo(world, datei));
   } else if (sub === 'ordner' && req.method === 'PATCH') {
     const { von, nach } = await readBody(req);
-    return send(res, 200, { pfad: await ordnerUmbenennen(world, von, nach) });
+    const neu = await ordnerUmbenennen(world, von, nach);
+    await weltMelden(req, world);
+    return send(res, 200, { pfad: neu });
   } else if (sub === 'ordner' && req.method === 'DELETE') {
-    return send(res, 200, { ok: true, ...(await ordnerLoeschen(world, url.searchParams.get('pfad'))) });
+    const ergebnis = await ordnerLoeschen(world, url.searchParams.get('pfad'));
+    await weltMelden(req, world);
+    return send(res, 200, { ok: true, ...ergebnis });
   } else if (sub === 'papierkorb') {
     if (req.method === 'GET') return send(res, 200, await listePapierkorb(world));
     if (req.method === 'POST') {
       const { name } = await readBody(req);
-      return send(res, 200, await wiederherstellen(world, name));
+      const ergebnis = await wiederherstellen(world, name);
+      await weltMelden(req, world);
+      return send(res, 200, ergebnis);
     }
     if (req.method === 'DELETE') {
       await endgueltigLoeschen(world, url.searchParams.get('name'));
@@ -186,7 +202,9 @@ async function handleApi(req, res, url) {
     if (req.method === 'GET') return send(res, 200, await listTypes(world));
     if (req.method === 'PUT') {
       const { typen } = await readBody(req);
-      return send(res, 200, await saveTypes(world, typen));
+      const ergebnis = await saveTypes(world, typen);
+      await weltMelden(req, world);
+      return send(res, 200, ergebnis);
     }
   } else if (sub === 'spieler') {
     if (req.method === 'GET') return send(res, 200, await spielerListe(world));
@@ -207,7 +225,9 @@ async function handleApi(req, res, url) {
     }
     if (req.method === 'PUT') {
       const { gezeigt } = await readBody(req);
-      return send(res, 200, await tischSchreiben(world, gezeigt));
+      const ergebnis = await tischSchreiben(world, gezeigt);
+      await tischMelden(req, world);
+      return send(res, 200, ergebnis);
     }
   } else if (sub === 'wuerfe') {
     return wuerfeRoute(req, res, world, wer, { send, readBody }); // Wurfprotokoll (N5.d)

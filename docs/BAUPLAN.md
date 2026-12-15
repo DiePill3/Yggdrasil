@@ -83,11 +83,12 @@ Offene Pakete: `AUFGABEN.md`, Technik des Erledigten: `TECHNIK.md`.
 |---|---|
 | Im Netz erreichbar, DM-Anmeldung | ✅ `YGGDRASIL_HOST`, Passwort + Cookie (N1); abgelehnte Anfragen laufen nach Neuanmeldung weiter (L9) |
 | Spieler mit Einladungslink, Spieler sehen nur Freigegebenes | ✅ `.spieler.json`, Server-Filter, Spieltisch (N2); Regeln für Wiki und Server in einer Datei `src/sichtbarkeit.mjs` (L8) |
-| DM zeigt den Spielern eine Karte (Bildkarte/Kartenmaler) | ✅ `.tisch.json`, „Den Spielern zeigen“, Spieltisch fragt alle 3 s nach (N3.a–c) |
+| DM zeigt den Spielern eine Karte (Bildkarte/Kartenmaler) | ✅ `.tisch.json`, „Den Spielern zeigen“ (N3.a–c), Spieltisch erfährt es sofort über den Live-Abgleich (P1) |
 | Ebenen bzw. einzelne Pins „nur DM“ | ✅ `nurDm` an Ebenen und Einträgen, Server- und Wiki-Filter (N3.d) |
 | Spieler sehen und pflegen ihren eigenen Charakterbogen, sehen eigene Gegenstände | ✅ „🧙 Mein Bogen“ (`~bogen`), Server lässt nur den zugeordneten Bogen speichern, Gegenstände mit „Besitzer“ (N4) |
 | Würfeln (auch aus dem Bogen heraus, gemeinsames Protokoll optional) | ✅ 🎲-Leiste am Spieltisch und auf der Arbeitsfläche, Klick auf Werte im 5e-Bogen, gemeinsames Protokoll mit verdeckten Würfen der Spielleitung (N5) |
 | Sicht der Spielfiguren: Wände blockieren, Licht und Dunkelsicht begrenzen, was Spieler sehen | ✅ N10 (Gefechtskarte: Figuren mit Spieler-Zuordnung, nur die eigene ziehbar (Server prüft); Dunkelsicht und getragenes Licht aus dem 5e-Bogen oder an der Figur; Lichtquellen Kerze/Fackel/Laterne/Zauber „Licht“ mit hell/dämmrig, an/aus; Grundhelligkeit hell/dämmrig/dunkel; Wände und geschlossene Türen versperren, Doppelklick öffnet Türen; Nebel am Spieltisch: schwarz, Erkundetes grau ohne Figuren und Gegner; DM: Sicht an/aus, „Ansicht wie Figur X“; verdeckt wird vorerst nur im Browser) |
+| Live-Abgleich: Figurenzüge, Würfe, gezeigte Karte und Änderungen erscheinen in anderen Tabs in unter 1 s | ✅ P1 (Server-Sent Events `…/ereignisse`, gefiltert nach denselben Sichtbarkeitsregeln, verdeckte Würfe nur an die Spielleitung; Wiederverbinden mit Backoff, sonst Rückfall auf 3-s-Abfrage) |
 | Spieler sehen die gezeigte Karte in der Editor-Darstellung (schreibgeschützt, nur Freigegebenes) | ✅ Kartenmaler/Bildkarte mit `nurLesen`, Doppelklick auf Pins, „PNG für Spieler“ (N11); Wiki und Export bleiben bei der SVG-Vorschau |
 
 ---
@@ -104,5 +105,5 @@ Offene Pakete: `AUFGABEN.md`, Technik des Erledigten: `TECHNIK.md`.
 8. **Blöcke in Karten** (Werkzeuge in eine Karte einbetten). ✅
 9. **Kartenmaler** (2D-Gelände). ✅
 10. **Wiki-Ansicht**. ✅
-11. **Spieltisch** – N1 → N2 → N3 → N4 → N5 ✅, danach Sicht der Spielfiguren (N10 ✅). N11 (Editor-Darstellung am Spieltisch) ✅.
+11. **Spieltisch** – N1 → N2 → N3 → N4 → N5 ✅, danach Sicht der Spielfiguren (N10 ✅). N11 (Editor-Darstellung am Spieltisch) ✅. Live-Abgleich (P1) ✅.
 12. **Karten-Ausbau** – verschachtelte Karten (N6 ✅), Stempel (N7 ✅), 3D-Ansicht (N8 ✅), Brücken (N9), schönere Darstellung mit Ortsgrafiken (N12 ✅); unabhängig von 11.

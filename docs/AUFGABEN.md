@@ -16,9 +16,8 @@ Stand: [STAND.md](STAND.md) · Erledigtes: [TECHNIK.md](TECHNIK.md) · Funktions
 
 ## P – Ausbau nach Vergleich mit Foundry VTT und vvd (Stand 2026-12-14)
 Nur Funktionsidee übernehmen, Aussehen und Texte eigen. Reihenfolge = Nutzen für eine kleine 5e-Runde. Größe S/M/L.
-Paare, die sich keine Dateien teilen: P1+P10 · P2+P7 · P3+P9 · P4+P11 · P13+P5 · P8 (nach P13, nutzt dieselbe Bibliothek) · P6 · P12.
+Paare, die sich keine Dateien teilen: P10 · P2+P7 · P3+P9 · P4+P11 · P13+P5 · P8 (nach P13, nutzt dieselbe Bibliothek) · P6 · P12.
 
-- **P1 Live-Abgleich (M).** Server-Sent Events `/api/welten/:w/ereignisse` statt 3-s-Abfragen (Tisch, Würfel, Figuren, Gefechtskarte). Rückfall auf Abfragen, wenn die Verbindung fällt. Grundlage für P2, P5, P6.
 - **P2 Kampfverwaltung (M).** Neue Leiste auf der Gefechtskarte: Figuren/Gegner „in den Kampf“, Initiative würfeln (alle / nur NSC, Bonus aus 5e-Bogen/Wertblock), Runde und Zug vor/zurück, aktive Figur auf der Karte hervorgehoben, TP-Spalte, verborgen/besiegt. Spieler sehen die Reihenfolge ohne verborgene Gegner.
 - **P3 Figuren-Schnellmenü (M).** Rechtsklick auf Figur: Zustände (5e-Liste: vergiftet, liegend, gepackt …) als Symbole an der Figur, TP-Balken mit ±-Eingabe, Höhe in ft, Haltung (freundlich/neutral/feindlich als Randfarbe). Spieler sehen bei Gegnern nur „unverletzt/angeschlagen/schwer verletzt“.
 - **P4 Lineal und Zauberflächen (S–M).** Messen mit Zwischenpunkten und „Figur entlang des Wegs ziehen“; Flächen Kegel, Kugel/Kreis, Linie, Würfel in ft auf dem Hexraster, getroffene Felder markiert, an Figur anheftbar.

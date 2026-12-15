@@ -6,6 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { HttpError, worldDir, exists, loadWorld, saveCard } from './store.mjs';
 import { namensIndex } from '../src/sichtbarkeit.mjs';
+import { aenderungMelden } from './ereignisse.mjs';
 import {
   ORDNER,
   anzahlErhoehen,
@@ -69,7 +70,7 @@ export function besitzerName(welt, charakter) {
  * Legt die Karte an oder erhöht bei gleichem Gegenstand und Besitzer die Anzahl.
  * `wunsch` = { id, variante?, basis?, anzahl?, besitzer? }; `besitzer` ist hier schon geprüft.
  */
-async function anlegen(world, welt, wunsch, besitzer) {
+async function anlegen(req, world, welt, wunsch, besitzer) {
   const katalog = await gegenstaende();
   const eintrag = katalog.get(String(wunsch?.id ?? ''));
   if (!eintrag) throw new HttpError(404, 'Diesen Gegenstand gibt es in der Bibliothek nicht');
@@ -85,12 +86,18 @@ async function anlegen(world, welt, wunsch, besitzer) {
   const vorhanden = besitzer ? welt.cards.find((c) => gleicherGegenstand(c, schluessel, besitzer)) : null;
   if (vorhanden) {
     const card = await saveCard(world, anzahlErhoehen(vorhanden, anzahl));
+    await melden(req, world, card, vorhanden.id);
     return { card, neu: false };
   }
   const k = karteAusGegenstand(eintrag, { variante, basisEintrag, besitzer, anzahl });
   const card = await saveCard(world, { ordner: ORDNER, meta: k.meta, text: k.text });
+  await melden(req, world, card, undefined);
   return { card, neu: true };
 }
+
+/** Live-Abgleich (P1): Spielleitung und Spieltisch sehen die Karte sofort */
+const melden = (req, world, card, alt) =>
+  aenderungMelden(req, world, { art: 'karte', alt, neu: card.id, verborgen: card.meta?.verborgen === true });
 
 const istGewoehnlich = (eintrag, variante) => {
   const v = (eintrag.varianten ?? []).find((x) => x.id === (variante || eintrag.varianten?.[0]?.id));
@@ -111,7 +118,7 @@ export async function bibliothekRoute(req, res, world, { send, readBody, spieler
     besitzer = besitzerName(welt, s.charakter);
     if (!besitzer) throw new HttpError(400, `${s.name} ist noch kein Charakter oder Bogen zugeordnet`);
   }
-  return send(res, 201, await anlegen(world, welt, wunsch, besitzer));
+  return send(res, 201, await anlegen(req, world, welt, wunsch, besitzer));
 }
 
 /** Spieler: Gegenstand für die eigene Figur. Ein abweichender Besitzer wird abgelehnt. */
@@ -127,5 +134,5 @@ export async function spielerBibliothek(req, res, world, spieler, { send, readBo
   const eintrag = (await gegenstaende()).get(String(wunsch?.id ?? ''));
   if (eintrag && (await bibEinstellung(world)).nurGewoehnlich && !istGewoehnlich(eintrag, String(wunsch.variante ?? '')))
     throw new HttpError(403, 'Die Spielleitung erlaubt Spielern nur gewöhnliche Gegenstände');
-  return send(res, 201, await anlegen(world, welt, wunsch, besitzer));
+  return send(res, 201, await anlegen(req, world, welt, wunsch, besitzer));
 }

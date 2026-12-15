@@ -40,6 +40,7 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | 3D-Ansicht des Kartenmalers (three.js, nachgeladen), auch am Spieltisch | N8 | ✅ |
 | Sicht der Spielfiguren: Licht, Dunkelsicht, Wände/Türen, Nebel und Erkundetes am Spieltisch | N10 | ✅ |
 | Kartenmaler schöner, Ortsgrafiken (handgezeichneter Stil, neun Ortsarten) | N12 | ✅ |
+| Live-Abgleich (Server-Sent Events) für Spieltisch, Würfel, Gefechtskarte und Arbeitsfläche | P1 | ✅ |
 
 ## 2. Aufbau
 
@@ -65,6 +66,7 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | `src/sichtbarkeit.mjs` (+ `.d.mts`) | Sichtbarkeitsregeln für Wiki, Export, Spieltisch und Server (eine Datei, läuft in Vite und Node) |
 | `src/wiki.ts`, `src/wikiExport.ts` | Wiki-Hilfen (Adresse, Markdown, Suche) auf Basis von `sichtbarkeit.mjs`, statischer Export |
 | `src/spiel.ts` | Spieltisch-Adresse, Einladungslink |
+| `src/live.ts`, `server/ereignisse.mjs` | Live-Abgleich (P1): eine Ereignis-Verbindung je Welt, `useLiveAbfrage` mit Rückfall auf 3-s-Abfrage; Verteilen und Filtern auf dem Server |
 | `src/wuerfel.ts`, `components/Wuerfel.tsx`, `server/wuerfe.mjs` | Würfelausdrücke lesen und würfeln, 🎲-Würfelleiste, Wurfprotokoll im Arbeitsspeicher des Servers |
 | `src/verschachtelt.ts`, `components/Verschachtelt.tsx` | Verschachtelte Karten: Ziele, Elternkette, Brotkrumen, Auswahl „Führt zu Karte …“, Hineinzoomen |
 | `src/baum.ts`, `zeitstrahl.ts`, `bildkarte.ts`, `leinwand.ts`, `kartenmaler.ts`, `dnd5e.ts`, `graph.ts` | Datenmodell und Rechenlogik je Werkzeug |
@@ -119,6 +121,7 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 | `…/figur` | PUT | nur Spieler (N10): eigene Figur auf der gezeigten Gefechtskarte ziehen `{dok, figur: {id, x, y}}` und/oder erkundete Felder melden `{dok, erkundet}` |
 | `…/bogen` | GET | nur Spieler: der eigene 5e-Charakterbogen `{bogen}`; speichern per `PUT …/dokumente`, der Server prüft die Zuordnung |
 | `…/wuerfe` | GET, POST, DELETE | Wurfprotokoll lesen (Spieler ohne verdeckte Würfe), Wurf eintragen, leeren (nur Spielleitung) |
+| `…/ereignisse` | GET | Live-Abgleich (P1): Server-Sent Events `{art, …, quelle}` mit `art` = `hallo`, `tisch`, `wurf`, `figur`, `karte`, `dokument`, `welt`; für Spieler gefiltert (keine verdeckten Würfe, nichts zu verborgenen Karten/Dokumenten), ohne Zugang 401 |
 | `…/export` | POST | Wiki-Export schreiben |
 
 ## 5. Zugang, Rollen und Spieltisch (N1–N4)
@@ -137,7 +140,7 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 - **Oberfläche:** Spieler landen am Spieltisch (`Spieltisch.tsx`, baut auf den Wiki-Komponenten auf) mit
   „Mein Charakter“. Die Spielleitung verwaltet Spieler über „🎲 Spieler“ (`SpielerDialog.tsx`) und hat eine Spieltisch-Vorschau.
 - **Karte zeigen (N3):** „Den Spielern zeigen“ in Bildkarte, Kartenmaler und Gefechtskarte schreibt `{gezeigt, seit}` nach
-  `.tisch.json`; beim Umbenennen/Verschieben zieht der Eintrag mit. Der Spieltisch fragt bei sichtbarem Tab alle 3 s nach
+  `.tisch.json`; beim Umbenennen/Verschieben zieht der Eintrag mit. Der Spieltisch erfährt Wechsel und Änderungen über den Live-Abgleich (P1)
   und zeigt die Karte schreibgeschützt in der Darstellung des Editors: Kartenmaler, Bildkarte und Gefechtskarte mit `nurLesen` (N11), ohne
   Werkzeuge, Panels und Speichern; ein neuer Stand ersetzt die Daten, Zoom und Ausschnitt bleiben. Doppelklick auf einen
   Pin geht in eine freigegebene Ziel-Karte oder öffnet die verknüpfte, sichtbare Karte im Spieltisch. Ebenen und Einträge
@@ -154,7 +157,7 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
   die Zuordnung). Verdeckt wird vorerst nur im Browser. Speichert die Spielleitung, behält der Server neuere Spielerzüge.
 - **Würfeln (N5):** Der 🎲-Knopf unten rechts (Spieltisch und Arbeitsfläche) öffnet die Würfelleiste. Gewürfelt wird im
   Browser, das Ergebnis geht an `…/wuerfe`; der Server setzt Name und Zeit, hält die letzten 100 Würfe je Welt im
-  Arbeitsspeicher und gibt Spielern verdeckte Würfe der Spielleitung nicht heraus. Alle fragen alle 3 s nach.
+  Arbeitsspeicher und gibt Spielern verdeckte Würfe der Spielleitung nicht heraus. Neue Würfe kommen über den Live-Abgleich (P1).
 - **Eine Stelle für die Regeln:** `src/sichtbarkeit.mjs` (reines JavaScript, Typen in `sichtbarkeit.d.mts`) nutzen
   der Server (`weltFuerSpieler`) und der Browser (`wikiKarten`, `wikiDokumente` in `src/wiki.ts`) gleichermaßen.
   Wiki, Export und die Spieltisch-Vorschau der Spielleitung schwärzen dadurch Namen verborgener Karten wie der Server.
@@ -215,7 +218,7 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 - Der Einladungslink lässt sich nur über HTTPS oder auf localhost in die Zwischenablage kopieren.
 - Die Hilfsmodule der Werkzeuge bleiben im Start-Chunk, weil die Kartenansicht sie braucht.
 - Bearbeiten Spieler und Spielleitung denselben Bogen gleichzeitig, gewinnt der zuletzt gespeicherte Stand.
-- Am Spieltisch erscheinen Änderungen an der gezeigten Karte nach bis zu ~6 s; es lässt sich nur eine Karte gleichzeitig zeigen.
+- Es lässt sich nur eine Karte gleichzeitig zeigen. Steht der Live-Abgleich nicht (Proxy puffert Ereignisse, Verbindung weg), erscheinen Änderungen erst über die 3-s-Abfrage.
 - Die Sicht der Spielfiguren (N10) verdeckt nur im Browser: Spieler bekommen die ganze Gefechtskarte, die Entwicklerwerkzeuge zeigen alles.
 - Gewürfelt wird im Browser, nicht auf dem Server: Wer die Entwicklerwerkzeuge bedient, kann Ergebnisse fälschen. Das Wurfprotokoll ist nach einem Neustart des Servers leer.
 - Wiki und statischer Export zeigen Karten als SVG-Vorschau, nicht in der Darstellung des Editors. „🖼️ PNG“ in Kartenmaler und Gefechtskarte enthält auch „nur DM“-Inhalte; „PNG für Spieler“ lässt sie weg.

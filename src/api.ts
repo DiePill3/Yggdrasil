@@ -1,12 +1,14 @@
 import type { Card, Dokument, Spieler, Welt } from './types';
 import type { Vorlage } from './vorlagen';
 import type { EigenerTyp } from './eigeneTypen';
+import { TAB_ID } from './live';
 
 function call<T>(method: string, url: string, body?: unknown): Promise<T> {
   return mitAnmeldung<T>(() =>
     fetch(url, {
       method,
-      headers: body ? { 'Content-Type': 'application/json' } : undefined,
+      // X-Tab: der Live-Abgleich (P1) schickt eigene Änderungen nicht an diesen Tab zurück
+      headers: body ? { 'Content-Type': 'application/json', 'X-Tab': TAB_ID } : { 'X-Tab': TAB_ID },
       body: body ? JSON.stringify(body) : undefined,
     }),
   );
