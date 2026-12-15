@@ -63,7 +63,7 @@ export default function Wuerfel({ welt, dm }: { welt: string; dm: boolean }) {
   );
 
   /** Würfelt, zeigt den Wurf sofort und meldet ihn ans Protokoll. false bei ungültigem Ausdruck. */
-  const wuerfle = (ausdruck: string, titel?: string, vorgabe?: Wurfart) => {
+  const wuerfle = (ausdruck: string, titel?: string, vorgabe?: Wurfart, anfrage?: Pick<WurfAnfrage, 'verdeckt' | 'fertig'>) => {
     const e = wuerfeln(ausdruck, vorgabe ?? einst.current.art);
     if (!e) {
       setFehler(`„${ausdruck}“ verstehe ich nicht – z. B. 1w20+5, 2W6, d8, 4w6-1, 1w20+3 vorteil`);
@@ -78,8 +78,9 @@ export default function Wuerfel({ welt, dm }: { welt: string; dm: boolean }) {
       art: e.art,
       summe: e.summe,
       ...(e.krit ? { krit: e.krit } : {}),
-      ...(dm && einst.current.verdeckt ? { verdeckt: true } : {}),
+      ...(dm && (anfrage?.verdeckt ?? einst.current.verdeckt) ? { verdeckt: true } : {}),
     };
+    anfrage?.fertig?.(e.summe);
     const id = `lokal-${++lokalZaehler}`;
     setListe((l) => [{ ...meldung, id, zeit: Date.now(), wer: dm ? 'Spielleitung' : 'Ich', dm }, ...l].slice(0, 100));
     setNeuId(id);
@@ -100,7 +101,7 @@ export default function Wuerfel({ welt, dm }: { welt: string; dm: boolean }) {
   useEffect(() => {
     const anfrage = (e: Event) => {
       const a = (e as CustomEvent<WurfAnfrage>).detail;
-      if (a?.ausdruck) wuerfleRef.current(a.ausdruck, a.titel, a.art);
+      if (a?.ausdruck) wuerfleRef.current(a.ausdruck, a.titel, a.art, a);
     };
     window.addEventListener(WURF_ANFRAGE, anfrage);
     return () => window.removeEventListener(WURF_ANFRAGE, anfrage);

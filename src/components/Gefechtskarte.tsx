@@ -37,6 +37,13 @@ import type { SpielerEintrag } from './GefechtsSichtPanels';
 import { statusText, useAutoSpeichern } from './useAutoSpeichern';
 import ZeigenKnopf from './ZeigenKnopf';
 import { masseOhneUebergang } from '../verschachtelt';
+import Kampfleiste, { iniBonus, istGegnerMarker, teilnehmerFuer, teilnehmerName, wertblockTp } from './Kampfleiste';
+import type { KampfAenderung } from './Kampfleiste';
+import KontextMenue from './KontextMenue';
+import type { MenuePunkt } from './KontextMenue';
+import { neuerKampf, ordnen, teilnehmerDazu, teilnehmerWeg } from '../kampf';
+import type { KampfTeilnehmer } from '../kampf';
+import { charakterbogen } from '../dnd5e';
 import '../styles/gefechtskarte.css';
 import '../styles/sicht.css';
 
@@ -120,6 +127,10 @@ export default function Gefechtskarte(p: Props) {
   /** DM: '' = alles, '*' = alle Figuren, sonst Figur-ID */
   const [ansichtWie, setAnsichtWie] = useState('');
   const [spielerListe, setSpielerListe] = useState<SpielerEintrag[]>([]);
+  // Kampfleiste (P2): offen, solange ein Kampf läuft; „zentrieren“ gilt nur für diese Ansicht
+  const [kampfOffen, setKampfOffen] = useState(() => !!gefechtsDaten(p.dokument.daten).kampf);
+  const [zentrieren, setZentrieren] = useState(false);
+  const [menue, setMenue] = useState<{ x: number; y: number; id: string; art: KampfTeilnehmer['art'] } | null>(null);
   const flaeche = useRef<SVGSVGElement>(null);
   const exportSvg = useRef<SVGSVGElement>(null);
   const dateiWahl = useRef<HTMLInputElement>(null);
@@ -285,6 +296,7 @@ export default function Gefechtskarte(p: Props) {
       stempel: d.stempel.filter((s) => s.id !== auswahl),
       figuren: d.figuren.filter((f) => f.id !== auswahl),
       lichter: d.lichter.filter((l) => l.id !== auswahl),
+      ...(d.kampf ? { kampf: teilnehmerWeg(d.kampf, auswahl) } : {}),
     }));
     if (ansichtWie === auswahl) setAnsichtWie('');
     setAuswahl(null);
@@ -652,6 +664,7 @@ export default function Gefechtskarte(p: Props) {
   const siehtFeld = (pt: Punkt) => !blick || blick.has(feldVon(pt, LAYOUT));
   const sichtbareFiguren = daten.figuren.filter((f) => !blick || siehtFeld(f) || blickIds?.includes(f.id) || (!!p.spielerId && f.spieler === p.spielerId));
   const sichtbareLichter = daten.lichter.filter((l) => (p.nurLesen ? l.an : true) && siehtFeld(l));
+  const sichtbareStempel = folge.filter((s) => !blick || !istGegnerMarker(s.art) || siehtFeld(s));
 
   // Editor: Spielerliste für die Zuordnung; Figuren, die Spieler gezogen haben, vom Server übernehmen
   useEffect(() => {
@@ -665,12 +678,148 @@ export default function Gefechtskarte(p: Props) {
       const t = await api.tisch(p.welt);
       if (t.dokument && t.dokument.id === p.dokument.id) {
         const server = gefechtsDaten(t.dokument.daten);
-        setDaten((d) => vomServerMischen(d, server) ?? d);
+        setDaten((d) => {
+          const neu = vomServerMischen(d, server);
+          // Kampfleiste (P2): würfeln Spieler vor dem Start selbst, gleich neu sortieren
+          if (!neu?.kampf || neu.kampf === d.kampf || neu.kampf.runde > 0) return neu ?? d;
+          return { ...neu, kampf: { ...neu.kampf, teilnehmer: ordnen(neu.kampf.teilnehmer, (x) => iniBonus(x, neu, p.dokumente ?? []).wert) } };
+        });
       }
     },
     (e) => e.art === 'figur' && e.dok === p.dokument.id,
     { aktiv: mitSpielerFiguren, sofort: false },
   );
+
+  // ---------- Kampfleiste (P2) ----------
+  const doks = useMemo(() => p.dokumente ?? [], [p.dokumente]);
+  const kampfDa = !!daten.kampf;
+  useEffect(() => {
+    setKampfOffen(kampfDa); // öffnet bei Kampfbeginn, klappt nach „Kampf beenden“ ein
+  }, [kampfDa]);
+  const kampfAendern = useCallback(
+    (f: KampfAenderung) =>
+      aendern((d) => {
+        const kampf = f(d.kampf, d);
+        return kampf === d.kampf ? d : { ...d, kampf };
+      }),
+    [aendern],
+  );
+  // Spielleitung: Namen für Spieler mitführen und TP von Figuren mit 5e-Bogen aus dem Bogen spiegeln
+  // (nur wenn sich der Bogen geändert hat – sonst würde ein gerade hier gesetzter Wert zurückspringen)
+  const bogenGesehen = useRef(new Map<string, string>());
+  useEffect(() => {
+    const d = datenRef.current;
+    if (p.nurLesen || !d.kampf) return;
+    {
+      let geaendert = false;
+      const teilnehmer = d.kampf.teilnehmer.map((t) => {
+        let n = t;
+        const name = teilnehmerName(t, d, doks);
+        if (name !== t.name) n = { ...n, name };
+        const bogenId = t.art === 'figur' ? d.figuren.find((f) => f.id === t.id)?.bogen : undefined;
+        const bogen = bogenId ? doks.find((x) => x.id === bogenId && x.art === 'charakterbogen5e') : undefined;
+        if (bogen) {
+          const b = charakterbogen(bogen.daten);
+          const schluessel = `${b.tpAktuell}/${b.tpMax}`;
+          if (bogenGesehen.current.get(bogen.id) !== schluessel || n.tp === undefined || n.tpMax === undefined) {
+            bogenGesehen.current.set(bogen.id, schluessel);
+            if (n.tp !== b.tpAktuell || n.tpMax !== b.tpMax) n = { ...n, tp: b.tpAktuell, tpMax: b.tpMax, t: Date.now() };
+          }
+        }
+        if (t.art === 'gegner' && n.tp === undefined && n.tpMax === undefined) {
+          const tp = wertblockTp(doks, d.stempel.find((s) => s.id === t.id)?.wertblock);
+          if (tp !== undefined) n = { ...n, tp, tpMax: tp, t: Date.now() };
+        }
+        if (n !== t) geaendert = true;
+        return n;
+      });
+      // Kein Rückgängig-Schritt; hat sich der Kampf inzwischen geändert, läuft der Abgleich danach erneut
+      const kampf = d.kampf;
+      if (geaendert) setDaten((cur) => (cur.kampf === kampf ? { ...cur, kampf: { ...kampf, teilnehmer } } : cur));
+    }
+  }, [p.nurLesen, daten.kampf, daten.figuren, daten.stempel, doks]);
+  const bogenTp = (bogenId: string, tp: number) => {
+    const bogen = doks.find((x) => x.id === bogenId && x.art === 'charakterbogen5e');
+    if (!bogen) return;
+    const daten = bogen.daten && typeof bogen.daten === 'object' ? (bogen.daten as Record<string, unknown>) : {};
+    bogenGesehen.current.set(bogenId, `${tp}/${charakterbogen(daten).tpMax}`);
+    p.onSpeichern({ ...bogen, daten: { ...daten, tpAktuell: tp } }).catch(() => {});
+  };
+  // Spieler: eigene Initiative/TP – sofort anzeigen, der Server prüft und verteilt
+  const spielerAktion = (a: { id: string; ini?: number; tp?: number }) => {
+    setDaten((d) =>
+      d.kampf ? { ...d, kampf: { ...d.kampf, teilnehmer: d.kampf.teilnehmer.map((t) => (t.id === a.id ? { ...t, ...a } : t)) } } : d,
+    );
+    api.kampfAktion(p.welt, { dok: p.dokument.id, ...a }).catch(p.onFehler);
+  };
+  /** Lage eines Teilnehmers auf der Karte (nur, wenn er in dieser Ansicht zu sehen ist) und Radius für den Ring */
+  const teilnehmerLage = (id: string | undefined): (Punkt & { r: number }) | null => {
+    if (!id) return null;
+    const f = sichtbareFiguren.find((x) => x.id === id);
+    if (f) return { x: f.x, y: f.y, r: f.groesse * FELD_PX * 0.43 + 7 };
+    const s = sichtbareStempel.find((x) => x.id === id);
+    if (!s) return null;
+    const g = grundGroesse(s, daten.eigene);
+    return { x: s.x, y: s.y, r: (Math.max(g.b, g.h) * FELD_PX * s.skala) / 2 + 7 };
+  };
+  const zentrierenAuf = (pt: Punkt) => {
+    const el = flaeche.current;
+    if (!el) return;
+    const r = masseOhneUebergang(el);
+    setSicht((s) => ({ ...s, x: r.width / 2 - pt.x * s.k, y: r.height / 2 - pt.y * s.k }));
+  };
+  const aktivLage = teilnehmerLage(daten.kampf?.aktiv);
+  const aktivSchluessel = daten.kampf?.aktiv ? `${daten.kampf.runde}:${daten.kampf.aktiv}` : '';
+  useEffect(() => {
+    if (zentrieren && aktivLage) zentrierenAuf(aktivLage);
+    // nur beim Zugwechsel (oder Einschalten), nicht bei jeder Bewegung
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [aktivSchluessel, zentrieren]);
+  /** Rechtsklick auf Figur oder Gegner-Marker (Spielleitung): in den Kampf nehmen / herausnehmen */
+  const kontextMenue = (e: RMouseEvent<SVGSVGElement>) => {
+    if (p.nurLesen) return;
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    const figurId = el?.closest('[data-figur]')?.getAttribute('data-figur');
+    const stempelId = el?.closest('[data-stempel]')?.getAttribute('data-stempel');
+    const s = stempelId ? daten.stempel.find((x) => x.id === stempelId) : undefined;
+    const ziel = figurId ? { id: figurId, art: 'figur' as const } : s && istGegnerMarker(s.art) ? { id: s.id, art: 'gegner' as const } : null;
+    if (!ziel) return;
+    e.preventDefault();
+    setMenue({ x: e.clientX, y: e.clientY, ...ziel });
+  };
+  const menuePunkte = (m: NonNullable<typeof menue>): MenuePunkt[] => {
+    const t = daten.kampf?.teilnehmer.find((x) => x.id === m.id);
+    const name = teilnehmerName(m, daten, doks);
+    const offeneGegner = daten.stempel.filter((x) => istGegnerMarker(x.art) && !daten.kampf?.teilnehmer.some((y) => y.id === x.id));
+    const punkte: MenuePunkt[] = [{ kopf: name }];
+    if (!t)
+      punkte.push({
+        label: 'In den Kampf',
+        icon: '⚔️',
+        onClick: () => {
+          kampfAendern((alt, d) => teilnehmerDazu(alt ?? neuerKampf(), [teilnehmerFuer(m, d, doks)]));
+          setKampfOffen(true);
+        },
+      });
+    else {
+      punkte.push({ label: 'Aus dem Kampf nehmen', icon: '✕', onClick: () => kampfAendern((alt) => alt && teilnehmerWeg(alt, m.id)) });
+      punkte.push({
+        label: t.verborgen ? 'Für Spieler zeigen' : 'Vor Spielern verbergen',
+        icon: t.verborgen ? '👁' : '🙈',
+        onClick: () => kampfAendern((alt) => alt && { ...alt, teilnehmer: alt.teilnehmer.map((x) => (x.id === m.id ? { ...x, verborgen: x.verborgen ? undefined : true } : x)) }),
+      });
+    }
+    if (m.art === 'gegner' && offeneGegner.length > (t ? 0 : 1))
+      punkte.push({
+        label: `Alle Gegner in den Kampf (${offeneGegner.length})`,
+        icon: '◆',
+        onClick: () => {
+          kampfAendern((alt, d) => teilnehmerDazu(alt ?? neuerKampf(), offeneGegner.map((x) => teilnehmerFuer({ id: x.id, art: 'gegner' }, d, doks))));
+          setKampfOffen(true);
+        },
+      });
+    return punkte;
+  };
 
   const mausFeld = maus ? pixelZuHex(maus, LAYOUT) : null;
   const mausImRaster = mausFeld && imRaster(mausFeld, daten.breite, daten.hoehe);
@@ -799,7 +948,7 @@ export default function Gefechtskarte(p: Props) {
             if (werkzeug === 'setzen') {
               e.preventDefault();
               werkzeugWaehlen('auswahl');
-            }
+            } else kontextMenue(e);
           }}
         >
           <g transform={`translate(${sicht.x},${sicht.y}) scale(${sicht.k})`}>
@@ -808,13 +957,11 @@ export default function Gefechtskarte(p: Props) {
             {mausFeld && mausImRaster && werkzeug !== 'hand' && !p.nurLesen && (
               <path className="gk-feld-hover" d={hexPfad(mausFeld, LAYOUT)} strokeWidth={2 * inv} pointerEvents="none" />
             )}
-            {folge
-              .filter((s) => !blick || !istGegner(s.art) || siehtFeld(s))
-              .map((s) => (
-                <g key={s.id} data-stempel={s.id} className={'gk-stempel' + (s.nurDm ? ' gk-nurdm' : '')}>
-                  <StempelSvg s={s} eigene={daten.eigene} bildUrl={bildUrl} />
-                </g>
-              ))}
+            {sichtbareStempel.map((s) => (
+              <g key={s.id} data-stempel={s.id} className={'gk-stempel' + (s.nurDm ? ' gk-nurdm' : '')}>
+                <StempelSvg s={s} eigene={daten.eigene} bildUrl={bildUrl} />
+              </g>
+            ))}
             {sichtbareLichter.map((l) => (
               <LichtSvg key={l.id} l={l} markiert={!p.nurLesen && l.id === auswahl} />
             ))}
@@ -828,6 +975,12 @@ export default function Gefechtskarte(p: Props) {
                 eigen={spielerModus && f.spieler === p.spielerId}
               />
             ))}
+            {aktivLage && (
+              <g className="kl-ring" transform={`translate(${aktivLage.x},${aktivLage.y})`} pointerEvents="none">
+                <circle className="kl-ring-puls" r={aktivLage.r} />
+                <circle className="kl-ring-fest" r={aktivLage.r} />
+              </g>
+            )}
             {gewaehlt && ebeneSichtbar(gewaehlt.ebene) && !p.nurLesen && auswahlRahmen(gewaehlt)}
             {messFelder.length > 0 && (
               <g pointerEvents="none" className="gk-messung">
@@ -968,6 +1121,29 @@ export default function Gefechtskarte(p: Props) {
             ⛶
           </button>
         </div>
+
+        <Kampfleiste
+          welt={p.welt}
+          daten={daten}
+          dokumente={doks}
+          dm={!p.nurLesen}
+          spielerId={p.spielerId}
+          offen={kampfOffen}
+          setOffen={setKampfOffen}
+          neben={!p.nurLesen && (einstellungen || sichtPanel || !!gewaehlteFigur || !!gewaehltesLicht || !!gewaehlt)}
+          zentrieren={zentrieren}
+          setZentrieren={setZentrieren}
+          kampfAendern={p.nurLesen ? undefined : kampfAendern}
+          onWertblock={(id, wb) => stempelAendern(id, { wertblock: wb })}
+          onBogenTp={bogenTp}
+          onSpielerAktion={spielerModus && p.onZug ? spielerAktion : undefined}
+          onZeigen={(id) => {
+            const lage = teilnehmerLage(id);
+            if (lage) zentrierenAuf(lage);
+            if (!p.nurLesen) setAuswahl(id);
+          }}
+        />
+        {menue && <KontextMenue x={menue.x} y={menue.y} punkte={menuePunkte(menue)} onSchliessen={() => setMenue(null)} />}
 
         {!p.nurLesen && einstellungen && (
           <aside className="gk-panel">
@@ -1111,6 +1287,21 @@ export default function Gefechtskarte(p: Props) {
                     />
                   ))}
                 </span>
+              </label>
+            )}
+            {istGegner(gewaehlt.art) && (
+              <label title="Kampfleiste: Initiative (GE) und TP kommen aus dem Wertblock">
+                Wertblock
+                <select value={gewaehlt.wertblock ?? ''} onChange={(e) => stempelAendern(gewaehlt.id, { wertblock: e.target.value || undefined })}>
+                  <option value="">– keiner –</option>
+                  {doks
+                    .filter((x) => x.art === 'wertblock5e')
+                    .map((x) => (
+                      <option key={x.id} value={x.id}>
+                        {x.titel}
+                      </option>
+                    ))}
+                </select>
               </label>
             )}
             {stempelArt(gewaehlt.art)?.gruppe === 'tuer' && (

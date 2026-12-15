@@ -6,6 +6,8 @@ import type { HexLayout } from './hex';
 import { stempelArt } from './stempel';
 import { bogenSicht, lichtArt, waendeAusStempeln } from './sicht';
 import type { Auge, Grundlicht, Lichtquelle, SichtKarte } from './sicht';
+import { kampfDaten, kampfMischen } from './kampf';
+import type { KampfDaten } from './kampf';
 
 /** Mitte → Ecke eines Feldes in Bildpunkten bei Zoom 1 (Feldbreite ≈ 52 px = 5 ft) */
 export const HEX_GROESSE = 30;
@@ -39,6 +41,8 @@ export interface GkStempel {
   /** Tür offen (N10: offene Türen blockieren nicht) */
   offen?: boolean;
   nurDm?: boolean;
+  /** Gegner-Marker (P2): Dok-ID eines verknüpften 5e-Wertblocks (Initiative, TP) */
+  wertblock?: string;
 }
 
 /** Hochgeladene Stempel-Vorlage (Bild in .bilder) */
@@ -71,6 +75,8 @@ export interface GefechtsDaten {
   erkundet: string[];
   /** Zähler fürs Zurücksetzen: Server und Editor vereinigen `erkundet` nur bei gleichem Stand */
   erkundetStand: number;
+  /** Kampfleiste (P2); fehlt = kein Kampf */
+  kampf?: KampfDaten;
 }
 
 /** Spielfigur (N10): Position in Bildpunkten (Feldmitte), Größe in Feldern */
@@ -183,6 +189,7 @@ export function gefechtsDaten(roh: unknown): GefechtsDaten {
           ...(text(s.farbe) ? { farbe: s.farbe } : {}),
           ...(s.offen === true ? { offen: true } : {}),
           ...(s.nurDm === true ? { nurDm: true } : {}),
+          ...(text(s.wertblock) ? { wertblock: s.wertblock } : {}),
         }))
     : [];
   const eigene: GkEigenerStempel[] = Array.isArray(d.eigene)
@@ -240,6 +247,7 @@ export function gefechtsDaten(roh: unknown): GefechtsDaten {
     ebenen,
     stempel,
     eigene,
+    kampf: kampfDaten(d.kampf),
   };
 }
 
@@ -326,5 +334,8 @@ export function vomServerMischen(lokal: GefechtsDaten, server: GefechtsDaten): G
       geaendert = true;
     }
   }
-  return geaendert ? { ...lokal, figuren, erkundet } : null;
+  // Kampfleiste (P2): Initiative/TP, die Spieler für ihre Figur gesetzt haben
+  const kampf = kampfMischen(lokal.kampf, server.kampf);
+  if (kampf) geaendert = true;
+  return geaendert ? { ...lokal, figuren, erkundet, ...(kampf ? { kampf } : {}) } : null;
 }

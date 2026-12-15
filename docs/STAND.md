@@ -41,6 +41,7 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | Sicht der Spielfiguren: Licht, Dunkelsicht, Wände/Türen, Nebel und Erkundetes am Spieltisch | N10 | ✅ |
 | Kartenmaler schöner, Ortsgrafiken (handgezeichneter Stil, neun Ortsarten) | N12 | ✅ |
 | Live-Abgleich (Server-Sent Events) für Spieltisch, Würfel, Gefechtskarte und Arbeitsfläche | P1 | ✅ |
+| Kampfleiste auf der Gefechtskarte: Initiative, Runde/Zug, aktive Figur, TP, verborgene Gegner | P2 | ✅ |
 
 ## 2. Aufbau
 
@@ -82,6 +83,7 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | `src/kartenstil.ts`, `src/ortsgrafiken.ts`, `src/components/KartenstilSvg.tsx` | Handgezeichneter Stil des Kartenmalers (N12): Raster → geglättete Geländeformen, Muster, Pergament auf der Leinwand (Editor, PNG) und als SVG (Vorschau); Ortsgrafiken je Pin-Art (Stadt, Dorf, Festung, Dungeon, Hafen, Tempel, Turm, Ruine, Höhle) |
 | `src/hex.ts` | Hexfeld-Mathematik (Achsenkoordinaten, Feld ↔ Pixel, Nachbarn, Abstand in Feldern/ft, Linie, Kanten); Prüffälle `npm run pruefen:hex` |
 | `src/gefechtskarte.ts`, `src/stempel.ts` | Datenmodell der Gefechtskarte; eigene SVG-Stempel nach Gruppen |
+| `src/kampf.ts`, `src/components/Kampfleiste.tsx` | Kampfverwaltung (P2): Teilnehmer, Sortierung/Gleichstand, Zugwechsel, TP-Eingabe; seitliche Kampfleiste für Spielleitung und Spieltisch |
 | `src/components/Gefechtskarte.tsx`, `GefechtsSvg.tsx` | Editor der Gefechtskarte (auch `nurLesen`); Karte als reines SVG für Editor, PNG und Vorschau, dazu Figuren, Lichter und Nebel |
 | `src/sicht.ts`, `src/components/GefechtsSichtPanels.tsx`, `server/gefecht.mjs` | Sicht der Spielfiguren (N10): Berechnung, Seitenleisten Sicht/Figur/Licht, Figur ziehen und Abgleich auf dem Server |
 | `scripts/import-markdown.mjs` | Markdown-Import |
@@ -121,6 +123,7 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 | `…/spieler` | GET, PUT, DELETE `?id=` | Spieler verwalten (nur Spielleitung; `neuerSchluessel: true` macht den alten Link ungültig) |
 | `…/tisch` | GET, PUT | gezeigte Karte: Spielleitung setzt sie, Spieler bekommen das gefilterte Dokument oder `gezeigt: null` |
 | `…/figur` | PUT | nur Spieler (N10): eigene Figur auf der gezeigten Gefechtskarte ziehen `{dok, figur: {id, x, y}}` und/oder erkundete Felder melden `{dok, erkundet}` |
+| `…/kampf` | PUT | nur Spieler (P2): Initiative und/oder TP der eigenen Figur in der Kampfleiste der gezeigten Gefechtskarte `{dok, id, ini?, tp?}`; TP gehen auch in den 5e-Bogen der Figur |
 | `…/bogen` | GET | nur Spieler: der eigene 5e-Charakterbogen `{bogen}`; speichern per `PUT …/dokumente`, der Server prüft die Zuordnung |
 | `…/wuerfe` | GET, POST, DELETE | Wurfprotokoll lesen (Spieler ohne verdeckte Würfe), Wurf eintragen, leeren (nur Spielleitung) |
 | `…/ereignisse` | GET | Live-Abgleich (P1): Server-Sent Events `{art, …, quelle}` mit `art` = `hallo`, `tisch`, `wurf`, `figur`, `karte`, `dokument`, `welt`; für Spieler gefiltert (keine verdeckten Würfe, nichts zu verborgenen Karten/Dokumenten), ohne Zugang 401 |
@@ -158,6 +161,10 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
   sieht ein Spieler nur, was seine Figuren sehen (Licht ∪ Dunkelsicht, Wände und geschlossene Türen versperren), der Rest
   ist schwarz, schon Erkundetes grau ohne Figuren und Gegner. Er zieht nur die eigene Figur (`PUT …/figur`, Server prüft
   die Zuordnung). Verdeckt wird vorerst nur im Browser. Speichert die Spielleitung, behält der Server neuere Spielerzüge.
+- **Kampfleiste (P2):** Die Spielleitung nimmt Figuren und Gegner-Marker in den Kampf (Rechtsklick oder ＋ mit Auswahl),
+  würfelt Initiative (alle / nur NSC) und schaltet Züge weiter. Spieler sehen am Spieltisch Reihenfolge, Runde und die
+  Figur am Zug (Ring auf der Karte), aber keine verborgenen Gegner und von Gegnern nur grobe TP-Stufen; gefiltert in
+  `kampfFuerSpieler` (`sichtbarkeit.mjs`). Eigene Initiative und TP setzen sie über `PUT …/kampf` (Server prüft die Figur).
 - **Würfeln (N5):** Der 🎲-Knopf unten rechts (Spieltisch und Arbeitsfläche) öffnet die Würfelleiste. Gewürfelt wird im
   Browser, das Ergebnis geht an `…/wuerfe`; der Server setzt Name und Zeit, hält die letzten 100 Würfe je Welt im
   Arbeitsspeicher und gibt Spielern verdeckte Würfe der Spielleitung nicht heraus. Neue Würfe kommen über den Live-Abgleich (P1).
@@ -215,6 +222,7 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 - **N7 · Gefechtskarte:** Hexfeld-Raster (1 Feld = 5 ft, flache Oberseite), handgezeichnete Stempel (Wände, Türen, Tische, Stühle, Kisten, Fässer, Gegner-Marker, Blut) und eigene hochgeladene Stempel; Einrasten, Drehen in 60°-Schritten, Skalieren, Messen in ft, Ebenen mit „nur DM“, Rückgängig; PNG/PNG für Spieler; am Spieltisch mit Verschieben und Messen.
 - **N10 · Sicht der Spielfiguren:** Figuren (Größe, Farbe/Bild, Spieler, 5e-Bogen), Lichtquellen nach 5e (Kerze 5/10, Fackel 20/40, Laterne 30/60, Zauber „Licht“ 20/40 ft, an/aus), Grundhelligkeit, Dunkelsicht 60/120 ft; `src/sicht.ts` mit Prüffällen (`npm run pruefen:sicht`); Nebel und Erkundetes am Spieltisch; DM-Schalter „Sicht an“ und „Ansicht wie“; Türen per Doppelklick.
 - **N5:** Würfelausdrücke (`1w20+5`, `2W6`, `d8`, Vorteil/Nachteil), 🎲-Würfelleiste, Klick auf Werte im 5e-Bogen würfelt, gemeinsames Wurfprotokoll mit verdeckten Würfen der Spielleitung.
+- **P2 · Kampfverwaltung:** Kampfleiste auf der Gefechtskarte (seitlich, einklappbar): Teilnehmer per Rechtsklick oder Mehrfachauswahl, Gegner-Marker optional mit Wertblock; Initiative für alle oder nur NSC mit Bonus aus Bogen/Wertblock (sonst von Hand), Würfe im Protokoll, NSC verdeckt; Sortierung mit Gleichstands-Regel, Umstellen per Ziehen; Runde/Zug vor und zurück, aktive Figur mit Ring und auf Wunsch zentriert; TP als Wert oder ±, mit dem 5e-Bogen synchron, TP 0 = besiegt (überspringbar); verborgene Gegner; „Kampf beenden“ räumt auf. Spieler würfeln und pflegen TP der eigenen Figur. Prüffälle: `npm run pruefen:kampf`.
 - **P13 · Standard-Gegenstände:** Bibliothek aus dem SRD 5.2.1 (CC BY 4.0, Quellenangabe in README, Wiki-Fuß und Export): 38 Waffen, 13 Rüstungen/Schilde, 84 Abenteuerausrüstung (mit Munition und Foki), 37 Werkzeuge, 12 Reittiere/Zubehör, 12 Fahrzeuge, 7 Ausrüstungspakete, 258 magische Gegenstände (461). Spieler nehmen Gegenstände über „🧙 Mein Bogen“, die Spielleitung über 📚 in der Kopfleiste oder im 5e-Bogen; gleiche Gegenstände beim gleichen Besitzer erhöhen die Anzahl. Prüfung der Daten: `npm run pruefen:bibliothek`.
 
 ## 8. Bekannte Einschränkungen

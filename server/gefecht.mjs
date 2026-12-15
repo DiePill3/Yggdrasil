@@ -2,6 +2,8 @@
 // Figuren-Positionen und erkundete Felder können gleichzeitig vom Editor der Spielleitung und von Spielern kommen:
 // beim Speichern gewinnt je Figur die neuere Bewegung (`t`), `erkundet` wird vereinigt (außer nach „Zurücksetzen“,
 // erkennbar am höheren `erkundetStand`). Gegenstück im Browser: `vomServerMischen` in src/gefechtskarte.ts.
+// Kampfleiste (P2): Spieler setzen Initiative und TP ihrer eigenen Figur (`spielerKampf`); beim Speichern der
+// Spielleitung gewinnt je Teilnehmer der neuere Stand (`t`), Gegenstück: `kampfMischen` in src/kampf.ts.
 import { HttpError, loadWorld, saveDokument, tischLesen } from './store.mjs';
 
 const FELD = /^-?\d{1,4},-?\d{1,4}$/;
@@ -28,7 +30,61 @@ export function gefechtMischen(alt, neu) {
       })
     : neu.figuren;
   const gleicherStand = (Number(alt.erkundetStand) || 0) === (Number(neu.erkundetStand) || 0);
-  return { ...neu, figuren, ...(gleicherStand ? { erkundet: vereinigen(alt.erkundet, neu.erkundet) } : {}) };
+  return { ...neu, figuren, ...(gleicherStand ? { erkundet: vereinigen(alt.erkundet, neu.erkundet) } : {}), ...kampfMischen(alt.kampf, neu.kampf) };
+}
+
+/** Kampfleiste: je Teilnehmer, den es in beiden Ständen gibt, gewinnen Initiative/TP mit dem neueren `t`. */
+function kampfMischen(alt, neu) {
+  if (!istObjekt(alt) || !istObjekt(neu) || !Array.isArray(alt.teilnehmer) || !Array.isArray(neu.teilnehmer)) return {};
+  const altT = new Map(alt.teilnehmer.filter(istObjekt).map((t) => [t.id, t]));
+  const teilnehmer = neu.teilnehmer.map((t) => {
+    const a = istObjekt(t) ? altT.get(t.id) : undefined;
+    if (!a || (Number(a.t) || 0) <= (Number(t.t) || 0)) return t;
+    const { ini: _i, tp: _t, tpMax: _m, ...rest } = t;
+    return { ...rest, ...('ini' in a ? { ini: a.ini } : {}), ...('tp' in a ? { tp: a.tp } : {}), ...('tpMax' in a ? { tpMax: a.tpMax } : {}), t: a.t };
+  });
+  return { kampf: { ...neu, teilnehmer } };
+}
+
+/**
+ * Spieler setzt in der Kampfleiste Initiative und/oder TP der eigenen Figur: { dok, id, ini?, tp? }.
+ * Nur auf der gezeigten, nicht verborgenen Gefechtskarte mit laufendem Kampf. Hat die Figur einen 5e-Bogen,
+ * landen die TP auch dort (Rückgabe `bogen` = gespeicherter Bogen, damit die Route ihn melden kann).
+ */
+export async function spielerKampf(world, spieler, eingabe) {
+  const t = await tischLesen(world);
+  if (!eingabe || typeof eingabe.dok !== 'string' || eingabe.dok !== t.gezeigt) throw new HttpError(403, 'Diese Karte liegt nicht auf dem Spieltisch');
+  const welt = await loadWorld(world);
+  const dok = welt.dokumente.find((d) => d.id === eingabe.dok);
+  if (!dok || dok.verborgen || dok.art !== 'gefechtskarte' || !istObjekt(dok.daten)) throw new HttpError(404, 'Gefechtskarte nicht gefunden');
+  const kampf = dok.daten.kampf;
+  if (!istObjekt(kampf) || !Array.isArray(kampf.teilnehmer)) throw new HttpError(409, 'Auf dieser Karte läuft kein Kampf');
+  const tn = kampf.teilnehmer.find((x) => istObjekt(x) && x.id === eingabe.id);
+  const figur = (Array.isArray(dok.daten.figuren) ? dok.daten.figuren : []).find((f) => istObjekt(f) && f.id === eingabe.id);
+  if (!tn || tn.art === 'gegner' || !figur) throw new HttpError(404, 'Teilnehmer nicht gefunden');
+  if (figur.spieler !== spieler.id) throw new HttpError(403, 'Du darfst nur Werte deiner eigenen Figur ändern');
+  const neu = { ...tn, t: Date.now() };
+  const ganz = (v, min, max) => (typeof v === 'number' && Number.isFinite(v) ? Math.round(Math.min(max, Math.max(min, v))) : undefined);
+  if ('ini' in eingabe) {
+    const ini = ganz(eingabe.ini, -50, 200);
+    if (ini === undefined) throw new HttpError(400, 'Ungültige Initiative');
+    neu.ini = ini;
+  }
+  let bogen = null;
+  if ('tp' in eingabe) {
+    const tp = ganz(eingabe.tp, 0, 99999);
+    if (tp === undefined) throw new HttpError(400, 'Ungültige Trefferpunkte');
+    neu.tp = tp;
+    const b = typeof figur.bogen === 'string' ? welt.dokumente.find((d) => d.id === figur.bogen && d.art === 'charakterbogen5e') : undefined;
+    if (b) {
+      const daten = istObjekt(b.daten) ? b.daten : {};
+      bogen = await saveDokument(world, { ...b, daten: { ...daten, tpAktuell: tp } });
+      if (typeof daten.tpMax === 'number') neu.tpMax = daten.tpMax;
+    }
+  }
+  const teilnehmer = kampf.teilnehmer.map((x) => (x === tn ? neu : x));
+  await saveDokument(world, { ...dok, daten: { ...dok.daten, kampf: { ...kampf, teilnehmer } } });
+  return { ok: true, bogen };
 }
 
 /** Beim Speichern durch die Spielleitung (PUT dokumente): Stand auf dem Server einbeziehen. */

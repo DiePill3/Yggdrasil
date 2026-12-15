@@ -152,6 +152,10 @@ export interface WurfAnfrage {
   titel?: string;
   /** Ohne Angabe gilt die Einstellung der Würfelleiste (Vorteil/Normal/Nachteil); die wirkt nur auf einen W20 */
   art?: Wurfart;
+  /** Nur Spielleitung: verdeckt würfeln (ohne Angabe gilt die Einstellung der Würfelleiste) */
+  verdeckt?: boolean;
+  /** Ruft die Würfelleiste mit dem Ergebnis auf (z. B. Initiative in der Kampfleiste, P2) */
+  fertig?: (summe: number) => void;
 }
 
 /** Fordert einen Wurf an. Ohne geöffnete Würfelleiste (z. B. im Wiki) passiert nichts. */

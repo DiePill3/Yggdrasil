@@ -5,7 +5,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { HttpError, worldDir, exists, loadWorld, listTypes, mediumInfo, tischLesen, saveDokument } from './store.mjs';
 import { wuerfeRoute } from './wuerfe.mjs';
-import { spielerZug } from './gefecht.mjs';
+import { spielerKampf, spielerZug } from './gefecht.mjs';
 import { spielerBibliothek } from './bibliothek.mjs';
 import { namensIndex, sichtbareWelt } from '../src/sichtbarkeit.mjs';
 import { aenderungMelden, beiAenderung, figurMelden } from './ereignisse.mjs';
@@ -190,6 +190,15 @@ export async function spielerAnfrage(req, res, { world, sub, datei }, sitzung, {
     zwischen.delete(world);
     figurMelden(req, world, zug.dok);
     return send(res, 200, ergebnis);
+  }
+  if (req.method === 'PUT' && sub === 'kampf') {
+    // Kampfleiste (P2): Initiative/TP der eigenen Figur; TP gehen auch in deren 5e-Bogen
+    const eingabe = await readBody(req);
+    const { bogen } = await spielerKampf(world, sitzung.spieler, eingabe);
+    zwischen.delete(world);
+    if (bogen) await aenderungMelden(req, world, { art: 'dokument', alt: bogen.id, neu: bogen.id, verborgen: bogen.verborgen === true, typ: bogen.art });
+    figurMelden(req, world, eingabe.dok);
+    return send(res, 200, { ok: true });
   }
   if (sub === 'bibliothek') {
     // Standard-Gegenstand für die eigene Figur (P13); die neue Karte gleich sichtbar machen

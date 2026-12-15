@@ -116,6 +116,9 @@ export const api = {
   /** Nur Spieler (N10): eigene Figur auf der gezeigten Gefechtskarte ziehen und/oder erkundete Felder melden */
   figurZiehen: (welt: string, zug: { dok: string; figur?: { id: string; x: number; y: number }; erkundet?: string[] }) =>
     call<{ ok: true }>('PUT', `${w(welt)}/figur`, zug),
+  /** Nur Spieler (P2): Initiative und/oder TP der eigenen Figur in der Kampfleiste der gezeigten Gefechtskarte */
+  kampfAktion: (welt: string, aktion: { dok: string; id: string; ini?: number; tp?: number }) =>
+    call<{ ok: true }>('PUT', `${w(welt)}/kampf`, aktion),
   // Bibliothek (P13): Standard-Gegenstand als Karte anlegen; gleicher Gegenstand beim selben Besitzer erhöht die Anzahl.
   // Spieler: immer für die eigene Figur. Spielleitung: `spieler` (ID) oder `besitzer` (Kartenname), ohne = freie Karte.
   bibEinstellung: (welt: string) => call<BibEinstellung>('GET', `${w(welt)}/bibliothek`),

@@ -105,11 +105,54 @@ export function schwaerzen(wert, geheim) {
   return wert;
 }
 
+// ---------- Kampfleiste der Gefechtskarte (P2) ----------
+
+/** Grobe TP-Stufe für Spieler: unverletzt / angeschlagen (über der Hälfte) / schwer (verletzt) / besiegt. */
+export function tpStufe(tp, max) {
+  if (typeof tp !== 'number' || !Number.isFinite(tp)) return undefined;
+  if (tp <= 0) return 'besiegt';
+  if (typeof max !== 'number' || !(max > 0) || tp >= max) return 'unverletzt';
+  return tp * 2 > max ? 'angeschlagen' : 'schwer';
+}
+
+const ohneWertblock = (s) => {
+  if (!s || typeof s !== 'object' || !('wertblock' in s)) return s;
+  const { wertblock: _w, ...rest } = s;
+  return rest;
+};
+
 /**
- * Ein Werkzeug-Dokument, wie Mitspieler es sehen: ohne „nur DM“, Namen verborgener Karten geschwärzt.
- * Ob das Dokument selbst verborgen ist (`verborgen`), prüft der Aufrufer.
+ * Gefechtskarten-Daten für Spieler (vor `ohneNurDm`): In der Kampfleiste fehlen verborgene Teilnehmer und Gegner,
+ * deren Marker „nur DM“ ist; Gegner zeigen statt Initiative, Bonus und TP nur die TP-Stufe; ist ein verborgener
+ * Teilnehmer am Zug, ist für Spieler niemand am Zug. Verknüpfte Wertblöcke an Gegner-Markern fallen weg.
  */
-export const sichtbaresDokument = (d, geheim) => ({ ...d, daten: schwaerzen(ohneNurDm(d.daten), geheim) });
+export function kampfFuerSpieler(daten) {
+  if (!daten || typeof daten !== 'object' || Array.isArray(daten)) return daten;
+  const stempel = Array.isArray(daten.stempel) ? daten.stempel.map(ohneWertblock) : daten.stempel;
+  const k = daten.kampf;
+  if (!k || typeof k !== 'object' || !Array.isArray(k.teilnehmer)) return { ...daten, stempel };
+  const sichtbar = ohneNurDm({ ...daten, stempel });
+  const marker = new Set((Array.isArray(sichtbar.stempel) ? sichtbar.stempel : []).map((s) => s?.id));
+  const teilnehmer = k.teilnehmer
+    .filter((t) => t && typeof t === 'object' && t.verborgen !== true && (t.art !== 'gegner' || marker.has(t.id)))
+    .map((t) => {
+      if (t.art !== 'gegner') return t;
+      // schon gefiltert (Wiki/Spieltisch filtern ein zweites Mal): die Stufe bleibt
+      const stufe = tpStufe(t.tp, t.tpMax) ?? (typeof t.stufe === 'string' ? t.stufe : undefined);
+      return { id: t.id, art: 'gegner', ...(t.name ? { name: t.name } : {}), zufall: 0, ...(stufe ? { stufe } : {}) };
+    });
+  const { aktiv, ...rest } = k;
+  return { ...daten, stempel, kampf: { ...rest, teilnehmer, ...(teilnehmer.some((t) => t.id === aktiv) ? { aktiv } : {}) } };
+}
+
+/**
+ * Ein Werkzeug-Dokument, wie Mitspieler es sehen: ohne „nur DM“, Namen verborgener Karten geschwärzt,
+ * bei Gefechtskarten die Kampfleiste gefiltert. Ob das Dokument selbst verborgen ist (`verborgen`), prüft der Aufrufer.
+ */
+export const sichtbaresDokument = (d, geheim) => ({
+  ...d,
+  daten: schwaerzen(ohneNurDm(d.art === 'gefechtskarte' ? kampfFuerSpieler(d.daten) : d.daten), geheim),
+});
 
 /** Die Welt, wie Mitspieler sie sehen: sichtbare Karten und nicht verborgene Dokumente. */
 export function sichtbareWelt({ cards, dokumente }) {

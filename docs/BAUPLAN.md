@@ -89,6 +89,7 @@ Offene Pakete: `AUFGABEN.md`, Technik des Erledigten: `TECHNIK.md`.
 | Würfeln (auch aus dem Bogen heraus, gemeinsames Protokoll optional) | ✅ 🎲-Leiste am Spieltisch und auf der Arbeitsfläche, Klick auf Werte im 5e-Bogen, gemeinsames Protokoll mit verdeckten Würfen der Spielleitung (N5) |
 | Sicht der Spielfiguren: Wände blockieren, Licht und Dunkelsicht begrenzen, was Spieler sehen | ✅ N10 (Gefechtskarte: Figuren mit Spieler-Zuordnung, nur die eigene ziehbar (Server prüft); Dunkelsicht und getragenes Licht aus dem 5e-Bogen oder an der Figur; Lichtquellen Kerze/Fackel/Laterne/Zauber „Licht“ mit hell/dämmrig, an/aus; Grundhelligkeit hell/dämmrig/dunkel; Wände und geschlossene Türen versperren, Doppelklick öffnet Türen; Nebel am Spieltisch: schwarz, Erkundetes grau ohne Figuren und Gegner; DM: Sicht an/aus, „Ansicht wie Figur X“; verdeckt wird vorerst nur im Browser) |
 | Live-Abgleich: Figurenzüge, Würfe, gezeigte Karte und Änderungen erscheinen in anderen Tabs in unter 1 s | ✅ P1 (Server-Sent Events `…/ereignisse`, gefiltert nach denselben Sichtbarkeitsregeln, verdeckte Würfe nur an die Spielleitung; Wiederverbinden mit Backoff, sonst Rückfall auf 3-s-Abfrage) |
+| Kampfverwaltung: Kampfleiste mit Initiative, Runde/Zug, aktiver Figur und TP; Spieler sehen die Reihenfolge ohne verborgene Gegner | ✅ P2 (seitliche Leiste auf der Gefechtskarte, Rechtsklick oder Mehrfachauswahl „in den Kampf“, Bonus aus 5e-Bogen/Wertblock, Würfe im Protokoll (NSC verdeckt), Gleichstand: Bonus, dann Zufall, Ziehen zum Umstellen, TP als Wert oder ±, mit dem Bogen synchron, Besiegte überspringen; Spieler würfeln und pflegen TP der eigenen Figur über eine geprüfte Route, Gegner nur als TP-Stufe) |
 | Standard-Gegenstände aus den 5e-Grundregeln (SRD 5.2.1): Spieler und DM wählen aus einer Bibliothek, es entsteht sofort eine Gegenstand-Karte | ✅ P13 (📚-Dialog in der Kopfleiste und im 5e-Bogen, 461 Einträge, Anzahl statt Doppelkarten, Server prüft Besitzer) |
 | Spieler sehen die gezeigte Karte in der Editor-Darstellung (schreibgeschützt, nur Freigegebenes) | ✅ Kartenmaler/Bildkarte mit `nurLesen`, Doppelklick auf Pins, „PNG für Spieler“ (N11); Wiki und Export bleiben bei der SVG-Vorschau |
 
@@ -106,5 +107,5 @@ Offene Pakete: `AUFGABEN.md`, Technik des Erledigten: `TECHNIK.md`.
 8. **Blöcke in Karten** (Werkzeuge in eine Karte einbetten). ✅
 9. **Kartenmaler** (2D-Gelände). ✅
 10. **Wiki-Ansicht**. ✅
-11. **Spieltisch** – N1 → N2 → N3 → N4 → N5 ✅, danach Sicht der Spielfiguren (N10 ✅). N11 (Editor-Darstellung am Spieltisch) ✅. Live-Abgleich (P1) ✅. Standard-Gegenstände (P13) ✅.
+11. **Spieltisch** – N1 → N2 → N3 → N4 → N5 ✅, danach Sicht der Spielfiguren (N10 ✅). N11 (Editor-Darstellung am Spieltisch) ✅. Live-Abgleich (P1) ✅. Standard-Gegenstände (P13) ✅. Kampfverwaltung (P2) ✅.
 12. **Karten-Ausbau** – verschachtelte Karten (N6 ✅), Stempel (N7 ✅), 3D-Ansicht (N8 ✅), Brücken (N9), schönere Darstellung mit Ortsgrafiken (N12 ✅); unabhängig von 11.
