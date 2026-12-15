@@ -56,6 +56,7 @@ const Wertblock5e = lazy(() => import('./components/Wertblock5e'));
 const Kartenmaler = lazy(() => import('./components/Kartenmaler'));
 const Gefechtskarte = lazy(() => import('./components/Gefechtskarte'));
 const Wuerfel = lazy(() => import('./components/Wuerfel'));
+const Zufallstabelle = lazy(() => import('./components/Zufallstabelle'));
 const Musik = lazy(() => import('./components/Musik'));
 const Sitzungsuebersicht = lazy(() => import('./components/Sitzungsuebersicht'));
 const Verlauf = lazy(() => import('./components/Verlauf'));
@@ -394,7 +395,7 @@ export default function App() {
     if (art === 'beziehungsbaum') setBaumNeu({ ordner: neueKarte?.ordner ?? '' });
     if (art === 'zeitstrahl') void zeitstrahlAnlegen(neueKarte?.ordner ?? '');
     if (art === 'bildkarte') void bildkarteAnlegen(neueKarte?.ordner ?? '');
-    if (art === 'leinwand' || art === 'notizen') void leeresDokAnlegen(art, neueKarte?.ordner ?? '');
+    if (art === 'leinwand' || art === 'notizen' || art === 'zufallstabelle') void leeresDokAnlegen(art, neueKarte?.ordner ?? '');
     if (art === 'charakterbogen5e' || art === 'wertblock5e') void dok5eAnlegen(art, neueKarte?.ordner ?? '');
     if (art === 'kartenmaler') void kartenmalerAnlegen(neueKarte?.ordner ?? '');
     if (art === 'gefechtskarte') void gefechtskarteAnlegen(neueKarte?.ordner ?? '');
@@ -444,10 +445,11 @@ export default function App() {
     }
   };
 
-  const leeresDokAnlegen = async (art: 'leinwand' | 'notizen', ordner: string) => {
+  const leeresDokAnlegen = async (art: 'leinwand' | 'notizen' | 'zufallstabelle', ordner: string) => {
     try {
-      const titel = art === 'leinwand' ? 'Neue Leinwand' : 'Notizen';
-      const daten = art === 'leinwand' ? { objekte: [] } : { zettel: [], ansicht: 'raster' };
+      const titel = art === 'leinwand' ? 'Neue Leinwand' : art === 'zufallstabelle' ? 'Neue Zufallstabelle' : 'Notizen';
+      const daten =
+        art === 'leinwand' ? { objekte: [] } : art === 'zufallstabelle' ? { formel: '', bereiche: false, eintraege: [] } : { zettel: [], ansicht: 'raster' };
       const d = await api.dokumentSpeichern(welt, { art, titel, ordner, daten });
       await ladeWelt(welt);
       setAnsicht({ art: 'dok', id: d.id, schluessel: d.id });
@@ -1012,6 +1014,23 @@ export default function App() {
             resolve={resolve}
             onSpeichern={dokSpeichern}
             onKarteOeffnen={(name) => oeffneName(name)}
+            onLoeschen={() => loeschen([{ art: 'dok', id: dok.id }])}
+          />
+        )}
+        {a.art === 'dok' && dok?.art === 'zufallstabelle' && (
+          <Zufallstabelle
+            key={a.schluessel}
+            welt={welt}
+            dokument={dok}
+            dokumente={daten.dokumente}
+            resolve={resolve}
+            onSpeichern={dokSpeichern}
+            onKarteOeffnen={(name) => oeffneName(name)}
+            onDokOeffnen={(id) => setAnsicht({ art: 'dok', id, schluessel: id })}
+            onNeueTabelle={async (titel, inhalt) => {
+              await api.dokumentSpeichern(welt, { art: 'zufallstabelle', titel, ordner: dok.ordner, daten: inhalt });
+              await ladeWelt(welt);
+            }}
             onLoeschen={() => loeschen([{ art: 'dok', id: dok.id }])}
           />
         )}

@@ -11,7 +11,7 @@ let zaehler = 0;
 
 const text = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
 
-function eintragen(world, sitzung, body) {
+function eintragen(world, sitzung, body, intern = false) {
   const summe = Number(body?.summe);
   const ausdruck = text(body?.ausdruck, 100).trim();
   if (!ausdruck || !Number.isFinite(summe)) throw new HttpError(400, 'Ungültiger Wurf');
@@ -26,6 +26,8 @@ function eintragen(world, sitzung, body) {
     einzeln: text(body.einzeln, 400),
     art: ['vorteil', 'nachteil'].includes(body.art) ? body.art : 'normal',
     summe,
+    // Ergebnis einer Zufallstabelle (P10) setzt nur der Server selbst (server/zufall.mjs)
+    ...(intern && body.ergebnis ? { ergebnis: text(body.ergebnis, 600), tabelle: true } : {}),
     ...(body.krit === 'erfolg' || body.krit === 'patzer' ? { krit: body.krit } : {}),
     // Verdeckt würfeln darf nur die Spielleitung
     ...(dm && body.verdeckt ? { verdeckt: true } : {}),
@@ -33,6 +35,13 @@ function eintragen(world, sitzung, body) {
   const liste = protokolle.get(world) ?? [];
   liste.unshift(wurf);
   protokolle.set(world, liste.slice(0, MAX));
+  return wurf;
+}
+
+/** Wurf vom Server selbst (Zufallstabellen, P10): eintragen und live melden */
+export function wurfEintragen(req, world, sitzung, body) {
+  const wurf = eintragen(world, sitzung, body, true);
+  wurfMelden(req, world, wurf);
   return wurf;
 }
 

@@ -59,7 +59,7 @@ export async function wikiExportieren(welt: string, alle: Card[]): Promise<{ ord
       bilder.add(decodeURIComponent(datei));
       return `${vor}bilder/${datei}`;
     });
-  const dateien: Record<string, string> = { 'wiki.css': wikiCss + '\n' + bloeckeCss + '\n' + fuenfeCss + '\n' + sitzungenCss };
+  const dateien: Record<string, string> = { 'wiki.css': wikiCss + '\n' + bloeckeCss + '\n' + fuenfeCss + '\n' + sitzungenCss + '\n.blk-zt-knopf { display: none; }' };
   // Rückblicke gespielter Sitzungen als eine Seite (P7)
   const rueckblicke = sitzungen(cards).filter(gespielt);
   const mitRb = rueckblicke.length > 0;

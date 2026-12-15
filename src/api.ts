@@ -1,6 +1,7 @@
 import type { Card, Dokument, Spieler, Welt } from './types';
 import type { Marken, MarkenAenderung } from './marken.mjs';
 import type { Flaeche } from './flaechen.mjs';
+import type { TabellenErgebnis } from './zufall.mjs';
 import type { Vorlage } from './vorlagen';
 import type { EigenerTyp } from './eigeneTypen';
 import { TAB_ID } from './live';
@@ -149,6 +150,9 @@ export const api = {
   wuerfe: (welt: string) => call<ProtokollWurf[]>('GET', `${w(welt)}/wuerfe`),
   wurfMelden: (welt: string, wurf: WurfMeldung) => call<ProtokollWurf>('POST', `${w(welt)}/wuerfe`, wurf),
   wuerfeLeeren: (welt: string) => call<{ ok: true }>('DELETE', `${w(welt)}/wuerfe`),
+  // Zufallstabellen (P10): der Server würfelt (Spieler nur auf freigegebenen Tabellen) und trägt ins Protokoll ein
+  tabelleWuerfeln: (welt: string, wunsch: TabellenWunsch) =>
+    call<{ ergebnisse: TabellenErgebnis[]; wuerfe: ProtokollWurf[] }>('POST', `${w(welt)}/zufall`, wunsch),
   // Musik (P9): Spieler lesen nur den Stand und den laufenden Titel; Hochladen und Steuern nur die Spielleitung
   musik: (welt: string) => call<MusikStand>('GET', `${w(welt)}/musik`),
   musikListen: (welt: string, listen: MusikListe[]) => call<MusikStand>('PUT', `${w(welt)}/musik`, { listen }),
@@ -187,6 +191,18 @@ export interface WurfMeldung {
   krit?: 'erfolg' | 'patzer';
   /** nur Spielleitung: Spieler sehen den Wurf nicht */
   verdeckt?: boolean;
+  /** Zufallstabelle (P10, setzt nur der Server): gewürfelter Eintrag; `einzeln` ist dann der Wurfweg */
+  ergebnis?: string;
+  tabelle?: boolean;
+}
+
+/** Wurf auf einer Zufallstabelle (P10); `daten` und `verdeckt` nur Spielleitung */
+export interface TabellenWunsch {
+  dok: string;
+  anzahl?: number;
+  ohneWiederholung?: boolean;
+  verdeckt?: boolean;
+  daten?: unknown;
 }
 
 /** Eintrag im gemeinsamen Wurfprotokoll (Name und Zeit setzt der Server) */

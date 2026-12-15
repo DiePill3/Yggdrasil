@@ -59,3 +59,5 @@
   .wf { right: 10px; bottom: 10px; }
 }
 @media print { .wf { display: none; } }
+/* Zufallstabellen (P10): gewürfelter Eintrag unter dem Wurfweg */
+.wf-ergebnis { margin-top: 3px; font-weight: 600; overflow-wrap: anywhere; }

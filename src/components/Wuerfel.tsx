@@ -5,14 +5,17 @@ import { useEffect, useRef, useState } from 'react';
 import { api } from '../api';
 import { useLiveAbfrage } from '../live';
 import type { ProtokollWurf, WurfMeldung } from '../api';
-import type { Wurfart, WurfAnfrage } from '../wuerfel';
-import { WUERFEL, WURF_ANFRAGE, artAusKlick, wuerfeln, wurfText } from '../wuerfel';
+import type { Wurfart, WurfAnfrage, TabellenAnfrage } from '../wuerfel';
+import { TABELLE_ANFRAGE, WUERFEL, WURF_ANFRAGE, artAusKlick, wuerfeln, wurfText } from '../wuerfel';
 import '../styles/wuerfel.css';
 
 const ART_NAME: Record<Wurfart, string> = { normal: 'Normal', vorteil: 'Vorteil', nachteil: 'Nachteil' };
 let lokalZaehler = 0;
 
 const uhrzeit = (t: number) => new Date(t).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+
+/** Ergebnis einer Zufallstabelle (P10): [[Karte|Name]] als Name */
+const ohneLinks = (t: string) => t.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, a: string, b?: string) => (b ?? a).trim());
 
 /** „[17 ~4~] + 5“: verworfene Würfe (Vorteil/Nachteil) durchgestrichen */
 function Einzeln({ text }: { text: string }) {
@@ -106,6 +109,39 @@ export default function Wuerfel({ welt, dm }: { welt: string; dm: boolean }) {
     window.addEventListener(WURF_ANFRAGE, anfrage);
     return () => window.removeEventListener(WURF_ANFRAGE, anfrage);
   }, []);
+
+  // Zufallstabellen (P10): der Server würfelt, die Würfe stehen gleich im eigenen Protokoll
+  const weltRef = useRef(welt);
+  weltRef.current = welt;
+  useEffect(() => {
+    const anfrage = (e: Event) => {
+      const a = (e as CustomEvent<TabellenAnfrage & { angenommen: boolean }>).detail;
+      if (!a?.dok) return;
+      a.angenommen = true;
+      const verdeckt = dm && (a.verdeckt ?? einst.current.verdeckt);
+      api
+        .tabelleWuerfeln(weltRef.current, {
+          dok: a.dok,
+          anzahl: a.anzahl,
+          ohneWiederholung: a.ohneWiederholung,
+          ...(dm && a.daten !== undefined ? { daten: a.daten } : {}),
+          ...(verdeckt ? { verdeckt } : {}),
+        })
+        .then(
+          (r) => {
+            setListe((l) => {
+              const ids = new Set(r.wuerfe.map((w) => w.id));
+              return [...[...r.wuerfe].reverse(), ...l.filter((w) => !ids.has(w.id))].slice(0, 100);
+            });
+            setNeuId(r.wuerfe.at(-1)?.id ?? '');
+            a.fertig(r.ergebnisse);
+          },
+          (err) => a.fehler(err instanceof Error ? err.message : String(err)),
+        );
+    };
+    window.addEventListener(TABELLE_ANFRAGE, anfrage);
+    return () => window.removeEventListener(TABELLE_ANFRAGE, anfrage);
+  }, [dm]);
 
   useEffect(() => {
     if (!offen) return;
@@ -203,6 +239,7 @@ export default function Wuerfel({ welt, dm }: { welt: string; dm: boolean }) {
                     {w.summe}
                   </strong>
                 </div>
+                {w.ergebnis && <div className="wf-ergebnis">{ohneLinks(w.ergebnis)}</div>}
               </li>
             ))}
           </ol>

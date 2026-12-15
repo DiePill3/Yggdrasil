@@ -1,7 +1,7 @@
 // Schreibgeschützte Vorschau eines Werkzeug-Dokuments für Blöcke in Karten ({{dok:…}}).
 // Bearbeitet wird immer im Werkzeug selbst – so gibt es nie zwei Stände desselben Dokuments.
 // Reines SVG/HTML ohne Effekte, damit es auch im statischen Wiki-Export funktioniert.
-import { Fragment, useId } from 'react';
+import { Fragment, useId, useState } from 'react';
 import type { MouseEvent as ReactMouseEvent, ReactNode } from 'react';
 import type { Dokument } from '../types';
 import { baumDaten, KNOTEN_GROESSE, knotenName, STRICH } from '../baum';
@@ -19,6 +19,9 @@ import { eintragZeitText, jahrText, nachbarAbstaende, tageProJahr, tagNach, tagV
 import { notizenDaten } from './Notizen';
 import { ATTRIBUTE, bogenWerte, charakterbogen, mitVorzeichen, wertblock } from '../dnd5e';
 import { WertblockAnsicht } from './Wertblock5e';
+import { tabelleBereiche, tabellenDaten, wegText } from '../zufall.mjs';
+import type { TabellenErgebnis } from '../zufall.mjs';
+import { tabelleAnfordern } from '../wuerfel';
 
 export interface VorschauProps {
   dok: Dokument;
@@ -600,6 +603,66 @@ function WertblockVorschau({ dok }: VorschauProps) {
   );
 }
 
+// ---------------------------------------------------------------- Zufallstabelle (P10)
+
+/** [[Karte|Name]] als Name; verborgene Karten (name → null) als „…“ */
+function ohneLinks(text: string, name?: VorschauProps['name']) {
+  return text.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, ziel: string, anzeige?: string) => {
+    const n = name ? name(ziel.trim()) : ziel.trim();
+    return n === null ? '…' : (anzeige ?? n).trim();
+  });
+}
+
+// Der Würfelknopf geht über die Würfelleiste (Spieltisch, Arbeitsfläche); im statischen Export blendet CSS ihn aus.
+function ZufallstabellenVorschau({ dok, name }: VorschauProps) {
+  const d = tabellenDaten(dok.daten);
+  const { formel, bereiche } = tabelleBereiche(d);
+  const [ergebnis, setErgebnis] = useState<TabellenErgebnis[] | null>(null);
+  const [hinweis, setHinweis] = useState('');
+  if (!d.eintraege.length) return <Leer>Noch keine Einträge in der Zufallstabelle.</Leer>;
+  const getroffen = new Set(ergebnis?.map((e) => e.eintrag));
+  const zeigen = d.eintraege.slice(0, 20);
+  const wuerfeln = () => {
+    setHinweis('');
+    const ok = tabelleAnfordern({ dok: dok.id, fertig: setErgebnis, fehler: setHinweis });
+    if (!ok) setHinweis('Würfeln geht am Spieltisch und auf der Arbeitsfläche.');
+  };
+  return (
+    <div className="blk-zt">
+      <div className="blk-zt-kopf">
+        <button className="mini blk-zt-knopf" onClick={wuerfeln} disabled={!formel} title="Auf dieser Tabelle würfeln (Ergebnis ins Wurfprotokoll)">
+          🎲 Würfeln
+        </button>
+        {formel && <span className="blk-leise">{formel.teile.map((t, i) => (t.vz < 0 ? '−' : i ? '+' : '') + ('wert' in t ? t.wert : `${t.anzahl}W${t.seiten}`)).join('')}</span>}
+        {hinweis && <span className="blk-zt-hinweis">{hinweis}</span>}
+      </div>
+      {ergebnis?.map((e, i) => (
+        <div key={i} className="blk-zt-ergebnis">
+          <b>{e.wurf}:</b> {ohneLinks(e.text, name)}
+          <small>{wegText(e.weg)}</small>
+        </div>
+      ))}
+      <table className="blk-zt-liste">
+        <tbody>
+          {zeigen.map((e, i) => {
+            const b = bereiche[i];
+            return (
+              <tr key={e.id} className={getroffen.has(i) ? 'getroffen' : undefined}>
+                <td>{b ? (b[0] === b[1] ? b[0] : `${b[0]}–${b[1]}`) : '–'}</td>
+                <td>
+                  {ohneLinks(e.text, name)}
+                  {e.tabelle && <span className="blk-leise"> → {e.tabelle}</span>}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      {d.eintraege.length > zeigen.length && <div className="blk-leise">+ {d.eintraege.length - zeigen.length} weitere</div>}
+    </div>
+  );
+}
+
 // ----------------------------------------------------------------
 
 const VORSCHAUEN: Record<Dokument['art'], (p: VorschauProps) => ReactNode | null> = {
@@ -612,6 +675,7 @@ const VORSCHAUEN: Record<Dokument['art'], (p: VorschauProps) => ReactNode | null
   notizen: NotizenVorschau,
   charakterbogen5e: CharakterbogenVorschau,
   wertblock5e: WertblockVorschau,
+  zufallstabelle: ZufallstabellenVorschau,
 };
 
 /** Grafische Werkzeuge bekommen eine feste Höhe, Text-Werkzeuge wachsen mit dem Inhalt. */
