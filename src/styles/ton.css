@@ -1,0 +1,18 @@
+/* Ton der Spielleitung übertragen (P14): Abschnitt im 🎵-Feld (styles/musik.css) */
+.ton { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--rand); padding-top: 8px; font-size: .9em; }
+.ton-zeile { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.ton-zeile button { padding: 4px 10px; }
+.ton-live { color: var(--akzent); font-weight: 600; font-size: .85em; animation: mu-puls 1.6s ease-in-out infinite; }
+.ton-quelle { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ton-text { margin: 0; line-height: 1.35; }
+.ton-recht { font-style: italic; }
+.ton-hoerer { list-style: none; margin: 0; padding: 0; }
+.ton-hoerer li { display: flex; align-items: center; gap: 6px; padding: 3px 2px; border-bottom: 1px solid var(--rand); }
+.ton-punkt { width: 9px; height: 9px; border-radius: 50%; background: var(--leise); flex: none; }
+.ton-punkt.verbunden { background: #3a9d5d; }
+.ton-punkt.verbindet { background: #d9a03b; }
+.ton-punkt.getrennt { background: var(--fehlt); }
+.ton-grenzen summary { cursor: pointer; color: var(--leise); }
+.ton-grenzen ul { margin: 4px 0 0; padding-left: 18px; color: var(--leise); line-height: 1.35; }
+.ton-pegel { height: 6px; border-radius: 3px; background: var(--rand); overflow: hidden; }
+.ton-pegel span { display: block; height: 100%; background: var(--akzent); transition: width .2s linear; }

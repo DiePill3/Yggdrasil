@@ -177,6 +177,8 @@ export const api = {
     ),
   audioLoeschen: (welt: string, datei: string) => call<MusikStand>('DELETE', `${w(welt)}/audio?datei=${encodeURIComponent(datei)}`),
   audioUrl: (welt: string, datei: string) => `${w(welt)}/audio/${encodeURIComponent(datei)}`,
+  ton: (welt: string) => call<TonStand>('GET', `${w(welt)}/ton`),
+  tonAktion: (welt: string, aktion: TonAktion) => call<TonStand | { ok: true }>('POST', `${w(welt)}/ton`, aktion),
   // Arbeitsfläche: Ordner und Papierkorb
   ordnerUmbenennen: (welt: string, von: string, nach: string) =>
     call<{ pfad: string }>('PATCH', `${w(welt)}/ordner`, { von, nach }),
@@ -279,6 +281,15 @@ export function alsDataUrl(datei: File): Promise<string> {
 
 export type BibEinstellung = { nurGewoehnlich: boolean };
 export type BibWunsch = { id: string; variante?: string; basis?: string; anzahl?: number; spieler?: string; besitzer?: string };
+
+// ---------- Ton teilen (P14, server/ton.mjs) ----------
+
+/** `hoeren`: dieser Browser ist Spieler und hört zu · `hier`: dieser Tab teilt gerade */
+export type TonStand = { aktiv: boolean; id?: string; seit?: number; hoeren: boolean; hier: boolean };
+export type TonAktion =
+  | { aktion: 'start' | 'stopp' }
+  | { aktion: 'bereit'; id: string }
+  | { aktion: 'signal'; id: string; an: string; daten: { typ: 'angebot' | 'antwort'; sdp: string } };
 
 // ---------- Musik (P9, server/musik.mjs) ----------
 

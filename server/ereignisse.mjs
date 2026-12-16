@@ -17,6 +17,9 @@ const welten = new Map();
 const beobachter = [];
 
 export const beiAenderung = (fn) => void beobachter.push(fn);
+/** Rückrufe, wenn ein Tab seine Live-Verbindung verliert: (world, { tab, rolle, spielerId }) – Ton teilen (P14) */
+const trennBeobachter = [];
+export const beiTrennung = (fn) => void trennBeobachter.push(fn);
 
 /** Kennung des Browser-Tabs (Kopf X-Tab, gesetzt in src/api.ts): eigene Ereignisse übergeht der Tab. */
 const quelleVon = (req) => {
@@ -106,6 +109,28 @@ export function messungMelden(req, world, eingabe, { wer, spieler }) {
   for (const k of w.kunden) if (k.rolle === 'dm' || dok === w.tisch) schreiben(k, daten);
 }
 
+// ---------- Gezielt (Ton teilen, P14) ----------
+
+/** Live-Verbindung eines Tabs (Kennung aus ?tab= beim Verbinden) oder undefined */
+export function tabKunde(world, tab) {
+  const w = welten.get(world);
+  if (!w || !tab) return undefined;
+  for (const k of w.kunden) if (k.tab === tab) return k;
+  return undefined;
+}
+
+/** Nachricht nur an einen Tab (Signalisierung), ohne Beobachter */
+export function anTab(world, tab, daten) {
+  const w = welten.get(world);
+  if (w && tab) for (const k of w.kunden) if (k.tab === tab) schreiben(k, daten);
+}
+
+/** Gleiche schlanke Nachricht an alle Tabs der Welt, ohne Beobachter (ändert keine Inhalte) */
+export function anAlle(world, daten) {
+  const w = welten.get(world);
+  if (w) for (const k of w.kunden) schreiben(k, daten);
+}
+
 /** Die Spielleitung hat eine andere Karte auf den Spieltisch gelegt. */
 export async function tischMelden(req, world) {
   await tischPruefen(world, quelleVon(req), true);
@@ -155,7 +180,9 @@ export async function ereignisseRoute(req, res, world, wer, pruefen) {
   if (!(await exists(worldDir(world)))) throw new HttpError(404, 'Welt nicht gefunden');
   let w = welten.get(world);
   if (!w) welten.set(world, (w = { kunden: new Set(), sichtbar: null, tisch: null }));
-  const kunde = { res, rolle: wer.rolle, spielerId: wer.spieler?.id, pruefen };
+  // Kennung des Tabs (src/live.ts hängt ?tab= an), damit gezielte Nachrichten (P14) genau diesen Tab erreichen
+  const tab = new URL(req.url, 'http://x').searchParams.get('tab') ?? '';
+  const kunde = { res, rolle: wer.rolle, spielerId: wer.spieler?.id, pruefen, tab: /^[\w-]{1,40}$/.test(tab) ? tab : '' };
   if (kunde.rolle === 'spieler' && !mitSpielern(w)) await sichtbarLaden(world, w);
   req.socket.setTimeout(0);
   req.socket.setNoDelay(true);
@@ -172,6 +199,7 @@ export async function ereignisseRoute(req, res, world, wer, pruefen) {
     w.kunden.delete(kunde);
     if (!mitSpielern(w)) w.sichtbar = w.tisch = null;
     if (!w.kunden.size && welten.get(world) === w) welten.delete(world);
+    for (const fn of trennBeobachter) fn(world, kunde);
   });
 }
 

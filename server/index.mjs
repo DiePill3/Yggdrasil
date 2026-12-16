@@ -38,6 +38,7 @@ import { gefechtVorSpeichern } from './gefecht.mjs';
 import { ereignisseRoute, aenderungMelden, tischMelden, weltMelden, messungMelden } from './ereignisse.mjs';
 import { bibliothekRoute } from './bibliothek.mjs';
 import { musikRoute } from './musik.mjs';
+import { tonRoute } from './ton.mjs';
 import { versionenRoute } from './versionen.mjs';
 import { zufallRoute } from './zufall.mjs';
 import { wurfkartenRoute } from './wurfkarten.mjs';
@@ -118,6 +119,7 @@ async function handleApi(req, res, url) {
   if (!wer) throw new HttpError(401, 'Bitte anmelden');
   if (resource !== 'welten') throw new HttpError(404, 'Unbekannter Pfad');
   if (world && sub === 'ereignisse') return ereignisseRoute(req, res, world, wer, () => sitzung(req)); // Live-Abgleich (P1)
+  if (world && sub === 'ton') return tonRoute(req, res, world, wer, { send, readBody }); // Ton teilen (P14), prüft die Rolle selbst
   if (wer.rolle === 'spieler') return spielerAnfrage(req, res, { world, sub, datei }, wer, { send, sendeMedium, readBody });
 
   if (!world) {
