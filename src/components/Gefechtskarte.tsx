@@ -3,6 +3,7 @@
 // Messen in ft, eigene Stempel hochladen, PNG-Export und „Den Spielern zeigen“; am Spieltisch mit `nurLesen`.
 // Sicht der Spielfiguren (N10): Figuren und Lichtquellen setzen, Nebel (sicht.ts), Spieler ziehen ihre eigene Figur.
 // Lineal und Zauberflächen (P4): Messen mit Wegpunkten (live für alle), Figur entlang des Wegs, Flächen in ft (GefechtsMessen.tsx).
+// Zielmodus (P15): 🎲 an Zauber/Angriff zielt hier – Fläche bzw. Einzelziele in Reichweite (Zielmodus.tsx).
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ChangeEvent, MouseEvent as RMouseEvent, PointerEvent as RPointerEvent } from 'react';
 import { flushSync } from 'react-dom';
@@ -59,6 +60,7 @@ import { ladeMonster } from '../bibliothek';
 import { ORDNER_BESTIARIUM, gegnerMarkerFuer, monsterSchluessel, wertblockAusMonster } from '../bibliothek/bestiarium';
 import { wertblock } from '../dnd5e';
 import { zieleMarkieren } from '../wurfkarten';
+import { useZielmodus } from './Zielmodus';
 import '../styles/gefechtskarte.css';
 import '../styles/sicht.css';
 
@@ -183,6 +185,8 @@ export default function Gefechtskarte(p: Props) {
   const dateiWahl = useRef<HTMLInputElement>(null);
   const zug = useRef<Zug | null>(null);
   const start = useRef<{ x: number; y: number } | null>(null);
+  /** Zielmodus (P15): Klick, der beim Loslassen ohne Bewegung zählt */
+  const zielKlick = useRef<{ pt: Punkt; ding: string | null } | null>(null);
   /** Lineal (P4): Figur läuft gerade den gemessenen Weg ab */
   const laeuft = useRef(false);
   const laufUhr = useRef(0);
@@ -602,6 +606,7 @@ export default function Gefechtskarte(p: Props) {
         if (e.key === 'Escape') ziel.blur();
         return;
       }
+      if (zm.taste(e)) return;
       if (linealTaste(e)) return;
       if (p.nurLesen) {
         if (e.key === 'Escape') setFlaecheId(null);
@@ -680,6 +685,11 @@ export default function Gefechtskarte(p: Props) {
       setSichtPanel(false);
       zug.current = { art: 'flaecheSchieben', id: f.id, dx: pt.x - f.x, dy: pt.y - f.y, bewegt: false };
     };
+    // Zielmodus (P15): Klick (ohne Bewegung) wählt Ziele bzw. setzt die Fläche; Ziehen verschiebt die Ansicht
+    if (zm.aktiv && e.button === 0) {
+      zielKlick.current = { pt, ding: figur?.id ?? ziel.closest('[data-stempel]')?.getAttribute('data-stempel') ?? null };
+      return pan();
+    }
     // Spieltisch: Spieler ziehen nur ihre eigene Figur (der Server prüft das noch einmal)
     if (p.nurLesen) {
       if (e.button === 0 && werkzeug !== 'messen' && werkzeug !== 'flaeche' && figur && p.spielerId && figur.spieler === p.spielerId && p.onZug) {
@@ -758,6 +768,7 @@ export default function Gefechtskarte(p: Props) {
     if (!z) return;
     const s0 = start.current;
     const weg = !!s0 && Math.hypot(e.clientX - s0.x, e.clientY - s0.y) >= KLICK_TOLERANZ;
+    if (weg) zielKlick.current = null;
     if (z.art === 'pan') {
       setSicht((s) => ({ ...s, x: z.x0 + e.clientX - z.sx, y: z.y0 + e.clientY - z.sy }));
     } else if (z.art === 'flaeche') {
@@ -801,6 +812,12 @@ export default function Gefechtskarte(p: Props) {
     const z = zug.current;
     zug.current = null;
     start.current = null;
+    const zk = zielKlick.current;
+    zielKlick.current = null;
+    if (zk && zm.aktiv) {
+      zm.klick(zk.pt, zk.ding);
+      return;
+    }
     if (z?.art === 'messen') {
       // Gezogen: Messung endet beim Loslassen; nur geklickt: weiter mit Klick-Wegpunkten
       const l = linealRef.current;
@@ -999,6 +1016,31 @@ export default function Gefechtskarte(p: Props) {
   const sichtbareFiguren = daten.figuren.filter((f) => !blick || siehtFeld(f) || blickIds?.includes(f.id) || (!!p.spielerId && f.spieler === p.spielerId));
   const sichtbareLichter = daten.lichter.filter((l) => (p.nurLesen ? l.an : true) && siehtFeld(l));
   const sichtbareStempel = folge.filter((s) => !blick || !istGegnerMarker(s.art) || siehtFeld(s));
+
+  // ---------- Zielmodus (P15) ----------
+  const zm = useZielmodus({
+    welt: p.welt,
+    dokId: p.dokument.id,
+    dm: !p.nurLesen,
+    spielerId: p.spielerId,
+    bereit: !p.nurLesen || (spielerModusFrueh && !!p.onZug),
+    daten,
+    dokumente: p.dokumente ?? [],
+    figuren: sichtbareFiguren,
+    stempel: sichtbareStempel,
+    istGegner: istGegnerMarker,
+    markiert: markiertesZiel,
+    maus,
+    alt,
+    inv: 1 / sicht.k,
+    onFlaeche: flaecheSpeichern,
+    onStart: () => {
+      setLineal(null);
+      setFlaechenGeist(null);
+      setMenue(null);
+      if (werkzeug === 'setzen' || werkzeug === 'flaeche') werkzeugWaehlen('auswahl');
+    },
+  });
 
   // Editor: Spielerliste für die Zuordnung; Figuren, die Spieler gezogen haben, vom Server übernehmen
   useEffect(() => {
@@ -1307,7 +1349,7 @@ export default function Gefechtskarte(p: Props) {
       <div className="werkzeug-rumpf">
         <svg
           ref={flaeche}
-          className={'gk-flaeche gk-w-' + werkzeug + (alt ? ' gk-frei' : '')}
+          className={'gk-flaeche gk-w-' + (zm.aktiv ? 'zielen' : werkzeug) + (alt ? ' gk-frei' : '')}
           onPointerDown={runter}
           onPointerMove={bewegen}
           onPointerUp={loslassen}
@@ -1330,7 +1372,11 @@ export default function Gefechtskarte(p: Props) {
             });
           }}
           onContextMenu={(e) => {
-            if (werkzeug === 'messen' && linealRef.current) {
+            if (zm.aktiv) {
+              e.preventDefault();
+              const el = document.elementFromPoint(e.clientX, e.clientY);
+              zm.rechtsklick(el?.closest('[data-figur]')?.getAttribute('data-figur') ?? el?.closest('[data-stempel]')?.getAttribute('data-stempel') ?? null);
+            } else if (werkzeug === 'messen' && linealRef.current) {
               e.preventDefault();
               wegpunktSetzen();
             } else if (werkzeug === 'flaeche') {
@@ -1378,6 +1424,7 @@ export default function Gefechtskarte(p: Props) {
               />
             ))}
             <MarkenEbene d={daten} figuren={sichtbareFiguren} stempel={sichtbareStempel} />
+            {zm.svg}
             {aktivLage && (
               <g className="kl-ring" transform={`translate(${aktivLage.x},${aktivLage.y})`} pointerEvents="none">
                 <circle className="kl-ring-puls" r={aktivLage.r} />
@@ -1488,6 +1535,7 @@ export default function Gefechtskarte(p: Props) {
             )}
           </div>
         )}
+        {zm.panel}
         {werkzeug === 'messen' && (
           <div className="baum-hinweis gk-hinweis">
             {!lineal

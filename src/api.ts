@@ -224,6 +224,12 @@ export interface WurfkartenWunsch {
   /** Gefechtskarte (nur Spielleitung; sonst die gezeigte) */
   dok?: string;
   verdeckt?: boolean;
+  /** Zielmodus (P15): Figur bzw. Gegner-Marker, der wirkt – der Server prüft Reichweite und Fläche nach */
+  wirker?: string;
+  /** Zielmodus (P15): gesetzte Fläche (Punkt bzw. Richtung) */
+  flaeche?: { x: number; y: number; winkel: number };
+  /** Zielmodus (P15): Geschosse/Strahlen getrennt gewürfelt – Teil nr von von */
+  teil?: { nr: number; von: number; name?: string };
 }
 
 export type WurfkartenAktion =

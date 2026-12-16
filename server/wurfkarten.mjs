@@ -33,6 +33,8 @@ import {
   zauberAktion,
   zielKandidaten,
 } from '../src/wurfkarte.mjs';
+import { angriffPlan, kartenDinge, zauberPlan, zieleNachpruefen } from '../src/zielen.ts';
+import { kartenLayout } from '../src/hex.ts';
 
 const zufall = () => crypto.randomInt(0, 2 ** 32) / 2 ** 32;
 const istObjekt = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -51,6 +53,20 @@ async function bibZauber(id) {
     zauberKatalog = map;
   }
   return zauberKatalog.get(id);
+}
+
+// Waffenliste der Bibliothek (P13) für die Reichweite von Bogen-Angriffen (P15)
+const WAFFEN_DATEI = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src/bibliothek/gegenstaende/waffen-ruestungen.json');
+let waffenListe = null;
+async function waffen() {
+  if (!waffenListe) {
+    try {
+      waffenListe = JSON.parse(await fs.readFile(WAFFEN_DATEI, 'utf8')).filter((g) => g?.kategorie === 'waffe');
+    } catch {
+      waffenListe = [];
+    }
+  }
+  return waffenListe;
 }
 
 // ---------- Einstellung der Spielleitung ----------
@@ -124,7 +140,7 @@ function zieleAufloesen(welt, dok, ids, ergebnis) {
 }
 
 /** Aktion aus der Quelle bauen (Spieler: nur der eigene Bogen; die Werte rechnet der Server selbst nach) */
-async function aktionAusQuelle(welt, quelle, dm) {
+async function aktionAusQuelle(welt, quelle, dm, teil = false) {
   if (!istObjekt(quelle)) throw new HttpError(400, 'Quelle fehlt');
   if (quelle.art === 'bogen') {
     const bogen = welt.dokumente.find((d) => d.id === quelle.dok && d.art === 'charakterbogen5e');
@@ -140,7 +156,9 @@ async function aktionAusQuelle(welt, quelle, dm) {
       if (!z) throw new HttpError(404, 'Zauber nicht gefunden');
       const bib = typeof z.bibliothek === 'string' ? await bibZauber(z.bibliothek) : undefined;
       if (!bib) throw new HttpError(422, 'Dieser Zauber hat keine Bibliotheksdaten – bitte von Hand würfeln.');
-      const a = zauberAktion(bib, { grad: Number(quelle.grad), stufe: kw.stufe, sg: kw.zauberSg, angriff: kw.zauberAngriff, mod: kw.zauberMod });
+      // Getrennt gewürfelte Strahlen (P15): mehr Strahlen statt mehr Schaden mit der Stufe
+      const stufe = teil && bib.skalierung?.art === 'stufe' && zauberPlan(bib).mehrfach ? 1 : kw.stufe;
+      const a = zauberAktion(bib, { grad: Number(quelle.grad), stufe, sg: kw.zauberSg, angriff: kw.zauberAngriff, mod: kw.zauberMod });
       if (!a) throw new HttpError(422, 'Bei diesem Zauber gibt es nichts zu würfeln.');
       return { ...a, name: kw.name ? `${kw.name}: ${a.name}` : a.name };
     }
@@ -150,6 +168,40 @@ async function aktionAusQuelle(welt, quelle, dm) {
   if (!dm) throw new HttpError(403, 'Du darfst nur mit deinem eigenen Charakterbogen würfeln');
   return aktionPruefen(quelle.aktion) ?? leer();
 }
+/**
+ * Zielplan (P15) für die Nachprüfung der Ziele eines Spielers: nur Quellen aus dem eigenen Bogen.
+ * null = nicht prüfbar (z. B. Zauber ohne Bibliotheksdaten).
+ */
+export async function planAusQuelle(welt, quelle) {
+  if (!istObjekt(quelle) || quelle.art !== 'bogen') return null;
+  const bogen = welt.dokumente.find((d) => d.id === quelle.dok && d.art === 'charakterbogen5e');
+  if (!bogen) return null;
+  const kw = bogenKennwerte(bogen.daten);
+  if (typeof quelle.angriff === 'string') {
+    const a = (Array.isArray(bogen.daten?.angriffe) ? bogen.daten.angriffe : []).find((x) => x?.id === quelle.angriff);
+    return a ? angriffPlan({ name: String(a.name ?? ''), notiz: String(a.notiz ?? '') }, await waffen()) : null;
+  }
+  const z = typeof quelle.zauber === 'string' ? kw.zauberEintrag(quelle.zauber) : null;
+  const bib = z && typeof z.bibliothek === 'string' ? await bibZauber(z.bibliothek) : undefined;
+  return bib ? zauberPlan(bib, { grad: Number(quelle.grad), stufe: kw.stufe }) : null;
+}
+
+const LAYOUT = kartenLayout(30); // wie src/gefechtskarte.ts (HEX_GROESSE)
+
+/**
+ * Ziele eines Spielers nachprüfen (P15): Wirker ist die eigene Figur (angegeben oder die mit dem Bogen verknüpfte),
+ * Ziele außerhalb der Reichweite bzw. der Fläche fallen weg. Ohne eigene Figur auf der Karte bleibt alles.
+ */
+export function spielerZielePruefen({ daten, plan, spielerId, bogenId, ziele, wirker, flaeche }) {
+  if (!plan || !Array.isArray(ziele) || !ziele.length) return Array.isArray(ziele) ? ziele : [];
+  const figuren = (Array.isArray(daten?.figuren) ? daten.figuren : []).filter((f) => istObjekt(f) && f.spieler === spielerId);
+  const eigen = figuren.find((f) => f.id === wirker) ?? figuren.find((f) => f.bogen === bogenId) ?? figuren[0];
+  if (!eigen) return ziele;
+  const raster = Number.isFinite(daten?.breite) && Number.isFinite(daten?.hoehe) ? { breite: daten.breite, hoehe: daten.hoehe } : undefined;
+  const angabe = { wirker: eigen.id, ...(istObjekt(flaeche) ? { flaeche: { x: Number(flaeche.x), y: Number(flaeche.y), winkel: Number(flaeche.winkel) || 0 } } : {}) };
+  return zieleNachpruefen(plan, kartenDinge(daten), ziele, angabe, LAYOUT, raster).ziele;
+}
+
 const leer = () => {
   throw new HttpError(422, 'Hier gibt es nichts zu würfeln.');
 };
@@ -180,19 +232,36 @@ export async function karteErzeugen(req, world, sitzung, body) {
   const quelle = istObjekt(body?.quelle) ? body.quelle : undefined;
   const eigenerBogen = dm ? null : (bogenFuerSpieler(welt, sitzung.spieler.charakter)?.id ?? null);
   if (!darfErzeugen({ dm, eigenerBogen }, quelle)) throw new HttpError(403, 'Du darfst nur für deine eigene Figur würfeln');
-  const aktion = await aktionAusQuelle(welt, quelle, dm);
+  // Geschosse/Strahlen getrennt (P15): { nr, von, name } → eigener Wurf je Teil
+  const t = istObjekt(body.teil) ? body.teil : null;
+  const teil = t && Number.isInteger(t.nr) && Number.isInteger(t.von) && t.nr >= 1 && t.nr <= t.von && t.von <= 20 ? t : null;
+  const aktion = await aktionAusQuelle(welt, quelle, dm, !!teil);
   const ergebnis = aktionWuerfeln(aktion, { art: WURFART(body.art), zufall });
   const dok = await gefechtskarte(world, welt, sitzung, body.dok);
-  const ziele = zieleAufloesen(welt, dok, body.ziele, ergebnis).filter((z) => dm || !z.verborgen);
-  const grad = aktion.grad !== undefined && aktion.grundgrad !== undefined && aktion.grad > aktion.grundgrad ? ` (Grad ${aktion.grad})` : '';
+  // Spieler: Reichweite bzw. Fläche vom eigenen Wirker aus nachprüfen (P15)
+  const zielIds = dm || !dok
+    ? body.ziele
+    : spielerZielePruefen({
+        daten: dok.daten,
+        plan: await planAusQuelle(welt, quelle),
+        spielerId: sitzung.spieler.id,
+        bogenId: eigenerBogen,
+        ziele: Array.isArray(body.ziele) ? body.ziele.filter((x) => typeof x === 'string') : [],
+        wirker: body.wirker,
+        flaeche: body.flaeche,
+      });
+  const ziele = zieleAufloesen(welt, dok, zielIds, ergebnis).filter((z) => dm || !z.verborgen);
+  const grad =
+    (aktion.grad !== undefined && aktion.grundgrad !== undefined && aktion.grad > aktion.grundgrad ? ` (Grad ${aktion.grad})` : '') +
+    (teil ? ` · ${typeof teil.name === 'string' && teil.name ? teil.name.slice(0, 20) : 'Teil'} ${teil.nr}/${teil.von}` : '');
   const karte = {
     ...ergebnis,
-    name: aktion.name,
+    name: `${aktion.name}${teil ? grad.replace(/^ \(Grad \d+\)/, '') : ''}`,
     aktion: aktion.art,
     quelle: { art: ['bogen', 'wertblock'].includes(quelle.art) ? quelle.art : 'frei', ...(typeof quelle.dok === 'string' ? { dok: quelle.dok } : {}) },
     ...(aktion.grad !== undefined ? { grad: aktion.grad } : {}),
     ...(aktion.grundgrad !== undefined ? { grundgrad: aktion.grundgrad } : {}),
-    ...(aktion.ziele ? { zieleMax: aktion.ziele } : {}),
+    ...(aktion.ziele && !teil ? { zieleMax: aktion.ziele } : {}),
     ...(aktion.hinweis ? { hinweis: aktion.hinweis } : {}),
     ...(dok ? { dok: dok.id } : {}),
     von: dm ? 'dm' : sitzung.spieler.id,

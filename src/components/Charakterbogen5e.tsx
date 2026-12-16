@@ -6,7 +6,7 @@ import { ATTRIBUTE, FERTIGKEITEN, attrKurz, bogenWerte, charakterbogen, mitVorze
 import { KarteVerknuepfung, UebungsKnopf, WerkzeugKopf, Zahl, useAutoSpeichern } from './Werkzeug5e';
 import { artAusKlick, w20Mit, wurfAmAnfang, wurfAnfordern } from '../wuerfel';
 import { besitzVonNamen } from '../spiel';
-import { wurfkarteVorbereiten } from '../wurfkarten';
+import { zielen } from '../zielmodus';
 
 const BibliothekDialog = lazy(() => import('./BibliothekDialog'));
 import { bogenZauber } from '../bibliothek/bestiarium';
@@ -328,7 +328,7 @@ export default function Charakterbogen5e(p: Props) {
                     werte={w.angriff(a)}
                     titel={wt(a.name.trim() || 'Angriff')}
                     onAendern={(t) => listeAendern('angriffe', a.id, t)}
-                    onWurfkarte={() => wurfkarteVorbereiten({ quelle: { art: 'bogen', dok: p.dokument.id, angriff: a.id }, name: a.name.trim() || 'Angriff' })}
+                    onWurfkarte={() => zielen({ vorlage: { quelle: { art: 'bogen', dok: p.dokument.id, angriff: a.id }, name: a.name.trim() || 'Angriff' } })}
                   />
                 ))}
               </section>
@@ -430,7 +430,7 @@ export default function Charakterbogen5e(p: Props) {
                           z={z}
                           onAendern={(t) => listeAendern('zauber', z.id, t)}
                           onWurfkarte={() =>
-                            wurfkarteVorbereiten({ quelle: { art: 'bogen', dok: p.dokument.id, zauber: z.id }, name: z.name.trim() || 'Zauber', grundgrad: z.grad })
+                            zielen({ vorlage: { quelle: { art: 'bogen', dok: p.dokument.id, zauber: z.id }, name: z.name.trim() || 'Zauber', grundgrad: z.grad } })
                           }
                         />
                       ))}

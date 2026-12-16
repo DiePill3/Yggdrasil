@@ -15,7 +15,7 @@ import {
   wertblock,
 } from '../dnd5e';
 import { wertblockAktion } from '../wurfkarte.mjs';
-import { wurfkarteVorbereiten } from '../wurfkarten';
+import { zielen } from '../zielmodus';
 import { KarteVerknuepfung, UebungsKnopf, WerkzeugKopf, Zahl, useAutoSpeichern } from './Werkzeug5e';
 
 interface Props {
@@ -129,7 +129,12 @@ function WbWurf(p: { e: WertEintrag; dok: string; name: string; text: string }) 
       type="button"
       className="wk-wurfknopf"
       title="Wurfkarte: würfeln, Ziele wählen, Schaden anwenden"
-      onClick={() => wurfkarteVorbereiten({ quelle: { art: 'wertblock', dok: p.dok, aktion: { ...aktion, name: titel } }, name: titel, angriff: !!aktion.angriff })}
+      onClick={() =>
+        zielen({
+          vorlage: { quelle: { art: 'wertblock', dok: p.dok, aktion: { ...aktion, name: titel } }, name: titel, angriff: !!aktion.angriff },
+          eintrag: { text: p.text, ...(p.e.angriff ? { angriff: p.e.angriff } : {}) },
+        })
+      }
     >
       🎲
     </button>

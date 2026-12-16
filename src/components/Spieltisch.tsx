@@ -13,6 +13,7 @@ import { wikiDokumente, wikiKarten, wikiName, wikiTrifft } from '../wiki';
 import { besitzVon, spielHref } from '../spiel';
 import { useLiveAbfrage } from '../live';
 import { gespielt, sitzungen } from '../sitzungen';
+import { zielUmleitungSetzen, zielVormerken } from '../zielmodus';
 import DokVorschau from './DokVorschau';
 import WikiKarte from './WikiKarte';
 import { SrdFuss, WikiListe, WikiStart } from './Wiki';
@@ -161,6 +162,21 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
   // Verschachtelte Karten (N6.e): Doppelklick auf Pin/Zone führt in freigegebene Ziel-Karten; Brotkrumen zurück
   const [innen, setInnen] = useState<{ id: string; x: number; y: number }[]>([]);
   useEffect(() => setInnen([]), [tisch?.id]);
+  // Zielmodus (P15): 🎲 im eigenen Bogen springt zur gezeigten Gefechtskarte, wenn dort die eigene Figur steht
+  const eigeneFigurAufTisch =
+    spieler &&
+    tisch?.art === 'gefechtskarte' &&
+    Array.isArray((tisch.daten as { figuren?: unknown })?.figuren) &&
+    ((tisch.daten as { figuren: { spieler?: string }[] }).figuren ?? []).some((f) => f?.spieler === zugang.id);
+  useEffect(() => {
+    if (!eigeneFigurAufTisch) return;
+    zielUmleitungSetzen((a) => {
+      zielVormerken(a);
+      location.hash = spielHref(welt, TISCH_ID);
+      return true;
+    });
+    return () => zielUmleitungSetzen(null);
+  }, [eigeneFigurAufTisch, welt]);
   const innenDoks = innen.map((i) => doks.find((d) => d.id === i.id)).filter((d): d is Dokument => !!d);
   const gezeigt = innenDoks.length === innen.length ? (innenDoks.at(-1) ?? tisch) : tisch;
   const href = (c: Card) => spielHref(welt, c.id);
