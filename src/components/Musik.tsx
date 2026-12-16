@@ -6,7 +6,9 @@ import { api } from '../api';
 import type { AudioDatei, MusikAktion, MusikListe, MusikStand, Wiederholen } from '../api';
 import { useLiveAbfrage } from '../live';
 import { Abspieler, zeitText } from '../musik';
+import { TonFeld, useTon } from './TonTeilen';
 import '../styles/musik.css';
+import '../styles/ton.css';
 
 const neueId = () => Math.random().toString(36).slice(2, 10);
 const groesseText = (b: number) => (b > 1024 * 1024 ? `${(b / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} kB`);
@@ -29,6 +31,15 @@ export default function Musik({ welt, steuern }: { welt: string; steuern: boolea
   const dateiFeld = useRef<HTMLInputElement>(null);
 
   const spieler = useMemo(() => new Abspieler((d) => api.audioUrl(welt, d)), [welt]);
+  // Ton der Spielleitung (P14): geteilter Browser-Tab per WebRTC, gleiche eigene Lautstärke wie die Musik
+  const ton = useTon(welt);
+  const tonGesperrt = ton.empfaenger.gesperrt;
+  const tonLaeuft = !!ton.stand?.aktiv;
+  const freischalten = () => {
+    spieler.freischalten();
+    ton.empfaenger.freischalten();
+  };
+
   useEffect(() => {
     setLokalState(spieler.getLokal());
     spieler.onAenderung = () => setNeu((n) => n + 1);
@@ -59,15 +70,18 @@ export default function Musik({ welt, steuern }: { welt: string; steuern: boolea
 
   // Gesperrter Ton: der erste Klick oder Tastendruck irgendwo auf der Seite schaltet frei
   useEffect(() => {
-    if (!spieler.gesperrt) return;
-    const frei = () => spieler.freischalten();
+    if (!spieler.gesperrt && !tonGesperrt) return;
+    const frei = () => {
+      spieler.freischalten();
+      ton.empfaenger.freischalten();
+    };
     window.addEventListener('pointerdown', frei, { once: true });
     window.addEventListener('keydown', frei, { once: true });
     return () => {
       window.removeEventListener('pointerdown', frei);
       window.removeEventListener('keydown', frei);
     };
-  }, [spieler, spieler.gesperrt]);
+  }, [spieler, spieler.gesperrt, ton.empfaenger, tonGesperrt]);
 
   // Zeitanzeige im offenen Feld
   useEffect(() => {
@@ -94,6 +108,14 @@ export default function Musik({ welt, steuern }: { welt: string; steuern: boolea
   function setLokal(t: { lautstaerke: number; stumm: boolean }) {
     setLokalState(t);
     spieler.setLokal(t);
+    ton.empfaenger.setLokal(t);
+  }
+
+  /** Beim Teilen läuft die Wiedergabeliste nicht weiter (zwei Musiken übereinander klingen nie gut) */
+  async function musikPausieren() {
+    if (!stand?.wiedergabe.laeuft) return false;
+    await aktion({ aktion: 'pause' });
+    return true;
   }
 
   async function aktion(a: MusikAktion) {
@@ -231,8 +253,8 @@ export default function Musik({ welt, steuern }: { welt: string; steuern: boolea
             )}
           </div>
 
-          {spieler.gesperrt && laeuft && (
-            <button className="mu-tonan primaer" onClick={() => spieler.freischalten()}>
+          {((spieler.gesperrt && laeuft) || tonGesperrt) && (
+            <button className="mu-tonan primaer" onClick={freischalten}>
               🔈 Ton an
             </button>
           )}
@@ -257,6 +279,8 @@ export default function Musik({ welt, steuern }: { welt: string; steuern: boolea
               />
             </label>
           </div>
+
+          <TonFeld welt={welt} ton={ton} steuern={steuern} musikPausieren={musikPausieren} />
 
           {steuern && w && (
             <>
@@ -419,15 +443,15 @@ export default function Musik({ welt, steuern }: { welt: string; steuern: boolea
         </section>
       )}
       <div className="mu-knopfzeile">
-        {spieler.gesperrt && laeuft && !offen && (
-          <button className="mu-tonan primaer" onClick={() => spieler.freischalten()} title="Der Browser spielt Ton erst nach einem Klick ab">
+        {((spieler.gesperrt && laeuft) || tonGesperrt) && !offen && (
+          <button className="mu-tonan primaer" onClick={freischalten} title="Der Browser spielt Ton erst nach einem Klick ab">
             🔈 Ton an
           </button>
         )}
         <button
-          className={`mu-knopf${offen ? ' aktiv' : ''}${laeuft ? ' laeuft' : ''}`}
+          className={`mu-knopf${offen ? ' aktiv' : ''}${laeuft || tonLaeuft ? ' laeuft' : ''}`}
           onClick={() => setOffen((o) => !o)}
-          title={stand?.titel ? `Musik: ${stand.titel.name}${laeuft ? '' : ' (Pause)'}` : 'Musik'}
+          title={tonLaeuft ? 'Musik: die Spielleitung teilt Ton' : stand?.titel ? `Musik: ${stand.titel.name}${laeuft ? '' : ' (Pause)'}` : 'Musik'}
           aria-expanded={offen}
         >
           {lokal.stumm ? '🔇' : '🎵'}

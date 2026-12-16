@@ -4,7 +4,7 @@
 // fragt `useLiveAbfrage` wie früher alle 3 s nach.
 import { useEffect, useRef } from 'react';
 
-export type LiveArt = 'hallo' | 'tisch' | 'wurf' | 'figur' | 'karte' | 'dokument' | 'welt' | 'musik' | 'messung';
+export type LiveArt = 'hallo' | 'tisch' | 'wurf' | 'figur' | 'karte' | 'dokument' | 'welt' | 'musik' | 'messung' | 'ton' | 'tonsignal';
 
 export type LiveEreignis = {
   art: LiveArt;
@@ -26,6 +26,12 @@ export type LiveEreignis = {
   /** wurf: neuer Wurf bzw. Protokoll geleert */
   wurf?: unknown;
   geleert?: boolean;
+  /** ton (P14): Freigabe läuft (Kennung in `id`) oder ist beendet */
+  aktiv?: boolean;
+  /** tonsignal (P14, nur an einen Tab): `typ` bereit/angebot/antwort/weg, `id` der Freigabe, Absender-Tab, SDP, Name */
+  von?: string;
+  sdp?: string;
+  name?: string;
 };
 
 /** Kennung dieses Tabs; geht als Kopf X-Tab mit jeder Anfrage (src/api.ts), damit eigene Änderungen nicht zurückkommen. */
@@ -48,7 +54,7 @@ class Verbindung {
   start() {
     window.clearTimeout(this.uhr);
     this.es?.close();
-    const es = new EventSource(`/api/welten/${encodeURIComponent(this.welt)}/ereignisse`);
+    const es = new EventSource(`/api/welten/${encodeURIComponent(this.welt)}/ereignisse?tab=${TAB_ID}`);
     this.es = es;
     es.onmessage = (m) => {
       let e: LiveEreignis;
