@@ -7,6 +7,10 @@ import { useLiveAbfrage } from '../live';
 import type { ProtokollWurf, WurfMeldung } from '../api';
 import type { Wurfart, WurfAnfrage, TabellenAnfrage } from '../wuerfel';
 import { TABELLE_ANFRAGE, WUERFEL, WURF_ANFRAGE, artAusKlick, wuerfeln, wurfText } from '../wuerfel';
+import type { Wurfkarte } from '../wurfkarte.mjs';
+import type { WurfkartenVorlage } from '../wurfkarten';
+import { WURFKARTE_NEU, WURFKARTE_VORBEREITEN } from '../wurfkarten';
+import { WurfkarteAnzeige, WurfkarteDialog } from './Wurfkarte';
 import '../styles/wuerfel.css';
 
 const ART_NAME: Record<Wurfart, string> = { normal: 'Normal', vorteil: 'Vorteil', nachteil: 'Nachteil' };
@@ -27,7 +31,7 @@ function Einzeln({ text }: { text: string }) {
   );
 }
 
-export default function Wuerfel({ welt, dm }: { welt: string; dm: boolean }) {
+export default function Wuerfel({ welt, dm, spielerId }: { welt: string; dm: boolean; /** Spieler am Spieltisch (Wurfkarten P6) */ spielerId?: string }) {
   const [offen, setOffen] = useState(false);
   const [art, setArt] = useState<Wurfart>('normal');
   const [verdeckt, setVerdeckt] = useState(false);
@@ -39,6 +43,9 @@ export default function Wuerfel({ welt, dm }: { welt: string; dm: boolean }) {
   const [neuId, setNeuId] = useState('');
   /** Neuester Wurf beim letzten Blick ins Protokoll (für die Zahl am 🎲-Knopf) */
   const [gesehenBis, setGesehenBis] = useState<string | null | undefined>(undefined);
+  // Wurfkarten (P6): offener Wurf-Dialog und Einstellung „Spieler wenden Schaden auf Gegner an“
+  const [vorlage, setVorlage] = useState<WurfkartenVorlage | null>(null);
+  const [spielerGegner, setSpielerGegner] = useState(false);
   const einst = useRef({ art, verdeckt });
   einst.current = { art, verdeckt };
 
@@ -53,6 +60,8 @@ export default function Wuerfel({ welt, dm }: { welt: string; dm: boolean }) {
   useLiveAbfrage(
     welt,
     async () => {
+      // Wurfkarten (P6): die Einstellung der Spielleitung gleich mit holen (sie meldet sich nicht eigens)
+      api.wurfkartenEinstellung(welt).then((e) => weltJetzt.current === welt && setSpielerGegner(e.spielerGegner), () => {});
       const server = await api.wuerfe(welt);
       if (weltJetzt.current !== welt) return;
       setLokal(false);
@@ -143,6 +152,35 @@ export default function Wuerfel({ welt, dm }: { welt: string; dm: boolean }) {
     return () => window.removeEventListener(TABELLE_ANFRAGE, anfrage);
   }, [dm]);
 
+  // Wurfkarten (P6): Dialog aus Bogen/Wertblock, neue Karten sofort zeigen
+  useEffect(() => {
+    const vorbereiten = (e: Event) => {
+      const v = (e as CustomEvent<WurfkartenVorlage & { angenommen: boolean }>).detail;
+      if (!v?.quelle) return;
+      v.angenommen = true;
+      const { angenommen: _a, ...rest } = v;
+      setVorlage(rest);
+      setOffen(true);
+    };
+    const neu = (e: Event) => {
+      const w = (e as CustomEvent<ProtokollWurf>).detail;
+      if (!w?.id) return;
+      setListe((l) => [w, ...l.filter((x) => x.id !== w.id)].slice(0, 100));
+      setNeuId(w.id);
+      setOffen(true);
+    };
+    window.addEventListener(WURFKARTE_VORBEREITEN, vorbereiten);
+    window.addEventListener(WURFKARTE_NEU, neu);
+    return () => {
+      window.removeEventListener(WURFKARTE_VORBEREITEN, vorbereiten);
+      window.removeEventListener(WURFKARTE_NEU, neu);
+    };
+  }, []);
+  useEffect(() => {
+    if (offen) api.wurfkartenEinstellung(welt).then((e) => setSpielerGegner(e.spielerGegner), () => {});
+  }, [offen, welt]);
+  const karteNeu = (w: ProtokollWurf) => setListe((l) => l.map((x) => (x.id === w.id ? w : x)));
+
   useEffect(() => {
     if (!offen) return;
     setGesehenBis(liste[0]?.id ?? null);
@@ -180,6 +218,9 @@ export default function Wuerfel({ welt, dm }: { welt: string; dm: boolean }) {
               ✕
             </button>
           </header>
+          {vorlage && (
+            <WurfkarteDialog key={JSON.stringify(vorlage.quelle)} welt={welt} dm={dm} vorlage={vorlage} verdeckt={verdeckt} onFertig={() => setVorlage(null)} />
+          )}
           <div className="wf-knoepfe">
             {WUERFEL.map((s) => (
               <button
@@ -240,13 +281,35 @@ export default function Wuerfel({ welt, dm }: { welt: string; dm: boolean }) {
                   </strong>
                 </div>
                 {w.ergebnis && <div className="wf-ergebnis">{ohneLinks(w.ergebnis)}</div>}
+                {w.karte && (
+                  <WurfkarteAnzeige
+                    welt={welt}
+                    wurf={w as ProtokollWurf & { karte: Wurfkarte }}
+                    dm={dm}
+                    spielerId={spielerId}
+                    spielerGegner={spielerGegner}
+                    onNeu={karteNeu}
+                  />
+                )}
               </li>
             ))}
           </ol>
-          {dm && liste.length > 0 && (
-            <button className="mini wf-leeren" onClick={leeren}>
-              Protokoll leeren
-            </button>
+          {dm && (
+            <div className="wf-fuss">
+              <label className="wk-leise" title="Wurfkarten: Spieler dürfen Schaden und Heilung auch auf Gegner anwenden">
+                <input
+                  type="checkbox"
+                  checked={spielerGegner}
+                  onChange={(e) => api.wurfkartenEinstellen(welt, { spielerGegner: e.target.checked }).then((x) => setSpielerGegner(x.spielerGegner), (err) => setFehler(String(err)))}
+                />{' '}
+                Spieler wenden Schaden auf Gegner an
+              </label>
+              {liste.length > 0 && (
+                <button className="mini wf-leeren" onClick={leeren}>
+                  Protokoll leeren
+                </button>
+              )}
+            </div>
           )}
         </section>
       )}

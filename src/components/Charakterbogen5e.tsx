@@ -1,4 +1,4 @@
-import { Suspense, lazy, useMemo, useState, type ReactNode } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Card, Dokument } from '../types';
 import type { Resolve } from '../links';
 import type { Angriff, Attr, Charakterbogen, Gegenstand, Zauber } from '../dnd5e';
@@ -6,6 +6,7 @@ import { ATTRIBUTE, FERTIGKEITEN, attrKurz, bogenWerte, charakterbogen, mitVorze
 import { KarteVerknuepfung, UebungsKnopf, WerkzeugKopf, Zahl, useAutoSpeichern } from './Werkzeug5e';
 import { artAusKlick, w20Mit, wurfAmAnfang, wurfAnfordern } from '../wuerfel';
 import { besitzVonNamen } from '../spiel';
+import { wurfkarteVorbereiten } from '../wurfkarten';
 
 const BibliothekDialog = lazy(() => import('./BibliothekDialog'));
 import { bogenZauber } from '../bibliothek/bestiarium';
@@ -50,6 +51,16 @@ export default function Charakterbogen5e(p: Props) {
   const [titel, setTitel] = useState(p.dokument.titel);
   const status = useAutoSpeichern(p.dokument, titel, b, p.onSpeichern);
   const w = useMemo(() => bogenWerte(b), [b]);
+  // TP, die von außen kommen (Wurfkarten P6, Kampfleiste P2 – der Server schreibt den Bogen), übernehmen,
+  // damit das nächste Speichern sie nicht zurücksetzt
+  const tpAussen = useRef(`${b.tpAktuell}/${b.tpTemp}`);
+  useEffect(() => {
+    const n = charakterbogen(p.dokument.daten);
+    const neu = `${n.tpAktuell}/${n.tpTemp}`;
+    if (neu === tpAussen.current) return;
+    tpAussen.current = neu;
+    setB((x) => (x.tpAktuell === n.tpAktuell && x.tpTemp === n.tpTemp ? x : { ...x, tpAktuell: n.tpAktuell, tpTemp: n.tpTemp }));
+  }, [p.dokument.daten]);
 
   const set = <K extends keyof Charakterbogen>(k: K, v: Charakterbogen[K]) => setB((x) => ({ ...x, [k]: v }));
   const setAttr = (a: Attr, v: number) => setB((x) => ({ ...x, attribute: { ...x.attribute, [a]: v } }));
@@ -311,7 +322,14 @@ export default function Charakterbogen5e(p: Props) {
                 </h3>
                 {!b.angriffe.length && <p className="fe-hinweis">Noch keine Angriffe.</p>}
                 {b.angriffe.map((a) => (
-                  <AngriffZeile key={a.id} a={a} werte={w.angriff(a)} titel={wt(a.name.trim() || 'Angriff')} onAendern={(t) => listeAendern('angriffe', a.id, t)} />
+                  <AngriffZeile
+                    key={a.id}
+                    a={a}
+                    werte={w.angriff(a)}
+                    titel={wt(a.name.trim() || 'Angriff')}
+                    onAendern={(t) => listeAendern('angriffe', a.id, t)}
+                    onWurfkarte={() => wurfkarteVorbereiten({ quelle: { art: 'bogen', dok: p.dokument.id, angriff: a.id }, name: a.name.trim() || 'Angriff' })}
+                  />
                 ))}
               </section>
 
@@ -407,7 +425,14 @@ export default function Charakterbogen5e(p: Props) {
                     <div key={g} className="fe-zauber-grad">
                       <h4>{GRAD_NAME(g)}</h4>
                       {liste.map((z) => (
-                        <ZauberZeile key={z.id} z={z} onAendern={(t) => listeAendern('zauber', z.id, t)} />
+                        <ZauberZeile
+                          key={z.id}
+                          z={z}
+                          onAendern={(t) => listeAendern('zauber', z.id, t)}
+                          onWurfkarte={() =>
+                            wurfkarteVorbereiten({ quelle: { art: 'bogen', dok: p.dokument.id, zauber: z.id }, name: z.name.trim() || 'Zauber', grundgrad: z.grad })
+                          }
+                        />
                       ))}
                     </div>
                   ) : null,
@@ -511,6 +536,8 @@ function AngriffZeile(p: {
   /** Titel im Wurfprotokoll */
   titel: string;
   onAendern: (t: Partial<Angriff> | null) => void;
+  /** Wurfkarte (P6): Angriff mit Zielen und Schaden über die Würfelleiste */
+  onWurfkarte: () => void;
 }) {
   const { a } = p;
   const schadenWurf = wurfAmAnfang(p.werte.schaden);
@@ -530,6 +557,9 @@ function AngriffZeile(p: {
             {p.werte.schaden || '–'}
           </span>
         )}
+        <button type="button" className="wk-wurfknopf" onClick={p.onWurfkarte} title="Wurfkarte: Angriff und Schaden würfeln, Ziele wählen">
+          🎲
+        </button>
         <button className="mini" onClick={() => p.onAendern(null)} title="Angriff entfernen">
           ✕
         </button>
@@ -559,7 +589,7 @@ function AngriffZeile(p: {
   );
 }
 
-function ZauberZeile(p: { z: Zauber; onAendern: (t: Partial<Zauber> | null) => void }) {
+function ZauberZeile(p: { z: Zauber; onAendern: (t: Partial<Zauber> | null) => void; onWurfkarte: () => void }) {
   const { z } = p;
   return (
     <div className="fe-zauber">
@@ -579,6 +609,11 @@ function ZauberZeile(p: { z: Zauber; onAendern: (t: Partial<Zauber> | null) => v
         ))}
       </select>
       <input className="fe-zauber-notiz" value={z.notiz} placeholder="Notiz" onChange={(e) => p.onAendern({ notiz: e.target.value })} />
+      {z.bibliothek && (
+        <button type="button" className="wk-wurfknopf" onClick={p.onWurfkarte} title="Wurfkarte: Zauber wirken (Grad, Ziele, Schaden/Rettungswurf)">
+          🎲
+        </button>
+      )}
       <button className="mini" onClick={() => p.onAendern(null)} title="Zauber entfernen">
         ✕
       </button>

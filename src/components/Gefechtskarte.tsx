@@ -58,6 +58,7 @@ import type { BibMonster } from '../bibliothek';
 import { ladeMonster } from '../bibliothek';
 import { ORDNER_BESTIARIUM, gegnerMarkerFuer, monsterSchluessel, wertblockAusMonster } from '../bibliothek/bestiarium';
 import { wertblock } from '../dnd5e';
+import { zieleMarkieren } from '../wurfkarten';
 import '../styles/gefechtskarte.css';
 import '../styles/sicht.css';
 
@@ -293,6 +294,11 @@ export default function Gefechtskarte(p: Props) {
   const ebeneSichtbar = (id: string) => daten.ebenen.find((e) => e.id === id)?.sichtbar !== false;
 
   const gewaehlteFigur = daten.figuren.find((f) => f.id === auswahl) ?? null;
+  // Wurfkarten (P6): markierte Figur bzw. Gegner-Marker wird im Wurf-Dialog als Ziel vorgewählt
+  const markiertesZiel = gewaehlteFigur || (gewaehlt && istGegnerMarker(gewaehlt.art)) ? auswahl : null;
+  useEffect(() => {
+    if (!p.nurLesen) zieleMarkieren(p.dokument.id, markiertesZiel ? [markiertesZiel] : []);
+  }, [p.nurLesen, p.dokument.id, markiertesZiel]);
   const gewaehltesLicht = daten.lichter.find((l) => l.id === auswahl) ?? null;
   const figurAendern = (id: string, a: Partial<GkFigur> & { entfernen?: (keyof GkFigur)[] }) =>
     aendern((d) => ({

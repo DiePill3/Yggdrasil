@@ -76,6 +76,13 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
   useEffect(() => {
     if (spieler) api.meinBogen(welt).then((r) => setBogen(r.bogen), () => setBogen(null));
   }, [welt, spieler]);
+  // Den eigenen Bogen ändert auch der Server (TP aus Wurfkarten P6 bzw. der Kampfleiste P2): neu holen
+  useLiveAbfrage(
+    welt,
+    () => api.meinBogen(welt).then((r) => r.bogen && setBogen(r.bogen)),
+    (e) => e.art === 'dokument' && !!bogen && (e.id ?? e.alt) === bogen.id,
+    { aktiv: spieler && !!bogen, nurLive: true },
+  );
 
   // Welt laden; Änderungen der Spielleitung (Live-Abgleich P1) laden sie neu – für Spieler gefiltert vom Server
   const weltGeladen = useRef(false);
@@ -403,7 +410,7 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
         </main>
       </div>
       <Suspense fallback={null}>
-        <Wuerfel welt={welt} dm={!spieler} />
+        <Wuerfel welt={welt} dm={!spieler} spielerId={spieler ? zugang.id : undefined} />
         <Musik key={welt} welt={welt} steuern={false} />
       </Suspense>
     </div>

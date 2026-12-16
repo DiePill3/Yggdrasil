@@ -20,7 +20,8 @@
     "pruefen:marken": "node scripts/marken-pruefen.mjs",
     "pruefen:flaechen": "node scripts/flaechen-pruefen.mjs",
     "pruefen:versionen": "node scripts/versionen-pruefen.mjs",
-    "pruefen:zufall": "node scripts/zufall-pruefen.mjs"
+    "pruefen:zufall": "node scripts/zufall-pruefen.mjs",
+    "pruefen:wurfkarten": "node scripts/wurfkarten-pruefen.mjs"
   },
   "dependencies": {
     "dompurify": "^3.5.1",

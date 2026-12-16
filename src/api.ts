@@ -2,6 +2,7 @@ import type { Card, Dokument, Spieler, Welt } from './types';
 import type { Marken, MarkenAenderung } from './marken.mjs';
 import type { Flaeche } from './flaechen.mjs';
 import type { TabellenErgebnis } from './zufall.mjs';
+import type { Wurfkarte, ZielKandidat, Modus } from './wurfkarte.mjs';
 import type { Vorlage } from './vorlagen';
 import type { EigenerTyp } from './eigeneTypen';
 import { TAB_ID } from './live';
@@ -153,6 +154,14 @@ export const api = {
   // Zufallstabellen (P10): der Server würfelt (Spieler nur auf freigegebenen Tabellen) und trägt ins Protokoll ein
   tabelleWuerfeln: (welt: string, wunsch: TabellenWunsch) =>
     call<{ ergebnisse: TabellenErgebnis[]; wuerfe: ProtokollWurf[] }>('POST', `${w(welt)}/zufall`, wunsch),
+  // Wurfkarten (P6): der Server würfelt Angriffe/Zauber, Rettungswürfe und wendet Schaden an
+  wurfkarte: (welt: string, wunsch: WurfkartenWunsch) => call<ProtokollWurf>('POST', `${w(welt)}/wurfkarten`, wunsch),
+  wurfkartenAktion: (welt: string, id: string, a: WurfkartenAktion) =>
+    call<ProtokollWurf>('POST', `${w(welt)}/wurfkarten/${encodeURIComponent(id)}`, a),
+  wurfkartenZiele: (welt: string, dok?: string) =>
+    call<{ dok: string | null; titel?: string; ziele: ZielKandidat[] }>('GET', `${w(welt)}/wurfkarten/ziele${dok ? '?dok=' + encodeURIComponent(dok) : ''}`),
+  wurfkartenEinstellung: (welt: string) => call<{ spielerGegner: boolean }>('GET', `${w(welt)}/wurfkarten/einstellung`),
+  wurfkartenEinstellen: (welt: string, e: { spielerGegner: boolean }) => call<{ spielerGegner: boolean }>('PUT', `${w(welt)}/wurfkarten/einstellung`, e),
   // Musik (P9): Spieler lesen nur den Stand und den laufenden Titel; Hochladen und Steuern nur die Spielleitung
   musik: (welt: string) => call<MusikStand>('GET', `${w(welt)}/musik`),
   musikListen: (welt: string, listen: MusikListe[]) => call<MusikStand>('PUT', `${w(welt)}/musik`, { listen }),
@@ -194,7 +203,32 @@ export interface WurfMeldung {
   /** Zufallstabelle (P10, setzt nur der Server): gewürfelter Eintrag; `einzeln` ist dann der Wurfweg */
   ergebnis?: string;
   tabelle?: boolean;
+  /** Wurfkarte (P6, setzt nur der Server): Angriff/Zauber mit Schaden, Rettungswurf und Zielen */
+  karte?: Wurfkarte;
 }
+
+/** Quelle einer Wurfkarte (P6): Angriff/Zauber aus dem 5e-Bogen; Wertblock und freie Aktion nur Spielleitung */
+export type WurfkartenQuelle =
+  | { art: 'bogen'; dok: string; angriff: string }
+  | { art: 'bogen'; dok: string; zauber: string; grad?: number }
+  | { art: 'wertblock'; dok: string; aktion: import('./wurfkarte.mjs').Aktion }
+  | { art: 'frei'; aktion: import('./wurfkarte.mjs').Aktion };
+
+export interface WurfkartenWunsch {
+  quelle: WurfkartenQuelle;
+  art?: 'normal' | 'vorteil' | 'nachteil';
+  /** IDs von Figuren/Gegner-Markern der Gefechtskarte */
+  ziele?: string[];
+  /** Gefechtskarte (nur Spielleitung; sonst die gezeigte) */
+  dok?: string;
+  verdeckt?: boolean;
+}
+
+export type WurfkartenAktion =
+  | { aktion: 'rettung'; ziel: string; art?: 'normal' | 'vorteil' | 'nachteil'; bonus?: number }
+  | { aktion: 'anwenden'; ziel: string; modus: Modus }
+  | { aktion: 'zuruecknehmen'; ziel: string }
+  | { aktion: 'ziele'; ziele: string[] };
 
 /** Wurf auf einer Zufallstabelle (P10); `daten` und `verdeckt` nur Spielleitung */
 export interface TabellenWunsch {
