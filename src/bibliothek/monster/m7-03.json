@@ -1,0 +1,777 @@
+[
+  {
+    "id": "ochre-jelly",
+    "name": "Ockergallert",
+    "en": "Ochre Jelly",
+    "typ": "schlick",
+    "groessen": [
+      "gross"
+    ],
+    "groesse": "Groß",
+    "kreaturtyp": "Schlick",
+    "gesinnung": "ohne Gesinnung",
+    "rk": 8,
+    "rkText": "",
+    "tp": 52,
+    "tpFormel": "7W10 + 14",
+    "bewegung": "20 ft, Klettern 20 ft",
+    "initiative": -2,
+    "attribute": {
+      "st": 15,
+      "ge": 6,
+      "ko": 14,
+      "in": 2,
+      "we": 6,
+      "ch": 1
+    },
+    "rettungswuerfe": [],
+    "fertigkeiten": {},
+    "anfaelligkeiten": "",
+    "resistenzen": "Säure",
+    "immunitaeten": "Blitz, Hieb",
+    "zustandsimmunitaeten": "bezaubert, taub, Erschöpfung, verängstigt, gepackt, liegend, festgesetzt",
+    "sinne": "Blindsicht 60 ft",
+    "sprachen": "keine",
+    "hg": "2",
+    "merkmale": [
+      {
+        "name": "Amorph",
+        "text": "Der Gallert kann sich durch einen nur 1 Zoll breiten Spalt zwängen, ohne dafür zusätzliche Bewegung aufzuwenden."
+      },
+      {
+        "name": "Spinnenklettern",
+        "text": "Der Gallert kann auch schwierige Flächen, etwa Decken, erklettern, ohne dafür einen Attributswurf ablegen zu müssen."
+      }
+    ],
+    "aktionen": [
+      {
+        "name": "Scheinfuß",
+        "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. *Treffer:* 12 (3W6 + 2) Säureschaden.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 4,
+          "reichweite": 5,
+          "schaden": "12 (3W6 + 2) Säure"
+        }
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "phase-spider",
+    "name": "Phasenspinne",
+    "en": "Phase Spider",
+    "typ": "monstrositaet",
+    "groessen": [
+      "gross"
+    ],
+    "groesse": "Groß",
+    "kreaturtyp": "Monstrosität",
+    "gesinnung": "ohne Gesinnung",
+    "rk": 14,
+    "rkText": "",
+    "tp": 45,
+    "tpFormel": "7W10 + 7",
+    "bewegung": "30 ft, Klettern 30 ft",
+    "initiative": 3,
+    "attribute": {
+      "st": 15,
+      "ge": 16,
+      "ko": 12,
+      "in": 6,
+      "we": 10,
+      "ch": 6
+    },
+    "rettungswuerfe": [],
+    "fertigkeiten": {
+      "heimlichkeit": 2
+    },
+    "anfaelligkeiten": "",
+    "resistenzen": "",
+    "immunitaeten": "",
+    "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft",
+    "sprachen": "keine",
+    "hg": "3",
+    "merkmale": [
+      {
+        "name": "Ätherblick",
+        "text": "Auf der Materiellen Ebene sieht die Spinne 60 Fuß weit in die Ätherebene, und umgekehrt."
+      },
+      {
+        "name": "Spinnenklettern",
+        "text": "Die Spinne kann auch schwierige Flächen, etwa Decken, erklettern, ohne dafür einen Attributswurf ablegen zu müssen."
+      },
+      {
+        "name": "Netzläufer",
+        "text": "Die Spinne ignoriert Bewegungseinschränkungen durch Netze und weiß, wo sich jede andere Kreatur befindet, die dasselbe Netz berührt."
+      }
+    ],
+    "aktionen": [
+      {
+        "name": "Mehrfachangriff",
+        "text": "Die Spinne führt zwei Angriffe mit Biss aus."
+      },
+      {
+        "name": "Biss",
+        "text": "*Nahkampfangriffswurf:* +5, Reichweite 5 ft. *Treffer:* 8 (1W10 + 3) Stichschaden plus 9 (2W8) Giftschaden. Sinkt das Ziel durch diesen Schaden auf 0 TP, wird es stabil und hat 1 Stunde lang den Zustand *Vergiftet*. Solange es vergiftet ist, hat es außerdem den Zustand *Gelähmt*.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 5,
+          "reichweite": 5,
+          "schaden": "8 (1W10 + 3) Stich + 9 (2W8) Gift"
+        }
+      }
+    ],
+    "bonusaktionen": [
+      {
+        "name": "Ätherischer Sprung",
+        "text": "Die Spinne teleportiert sich von der Materiellen Ebene in die Ätherebene oder umgekehrt."
+      }
+    ],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "pseudodragon",
+    "name": "Pseudodrache",
+    "en": "Pseudodragon",
+    "typ": "drache",
+    "groessen": [
+      "winzig"
+    ],
+    "groesse": "Winzig",
+    "kreaturtyp": "Drache",
+    "gesinnung": "neutral gut",
+    "rk": 14,
+    "rkText": "",
+    "tp": 10,
+    "tpFormel": "3W4 + 3",
+    "bewegung": "15 ft, Fliegen 60 ft",
+    "initiative": 2,
+    "attribute": {
+      "st": 6,
+      "ge": 15,
+      "ko": 13,
+      "in": 10,
+      "we": 12,
+      "ch": 10
+    },
+    "rettungswuerfe": [],
+    "fertigkeiten": {
+      "wahrnehmung": 2,
+      "heimlichkeit": 1
+    },
+    "anfaelligkeiten": "",
+    "resistenzen": "",
+    "immunitaeten": "",
+    "zustandsimmunitaeten": "",
+    "sinne": "Blindsicht 10 ft, Dunkelsicht 60 ft",
+    "sprachen": "versteht Gemeinsprache und Drakonisch, kann aber nicht sprechen",
+    "hg": "1/4",
+    "merkmale": [
+      {
+        "name": "Magieresistenz",
+        "text": "Der Pseudodrache hat Vorteil auf Rettungswürfe gegen Zauber und andere magische Effekte."
+      }
+    ],
+    "aktionen": [
+      {
+        "name": "Mehrfachangriff",
+        "text": "Der Pseudodrache führt zwei Angriffe mit Biss aus."
+      },
+      {
+        "name": "Biss",
+        "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. *Treffer:* 4 (1W4 + 2) Stichschaden.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 4,
+          "reichweite": 5,
+          "schaden": "4 (1W4 + 2) Stich"
+        }
+      },
+      {
+        "name": "Stachel",
+        "text": "*Konstitutionsrettungswurf:* SG 12, eine Kreatur, die der Pseudodrache innerhalb von 5 Fuß sehen kann. *Fehlschlag:* 5 (2W4) Giftschaden, und das Ziel hat 1 Stunde lang den Zustand *Vergiftet*. *Fehlschlag um 5 oder mehr:* Solange das Ziel vergiftet ist, hat es außerdem den Zustand *Bewusstlos*; dieser endet vorzeitig, wenn das Ziel Schaden erleidet oder eine Kreatur innerhalb von 5 Fuß um es eine Aktion aufwendet, um es zu wecken."
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "roper",
+    "name": "Schlinger",
+    "en": "Roper",
+    "typ": "aberration",
+    "groessen": [
+      "gross"
+    ],
+    "groesse": "Groß",
+    "kreaturtyp": "Aberration",
+    "gesinnung": "neutral böse",
+    "rk": 20,
+    "rkText": "",
+    "tp": 93,
+    "tpFormel": "11W10 + 33",
+    "bewegung": "10 ft, Klettern 20 ft",
+    "initiative": 5,
+    "attribute": {
+      "st": 18,
+      "ge": 8,
+      "ko": 17,
+      "in": 7,
+      "we": 16,
+      "ch": 6
+    },
+    "rettungswuerfe": [],
+    "fertigkeiten": {
+      "wahrnehmung": 1,
+      "heimlichkeit": 2
+    },
+    "anfaelligkeiten": "",
+    "resistenzen": "",
+    "immunitaeten": "",
+    "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft",
+    "sprachen": "keine",
+    "hg": "5",
+    "merkmale": [
+      {
+        "name": "Spinnenklettern",
+        "text": "Der Schlinger kann auch schwierige Flächen, etwa Decken, erklettern, ohne dafür einen Attributswurf ablegen zu müssen."
+      }
+    ],
+    "aktionen": [
+      {
+        "name": "Mehrfachangriff",
+        "text": "Der Schlinger führt zwei Angriffe mit Tentakel aus, setzt Einholen ein und führt zwei Angriffe mit Biss aus."
+      },
+      {
+        "name": "Biss",
+        "text": "*Nahkampfangriffswurf:* +7, Reichweite 5 ft. *Treffer:* 17 (3W8 + 4) Stichschaden.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 7,
+          "reichweite": 5,
+          "schaden": "17 (3W8 + 4) Stich"
+        }
+      },
+      {
+        "name": "Tentakel",
+        "text": "*Nahkampfangriffswurf:* +7, Reichweite 60 ft. *Treffer:* Das Ziel hat durch einen von sechs Tentakeln den Zustand *Gepackt* (Entkommen-SG 14) und ist bis zum Ende des Griffs *Vergiftet*.\n\nDer Tentakel kann beschädigt werden (RK 20, 10 TP, Immunität gegen Gift- und psychischen Schaden); wird er zerstört, gibt er die von ihm gepackte Kreatur frei. Schaden am Tentakel verletzt den Schlinger nicht, und ein zerstörter Tentakel wächst zu Beginn des nächsten Zuges des Schlingers nach.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 7,
+          "reichweite": 60
+        }
+      },
+      {
+        "name": "Einholen",
+        "text": "Der Schlinger zieht jede Kreatur, die er gepackt hält, bis zu 30 Fuß geradlinig zu sich heran."
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "shadow",
+    "name": "Schatten",
+    "en": "Shadow",
+    "typ": "untoter",
+    "groessen": [
+      "mittelgross"
+    ],
+    "groesse": "Mittelgroß",
+    "kreaturtyp": "Untoter",
+    "gesinnung": "chaotisch böse",
+    "rk": 12,
+    "rkText": "",
+    "tp": 27,
+    "tpFormel": "5W8 + 5",
+    "bewegung": "40 ft",
+    "initiative": 2,
+    "attribute": {
+      "st": 6,
+      "ge": 14,
+      "ko": 13,
+      "in": 6,
+      "we": 10,
+      "ch": 8
+    },
+    "rettungswuerfe": [],
+    "fertigkeiten": {
+      "heimlichkeit": 2
+    },
+    "anfaelligkeiten": "gleißend",
+    "resistenzen": "Säure, Kälte, Feuer, Blitz, Schall",
+    "immunitaeten": "nekrotisch, Gift",
+    "zustandsimmunitaeten": "Erschöpfung, verängstigt, gepackt, gelähmt, versteinert, vergiftet, liegend, festgesetzt, bewusstlos",
+    "sinne": "Dunkelsicht 60 ft",
+    "sprachen": "keine",
+    "hg": "1/2",
+    "merkmale": [
+      {
+        "name": "Amorph",
+        "text": "Der Schatten kann sich durch einen nur 1 Zoll breiten Spalt zwängen, ohne dafür zusätzliche Bewegung aufzuwenden."
+      },
+      {
+        "name": "Schwäche gegen Sonnenlicht",
+        "text": "In Sonnenlicht hat der Schatten Nachteil auf W20-Tests."
+      }
+    ],
+    "aktionen": [
+      {
+        "name": "Auszehrender Hieb",
+        "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. *Treffer:* 5 (1W6 + 2) nekrotischer Schaden, und der Stärkewert des Ziels sinkt um 1W4. Sinkt er dadurch auf 0, stirbt das Ziel. Wird ein Humanoide durch diesen Angriff getötet, erhebt sich 1W4 Stunden später ein Schatten aus dem Leichnam.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 4,
+          "reichweite": 5,
+          "schaden": "5 (1W6 + 2) nekrotisch"
+        }
+      }
+    ],
+    "bonusaktionen": [
+      {
+        "name": "Schattentarnung",
+        "text": "Solange der Schatten in dämmrigem Licht oder Dunkelheit ist, führt er die Aktion Verstecken aus."
+      }
+    ],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "specter",
+    "name": "Spuk",
+    "en": "Specter",
+    "typ": "untoter",
+    "groessen": [
+      "mittelgross"
+    ],
+    "groesse": "Mittelgroß",
+    "kreaturtyp": "Untoter",
+    "gesinnung": "chaotisch böse",
+    "rk": 12,
+    "rkText": "",
+    "tp": 22,
+    "tpFormel": "5W8",
+    "bewegung": "30 ft, Fliegen 50 ft (Schweben)",
+    "initiative": 2,
+    "attribute": {
+      "st": 1,
+      "ge": 14,
+      "ko": 11,
+      "in": 10,
+      "we": 10,
+      "ch": 11
+    },
+    "rettungswuerfe": [],
+    "fertigkeiten": {},
+    "anfaelligkeiten": "",
+    "resistenzen": "Säure, Wucht, Kälte, Feuer, Blitz, Stich, Hieb, Schall",
+    "immunitaeten": "nekrotisch, Gift",
+    "zustandsimmunitaeten": "bezaubert, Erschöpfung, gepackt, gelähmt, versteinert, vergiftet, liegend, festgesetzt, bewusstlos",
+    "sinne": "Dunkelsicht 60 ft",
+    "sprachen": "versteht Gemeinsprache und eine weitere Sprache, kann aber nicht sprechen",
+    "hg": "1",
+    "merkmale": [
+      {
+        "name": "Körperlose Bewegung",
+        "text": "Der Spuk kann sich durch andere Kreaturen und Gegenstände bewegen, als wären sie schwieriges Gelände. Beendet er seinen Zug in einem Gegenstand, erleidet er 5 (1W10) Energieschaden."
+      },
+      {
+        "name": "Sonnenlichtempfindlichkeit",
+        "text": "In Sonnenlicht hat der Spuk Nachteil auf Attributswürfe und Angriffswürfe."
+      }
+    ],
+    "aktionen": [
+      {
+        "name": "Lebensentzug",
+        "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. *Treffer:* 7 (2W6) nekrotischer Schaden. Ist das Ziel eine Kreatur, sinkt ihr TP-Maximum um den erlittenen Schaden.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 4,
+          "reichweite": 5,
+          "schaden": "7 (2W6) nekrotisch"
+        }
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "steam-mephit",
+    "name": "Dampfmephit",
+    "en": "Steam Mephit",
+    "typ": "elementar",
+    "groessen": [
+      "klein"
+    ],
+    "groesse": "Klein",
+    "kreaturtyp": "Elementar",
+    "gesinnung": "neutral böse",
+    "rk": 10,
+    "rkText": "",
+    "tp": 17,
+    "tpFormel": "5W6",
+    "bewegung": "30 ft, Fliegen 30 ft",
+    "initiative": 0,
+    "attribute": {
+      "st": 5,
+      "ge": 11,
+      "ko": 10,
+      "in": 11,
+      "we": 10,
+      "ch": 12
+    },
+    "rettungswuerfe": [],
+    "fertigkeiten": {
+      "heimlichkeit": 1
+    },
+    "anfaelligkeiten": "",
+    "resistenzen": "",
+    "immunitaeten": "Feuer, Gift",
+    "zustandsimmunitaeten": "Erschöpfung, vergiftet",
+    "sinne": "Dunkelsicht 60 ft",
+    "sprachen": "Urtümlich (Aquan, Ignan)",
+    "hg": "1/4",
+    "merkmale": [
+      {
+        "name": "Verschwommene Gestalt",
+        "text": "Angriffswürfe gegen den Mephit haben Nachteil, außer er ist kampfunfähig."
+      },
+      {
+        "name": "Todesexplosion",
+        "text": "Der Mephit explodiert, wenn er stirbt. *Geschicklichkeitsrettungswurf:* SG 10, jede Kreatur in einer 5-Fuß-Ausstrahlung, die vom Mephit ausgeht. *Fehlschlag:* 5 (2W4) Feuerschaden. *Erfolg:* halber Schaden."
+      }
+    ],
+    "aktionen": [
+      {
+        "name": "Klaue",
+        "text": "*Nahkampfangriffswurf:* +2, Reichweite 5 ft. *Treffer:* 2 (1W4) Hiebschaden plus 2 (1W4) Feuerschaden.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 2,
+          "reichweite": 5,
+          "schaden": "2 (1W4) Hieb + 2 (1W4) Feuer"
+        }
+      },
+      {
+        "name": "Dampfatem (Aufladung 6)",
+        "text": "*Konstitutionsrettungswurf:* SG 10, jede Kreatur in einem 15-Fuß-Kegel. *Fehlschlag:* 5 (2W4) Feuerschaden, und die Bewegungsrate des Ziels sinkt bis zum Ende des nächsten Zuges des Mephits um 10 ft. *Erfolg:* nur halber Schaden. *Fehlschlag oder Erfolg:* Unter Wasser zu sein verleiht keine Resistenz gegen diesen Feuerschaden."
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "tarrasque",
+    "name": "Tarraske",
+    "en": "Tarrasque",
+    "typ": "monstrositaet",
+    "groessen": [
+      "gigantisch"
+    ],
+    "groesse": "Gigantisch",
+    "kreaturtyp": "Monstrosität (Titan)",
+    "gesinnung": "ohne Gesinnung",
+    "rk": 25,
+    "rkText": "",
+    "tp": 697,
+    "tpFormel": "34W20 + 340",
+    "bewegung": "60 ft, Graben 40 ft, Klettern 60 ft",
+    "initiative": 18,
+    "attribute": {
+      "st": 30,
+      "ge": 11,
+      "ko": 30,
+      "in": 3,
+      "we": 11,
+      "ch": 11
+    },
+    "rettungswuerfe": [
+      "ge",
+      "in",
+      "we",
+      "ch"
+    ],
+    "fertigkeiten": {
+      "wahrnehmung": 1
+    },
+    "anfaelligkeiten": "",
+    "resistenzen": "Wucht, Stich, Hieb",
+    "immunitaeten": "Feuer, Gift",
+    "zustandsimmunitaeten": "bezaubert, taub, verängstigt, gelähmt, vergiftet",
+    "sinne": "Blindsicht 120 ft",
+    "sprachen": "keine",
+    "hg": "30",
+    "merkmale": [
+      {
+        "name": "Legendäre Resistenz (6/Tag)",
+        "text": "Misslingt der Tarraske ein Rettungswurf, kann sie stattdessen einen Erfolg wählen."
+      },
+      {
+        "name": "Magieresistenz",
+        "text": "Die Tarraske hat Vorteil auf Rettungswürfe gegen Zauber und andere magische Effekte."
+      },
+      {
+        "name": "Spiegelpanzer",
+        "text": "Wird die Tarraske von *Magisches Geschoss* oder von einem Zauber anvisiert, der einen Fernkampfangriffswurf verlangt, würfelst du 1W6. Bei 1–5 bleibt sie unbeeinflusst. Bei einer 6 bleibt sie unbeeinflusst und wirft den Zauber zurück, sodass der Zauberwirker zum Ziel wird."
+      },
+      {
+        "name": "Belagerungsungeheuer",
+        "text": "Die Tarraske richtet an Gegenständen und Bauwerken doppelten Schaden an."
+      }
+    ],
+    "aktionen": [
+      {
+        "name": "Mehrfachangriff",
+        "text": "Die Tarraske führt einen Angriff mit Biss und drei weitere Angriffe aus, wahlweise mit Klaue oder Schwanz in beliebiger Mischung."
+      },
+      {
+        "name": "Biss",
+        "text": "*Nahkampfangriffswurf:* +19, Reichweite 15 ft. *Treffer:* 36 (4W12 + 10) Stichschaden, und das Ziel hat den Zustand *Gepackt* (Entkommen-SG 20). Bis der Griff endet, ist das Ziel *Festgesetzt* und kann sich nicht teleportieren.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 19,
+          "reichweite": 15,
+          "schaden": "36 (4W12 + 10) Stich"
+        }
+      },
+      {
+        "name": "Klaue",
+        "text": "*Nahkampfangriffswurf:* +19, Reichweite 15 ft. *Treffer:* 28 (4W8 + 10) Hiebschaden.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 19,
+          "reichweite": 15,
+          "schaden": "28 (4W8 + 10) Hieb"
+        }
+      },
+      {
+        "name": "Schwanz",
+        "text": "*Nahkampfangriffswurf:* +19, Reichweite 30 ft. *Treffer:* 23 (3W8 + 10) Wuchtschaden. Ist das Ziel riesig oder kleiner, hat es den Zustand *Liegend*.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 19,
+          "reichweite": 30,
+          "schaden": "23 (3W8 + 10) Wucht"
+        }
+      },
+      {
+        "name": "Donnerndes Brüllen (Aufladung 5–6)",
+        "text": "*Konstitutionsrettungswurf:* SG 27, jede Kreatur und jeder Gegenstand in einem 150-Fuß-Kegel, der nicht getragen oder gehalten wird. *Fehlschlag:* 78 (12W12) Schallschaden, und das Ziel hat bis zum Ende seines nächsten Zuges die Zustände *Taub* und *Verängstigt*. *Erfolg:* nur halber Schaden."
+      }
+    ],
+    "bonusaktionen": [
+      {
+        "name": "Verschlingen",
+        "text": "*Stärkerettungswurf:* SG 27, eine große oder kleinere Kreatur, die die Tarraske gepackt hält (bis zu sechs Kreaturen können gleichzeitig verschlungen sein). *Fehlschlag:* Das Ziel wird verschlungen, und der Zustand *Gepackt* endet. Eine verschlungene Kreatur ist *Blind* und *Festgesetzt* und kann sich nicht teleportieren, hat volle Deckung gegen Angriffe und andere Effekte von außerhalb der Tarraske und erleidet zu Beginn jedes Zuges der Tarraske 56 (16W6) Säureschaden.\n\nErleidet die Tarraske in einem einzigen Zug 60 Schaden oder mehr von einer Kreatur in ihrem Inneren, muss ihr am Ende dieses Zuges ein Konstitutionsrettungswurf gegen SG 20 gelingen, sonst würgt sie alle verschlungenen Kreaturen aus; jede landet liegend auf einem Feld innerhalb von 10 Fuß um die Tarraske. Stirbt die Tarraske, sind verschlungene Kreaturen nicht mehr festgesetzt und können sich mit 20 Fuß Bewegung aus dem Kadaver befreien, wobei sie liegend herauskommen."
+      }
+    ],
+    "reaktionen": [],
+    "legendaerAnzahl": 3,
+    "legendaerText": "Legendäre Aktionen: 3. Direkt nach dem Zug einer anderen Kreatur kann die Tarraske eine Option ausgeben; zu Beginn ihres Zuges hat sie alle wieder.",
+    "legendaer": [
+      {
+        "name": "Ansturm",
+        "text": "Die Tarraske bewegt sich bis zur Hälfte ihrer Bewegungsrate und führt einen Angriff mit Klaue oder Schwanz aus."
+      },
+      {
+        "name": "Weltenerschütternde Bewegung",
+        "text": "Die Tarraske bewegt sich bis zu ihrer Bewegungsrate. Am Ende dieser Bewegung erzeugt sie eine augenblickliche Schockwelle in einer 60-Fuß-Ausstrahlung, die von ihr ausgeht. Kreaturen im Bereich verlieren ihre Konzentration und sind, wenn sie mittelgroß oder kleiner sind, *Liegend*. Die Tarraske kann diese Aktion erst zu Beginn ihres nächsten Zuges wieder einsetzen."
+      }
+    ],
+    "text": ""
+  },
+  {
+    "id": "vampire",
+    "name": "Vampir",
+    "en": "Vampire",
+    "typ": "untoter",
+    "groessen": [
+      "mittelgross",
+      "klein"
+    ],
+    "groesse": "Mittelgroß oder klein",
+    "kreaturtyp": "Untoter",
+    "gesinnung": "rechtschaffen böse",
+    "rk": 16,
+    "rkText": "",
+    "tp": 195,
+    "tpFormel": "23W8 + 92",
+    "bewegung": "40 ft, Klettern 40 ft",
+    "initiative": 14,
+    "attribute": {
+      "st": 18,
+      "ge": 18,
+      "ko": 18,
+      "in": 17,
+      "we": 15,
+      "ch": 18
+    },
+    "rettungswuerfe": [
+      "ge",
+      "ko",
+      "we",
+      "ch"
+    ],
+    "fertigkeiten": {
+      "wahrnehmung": 1,
+      "heimlichkeit": 1
+    },
+    "anfaelligkeiten": "",
+    "resistenzen": "nekrotisch",
+    "immunitaeten": "",
+    "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 120 ft",
+    "sprachen": "Gemeinsprache plus zwei weitere Sprachen",
+    "hg": "13",
+    "merkmale": [
+      {
+        "name": "Legendäre Resistenz (3/Tag, im Hort 4/Tag)",
+        "text": "Misslingt dem Vampir ein Rettungswurf, kann er stattdessen einen Erfolg wählen."
+      },
+      {
+        "name": "Nebelflucht",
+        "text": "Sinkt der Vampir außerhalb seiner Ruhestätte auf 0 TP, nutzt er Gestaltwechsel, um zu Nebel zu werden (ohne dafür eine Aktion aufzuwenden). Kann er Gestaltwechsel nicht nutzen, wird er vernichtet.\n\nSolange er in Nebelgestalt 0 TP hat, kann er nicht in seine Vampirgestalt zurückkehren und muss seine Ruhestätte innerhalb von 2 Stunden erreichen, sonst wird er vernichtet. In der Ruhestätte kehrt er in Vampirgestalt zurück und ist gelähmt, bis er wieder irgendwelche TP erhält; nach 1 Stunde dort erhält er 1 TP zurück."
+      },
+      {
+        "name": "Spinnenklettern",
+        "text": "Der Vampir kann auch schwierige Flächen, etwa Decken, erklettern, ohne dafür einen Attributswurf ablegen zu müssen."
+      },
+      {
+        "name": "Vampirschwächen",
+        "text": "Der Vampir hat folgende Schwächen:\n**Verbot:** Er kann eine Behausung nur betreten, wenn ein Bewohner ihn eingeladen hat.\n**Fließendes Wasser:** Beendet er seinen Zug in fließendem Wasser, erleidet er 20 Säureschaden.\n**Pfahl ins Herz:** Wird eine Waffe, die Stichschaden verursacht, in das Herz des kampfunfähigen Vampirs in seiner Ruhestätte getrieben, ist er gelähmt, bis die Waffe entfernt wird.\n**Sonnenlicht:** Beginnt er seinen Zug in Sonnenlicht, erleidet er 20 gleißenden Schaden. In Sonnenlicht hat er Nachteil auf Angriffswürfe und Attributswürfe."
+      }
+    ],
+    "aktionen": [
+      {
+        "name": "Mehrfachangriff (nur in Vampirgestalt)",
+        "text": "Der Vampir führt zwei Angriffe mit Grabesschlag aus und setzt Biss ein."
+      },
+      {
+        "name": "Grabesschlag (nur in Vampirgestalt)",
+        "text": "*Nahkampfangriffswurf:* +9, Reichweite 5 ft. *Treffer:* 8 (1W8 + 4) Wuchtschaden plus 7 (2W6) nekrotischer Schaden. Ist das Ziel groß oder kleiner, hat es den Zustand *Gepackt* (Entkommen-SG 14) durch eine von zwei Händen.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 9,
+          "reichweite": 5,
+          "schaden": "8 (1W8 + 4) Wucht + 7 (2W6) nekrotisch"
+        }
+      },
+      {
+        "name": "Biss (nur in Fledermaus- oder Vampirgestalt)",
+        "text": "*Konstitutionsrettungswurf:* SG 17, eine Kreatur innerhalb von 5 Fuß, die willig ist oder den Zustand *Gepackt*, *Kampfunfähig* oder *Festgesetzt* hat. *Fehlschlag:* 6 (1W4 + 4) Stichschaden plus 13 (3W8) nekrotischer Schaden. Das TP-Maximum des Ziels sinkt um den erlittenen nekrotischen Schaden, und der Vampir erhält TP in dieser Höhe zurück. Ein Humanoide, der durch diesen Schaden auf 0 TP sinkt und dann begraben wird, erhebt sich am folgenden Sonnenuntergang als Vampirbrut unter der Kontrolle des Vampirs."
+      }
+    ],
+    "bonusaktionen": [
+      {
+        "name": "Gestaltwandel",
+        "text": "Ist der Vampir nicht in Sonnenlicht oder fließendem Wasser, verwandelt er sich in eine winzige Fledermaus (Bewegungsrate 5 ft, Flugbewegung 30 ft) oder in eine mittelgroße Nebelwolke (Bewegungsrate 5 ft, Flugbewegung 20 ft, Schweben) oder kehrt in seine Vampirgestalt zurück. Was er trägt, verwandelt sich mit.\n\nIn Fledermausgestalt kann der Vampir nicht sprechen; seine Spielwerte bleiben bis auf Größe und Bewegungsrate unverändert.\n\nIn Nebelgestalt kann der Vampir keine Aktionen ausführen, nicht sprechen und keine Gegenstände handhaben. Er ist gewichtslos und kann den Bereich eines Feindes betreten und dort verweilen. Er durchdringt jeden Raum, durch den Luft strömen kann, aber keine Flüssigkeiten. Er hat Resistenz gegen allen Schaden außer Schaden durch Sonnenlicht."
+      },
+      {
+        "name": "Bezirzen (Aufladung 5–6)",
+        "text": "Der Vampir wirkt *Person bezaubern*, ohne Zauberkomponenten zu benötigen; Zauberattribut ist Charisma (Zauberrettungswurf-SG 17), und die Wirkungsdauer beträgt 24 Stunden. Das bezauberte Ziel nimmt den Biss des Vampirs willig hin, und dessen Schaden beendet den Zauber nicht. Wenn der Zauber endet, ist sich das Ziel nicht bewusst, vom Vampir bezaubert gewesen zu sein."
+      }
+    ],
+    "reaktionen": [],
+    "legendaerAnzahl": 3,
+    "legendaerText": "Legendäre Aktionen: 3 (im Hort 4). Direkt nach dem Zug einer anderen Kreatur kann der Vampir eine Option ausgeben; zu Beginn seines Zuges hat er alle wieder.",
+    "legendaer": [
+      {
+        "name": "Unsterblicher Schlag",
+        "text": "Der Vampir bewegt sich bis zur Hälfte seiner Bewegungsrate und führt einen Angriff mit Grabesschlag aus."
+      },
+      {
+        "name": "Betören",
+        "text": "Der Vampir wirkt *Befehl*, ohne Zauberkomponenten zu benötigen; Zauberattribut ist Charisma (Zauberrettungswurf-SG 17). Diese Aktion kann er erst zu Beginn seines nächsten Zuges wieder einsetzen."
+      }
+    ],
+    "text": ""
+  },
+  {
+    "id": "warrior-veteran",
+    "name": "Kriegsveteran",
+    "en": "Warrior Veteran",
+    "typ": "humanoide",
+    "groessen": [
+      "mittelgross",
+      "klein"
+    ],
+    "groesse": "Mittelgroß oder klein",
+    "kreaturtyp": "Humanoide",
+    "gesinnung": "neutral",
+    "rk": 17,
+    "rkText": "",
+    "tp": 65,
+    "tpFormel": "10W8 + 20",
+    "bewegung": "30 ft",
+    "initiative": 3,
+    "attribute": {
+      "st": 16,
+      "ge": 13,
+      "ko": 14,
+      "in": 10,
+      "we": 11,
+      "ch": 10
+    },
+    "rettungswuerfe": [],
+    "fertigkeiten": {
+      "athletik": 1,
+      "wahrnehmung": 1
+    },
+    "anfaelligkeiten": "",
+    "resistenzen": "",
+    "immunitaeten": "",
+    "zustandsimmunitaeten": "",
+    "sinne": "",
+    "sprachen": "Gemeinsprache plus eine weitere Sprache",
+    "hg": "3",
+    "merkmale": [],
+    "aktionen": [
+      {
+        "name": "Mehrfachangriff",
+        "text": "Der Krieger führt zwei Angriffe mit Zweihandschwert oder Schwerer Armbrust aus."
+      },
+      {
+        "name": "Zweihandschwert",
+        "text": "*Nahkampfangriffswurf:* +5, Reichweite 5 ft. *Treffer:* 10 (2W6 + 3) Hiebschaden.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 5,
+          "reichweite": 5,
+          "schaden": "10 (2W6 + 3) Hieb"
+        }
+      },
+      {
+        "name": "Schwere Armbrust",
+        "text": "*Fernkampfangriffswurf:* +3, Reichweite 100/400 ft. *Treffer:* 12 (2W10 + 1) Stichschaden.",
+        "angriff": {
+          "art": "fern",
+          "bonus": 3,
+          "fern": 100,
+          "fernMax": 400,
+          "schaden": "12 (2W10 + 1) Stich"
+        }
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  }
+]

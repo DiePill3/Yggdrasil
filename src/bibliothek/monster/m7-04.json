@@ -1,0 +1,228 @@
+[
+  {
+    "id": "white-dragon-wyrmling",
+    "name": "Weißer Drachen-Nestling",
+    "en": "White Dragon Wyrmling",
+    "typ": "drache",
+    "groessen": [
+      "mittelgross"
+    ],
+    "groesse": "Mittelgroß",
+    "kreaturtyp": "Drache (chromatisch)",
+    "gesinnung": "chaotisch böse",
+    "rk": 16,
+    "rkText": "",
+    "tp": 32,
+    "tpFormel": "5W8 + 10",
+    "bewegung": "30 ft, Graben 15 ft, Fliegen 60 ft, Schwimmen 30 ft",
+    "initiative": 2,
+    "attribute": {
+      "st": 14,
+      "ge": 10,
+      "ko": 14,
+      "in": 5,
+      "we": 10,
+      "ch": 11
+    },
+    "rettungswuerfe": [
+      "ge",
+      "we"
+    ],
+    "fertigkeiten": {
+      "wahrnehmung": 2,
+      "heimlichkeit": 1
+    },
+    "anfaelligkeiten": "",
+    "resistenzen": "",
+    "immunitaeten": "Kälte",
+    "zustandsimmunitaeten": "",
+    "sinne": "Blindsicht 10 ft, Dunkelsicht 60 ft",
+    "sprachen": "Drakonisch",
+    "hg": "2",
+    "merkmale": [
+      {
+        "name": "Eisgänger",
+        "text": "Der Drache kann sich über vereiste Flächen bewegen und sie erklettern, ohne dafür einen Attributswurf ablegen zu müssen. Schwieriges Gelände aus Eis oder Schnee kostet ihn keine zusätzliche Bewegung."
+      }
+    ],
+    "aktionen": [
+      {
+        "name": "Mehrfachangriff",
+        "text": "Der Drache führt zwei Angriffe mit Zerfleischen aus."
+      },
+      {
+        "name": "Zerfleischen",
+        "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. *Treffer:* 6 (1W8 + 2) Hiebschaden plus 2 (1W4) Kälteschaden.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 4,
+          "reichweite": 5,
+          "schaden": "6 (1W8 + 2) Hieb + 2 (1W4) Kälte"
+        }
+      },
+      {
+        "name": "Kälteatem (Aufladung 5–6)",
+        "text": "*Konstitutionsrettungswurf:* SG 12, jede Kreatur in einem 15-Fuß-Kegel. *Fehlschlag:* 22 (5W8) Kälteschaden. *Erfolg:* halber Schaden."
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "xorn",
+    "name": "Xorn",
+    "en": "Xorn",
+    "typ": "elementar",
+    "groessen": [
+      "mittelgross"
+    ],
+    "groesse": "Mittelgroß",
+    "kreaturtyp": "Elementar",
+    "gesinnung": "neutral",
+    "rk": 19,
+    "rkText": "",
+    "tp": 84,
+    "tpFormel": "8W8 + 48",
+    "bewegung": "20 ft, Graben 20 ft",
+    "initiative": 0,
+    "attribute": {
+      "st": 17,
+      "ge": 10,
+      "ko": 22,
+      "in": 11,
+      "we": 10,
+      "ch": 11
+    },
+    "rettungswuerfe": [],
+    "fertigkeiten": {
+      "wahrnehmung": 2,
+      "heimlichkeit": 2
+    },
+    "anfaelligkeiten": "",
+    "resistenzen": "",
+    "immunitaeten": "Gift",
+    "zustandsimmunitaeten": "gelähmt, versteinert, vergiftet",
+    "sinne": "Dunkelsicht 60 ft, Erschütterungssinn 60 ft",
+    "sprachen": "Urtümlich (Terran)",
+    "hg": "5",
+    "merkmale": [
+      {
+        "name": "Erdgleiten",
+        "text": "Der Xorn kann sich durch nichtmagische, unbearbeitete Erde und nichtmagischen, unbearbeiteten Stein graben. Dabei hinterlässt er das durchquerte Material unberührt."
+      },
+      {
+        "name": "Schatzsinn",
+        "text": "Der Xorn kann die Lage von Edelmetallen und Edelsteinen im Umkreis von 60 Fuß genau bestimmen."
+      }
+    ],
+    "aktionen": [
+      {
+        "name": "Mehrfachangriff",
+        "text": "Der Xorn führt einen Angriff mit Biss und drei Angriffe mit Klaue aus."
+      },
+      {
+        "name": "Biss",
+        "text": "*Nahkampfangriffswurf:* +6, Reichweite 5 ft. *Treffer:* 17 (4W6 + 3) Stichschaden.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 6,
+          "reichweite": 5,
+          "schaden": "17 (4W6 + 3) Stich"
+        }
+      },
+      {
+        "name": "Klaue",
+        "text": "*Nahkampfangriffswurf:* +6, Reichweite 5 ft. *Treffer:* 8 (1W10 + 3) Hiebschaden.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 6,
+          "reichweite": 5,
+          "schaden": "8 (1W10 + 3) Hieb"
+        }
+      }
+    ],
+    "bonusaktionen": [
+      {
+        "name": "Ansturm",
+        "text": "Der Xorn bewegt sich bis zu seiner Bewegungsrate oder Grabbewegung geradlinig auf einen Feind zu, den er wahrnehmen kann."
+      }
+    ],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "young-green-dragon",
+    "name": "Junger Grüner Drache",
+    "en": "Young Green Dragon",
+    "typ": "drache",
+    "groessen": [
+      "gross"
+    ],
+    "groesse": "Groß",
+    "kreaturtyp": "Drache (chromatisch)",
+    "gesinnung": "rechtschaffen böse",
+    "rk": 18,
+    "rkText": "",
+    "tp": 136,
+    "tpFormel": "16W10 + 48",
+    "bewegung": "40 ft, Fliegen 80 ft, Schwimmen 40 ft",
+    "initiative": 4,
+    "attribute": {
+      "st": 19,
+      "ge": 12,
+      "ko": 17,
+      "in": 16,
+      "we": 13,
+      "ch": 15
+    },
+    "rettungswuerfe": [
+      "ge",
+      "we"
+    ],
+    "fertigkeiten": {
+      "taeuschen": 1,
+      "wahrnehmung": 2,
+      "heimlichkeit": 1
+    },
+    "anfaelligkeiten": "",
+    "resistenzen": "",
+    "immunitaeten": "Gift",
+    "zustandsimmunitaeten": "vergiftet",
+    "sinne": "Blindsicht 30 ft, Dunkelsicht 120 ft",
+    "sprachen": "Gemeinsprache, Drakonisch",
+    "hg": "8",
+    "merkmale": [
+      {
+        "name": "Amphibisch",
+        "text": "Der Drache kann Luft und Wasser atmen."
+      }
+    ],
+    "aktionen": [
+      {
+        "name": "Mehrfachangriff",
+        "text": "Der Drache führt drei Angriffe mit Zerfleischen aus."
+      },
+      {
+        "name": "Zerfleischen",
+        "text": "*Nahkampfangriffswurf:* +7, Reichweite 10 ft. *Treffer:* 11 (2W6 + 4) Hiebschaden plus 7 (2W6) Giftschaden.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 7,
+          "reichweite": 10,
+          "schaden": "11 (2W6 + 4) Hieb + 7 (2W6) Gift"
+        }
+      },
+      {
+        "name": "Giftatem (Aufladung 5–6)",
+        "text": "*Konstitutionsrettungswurf:* SG 14, jede Kreatur in einem 30-Fuß-Kegel. *Fehlschlag:* 42 (12W6) Giftschaden. *Erfolg:* halber Schaden."
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  }
+]

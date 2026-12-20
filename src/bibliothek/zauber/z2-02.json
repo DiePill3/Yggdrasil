@@ -1,0 +1,338 @@
+[
+  {
+    "id": "conjure-minor-elementals",
+    "name": "Niedere Elementare beschwören",
+    "en": "Conjure Minor Elementals",
+    "grad": 4,
+    "schule": "beschwoerung",
+    "klassen": [
+      "druide",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "selbst"
+    },
+    "flaeche": {
+      "form": "ausstrahlung",
+      "groesse": 15,
+      "ursprung": "selbst"
+    },
+    "zielArt": "selbst",
+    "schaden": [
+      {
+        "wuerfel": "2W8",
+        "art": "saeure"
+      },
+      {
+        "wuerfel": "2W8",
+        "art": "kaelte"
+      },
+      {
+        "wuerfel": "2W8",
+        "art": "feuer"
+      },
+      {
+        "wuerfel": "2W8",
+        "art": "blitz"
+      }
+    ],
+    "skalierung": {
+      "art": "grad",
+      "wuerfel": "1W8",
+      "text": "Der Zusatzschaden steigt um 1W8 je Grad des Zauberplatzes über 4."
+    },
+    "konzentration": true,
+    "dauer": "bis zu 10 Minuten",
+    "komponenten": {
+      "v": true,
+      "g": true
+    },
+    "text": "Du rufst Geister aus den Elementarebenen herbei, die für die Wirkungsdauer in einer 15-Fuß-Ausstrahlung um dich schwirren. Bis der Zauber endet, richtet jeder Angriff von dir, der eine Kreatur in der Ausstrahlung trifft, zusätzlich 2W8 Schaden an. Die Schadensart ist Säure, Kälte, Feuer oder Blitz (du wählst sie bei jedem Angriff).\n\nZudem ist der Boden in der Ausstrahlung für deine Feinde schwieriges Gelände.\n\n**Mit einem höheren Zauberplatz:** Der Zusatzschaden steigt um 1W8 je Grad des Zauberplatzes über 4."
+  },
+  {
+    "id": "conjure-woodland-beings",
+    "name": "Waldwesen beschwören",
+    "en": "Conjure Woodland Beings",
+    "grad": 4,
+    "schule": "beschwoerung",
+    "klassen": [
+      "druide",
+      "waldlaeufer"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "selbst"
+    },
+    "flaeche": {
+      "form": "ausstrahlung",
+      "groesse": 10,
+      "ursprung": "selbst"
+    },
+    "zielArt": "selbst",
+    "rettungswurf": "we",
+    "schaden": [
+      {
+        "wuerfel": "5W8",
+        "art": "energie"
+      }
+    ],
+    "skalierung": {
+      "art": "grad",
+      "wuerfel": "1W8",
+      "text": "Der Schaden steigt um 1W8 je Grad des Zauberplatzes über 4."
+    },
+    "konzentration": true,
+    "dauer": "bis zu 10 Minuten",
+    "komponenten": {
+      "v": true,
+      "g": true
+    },
+    "text": "Du rufst Naturgeister herbei, die für die Wirkungsdauer in einer 10-Fuß-Ausstrahlung um dich schwirren. Wann immer die Ausstrahlung in den Bereich einer Kreatur gelangt, die du sehen kannst, und wann immer eine Kreatur, die du sehen kannst, die Ausstrahlung betritt oder dort ihren Zug beendet, kannst du sie zu einem Weisheitsrettungswurf zwingen. Bei einem Fehlschlag erleidet sie 5W8 Energieschaden, bei einem Erfolg die Hälfte. Eine Kreatur legt diesen Rettungswurf nur einmal pro Zug ab.\n\nZusätzlich kannst du für die Wirkungsdauer die Aktion „Rückzug“ als Bonusaktion ausführen.\n\n**Mit einem höheren Zauberplatz:** Der Schaden steigt um 1W8 je Grad des Zauberplatzes über 4."
+  },
+  {
+    "id": "contact-other-plane",
+    "name": "Kontakt zu anderen Ebenen",
+    "en": "Contact Other Plane",
+    "grad": 5,
+    "schule": "erkenntnis",
+    "klassen": [
+      "hexenmeister",
+      "magier"
+    ],
+    "ritual": true,
+    "zeit": "1 Minute",
+    "zeitArt": "laenger",
+    "reichweite": {
+      "art": "selbst"
+    },
+    "zielArt": "selbst",
+    "rettungswurf": "in",
+    "schaden": [
+      {
+        "wuerfel": "6W6",
+        "art": "psychisch"
+      }
+    ],
+    "konzentration": false,
+    "dauer": "1 Minute",
+    "komponenten": {
+      "v": true,
+      "g": false
+    },
+    "text": "Du trittst geistig mit einem Halbgott, dem Geist eines längst verstorbenen Weisen oder einem anderen kundigen Wesen von einer anderen Ebene in Kontakt. Der Austausch mit dieser fremdartigen Intelligenz kann deinen Verstand zerrütten. Beim Wirken legst du einen Intelligenzrettungswurf gegen SG 15 ab. Bei einem Erfolg darfst du dem Wesen bis zu fünf Fragen stellen; du musst sie stellen, bevor der Zauber endet. Die Spielleitung beantwortet jede Frage mit einem einzigen Wort, etwa „ja“, „nein“, „vielleicht“, „niemals“, „unerheblich“ oder „unklar“ (wenn das Wesen die Antwort nicht kennt). Wäre ein einzelnes Wort irreführend, darf die Spielleitung stattdessen eine kurze Wendung nennen.\n\nBei einem Fehlschlag erleidest du 6W6 psychischen Schaden und bist bis zum Ende einer langen Rast kampfunfähig. Ein auf dich gewirkter Zauber *Mächtige Genesung* beendet diese Wirkung."
+  },
+  {
+    "id": "contagion",
+    "name": "Ansteckung",
+    "en": "Contagion",
+    "grad": 5,
+    "schule": "nekromantie",
+    "klassen": [
+      "kleriker",
+      "druide"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "beruehrung"
+    },
+    "zielArt": "kreatur",
+    "angriff": "nah",
+    "rettungswurf": "ko",
+    "schaden": [
+      {
+        "wuerfel": "11W8",
+        "art": "nekrotisch"
+      }
+    ],
+    "konzentration": false,
+    "dauer": "7 Tage",
+    "komponenten": {
+      "v": true,
+      "g": true
+    },
+    "text": "Deine Berührung überträgt eine magische Seuche. Das Ziel muss einen Konstitutionsrettungswurf bestehen, sonst erleidet es 11W8 nekrotischen Schaden und erhält den Zustand *Vergiftet*. Beim Wirken wählst du außerdem ein Attribut. Solange das Ziel vergiftet ist, hat es Nachteil auf Rettungswürfe mit diesem Attribut.\n\nDas Ziel wiederholt den Rettungswurf am Ende jedes seiner Züge, bis es drei Erfolge oder drei Fehlschläge erzielt hat. Gelingen ihm drei Rettungswürfe, endet der Zauber für das Ziel. Misslingen ihm drei, hält der Zauber 7 Tage lang bei ihm an.\n\nWann immer das vergiftete Ziel einer Wirkung ausgesetzt ist, die den Zustand *Vergiftet* beenden würde, muss es einen Konstitutionsrettungswurf bestehen; andernfalls endet der Zustand nicht."
+  },
+  {
+    "id": "contingency",
+    "name": "Vorsorge",
+    "en": "Contingency",
+    "grad": 6,
+    "schule": "bannmagie",
+    "klassen": [
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "10 Minuten",
+    "zeitArt": "laenger",
+    "reichweite": {
+      "art": "selbst"
+    },
+    "zielArt": "selbst",
+    "konzentration": false,
+    "dauer": "10 Tage",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "eine edelsteinverzierte Statuette von dir selbst im Wert von mindestens 1.500 GM",
+      "kosten": 1500
+    },
+    "text": "Wähle einen Zauber des 5. Grades oder niedriger, den du wirken kannst, der den Zeitaufwand „Aktion“ hat und dich als Ziel haben kann. Du wirkst diesen Zauber, den Auslösezauber, als Teil des Wirkens von *Vorsorge* und gibst dafür die Zauberplätze für beide aus, doch der Auslösezauber tritt zunächst nicht in Kraft. Stattdessen entfaltet er sich, sobald ein bestimmter Auslöser eintritt. Diesen Auslöser beschreibst du beim Wirken der beiden Zauber. Ein mit *Wasseratmung* verknüpftes *Vorsorge* könnte zum Beispiel festlegen, dass *Wasseratmung* wirkt, sobald du von Wasser oder einer ähnlichen Flüssigkeit umschlossen wirst.\n\nDer Auslösezauber tritt unmittelbar nach dem ersten Eintreten des Auslösers in Kraft, ob du es willst oder nicht; danach endet *Vorsorge*.\n\nDer Auslösezauber wirkt nur auf dich, auch wenn er normalerweise andere als Ziel haben kann. Du kannst immer nur einen Zauber *Vorsorge* gleichzeitig aufrechterhalten. Wirkst du ihn erneut, endet die Wirkung eines anderen auf dir liegenden *Vorsorge*. Außerdem endet *Vorsorge* auf dir, sobald sich die Materialkomponente nicht mehr an deinem Körper befindet."
+  },
+  {
+    "id": "continual-flame",
+    "name": "Immerwährende Flamme",
+    "en": "Continual Flame",
+    "grad": 2,
+    "schule": "hervorrufung",
+    "klassen": [
+      "kleriker",
+      "druide",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "beruehrung"
+    },
+    "zielArt": "gegenstand",
+    "konzentration": false,
+    "dauer": "bis gebannt",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "Rubinstaub im Wert von mindestens 50 GM, den der Zauber verbraucht",
+      "kosten": 50,
+      "verbraucht": true
+    },
+    "text": "Aus einem Gegenstand, den du berührst, entspringt eine Flamme. Sie spendet helles Licht in einem Radius von 20 Fuß und dämmriges Licht für weitere 20 Fuß. Sie sieht aus wie ein gewöhnliches Feuer, erzeugt aber keine Hitze und verbraucht keinen Brennstoff. Die Flamme lässt sich abdecken oder verbergen, aber weder ersticken noch löschen."
+  },
+  {
+    "id": "control-water",
+    "name": "Wasser kontrollieren",
+    "en": "Control Water",
+    "grad": 4,
+    "schule": "verwandlung",
+    "klassen": [
+      "kleriker",
+      "druide",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 300
+    },
+    "flaeche": {
+      "form": "wuerfel",
+      "groesse": 100,
+      "ursprung": "punkt"
+    },
+    "zielArt": "punkt",
+    "rettungswurf": "st",
+    "schaden": [
+      {
+        "wuerfel": "2W8",
+        "art": "wucht"
+      }
+    ],
+    "konzentration": true,
+    "dauer": "bis zu 10 Minuten",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "eine Mischung aus Wasser und Staub"
+    },
+    "text": "Bis der Zauber endet, kontrollierst du jedes Wasser in einem Bereich deiner Wahl, der ein Würfel mit bis zu 100 Fuß Kantenlänge ist, mit einer der folgenden Wirkungen. In deinen späteren Zügen kannst du als Aktion „Magie“ dieselbe Wirkung wiederholen oder eine andere wählen.\n\n**Überflutung.** Der Wasserspiegel aller stehenden Gewässer im Bereich steigt um bis zu 20 Fuß. Wählst du einen Bereich in einem großen Gewässer, erzeugst du stattdessen eine 20 Fuß hohe Welle, die von einer Seite des Bereichs zur anderen läuft und dann bricht. Riesige oder kleinere Fahrzeuge auf dem Weg der Welle werden mit zur anderen Seite getragen. Riesige oder kleinere Fahrzeuge, die von der Welle getroffen werden, kentern mit einer Wahrscheinlichkeit von 25 Prozent.\n\nDer Wasserspiegel bleibt erhöht, bis der Zauber endet oder du eine andere Wirkung wählst. Hat die Wirkung eine Welle erzeugt, wiederholt sie sich zu Beginn deines nächsten Zuges, solange die Überflutung anhält.\n\n**Wasser teilen.** Du teilst das Wasser im Bereich und erzeugst einen Graben. Der Graben erstreckt sich über den gesamten Bereich des Zaubers, und das auseinandergedrängte Wasser bildet zu beiden Seiten eine Wand. Der Graben bleibt bestehen, bis der Zauber endet oder du eine andere Wirkung wählst. Danach füllt das Wasser ihn im Verlauf der nächsten Runde langsam wieder auf, bis der normale Wasserstand erreicht ist.\n\n**Strömung umlenken.** Fließendes Wasser im Bereich bewegt sich in eine Richtung deiner Wahl, selbst wenn es dafür Hindernisse überwinden, Wände hinauffließen oder andere unwahrscheinliche Wege nehmen muss. Das Wasser im Bereich folgt deiner Lenkung; sobald es den Bereich des Zaubers verlässt, fließt es wieder nach dem Gelände. Es strömt in die gewählte Richtung, bis der Zauber endet oder du eine andere Wirkung wählst.\n\n**Strudel.** In der Mitte des Bereichs, der mindestens 50 Fuß im Quadrat und 25 Fuß tief sein muss, entsteht ein Strudel. Er hält an, bis du eine andere Wirkung wählst oder der Zauber endet. Der Strudel ist an der Basis 5 Fuß breit, oben bis zu 50 Fuß breit und 25 Fuß hoch. Jede Kreatur im Wasser innerhalb von 25 Fuß um den Strudel wird 10 Fuß auf ihn zugezogen. Betritt eine Kreatur den Strudel in einem Zug zum ersten Mal oder beendet sie dort ihren Zug, legt sie einen Stärkerettungswurf ab: bei einem Fehlschlag 2W8 Wuchtschaden, bei einem Erfolg die Hälfte. Eine Kreatur kann nur dann aus dem Strudel wegschwimmen, wenn sie zuerst eine Aktion zum Lösen aufwendet und einen Stärkewurf (Athletik) gegen deinen Zauberrettungswurf-SG besteht."
+  },
+  {
+    "id": "control-weather",
+    "name": "Wetterkontrolle",
+    "en": "Control Weather",
+    "grad": 8,
+    "schule": "verwandlung",
+    "klassen": [
+      "kleriker",
+      "druide",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "10 Minuten",
+    "zeitArt": "laenger",
+    "reichweite": {
+      "art": "selbst"
+    },
+    "zielArt": "selbst",
+    "konzentration": true,
+    "dauer": "bis zu 8 Stunden",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "brennendes Räucherwerk"
+    },
+    "text": "Du übernimmst für die Wirkungsdauer die Kontrolle über das Wetter im Umkreis von 5 Meilen um dich. Du musst beim Wirken im Freien sein; gehst du in ein Gebäude, endet der Zauber vorzeitig.\n\nBeim Wirken veränderst du die aktuellen Wetterbedingungen, die die Spielleitung festlegt. Du kannst Niederschlag, Temperatur und Wind ändern. Bis die neuen Bedingungen eintreten, vergehen 1W4 × 10 Minuten. Sobald sie eingetreten sind, kannst du sie erneut ändern. Endet der Zauber, kehrt das Wetter allmählich zum Normalzustand zurück.\n\nWenn du die Bedingungen änderst, suche die aktuelle Bedingung in den folgenden Tabellen und verschiebe ihre Stufe um eins nach oben oder unten. Beim Wind kannst du zusätzlich die Richtung ändern.\n\n**Niederschlag**\n\n| Stufe | Bedingung |\n|---|---|\n| 1 | klar |\n| 2 | leichte Wolken |\n| 3 | bedeckt oder Bodennebel |\n| 4 | Regen, Hagel oder Schnee |\n| 5 | sintflutartiger Regen, peitschender Hagel oder Schneesturm |\n\n**Temperatur**\n\n| Stufe | Bedingung |\n|---|---|\n| 1 | Hitzewelle |\n| 2 | heiß |\n| 3 | warm |\n| 4 | kühl |\n| 5 | kalt |\n| 6 | frostig |\n\n**Wind**\n\n| Stufe | Bedingung |\n|---|---|\n| 1 | windstill |\n| 2 | mäßiger Wind |\n| 3 | starker Wind |\n| 4 | Sturm |\n| 5 | Orkan |"
+  },
+  {
+    "id": "counterspell",
+    "name": "Gegenzauber",
+    "en": "Counterspell",
+    "grad": 3,
+    "schule": "bannmagie",
+    "klassen": [
+      "zauberer",
+      "hexenmeister",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Reaktion, die du ausführst, wenn du siehst, dass eine Kreatur innerhalb von 60 Fuß um dich einen Zauber mit verbalen, gestischen oder materiellen Komponenten wirkt",
+    "zeitArt": "reaktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 60
+    },
+    "zielArt": "kreatur",
+    "rettungswurf": "ko",
+    "konzentration": false,
+    "dauer": "Sofort",
+    "komponenten": {
+      "v": false,
+      "g": true
+    },
+    "text": "Du versuchst, eine Kreatur beim Wirken eines Zaubers zu unterbrechen. Die Kreatur legt einen Konstitutionsrettungswurf ab. Bei einem Fehlschlag verpufft der Zauber wirkungslos, und die Aktion, Bonusaktion oder Reaktion, mit der er gewirkt wurde, ist verloren. Wurde der Zauber mit einem Zauberplatz gewirkt, wird dieser nicht verbraucht."
+  },
+  {
+    "id": "create-food-and-water",
+    "name": "Speise und Trank erschaffen",
+    "en": "Create Food and Water",
+    "grad": 3,
+    "schule": "beschwoerung",
+    "klassen": [
+      "kleriker",
+      "paladin"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 30
+    },
+    "zielArt": "punkt",
+    "konzentration": false,
+    "dauer": "Sofort",
+    "komponenten": {
+      "v": true,
+      "g": true
+    },
+    "text": "Du erschaffst 45 Pfund Nahrung und 30 Gallonen frisches Wasser auf dem Boden oder in Behältern in Reichweite. Beides hilft gegen die Gefahren von Hunger und Durst. Die Nahrung schmeckt fade, ist aber nahrhaft und sieht aus wie eine Speise deiner Wahl; das Wasser ist sauber. Wird die Nahrung nicht gegessen, verdirbt sie nach 24 Stunden."
+  }
+]

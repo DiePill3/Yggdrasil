@@ -1,0 +1,113 @@
+[
+  {
+    "id": "dream", "name": "Traum", "en": "Dream",
+    "grad": 5, "schule": "illusion", "klassen": ["barde", "hexenmeister", "magier"], "ritual": false,
+    "zeit": "1 Minute", "zeitArt": "laenger",
+    "reichweite": { "art": "speziell" },
+    "ziele": 1, "zielArt": "kreatur", "rettungswurf": "we",
+    "schaden": [{ "wuerfel": "3W6", "art": "psychisch" }],
+    "konzentration": false, "dauer": "8 Stunden",
+    "komponenten": { "v": true, "g": true, "m": "eine Handvoll Sand" },
+    "text": "Du wählst eine Kreatur, die du kennst und die sich auf derselben Existenzebene befindet. Du oder eine willige Kreatur, die du berührst, versinkt in einen Trancezustand und wird zum Traumboten. Solange die Trance anhält, ist der Bote kampfunfähig und hat eine Bewegungsrate von 0.\n\nSchläft das Ziel, erscheint der Bote in dessen Träumen und kann sich über die gesamte Wirkungsdauer mit ihm unterhalten, solange es schläft. Der Bote kann auch die Traumumgebung gestalten und Landschaften, Gegenstände und andere Bilder erschaffen. Er kann jederzeit aus der Trance erwachen, womit der Zauber endet. Das Ziel erinnert sich beim Aufwachen genau an den Traum.\n\nIst das Ziel beim Wirken wach, bemerkt der Bote das. Er kann dann entweder die Trance (und damit den Zauber) beenden oder warten, bis das Ziel einschläft, und tritt dann in dessen Träume ein.\n\nDu kannst den Boten für das Ziel furchteinflößend gestalten. In diesem Fall überbringt er eine Botschaft von höchstens zehn Wörtern, und das Ziel legt einen Weisheitsrettungswurf ab. Bei einem Fehlschlag zieht es keinen Nutzen aus seiner Rast und erleidet beim Aufwachen 3W6 psychischen Schaden."
+  },
+  {
+    "id": "druidcraft", "name": "Druidenkunst", "en": "Druidcraft",
+    "grad": 0, "schule": "verwandlung", "klassen": ["druide"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 30 },
+    "flaeche": { "form": "wuerfel", "groesse": 5, "ursprung": "punkt" },
+    "zielArt": "punkt",
+    "konzentration": false, "dauer": "Sofort",
+    "komponenten": { "v": true, "g": true },
+    "text": "Du flüsterst den Geistern der Natur zu und erzeugst innerhalb der Reichweite einen der folgenden Effekte.\n\n**Wettersinn:** Du erschaffst einen winzigen, harmlosen Sinneseffekt, der das Wetter an deinem Standort für die nächsten 24 Stunden vorhersagt, etwa eine goldene Kugel für klaren Himmel, eine Wolke für Regen oder fallende Schneeflocken für Schnee. Der Effekt bleibt 1 Runde bestehen.\n\n**Erblühen:** Du lässt sofort eine Blume aufblühen, eine Samenkapsel aufspringen oder eine Blattknospe sich öffnen.\n\n**Sinneseffekt:** Du erzeugst einen harmlosen Sinneseffekt wie fallende Blätter, tanzende Geisterfeen, einen sanften Windhauch, das Geräusch eines Tieres oder den schwachen Geruch eines Stinktiers. Der Effekt muss in einen 5-Fuß-Würfel passen.\n\n**Feuerspiel:** Du entzündest oder löschst eine Kerze, eine Fackel oder ein Lagerfeuer."
+  },
+  {
+    "id": "earthquake", "name": "Erdbeben", "en": "Earthquake",
+    "grad": 8, "schule": "verwandlung", "klassen": ["kleriker", "druide", "zauberer"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 500 },
+    "flaeche": { "form": "zylinder", "groesse": 100, "ursprung": "punkt" },
+    "zielArt": "punkt", "rettungswurf": "ge",
+    "schaden": [{ "wuerfel": "12W6", "art": "wucht" }],
+    "konzentration": true, "dauer": "bis zu 1 Minute",
+    "komponenten": { "v": true, "g": true, "m": "ein zerbrochener Stein" },
+    "text": "Du wählst einen Punkt auf dem Boden, den du sehen kannst und der in Reichweite liegt. Für die Wirkungsdauer erschüttert ein gewaltiges Beben den Boden in einem Kreis mit 100 Fuß Radius um diesen Punkt. Der Boden dort ist schwieriges Gelände.\n\nWenn du den Zauber wirkst und am Ende jedes deiner Züge während der Wirkungsdauer legt jede Kreatur auf dem Boden in der Fläche einen Geschicklichkeitsrettungswurf ab. Bei einem Fehlschlag hat die Kreatur den Zustand *Liegend*, und ihre Konzentration bricht ab.\n\nDu kannst außerdem die folgenden Effekte hervorrufen.\n\n**Spalten:** Am Ende des Zuges, in dem du den Zauber wirkst, öffnen sich 1W6 Spalten in der Fläche. Du bestimmst ihre Lage, sie dürfen sich nicht unter Bauwerken befinden. Jede Spalte ist 1W10 × 10 Fuß tief und 10 Fuß breit und reicht von einem Rand der Fläche zu einem anderen. Eine Kreatur, die sich im selben Feld wie eine Spalte befindet, muss einen Geschicklichkeitsrettungswurf bestehen, sonst stürzt sie hinein. Eine Kreatur, die den Wurf besteht, bewegt sich mit dem Rand der Spalte mit, während diese sich öffnet.\n\n**Bauwerke:** Das Beben verursacht bei jedem Bauwerk, das in der Fläche den Boden berührt, 50 Wuchtschaden, wenn du den Zauber wirkst und am Ende jedes deiner Züge, bis der Zauber endet. Fallen die TP eines Bauwerks auf 0, stürzt es ein.\n\nEine Kreatur, die sich höchstens in einer Entfernung von der halben Höhe eines einstürzenden Bauwerks befindet, legt einen Geschicklichkeitsrettungswurf ab. Bei einem Fehlschlag erleidet sie 12W6 Wuchtschaden, hat den Zustand *Liegend* und wird unter den Trümmern begraben; zum Befreien braucht sie eine Aktion und einen erfolgreichen Stärkewurf (Athletik) gegen SG 20. Bei einem Erfolg erleidet sie nur den halben Schaden."
+  },
+  {
+    "id": "eldritch-blast", "name": "Schauerlicher Strahl", "en": "Eldritch Blast",
+    "grad": 0, "schule": "hervorrufung", "klassen": ["hexenmeister"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 120 },
+    "ziele": 1, "zielArt": "kreatur-oder-gegenstand", "angriff": "fern",
+    "schaden": [{ "wuerfel": "1W10", "art": "energie" }],
+    "skalierung": { "art": "stufe", "wuerfel": "1W10", "text": "Der Zauber erzeugt auf Stufe 5 zwei Strahlen, auf Stufe 11 drei und auf Stufe 17 vier. Du kannst die Strahlen auf dasselbe Ziel oder auf verschiedene Ziele richten. Für jeden Strahl würfelst du einen eigenen Angriffswurf." },
+    "konzentration": false, "dauer": "Sofort",
+    "komponenten": { "v": true, "g": true },
+    "text": "Du schleuderst einen knisternden Strahl aus Energie. Führe einen Fernkampf-Zauberangriff gegen eine Kreatur oder einen Gegenstand in Reichweite aus. Bei einem Treffer erleidet das Ziel 1W10 Energieschaden.\n\n**Zaubertrick-Verbesserung:** Der Zauber erzeugt auf Stufe 5 zwei Strahlen, auf Stufe 11 drei und auf Stufe 17 vier. Du kannst die Strahlen auf dasselbe Ziel oder auf verschiedene Ziele richten. Für jeden Strahl würfelst du einen eigenen Angriffswurf."
+  },
+  {
+    "id": "elementalism", "name": "Elementarkunst", "en": "Elementalism",
+    "grad": 0, "schule": "verwandlung", "klassen": ["druide", "zauberer", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 30 },
+    "flaeche": { "form": "wuerfel", "groesse": 5, "ursprung": "punkt" },
+    "zielArt": "punkt",
+    "konzentration": false, "dauer": "Sofort",
+    "komponenten": { "v": true, "g": true },
+    "text": "Du übst Macht über die Elemente aus und erzeugst innerhalb der Reichweite einen der folgenden Effekte.\n\n**Luft rufen:** Du erzeugst in einem 5-Fuß-Würfel eine Brise, die kräftig genug ist, Stoff zu kräuseln, Staub aufzuwirbeln, Blätter rascheln zu lassen und offene Türen und Fensterläden zu schließen. Türen und Läden, die jemand oder etwas offen hält, sind nicht betroffen.\n\n**Erde rufen:** Du erzeugst eine dünne Schicht aus Staub oder Sand, die Oberflächen auf einer Fläche von 5 Fuß im Quadrat bedeckt, oder du lässt in einem Fleck aus Erde oder Sand ein einzelnes Wort in deiner Handschrift erscheinen.\n\n**Feuer rufen:** Du erzeugst in einem 5-Fuß-Würfel eine dünne Wolke aus harmlosen Funken und farbigem, duftendem Rauch. Du bestimmst Farbe und Duft; die Funken können Kerzen, Fackeln oder Lampen in diesem Bereich entzünden. Der Duft des Rauchs hält 1 Minute an.\n\n**Wasser rufen:** Du erzeugst in einem 5-Fuß-Würfel einen Sprühnebel, der Kreaturen und Gegenstände leicht befeuchtet. Alternativ erschaffst du 1 Tasse sauberes Wasser in einem offenen Behälter oder auf einer Fläche; es verdunstet nach 1 Minute.\n\n**Element formen:** Du bringst Erde, Sand, Feuer, Rauch, Nebel oder Wasser, das in einen 1-Fuß-Würfel passt, für 1 Stunde in eine grobe Form, etwa die einer Kreatur."
+  },
+  {
+    "id": "enhance-ability", "name": "Attribut verbessern", "en": "Enhance Ability",
+    "grad": 2, "schule": "verwandlung", "klassen": ["barde", "kleriker", "druide", "waldlaeufer", "zauberer", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "beruehrung" },
+    "ziele": 1, "zielArt": "kreatur",
+    "skalierung": { "art": "grad", "ziele": 1, "text": "Du kannst für jeden Grad des Zauberplatzes über 2 eine weitere Kreatur als Ziel wählen. Du kannst für jedes Ziel ein anderes Attribut wählen." },
+    "konzentration": true, "dauer": "bis zu 1 Stunde",
+    "komponenten": { "v": true, "g": true, "m": "Fell oder eine Feder" },
+    "text": "Du berührst eine Kreatur und wählst Stärke, Geschicklichkeit, Intelligenz, Weisheit oder Charisma. Für die Wirkungsdauer hat das Ziel Vorteil auf Attributswürfe mit dem gewählten Attribut.\n\n**Mit einem höheren Zauberplatz:** Du kannst für jeden Grad des Zauberplatzes über 2 eine weitere Kreatur als Ziel wählen. Du kannst für jedes Ziel ein anderes Attribut wählen."
+  },
+  {
+    "id": "enlarge-reduce", "name": "Vergrößern/Verkleinern", "en": "Enlarge/Reduce",
+    "grad": 2, "schule": "verwandlung", "klassen": ["barde", "druide", "zauberer", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 30 },
+    "ziele": 1, "zielArt": "kreatur-oder-gegenstand", "rettungswurf": "ko",
+    "konzentration": true, "dauer": "bis zu 1 Minute",
+    "komponenten": { "v": true, "g": true, "m": "eine Prise Eisenpulver" },
+    "text": "Für die Wirkungsdauer vergrößert oder verkleinert der Zauber eine Kreatur oder einen Gegenstand, den du in Reichweite sehen kannst (siehe den gewählten Effekt unten). Ein anvisierter Gegenstand darf weder getragen noch gehalten werden. Ist das Ziel eine unwillige Kreatur, kann sie einen Konstitutionsrettungswurf ablegen. Bei einem Erfolg bleibt der Zauber wirkungslos.\n\nAlles, was eine anvisierte Kreatur trägt oder am Körper hat, ändert seine Größe mit. Gegenstände, die sie fallen lässt, kehren sofort zu ihrer normalen Größe zurück. Eine geworfene Waffe oder ein verschossenes Geschoss nimmt unmittelbar nach dem Treffer oder Fehlschlag wieder die normale Größe an.\n\n**Vergrößern:** Die Größe des Ziels steigt um eine Kategorie, zum Beispiel von mittelgroß auf groß. Das Ziel hat außerdem Vorteil auf Stärkewürfe und Stärkerettungswürfe. Seine Angriffe mit vergrößerten Waffen oder waffenlosen Schlägen verursachen bei einem Treffer 1W4 zusätzlichen Schaden.\n\n**Verkleinern:** Die Größe des Ziels sinkt um eine Kategorie, zum Beispiel von mittelgroß auf klein. Das Ziel hat außerdem Nachteil auf Stärkewürfe und Stärkerettungswürfe. Seine Angriffe mit verkleinerten Waffen oder waffenlosen Schlägen verursachen bei einem Treffer 1W4 weniger Schaden (der Schaden kann dadurch nicht unter 1 sinken)."
+  },
+  {
+    "id": "ensnaring-strike", "name": "Fesselnder Schlag", "en": "Ensnaring Strike",
+    "grad": 1, "schule": "beschwoerung", "klassen": ["waldlaeufer"], "ritual": false,
+    "zeit": "Bonusaktion, die du direkt nach einem Waffentreffer gegen eine Kreatur ausführst", "zeitArt": "bonusaktion",
+    "reichweite": { "art": "selbst" },
+    "ziele": 1, "zielArt": "kreatur", "rettungswurf": "st",
+    "schaden": [{ "wuerfel": "1W6", "art": "stich" }],
+    "skalierung": { "art": "grad", "wuerfel": "1W6", "text": "Der Schaden steigt um 1W6 je Grad des Zauberplatzes über 1." },
+    "konzentration": true, "dauer": "bis zu 1 Minute",
+    "komponenten": { "v": true, "g": false },
+    "text": "In dem Moment, in dem du das Ziel triffst, wachsen greifende Ranken aus ihm hervor, und es legt einen Stärkerettungswurf ab. Eine große oder größere Kreatur hat Vorteil auf diesen Wurf. Bei einem Fehlschlag hat das Ziel bis zum Ende des Zaubers den Zustand *Festgesetzt*. Bei einem Erfolg verdorren die Ranken, und der Zauber endet.\n\nSolange das Ziel festgesetzt ist, erleidet es zu Beginn jedes seiner Züge 1W6 Stichschaden. Das Ziel oder eine Kreatur in seiner Reichweite kann eine Aktion nutzen, um einen Stärkewurf (Athletik) gegen deinen Zauberrettungswurf-SG abzulegen. Bei einem Erfolg endet der Zauber.\n\n**Mit einem höheren Zauberplatz:** Der Schaden steigt um 1W6 je Grad des Zauberplatzes über 1."
+  },
+  {
+    "id": "entangle", "name": "Verstricken", "en": "Entangle",
+    "grad": 1, "schule": "beschwoerung", "klassen": ["druide", "waldlaeufer"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 90 },
+    "flaeche": { "form": "wuerfel", "groesse": 20, "ursprung": "punkt" },
+    "zielArt": "punkt", "rettungswurf": "st",
+    "konzentration": true, "dauer": "bis zu 1 Minute",
+    "komponenten": { "v": true, "g": true },
+    "text": "Greifende Pflanzen sprießen aus dem Boden auf einer quadratischen Fläche von 20 Fuß Seitenlänge in Reichweite. Für die Wirkungsdauer verwandeln diese Pflanzen den Boden in der Fläche in schwieriges Gelände. Sie verschwinden, wenn der Zauber endet.\n\nJede Kreatur (außer dir) in der Fläche, wenn du den Zauber wirkst, muss einen Stärkerettungswurf bestehen, sonst hat sie bis zum Ende des Zaubers den Zustand *Festgesetzt*. Eine festgesetzte Kreatur kann eine Aktion nutzen, um einen Stärkewurf (Athletik) gegen deinen Zauberrettungswurf-SG abzulegen. Bei einem Erfolg befreit sie sich aus den greifenden Pflanzen und ist von ihnen nicht länger festgesetzt."
+  },
+  {
+    "id": "enthrall", "name": "In den Bann ziehen", "en": "Enthrall",
+    "grad": 2, "schule": "verzauberung", "klassen": ["barde", "hexenmeister"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 60 },
+    "zielArt": "kreatur", "rettungswurf": "we",
+    "konzentration": true, "dauer": "bis zu 1 Minute",
+    "komponenten": { "v": true, "g": true },
+    "text": "Du webst eine ablenkende Folge von Worten, und Kreaturen deiner Wahl, die du in Reichweite sehen kannst, legen einen Weisheitsrettungswurf ab. Kreaturen, gegen die du oder deine Gefährten gerade kämpfen, bestehen den Wurf automatisch. Bei einem Fehlschlag erhält ein Ziel bis zum Ende des Zaubers einen Malus von −10 auf Weisheitswürfe (Wahrnehmung) und auf die passive Wahrnehmung."
+  }
+]

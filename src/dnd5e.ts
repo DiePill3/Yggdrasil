@@ -131,6 +131,8 @@ export interface Zauber {
   name: string;
   vorbereitet: boolean;
   notiz: string;
+  /** ID des Zaubers in der Bibliothek (P8), z. B. „fireball“ – für Zielen/Würfe (P15) */
+  bibliothek?: string;
 }
 
 export interface Gegenstand {
@@ -224,6 +226,7 @@ export function charakterbogen(v: unknown): Charakterbogen {
       name: text(z.name),
       vorbereitet: z.vorbereitet === true,
       notiz: text(z.notiz),
+      ...(text(z.bibliothek) ? { bibliothek: text(z.bibliothek) } : {}),
     })),
     ausruestung: liste(o.ausruestung, (g) => ({
       id: text(g.id) || neueId(),
@@ -278,10 +281,21 @@ function schadenText(schaden: string, mod: number) {
 
 // ---------- Wertblock ----------
 
+/** Angriff eines Wertblock-Eintrags, maschinenlesbar (Bibliothek P8, später Würfe/Zielen P6/P15). Reichweiten in ft. */
+export interface WertAngriff {
+  art: 'nah' | 'fern' | 'nahfern';
+  bonus: number;
+  reichweite?: number;
+  fern?: number;
+  fernMax?: number;
+  schaden?: string;
+}
+
 export interface WertEintrag {
   id: string;
   name: string;
   text: string;
+  angriff?: WertAngriff;
 }
 
 export interface Wertblock {
@@ -296,6 +310,8 @@ export interface Wertblock {
   /** leer = Durchschnitt der Formel */
   tp: number | null;
   bewegung: string;
+  /** Initiativebonus; leer = GE-Modifikator */
+  initiative: number | null;
   attribute: Attributwerte;
   rettungswuerfe: Attr[];
   fertigkeiten: Record<string, Uebung>;
@@ -314,10 +330,27 @@ export interface Wertblock {
   legendaerText: string;
   legendaer: WertEintrag[];
   beschreibung: string;
+  /** Herkunft aus der Bibliothek (P8), z. B. „srd:goblin-warrior“; leer = eigener Wertblock */
+  bibliothek: string;
+}
+
+function wertAngriff(v: unknown): WertAngriff | undefined {
+  const a = (v && typeof v === 'object' ? v : null) as Record<string, unknown> | null;
+  if (!a || !['nah', 'fern', 'nahfern'].includes(a.art as string) || typeof a.bonus !== 'number') return undefined;
+  const ft = (x: unknown) => (typeof x === 'number' && x > 0 ? x : undefined);
+  const r: WertAngriff = { art: a.art as WertAngriff['art'], bonus: a.bonus };
+  if (ft(a.reichweite)) r.reichweite = ft(a.reichweite);
+  if (ft(a.fern)) r.fern = ft(a.fern);
+  if (ft(a.fernMax)) r.fernMax = ft(a.fernMax);
+  if (text(a.schaden)) r.schaden = text(a.schaden);
+  return r;
 }
 
 const eintraege = (v: unknown) =>
-  liste(v, (e) => ({ id: text(e.id) || neueId(), name: text(e.name), text: text(e.text) }));
+  liste(v, (e) => {
+    const angriff = wertAngriff(e.angriff);
+    return { id: text(e.id) || neueId(), name: text(e.name), text: text(e.text), ...(angriff ? { angriff } : {}) };
+  });
 
 export function wertblock(v: unknown): Wertblock {
   const o = (v && typeof v === 'object' ? v : {}) as Record<string, unknown>;
@@ -332,6 +365,7 @@ export function wertblock(v: unknown): Wertblock {
     tpFormel: text(o.tpFormel, '3W8'),
     tp: typeof o.tp === 'number' ? o.tp : null,
     bewegung: text(o.bewegung, '9 m'),
+    initiative: typeof o.initiative === 'number' && Number.isFinite(o.initiative) ? o.initiative : null,
     attribute: attributwerte(o.attribute),
     rettungswuerfe: attrListe(o.rettungswuerfe),
     fertigkeiten: uebungen(o.fertigkeiten),
@@ -350,6 +384,7 @@ export function wertblock(v: unknown): Wertblock {
     legendaerText: text(o.legendaerText),
     legendaer: eintraege(o.legendaer),
     beschreibung: text(o.beschreibung),
+    bibliothek: text(o.bibliothek),
   };
 }
 
@@ -374,6 +409,7 @@ export function blockWerte(w: Wertblock) {
     passivWahrnehmung: 10 + wahrnehmung,
     tp: w.tp ?? tpSchnitt ?? 0,
     tpSchnitt,
+    initiative: w.initiative ?? mod.ge,
     ep: epFuerHg(w.hg),
   };
 }

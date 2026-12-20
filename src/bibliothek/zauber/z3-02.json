@@ -1,0 +1,305 @@
+[
+  {
+    "id": "etherealness",
+    "name": "Ätherischer Wandel",
+    "en": "Etherealness",
+    "grad": 7,
+    "schule": "beschwoerung",
+    "klassen": [
+      "barde",
+      "kleriker",
+      "zauberer",
+      "hexenmeister",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "selbst"
+    },
+    "zielArt": "selbst",
+    "skalierung": {
+      "art": "grad",
+      "ziele": 3,
+      "text": "Du kannst für jeden Grad des Zauberplatzes über 7 bis zu drei weitere willige Kreaturen (dich eingeschlossen) als Ziele wählen. Die Kreaturen müssen sich beim Wirken höchstens 10 Fuß von dir entfernt befinden."
+    },
+    "konzentration": false,
+    "dauer": "bis zu 8 Stunden",
+    "komponenten": {
+      "v": true,
+      "g": true
+    },
+    "text": "Du trittst in die Grenzregion der Ätherebene, wo sie sich mit deiner aktuellen Ebene überlagert. Für die Wirkungsdauer bleibst du im Grenzbereich des Äthers. Dabei kannst du dich in jede Richtung bewegen; bewegst du dich nach oben oder unten, kostet jeder Fuß Bewegung einen zusätzlichen Fuß. Du nimmst die Ebene wahr, die du verlassen hast; sie erscheint grau, und du siehst dort nichts, was mehr als 60 Fuß entfernt ist.\n\nSolange du dich auf der Ätherebene befindest, kannst du nur Kreaturen, Gegenstände und Effekte auf dieser Ebene beeinflussen und nur von ihnen beeinflusst werden. Kreaturen, die nicht auf der Ätherebene sind, können dich weder wahrnehmen noch mit dir interagieren, sofern ihnen kein Merkmal dies ermöglicht.\n\nEndet der Zauber, kehrst du an der Stelle auf die verlassene Ebene zurück, die deinem Standort im Grenzbereich des Äthers entspricht. Erscheinst du dabei in einem besetzten Feld, wirst du in das nächste freie Feld verschoben und erleidest Energieschaden in Höhe des Doppelten der Fußzahl, um die du verschoben wurdest.\n\nDer Zauber endet sofort, wenn du ihn wirkst, während du dich auf der Ätherebene oder auf einer Ebene befindest, die nicht an sie grenzt, etwa einer der Äußeren Ebenen.\n\n**Mit einem höheren Zauberplatz:** Du kannst für jeden Grad des Zauberplatzes über 7 bis zu drei weitere willige Kreaturen (dich eingeschlossen) als Ziele wählen. Die Kreaturen müssen sich beim Wirken höchstens 10 Fuß von dir entfernt befinden."
+  },
+  {
+    "id": "expeditious-retreat",
+    "name": "Eiliger Rückzug",
+    "en": "Expeditious Retreat",
+    "grad": 1,
+    "schule": "verwandlung",
+    "klassen": [
+      "zauberer",
+      "hexenmeister",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Bonusaktion",
+    "zeitArt": "bonusaktion",
+    "reichweite": {
+      "art": "selbst"
+    },
+    "zielArt": "selbst",
+    "konzentration": true,
+    "dauer": "bis zu 10 Minuten",
+    "komponenten": {
+      "v": true,
+      "g": true
+    },
+    "text": "Du führst die Aktion Spurt aus, und bis zum Ende des Zaubers kannst du diese Aktion als Bonusaktion erneut ausführen."
+  },
+  {
+    "id": "eyebite",
+    "name": "Bannblick",
+    "en": "Eyebite",
+    "grad": 6,
+    "schule": "nekromantie",
+    "klassen": [
+      "barde",
+      "zauberer",
+      "hexenmeister",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "selbst"
+    },
+    "ziele": 1,
+    "zielArt": "kreatur",
+    "rettungswurf": "we",
+    "konzentration": true,
+    "dauer": "bis zu 1 Minute",
+    "komponenten": {
+      "v": true,
+      "g": true
+    },
+    "text": "Für die Wirkungsdauer werden deine Augen zu einer tintenschwarzen Leere. Eine Kreatur deiner Wahl, die du sehen kannst und die höchstens 60 Fuß von dir entfernt ist, muss einen Weisheitsrettungswurf bestehen, sonst erleidet sie für die Wirkungsdauer einen der folgenden Effekte deiner Wahl.\n\nIn jedem deiner Züge bis zum Ende des Zaubers kannst du die Aktion „Magie“ nutzen, um eine andere Kreatur ins Ziel zu nehmen. Eine Kreatur, die den Rettungswurf gegen diese Wirkung des Zaubers bereits bestanden hat, kannst du nicht erneut ins Ziel nehmen.\n\n**Schlafend:** Das Ziel hat den Zustand *Bewusstlos*. Es wacht auf, wenn es Schaden erleidet oder wenn eine andere Kreatur eine Aktion nutzt, um es wachzurütteln.\n\n**Panisch:** Das Ziel hat den Zustand *Verängstigt*. In jedem seiner Züge muss das verängstigte Ziel die Aktion Spurt ausführen und sich auf dem sichersten und kürzesten Weg von dir entfernen. Erreicht es ein Feld, das mindestens 60 Fuß von dir entfernt ist und von dem aus es dich nicht sehen kann, endet dieser Effekt.\n\n**Krank:** Das Ziel hat den Zustand *Vergiftet*."
+  },
+  {
+    "id": "fabricate",
+    "name": "Fertigen",
+    "en": "Fabricate",
+    "grad": 4,
+    "schule": "verwandlung",
+    "klassen": [
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "10 Minuten",
+    "zeitArt": "laenger",
+    "reichweite": {
+      "art": "ft",
+      "ft": 120
+    },
+    "flaeche": {
+      "form": "wuerfel",
+      "groesse": 10,
+      "ursprung": "punkt"
+    },
+    "zielArt": "punkt",
+    "konzentration": false,
+    "dauer": "Sofort",
+    "komponenten": {
+      "v": true,
+      "g": true
+    },
+    "text": "Du wandelst Rohmaterial in Erzeugnisse aus demselben Material um. So kannst du etwa aus einer Baumgruppe eine Holzbrücke, aus einem Hanffeld ein Seil oder aus Flachs oder Wolle Kleidung fertigen.\n\nWähle Rohmaterial, das du in Reichweite sehen kannst. Bei ausreichender Materialmenge kannst du einen großen oder kleineren Gegenstand fertigen (er muss in einen 10-Fuß-Würfel oder in acht zusammenhängende 5-Fuß-Würfel passen). Arbeitest du mit Metall, Stein oder einem anderen mineralischen Stoff, darf der gefertigte Gegenstand jedoch höchstens mittelgroß sein (er muss in einen 5-Fuß-Würfel passen). Die Qualität gefertigter Gegenstände richtet sich nach der Qualität des Rohmaterials.\n\nKreaturen und magische Gegenstände kann der Zauber nicht erschaffen. Gegenstände, die großes handwerkliches Können erfordern, etwa Waffen und Rüstungen, kannst du nur fertigen, wenn du mit dem Handwerkerwerkzeug geübt bist, das zu ihrer Herstellung gehört."
+  },
+  {
+    "id": "faerie-fire",
+    "name": "Feenfeuer",
+    "en": "Faerie Fire",
+    "grad": 1,
+    "schule": "hervorrufung",
+    "klassen": [
+      "barde",
+      "druide"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 60
+    },
+    "flaeche": {
+      "form": "wuerfel",
+      "groesse": 20,
+      "ursprung": "punkt"
+    },
+    "zielArt": "punkt",
+    "rettungswurf": "ge",
+    "konzentration": true,
+    "dauer": "bis zu 1 Minute",
+    "komponenten": {
+      "v": true,
+      "g": false
+    },
+    "text": "Gegenstände in einem 20-Fuß-Würfel in Reichweite werden von blauem, grünem oder violettem Licht (deine Wahl) umrissen. Jede Kreatur im Würfel wird ebenfalls umrissen, wenn sie einen Geschicklichkeitsrettungswurf nicht besteht. Für die Wirkungsdauer verbreiten die Gegenstände und die betroffenen Kreaturen dämmriges Licht in einem Radius von 10 Fuß und können nicht vom Zustand *Unsichtbar* profitieren.\n\nAngriffswürfe gegen eine betroffene Kreatur oder einen betroffenen Gegenstand haben Vorteil, wenn der Angreifer das Ziel sehen kann."
+  },
+  {
+    "id": "faithful-hound",
+    "name": "Treuer Hund",
+    "en": "Faithful Hound",
+    "grad": 4,
+    "schule": "beschwoerung",
+    "klassen": [
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 30
+    },
+    "zielArt": "punkt",
+    "rettungswurf": "ge",
+    "schaden": [
+      {
+        "wuerfel": "4W8",
+        "art": "energie"
+      }
+    ],
+    "konzentration": false,
+    "dauer": "8 Stunden",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "eine silberne Pfeife"
+    },
+    "text": "Du beschwörst einen Phantomwachhund in einem freien Feld in Reichweite, das du sehen kannst. Der Hund bleibt für die Wirkungsdauer bestehen oder bis ihr beide mehr als 300 Fuß voneinander entfernt seid.\n\nNiemand außer dir kann den Hund sehen; er ist körperlos und unverwundbar. Kommt eine kleine oder größere Kreatur auf höchstens 30 Fuß an ihn heran, ohne vorher das Passwort zu nennen, das du beim Wirken festgelegt hast, beginnt der Hund laut zu bellen. Der Hund besitzt Wahrsicht mit einer Reichweite von 30 Fuß.\n\nZu Beginn jedes deiner Züge versucht der Hund, einen Feind in höchstens 5 Fuß Entfernung zu beißen. Dieser Feind muss einen Geschicklichkeitsrettungswurf bestehen, sonst erleidet er 4W8 Energieschaden.\n\nIn deinen späteren Zügen kannst du die Aktion „Magie“ nutzen, um den Hund bis zu 30 Fuß zu bewegen."
+  },
+  {
+    "id": "false-life",
+    "name": "Falsches Leben",
+    "en": "False Life",
+    "grad": 1,
+    "schule": "nekromantie",
+    "klassen": [
+      "zauberer",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "selbst"
+    },
+    "zielArt": "selbst",
+    "skalierung": {
+      "art": "grad",
+      "text": "Du erhältst für jeden Grad des Zauberplatzes über 1 zusätzlich 5 temporäre TP."
+    },
+    "konzentration": false,
+    "dauer": "Sofort",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "ein Tropfen Alkohol"
+    },
+    "text": "Du erhältst 2W4 + 4 temporäre TP.\n\n**Mit einem höheren Zauberplatz:** Du erhältst für jeden Grad des Zauberplatzes über 1 zusätzlich 5 temporäre TP."
+  },
+  {
+    "id": "fear",
+    "name": "Furcht",
+    "en": "Fear",
+    "grad": 3,
+    "schule": "illusion",
+    "klassen": [
+      "barde",
+      "zauberer",
+      "hexenmeister",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "selbst"
+    },
+    "flaeche": {
+      "form": "kegel",
+      "groesse": 30,
+      "ursprung": "selbst"
+    },
+    "rettungswurf": "we",
+    "konzentration": true,
+    "dauer": "bis zu 1 Minute",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "eine weiße Feder"
+    },
+    "text": "Jede Kreatur in einem 30-Fuß-Kegel muss einen Weisheitsrettungswurf bestehen, sonst lässt sie alles fallen, was sie hält, und hat für die Wirkungsdauer den Zustand *Verängstigt*.\n\nEine verängstigte Kreatur führt in jedem ihrer Züge die Aktion Spurt aus und entfernt sich auf dem sichersten Weg von dir, sofern es einen Weg gibt. Beendet die Kreatur ihren Zug in einem Feld, von dem aus sie keine Sichtlinie zu dir hat, legt sie einen Weisheitsrettungswurf ab. Bei einem Erfolg endet der Zauber für diese Kreatur."
+  },
+  {
+    "id": "feather-fall",
+    "name": "Federfall",
+    "en": "Feather Fall",
+    "grad": 1,
+    "schule": "verwandlung",
+    "klassen": [
+      "barde",
+      "zauberer",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Reaktion, die du ausführst, wenn du oder eine Kreatur, die du innerhalb von 60 Fuß um dich sehen kannst, fällt",
+    "zeitArt": "reaktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 60
+    },
+    "ziele": 5,
+    "zielArt": "kreatur",
+    "konzentration": false,
+    "dauer": "1 Minute",
+    "komponenten": {
+      "v": true,
+      "g": false,
+      "m": "eine kleine Feder oder ein Stück Daunen"
+    },
+    "text": "Wähle bis zu fünf fallende Kreaturen in Reichweite. Die Fallgeschwindigkeit einer fallenden Kreatur verlangsamt sich bis zum Ende des Zaubers auf 60 Fuß je Runde. Landet eine Kreatur, bevor der Zauber endet, erleidet sie keinen Fallschaden, und der Zauber endet für diese Kreatur."
+  },
+  {
+    "id": "find-familiar",
+    "name": "Vertrauten finden",
+    "en": "Find Familiar",
+    "grad": 1,
+    "schule": "beschwoerung",
+    "klassen": [
+      "magier"
+    ],
+    "ritual": true,
+    "zeit": "1 Stunde",
+    "zeitArt": "laenger",
+    "reichweite": {
+      "art": "ft",
+      "ft": 10
+    },
+    "zielArt": "punkt",
+    "konzentration": false,
+    "dauer": "Sofort",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "brennendes Räucherwerk im Wert von mindestens 10 GM, das der Zauber verbraucht",
+      "kosten": 10,
+      "verbraucht": true
+    },
+    "text": "Du erhältst die Dienste eines Vertrauten, eines Geistes in einer Tiergestalt deiner Wahl: Fledermaus, Katze, Frosch, Falke, Echse, Oktopus, Eule, Ratte, Rabe, Spinne, Wiesel oder ein anderes Tier mit Herausforderungsgrad 0. Der Vertraute erscheint in einem freien Feld in Reichweite und hat die Werte der gewählten Gestalt (siehe die Monster), ist aber statt eines Tieres ein Himmlischer, ein Feenwesen oder ein Unhold (deine Wahl). Dein Vertrauter handelt unabhängig von dir, gehorcht aber deinen Befehlen.\n\n**Telepathische Verbindung:** Solange sich dein Vertrauter höchstens 100 Fuß von dir entfernt befindet, kannst du telepathisch mit ihm sprechen. Außerdem kannst du als Bonusaktion bis zum Beginn deines nächsten Zuges durch seine Augen sehen und hören, was er hört, und profitierst dabei von allen Spezialsinnen, die er besitzt.\n\nSchließlich kann dein Vertrauter Berührungszauber für dich überbringen, wenn du sie wirkst. Er muss dafür höchstens 100 Fuß von dir entfernt sein und eine Reaktion aufwenden.\n\n**Kampf:** Der Vertraute ist ein Verbündeter von dir und deinen Verbündeten. Er würfelt seine eigene Initiative und handelt in seinem eigenen Zug. Ein Vertrauter kann nicht angreifen, aber andere Aktionen wie gewohnt ausführen.\n\n**Verschwinden des Vertrauten:** Fallen die TP des Vertrauten auf 0, verschwindet er. Er erscheint wieder, wenn du den Zauber erneut wirkst. Mit der Aktion „Magie“ kannst du den Vertrauten zeitweilig in eine Taschendimension entlassen oder ihn für immer entlassen. Mit der Aktion „Magie“ kannst du ihn, solange er zeitweilig entlassen ist, in einem freien Feld in höchstens 30 Fuß Entfernung von dir wieder erscheinen lassen. Fallen seine TP auf 0 oder verschwindet er in der Taschendimension, bleibt alles, was er trug oder bei sich hatte, in seinem Feld zurück.\n\n**Nur ein Vertrauter:** Du kannst nicht mehr als einen Vertrauten gleichzeitig haben. Wirkst du den Zauber, während du einen Vertrauten hast, nimmt dieser stattdessen eine neue zulässige Gestalt an."
+  }
+]

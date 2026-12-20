@@ -1,0 +1,108 @@
+[
+  {
+    "id": "protection-from-energy", "name": "Schutz vor Energie", "en": "Protection from Energy",
+    "grad": 3, "schule": "bannmagie", "klassen": ["kleriker", "druide", "waldlaeufer", "zauberer", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "beruehrung" },
+    "ziele": 1, "zielArt": "kreatur",
+    "konzentration": true, "dauer": "bis zu 1 Stunde",
+    "komponenten": { "v": true, "g": true },
+    "text": "Die willige Kreatur, die du berührst, besitzt für die Wirkungsdauer Resistenz gegen eine Schadensart deiner Wahl: Säure, Kälte, Feuer, Blitz oder Schall."
+  },
+  {
+    "id": "protection-from-evil-and-good", "name": "Schutz vor Gut und Böse", "en": "Protection from Evil and Good",
+    "grad": 1, "schule": "bannmagie", "klassen": ["kleriker", "druide", "paladin", "hexenmeister", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "beruehrung" },
+    "ziele": 1, "zielArt": "kreatur",
+    "konzentration": true, "dauer": "bis zu 10 Minuten",
+    "komponenten": { "v": true, "g": true, "m": "eine Flasche Weihwasser im Wert von mindestens 25 GM, die der Zauber verbraucht", "kosten": 25, "verbraucht": true },
+    "text": "Solange der Zauber wirkt, ist eine willige Kreatur, die du berührst, vor Aberrationen, Himmlischen, Elementaren, Feenwesen, Unholden und Untoten geschützt. Der Schutz bringt mehrere Vorteile: Kreaturen dieser Typen haben Nachteil auf Angriffswürfe gegen das Ziel. Außerdem können sie das Ziel weder besessen machen noch ihm die Zustände *Bezaubert* oder *Verängstigt* zufügen. Ist das Ziel bereits von einer solchen Kreatur besessen, bezaubert oder verängstigt, hat es Vorteil auf jeden neuen Rettungswurf gegen die entsprechende Wirkung."
+  },
+  {
+    "id": "protection-from-poison", "name": "Schutz vor Gift", "en": "Protection from Poison",
+    "grad": 2, "schule": "bannmagie", "klassen": ["kleriker", "druide", "paladin", "waldlaeufer"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "beruehrung" },
+    "ziele": 1, "zielArt": "kreatur",
+    "konzentration": false, "dauer": "1 Stunde",
+    "komponenten": { "v": true, "g": true },
+    "text": "Du berührst eine Kreatur und beendest den Zustand *Vergiftet* an ihr. Für die Wirkungsdauer hat das Ziel Vorteil auf Rettungswürfe, um den Zustand *Vergiftet* zu vermeiden oder zu beenden, und besitzt Resistenz gegen Giftschaden."
+  },
+  {
+    "id": "purify-food-and-drink", "name": "Speise und Trank reinigen", "en": "Purify Food and Drink",
+    "grad": 1, "schule": "verwandlung", "klassen": ["kleriker", "druide", "paladin"], "ritual": true,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 10 },
+    "flaeche": { "form": "kugel", "groesse": 5, "ursprung": "punkt" },
+    "zielArt": "punkt",
+    "konzentration": false, "dauer": "Sofort",
+    "komponenten": { "v": true, "g": true },
+    "text": "Du entfernst Gift und Fäulnis aus nichtmagischen Speisen und Getränken in einer Kugel mit 5 Fuß Radius um einen Punkt in Reichweite."
+  },
+  {
+    "id": "raise-dead", "name": "Tote erwecken", "en": "Raise Dead",
+    "grad": 5, "schule": "nekromantie", "klassen": ["barde", "kleriker", "paladin"], "ritual": false,
+    "zeit": "1 Stunde", "zeitArt": "laenger",
+    "reichweite": { "art": "beruehrung" },
+    "ziele": 1, "zielArt": "kreatur",
+    "konzentration": false, "dauer": "Sofort",
+    "komponenten": { "v": true, "g": true, "m": "ein Diamant im Wert von mindestens 500 GM, den der Zauber verbraucht", "kosten": 500, "verbraucht": true },
+    "text": "Durch deine Berührung erweckst du eine tote Kreatur wieder zum Leben, sofern sie höchstens 10 Tage tot ist und beim Tod kein Untoter war.\n\nDie Kreatur kehrt mit 1 Trefferpunkt ins Leben zurück. Der Zauber neutralisiert außerdem alle Gifte, die zum Zeitpunkt des Todes in ihr wirkten.\n\nAlle tödlichen Wunden schließen sich, fehlende Körperteile wachsen jedoch nicht nach. Fehlen der Kreatur Körperteile oder Organe, die für ihr Überleben unverzichtbar sind (etwa der Kopf), scheitert der Zauber automatisch.\n\nDie Rückkehr aus dem Tod ist eine Zumutung: Das Ziel erleidet einen Malus von −4 auf W20-Tests. Jedes Mal, wenn es eine lange Rast beendet, sinkt der Malus um 1, bis er 0 beträgt."
+  },
+  {
+    "id": "ray-of-enfeeblement", "name": "Strahl der Schwächung", "en": "Ray of Enfeeblement",
+    "grad": 2, "schule": "nekromantie", "klassen": ["hexenmeister", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 60 },
+    "ziele": 1, "zielArt": "kreatur", "rettungswurf": "ko",
+    "konzentration": true, "dauer": "bis zu 1 Minute",
+    "komponenten": { "v": true, "g": true },
+    "text": "Ein Strahl entkräftender Energie schießt von dir auf eine Kreatur in Reichweite. Das Ziel muss einen Konstitutionsrettungswurf ablegen. Bei einem Erfolg hat es Nachteil auf den nächsten Angriffswurf, den es bis zum Beginn deines nächsten Zuges ausführt.\n\nBei einem Fehlschlag hat das Ziel für die Wirkungsdauer Nachteil auf stärkebasierte W20-Tests und zieht außerdem 1W8 von all seinen Schadenswürfen ab. Es wiederholt den Rettungswurf am Ende jedes seiner Züge; bei einem Erfolg endet der Zauber."
+  },
+  {
+    "id": "ray-of-frost", "name": "Froststrahl", "en": "Ray of Frost",
+    "grad": 0, "schule": "hervorrufung", "klassen": ["zauberer", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 60 },
+    "ziele": 1, "zielArt": "kreatur", "angriff": "fern",
+    "schaden": [{ "wuerfel": "1W8", "art": "kaelte" }],
+    "skalierung": { "art": "stufe", "wuerfel": "1W8", "text": "Der Schaden steigt um 1W8, wenn du die Stufen 5 (2W8), 11 (3W8) und 17 (4W8) erreichst." },
+    "konzentration": false, "dauer": "Sofort",
+    "komponenten": { "v": true, "g": true },
+    "text": "Ein eisiger blauweißer Lichtstrahl rast auf eine Kreatur in Reichweite zu. Führe einen Fernkampf-Zauberangriff gegen das Ziel aus. Bei einem Treffer erleidet es 1W8 Kälteschaden, und seine Bewegungsrate sinkt bis zum Beginn deines nächsten Zuges um 10 Fuß.\n\n**Zaubertrick-Verbesserung:** Der Schaden steigt um 1W8, wenn du die Stufen 5 (2W8), 11 (3W8) und 17 (4W8) erreichst."
+  },
+  {
+    "id": "ray-of-sickness", "name": "Strahl der Übelkeit", "en": "Ray of Sickness",
+    "grad": 1, "schule": "nekromantie", "klassen": ["zauberer", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 60 },
+    "ziele": 1, "zielArt": "kreatur", "angriff": "fern",
+    "schaden": [{ "wuerfel": "2W8", "art": "gift" }],
+    "skalierung": { "art": "grad", "wuerfel": "1W8", "text": "Der Schaden steigt um 1W8 je Grad des Zauberplatzes über 1." },
+    "konzentration": false, "dauer": "Sofort",
+    "komponenten": { "v": true, "g": true },
+    "text": "Du schießt einen grünlichen Strahl auf eine Kreatur in Reichweite. Führe einen Fernkampf-Zauberangriff gegen das Ziel aus. Bei einem Treffer erleidet es 2W8 Giftschaden und hat bis zum Ende deines nächsten Zuges den Zustand *Vergiftet*.\n\n**Mit einem höheren Zauberplatz:** Der Schaden steigt um 1W8 je Grad des Zauberplatzes über 1."
+  },
+  {
+    "id": "regenerate", "name": "Regenerieren", "en": "Regenerate",
+    "grad": 7, "schule": "verwandlung", "klassen": ["barde", "kleriker", "druide"], "ritual": false,
+    "zeit": "1 Minute", "zeitArt": "laenger",
+    "reichweite": { "art": "beruehrung" },
+    "ziele": 1, "zielArt": "kreatur",
+    "heilung": "4W8+15",
+    "konzentration": false, "dauer": "1 Stunde",
+    "komponenten": { "v": true, "g": true, "m": "ein Gebetsrad" },
+    "text": "Eine Kreatur, die du berührst, erhält 4W8 + 15 Trefferpunkte zurück. Für die Wirkungsdauer erhält das Ziel zu Beginn jedes seiner Züge 1 Trefferpunkt zurück, und abgetrennte Körperteile wachsen nach 2 Minuten nach."
+  },
+  {
+    "id": "reincarnate", "name": "Reinkarnation", "en": "Reincarnate",
+    "grad": 5, "schule": "nekromantie", "klassen": ["druide"], "ritual": false,
+    "zeit": "1 Stunde", "zeitArt": "laenger",
+    "reichweite": { "art": "beruehrung" },
+    "ziele": 1, "zielArt": "kreatur",
+    "konzentration": false, "dauer": "Sofort",
+    "komponenten": { "v": true, "g": true, "m": "seltene Öle im Wert von mindestens 1.000 GM, die der Zauber verbraucht", "kosten": 1000, "verbraucht": true },
+    "text": "Du berührst einen toten Humanoiden oder ein Stück von ihm. Ist die Kreatur höchstens 10 Tage tot, formt der Zauber ihr einen neuen Körper und ruft die Seele in diesen Körper. Würfle 1W10 und bestimme anhand der Tabelle die Spezies des Körpers, oder die Spielleitung wählt eine andere spielbare Spezies.\n\n| 1W10 | Spezies |\n|---|---|\n| 1 | Würfle erneut. |\n| 2 | Drachenblütiger |\n| 3 | Zwerg |\n| 4 | Elf |\n| 5 | Gnom |\n| 6 | Goliath |\n| 7 | Halbling |\n| 8 | Mensch |\n| 9 | Ork |\n| 10 | Tiefling |\n\nDie wiedergeborene Kreatur trifft alle Entscheidungen, die die Beschreibung ihrer Spezies bietet, und erinnert sich an ihr früheres Leben. Sie behält die Fähigkeiten ihrer ursprünglichen Gestalt, verliert aber die Merkmale ihrer früheren Spezies und erhält die ihrer neuen."
+  }
+]

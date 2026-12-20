@@ -1,0 +1,302 @@
+[
+  {
+    "id": "gate",
+    "name": "Tor",
+    "en": "Gate",
+    "grad": 9,
+    "schule": "beschwoerung",
+    "klassen": [
+      "kleriker",
+      "zauberer",
+      "hexenmeister",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 60
+    },
+    "zielArt": "punkt",
+    "konzentration": true,
+    "dauer": "bis zu 1 Minute",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "ein Diamant im Wert von mindestens 5.000 GM",
+      "kosten": 5000
+    },
+    "text": "Du beschwörst ein Portal, das ein freies Feld in Reichweite, das du sehen kannst, mit einem genauen Ort auf einer anderen Existenzebene verbindet. Das Portal ist eine kreisrunde Öffnung mit einem Durchmesser von 5 bis 20 Fuß. Du kannst es in jede beliebige Richtung ausrichten. Das Portal besteht für die Wirkungsdauer, und sein Ziel ist durch es hindurch sichtbar.\n\nDas Portal hat auf jeder Ebene, auf der es erscheint, eine Vorder- und eine Rückseite. Reisen ist nur möglich, indem man durch die Vorderseite tritt. Alles, was das tut, wird sofort auf die andere Ebene versetzt und erscheint im nächsten freien Feld neben dem Portal.\n\nGottheiten und andere Herrscher einer Ebene können verhindern, dass sich durch diesen Zauber erschaffene Portale in ihrer Gegenwart oder irgendwo in ihrem Herrschaftsbereich öffnen.\n\nBeim Wirken kannst du den Namen einer bestimmten Kreatur nennen (ein Deckname, Titel oder Spitzname genügt nicht). Befindet sich diese Kreatur auf einer anderen Ebene als du, öffnet sich das Portal neben ihr und versetzt sie in das nächste freie Feld auf deiner Seite des Portals. Du erhältst keine besondere Macht über die Kreatur; sie handelt frei, wie die Spielleitung es für angemessen hält. Sie könnte gehen, dich angreifen oder dir helfen."
+  },
+  {
+    "id": "geas",
+    "name": "Geas",
+    "en": "Geas",
+    "grad": 5,
+    "schule": "verzauberung",
+    "klassen": [
+      "barde",
+      "kleriker",
+      "druide",
+      "paladin",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "1 Minute",
+    "zeitArt": "laenger",
+    "reichweite": {
+      "art": "ft",
+      "ft": 60
+    },
+    "ziele": 1,
+    "zielArt": "kreatur",
+    "rettungswurf": "we",
+    "schaden": [
+      {
+        "wuerfel": "5W10",
+        "art": "psychisch"
+      }
+    ],
+    "skalierung": {
+      "art": "grad",
+      "text": "Mit einem Zauberplatz des 7. oder 8. Grades beträgt die Wirkungsdauer 365 Tage. Mit einem Zauberplatz des 9. Grades hält der Zauber an, bis er durch einen der genannten Zauber beendet wird."
+    },
+    "konzentration": false,
+    "dauer": "30 Tage",
+    "komponenten": {
+      "v": true,
+      "g": false
+    },
+    "text": "Du erteilst einer Kreatur, die du in Reichweite sehen kannst, einen gesprochenen Befehl: Sie soll einen Dienst erfüllen oder eine Handlung oder Vorgehensweise unterlassen, wie du es bestimmst. Das Ziel muss einen Weisheitsrettungswurf bestehen, sonst hat es für die Wirkungsdauer den Zustand *Bezaubert*. Das Ziel besteht automatisch, wenn es deinen Befehl nicht verstehen kann.\n\nSolange die Kreatur bezaubert ist, erleidet sie 5W10 psychischen Schaden, wenn sie in einer Weise handelt, die deinem Befehl unmittelbar zuwiderläuft. Diesen Schaden erleidet sie höchstens einmal pro Tag.\n\nDu kannst jeden beliebigen Befehl erteilen, solange er nicht zu sicherem Tod führen würde. Erteilst du einen selbstmörderischen Befehl, endet der Zauber.\n\nDie Zauber *Fluch brechen*, *Mächtige Genesung* und *Wunsch* beenden diesen Zauber.\n\n**Mit einem höheren Zauberplatz:** Mit einem Zauberplatz des 7. oder 8. Grades beträgt die Wirkungsdauer 365 Tage. Mit einem Zauberplatz des 9. Grades hält der Zauber an, bis er durch einen der genannten Zauber beendet wird."
+  },
+  {
+    "id": "gentle-repose",
+    "name": "Sanfte Ruhe",
+    "en": "Gentle Repose",
+    "grad": 2,
+    "schule": "nekromantie",
+    "klassen": [
+      "kleriker",
+      "paladin",
+      "magier"
+    ],
+    "ritual": true,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "beruehrung"
+    },
+    "ziele": 1,
+    "zielArt": "gegenstand",
+    "konzentration": false,
+    "dauer": "10 Tage",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "2 Kupferstücke, die der Zauber verbraucht",
+      "verbraucht": true
+    },
+    "text": "Du berührst einen Leichnam oder andere sterbliche Überreste. Für die Wirkungsdauer ist das Ziel vor Verfall geschützt und kann nicht zum Untoten werden.\n\nDer Zauber verlängert außerdem faktisch die Frist, innerhalb derer das Ziel von den Toten zurückgeholt werden kann, denn Tage unter dem Einfluss dieses Zaubers zählen bei Zaubern wie *Tote erwecken* nicht zur Frist."
+  },
+  {
+    "id": "giant-insect",
+    "name": "Riesiges Ungeziefer",
+    "en": "Giant Insect",
+    "grad": 4,
+    "schule": "beschwoerung",
+    "klassen": [
+      "druide"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 60
+    },
+    "ziele": 1,
+    "zielArt": "punkt",
+    "konzentration": true,
+    "dauer": "bis zu 10 Minuten",
+    "komponenten": {
+      "v": true,
+      "g": true
+    },
+    "text": "Du beschwörst einen Riesentausendfüßler, eine Riesenspinne oder eine Riesenwespe (bei Wirken gewählt). Die Kreatur erscheint in einem freien Feld in Reichweite, das du sehen kannst, und verwendet den Werteblock **Riesiges Ungeziefer**. Die gewählte Form bestimmt einige Einzelheiten des Werteblocks. Die Kreatur verschwindet, wenn ihre TP auf 0 fallen oder wenn der Zauber endet.\n\nDie Kreatur ist ein Verbündeter von dir und deinen Verbündeten. Im Kampf teilt sie sich deinen Initiativewert, handelt aber direkt nach dir. Sie gehorcht deinen gesprochenen Befehlen (dafür musst du keine Aktion aufwenden). Gibst du keine, führt sie die Aktion Ausweichen aus und nutzt ihre Bewegung, um Gefahr zu meiden.\n\n**Mit einem höheren Zauberplatz:** Für den Grad des Zaubers im Werteblock gilt der Grad des Zauberplatzes.\n\n**Riesiges Ungeziefer**\n\n*Großes Tier, ohne Gesinnung*\n\n**RK** 11 + Grad des Zaubers · **TP** 30 + 10 je Grad des Zaubers über 4 · **Bewegungsrate** 40 ft, Klettern 40 ft, Fliegen 40 ft (nur Wespe)\n\n| ST | GE | KO | IN | WE | CH |\n|---|---|---|---|---|---|\n| 17 (+3) | 13 (+1) | 15 (+2) | 4 (−3) | 14 (+2) | 3 (−4) |\n\n**Rettungswürfe** wie die Attributsmodifikatoren · **Sinne** Dunkelsicht 60 ft, passive Wahrnehmung 12 · **Sprachen** versteht die Sprachen, die du kennst · **HG** keiner (Übungsbonus wie deiner)\n\n**Spinnenklettern:** Das Insekt kann schwierige Oberflächen, auch an Decken entlang, ohne Attributswurf erklimmen.\n\n**Mehrfachangriff:** Das Insekt führt eine Anzahl von Angriffen in Höhe des halben Grades dieses Zaubers aus (abgerundet).\n\n**Giftstich:** *Nahkampfangriffswurf:* Bonus gleich deinem Zauberangriffsbonus, Reichweite 10 ft. *Treffer:* 1W6 + 3 plus Grad des Zaubers Stichschaden plus 1W4 Giftschaden.\n\n**Netzgeschoss (nur Spinne):** *Fernkampfangriffswurf:* Bonus gleich deinem Zauberangriffsbonus, Reichweite 60 ft. *Treffer:* 1W10 + 3 plus Grad des Zaubers Wuchtschaden, und die Bewegungsrate des Ziels sinkt bis zum Beginn des nächsten Zuges des Insekts auf 0.\n\n**Giftiger Auswurf (nur Tausendfüßler, Bonusaktion):** *Konstitutionsrettungswurf:* dein Zauberrettungswurf-SG, eine Kreatur, die das Insekt innerhalb von 10 Fuß sehen kann. *Fehlschlag:* Das Ziel hat bis zum Beginn des nächsten Zuges des Insekts den Zustand *Vergiftet*."
+  },
+  {
+    "id": "glibness",
+    "name": "Zungenfertigkeit",
+    "en": "Glibness",
+    "grad": 8,
+    "schule": "verzauberung",
+    "klassen": [
+      "barde",
+      "hexenmeister"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "selbst"
+    },
+    "zielArt": "selbst",
+    "konzentration": false,
+    "dauer": "1 Stunde",
+    "komponenten": {
+      "v": true,
+      "g": false
+    },
+    "text": "Bis der Zauber endet, kannst du bei einem Charismawurf die gewürfelte Zahl durch eine 15 ersetzen. Außerdem zeigt Magie, die feststellen soll, ob du die Wahrheit sagst, unabhängig von deinen Worten an, dass du wahrhaftig bist."
+  },
+  {
+    "id": "globe-of-invulnerability",
+    "name": "Kugel der Unverwundbarkeit",
+    "en": "Globe of Invulnerability",
+    "grad": 6,
+    "schule": "bannmagie",
+    "klassen": [
+      "zauberer",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "selbst"
+    },
+    "flaeche": {
+      "form": "ausstrahlung",
+      "groesse": 10,
+      "ursprung": "selbst"
+    },
+    "zielArt": "selbst",
+    "skalierung": {
+      "art": "grad",
+      "text": "Die Barriere blockiert Zauber, deren Grad um 1 höher ist, für jeden Grad des Zauberplatzes über 6."
+    },
+    "konzentration": true,
+    "dauer": "bis zu 1 Minute",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "eine Glasperle"
+    },
+    "text": "Eine unbewegliche, schimmernde Barriere erscheint in einer 10-Fuß-Ausstrahlung, die von dir ausgeht, und bleibt für die Wirkungsdauer bestehen.\n\nJeder Zauber des 5. Grades oder niedriger, der von außerhalb der Barriere gewirkt wird, kann nichts innerhalb von ihr beeinflussen. Ein solcher Zauber kann Kreaturen und Gegenstände innerhalb der Barriere zwar als Ziel haben, hat aber keine Wirkung auf sie. Ebenso wird der Bereich innerhalb der Barriere aus den Wirkungsbereichen solcher Zauber ausgenommen.\n\n**Mit einem höheren Zauberplatz:** Die Barriere blockiert Zauber, deren Grad um 1 höher ist, für jeden Grad des Zauberplatzes über 6."
+  },
+  {
+    "id": "glyph-of-warding",
+    "name": "Schutzglyphe",
+    "en": "Glyph of Warding",
+    "grad": 3,
+    "schule": "bannmagie",
+    "klassen": [
+      "barde",
+      "kleriker",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "1 Stunde",
+    "zeitArt": "laenger",
+    "reichweite": {
+      "art": "beruehrung"
+    },
+    "flaeche": {
+      "form": "kugel",
+      "groesse": 20,
+      "ursprung": "punkt"
+    },
+    "zielArt": "punkt",
+    "rettungswurf": "ge",
+    "schaden": [
+      {
+        "wuerfel": "5W8",
+        "art": "saeure"
+      },
+      {
+        "wuerfel": "5W8",
+        "art": "kaelte"
+      },
+      {
+        "wuerfel": "5W8",
+        "art": "feuer"
+      },
+      {
+        "wuerfel": "5W8",
+        "art": "blitz"
+      },
+      {
+        "wuerfel": "5W8",
+        "art": "schall"
+      }
+    ],
+    "skalierung": {
+      "art": "grad",
+      "wuerfel": "1W8",
+      "text": "Der Schaden einer Explosionsrune steigt um 1W8 je Grad des Zauberplatzes über 3. Erschaffst du eine Zauberglyphe, kannst du jeden Zauber bis zum Grad des für *Schutzglyphe* verwendeten Zauberplatzes speichern."
+    },
+    "konzentration": false,
+    "dauer": "bis gebannt oder ausgelöst",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "Diamantstaub im Wert von mindestens 200 GM, den der Zauber verbraucht",
+      "kosten": 200,
+      "verbraucht": true
+    },
+    "text": "Du ritzt eine Glyphe, die später einen magischen Effekt entfesselt. Du ritzt sie entweder auf eine Oberfläche (etwa einen Tisch oder ein Stück Boden) oder in einen verschließbaren Gegenstand (etwa ein Buch oder eine Truhe), um die Glyphe zu verbergen. Die Glyphe kann eine Fläche von höchstens 10 Fuß Durchmesser bedecken. Wird die Oberfläche oder der Gegenstand mehr als 10 Fuß von dem Ort bewegt, an dem du den Zauber gewirkt hast, wird die Glyphe zerstört, und der Zauber endet, ohne ausgelöst zu werden.\n\nDie Glyphe ist kaum wahrnehmbar; sie zu bemerken erfordert einen erfolgreichen Weisheitswurf (Wahrnehmung) gegen deinen Zauberrettungswurf-SG.\n\nBeim Ritzen legst du den Auslöser fest und wählst, ob es eine Explosionsrune oder eine Zauberglyphe ist (siehe unten).\n\n**Auslöser festlegen:** Du bestimmst beim Wirken, was die Glyphe auslöst. Bei Glyphen auf einer Oberfläche sind typische Auslöser das Berühren oder Betreten der Glyphe, das Entfernen eines Gegenstands, der sie bedeckt, oder das Annähern bis auf eine bestimmte Entfernung. Bei Glyphen in einem Gegenstand sind typische Auslöser das Öffnen des Gegenstands oder das Erblicken der Glyphe. Sobald eine Glyphe ausgelöst wurde, endet der Zauber.\n\nDu kannst den Auslöser so verfeinern, dass nur Kreaturen bestimmter Typen ihn aktivieren (die Glyphe könnte zum Beispiel auf Aberrationen reagieren). Du kannst auch Bedingungen für Kreaturen festlegen, die die Glyphe nicht auslösen, etwa weil sie ein bestimmtes Passwort sagen.\n\n**Explosionsrune:** Wird die Glyphe ausgelöst, bricht sie in einer Kugel mit 20 Fuß Radius um die Glyphe in magische Energie aus. Jede Kreatur in der Fläche legt einen Geschicklichkeitsrettungswurf ab. Eine Kreatur erleidet bei einem Fehlschlag 5W8 Säure-, Kälte-, Feuer-, Blitz- oder Schallschaden (deine Wahl beim Erschaffen der Glyphe), bei einem Erfolg die Hälfte.\n\n**Zauberglyphe:** Du kannst einen vorbereiteten Zauber des 3. Grades oder niedriger in der Glyphe speichern, indem du ihn als Teil des Erschaffens der Glyphe wirkst. Der Zauber muss eine einzelne Kreatur oder eine Fläche als Ziel haben. Der gespeicherte Zauber hat bei dieser Art des Wirkens keine unmittelbare Wirkung.\n\nWird die Glyphe ausgelöst, tritt der gespeicherte Zauber in Kraft. Hat er ein Ziel, ist es die Kreatur, die die Glyphe ausgelöst hat. Wirkt er auf eine Fläche, ist sie auf diese Kreatur zentriert. Beschwört der Zauber feindselige Kreaturen oder erschafft schädliche Gegenstände oder Fallen, erscheinen sie so nah wie möglich beim Eindringling und greifen ihn an. Erfordert der Zauber Konzentration, hält er bis zum Ende seiner vollen Wirkungsdauer an.\n\n**Mit einem höheren Zauberplatz:** Der Schaden einer Explosionsrune steigt um 1W8 je Grad des Zauberplatzes über 3. Erschaffst du eine Zauberglyphe, kannst du jeden Zauber bis zum Grad des für *Schutzglyphe* verwendeten Zauberplatzes speichern."
+  },
+  {
+    "id": "goodberry",
+    "name": "Gute Beeren",
+    "en": "Goodberry",
+    "grad": 1,
+    "schule": "beschwoerung",
+    "klassen": [
+      "druide",
+      "waldlaeufer"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "selbst"
+    },
+    "zielArt": "selbst",
+    "heilung": "1",
+    "konzentration": false,
+    "dauer": "24 Stunden",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "ein Mistelzweig"
+    },
+    "text": "Zehn Beeren erscheinen in deiner Hand und sind für die Wirkungsdauer von Magie durchdrungen. Eine Kreatur kann eine Bonusaktion aufwenden, um eine Beere zu essen. Eine gegessene Beere stellt 1 TP wieder her und liefert genug Nahrung, um eine Kreatur einen Tag lang zu sättigen.\n\nNicht gegessene Beeren verschwinden, wenn der Zauber endet."
+  },
+  {
+    "id": "find-steed",
+    "name": "Ross finden",
+    "en": "Find Steed",
+    "grad": 2,
+    "schule": "beschwoerung",
+    "klassen": [
+      "paladin"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 30
+    },
+    "zielArt": "punkt",
+    "konzentration": false,
+    "dauer": "Sofort",
+    "komponenten": {
+      "v": true,
+      "g": true
+    },
+    "text": "Du rufst ein überirdisches Wesen herbei, das als treues Reittier in einem freien Feld deiner Wahl in Reichweite erscheint. Die Kreatur verwendet den Werteblock **Überweltliches Ross**. Hast du bereits ein Ross durch diesen Zauber, wird es durch das neue ersetzt.\n\nDas Ross gleicht einem großen, reitbaren Tier deiner Wahl, etwa einem Pferd, einem Kamel, einem Schreckenswolf oder einem Elch. Bei jedem Wirken des Zaubers wählst du den Kreaturentyp des Rosses (Himmlischer, Feenwesen oder Unhold), der einige Merkmale im Werteblock bestimmt.\n\n**Kampf:** Das Ross ist ein Verbündeter von dir und deinen Verbündeten. Im Kampf teilt es sich deinen Initiativewert und fungiert als kontrolliertes Reittier, solange du auf ihm reitest (wie in den Regeln für berittenen Kampf beschrieben). Hast du den Zustand *Kampfunfähig*, handelt das Ross direkt nach dir und unabhängig von dir und konzentriert sich darauf, dich zu beschützen.\n\n**Verschwinden des Rosses:** Das Ross verschwindet, wenn seine TP auf 0 fallen oder wenn du stirbst. Dabei lässt es alles zurück, was es trug oder bei sich hatte. Wirkst du den Zauber erneut, entscheidest du, ob du das verschwundene Ross oder ein anderes herbeirufst.\n\n**Mit einem höheren Zauberplatz:** Für den Grad des Zaubers im Werteblock gilt der Grad des Zauberplatzes.\n\n**Überweltliches Ross**\n\n*Großer Himmlischer, großes Feenwesen oder großer Unhold (deine Wahl), neutral*\n\n**RK** 10 + Grad des Zaubers · **TP** 5 + 10 je Grad des Zaubers (das Ross hat so viele Trefferwürfel [W10], wie der Grad des Zaubers beträgt) · **Bewegungsrate** 60 ft, Fliegen 60 ft (erfordert Zauber des 4. Grades oder höher)\n\n| ST | GE | KO | IN | WE | CH |\n|---|---|---|---|---|---|\n| 18 (+4) | 12 (+1) | 14 (+2) | 6 (−2) | 12 (+1) | 8 (−1) |\n\n**Rettungswürfe** wie die Attributsmodifikatoren · **Sinne** passive Wahrnehmung 11 · **Sprachen** Telepathie 1 Meile (funktioniert nur mit dir) · **HG** keiner (Übungsbonus wie deiner)\n\n**Lebensband:** Erhältst du durch einen Zauber des 1. Grades oder höher TP zurück, erhält das Ross dieselbe Anzahl TP zurück, wenn du dich höchstens 5 Fuß von ihm entfernt befindest.\n\n**Überweltlicher Schlag:** *Nahkampfangriffswurf:* Bonus gleich deinem Zauberangriffsbonus, Reichweite 5 ft. *Treffer:* 1W8 plus Grad des Zaubers gleißender (Himmlischer), psychischer (Feenwesen) oder nekrotischer (Unhold) Schaden.\n\n**Grauenvoller Blick (nur Unhold, Bonusaktion; Aufladung nach einer langen Rast):** *Weisheitsrettungswurf:* dein Zauberrettungswurf-SG, eine Kreatur innerhalb von 60 Fuß, die das Ross sehen kann. *Fehlschlag:* Das Ziel hat bis zum Ende deines nächsten Zuges den Zustand *Verängstigt*.\n\n**Feenschritt (nur Feenwesen, Bonusaktion; Aufladung nach einer langen Rast):** Das Ross teleportiert sich samt Reiter in ein freies Feld seiner Wahl in höchstens 60 Fuß Entfernung.\n\n**Heilende Berührung (nur Himmlischer, Bonusaktion; Aufladung nach einer langen Rast):** Eine Kreatur in höchstens 5 Fuß Entfernung vom Ross erhält TP in Höhe von 2W8 plus dem Grad des Zaubers zurück."
+  }
+]

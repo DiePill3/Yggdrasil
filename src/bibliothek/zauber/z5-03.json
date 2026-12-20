@@ -1,0 +1,316 @@
+[
+  {
+    "id": "move-earth",
+    "name": "Erde bewegen",
+    "en": "Move Earth",
+    "grad": 6,
+    "schule": "verwandlung",
+    "klassen": [
+      "druide",
+      "zauberer",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 120
+    },
+    "zielArt": "punkt",
+    "konzentration": true,
+    "dauer": "bis zu 2 Stunden",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "eine Miniaturschaufel"
+    },
+    "text": "Wähle ein Geländestück in Reichweite mit höchstens 40 Fuß Seitenlänge. Für die Wirkungsdauer kannst du Erde, Sand oder Lehm in diesem Bereich beliebig umformen. Du kannst die Höhe des Bereichs anheben oder senken, einen Graben ausheben oder auffüllen, eine Mauer errichten oder einebnen oder eine Säule formen. Das Ausmaß solcher Veränderungen darf die Hälfte der größten Abmessung des Bereichs nicht überschreiten. Wirkst du auf ein 40-Fuß-Quadrat, kannst du zum Beispiel eine bis zu 20 Fuß hohe Säule errichten, die Höhe des Quadrats um bis zu 20 Fuß anheben oder senken, einen bis zu 20 Fuß tiefen Graben ausheben und so weiter. Die Veränderungen sind nach 10 Minuten abgeschlossen. Da die Umformung des Geländes langsam geschieht, werden Kreaturen im Bereich durch die Bewegung des Bodens in der Regel weder gefangen noch verletzt.\n\nAm Ende jeder 10 Minuten, die du dich auf den Zauber konzentrierst, kannst du ein neues Geländestück in Reichweite wählen.\n\nDieser Zauber kann weder natürlichen Stein noch Steinbauten bewegen. Felsen und Bauwerke verschieben sich so, dass sie sich dem neuen Gelände anpassen. Würde deine Geländeformung ein Bauwerk instabil machen, kann es einstürzen.\n\nEbenso wirkt der Zauber nicht unmittelbar auf Pflanzenwuchs. Die bewegte Erde nimmt vorhandene Pflanzen mit."
+  },
+  {
+    "id": "nondetection",
+    "name": "Unauffindbarkeit",
+    "en": "Nondetection",
+    "grad": 3,
+    "schule": "bannmagie",
+    "klassen": [
+      "barde",
+      "waldlaeufer",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "beruehrung"
+    },
+    "ziele": 1,
+    "zielArt": "kreatur-oder-gegenstand",
+    "konzentration": false,
+    "dauer": "8 Stunden",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "eine Prise Diamantstaub im Wert von mindestens 25 GM, die der Zauber verbraucht",
+      "kosten": 25,
+      "verbraucht": true
+    },
+    "text": "Für die Wirkungsdauer verbirgst du ein Ziel, das du berührst, vor Zaubern der Erkenntnismagie. Das Ziel kann eine willige Kreatur sein oder ein Ort oder Gegenstand, der in keiner Richtung größer als 10 Fuß ist. Das Ziel kann nicht von Erkenntnismagie als Ziel gewählt und nicht durch magische Ausspähsensoren wahrgenommen werden."
+  },
+  {
+    "id": "pass-without-trace",
+    "name": "Spurloses Gehen",
+    "en": "Pass without Trace",
+    "grad": 2,
+    "schule": "bannmagie",
+    "klassen": [
+      "druide",
+      "waldlaeufer"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "selbst"
+    },
+    "flaeche": {
+      "form": "ausstrahlung",
+      "groesse": 30,
+      "ursprung": "selbst"
+    },
+    "zielArt": "selbst",
+    "konzentration": true,
+    "dauer": "bis zu 1 Stunde",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "Asche von verbranntem Mistelzweig"
+    },
+    "text": "Für die Wirkungsdauer strahlst du eine verhüllende Aura in einer 30-Fuß-Ausstrahlung ab, die von dir ausgeht. Solange ihr euch in der Aura befindet, erhalten du und jede Kreatur, die du wählst, einen Bonus von +10 auf Geschicklichkeitswürfe (Heimlichkeit) und hinterlasst keine Spuren."
+  },
+  {
+    "id": "passwall",
+    "name": "Passwand",
+    "en": "Passwall",
+    "grad": 5,
+    "schule": "verwandlung",
+    "klassen": [
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 30
+    },
+    "zielArt": "punkt",
+    "konzentration": false,
+    "dauer": "1 Stunde",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "eine Prise Sesamsamen"
+    },
+    "text": "An einem Punkt, den du in Reichweite sehen kannst, öffnet sich auf einer Oberfläche aus Holz, Putz oder Stein (etwa einer Wand, Decke oder einem Boden) ein Durchgang, der für die Wirkungsdauer bestehen bleibt. Du legst die Maße der Öffnung fest: bis zu 5 Fuß breit, 8 Fuß hoch und 20 Fuß tief. Der Durchgang macht das umgebende Bauwerk nicht instabil.\n\nVerschwindet die Öffnung, werden alle Kreaturen und Gegenstände, die sich noch im Durchgang befinden, sicher in den freien Bereich ausgestoßen, der der Oberfläche am nächsten liegt, auf die du den Zauber gewirkt hast."
+  },
+  {
+    "id": "phantasmal-force",
+    "name": "Phantastisches Trugbild",
+    "en": "Phantasmal Force",
+    "grad": 2,
+    "schule": "illusion",
+    "klassen": [
+      "barde",
+      "zauberer",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 60
+    },
+    "flaeche": {
+      "form": "wuerfel",
+      "groesse": 10,
+      "ursprung": "punkt"
+    },
+    "ziele": 1,
+    "zielArt": "kreatur",
+    "rettungswurf": "in",
+    "schaden": [
+      {
+        "wuerfel": "2W8",
+        "art": "psychisch"
+      }
+    ],
+    "konzentration": true,
+    "dauer": "bis zu 1 Minute",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "ein Stück Vlies"
+    },
+    "text": "Du versuchst, im Geist einer Kreatur, die du in Reichweite sehen kannst, eine Illusion zu erschaffen. Das Ziel legt einen Intelligenzrettungswurf ab. Bei einem Fehlschlag erschaffst du einen eingebildeten Gegenstand, eine eingebildete Kreatur oder eine andere Erscheinung, die nicht größer als ein 10-Fuß-Würfel ist und für die Wirkungsdauer nur das Ziel wahrnimmt. Das Trugbild umfasst Geräusche, Temperatur und andere Reize.\n\nDas Ziel kann die Aktion „Studieren“ ausführen, um das Trugbild mit einem Intelligenzwurf (Nachforschungen) gegen deinen Zauberrettungswurf-SG zu untersuchen. Gelingt der Wurf, erkennt das Ziel die Illusion, und der Zauber endet.\n\nSolange das Ziel unter dem Zauber steht, hält es das Trugbild für echt und erklärt sich unlogische Folgen der Wechselwirkung damit selbst. Tritt das Ziel zum Beispiel durch eine eingebildete Brücke und überlebt den Sturz, glaubt es, die Brücke sei da gewesen und etwas anderes habe den Sturz verursacht.\n\nEin betroffenes Ziel kann durch die Illusion sogar Schaden nehmen, wenn das Trugbild eine gefährliche Kreatur oder Gefahr darstellt. In jedem deiner Züge kann ein solches Trugbild dem Ziel 2W8 psychischen Schaden zufügen, wenn es sich im Bereich des Trugbilds oder höchstens 5 Fuß davon entfernt befindet. Das Ziel nimmt den Schaden als eine Art wahr, die zur Illusion passt."
+  },
+  {
+    "id": "phantasmal-killer",
+    "name": "Phantastischer Mörder",
+    "en": "Phantasmal Killer",
+    "grad": 4,
+    "schule": "illusion",
+    "klassen": [
+      "barde",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 120
+    },
+    "ziele": 1,
+    "zielArt": "kreatur",
+    "rettungswurf": "we",
+    "schaden": [
+      {
+        "wuerfel": "4W10",
+        "art": "psychisch"
+      }
+    ],
+    "skalierung": {
+      "art": "grad",
+      "wuerfel": "1W10",
+      "text": "Der Schaden steigt um 1W10 je Grad des Zauberplatzes über 4."
+    },
+    "konzentration": true,
+    "dauer": "bis zu 1 Minute",
+    "komponenten": {
+      "v": true,
+      "g": true
+    },
+    "text": "Du zapfst die Albträume einer Kreatur an, die du in Reichweite sehen kannst, und erschaffst eine Illusion ihrer tiefsten Ängste, die nur für diese Kreatur sichtbar ist. Das Ziel legt einen Weisheitsrettungswurf ab. Bei einem Fehlschlag erleidet es 4W10 psychischen Schaden und hat für die Wirkungsdauer Nachteil auf Attributswürfe und Angriffswürfe. Bei einem Erfolg erleidet das Ziel nur den halben Schaden, und der Zauber endet.\n\nFür die Wirkungsdauer legt das Ziel am Ende jedes seiner Züge einen Weisheitsrettungswurf ab. Bei einem Fehlschlag erleidet es den psychischen Schaden erneut. Bei einem Erfolg endet der Zauber.\n\n**Mit einem höheren Zauberplatz:** Der Schaden steigt um 1W10 je Grad des Zauberplatzes über 4."
+  },
+  {
+    "id": "phantom-steed",
+    "name": "Phantomross",
+    "en": "Phantom Steed",
+    "grad": 3,
+    "schule": "illusion",
+    "klassen": [
+      "magier"
+    ],
+    "ritual": true,
+    "zeit": "1 Minute",
+    "zeitArt": "laenger",
+    "reichweite": {
+      "art": "ft",
+      "ft": 30
+    },
+    "zielArt": "punkt",
+    "konzentration": false,
+    "dauer": "1 Stunde",
+    "komponenten": {
+      "v": true,
+      "g": true
+    },
+    "text": "Eine große, halbwirkliche, pferdeähnliche Kreatur erscheint auf dem Boden in einem freien Bereich deiner Wahl in Reichweite. Du bestimmst ihr Aussehen; sie ist mit Sattel, Gebiss und Zaumzeug ausgestattet. Jede vom Zauber erschaffene Ausrüstung verschwindet in einer Rauchwolke, wenn man sie mehr als 10 Fuß vom Ross wegträgt.\n\nFür die Wirkungsdauer können du oder eine Kreatur deiner Wahl das Ross reiten. Es verwendet den Werteblock des *Reitpferds* (siehe „Monster“), hat aber eine Bewegungsrate von 100 Fuß und kann in einer Stunde 13 Meilen zurücklegen. Wenn der Zauber endet, verblasst das Ross allmählich und gibt dem Reiter 1 Minute, um abzusteigen. Der Zauber endet vorzeitig, wenn das Ross Schaden erleidet."
+  },
+  {
+    "id": "planar-ally",
+    "name": "Planarer Verbündeter",
+    "en": "Planar Ally",
+    "grad": 6,
+    "schule": "beschwoerung",
+    "klassen": [
+      "kleriker"
+    ],
+    "ritual": false,
+    "zeit": "10 Minuten",
+    "zeitArt": "laenger",
+    "reichweite": {
+      "art": "ft",
+      "ft": 60
+    },
+    "zielArt": "punkt",
+    "konzentration": false,
+    "dauer": "Sofort",
+    "komponenten": {
+      "v": true,
+      "g": true
+    },
+    "text": "Du bittest ein jenseitiges Wesen um Hilfe. Das Wesen muss dir bekannt sein: ein Gott, ein Dämonenfürst oder ein anderes Wesen von kosmischer Macht. Dieses Wesen schickt dir einen ihm treuen Himmlischen, Elementar oder Unhold zu Hilfe, der in einem freien Bereich in Reichweite erscheint. Kennst du den Namen einer bestimmten Kreatur, kannst du ihn beim Wirken aussprechen, um diese Kreatur anzufordern, auch wenn du trotzdem eine andere erhalten kannst (Wahl der Spielleitung).\n\nWenn die Kreatur erscheint, ist sie zu keinem bestimmten Verhalten gezwungen. Du kannst sie bitten, gegen Bezahlung eine Dienstleistung zu erbringen, doch sie ist dazu nicht verpflichtet. Die erbetene Aufgabe kann einfach sein (etwa „Flieg uns über die Schlucht“ oder „Hilf uns, eine Schlacht zu schlagen“) oder aufwendig („Spioniere unsere Feinde aus“ oder „Beschütze uns bei unserem Vorstoß ins Verlies“). Du musst dich mit der Kreatur verständigen können, um über ihre Dienste zu verhandeln.\n\nDie Bezahlung kann verschiedene Formen annehmen. Ein Himmlischer verlangt vielleicht eine beträchtliche Spende an Gold oder magischen Gegenständen an einen verbündeten Tempel, ein Unhold dagegen ein lebendes Opfer oder ein Schatzgeschenk. Manche Kreaturen tauschen ihre Dienste gegen eine Queste, die du für sie unternimmst.\n\nEine Aufgabe, die sich in Minuten bemessen lässt, erfordert eine Bezahlung von 100 GM je Minute. Eine nach Stunden bemessene Aufgabe kostet 1.000 GM je Stunde, eine nach Tagen bemessene (bis zu 10 Tage) 10.000 GM je Tag. Die Spielleitung kann diese Bezahlung den Umständen anpassen, unter denen du den Zauber wirkst. Passt die Aufgabe zum Wesen der Kreatur, kann die Bezahlung halbiert werden oder ganz entfallen. Ungefährliche Aufgaben erfordern in der Regel nur die Hälfte der empfohlenen Bezahlung, besonders gefährliche dagegen ein größeres Geschenk. Aufgaben, die selbstmörderisch erscheinen, nehmen Kreaturen nur selten an.\n\nHat die Kreatur ihre Aufgabe erfüllt oder ist die vereinbarte Dienstzeit abgelaufen, kehrt sie in ihre Heimatebene zurück und erstattet dir, wenn möglich, vorher Bericht. Könnt ihr euch nicht auf einen Preis für ihre Dienste einigen, kehrt die Kreatur sofort in ihre Heimatebene zurück."
+  },
+  {
+    "id": "planar-binding",
+    "name": "Planare Bindung",
+    "en": "Planar Binding",
+    "grad": 5,
+    "schule": "bannmagie",
+    "klassen": [
+      "barde",
+      "kleriker",
+      "druide",
+      "hexenmeister",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "1 Stunde",
+    "zeitArt": "laenger",
+    "reichweite": {
+      "art": "ft",
+      "ft": 60
+    },
+    "ziele": 1,
+    "zielArt": "kreatur",
+    "rettungswurf": "ch",
+    "skalierung": {
+      "art": "grad",
+      "text": "Die Wirkungsdauer verlängert sich bei einem Zauberplatz des 6. Grades auf 10 Tage, des 7. Grades auf 30 Tage, des 8. Grades auf 180 Tage und des 9. Grades auf 366 Tage."
+    },
+    "konzentration": false,
+    "dauer": "24 Stunden",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "ein Juwel im Wert von mindestens 1.000 GM, das der Zauber verbraucht",
+      "kosten": 1000,
+      "verbraucht": true
+    },
+    "text": "Du versuchst, einen Himmlischen, Elementar, Feenwesen oder Unhold in deinen Dienst zu zwingen. Die Kreatur muss sich während des gesamten Wirkens in Reichweite befinden. (Üblicherweise wird die Kreatur zuvor in die Mitte der umgekehrten Fassung des Zaubers *Magischer Kreis* beschworen, um sie festzuhalten, während du diesen Zauber wirkst.) Sobald das Wirken abgeschlossen ist, muss dem Ziel ein Charismarettungswurf gelingen, sonst ist es für die Wirkungsdauer an deinen Dienst gebunden. Wurde die Kreatur durch einen anderen Zauber beschworen oder erschaffen, wird die Wirkungsdauer jenes Zaubers auf die Dauer dieses Zaubers verlängert.\n\nEine gebundene Kreatur muss deinen Befehlen nach bestem Vermögen folgen. Du kannst ihr befehlen, dich auf einem Abenteuer zu begleiten, einen Ort zu bewachen oder eine Nachricht zu überbringen. Ist die Kreatur feindselig, versucht sie, deine Befehle so zu verdrehen, dass sie ihre eigenen Ziele erreicht. Führt die Kreatur deine Befehle vollständig aus, bevor der Zauber endet, kommt sie zu dir, um dir davon zu berichten, falls du dich auf derselben Existenzebene befindest. Bist du auf einer anderen Ebene, kehrt sie an den Ort zurück, an dem du sie gebunden hast, und bleibt dort, bis der Zauber endet.\n\n**Mit einem höheren Zauberplatz:** Die Wirkungsdauer verlängert sich bei einem Zauberplatz des 6. Grades auf 10 Tage, des 7. Grades auf 30 Tage, des 8. Grades auf 180 Tage und des 9. Grades auf 366 Tage."
+  },
+  {
+    "id": "plane-shift",
+    "name": "Ebenenwechsel",
+    "en": "Plane Shift",
+    "grad": 7,
+    "schule": "beschwoerung",
+    "klassen": [
+      "kleriker",
+      "druide",
+      "zauberer",
+      "hexenmeister",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "beruehrung"
+    },
+    "ziele": 8,
+    "zielArt": "kreatur",
+    "konzentration": false,
+    "dauer": "Sofort",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "ein gegabelter Metallstab im Wert von mindestens 250 GM, der auf eine Existenzebene abgestimmt ist",
+      "kosten": 250
+    },
+    "text": "Du und bis zu acht willige Kreaturen, die sich im Kreis an den Händen halten, werdet auf eine andere Existenzebene versetzt. Du kannst ein Ziel allgemein benennen, etwa eine bestimmte Stadt auf der Ebene des Feuers oder einen Palast auf der zweiten Ebene der Neun Höllen, und erscheinst in oder nahe diesem Ziel, wie es die Spielleitung bestimmt.\n\nKennst du alternativ die Siegelfolge eines Teleportationskreises auf einer anderen Existenzebene, kann dich der Zauber zu diesem Kreis bringen. Ist der Teleportationskreis zu klein für alle versetzten Kreaturen, erscheinen sie in den nächsten freien Bereichen neben dem Kreis."
+  }
+]

@@ -1,0 +1,216 @@
+[
+  {
+    "id": "kobold-warrior", "name": "Kobold-Krieger", "en": "Kobold Warrior",
+    "typ": "drache", "groessen": ["klein"],
+    "groesse": "Klein", "kreaturtyp": "Drache", "gesinnung": "neutral",
+    "rk": 14, "rkText": "", "tp": 7, "tpFormel": "3W6 - 3", "bewegung": "30 ft", "initiative": 2,
+    "attribute": { "st": 7, "ge": 15, "ko": 9, "in": 8, "we": 7, "ch": 8 },
+    "rettungswuerfe": [], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "Gemeinsprache, Drakonisch", "hg": "1/8",
+    "merkmale": [
+      { "name": "Rudeltaktik", "text": "Der Kobold hat Vorteil auf einen Angriffswurf gegen eine Kreatur, wenn sich mindestens ein Verbündeter des Kobolds höchstens 5 Fuß von ihr entfernt befindet und dieser Verbündete nicht kampfunfähig ist." },
+      { "name": "Sonnenlichtempfindlichkeit", "text": "Im Sonnenlicht hat der Kobold Nachteil auf Attributswürfe und Angriffswürfe." }
+    ],
+    "aktionen": [
+      { "name": "Dolch", "text": "*Nah- oder Fernkampfangriffswurf:* +4, Reichweite 5 ft oder 20/60 ft. 4 (1W4 + 2) Stichschaden.",
+        "angriff": { "art": "nahfern", "bonus": 4, "reichweite": 5, "fern": 20, "fernMax": 60, "schaden": "4 (1W4 + 2) Stich" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "magmin", "name": "Magmin", "en": "Magmin",
+    "typ": "elementar", "groessen": ["klein"],
+    "groesse": "Klein", "kreaturtyp": "Elementar", "gesinnung": "chaotisch neutral",
+    "rk": 14, "rkText": "", "tp": 13, "tpFormel": "3W6 + 3", "bewegung": "30 ft", "initiative": 2,
+    "attribute": { "st": 7, "ge": 15, "ko": 12, "in": 8, "we": 11, "ch": 10 },
+    "rettungswuerfe": [], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "Feuer", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "Urtümlich (Ignan)", "hg": "1/2",
+    "merkmale": [
+      { "name": "Todesexplosion", "text": "Wenn der Magmin stirbt, explodiert er. *Geschicklichkeitsrettungswurf:* SG 11, jede Kreatur in einer 10-Fuß-Ausstrahlung, die vom Magmin ausgeht. *Fehlschlag:* 7 (2W6) Feuerschaden. *Erfolg:* halber Schaden." }
+    ],
+    "aktionen": [
+      { "name": "Berührung", "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. 7 (2W4 + 2) Feuerschaden. Ist das Ziel eine Kreatur oder ein brennbarer Gegenstand, der weder getragen noch gehalten wird, fängt es Feuer.",
+        "angriff": { "art": "nah", "bonus": 4, "reichweite": 5, "schaden": "7 (2W4 + 2) Feuer" } }
+    ],
+    "bonusaktionen": [
+      { "name": "Entflammtes Leuchten", "text": "Der Magmin entzündet sich selbst oder löscht seine Flammen. Solange er brennt, spendet er in einem Radius von 10 Fuß helles Licht und für weitere 10 Fuß dämmeriges Licht." }
+    ],
+    "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "minotaur-of-baphomet", "name": "Minotaurus des Baphomet", "en": "Minotaur of Baphomet",
+    "typ": "monstrositaet", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Monstrosität", "gesinnung": "chaotisch böse",
+    "rk": 14, "rkText": "", "tp": 85, "tpFormel": "10W10 + 30", "bewegung": "40 ft", "initiative": 0,
+    "attribute": { "st": 18, "ge": 11, "ko": 16, "in": 6, "we": 16, "ch": 9 },
+    "rettungswuerfe": [], "fertigkeiten": { "wahrnehmung": 2, "ueberleben": 2 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "Abyssisch", "hg": "3",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Abyssische Glefe", "text": "*Nahkampfangriffswurf:* +6, Reichweite 10 ft. 10 (1W12 + 4) Hiebschaden plus 10 (3W6) nekrotischer Schaden.",
+        "angriff": { "art": "nah", "bonus": 6, "reichweite": 10, "schaden": "10 (1W12 + 4) Hieb + 10 (3W6) nekrotisch" } },
+      { "name": "Aufspießen (Aufladung 5–6)", "text": "*Nahkampfangriffswurf:* +6, Reichweite 5 ft. 18 (4W6 + 4) Stichschaden. Ist das Ziel eine große oder kleinere Kreatur und hat sich der Minotaurus unmittelbar vor dem Treffer mindestens 10 Fuß geradlinig auf sie zubewegt, erleidet das Ziel zusätzlich 10 (3W6) Stichschaden und erhält den Zustand *Liegend*.",
+        "angriff": { "art": "nah", "bonus": 6, "reichweite": 5, "schaden": "18 (4W6 + 4) Stich" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "noble", "name": "Adeliger", "en": "Noble",
+    "typ": "humanoide", "groessen": ["mittelgross", "klein"],
+    "groesse": "Mittelgroß oder klein", "kreaturtyp": "Humanoide", "gesinnung": "neutral",
+    "rk": 15, "rkText": "", "tp": 9, "tpFormel": "2W8", "bewegung": "30 ft", "initiative": 1,
+    "attribute": { "st": 11, "ge": 12, "ko": 11, "in": 12, "we": 14, "ch": 16 },
+    "rettungswuerfe": [], "fertigkeiten": { "taeuschen": 1, "motiv": 1, "ueberzeugen": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "", "sprachen": "Gemeinsprache plus zwei weitere Sprachen", "hg": "1/8",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Rapier", "text": "*Nahkampfangriffswurf:* +3, Reichweite 5 ft. 5 (1W8 + 1) Stichschaden.",
+        "angriff": { "art": "nah", "bonus": 3, "reichweite": 5, "schaden": "5 (1W8 + 1) Stich" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "pegasus", "name": "Pegasus", "en": "Pegasus",
+    "typ": "himmlischer", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Himmlischer", "gesinnung": "chaotisch gut",
+    "rk": 12, "rkText": "", "tp": 59, "tpFormel": "7W10 + 21", "bewegung": "60 ft, Fliegen 90 ft", "initiative": 2,
+    "attribute": { "st": 18, "ge": 15, "ko": 16, "in": 10, "we": 15, "ch": 13 },
+    "rettungswuerfe": ["ge", "ko", "we", "ch"], "fertigkeiten": { "wahrnehmung": 2 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "", "sprachen": "versteht Celestisch, Gemeinsprache, Elfisch und Sylvanisch, kann aber nicht sprechen", "hg": "2",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Hufe", "text": "*Nahkampfangriffswurf:* +6, Reichweite 5 ft. 7 (1W6 + 4) Wuchtschaden plus 5 (2W4) gleißender Schaden.",
+        "angriff": { "art": "nah", "bonus": 6, "reichweite": 5, "schaden": "7 (1W6 + 4) Wucht + 5 (2W4) gleißend" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "priest-acolyte", "name": "Priester-Akolyth", "en": "Priest Acolyte",
+    "typ": "humanoide", "groessen": ["mittelgross", "klein"],
+    "groesse": "Mittelgroß oder klein", "kreaturtyp": "Humanoide (Kleriker)", "gesinnung": "neutral",
+    "rk": 13, "rkText": "", "tp": 11, "tpFormel": "2W8 + 2", "bewegung": "30 ft", "initiative": 0,
+    "attribute": { "st": 14, "ge": 10, "ko": 12, "in": 10, "we": 14, "ch": 11 },
+    "rettungswuerfe": [], "fertigkeiten": { "heilkunde": 1, "religion": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "", "sprachen": "Gemeinsprache", "hg": "1/4",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Streitkolben", "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. 5 (1W6 + 2) Wuchtschaden plus 2 (1W4) gleißender Schaden.",
+        "angriff": { "art": "nah", "bonus": 4, "reichweite": 5, "schaden": "5 (1W6 + 2) Wucht + 2 (1W4) gleißend" } },
+      { "name": "Gleißende Flamme", "text": "*Fernkampfangriffswurf:* +4, Reichweite 60 ft. 7 (2W6) gleißender Schaden.",
+        "angriff": { "art": "fern", "bonus": 4, "fern": 60, "schaden": "7 (2W6) gleißend" } },
+      { "name": "Zauberwirken", "text": "Der Priester wirkt einen der folgenden Zauber, mit Weisheit als Zauberattribut:\n**Beliebig oft:** *Licht*, *Thaumaturgie*" }
+    ],
+    "bonusaktionen": [
+      { "name": "Göttlicher Beistand (1/Tag)", "text": "Der Priester wirkt *Segnen*, *Heilendes Wort* oder *Heiligtum*, mit demselben Zauberattribut wie beim Zauberwirken." }
+    ],
+    "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "sea-hag", "name": "Meervettel", "en": "Sea Hag",
+    "typ": "feenwesen", "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Feenwesen", "gesinnung": "chaotisch böse",
+    "rk": 14, "rkText": "", "tp": 52, "tpFormel": "7W8 + 21", "bewegung": "30 ft, Schwimmen 40 ft", "initiative": 1,
+    "attribute": { "st": 16, "ge": 13, "ko": 16, "in": 12, "we": 12, "ch": 13 },
+    "rettungswuerfe": [], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "Gemeinsprache, Riesisch, Urtümlich (Aquan)", "hg": "2",
+    "merkmale": [
+      { "name": "Amphibisch", "text": "Die Vettel kann Luft und Wasser atmen." },
+      { "name": "Abscheuliches Äußeres", "text": "*Weisheitsrettungswurf:* SG 11, jedes Tier und jede Humanoide, die ihren Zug höchstens 30 Fuß von der Vettel entfernt beginnt und ihre wahre Gestalt sehen kann. *Fehlschlag:* Das Ziel erhält bis zum Beginn seines nächsten Zuges den Zustand *Verängstigt*. *Erfolg:* Das Ziel ist 24 Stunden lang immun gegen das Abscheuliche Äußere dieser Vettel." }
+    ],
+    "aktionen": [
+      { "name": "Klaue", "text": "*Nahkampfangriffswurf:* +5, Reichweite 5 ft. 10 (2W6 + 3) Hiebschaden.",
+        "angriff": { "art": "nah", "bonus": 5, "reichweite": 5, "schaden": "10 (2W6 + 3) Hieb" } },
+      { "name": "Todesblick (Aufladung 5–6)", "text": "*Weisheitsrettungswurf:* SG 11, eine verängstigte Kreatur, die die Vettel höchstens 30 Fuß entfernt sehen kann. *Fehlschlag:* Hat das Ziel 20 TP oder weniger, sinken seine TP auf 0. Andernfalls erleidet das Ziel 13 (3W8) psychischen Schaden." },
+      { "name": "Trügerisches Aussehen", "text": "Die Vettel wirkt *Selbstverkleidung*, mit Konstitution als Zauberattribut (Zauberrettungswurf-SG 13). Die Wirkungsdauer des Zaubers beträgt 24 Stunden.\n**Beliebig oft:** *Selbstverkleidung*" }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "spy", "name": "Spion", "en": "Spy",
+    "typ": "humanoide", "groessen": ["mittelgross", "klein"],
+    "groesse": "Mittelgroß oder klein", "kreaturtyp": "Humanoide", "gesinnung": "neutral",
+    "rk": 12, "rkText": "", "tp": 27, "tpFormel": "6W8", "bewegung": "30 ft, Klettern 30 ft", "initiative": 4,
+    "attribute": { "st": 10, "ge": 15, "ko": 10, "in": 12, "we": 14, "ch": 16 },
+    "rettungswuerfe": [], "fertigkeiten": { "taeuschen": 1, "motiv": 1, "nachforschungen": 2, "wahrnehmung": 2, "fingerfertigkeit": 1, "heimlichkeit": 2 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "", "sprachen": "Gemeinsprache plus eine weitere Sprache", "hg": "1",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Kurzschwert", "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. 5 (1W6 + 2) Stichschaden plus 7 (2W6) Giftschaden.",
+        "angriff": { "art": "nah", "bonus": 4, "reichweite": 5, "schaden": "5 (1W6 + 2) Stich + 7 (2W6) Gift" } },
+      { "name": "Handarmbrust", "text": "*Fernkampfangriffswurf:* +4, Reichweite 30/120 ft. 5 (1W6 + 2) Stichschaden plus 7 (2W6) Giftschaden.",
+        "angriff": { "art": "fern", "bonus": 4, "fern": 30, "fernMax": 120, "schaden": "5 (1W6 + 2) Stich + 7 (2W6) Gift" } }
+    ],
+    "bonusaktionen": [
+      { "name": "Raffinierte Aktion", "text": "Der Spion führt die Aktion Spurt, Rückzug oder Verstecken aus." }
+    ],
+    "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "swarm-of-crawling-claws", "name": "Schwarm kriechender Klauen", "en": "Swarm of Crawling Claws",
+    "typ": "untoter", "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Schwarm winziger Untoter", "gesinnung": "neutral böse",
+    "rk": 12, "rkText": "", "tp": 49, "tpFormel": "11W8", "bewegung": "30 ft, Klettern 30 ft", "initiative": 2,
+    "attribute": { "st": 14, "ge": 14, "ko": 11, "in": 5, "we": 10, "ch": 4 },
+    "rettungswuerfe": [], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "Hieb, Stich, Wucht", "immunitaeten": "nekrotisch, Gift", "zustandsimmunitaeten": "bezaubert, Erschöpfung, verängstigt, gepackt, kampfunfähig, gelähmt, versteinert, vergiftet, liegend, festgesetzt, betäubt",
+    "sinne": "Blindsicht 30 ft", "sprachen": "versteht Gemeinsprache, kann aber nicht sprechen", "hg": "3",
+    "merkmale": [
+      { "name": "Schwarm", "text": "Der Schwarm kann den Bereich einer anderen Kreatur betreten und umgekehrt, und er kann sich durch jede Öffnung bewegen, die für eine winzige Kreatur groß genug ist. Der Schwarm kann weder TP zurückerhalten noch temporäre TP bekommen." }
+    ],
+    "aktionen": [
+      { "name": "Schwarm greifender Hände", "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. 20 (4W8 + 2) nekrotischer Schaden, oder 11 (2W8 + 2) nekrotischer Schaden, wenn der Schwarm angeschlagen ist (höchstens halbe TP). Ist das Ziel eine mittelgroße oder kleinere Kreatur, erhält es den Zustand *Liegend*.",
+        "angriff": { "art": "nah", "bonus": 4, "reichweite": 5, "schaden": "20 (4W8 + 2) nekrotisch, 11 (2W8 + 2) nekrotisch wenn angeschlagen" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "unicorn", "name": "Einhorn", "en": "Unicorn",
+    "typ": "himmlischer", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Himmlischer", "gesinnung": "rechtschaffen gut",
+    "rk": 12, "rkText": "", "tp": 97, "tpFormel": "13W10 + 26", "bewegung": "50 ft", "initiative": 8,
+    "attribute": { "st": 18, "ge": 14, "ko": 15, "in": 11, "we": 17, "ch": 16 },
+    "rettungswuerfe": [], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "Gift", "zustandsimmunitaeten": "bezaubert, gelähmt, vergiftet",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "Celestisch, Elfisch, Sylvanisch; Telepathie 120 ft", "hg": "5",
+    "merkmale": [
+      { "name": "Legendäre Resistenz (3/Tag)", "text": "Schlägt dem Einhorn ein Rettungswurf fehl, kann es stattdessen entscheiden, dass er gelingt." },
+      { "name": "Magieresistenz", "text": "Das Einhorn hat Vorteil bei Rettungswürfen gegen Zauber und andere magische Effekte." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Das Einhorn führt einen Angriff mit Hufen und einen Angriff mit Gleißendem Horn aus." },
+      { "name": "Hufe", "text": "*Nahkampfangriffswurf:* +7, Reichweite 5 ft. 11 (2W6 + 4) Wuchtschaden.",
+        "angriff": { "art": "nah", "bonus": 7, "reichweite": 5, "schaden": "11 (2W6 + 4) Wucht" } },
+      { "name": "Gleißendes Horn", "text": "*Nahkampfangriffswurf:* +7, Reichweite 5 ft. 9 (1W10 + 4) gleißender Schaden.",
+        "angriff": { "art": "nah", "bonus": 7, "reichweite": 5, "schaden": "9 (1W10 + 4) gleißend" } },
+      { "name": "Zauberwirken", "text": "Das Einhorn wirkt einen der folgenden Zauber, ohne Zauberkomponenten, mit Charisma als Zauberattribut (Zauberrettungswurf-SG 14):\n**Beliebig oft:** *Gut und Böse entdecken*, *Druidenkunst*\n**Je 1/Tag:** *Gefühle beruhigen*, *Gut und Böse bannen*, *Verstricken*, *Spurloses Gehen*, *Wort der Rückkehr*" }
+    ],
+    "bonusaktionen": [
+      { "name": "Segen des Einhorns (3/Tag)", "text": "Das Einhorn berührt eine andere Kreatur mit seinem Horn und wirkt auf sie *Wunden heilen* oder *Schwache Genesung*, mit demselben Zauberattribut wie beim Zauberwirken." }
+    ],
+    "reaktionen": [],
+    "legendaerAnzahl": 3,
+    "legendaerText": "Legendäre Aktionen: 3. Direkt nach dem Zug einer anderen Kreatur kann das Einhorn eine Option ausgeben; zu Beginn seines Zuges hat es alle wieder.",
+    "legendaer": [
+      { "name": "Anstürmendes Horn", "text": "Das Einhorn bewegt sich bis zu seiner halben Bewegungsrate, ohne dadurch Gelegenheitsangriffe auszulösen, und führt einen Angriff mit Gleißendem Horn aus." },
+      { "name": "Schimmernder Schild", "text": "Das Einhorn wählt sich selbst oder eine Kreatur, die es sehen kann und die höchstens 60 Fuß entfernt ist. Das Ziel erhält 10 (3W6) temporäre TP, und seine RK steigt bis zum Ende des nächsten Zuges des Einhorns um 2. Das Einhorn kann diese Aktion erst zu Beginn seines nächsten Zuges wieder einsetzen." }
+    ],
+    "text": ""
+  }
+]

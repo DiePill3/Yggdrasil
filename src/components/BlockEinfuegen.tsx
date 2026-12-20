@@ -4,7 +4,7 @@ import type { ReactElement } from 'react';
 import type { Dokument } from '../types';
 import { DOK_ARTEN } from '../types';
 import type { HinweisStil } from '../bloecke';
-import { dokBlock, eingebetteteDoks, HINWEIS_STILE, hinweisBlock, medienBlock } from '../bloecke';
+import { dokBlock, eingebetteteDoks, HINWEIS_STILE, hinweisBlock, medienBlock, spoilerBlock } from '../bloecke';
 import { alsDataUrl, api } from '../api';
 import '../styles/arbeitsflaeche.css';
 import '../styles/bloecke.css';
@@ -20,7 +20,7 @@ interface Props {
   onFertig?: () => void;
 }
 
-type Dialog = null | 'dok' | 'medien';
+type Dialog = null | 'dok' | 'medien' | 'spoiler';
 
 // Hochladbare Formate – müssen zu BILD_TYPEN/MEDIEN_MIME in server/store.mjs und medienArt() in bloecke.ts passen
 const BILD_ENDUNGEN = ['png', 'jpg', 'jpeg', 'webp', 'gif'];
@@ -104,6 +104,14 @@ export default function BlockEinfuegen(p: Props) {
       <button type="button" className="chip" onClick={() => setDialog('medien')} title="Bild, Video oder Ton einfügen">
         🖼️ Medien
       </button>
+      <button
+        type="button"
+        className="chip"
+        onClick={() => setDialog('spoiler')}
+        title="Spoiler: Spieler sehen den Inhalt unscharf und decken ihn per Klick auf – keine Geheimhaltung"
+      >
+        🫣 Spoiler
+      </button>
       {(Object.keys(HINWEIS_STILE) as HinweisStil[]).map((s) => (
         <button
           type="button"
@@ -169,6 +177,58 @@ export default function BlockEinfuegen(p: Props) {
                   </small>
                 </button>
               ))}
+            </div>
+          </>,
+        )}
+
+      {dialog === 'spoiler' &&
+        hintergrund(
+          <>
+            <div className="dialog-kopf">
+              <h2>🫣 Spoiler einfügen</h2>
+              <button type="button" onClick={schliessen}>
+                ✕
+              </button>
+            </div>
+            <p>
+              Im Wiki und am Spieltisch erscheint der Inhalt unscharf. Wer ihn lesen will, klickt darauf – das deckt ihn nur im
+              eigenen Browser auf, nicht für die anderen.
+            </p>
+            <p className="blk-spoiler-warnung">
+              ⚠️ Ein Spoiler ist <strong>keine Geheimhaltung</strong>: Der Text wird an alle Spieler übertragen und lässt sich
+              aufdecken. Was Spieler nicht wissen dürfen, gehört in einen GM-Abschnitt (🔒) oder auf eine verborgene Karte.
+            </p>
+            <div className="blk-dialog-reihe">
+              <input
+                placeholder="Titel (optional), z. B. „Wer der Verräter ist“"
+                value={unterschrift}
+                autoFocus
+                onChange={(e) => setUnterschrift(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    p.onEinfuegen(spoilerBlock(unterschrift));
+                    schliessen();
+                  }
+                }}
+              />
+            </div>
+            <p className="leise">
+              Im Text sieht das so aus: <code>:::spoiler Titel</code> … <code>:::</code> – dazwischen normales Markdown, auch Bilder.
+            </p>
+            <div className="knoepfe">
+              <button
+                type="button"
+                className="primaer"
+                onClick={() => {
+                  p.onEinfuegen(spoilerBlock(unterschrift));
+                  schliessen();
+                }}
+              >
+                Einfügen
+              </button>
+              <button type="button" onClick={schliessen}>
+                Abbrechen
+              </button>
             </div>
           </>,
         )}

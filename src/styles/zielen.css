@@ -1,0 +1,46 @@
+/* Zielmodus der Gefechtskarte (P15) */
+.gk-w-zielen { cursor: crosshair; }
+
+.zm-panel {
+  position: absolute; top: 12px; left: 12px; z-index: 6;
+  width: 310px; max-width: calc(100% - 24px); max-height: calc(100% - 90px); overflow: auto; box-sizing: border-box;
+  background: var(--panel); border: 1px solid var(--akzent); border-radius: 10px; padding: 10px 12px;
+  display: flex; flex-direction: column; gap: 7px; box-shadow: 0 3px 14px #0004; font-size: .92em;
+}
+.zm-kopf { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.zm-kopf button { padding: 1px 7px; }
+.zm-zeile { display: flex; align-items: center; gap: 6px; }
+.zm-zeile select { flex: 1; min-width: 0; }
+.zm-leise { color: var(--leise); font-size: .9em; }
+.zm-hinweis { margin: 0; font-size: .85em; color: var(--leise); }
+.zm-warn { color: var(--akzent); }
+.zm-filter, .zm-panel .wf-art { display: flex; border: 1px solid var(--rand); border-radius: 8px; overflow: hidden; }
+.zm-filter button, .zm-panel .wf-art button { flex: 1; border: none; border-radius: 0; background: none; padding: 4px 0; font-size: .85em; color: var(--leise); }
+.zm-filter button + button, .zm-panel .wf-art button + button { border-left: 1px solid var(--rand); }
+.zm-filter button.aktiv, .zm-panel .wf-art button.aktiv { background: var(--akzent-hell); color: var(--akzent); font-weight: 600; }
+.zm-ziele { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.zm-chip { display: inline-flex; align-items: center; gap: 3px; padding: 1px 4px 1px 7px; border-radius: 10px; font-size: .82em; border: 1px solid; background: var(--bg); }
+.zm-chip.zm-freundlich { border-color: #3f8a4a; }
+.zm-chip.zm-neutral { border-color: #b89a2c; }
+.zm-chip.zm-feindlich { border-color: #c0392b; }
+.zm-chip-weg { border: none; background: none; padding: 0 3px; line-height: 1; color: var(--leise); }
+.zm-knoepfe { display: flex; gap: 6px; }
+.zm-knoepfe .primaer { flex: 1; }
+
+/* Auf der Karte */
+.zm-reichweite { fill: none; stroke: #8a4b2a; stroke-opacity: .7; }
+.zm-reichweite.zm-normal { stroke: #2f6f9e; stroke-opacity: .55; }
+.zm-wirker { fill: none; stroke: #8a4b2a; }
+.zm-ring { fill: none; }
+.zm-ring.zm-freundlich { stroke: #3f8a4a; }
+.zm-ring.zm-neutral { stroke: #c9a227; }
+.zm-ring.zm-feindlich { stroke: #c0392b; }
+.zm-ring.zm-gewaehlt, .zm-ring.zm-getroffen { filter: drop-shadow(0 0 4px #ffcf6a); }
+.zm-ring.zm-abgewaehlt { stroke-opacity: .6; }
+.zm-grau { fill: #6e6a66; fill-opacity: .55; stroke: none; }
+.zm-gesperrt { opacity: .55; }
+.zm-zahl-grund { fill: #8a4b2a; stroke: #fffdf6; stroke-width: 1.5; }
+.zm-zahl { fill: #fffdf6; font: 700 11px system-ui, sans-serif; }
+.zm-tipp { fill: #2b2620e6; }
+.zm-tipp.zm-tipp-aus { fill: #5a5550e6; }
+.zm-tipp-text { fill: #fffdf6; font: 11px system-ui, sans-serif; }

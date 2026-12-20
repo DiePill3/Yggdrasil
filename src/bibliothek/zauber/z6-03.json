@@ -1,0 +1,303 @@
+[
+  {
+    "id": "scrying",
+    "name": "Ausspähen",
+    "en": "Scrying",
+    "grad": 5,
+    "schule": "erkenntnis",
+    "klassen": [
+      "barde",
+      "kleriker",
+      "druide",
+      "hexenmeister",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "10 Minuten",
+    "zeitArt": "laenger",
+    "reichweite": {
+      "art": "selbst"
+    },
+    "zielArt": "kreatur",
+    "rettungswurf": "we",
+    "konzentration": true,
+    "dauer": "bis zu 10 Minuten",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "ein Fokus im Wert von mindestens 1.000 GM, etwa eine Kristallkugel, ein Spiegel oder ein mit Wasser gefülltes Becken",
+      "kosten": 1000
+    },
+    "text": "Du kannst eine Kreatur deiner Wahl sehen und hören, die sich auf derselben Existenzebene befindet wie du. Das Ziel legt einen Weisheitsrettungswurf ab, der je nach deiner Kenntnis des Ziels und deiner körperlichen Verbindung zu ihm modifiziert wird (siehe die Tabellen). Das Ziel weiß nicht, wogegen es würfelt, spürt aber ein Unbehagen.\n\n| Deine Kenntnis des Ziels … | Modifikator |\n|---|---|\n| aus zweiter Hand (du hast vom Ziel gehört) | +5 |\n| aus erster Hand (du bist dem Ziel begegnet) | +0 |\n| umfassend (du kennst das Ziel gut) | −5 |\n\n| Du besitzt vom Ziel … | Modifikator |\n|---|---|\n| ein Bild oder anderes Abbild | −2 |\n| ein Kleidungsstück oder anderen Besitz | −4 |\n| ein Körperteil, eine Haarlocke oder ein Stück Nagel | −10 |\n\nBei einem erfolgreichen Rettungswurf bleibt das Ziel unbeeinflusst, und du kannst den Zauber 24 Stunden lang nicht erneut auf es wirken.\n\nBei einem Fehlschlag erschafft der Zauber einen unsichtbaren, körperlosen Sensor in höchstens 10 Fuß Entfernung vom Ziel. Du kannst durch den Sensor sehen und hören, als wärst du selbst dort. Der Sensor bewegt sich mit dem Ziel und bleibt für die Wirkungsdauer innerhalb von 10 Fuß um es. Wer den Sensor sehen kann, erblickt eine leuchtende Kugel von der Größe deiner Faust.\n\nStatt einer Kreatur kannst du einen Ort zum Ziel nehmen, den du schon gesehen hast. Dann erscheint der Sensor dort und bewegt sich nicht."
+  },
+  {
+    "id": "searing-smite",
+    "name": "Sengendes Niederstrecken",
+    "en": "Searing Smite",
+    "grad": 1,
+    "schule": "hervorrufung",
+    "klassen": [
+      "paladin"
+    ],
+    "ritual": false,
+    "zeit": "Bonusaktion, die du unmittelbar nach einem Treffer mit einer Nahkampfwaffe oder einem Waffenlosen Schlag ausführst",
+    "zeitArt": "bonusaktion",
+    "reichweite": {
+      "art": "selbst"
+    },
+    "zielArt": "selbst",
+    "rettungswurf": "ko",
+    "schaden": [
+      {
+        "wuerfel": "1W6",
+        "art": "feuer"
+      }
+    ],
+    "skalierung": {
+      "art": "grad",
+      "wuerfel": "1W6",
+      "text": "Der gesamte Schaden steigt um 1W6 je Grad des Zauberplatzes über 1."
+    },
+    "konzentration": false,
+    "dauer": "1 Minute",
+    "komponenten": {
+      "v": true,
+      "g": false
+    },
+    "text": "Mit deinem Treffer erleidet das Ziel zusätzlich 1W6 Feuerschaden durch den Angriff. Zu Beginn jedes seiner Züge, bis der Zauber endet, erleidet das Ziel 1W6 Feuerschaden und legt dann einen Konstitutionsrettungswurf ab. Bei einem Fehlschlag wirkt der Zauber weiter, bei einem Erfolg endet er.\n\n**Mit einem höheren Zauberplatz:** Der gesamte Schaden steigt um 1W6 je Grad des Zauberplatzes über 1."
+  },
+  {
+    "id": "secret-chest",
+    "name": "Geheime Truhe",
+    "en": "Secret Chest",
+    "grad": 4,
+    "schule": "beschwoerung",
+    "klassen": [
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "beruehrung"
+    },
+    "zielArt": "gegenstand",
+    "konzentration": false,
+    "dauer": "bis gebannt",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "eine Truhe von 3 mal 2 mal 2 Fuß aus seltenen Materialien im Wert von mindestens 5.000 GM sowie eine winzige Nachbildung der Truhe aus denselben Materialien im Wert von mindestens 50 GM",
+      "kosten": 5050
+    },
+    "text": "Du verbirgst eine Truhe samt Inhalt auf der Ätherebene. Dazu musst du die Truhe und die winzige Nachbildung berühren, die als Materialkomponenten dienen. Die Truhe fasst bis zu 12 Kubikfuß nichtlebendes Material (3 mal 2 mal 2 Fuß).\n\nSolange die Truhe auf der Ätherebene liegt, kannst du die Aktion „Magie“ ausführen und die Nachbildung berühren, um die Truhe zurückzurufen. Sie erscheint auf einem freien Platz am Boden in höchstens 5 Fuß Entfernung von dir. Du kannst die Truhe wieder auf die Ätherebene schicken, indem du die Aktion „Magie“ ausführst und Truhe und Nachbildung berührst.\n\nNach 60 Tagen besteht am Ende jedes Tages eine kumulative Wahrscheinlichkeit von 5 Prozent, dass der Zauber endet. Er endet auch, wenn du ihn erneut wirkst oder die winzige Nachbildung zerstört wird. Endet der Zauber, während die große Truhe auf der Ätherebene liegt, bleibt sie dort, bis du oder jemand anderes sie findet."
+  },
+  {
+    "id": "see-invisibility",
+    "name": "Unsichtbares sehen",
+    "en": "See Invisibility",
+    "grad": 2,
+    "schule": "erkenntnis",
+    "klassen": [
+      "barde",
+      "zauberer",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "selbst"
+    },
+    "zielArt": "selbst",
+    "konzentration": false,
+    "dauer": "1 Stunde",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "eine Prise Talkum"
+    },
+    "text": "Für die Wirkungsdauer siehst du Kreaturen und Gegenstände mit dem Zustand *Unsichtbar*, als wären sie sichtbar, und du kannst in die Ätherebene blicken. Kreaturen und Gegenstände dort erscheinen geisterhaft."
+  },
+  {
+    "id": "seeming",
+    "name": "Anschein",
+    "en": "Seeming",
+    "grad": 5,
+    "schule": "illusion",
+    "klassen": [
+      "barde",
+      "zauberer",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 30
+    },
+    "zielArt": "kreatur",
+    "rettungswurf": "ch",
+    "konzentration": false,
+    "dauer": "8 Stunden",
+    "komponenten": {
+      "v": true,
+      "g": true
+    },
+    "text": "Du verleihst jeder Kreatur deiner Wahl, die du in Reichweite sehen kannst, ein illusorisches Aussehen. Ein unwilliges Ziel kann einen Charismarettungswurf ablegen; bei einem Erfolg bleibt es von dem Zauber unbeeinflusst.\n\nDu kannst allen Zielen dasselbe oder verschiedene Erscheinungsbilder geben. Der Zauber kann das Aussehen von Körper und Ausrüstung der Ziele verändern. Du kannst jede Kreatur einen Fuß größer oder kleiner sowie schwerer oder leichter erscheinen lassen. Das neue Aussehen muss die gleiche grundlegende Anordnung der Gliedmaßen haben wie das Ziel; im Übrigen bestimmst du den Umfang der Illusion frei. Sie hält für die gesamte Wirkungsdauer.\n\nDie Veränderungen halten einer körperlichen Untersuchung nicht stand. Fügst du einer Kreatur etwa einen Hut hinzu, greifen Gegenstände durch den Hut hindurch.\n\nEine Kreatur, die die Aktion „Studieren“ ausführt, um ein Ziel zu untersuchen, kann einen Intelligenzwurf (Nachforschungen) gegen deinen Zauberrettungswurf-SG ablegen. Gelingt er, bemerkt sie, dass das Ziel verkleidet ist."
+  },
+  {
+    "id": "sending",
+    "name": "Verständigung",
+    "en": "Sending",
+    "grad": 3,
+    "schule": "erkenntnis",
+    "klassen": [
+      "barde",
+      "kleriker",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "unbegrenzt"
+    },
+    "ziele": 1,
+    "zielArt": "kreatur",
+    "konzentration": false,
+    "dauer": "Sofort",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "ein Kupferdraht"
+    },
+    "text": "Du schickst eine kurze Nachricht von höchstens 25 Wörtern an eine Kreatur, der du begegnet bist oder die dir jemand beschrieben hat, der ihr begegnet ist. Das Ziel hört die Nachricht in seinem Geist, erkennt dich als Absender, wenn es dich kennt, und kann sofort auf gleiche Weise antworten. Der Zauber sorgt dafür, dass das Ziel den Sinn deiner Nachricht versteht.\n\nDu kannst die Nachricht über jede Entfernung und sogar auf andere Existenzebenen senden. Befindet sich das Ziel auf einer anderen Ebene als du, besteht eine Wahrscheinlichkeit von 5 Prozent, dass die Nachricht nicht ankommt. Du erfährst, wenn die Zustellung scheitert.\n\nNach Erhalt deiner Nachricht kann eine Kreatur 8 Stunden lang verhindern, dass du sie mit diesem Zauber erneut erreichst. Versuchst du in dieser Zeit eine weitere Nachricht zu senden, erfährst du, dass du blockiert bist, und der Zauber scheitert."
+  },
+  {
+    "id": "sequester",
+    "name": "Verwahren",
+    "en": "Sequester",
+    "grad": 7,
+    "schule": "verwandlung",
+    "klassen": [
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "beruehrung"
+    },
+    "ziele": 1,
+    "zielArt": "kreatur-oder-gegenstand",
+    "konzentration": false,
+    "dauer": "bis gebannt",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "Edelsteinstaub im Wert von mindestens 5.000 GM, den der Zauber verbraucht",
+      "kosten": 5000,
+      "verbraucht": true
+    },
+    "text": "Durch deine Berührung verwahrst du magisch einen Gegenstand oder eine willige Kreatur. Für die Wirkungsdauer hat das Ziel den Zustand *Unsichtbar*, kann nicht von Zaubern der Erkenntnismagie ins Ziel genommen, nicht magisch aufgespürt und nicht magisch aus der Ferne betrachtet werden.\n\nIst das Ziel eine Kreatur, fällt sie in einen Zustand angehaltenen Lebens: Sie hat den Zustand *Bewusstlos*, altert nicht und braucht weder Nahrung noch Wasser noch Luft.\n\nDu kannst eine Bedingung festlegen, bei der der Zauber vorzeitig endet. Sie kann beliebig sein, muss aber innerhalb von 1 Meile um das Ziel eintreten oder sichtbar sein, etwa „nach 1.000 Jahren“ oder „wenn die Tarraske erwacht“. Der Zauber endet außerdem, wenn das Ziel Schaden erleidet."
+  },
+  {
+    "id": "shapechange",
+    "name": "Gestaltwandel",
+    "en": "Shapechange",
+    "grad": 9,
+    "schule": "verwandlung",
+    "klassen": [
+      "druide",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "selbst"
+    },
+    "zielArt": "selbst",
+    "konzentration": true,
+    "dauer": "bis zu 1 Stunde",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "ein Jadereif im Wert von mindestens 1.500 GM",
+      "kosten": 1500
+    },
+    "text": "Du nimmst für die Wirkungsdauer die Gestalt einer anderen Kreatur an, oder bis du die Aktion „Magie“ ausführst, um in eine andere zulässige Gestalt zu wechseln. Die neue Gestalt muss die einer Kreatur sein, deren Herausforderungsgrad nicht höher ist als deine Stufe oder dein Herausforderungsgrad. Du musst eine Kreatur dieser Art schon gesehen haben, und sie darf kein Konstrukt und kein Untoter sein.\n\nWenn du den Zauber wirkst, erhältst du temporäre Trefferpunkte in Höhe der Trefferpunkte der ersten Gestalt, in die du dich verwandelst. Verbleiben beim Ende des Zaubers noch temporäre Trefferpunkte, verfallen sie.\n\nDeine Spielwerte werden durch den Werteblock der gewählten Gestalt ersetzt. Du behältst jedoch deinen Kreaturtyp, deine Gesinnung, deine Persönlichkeit, deine Intelligenz-, Weisheits- und Charismawerte, deine Trefferpunkte, deine Trefferwürfel, deine Übungen und deine Fähigkeit zu kommunizieren. Besitzt du das Merkmal Zauberwirken, behältst du auch dieses.\n\nBeim Gestaltwandel bestimmst du, ob deine Ausrüstung zu Boden fällt oder sich in Größe und Form der neuen Gestalt anpasst, solange du sie trägst."
+  },
+  {
+    "id": "shatter",
+    "name": "Zerspringen",
+    "en": "Shatter",
+    "grad": 2,
+    "schule": "hervorrufung",
+    "klassen": [
+      "barde",
+      "zauberer",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 60
+    },
+    "flaeche": {
+      "form": "kugel",
+      "groesse": 10,
+      "ursprung": "punkt"
+    },
+    "zielArt": "punkt",
+    "rettungswurf": "ko",
+    "schaden": [
+      {
+        "wuerfel": "3W8",
+        "art": "schall"
+      }
+    ],
+    "skalierung": {
+      "art": "grad",
+      "wuerfel": "1W8",
+      "text": "Der Schaden steigt um 1W8 je Grad des Zauberplatzes über 2."
+    },
+    "konzentration": false,
+    "dauer": "Sofort",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "ein Glimmersplitter"
+    },
+    "text": "An einem Punkt deiner Wahl in Reichweite bricht ein lauter Knall los. Jede Kreatur in einer Kugel mit 10 Fuß Radius um diesen Punkt legt einen Konstitutionsrettungswurf ab und erleidet bei einem Fehlschlag 3W8 Schallschaden, bei einem Erfolg die Hälfte. Ein Konstrukt hat auf diesen Rettungswurf Nachteil.\n\nEin nichtmagischer Gegenstand, der weder getragen noch gehalten wird, erleidet ebenfalls den Schaden, wenn er sich im Wirkungsbereich befindet.\n\n**Mit einem höheren Zauberplatz:** Der Schaden steigt um 1W8 je Grad des Zauberplatzes über 2."
+  },
+  {
+    "id": "shield",
+    "name": "Schild",
+    "en": "Shield",
+    "grad": 1,
+    "schule": "bannmagie",
+    "klassen": [
+      "zauberer",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Reaktion, die du ausführst, wenn ein Angriffswurf dich trifft oder der Zauber Magisches Geschoss dich ins Ziel nimmt",
+    "zeitArt": "reaktion",
+    "reichweite": {
+      "art": "selbst"
+    },
+    "zielArt": "selbst",
+    "konzentration": false,
+    "dauer": "1 Runde",
+    "komponenten": {
+      "v": true,
+      "g": true
+    },
+    "text": "Eine nicht wahrnehmbare Barriere aus magischer Energie schützt dich. Bis zum Beginn deines nächsten Zuges hast du einen Bonus von +5 auf die RK, auch gegen den auslösenden Angriff, und erleidest keinen Schaden durch *Magisches Geschoss*."
+  }
+]

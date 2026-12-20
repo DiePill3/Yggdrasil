@@ -13,6 +13,8 @@ export function useAutoSpeichern(
   titel: string,
   daten: unknown,
   onSpeichern: (d: Dokument) => Promise<void>,
+  /** Lesemodus am Spieltisch (N11): nie speichern */
+  aus = false,
 ): SpeicherStatus {
   const [status, setStatus] = useState<SpeicherStatus>('gespeichert');
   const zuletzt = useRef<string | null>(null);
@@ -31,6 +33,7 @@ export function useAutoSpeichern(
   );
 
   useEffect(() => {
+    if (aus) return;
     const stand = JSON.stringify([titel.trim(), daten]);
     if (zuletzt.current === null) zuletzt.current = stand;
     if (stand === zuletzt.current) {
@@ -53,7 +56,7 @@ export function useAutoSpeichern(
       }
     }, 700);
     return () => clearTimeout(t);
-  }, [daten, titel]);
+  }, [daten, titel, aus]);
 
   return status;
 }

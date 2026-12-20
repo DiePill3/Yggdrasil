@@ -1,0 +1,112 @@
+[
+  {
+    "id": "lich", "name": "Lich", "en": "Lich",
+    "typ": "untoter", "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Untoter (Magier)", "gesinnung": "neutral böse",
+    "rk": 20, "rkText": "", "tp": 315, "tpFormel": "42W8 + 126", "bewegung": "30 ft", "initiative": 17,
+    "attribute": { "st": 11, "ge": 16, "ko": 16, "in": 21, "we": 14, "ch": 16 },
+    "rettungswuerfe": ["ge", "ko", "in", "we"], "fertigkeiten": { "arkane": 2, "geschichte": 1, "motiv": 1, "wahrnehmung": 1 },
+    "anfaelligkeiten": "", "resistenzen": "Kälte, Blitz", "immunitaeten": "nekrotisch, Gift", "zustandsimmunitaeten": "bezaubert, Erschöpfung, verängstigt, gelähmt, vergiftet",
+    "sinne": "Wahrsicht 120 ft", "sprachen": "alle", "hg": "21",
+    "merkmale": [
+      { "name": "Legendäre Resistenz (4/Tag, im Hort 5/Tag)", "text": "Misslingt dem Lich ein Rettungswurf, kann er stattdessen einen Erfolg wählen." },
+      { "name": "Seelengefäß", "text": "Wird der Lich vernichtet und besitzt er ein Seelengefäß, bildet er sich nach 1W10 Tagen mit allen Trefferpunkten neu. Der neue Körper erscheint in einem freien Bereich in seinem Hort." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Lich führt drei Angriffe aus, wobei er Schauerlicher Ausbruch und Lähmende Berührung beliebig kombinieren kann." },
+      { "name": "Schauerlicher Ausbruch", "text": "*Nah- oder Fernkampfangriffswurf:* +12, Reichweite 5 ft oder 120 ft. *Treffer:* 31 (4W12 + 5) Energieschaden.",
+        "angriff": { "art": "nahfern", "bonus": 12, "reichweite": 5, "fern": 120, "fernMax": 120, "schaden": "31 (4W12 + 5) Energie" } },
+      { "name": "Lähmende Berührung", "text": "*Nahkampfangriffswurf:* +12, Reichweite 5 ft. *Treffer:* 15 (3W6 + 5) Kälteschaden, und das Ziel hat den Zustand *Gelähmt* bis zum Beginn des nächsten Zuges des Lichs.",
+        "angriff": { "art": "nah", "bonus": 12, "reichweite": 5, "schaden": "15 (3W6 + 5) Kälte" } },
+      { "name": "Zauberwirken", "text": "Der Lich wirkt einen der folgenden Zauber; Zauberattribut ist Intelligenz (Zauberrettungswurf-SG 20):\n**Beliebig oft:** *Magie entdecken*, *Gedanken wahrnehmen*, *Magie bannen*, *Feuerball*, *Unsichtbarkeit*, *Blitzstrahl*, *Magierhand*, *Taschenspielerei*\n**Je 2/Tag:** *Tote beleben*, *Dimensionstür*, *Ebenenwechsel*\n**Je 1/Tag:** *Kettenblitz*, *Finger des Todes*, *Machtwort Tod*, *Ausspähen*" }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [
+      { "name": "Schützende Magie", "text": "Der Lich wirkt als Reaktion auf den jeweiligen Auslöser *Gegenzauber* oder *Schild* und nutzt dabei dasselbe Zauberattribut wie beim Zauberwirken." }
+    ],
+    "legendaerAnzahl": 3,
+    "legendaerText": "Legendäre Aktionen: 3 (im Hort 4). Direkt nach dem Zug einer anderen Kreatur kann der Lich eine Option ausgeben; zu Beginn seines Zuges hat er alle wieder.",
+    "legendaer": [
+      { "name": "Todesteleport", "text": "Der Lich teleportiert sich bis zu 60 ft in einen freien Bereich, den er sehen kann. Jede Kreatur im Umkreis von 10 ft um den Bereich, den er verlassen hat, erleidet 11 (2W10) nekrotischen Schaden." },
+      { "name": "Leben stören", "text": "*Konstitutionsrettungswurf:* SG 20, jede Kreatur, die kein Untoter ist, in einer 20-Fuß-Ausstrahlung, die vom Lich ausgeht. *Fehlschlag:* 31 (9W6) nekrotischer Schaden. *Erfolg:* halber Schaden. *Fehlschlag oder Erfolg:* Bis zum Beginn seines nächsten Zuges kann der Lich diese Aktion nicht erneut ausführen." },
+      { "name": "Furchterregender Blick", "text": "Der Lich wirkt *Furcht* und nutzt dabei dasselbe Zauberattribut wie beim Zauberwirken. Bis zum Beginn seines nächsten Zuges kann er diese Aktion nicht erneut ausführen." }
+    ],
+    "text": ""
+  },
+  {
+    "id": "nalfeshnee", "name": "Nalfeshnee", "en": "Nalfeshnee",
+    "typ": "unhold", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Unhold (Dämon)", "gesinnung": "chaotisch böse",
+    "rk": 18, "rkText": "", "tp": 184, "tpFormel": "16W10 + 96", "bewegung": "20 ft, Fliegen 30 ft", "initiative": 5,
+    "attribute": { "st": 21, "ge": 10, "ko": 22, "in": 19, "we": 12, "ch": 15 },
+    "rettungswuerfe": ["ko", "in", "we", "ch"], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "Kälte, Feuer, Blitz", "immunitaeten": "Gift", "zustandsimmunitaeten": "verängstigt, vergiftet",
+    "sinne": "Wahrsicht 120 ft", "sprachen": "Abyssisch; Telepathie 120 ft", "hg": "13",
+    "merkmale": [
+      { "name": "Dämonische Wiederherstellung", "text": "Stirbt der Nalfeshnee außerhalb des Abyss, löst sich sein Körper in Ichor auf, und er erhält sofort einen neuen Körper: Er kehrt mit allen Trefferpunkten irgendwo im Abyss zurück." },
+      { "name": "Magieresistenz", "text": "Der Nalfeshnee hat Vorteil bei Rettungswürfen gegen Zauber und andere magische Effekte." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Nalfeshnee führt drei Angriffe mit Zerfleischen aus." },
+      { "name": "Zerfleischen", "text": "*Nahkampfangriffswurf:* +10, Reichweite 10 ft. *Treffer:* 16 (2W10 + 5) Hiebschaden plus 11 (2W10) Energieschaden.",
+        "angriff": { "art": "nah", "bonus": 10, "reichweite": 10, "schaden": "16 (2W10 + 5) Hieb + 11 (2W10) Energie" } },
+      { "name": "Teleportieren", "text": "Der Nalfeshnee teleportiert sich bis zu 120 ft in einen freien Bereich, den er sehen kann." }
+    ],
+    "bonusaktionen": [
+      { "name": "Schreckensnimbus (Aufladung 5–6)", "text": "*Weisheitsrettungswurf:* SG 15, jede Kreatur in einer 15-Fuß-Ausstrahlung, die vom Nalfeshnee ausgeht. *Fehlschlag:* 28 (8W6) psychischer Schaden, und das Ziel hat den Zustand *Verängstigt* für 1 Minute, bis es Schaden erleidet oder bis es seinen Zug beendet, ohne den Nalfeshnee in direkter Sichtlinie zu haben. *Erfolg:* Das Ziel ist 24 Stunden lang immun gegen den Schreckensnimbus dieses Nalfeshnee." }
+    ],
+    "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "pit-fiend", "name": "Grubenunhold", "en": "Pit Fiend",
+    "typ": "unhold", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Unhold (Teufel)", "gesinnung": "rechtschaffen böse",
+    "rk": 21, "rkText": "", "tp": 337, "tpFormel": "27W10 + 189", "bewegung": "30 ft, Fliegen 60 ft", "initiative": 14,
+    "attribute": { "st": 26, "ge": 14, "ko": 24, "in": 22, "we": 18, "ch": 24 },
+    "rettungswuerfe": ["ge", "we"], "fertigkeiten": { "wahrnehmung": 1, "ueberzeugen": 2 },
+    "anfaelligkeiten": "", "resistenzen": "Kälte", "immunitaeten": "Feuer, Gift", "zustandsimmunitaeten": "vergiftet",
+    "sinne": "Wahrsicht 120 ft", "sprachen": "Infernalisch; Telepathie 120 ft", "hg": "20",
+    "merkmale": [
+      { "name": "Teuflische Wiederherstellung", "text": "Stirbt der Grubenunhold außerhalb der Neun Höllen, verschwindet sein Körper in schwefligem Rauch, und er erhält sofort einen neuen Körper: Er kehrt mit allen Trefferpunkten irgendwo in den Neun Höllen zurück." },
+      { "name": "Furchtaura", "text": "Solange der Grubenunhold nicht den Zustand *Kampfunfähig* hat, geht von ihm eine Aura in einer 20-Fuß-Ausstrahlung aus.\n*Weisheitsrettungswurf:* SG 21, jeder Feind, der seinen Zug in der Aura beginnt. *Fehlschlag:* Das Ziel hat den Zustand *Verängstigt* bis zum Beginn seines nächsten Zuges. *Erfolg:* Das Ziel ist 24 Stunden lang immun gegen die Aura dieses Grubenunholds." },
+      { "name": "Legendäre Resistenz (4/Tag)", "text": "Misslingt dem Grubenunhold ein Rettungswurf, kann er stattdessen einen Erfolg wählen." },
+      { "name": "Magieresistenz", "text": "Der Grubenunhold hat Vorteil bei Rettungswürfen gegen Zauber und andere magische Effekte." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Grubenunhold führt einen Angriff mit Biss, zwei mit Teuflische Klaue und einen mit Feuriger Streitkolben aus." },
+      { "name": "Biss", "text": "*Nahkampfangriffswurf:* +14, Reichweite 10 ft. *Treffer:* 18 (3W6 + 8) Stichschaden. Ist das Ziel eine Kreatur, muss sie folgenden Rettungswurf ablegen:\n*Konstitutionsrettungswurf:* SG 21. *Fehlschlag:* Das Ziel hat den Zustand *Vergiftet*. Solange es vergiftet ist, kann das Ziel keine Trefferpunkte zurückgewinnen und erleidet zu Beginn jedes seiner Züge 21 (6W6) Giftschaden; am Ende jedes seiner Züge wiederholt es den Rettungswurf, und bei einem Erfolg endet der Effekt für das Ziel. Nach 1 Minute gelingt der Wurf automatisch.",
+        "angriff": { "art": "nah", "bonus": 14, "reichweite": 10, "schaden": "18 (3W6 + 8) Stich" } },
+      { "name": "Teuflische Klaue", "text": "*Nahkampfangriffswurf:* +14, Reichweite 10 ft. *Treffer:* 26 (4W8 + 8) nekrotischer Schaden.",
+        "angriff": { "art": "nah", "bonus": 14, "reichweite": 10, "schaden": "26 (4W8 + 8) nekrotisch" } },
+      { "name": "Feuriger Streitkolben", "text": "*Nahkampfangriffswurf:* +14, Reichweite 10 ft. *Treffer:* 22 (4W6 + 8) Energieschaden plus 21 (6W6) Feuerschaden.",
+        "angriff": { "art": "nah", "bonus": 14, "reichweite": 10, "schaden": "22 (4W6 + 8) Energie + 21 (6W6) Feuer" } },
+      { "name": "Höllenfeuer-Zauberwirken (Aufladung 4–6)", "text": "Der Grubenunhold wirkt zweimal *Feuerball* (Fassung des 5. Grades), ohne Materialkomponenten zu benötigen; Zauberattribut ist Charisma (Zauberrettungswurf-SG 21). Einen der beiden *Feuerbälle* kann er durch *Monster festhalten* (Fassung des 7. Grades) oder *Feuerwand* ersetzen." }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "rakshasa", "name": "Rakshasa", "en": "Rakshasa",
+    "typ": "unhold", "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Unhold", "gesinnung": "rechtschaffen böse",
+    "rk": 17, "rkText": "", "tp": 221, "tpFormel": "26W8 + 104", "bewegung": "40 ft", "initiative": 8,
+    "attribute": { "st": 14, "ge": 17, "ko": 18, "in": 13, "we": 16, "ch": 20 },
+    "rettungswuerfe": [], "fertigkeiten": { "taeuschen": 1, "motiv": 1, "wahrnehmung": 1 },
+    "anfaelligkeiten": "Stichschaden durch Waffen, die von Kreaturen unter dem Effekt des Zaubers *Segnen* geführt werden", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "bezaubert, verängstigt",
+    "sinne": "Wahrsicht 60 ft", "sprachen": "Gemeinsprache, Infernalisch", "hg": "13",
+    "merkmale": [
+      { "name": "Größere Magieresistenz", "text": "Der Rakshasa besteht Rettungswürfe gegen Zauber und andere magische Effekte automatisch, und Angriffswürfe von Zaubern gehen automatisch an ihm vorbei. Ohne seine Erlaubnis kann kein Zauber den Rakshasa aus der Ferne beobachten oder seine Gedanken, seinen Kreaturtyp oder seine Gesinnung erkennen." },
+      { "name": "Unholdische Wiederherstellung", "text": "Stirbt der Rakshasa außerhalb der Neun Höllen, wird sein Körper zu Ichor, und er erhält sofort einen neuen Körper: Er kehrt mit allen Trefferpunkten irgendwo in den Neun Höllen zurück." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Rakshasa führt drei Angriffe mit Verfluchte Berührung aus." },
+      { "name": "Verfluchte Berührung", "text": "*Nahkampfangriffswurf:* +10, Reichweite 5 ft. *Treffer:* 12 (2W6 + 5) Hiebschaden plus 19 (3W12) nekrotischer Schaden. Ist das Ziel eine Kreatur, ist sie verflucht. Solange der Fluch wirkt, zieht das Ziel keinen Nutzen aus dem Beenden einer kurzen oder langen Rast.",
+        "angriff": { "art": "nah", "bonus": 10, "reichweite": 5, "schaden": "12 (2W6 + 5) Hieb + 19 (3W12) nekrotisch" } },
+      { "name": "Unheilvoller Befehl (Aufladung 5–6)", "text": "*Weisheitsrettungswurf:* SG 18, jeder Feind in einer 30-Fuß-Ausstrahlung, die vom Rakshasa ausgeht. *Fehlschlag:* 28 (8W6) psychischer Schaden, und das Ziel hat die Zustände *Verängstigt* und *Kampfunfähig* bis zum Beginn des nächsten Zuges des Rakshasa." },
+      { "name": "Zauberwirken", "text": "Der Rakshasa wirkt einen der folgenden Zauber, ohne Materialkomponenten zu benötigen; Zauberattribut ist Charisma (Zauberrettungswurf-SG 18):\n**Beliebig oft:** *Magie entdecken*, *Gedanken wahrnehmen*, *Selbstverkleidung*, *Magierhand*, *Kleine Illusion*\n**Je 1/Tag:** *Fliegen*, *Unsichtbarkeit*, *Großes Trugbild*, *Ebenenwechsel*" }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  }
+]

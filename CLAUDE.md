@@ -7,6 +7,7 @@ Lokales Worldbuilding-Werkzeug mit offenem Quellcode (Vorbild: vvd.world), Lizen
 - `npm run dev` – Server + Vite-Middleware auf http://127.0.0.1:5178 (Server-Änderungen brauchen Neustart, Frontend lädt heiß nach).
 - `npx tsc --noEmit -p .` – Typprüfung · `npm run build` – Typprüfung + Build nach `dist/`.
 - `npm run import -- <datei.md> <Welt> [--ersetzen]` – Markdown-Import.
+- `npm run import:obsidian -- <vault-ordner> <Welt> [--ersetzen]` – Obsidian-Import.
 
 ## Aufbau
 - `server/index.mjs` – HTTP-Routen `/api/welten/:w/{cards,ordner,dokumente,bilder,vorlagen}`.
@@ -18,6 +19,9 @@ Lokales Worldbuilding-Werkzeug mit offenem Quellcode (Vorbild: vvd.world), Lizen
 - `src/components/` – CardView, CardEditor, Sidebar, Dialoge, Beziehungsbaum (+ BaumEinrichten).
 - `src/baum.ts` – Datenmodell Beziehungsbaum, Vorlagen, Auto-Anordnen, `bezuegeFuerKarte`.
 - `src/vorlagen.ts`, `src/abschnitte.ts`, `src/links.ts` – Kartenvorlagen, `## `-Abschnitte, `[[Wikilinks]]`.
+- `src/sicht.ts` – Sicht der Spielfiguren auf der Gefechtskarte (Licht, Dunkelsicht, Wände); Prüffälle `npm run pruefen:sicht`.
+- `src/sichtbarkeit.mjs` (+ `.d.mts`) – Sichtbarkeitsregeln (verborgen, GM-Abschnitte, „nur DM“, Schwärzen) für Browser und Server; nur hier ändern.
+- `src/wurfkarte.mjs` (+ `.d.mts`) – 5e-Regeln der Wurfkarten (Angriff, Krit, Rettungswurf, Schaden mit Resistenzen, Rechte) für Browser und Server; Prüffälle `npm run pruefen:wurfkarten`.
 - `src/bloecke.ts` + `components/Bloecke.tsx`, `DokVorschau.tsx`, `BlockEinfuegen.tsx` – Blöcke im Kartentext
   (`{{dok:…}}`, `{{medien:…}}`, `:::notiz … :::`). Neues Werkzeug → auch eine Vorschau in `DokVorschau.tsx` ergänzen.
 - `docs/BAUPLAN.md` – Funktionsliste mit Status und Reihenfolge der Ausbaustufen.

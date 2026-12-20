@@ -10,18 +10,33 @@
     "build": "tsc --noEmit && vite build",
     "start": "node server/index.mjs",
     "import": "node scripts/import-markdown.mjs",
-    "passwort": "node server/zugang.mjs"
+    "import:obsidian": "node scripts/import-obsidian.mjs",
+    "passwort": "node server/zugang.mjs",
+    "pruefen:hex": "node scripts/hex-pruefen.mjs",
+    "pruefen:sicht": "node scripts/sicht-pruefen.mjs",
+    "pruefen:hoehe": "node scripts/hoehenfeld-pruefen.mjs",
+    "pruefen:bibliothek": "node scripts/bibliothek-pruefen.mjs",
+    "pruefen:kampf": "node scripts/kampf-pruefen.mjs",
+    "pruefen:marken": "node scripts/marken-pruefen.mjs",
+    "pruefen:flaechen": "node scripts/flaechen-pruefen.mjs",
+    "pruefen:versionen": "node scripts/versionen-pruefen.mjs",
+    "pruefen:zufall": "node scripts/zufall-pruefen.mjs",
+    "pruefen:ton": "node scripts/ton-pruefen.mjs",
+    "pruefen:wurfkarten": "node scripts/wurfkarten-pruefen.mjs",
+    "pruefen:zielen": "node scripts/zielen-pruefen.mjs"
   },
   "dependencies": {
     "dompurify": "^3.5.1",
     "marked": "^18.4.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "three": "^0.187.0",
     "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^6.3.1",
     "typescript": "^7.0.2",
     "vite": "^8.4.2"

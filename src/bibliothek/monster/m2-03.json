@@ -1,0 +1,139 @@
+[
+  {
+    "id": "medusa", "name": "Medusa", "en": "Medusa",
+    "typ": "monstrositaet", "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Monstrosität", "gesinnung": "rechtschaffen böse",
+    "rk": 15, "rkText": "", "tp": 127, "tpFormel": "17W8 + 51", "bewegung": "30 ft", "initiative": 6,
+    "attribute": { "st": 10, "ge": 17, "ko": 16, "in": 12, "we": 13, "ch": 15 },
+    "rettungswuerfe": ["we"], "fertigkeiten": { "taeuschen": 1, "wahrnehmung": 1, "heimlichkeit": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 150 ft", "sprachen": "Gemeinsprache und eine weitere Sprache", "hg": "6",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Die Medusa führt zwei Klauenangriffe und einen Schlangenhaar-Angriff aus, oder sie führt drei Giftstrahl-Angriffe aus." },
+      { "name": "Klaue", "text": "*Nahkampfangriffswurf:* +6, Reichweite 5 ft. *Treffer:* 10 (2W6 + 3) Hiebschaden.",
+        "angriff": { "art": "nah", "bonus": 6, "reichweite": 5, "schaden": "10 (2W6 + 3) Hieb" } },
+      { "name": "Schlangenhaar", "text": "*Nahkampfangriffswurf:* +6, Reichweite 5 ft. *Treffer:* 5 (1W4 + 3) Stichschaden plus 14 (4W6) Giftschaden.",
+        "angriff": { "art": "nah", "bonus": 6, "reichweite": 5, "schaden": "5 (1W4 + 3) Stich + 14 (4W6) Gift" } },
+      { "name": "Giftstrahl", "text": "*Fernkampfangriffswurf:* +5, Reichweite 150 ft. *Treffer:* 11 (2W8 + 2) Giftschaden.",
+        "angriff": { "art": "fern", "bonus": 5, "fern": 150, "schaden": "11 (2W8 + 2) Gift" } }
+    ],
+    "bonusaktionen": [
+      { "name": "Versteinernder Blick (Aufladung 5–6)", "text": "*Konstitutionsrettungswurf:* SG 13, jede Kreatur in einem 30-Fuß-Kegel. Sieht die Medusa ihr Spiegelbild im Kegel, muss sie selbst diesen Rettungswurf ablegen. *Erster Fehlschlag:* Das Ziel hat den Zustand *Festgesetzt* und wiederholt den Rettungswurf am Ende seines nächsten Zuges, falls es noch festgesetzt ist; bei einem Erfolg endet der Effekt. *Zweiter Fehlschlag:* Das Ziel hat stattdessen den Zustand *Versteinert*." }
+    ],
+    "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "pirate-captain", "name": "Piratenkapitän", "en": "Pirate Captain",
+    "typ": "humanoide", "groessen": ["mittelgross", "klein"],
+    "groesse": "Mittelgroß oder klein", "kreaturtyp": "Humanoide", "gesinnung": "neutral",
+    "rk": 17, "rkText": "", "tp": 84, "tpFormel": "13W8 + 26", "bewegung": "30 ft", "initiative": 7,
+    "attribute": { "st": 10, "ge": 18, "ko": 14, "in": 10, "we": 14, "ch": 17 },
+    "rettungswuerfe": ["st", "ge", "we", "ch"], "fertigkeiten": { "akrobatik": 1, "wahrnehmung": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "", "sprachen": "Gemeinsprache und eine weitere Sprache", "hg": "6",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Pirat führt drei Angriffe aus, wahlweise mit Rapier oder Pistole in beliebiger Kombination." },
+      { "name": "Rapier", "text": "*Nahkampfangriffswurf:* +7, Reichweite 5 ft. *Treffer:* 13 (2W8 + 4) Stichschaden, und der Pirat hat Vorteil auf den nächsten Angriffswurf, den er bis zum Ende dieses Zuges ausführt.",
+        "angriff": { "art": "nah", "bonus": 7, "reichweite": 5, "schaden": "13 (2W8 + 4) Stich" } },
+      { "name": "Pistole", "text": "*Fernkampfangriffswurf:* +7, Reichweite 30/90 ft. *Treffer:* 15 (2W10 + 4) Stichschaden.",
+        "angriff": { "art": "fern", "bonus": 7, "fern": 30, "fernMax": 90, "schaden": "15 (2W10 + 4) Stich" } }
+    ],
+    "bonusaktionen": [
+      { "name": "Charme des Kapitäns", "text": "*Weisheitsrettungswurf:* SG 14, eine Kreatur, die der Pirat in 30 Fuß Entfernung sehen kann. *Fehlschlag:* Das Ziel hat bis zum Beginn des nächsten Zuges des Piraten den Zustand *Bezaubert*." }
+    ],
+    "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "sahuagin-warrior", "name": "Sahuagin-Krieger", "en": "Sahuagin Warrior",
+    "typ": "unhold", "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Unhold", "gesinnung": "rechtschaffen böse",
+    "rk": 12, "rkText": "", "tp": 22, "tpFormel": "4W8 + 4", "bewegung": "30 ft, Schwimmen 40 ft", "initiative": 0,
+    "attribute": { "st": 13, "ge": 11, "ko": 12, "in": 12, "we": 13, "ch": 9 },
+    "rettungswuerfe": [], "fertigkeiten": { "wahrnehmung": 2 },
+    "anfaelligkeiten": "", "resistenzen": "Säure, Kälte", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 120 ft", "sprachen": "Sahuagin", "hg": "1/2",
+    "merkmale": [
+      { "name": "Blutrausch", "text": "Der Sahuagin hat Vorteil auf Angriffswürfe gegen jede Kreatur, die nicht mehr alle ihre Trefferpunkte hat." },
+      { "name": "Eingeschränkte Amphibie", "text": "Der Sahuagin kann Luft und Wasser atmen, muss sich aber mindestens alle 4 Stunden einmal untertauchen, um außerhalb des Wassers nicht zu ersticken." },
+      { "name": "Haitelepathie", "text": "Der Sahuagin kann Haie in 120 Fuß Umkreis mittels einer besonderen Telepathie magisch beherrschen." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Sahuagin führt zwei Klauenangriffe aus." },
+      { "name": "Klaue", "text": "*Nahkampfangriffswurf:* +3, Reichweite 5 ft. *Treffer:* 4 (1W6 + 1) Hiebschaden.",
+        "angriff": { "art": "nah", "bonus": 3, "reichweite": 5, "schaden": "4 (1W6 + 1) Hieb" } }
+    ],
+    "bonusaktionen": [
+      { "name": "Angriff aus dem Wasser", "text": "Der Sahuagin schwimmt bis zu seiner Schwimmbewegungsrate geradewegs auf einen Feind zu, den er sehen kann." }
+    ],
+    "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "shield-guardian", "name": "Schildwächter", "en": "Shield Guardian",
+    "typ": "konstrukt", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Konstrukt", "gesinnung": "ohne Gesinnung",
+    "rk": 17, "rkText": "", "tp": 142, "tpFormel": "15W10 + 60", "bewegung": "30 ft", "initiative": -1,
+    "attribute": { "st": 18, "ge": 8, "ko": 18, "in": 7, "we": 10, "ch": 3 },
+    "rettungswuerfe": [], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "Gift", "zustandsimmunitaeten": "bezaubert, Erschöpfung, verängstigt, gelähmt, versteinert, vergiftet",
+    "sinne": "Blindsicht 10 ft, Dunkelsicht 60 ft", "sprachen": "versteht Befehle in jeder Sprache, kann aber nicht sprechen", "hg": "7",
+    "merkmale": [
+      { "name": "Gebunden", "text": "Der Wächter ist magisch an ein Amulett gebunden. Solange Wächter und Amulett auf derselben Existenzebene sind, kann der Träger des Amuletts den Wächter telepathisch zu sich rufen, und der Wächter kennt Entfernung und Richtung zum Amulett. Befindet sich der Wächter höchstens 60 Fuß vom Träger entfernt, geht die Hälfte des Schadens, den der Träger erleidet (aufgerundet), auf den Wächter über." },
+      { "name": "Regeneration", "text": "Der Wächter erhält zu Beginn jedes seiner Züge 10 Trefferpunkte zurück, solange er mindestens 1 Trefferpunkt hat." },
+      { "name": "Zauberspeicher", "text": "Ein Zauberwirker, der das Amulett des Wächters trägt, kann den Wächter einen Zauber des 4. Grades oder niedriger speichern lassen. Dazu muss der Träger den Zauber auf den Wächter wirken, während er sich höchstens 5 Fuß von ihm entfernt befindet. Der Zauber hat keine Wirkung, wird aber im Wächter gespeichert. Ein bereits gespeicherter Zauber geht verloren, sobald ein neuer gespeichert wird. Der Wächter kann den gespeicherten Zauber mit allen vom ursprünglichen Zauberwirker festgelegten Parametern wirken, ohne Zauberkomponenten und mit dem Zauberattribut des Zauberwirkers; danach ist der Zauber verbraucht." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Wächter führt zwei Faustangriffe aus." },
+      { "name": "Faust", "text": "*Nahkampfangriffswurf:* +7, Reichweite 10 ft. *Treffer:* 11 (2W6 + 4) Wuchtschaden plus 7 (2W6) Energieschaden.",
+        "angriff": { "art": "nah", "bonus": 7, "reichweite": 10, "schaden": "11 (2W6 + 4) Wucht + 7 (2W6) Energie" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "stone-giant", "name": "Steinriese", "en": "Stone Giant",
+    "typ": "riese", "groessen": ["riesig"],
+    "groesse": "Riesig", "kreaturtyp": "Riese", "gesinnung": "neutral",
+    "rk": 17, "rkText": "", "tp": 126, "tpFormel": "11W12 + 55", "bewegung": "40 ft", "initiative": 5,
+    "attribute": { "st": 23, "ge": 15, "ko": 20, "in": 10, "we": 12, "ch": 9 },
+    "rettungswuerfe": ["ge", "ko", "we"], "fertigkeiten": { "athletik": 2, "wahrnehmung": 1, "heimlichkeit": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "Riesisch", "hg": "7",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Riese führt zwei Angriffe aus, wahlweise mit Steinkeule oder Felsbrocken in beliebiger Kombination." },
+      { "name": "Steinkeule", "text": "*Nahkampfangriffswurf:* +9, Reichweite 15 ft. *Treffer:* 22 (3W10 + 6) Wuchtschaden.",
+        "angriff": { "art": "nah", "bonus": 9, "reichweite": 15, "schaden": "22 (3W10 + 6) Wucht" } },
+      { "name": "Felsbrocken", "text": "*Fernkampfangriffswurf:* +9, Reichweite 60/240 ft. *Treffer:* 15 (2W8 + 6) Wuchtschaden. Ist das Ziel eine große oder kleinere Kreatur, hat es den Zustand *Liegend*.",
+        "angriff": { "art": "fern", "bonus": 9, "fern": 60, "fernMax": 240, "schaden": "15 (2W8 + 6) Wucht" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "tough-boss", "name": "Schläger-Anführer", "en": "Tough Boss",
+    "typ": "humanoide", "groessen": ["mittelgross", "klein"],
+    "groesse": "Mittelgroß oder klein", "kreaturtyp": "Humanoide", "gesinnung": "neutral",
+    "rk": 16, "rkText": "", "tp": 82, "tpFormel": "11W8 + 33", "bewegung": "30 ft", "initiative": 2,
+    "attribute": { "st": 17, "ge": 14, "ko": 16, "in": 11, "we": 10, "ch": 11 },
+    "rettungswuerfe": ["st", "ko", "ch"], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "", "sprachen": "Gemeinsprache und eine weitere Sprache", "hg": "4",
+    "merkmale": [
+      { "name": "Rudeltaktik", "text": "Der Schläger hat Vorteil auf einen Angriffswurf gegen eine Kreatur, wenn sich mindestens ein Verbündeter des Schlägers höchstens 5 Fuß von ihr entfernt befindet und dieser Verbündete nicht den Zustand *Kampfunfähig* hat." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Schläger führt zwei Angriffe aus, wahlweise mit Kriegshammer oder Schwerer Armbrust in beliebiger Kombination." },
+      { "name": "Kriegshammer", "text": "*Nahkampfangriffswurf:* +5, Reichweite 5 ft. *Treffer:* 12 (2W8 + 3) Wuchtschaden. Ist das Ziel eine große oder kleinere Kreatur, stößt der Schläger es bis zu 10 Fuß geradewegs von sich weg.",
+        "angriff": { "art": "nah", "bonus": 5, "reichweite": 5, "schaden": "12 (2W8 + 3) Wucht" } },
+      { "name": "Schwere Armbrust", "text": "*Fernkampfangriffswurf:* +4, Reichweite 100/400 ft. *Treffer:* 13 (2W10 + 2) Stichschaden.",
+        "angriff": { "art": "fern", "bonus": 4, "fern": 100, "fernMax": 400, "schaden": "13 (2W10 + 2) Stich" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  }
+]

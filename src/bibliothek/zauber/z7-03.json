@@ -1,0 +1,332 @@
+[
+  {
+    "id": "tree-stride",
+    "name": "Baumschreiten",
+    "en": "Tree Stride",
+    "grad": 5,
+    "schule": "beschwoerung",
+    "klassen": [
+      "druide",
+      "waldlaeufer"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "selbst"
+    },
+    "zielArt": "selbst",
+    "konzentration": true,
+    "dauer": "bis zu 1 Minute",
+    "komponenten": {
+      "v": true,
+      "g": true
+    },
+    "text": "Du erhältst die Fähigkeit, in einen Baum zu treten und aus dem Inneren eines anderen Baumes derselben Art innerhalb von 500 Fuß wieder hervorzukommen. Beide Bäume müssen lebendig und mindestens so groß wie du sein. Um in einen Baum zu treten, musst du 5 Fuß Bewegung aufwenden. Du weißt augenblicklich, wo alle anderen Bäume derselben Art im Umkreis von 500 Fuß stehen, und kannst als Teil der Bewegung, mit der du den Baum betrittst, entweder in einen dieser Bäume übergehen oder den Baum verlassen, in dem du dich befindest. Du erscheinst an einer Stelle deiner Wahl bis zu 5 Fuß vom Zielbaum entfernt und verbrauchst dafür weitere 5 Fuß Bewegung. Hast du keine Bewegung mehr, erscheinst du bis zu 5 Fuß von dem Baum entfernt, den du betreten hast.\n\nDiese Fortbewegung kannst du in jedem deiner Züge nur einmal einsetzen. Jeden Zug musst du außerhalb eines Baumes beenden."
+  },
+  {
+    "id": "true-polymorph",
+    "name": "Wahre Verwandlung",
+    "en": "True Polymorph",
+    "grad": 9,
+    "schule": "verwandlung",
+    "klassen": [
+      "barde",
+      "hexenmeister",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 30
+    },
+    "ziele": 1,
+    "zielArt": "kreatur-oder-gegenstand",
+    "rettungswurf": "we",
+    "konzentration": true,
+    "dauer": "bis zu 1 Stunde",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "ein Tropfen Quecksilber, ein Klecks Gummiarabikum und ein Rauchfaden"
+    },
+    "text": "Wähle eine Kreatur oder einen nichtmagischen Gegenstand in Reichweite, den du sehen kannst. Die Kreatur nimmt die Gestalt einer anderen Kreatur oder eines nichtmagischen Gegenstands an, oder der Gegenstand nimmt die Gestalt einer Kreatur an (er darf dabei weder getragen noch gehalten werden). Die Verwandlung hält für die Wirkungsdauer an oder bis das Ziel stirbt oder zerstört wird; behältst du die Konzentration aber die volle Wirkungsdauer aufrecht, hält sie an, bis sie gebannt wird.\n\nEine unwillige Kreatur kann einen Weisheitsrettungswurf ablegen; gelingt er, wird sie vom Zauber nicht betroffen.\n\n**Kreatur in Kreatur.** Verwandelst du eine Kreatur in eine andere Art von Kreatur, kann die neue Gestalt jede Art sein, die du wählst und deren Herausforderungsgrad höchstens dem Herausforderungsgrad oder der Stufe des Ziels entspricht. Die Spielwerte des Ziels werden durch den Werteblock der neuen Gestalt ersetzt, doch es behält seine TP, Trefferwürfel, Gesinnung und Persönlichkeit.\n\nDas Ziel erhält temporäre TP in Höhe der TP der neuen Gestalt. Verbleibende temporäre TP verfallen, wenn der Zauber endet.\n\nDie Handlungen des Ziels sind durch die Anatomie der neuen Gestalt begrenzt; es kann weder sprechen noch zaubern.\n\nDie Ausrüstung des Ziels verschmilzt mit der neuen Gestalt. Die Kreatur kann diese Ausrüstung weder benutzen noch anderweitig davon profitieren.\n\n**Gegenstand in Kreatur.** Du kannst einen Gegenstand in jede Art von Kreatur verwandeln, solange die Kreatur nicht größer als der Gegenstand ist und einen Herausforderungsgrad von höchstens 9 hat. Die Kreatur ist dir und deinen Verbündeten freundlich gesinnt. Im Kampf handelt sie unmittelbar nach dir und gehorcht deinen Befehlen.\n\nDauert der Zauber länger als eine Stunde, kontrollierst du die Kreatur nicht mehr. Sie kann dir freundlich gesinnt bleiben, je nachdem, wie du sie behandelt hast.\n\n**Kreatur in Gegenstand.** Verwandelst du eine Kreatur in einen Gegenstand, nimmt sie samt allem, was sie trägt oder am Körper hat, diese Form an, solange der Gegenstand nicht größer als die Kreatur ist. Die Werte der Kreatur werden zu denen des Gegenstands, und sie erinnert sich nicht an die Zeit in dieser Form, sobald der Zauber endet und sie wieder normal wird."
+  },
+  {
+    "id": "true-resurrection",
+    "name": "Wahre Auferstehung",
+    "en": "True Resurrection",
+    "grad": 9,
+    "schule": "nekromantie",
+    "klassen": [
+      "kleriker",
+      "druide"
+    ],
+    "ritual": false,
+    "zeit": "1 Stunde",
+    "zeitArt": "laenger",
+    "reichweite": {
+      "art": "beruehrung"
+    },
+    "ziele": 1,
+    "zielArt": "kreatur",
+    "konzentration": false,
+    "dauer": "Sofort",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "Diamanten im Wert von mindestens 25.000 GM, die der Zauber verbraucht",
+      "kosten": 25000,
+      "verbraucht": true
+    },
+    "text": "Du berührst eine Kreatur, die seit höchstens 200 Jahren tot ist und aus beliebigem Grund außer Altersschwäche gestorben ist. Die Kreatur kehrt mit allen ihren TP ins Leben zurück.\n\nDer Zauber schließt alle Wunden, neutralisiert jedes Gift, heilt alle magischen Seuchen und hebt alle Flüche auf, die die Kreatur bei ihrem Tod belegten. Er ersetzt beschädigte oder fehlende Organe und Gliedmaßen. War die Kreatur ein Untoter, wird sie in ihre nicht untote Gestalt zurückversetzt.\n\nDer Zauber kann einen neuen Körper schaffen, wenn der ursprüngliche nicht mehr existiert; dazu musst du den Namen der Kreatur aussprechen. Die Kreatur erscheint dann in einem freien Bereich deiner Wahl bis zu 10 Fuß von dir entfernt."
+  },
+  {
+    "id": "true-seeing",
+    "name": "Wahrer Blick",
+    "en": "True Seeing",
+    "grad": 6,
+    "schule": "erkenntnis",
+    "klassen": [
+      "barde",
+      "kleriker",
+      "zauberer",
+      "hexenmeister",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "beruehrung"
+    },
+    "ziele": 1,
+    "zielArt": "kreatur",
+    "konzentration": false,
+    "dauer": "1 Stunde",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "Pilzpulver im Wert von mindestens 25 GM, das der Zauber verbraucht",
+      "kosten": 25,
+      "verbraucht": true
+    },
+    "text": "Die bereitwillige Kreatur, die du berührst, hat für die Wirkungsdauer Wahrsicht mit einer Reichweite von 120 Fuß."
+  },
+  {
+    "id": "true-strike",
+    "name": "Wahrer Schlag",
+    "en": "True Strike",
+    "grad": 0,
+    "schule": "erkenntnis",
+    "klassen": [
+      "barde",
+      "zauberer",
+      "hexenmeister",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "selbst"
+    },
+    "zielArt": "selbst",
+    "skalierung": {
+      "art": "stufe",
+      "wuerfel": "1W6",
+      "text": "Unabhängig davon, ob du gleißenden Schaden oder die normale Schadensart der Waffe verursachst, richtet der Angriff zusätzlich gleißenden Schaden an, sobald du die Stufen 5 (1W6), 11 (2W6) und 17 (3W6) erreichst."
+    },
+    "konzentration": false,
+    "dauer": "Sofort",
+    "komponenten": {
+      "v": false,
+      "g": true,
+      "m": "eine Waffe, mit der du geübt bist und die mindestens 1 KM wert ist"
+    },
+    "text": "Von einem Blitz magischer Eingebung geleitet, führst du einen Angriff mit der Waffe aus, die du beim Wirken des Zaubers verwendest. Für Angriffs- und Schadenswurf nutzt der Angriff dein Zauberattribut statt Stärke oder Geschicklichkeit. Verursacht der Angriff Schaden, kann es gleißender Schaden oder die normale Schadensart der Waffe sein (deine Wahl).\n\n**Zaubertrick-Verbesserung:** Unabhängig davon, ob du gleißenden Schaden oder die normale Schadensart der Waffe verursachst, richtet der Angriff zusätzlich gleißenden Schaden an, sobald du die Stufen 5 (1W6), 11 (2W6) und 17 (3W6) erreichst."
+  },
+  {
+    "id": "tsunami",
+    "name": "Tsunami",
+    "en": "Tsunami",
+    "grad": 8,
+    "schule": "beschwoerung",
+    "klassen": [
+      "druide"
+    ],
+    "ritual": false,
+    "zeit": "1 Minute",
+    "zeitArt": "laenger",
+    "reichweite": {
+      "art": "meilen",
+      "meilen": 1
+    },
+    "zielArt": "punkt",
+    "rettungswurf": "st",
+    "schaden": [
+      {
+        "wuerfel": "6W10",
+        "art": "wucht"
+      }
+    ],
+    "konzentration": true,
+    "dauer": "bis zu 6 Runden",
+    "komponenten": {
+      "v": true,
+      "g": true
+    },
+    "text": "An einem Punkt deiner Wahl in Reichweite entsteht eine Wasserwand. Sie kann bis zu 300 Fuß lang, 300 Fuß hoch und 50 Fuß dick sein und bleibt für die Wirkungsdauer bestehen.\n\nWenn die Wand erscheint, legt jede Kreatur in ihrem Bereich einen Stärkerettungswurf ab und erleidet bei einem Fehlschlag 6W10 Wuchtschaden, bei einem Erfolg die Hälfte.\n\nZu Beginn jedes deiner Züge, nachdem die Wand erschienen ist, bewegt sie sich samt allen Kreaturen darin 50 Fuß von dir weg. Jede riesige oder kleinere Kreatur in der Wand oder auf deren Feld die Wand sich bewegt, muss einen Stärkerettungswurf bestehen, sonst erleidet sie 5W10 Wuchtschaden. Eine Kreatur kann diesen Schaden nur einmal pro Runde erleiden. Am Ende des Zuges sinkt die Höhe der Wand um 50 Fuß, und der Schaden, den sie in späteren Runden verursacht, sinkt um 1W10. Erreicht die Wand eine Höhe von 0 Fuß, endet der Zauber.\n\nEine in der Wand gefangene Kreatur kann sich schwimmend fortbewegen. Wegen der Kraft der Welle muss sie dazu aber einen Stärkewurf (Athletik) gegen deinen Zauberrettungswurf-SG bestehen, um sich überhaupt zu bewegen; scheitert sie, kann sie sich nicht bewegen. Verlässt eine Kreatur die Wand, fällt sie zu Boden."
+  },
+  {
+    "id": "unseen-servant",
+    "name": "Unsichtbarer Diener",
+    "en": "Unseen Servant",
+    "grad": 1,
+    "schule": "beschwoerung",
+    "klassen": [
+      "barde",
+      "hexenmeister",
+      "magier"
+    ],
+    "ritual": true,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 60
+    },
+    "zielArt": "punkt",
+    "konzentration": false,
+    "dauer": "1 Stunde",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "ein Stück Schnur und ein Stück Holz"
+    },
+    "text": "Dieser Zauber erschafft eine unsichtbare, willenlose, formlose Kraft von mittlerer Größe, die auf deinen Befehl einfache Aufgaben erledigt, bis der Zauber endet. Der Diener erscheint an einer freien Stelle am Boden in Reichweite. Er hat RK 10, 1 TP und Stärke 2 und kann nicht angreifen. Sinken seine TP auf 0, endet der Zauber.\n\nEinmal in jedem deiner Züge kannst du ihm als Bonusaktion gedanklich befehlen, sich bis zu 15 Fuß zu bewegen und mit einem Gegenstand zu interagieren. Der Diener kann einfache Aufgaben erledigen, die ein Mensch bewältigen könnte, etwa Dinge holen, putzen, flicken, Kleider falten, Feuer entzünden, Essen auftragen und Getränke einschenken. Hast du den Befehl gegeben, führt er die Aufgabe nach besten Kräften aus, bis sie erledigt ist, und wartet dann auf den nächsten Befehl.\n\nBefiehlst du ihm eine Aufgabe, die ihn mehr als 60 Fuß von dir wegführen würde, endet der Zauber."
+  },
+  {
+    "id": "vampiric-touch",
+    "name": "Vampirgriff",
+    "en": "Vampiric Touch",
+    "grad": 3,
+    "schule": "nekromantie",
+    "klassen": [
+      "zauberer",
+      "hexenmeister",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "selbst"
+    },
+    "ziele": 1,
+    "zielArt": "kreatur",
+    "angriff": "nah",
+    "schaden": [
+      {
+        "wuerfel": "3W6",
+        "art": "nekrotisch"
+      }
+    ],
+    "skalierung": {
+      "art": "grad",
+      "wuerfel": "1W6",
+      "text": "Der Schaden steigt um 1W6 je Grad des Zauberplatzes über 3."
+    },
+    "konzentration": true,
+    "dauer": "bis zu 1 Minute",
+    "komponenten": {
+      "v": true,
+      "g": true
+    },
+    "text": "Die Berührung deiner von Schatten umhüllten Hand kann anderen die Lebenskraft entziehen, um deine Wunden zu heilen. Führe einen Nahkampf-Zauberangriff gegen eine Kreatur in deiner Reichweite aus. Bei einem Treffer erleidet das Ziel 3W6 nekrotischen Schaden, und du erhältst TP in Höhe der Hälfte des verursachten nekrotischen Schadens zurück.\n\nBis der Zauber endet, kannst du den Angriff in jedem deiner Züge mit der Aktion „Magie“ wiederholen, gegen dasselbe oder ein anderes Ziel.\n\n**Mit einem höheren Zauberplatz:** Der Schaden steigt um 1W6 je Grad des Zauberplatzes über 3."
+  },
+  {
+    "id": "vicious-mockery",
+    "name": "Bösartiger Spott",
+    "en": "Vicious Mockery",
+    "grad": 0,
+    "schule": "verzauberung",
+    "klassen": [
+      "barde"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 60
+    },
+    "ziele": 1,
+    "zielArt": "kreatur",
+    "rettungswurf": "we",
+    "schaden": [
+      {
+        "wuerfel": "1W6",
+        "art": "psychisch"
+      }
+    ],
+    "skalierung": {
+      "art": "stufe",
+      "wuerfel": "1W6",
+      "text": "Der Schaden steigt um 1W6, sobald du die Stufen 5 (2W6), 11 (3W6) und 17 (4W6) erreichst."
+    },
+    "konzentration": false,
+    "dauer": "Sofort",
+    "komponenten": {
+      "v": true,
+      "g": false
+    },
+    "text": "Du schleuderst einer Kreatur in Reichweite, die du sehen oder hören kannst, eine Salve von Beleidigungen entgegen, die mit feinen Verzauberungen durchsetzt sind. Das Ziel muss einen Weisheitsrettungswurf bestehen, sonst erleidet es 1W6 psychischen Schaden und hat Nachteil auf seinen nächsten Angriffswurf, den es vor dem Ende seines nächsten Zuges ausführt.\n\n**Zaubertrick-Verbesserung:** Der Schaden steigt um 1W6, sobald du die Stufen 5 (2W6), 11 (3W6) und 17 (4W6) erreichst."
+  },
+  {
+    "id": "vitriolic-sphere",
+    "name": "Ätzende Kugel",
+    "en": "Vitriolic Sphere",
+    "grad": 4,
+    "schule": "hervorrufung",
+    "klassen": [
+      "zauberer",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 150
+    },
+    "flaeche": {
+      "form": "kugel",
+      "groesse": 20,
+      "ursprung": "punkt"
+    },
+    "zielArt": "punkt",
+    "rettungswurf": "ge",
+    "schaden": [
+      {
+        "wuerfel": "10W4",
+        "art": "saeure"
+      }
+    ],
+    "skalierung": {
+      "art": "grad",
+      "wuerfel": "2W4",
+      "text": "Der anfängliche Schaden steigt um 2W4 je Grad des Zauberplatzes über 4."
+    },
+    "konzentration": false,
+    "dauer": "Sofort",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "ein Tropfen Galle"
+    },
+    "text": "Du zeigst auf einen Ort in Reichweite, und eine leuchtende Säurekugel von 1 Fuß Durchmesser rast dorthin und explodiert in einer Kugel mit 20 Fuß Radius. Jede Kreatur in diesem Bereich legt einen Geschicklichkeitsrettungswurf ab. Bei einem Fehlschlag erleidet sie 10W4 Säureschaden und am Ende ihres nächsten Zuges weitere 5W4 Säureschaden. Bei einem Erfolg erleidet sie nur den halben anfänglichen Schaden.\n\n**Mit einem höheren Zauberplatz:** Der anfängliche Schaden steigt um 2W4 je Grad des Zauberplatzes über 4."
+  }
+]

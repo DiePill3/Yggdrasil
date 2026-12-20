@@ -1,0 +1,137 @@
+[
+  {
+    "id": "swarm-of-bats", "name": "Fledermausschwarm", "en": "Swarm of Bats",
+    "typ": "tier", "tier": true, "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Schwarm winziger Tiere", "gesinnung": "ohne Gesinnung",
+    "rk": 12, "rkText": "", "tp": 11, "tpFormel": "2W10", "bewegung": "5 ft, Fliegen 30 ft", "initiative": 2,
+    "attribute": { "st": 5, "ge": 15, "ko": 10, "in": 2, "we": 12, "ch": 4 },
+    "rettungswuerfe": [], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "Wucht, Stich, Hieb", "immunitaeten": "", "zustandsimmunitaeten": "bezaubert, verängstigt, gepackt, gelähmt, versteinert, liegend, festgesetzt, betäubt",
+    "sinne": "Blindsicht 60 ft", "sprachen": "keine", "hg": "1/4",
+    "merkmale": [
+      { "name": "Schwarm", "text": "Der Schwarm kann den Bereich einer anderen Kreatur betreten und umgekehrt, und er kann sich durch jede Öffnung bewegen, die für eine winzige Fledermaus groß genug ist. Der Schwarm kann weder TP zurückgewinnen noch temporäre TP erhalten." }
+    ],
+    "aktionen": [
+      { "name": "Bisse", "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. *Treffer:* 5 (2W4) Stichschaden, oder 2 (1W4) Stichschaden, wenn der Schwarm angeschlagen ist.",
+        "angriff": { "art": "nah", "bonus": 4, "reichweite": 5, "schaden": "5 (2W4) Stich, 2 (1W4) Stich wenn angeschlagen" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "swarm-of-piranhas", "name": "Piranhaschwarm", "en": "Swarm of Piranhas",
+    "typ": "tier", "tier": true, "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Schwarm winziger Tiere", "gesinnung": "ohne Gesinnung",
+    "rk": 13, "rkText": "", "tp": 28, "tpFormel": "8W8 - 8", "bewegung": "5 ft, Schwimmen 40 ft", "initiative": 3,
+    "attribute": { "st": 13, "ge": 16, "ko": 9, "in": 1, "we": 7, "ch": 2 },
+    "rettungswuerfe": [], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "Wucht, Stich, Hieb", "immunitaeten": "", "zustandsimmunitaeten": "bezaubert, verängstigt, gepackt, gelähmt, versteinert, liegend, festgesetzt, betäubt",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "keine", "hg": "1",
+    "merkmale": [
+      { "name": "Schwarm", "text": "Der Schwarm kann den Bereich einer anderen Kreatur betreten und umgekehrt, und er kann sich durch jede Öffnung bewegen, die für eine winzige Piranha groß genug ist. Der Schwarm kann weder TP zurückgewinnen noch temporäre TP erhalten." },
+      { "name": "Wasseratmung", "text": "Der Schwarm kann nur unter Wasser atmen." }
+    ],
+    "aktionen": [
+      { "name": "Bisse", "text": "*Nahkampfangriffswurf:* +5 (mit Vorteil, wenn das Ziel nicht alle seine TP hat), Reichweite 5 ft. *Treffer:* 8 (2W4 + 3) Stichschaden, oder 5 (1W4 + 3) Stichschaden, wenn der Schwarm angeschlagen ist.",
+        "angriff": { "art": "nah", "bonus": 5, "reichweite": 5, "schaden": "8 (2W4 + 3) Stich, 5 (1W4 + 3) Stich wenn angeschlagen" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "swarm-of-ravens", "name": "Rabenschwarm", "en": "Swarm of Ravens",
+    "typ": "tier", "tier": true, "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Schwarm winziger Tiere", "gesinnung": "ohne Gesinnung",
+    "rk": 12, "rkText": "", "tp": 11, "tpFormel": "2W8 + 2", "bewegung": "10 ft, Fliegen 50 ft", "initiative": 2,
+    "attribute": { "st": 6, "ge": 14, "ko": 12, "in": 5, "we": 12, "ch": 6 },
+    "rettungswuerfe": [], "fertigkeiten": { "wahrnehmung": 2 },
+    "anfaelligkeiten": "", "resistenzen": "Wucht, Stich, Hieb", "immunitaeten": "", "zustandsimmunitaeten": "bezaubert, verängstigt, gepackt, gelähmt, versteinert, liegend, festgesetzt, betäubt",
+    "sinne": "", "sprachen": "keine", "hg": "1/4",
+    "merkmale": [
+      { "name": "Schwarm", "text": "Der Schwarm kann den Bereich einer anderen Kreatur betreten und umgekehrt, und er kann sich durch jede Öffnung bewegen, die für einen winzigen Raben groß genug ist. Der Schwarm kann weder TP zurückgewinnen noch temporäre TP erhalten." }
+    ],
+    "aktionen": [
+      { "name": "Schnäbel", "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. *Treffer:* 5 (1W6 + 2) Stichschaden, oder 2 (1W4) Stichschaden, wenn der Schwarm angeschlagen ist.",
+        "angriff": { "art": "nah", "bonus": 4, "reichweite": 5, "schaden": "5 (1W6 + 2) Stich, 2 (1W4) Stich wenn angeschlagen" } },
+      { "name": "Kakophonie (Aufladung 6)", "text": "*Weisheitsrettungswurf:* SG 10, eine Kreatur im Bereich des Schwarms. *Fehlschlag:* Das Ziel hat den Zustand *Taub* bis zum Beginn des nächsten Zuges des Schwarms. Solange es taub ist, hat es zusätzlich Nachteil auf Attributswürfe und Angriffswürfe." }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "tiger", "name": "Tiger", "en": "Tiger",
+    "typ": "tier", "tier": true, "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Tier", "gesinnung": "ohne Gesinnung",
+    "rk": 13, "rkText": "", "tp": 30, "tpFormel": "4W10 + 8", "bewegung": "40 ft", "initiative": 3,
+    "attribute": { "st": 17, "ge": 16, "ko": 14, "in": 3, "we": 12, "ch": 8 },
+    "rettungswuerfe": [], "fertigkeiten": { "wahrnehmung": 1, "heimlichkeit": 2 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "keine", "hg": "1",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Zerfleischen", "text": "*Nahkampfangriffswurf:* +5, Reichweite 5 ft. *Treffer:* 10 (2W6 + 3) Hiebschaden. Ist das Ziel groß oder kleiner, erhält es den Zustand *Liegend*.",
+        "angriff": { "art": "nah", "bonus": 5, "reichweite": 5, "schaden": "10 (2W6 + 3) Hieb" } }
+    ],
+    "bonusaktionen": [
+      { "name": "Flinke Flucht", "text": "Der Tiger führt die Aktion Rückzug oder Verstecken aus." }
+    ],
+    "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "tyrannosaurus-rex", "name": "Tyrannosaurus Rex", "en": "Tyrannosaurus Rex",
+    "typ": "tier", "tier": true, "groessen": ["riesig"],
+    "groesse": "Riesig", "kreaturtyp": "Tier (Dinosaurier)", "gesinnung": "ohne Gesinnung",
+    "rk": 13, "rkText": "", "tp": 136, "tpFormel": "13W12 + 52", "bewegung": "50 ft", "initiative": 3,
+    "attribute": { "st": 25, "ge": 10, "ko": 19, "in": 2, "we": 12, "ch": 9 },
+    "rettungswuerfe": ["st", "we"], "fertigkeiten": { "wahrnehmung": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "", "sprachen": "keine", "hg": "8",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Tyrannosaurus führt einen Bissangriff und einen Schwanzangriff aus." },
+      { "name": "Biss", "text": "*Nahkampfangriffswurf:* +10, Reichweite 10 ft. *Treffer:* 33 (4W12 + 7) Stichschaden. Ist das Ziel groß oder kleiner, erhält es den Zustand *Gepackt* (Befreiungs-SG 17). Solange es gepackt ist, hat das Ziel zusätzlich den Zustand *Festgesetzt* und kann nicht vom Schwanz des Tyrannosaurus angegriffen werden.",
+        "angriff": { "art": "nah", "bonus": 10, "reichweite": 10, "schaden": "33 (4W12 + 7) Stich" } },
+      { "name": "Schwanz", "text": "*Nahkampfangriffswurf:* +10, Reichweite 15 ft. *Treffer:* 25 (4W8 + 7) Wuchtschaden. Ist das Ziel riesig oder kleiner, erhält es den Zustand *Liegend*.",
+        "angriff": { "art": "nah", "bonus": 10, "reichweite": 15, "schaden": "25 (4W8 + 7) Wucht" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "vulture", "name": "Geier", "en": "Vulture",
+    "typ": "tier", "tier": true, "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Tier", "gesinnung": "ohne Gesinnung",
+    "rk": 10, "rkText": "", "tp": 5, "tpFormel": "1W8 + 1", "bewegung": "10 ft, Fliegen 50 ft", "initiative": 0,
+    "attribute": { "st": 7, "ge": 10, "ko": 13, "in": 2, "we": 12, "ch": 4 },
+    "rettungswuerfe": [], "fertigkeiten": { "wahrnehmung": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "", "sprachen": "keine", "hg": "0",
+    "merkmale": [
+      { "name": "Rudeltaktik", "text": "Der Geier hat Vorteil auf einen Angriffswurf gegen eine Kreatur, wenn sich mindestens ein Verbündeter des Geiers höchstens 5 Fuß von ihr entfernt befindet und dieser Verbündete nicht kampfunfähig ist." }
+    ],
+    "aktionen": [
+      { "name": "Schnabel", "text": "*Nahkampfangriffswurf:* +2, Reichweite 5 ft. *Treffer:* 2 (1W4) Stichschaden.",
+        "angriff": { "art": "nah", "bonus": 2, "reichweite": 5, "schaden": "2 (1W4) Stich" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "weasel", "name": "Wiesel", "en": "Weasel",
+    "typ": "tier", "tier": true, "groessen": ["winzig"],
+    "groesse": "Winzig", "kreaturtyp": "Tier", "gesinnung": "ohne Gesinnung",
+    "rk": 13, "rkText": "", "tp": 1, "tpFormel": "1W4 - 1", "bewegung": "30 ft, Klettern 30 ft", "initiative": 3,
+    "attribute": { "st": 3, "ge": 16, "ko": 8, "in": 2, "we": 12, "ch": 3 },
+    "rettungswuerfe": [], "fertigkeiten": { "akrobatik": 1, "wahrnehmung": 1, "heimlichkeit": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "keine", "hg": "0",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Biss", "text": "*Nahkampfangriffswurf:* +5, Reichweite 5 ft. *Treffer:* 1 Stichschaden.",
+        "angriff": { "art": "nah", "bonus": 5, "reichweite": 5, "schaden": "1 Stich" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  }
+]

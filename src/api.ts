@@ -1,24 +1,59 @@
 import type { Card, Dokument, Spieler, Welt } from './types';
+import type { Marken, MarkenAenderung } from './marken.mjs';
+import type { Flaeche } from './flaechen.mjs';
+import type { TabellenErgebnis } from './zufall.mjs';
+import type { Wurfkarte, ZielKandidat, Modus } from './wurfkarte.mjs';
 import type { Vorlage } from './vorlagen';
 import type { EigenerTyp } from './eigeneTypen';
+import { TAB_ID } from './live';
+import type { VerlaufArt, VersionInfo } from './versionen';
 
-async function call<T>(method: string, url: string, body?: unknown): Promise<T> {
-  const res = await fetch(url, {
-    method,
-    headers: body ? { 'Content-Type': 'application/json' } : undefined,
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw fehlerAus(res, data);
-  return data as T;
+function call<T>(method: string, url: string, body?: unknown): Promise<T> {
+  return mitAnmeldung<T>(() =>
+    fetch(url, {
+      method,
+      // X-Tab: der Live-Abgleich (P1) schickt eigene Änderungen nicht an diesen Tab zurück
+      headers: body ? { 'Content-Type': 'application/json', 'X-Tab': TAB_ID } : { 'X-Tab': TAB_ID },
+      body: body ? JSON.stringify(body) : undefined,
+    }),
+  );
 }
 
 /** Event, wenn der Server eine Anfrage mangels Anmeldung ablehnt (main.tsx zeigt dann die Anmeldung). */
 export const ABGEMELDET = 'yggdrasil:abgemeldet';
 
-function fehlerAus(res: Response, data: { fehler?: string }) {
-  if (res.status === 401 && !res.url.endsWith('/api/zugang')) window.dispatchEvent(new Event(ABGEMELDET));
-  return new Error(data.fehler || `Fehler ${res.status}`);
+/** Offen, solange die Anmeldeseite wartet; `wiederAngemeldet` erfüllt es. */
+let anmeldungAbwarten: Promise<void> | null = null;
+let anmeldungFertig: (() => void) | null = null;
+
+/**
+ * Nach erneuter Anmeldung aufrufen (main.tsx): Alle Anfragen, die der Server mit 401 abgelehnt hat,
+ * gehen jetzt noch einmal raus – offene Listen laden weiter, Speichervorgänge gehen nicht verloren.
+ */
+export function wiederAngemeldet() {
+  const fertig = anmeldungFertig;
+  anmeldungAbwarten = anmeldungFertig = null;
+  fertig?.();
+}
+
+/**
+ * Schickt eine Anfrage. Lehnt der Server sie mangels Anmeldung ab (401), erscheint die Anmeldeseite
+ * und die Anfrage wartet, bis sich jemand angemeldet hat – dann wird sie erneut geschickt.
+ * `/api/zugang` selbst wird nie wiederholt, damit ein falsches Passwort als Fehler ankommt.
+ */
+async function mitAnmeldung<T>(senden: () => Promise<Response>): Promise<T> {
+  for (;;) {
+    const res = await senden();
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) return data as T;
+    if (res.status !== 401 || new URL(res.url).pathname === '/api/zugang')
+      throw new Error((data as { fehler?: string }).fehler || `Fehler ${res.status}`);
+    if (!anmeldungAbwarten) {
+      anmeldungAbwarten = new Promise<void>((ok) => (anmeldungFertig = ok));
+      window.dispatchEvent(new Event(ABGEMELDET));
+    }
+    await anmeldungAbwarten;
+  }
 }
 
 export type Zugang = {
@@ -27,6 +62,8 @@ export type Zugang = {
   rolle: 'dm' | 'spieler' | null;
   /** Nur bei Spielern: ihre Welt, ihr Name und ihr Charakter (Karten- oder Dok-ID) */
   welt?: string;
+  /** Nur bei Spielern: ihre ID (Zuordnung von Figuren auf der Gefechtskarte, N10) */
+  id?: string;
   name?: string;
   charakter?: string;
 };
@@ -53,16 +90,14 @@ export const api = {
   bildHochladen: (welt: string, name: string, daten: string) =>
     call<{ datei: string }>('POST', `${w(welt)}/bilder`, { name, daten }),
   /** Video oder Ton als Rohdaten hochladen (der Server erkennt die Art an der Endung, höchstens 200 MB) */
-  mediumHochladen: async (welt: string, datei: File) => {
-    const res = await fetch(`${w(welt)}/bilder?name=${encodeURIComponent(datei.name)}`, {
-      method: 'POST',
-      headers: { 'Content-Type': datei.type || 'application/octet-stream' },
-      body: datei,
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw fehlerAus(res, data);
-    return data as { datei: string };
-  },
+  mediumHochladen: (welt: string, datei: File) =>
+    mitAnmeldung<{ datei: string }>(() =>
+      fetch(`${w(welt)}/bilder?name=${encodeURIComponent(datei.name)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': datei.type || 'application/octet-stream' },
+        body: datei,
+      }),
+    ),
   bildUrl: (welt: string, datei: string) => `${w(welt)}/bilder/${encodeURIComponent(datei)}`,
   vorlagen: (welt: string) => call<Vorlage[]>('GET', `${w(welt)}/vorlagen`),
   vorlageSpeichern: (welt: string, vorlage: Omit<Vorlage, 'id'> & { id?: string }) =>
@@ -73,6 +108,16 @@ export const api = {
   typenSpeichern: (welt: string, typen: EigenerTyp[]) => call<EigenerTyp[]>('PUT', `${w(welt)}/typen`, { typen }),
   wikiExport: (welt: string, dateien: Record<string, string>, bilder: string[]) =>
     call<{ ordner: string }>('POST', `${w(welt)}/export`, { dateien, bilder }),
+  // Versionsverlauf (P11, nur Spielleitung): Liste, Rohtext einer Fassung bzw. der jetzigen Datei, Wiederherstellen
+  versionen: (welt: string, art: VerlaufArt, id: string) =>
+    call<VersionInfo[]>('GET', `${w(welt)}/versionen?art=${art}&id=${encodeURIComponent(id)}`),
+  version: (welt: string, art: VerlaufArt, id: string, version: string | null) =>
+    call<{ roh: string }>(
+      'GET',
+      `${w(welt)}/versionen?art=${art}&id=${encodeURIComponent(id)}&${version ? 'version=' + encodeURIComponent(version) : 'aktuell=1'}`,
+    ),
+  versionWiederherstellen: (welt: string, art: VerlaufArt, id: string, version: string) =>
+    call<Card | Dokument>('POST', `${w(welt)}/versionen`, { art, id, version }),
   // Spieler (nur Spielleitung)
   spieler: (welt: string) => call<Spieler[]>('GET', `${w(welt)}/spieler`),
   spielerSpeichern: (welt: string, spieler: Partial<Spieler> & { name: string; neuerSchluessel?: boolean }) =>
@@ -81,6 +126,59 @@ export const api = {
   // Spieltisch: gezeigte Karte (DM schreibt, Spieler lesen – für Spieler gefiltert wie die Welt)
   tisch: (welt: string) => call<Tisch>('GET', `${w(welt)}/tisch`),
   tischZeigen: (welt: string, gezeigt: string | null) => call<Tisch>('PUT', `${w(welt)}/tisch`, { gezeigt }),
+  /** Nur Spieler: der eigene 5e-Charakterbogen (gespeichert wird mit dokumentSpeichern, der Server prüft die Zuordnung) */
+  meinBogen: (welt: string) => call<{ bogen: Dokument | null }>('GET', `${w(welt)}/bogen`),
+  /** Nur Spieler (N10): eigene Figur auf der gezeigten Gefechtskarte ziehen und/oder erkundete Felder melden */
+  figurZiehen: (welt: string, zug: { dok: string; figur?: { id: string; x: number; y: number }; erkundet?: string[] }) =>
+    call<{ ok: true }>('PUT', `${w(welt)}/figur`, zug),
+  /** Nur Spieler (P2): Initiative und/oder TP der eigenen Figur in der Kampfleiste der gezeigten Gefechtskarte */
+  kampfAktion: (welt: string, aktion: { dok: string; id: string; ini?: number; tp?: number }) =>
+    call<{ ok: true }>('PUT', `${w(welt)}/kampf`, aktion),
+  // Figuren-Schnellmenü (P3): Spieler ändern Zustände, Erschöpfung, Höhe, Haltung ihrer eigenen Figur (null = entfernen)
+  markenAktion: (welt: string, aktion: { dok: string; id: string } & MarkenAenderung) =>
+    call<{ ok: true; marke: Marken }>('PUT', `${w(welt)}/marken`, aktion),
+  // Zauberflächen (P4): Spieler setzen/ändern eigene Flächen oder entfernen sie (Server prüft)
+  flaecheAktion: (welt: string, aktion: { dok: string; flaeche: Flaeche } | { dok: string; loeschen: string }) =>
+    call<{ ok: true }>('PUT', `${w(welt)}/flaechen`, aktion),
+  // Lineal (P4): laufende Messung live zeigen (punkte = null: beendet); Spielleitung und Spieler
+  messung: (welt: string, m: { dok: string; punkte: [number, number][] | null; figur?: string }) => call<{ ok: true }>('PUT', `${w(welt)}/messung`, m),
+  // Bibliothek (P13): Standard-Gegenstand als Karte anlegen; gleicher Gegenstand beim selben Besitzer erhöht die Anzahl.
+  // Spieler: immer für die eigene Figur. Spielleitung: `spieler` (ID) oder `besitzer` (Kartenname), ohne = freie Karte.
+  bibEinstellung: (welt: string) => call<BibEinstellung>('GET', `${w(welt)}/bibliothek`),
+  bibEinstellungSpeichern: (welt: string, e: BibEinstellung) => call<BibEinstellung>('PUT', `${w(welt)}/bibliothek`, e),
+  bibAnlegen: (welt: string, wunsch: BibWunsch) => call<{ card: Card; neu: boolean }>('POST', `${w(welt)}/bibliothek`, wunsch),
+  // Wurfprotokoll (N5.d): alle lesen und würfeln, nur die Spielleitung leert es
+  wuerfe: (welt: string) => call<ProtokollWurf[]>('GET', `${w(welt)}/wuerfe`),
+  wurfMelden: (welt: string, wurf: WurfMeldung) => call<ProtokollWurf>('POST', `${w(welt)}/wuerfe`, wurf),
+  wuerfeLeeren: (welt: string) => call<{ ok: true }>('DELETE', `${w(welt)}/wuerfe`),
+  // Zufallstabellen (P10): der Server würfelt (Spieler nur auf freigegebenen Tabellen) und trägt ins Protokoll ein
+  tabelleWuerfeln: (welt: string, wunsch: TabellenWunsch) =>
+    call<{ ergebnisse: TabellenErgebnis[]; wuerfe: ProtokollWurf[] }>('POST', `${w(welt)}/zufall`, wunsch),
+  // Wurfkarten (P6): der Server würfelt Angriffe/Zauber, Rettungswürfe und wendet Schaden an
+  wurfkarte: (welt: string, wunsch: WurfkartenWunsch) => call<ProtokollWurf>('POST', `${w(welt)}/wurfkarten`, wunsch),
+  wurfkartenAktion: (welt: string, id: string, a: WurfkartenAktion) =>
+    call<ProtokollWurf>('POST', `${w(welt)}/wurfkarten/${encodeURIComponent(id)}`, a),
+  wurfkartenZiele: (welt: string, dok?: string) =>
+    call<{ dok: string | null; titel?: string; ziele: ZielKandidat[] }>('GET', `${w(welt)}/wurfkarten/ziele${dok ? '?dok=' + encodeURIComponent(dok) : ''}`),
+  wurfkartenEinstellung: (welt: string) => call<{ spielerGegner: boolean }>('GET', `${w(welt)}/wurfkarten/einstellung`),
+  wurfkartenEinstellen: (welt: string, e: { spielerGegner: boolean }) => call<{ spielerGegner: boolean }>('PUT', `${w(welt)}/wurfkarten/einstellung`, e),
+  // Musik (P9): Spieler lesen nur den Stand und den laufenden Titel; Hochladen und Steuern nur die Spielleitung
+  musik: (welt: string) => call<MusikStand>('GET', `${w(welt)}/musik`),
+  musikListen: (welt: string, listen: MusikListe[]) => call<MusikStand>('PUT', `${w(welt)}/musik`, { listen }),
+  musikAktion: (welt: string, aktion: MusikAktion) => call<MusikStand>('POST', `${w(welt)}/musik`, aktion),
+  audioDateien: (welt: string) => call<AudioDatei[]>('GET', `${w(welt)}/audio`),
+  audioHochladen: (welt: string, datei: File) =>
+    mitAnmeldung<AudioDatei>(() =>
+      fetch(`${w(welt)}/audio?name=${encodeURIComponent(datei.name)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': datei.type || 'application/octet-stream', 'X-Tab': TAB_ID },
+        body: datei,
+      }),
+    ),
+  audioLoeschen: (welt: string, datei: string) => call<MusikStand>('DELETE', `${w(welt)}/audio?datei=${encodeURIComponent(datei)}`),
+  audioUrl: (welt: string, datei: string) => `${w(welt)}/audio/${encodeURIComponent(datei)}`,
+  ton: (welt: string) => call<TonStand>('GET', `${w(welt)}/ton`),
+  tonAktion: (welt: string, aktion: TonAktion) => call<TonStand | { ok: true }>('POST', `${w(welt)}/ton`, aktion),
   // Arbeitsfläche: Ordner und Papierkorb
   ordnerUmbenennen: (welt: string, von: string, nach: string) =>
     call<{ pfad: string }>('PATCH', `${w(welt)}/ordner`, { von, nach }),
@@ -92,6 +190,70 @@ export const api = {
   endgueltigLoeschen: (welt: string, name?: string) =>
     call<{ ok: true }>('DELETE', `${w(welt)}/papierkorb${name ? '?name=' + encodeURIComponent(name) : ''}`),
 };
+
+/** Ein Wurf, wie ihn der Browser an das Protokoll meldet */
+export interface WurfMeldung {
+  ausdruck: string;
+  titel?: string;
+  /** Einzelwürfe als Text, z. B. „[17 ~4~] + 5“ */
+  einzeln: string;
+  art: 'normal' | 'vorteil' | 'nachteil';
+  summe: number;
+  krit?: 'erfolg' | 'patzer';
+  /** nur Spielleitung: Spieler sehen den Wurf nicht */
+  verdeckt?: boolean;
+  /** Zufallstabelle (P10, setzt nur der Server): gewürfelter Eintrag; `einzeln` ist dann der Wurfweg */
+  ergebnis?: string;
+  tabelle?: boolean;
+  /** Wurfkarte (P6, setzt nur der Server): Angriff/Zauber mit Schaden, Rettungswurf und Zielen */
+  karte?: Wurfkarte;
+}
+
+/** Quelle einer Wurfkarte (P6): Angriff/Zauber aus dem 5e-Bogen; Wertblock und freie Aktion nur Spielleitung */
+export type WurfkartenQuelle =
+  | { art: 'bogen'; dok: string; angriff: string }
+  | { art: 'bogen'; dok: string; zauber: string; grad?: number }
+  | { art: 'wertblock'; dok: string; aktion: import('./wurfkarte.mjs').Aktion }
+  | { art: 'frei'; aktion: import('./wurfkarte.mjs').Aktion };
+
+export interface WurfkartenWunsch {
+  quelle: WurfkartenQuelle;
+  art?: 'normal' | 'vorteil' | 'nachteil';
+  /** IDs von Figuren/Gegner-Markern der Gefechtskarte */
+  ziele?: string[];
+  /** Gefechtskarte (nur Spielleitung; sonst die gezeigte) */
+  dok?: string;
+  verdeckt?: boolean;
+  /** Zielmodus (P15): Figur bzw. Gegner-Marker, der wirkt – der Server prüft Reichweite und Fläche nach */
+  wirker?: string;
+  /** Zielmodus (P15): gesetzte Fläche (Punkt bzw. Richtung) */
+  flaeche?: { x: number; y: number; winkel: number };
+  /** Zielmodus (P15): Geschosse/Strahlen getrennt gewürfelt – Teil nr von von */
+  teil?: { nr: number; von: number; name?: string };
+}
+
+export type WurfkartenAktion =
+  | { aktion: 'rettung'; ziel: string; art?: 'normal' | 'vorteil' | 'nachteil'; bonus?: number }
+  | { aktion: 'anwenden'; ziel: string; modus: Modus }
+  | { aktion: 'zuruecknehmen'; ziel: string }
+  | { aktion: 'ziele'; ziele: string[] };
+
+/** Wurf auf einer Zufallstabelle (P10); `daten` und `verdeckt` nur Spielleitung */
+export interface TabellenWunsch {
+  dok: string;
+  anzahl?: number;
+  ohneWiederholung?: boolean;
+  verdeckt?: boolean;
+  daten?: unknown;
+}
+
+/** Eintrag im gemeinsamen Wurfprotokoll (Name und Zeit setzt der Server) */
+export interface ProtokollWurf extends WurfMeldung {
+  id: string;
+  zeit: number;
+  wer: string;
+  dm: boolean;
+}
 
 export interface Tisch {
   /** ID des gezeigten Werkzeug-Dokuments oder null */
@@ -122,3 +284,51 @@ export function alsDataUrl(datei: File): Promise<string> {
     r.readAsDataURL(datei);
   });
 }
+
+export type BibEinstellung = { nurGewoehnlich: boolean };
+export type BibWunsch = { id: string; variante?: string; basis?: string; anzahl?: number; spieler?: string; besitzer?: string };
+
+// ---------- Ton teilen (P14, server/ton.mjs) ----------
+
+/** `hoeren`: dieser Browser ist Spieler und hört zu · `hier`: dieser Tab teilt gerade */
+export type TonStand = { aktiv: boolean; id?: string; seit?: number; hoeren: boolean; hier: boolean };
+export type TonAktion =
+  | { aktion: 'start' | 'stopp' }
+  | { aktion: 'bereit'; id: string }
+  | { aktion: 'signal'; id: string; an: string; daten: { typ: 'angebot' | 'antwort'; sdp: string } };
+
+// ---------- Musik (P9, server/musik.mjs) ----------
+
+export type AudioDatei = { datei: string; name: string; groesse: number };
+export type MusikTitel = { datei: string; name: string };
+export type MusikListe = { id: string; name: string; titel: MusikTitel[] };
+export type Wiederholen = 'aus' | 'liste' | 'titel';
+export interface MusikWiedergabe {
+  liste: string | null;
+  index: number;
+  datei: string | null;
+  laeuft: boolean;
+  /** Sekunden zum Zeitpunkt `stand` (ms, Uhr des Servers) */
+  pos: number;
+  stand: number;
+  wiederholen: Wiederholen;
+  zufall: boolean;
+  /** Sekunden Überblenden zwischen zwei Titeln (0 = aus) */
+  ueberblenden: number;
+  /** Gesamtlautstärke der Spielleitung 0–1 */
+  lautstaerke: number;
+}
+/** Antwort von …/musik: Spieler bekommen keine `listen` */
+export interface MusikStand {
+  wiedergabe: MusikWiedergabe;
+  titel: MusikTitel | null;
+  listen?: MusikListe[];
+  /** Uhrzeit des Servers beim Antworten (ms) */
+  jetzt: number;
+}
+export type MusikAktion =
+  | { aktion: 'spielen'; liste: string; index: number; pos?: number }
+  | { aktion: 'pause' | 'fortsetzen' | 'stopp' | 'weiter' | 'zurueck' }
+  | { aktion: 'springen'; pos: number }
+  | { aktion: 'ende'; stand: number; datei: string }
+  | { aktion: 'einstellung'; wiederholen?: Wiederholen; zufall?: boolean; ueberblenden?: number; lautstaerke?: number };

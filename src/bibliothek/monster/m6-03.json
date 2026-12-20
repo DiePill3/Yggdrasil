@@ -1,0 +1,254 @@
+[
+  {
+    "id": "warrior-infantry", "name": "Krieger-Fußsoldat", "en": "Warrior Infantry",
+    "typ": "humanoide", "groessen": ["mittelgross", "klein"],
+    "groesse": "Mittelgroß oder klein", "kreaturtyp": "Humanoide", "gesinnung": "neutral",
+    "rk": 13, "rkText": "", "tp": 9, "tpFormel": "2W8", "bewegung": "30 ft", "initiative": 0,
+    "attribute": { "st": 13, "ge": 11, "ko": 11, "in": 8, "we": 11, "ch": 8 },
+    "rettungswuerfe": [], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "", "sprachen": "Gemeinsprache", "hg": "1/8",
+    "merkmale": [
+      { "name": "Rudeltaktik", "text": "Der Krieger hat Vorteil auf einen Angriffswurf gegen eine Kreatur, wenn sich mindestens ein Verbündeter des Kriegers höchstens 5 Fuß von ihr entfernt befindet und dieser Verbündete nicht kampfunfähig ist." }
+    ],
+    "aktionen": [
+      { "name": "Speer", "text": "*Nah- oder Fernkampfangriffswurf:* +3, Reichweite 5 ft oder 20/60 ft. 4 (1W6 + 1) Stichschaden.",
+        "angriff": { "art": "nahfern", "bonus": 3, "reichweite": 5, "fern": 20, "fernMax": 60, "schaden": "4 (1W6 + 1) Stich" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "werewolf", "name": "Werwolf", "en": "Werewolf",
+    "typ": "monstrositaet", "groessen": ["mittelgross", "klein"],
+    "groesse": "Mittelgroß oder klein", "kreaturtyp": "Monstrosität (Lykanthrop)", "gesinnung": "chaotisch böse",
+    "rk": 15, "rkText": "", "tp": 71, "tpFormel": "11W8 + 22", "bewegung": "30 ft, 40 ft (nur in Wolfsgestalt)", "initiative": 4,
+    "attribute": { "st": 16, "ge": 14, "ko": 14, "in": 10, "we": 11, "ch": 10 },
+    "rettungswuerfe": [], "fertigkeiten": { "wahrnehmung": 2, "heimlichkeit": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "Gemeinsprache (kann in Wolfsgestalt nicht sprechen)", "hg": "3",
+    "merkmale": [
+      { "name": "Rudeltaktik", "text": "Der Werwolf hat Vorteil auf einen Angriffswurf gegen eine Kreatur, wenn sich mindestens ein Verbündeter des Werwolfs höchstens 5 Fuß von ihr entfernt befindet und dieser Verbündete nicht kampfunfähig ist." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Werwolf führt zwei Angriffe aus, wahlweise mit Kratzer und Langbogen in beliebiger Kombination. Einen davon kann er durch einen Biss ersetzen." },
+      { "name": "Biss (nur Wolfs- oder Hybridgestalt)", "text": "*Nahkampfangriffswurf:* +5, Reichweite 5 ft. 12 (2W8 + 3) Stichschaden. Ist das Ziel humanoid, unterliegt es folgendem Effekt. *Konstitutionsrettungswurf:* SG 12. *Fehlschlag:* Das Ziel ist verflucht. Sinken die TP des verfluchten Ziels auf 0, wird es stattdessen zu einem Werwolf unter Kontrolle der Spielleitung und hat 10 TP. *Erfolg:* Das Ziel ist 24 Stunden lang immun gegen den Fluch dieses Werwolfs.",
+        "angriff": { "art": "nah", "bonus": 5, "reichweite": 5, "schaden": "12 (2W8 + 3) Stich" } },
+      { "name": "Kratzer", "text": "*Nahkampfangriffswurf:* +5, Reichweite 5 ft. 10 (2W6 + 3) Hiebschaden.",
+        "angriff": { "art": "nah", "bonus": 5, "reichweite": 5, "schaden": "10 (2W6 + 3) Hieb" } },
+      { "name": "Langbogen (nur humanoide oder Hybridgestalt)", "text": "*Fernkampfangriffswurf:* +4, Reichweite 150/600 ft. 11 (2W8 + 2) Stichschaden.",
+        "angriff": { "art": "fern", "bonus": 4, "fern": 150, "fernMax": 600, "schaden": "11 (2W8 + 2) Stich" } }
+    ],
+    "bonusaktionen": [
+      { "name": "Gestaltwandel", "text": "Der Werwolf verwandelt sich in einen großen Wolf-Mensch-Hybriden oder in einen mittelgroßen Wolf oder nimmt wieder seine wahre humanoide Gestalt an. Seine Spielwerte bleiben in jeder Gestalt gleich, abgesehen von der Größe. Getragene oder gehaltene Ausrüstung wird nicht mitverwandelt." }
+    ],
+    "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "wyvern", "name": "Wyvern", "en": "Wyvern",
+    "typ": "drache", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Drache", "gesinnung": "ohne Gesinnung",
+    "rk": 14, "rkText": "", "tp": 127, "tpFormel": "15W10 + 45", "bewegung": "30 ft, Fliegen 80 ft", "initiative": 0,
+    "attribute": { "st": 19, "ge": 10, "ko": 16, "in": 5, "we": 12, "ch": 6 },
+    "rettungswuerfe": [], "fertigkeiten": { "wahrnehmung": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 120 ft", "sprachen": "keine", "hg": "6",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Die Wyvern führt einen Angriff mit Biss und einen Angriff mit Stachel aus." },
+      { "name": "Biss", "text": "*Nahkampfangriffswurf:* +7, Reichweite 5 ft. 13 (2W8 + 4) Stichschaden.",
+        "angriff": { "art": "nah", "bonus": 7, "reichweite": 5, "schaden": "13 (2W8 + 4) Stich" } },
+      { "name": "Stachel", "text": "*Nahkampfangriffswurf:* +7, Reichweite 10 ft. 11 (2W6 + 4) Stichschaden plus 24 (7W6) Giftschaden; außerdem erhält das Ziel bis zum Beginn des nächsten Zuges der Wyvern den Zustand *Vergiftet*.",
+        "angriff": { "art": "nah", "bonus": 7, "reichweite": 10, "schaden": "11 (2W6 + 4) Stich + 24 (7W6) Gift" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "young-gold-dragon", "name": "Junger Golddrache", "en": "Young Gold Dragon",
+    "typ": "drache", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Drache (metallisch)", "gesinnung": "rechtschaffen gut",
+    "rk": 18, "rkText": "", "tp": 178, "tpFormel": "17W10 + 85", "bewegung": "40 ft, Fliegen 80 ft, Schwimmen 40 ft", "initiative": 6,
+    "attribute": { "st": 23, "ge": 14, "ko": 21, "in": 16, "we": 13, "ch": 20 },
+    "rettungswuerfe": ["ge", "we"], "fertigkeiten": { "motiv": 1, "wahrnehmung": 2, "ueberzeugen": 1, "heimlichkeit": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "Feuer", "zustandsimmunitaeten": "",
+    "sinne": "Blindsicht 30 ft, Dunkelsicht 120 ft", "sprachen": "Gemeinsprache, Drakonisch", "hg": "10",
+    "merkmale": [
+      { "name": "Amphibisch", "text": "Der Drache kann Luft und Wasser atmen." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Drache führt drei Angriffe mit Zerfleischen aus. Einen davon kann er durch einen Einsatz von Schwächendem Atem ersetzen." },
+      { "name": "Zerfleischen", "text": "*Nahkampfangriffswurf:* +10, Reichweite 10 ft. 17 (2W10 + 6) Hiebschaden.",
+        "angriff": { "art": "nah", "bonus": 10, "reichweite": 10, "schaden": "17 (2W10 + 6) Hieb" } },
+      { "name": "Feueratem (Aufladung 5–6)", "text": "*Geschicklichkeitsrettungswurf:* SG 17, jede Kreatur in einem 30-Fuß-Kegel. *Fehlschlag:* 55 (10W10) Feuerschaden. *Erfolg:* halber Schaden." },
+      { "name": "Schwächender Atem", "text": "*Stärkerettungswurf:* SG 17, jede Kreatur in einem 30-Fuß-Kegel, die nicht bereits von diesem Atem betroffen ist. *Fehlschlag:* Das Ziel hat Nachteil auf W20-Tests, die auf Stärke beruhen, und zieht 3 (1W6) von seinen Schadenswürfen ab. Es wiederholt den Rettungswurf am Ende jedes seiner Züge und beendet den Effekt bei einem Erfolg. Nach 1 Minute gelingt er automatisch." }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "adult-copper-dragon", "name": "Ausgewachsener Kupferdrache", "en": "Adult Copper Dragon",
+    "typ": "drache", "groessen": ["riesig"],
+    "groesse": "Riesig", "kreaturtyp": "Drache (metallisch)", "gesinnung": "chaotisch gut",
+    "rk": 18, "rkText": "", "tp": 184, "tpFormel": "16W12 + 80", "bewegung": "40 ft, Klettern 40 ft, Fliegen 80 ft", "initiative": 11,
+    "attribute": { "st": 23, "ge": 12, "ko": 21, "in": 18, "we": 15, "ch": 18 },
+    "rettungswuerfe": ["ge", "we"], "fertigkeiten": { "taeuschen": 1, "wahrnehmung": 2, "heimlichkeit": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "Säure", "zustandsimmunitaeten": "",
+    "sinne": "Blindsicht 60 ft, Dunkelsicht 120 ft", "sprachen": "Gemeinsprache, Drakonisch", "hg": "14",
+    "merkmale": [
+      { "name": "Legendäre Resistenz (3/Tag, im Hort 4/Tag)", "text": "Schlägt dem Drachen ein Rettungswurf fehl, kann er stattdessen entscheiden, dass er gelingt." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Drache führt drei Angriffe mit Zerfleischen aus. Einen davon kann er ersetzen durch (A) einen Einsatz von Verlangsamendem Atem oder (B) Zauberwirken, um *Gedankenstachel* (Fassung des 4. Grades) zu wirken." },
+      { "name": "Zerfleischen", "text": "*Nahkampfangriffswurf:* +11, Reichweite 10 ft. 17 (2W10 + 6) Hiebschaden plus 4 (1W8) Säureschaden.",
+        "angriff": { "art": "nah", "bonus": 11, "reichweite": 10, "schaden": "17 (2W10 + 6) Hieb + 4 (1W8) Säure" } },
+      { "name": "Säureatem (Aufladung 5–6)", "text": "*Geschicklichkeitsrettungswurf:* SG 18, jede Kreatur in einer Linie von 60 Fuß Länge und 5 Fuß Breite. *Fehlschlag:* 54 (12W8) Säureschaden. *Erfolg:* halber Schaden." },
+      { "name": "Verlangsamender Atem", "text": "*Konstitutionsrettungswurf:* SG 18, jede Kreatur in einem 60-Fuß-Kegel. *Fehlschlag:* Das Ziel kann keine Reaktionen ausführen, seine Bewegungsrate halbiert sich, und es kann in seinem Zug entweder eine Aktion oder eine Bonusaktion ausführen, nicht beides. Der Effekt hält bis zum Ende seines nächsten Zuges an." },
+      { "name": "Zauberwirken", "text": "Der Drache wirkt einen der folgenden Zauber, ohne Materialkomponenten, mit Charisma als Zauberattribut (Zauberrettungswurf-SG 17):\n**Beliebig oft:** *Magie entdecken*, *Gedankenstachel*, *Kleine Illusion*, *Gestaltwandel*\n**Je 1/Tag:** *Mächtige Genesung*, *Großes Trugbild*" }
+    ],
+    "bonusaktionen": [], "reaktionen": [],
+    "legendaerAnzahl": 3,
+    "legendaerText": "Legendäre Aktionen: 3 (im Hort 4). Direkt nach dem Zug einer anderen Kreatur kann der Drache eine Option ausgeben; zu Beginn seines Zuges hat er alle wieder.",
+    "legendaer": [
+      { "name": "Kichernde Magie", "text": "*Charismarettungswurf:* SG 17, eine Kreatur, die der Drache sehen kann und die höchstens 90 Fuß entfernt ist. *Fehlschlag:* 24 (7W6) psychischer Schaden. Bis zum Ende ihres nächsten Zuges würfelt das Ziel bei jedem Attributswurf und Angriffswurf 1W6 und zieht das Ergebnis vom W20-Test ab. *Fehlschlag oder Erfolg:* Der Drache kann diese Aktion erst zu Beginn seines nächsten Zuges wieder einsetzen." },
+      { "name": "Geistesschlag", "text": "Der Drache nutzt Zauberwirken, um *Gedankenstachel* (Fassung des 4. Grades) zu wirken. Er kann diese Aktion erst zu Beginn seines nächsten Zuges wieder einsetzen." },
+      { "name": "Anspringen", "text": "Der Drache bewegt sich bis zu seiner halben Bewegungsrate und führt einen Angriff mit Zerfleischen aus." }
+    ],
+    "text": ""
+  },
+  {
+    "id": "ancient-black-dragon", "name": "Uralter Schwarzer Drache", "en": "Ancient Black Dragon",
+    "typ": "drache", "groessen": ["gigantisch"],
+    "groesse": "Gigantisch", "kreaturtyp": "Drache (chromatisch)", "gesinnung": "chaotisch böse",
+    "rk": 22, "rkText": "", "tp": 367, "tpFormel": "21W20 + 147", "bewegung": "40 ft, Fliegen 80 ft, Schwimmen 40 ft", "initiative": 16,
+    "attribute": { "st": 27, "ge": 14, "ko": 25, "in": 16, "we": 15, "ch": 22 },
+    "rettungswuerfe": ["ge", "we"], "fertigkeiten": { "wahrnehmung": 2, "heimlichkeit": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "Säure", "zustandsimmunitaeten": "",
+    "sinne": "Blindsicht 60 ft, Dunkelsicht 120 ft", "sprachen": "Gemeinsprache, Drakonisch", "hg": "21",
+    "merkmale": [
+      { "name": "Amphibisch", "text": "Der Drache kann Luft und Wasser atmen." },
+      { "name": "Legendäre Resistenz (4/Tag, im Hort 5/Tag)", "text": "Schlägt dem Drachen ein Rettungswurf fehl, kann er stattdessen entscheiden, dass er gelingt." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Drache führt drei Angriffe mit Zerfleischen aus. Einen davon kann er durch Zauberwirken ersetzen, um *Säurepfeil* (Fassung des 4. Grades) zu wirken." },
+      { "name": "Zerfleischen", "text": "*Nahkampfangriffswurf:* +15, Reichweite 15 ft. 17 (2W8 + 8) Hiebschaden plus 9 (2W8) Säureschaden.",
+        "angriff": { "art": "nah", "bonus": 15, "reichweite": 15, "schaden": "17 (2W8 + 8) Hieb + 9 (2W8) Säure" } },
+      { "name": "Säureatem (Aufladung 5–6)", "text": "*Geschicklichkeitsrettungswurf:* SG 22, jede Kreatur in einer Linie von 90 Fuß Länge und 10 Fuß Breite. *Fehlschlag:* 67 (15W8) Säureschaden. *Erfolg:* halber Schaden." },
+      { "name": "Zauberwirken", "text": "Der Drache wirkt einen der folgenden Zauber, ohne Materialkomponenten, mit Charisma als Zauberattribut (Zauberrettungswurf-SG 21, +13 auf Zauberangriffe):\n**Beliebig oft:** *Magie entdecken*, *Furcht*, *Säurepfeil*\n**Je 1/Tag:** *Untote erschaffen*, *Mit Toten sprechen*, *Ätzende Kugel*" }
+    ],
+    "bonusaktionen": [], "reaktionen": [],
+    "legendaerAnzahl": 3,
+    "legendaerText": "Legendäre Aktionen: 3 (im Hort 4). Direkt nach dem Zug einer anderen Kreatur kann der Drache eine Option ausgeben; zu Beginn seines Zuges hat er alle wieder.",
+    "legendaer": [
+      { "name": "Insektenwolke", "text": "*Geschicklichkeitsrettungswurf:* SG 21, eine Kreatur, die der Drache sehen kann und die höchstens 120 Fuß entfernt ist. *Fehlschlag:* 33 (6W10) Giftschaden, und das Ziel hat bis zum Ende seines nächsten Zuges Nachteil auf Rettungswürfe, um die Konzentration aufrechtzuerhalten. *Fehlschlag oder Erfolg:* Der Drache kann diese Aktion erst zu Beginn seines nächsten Zuges wieder einsetzen." },
+      { "name": "Furchterregende Präsenz", "text": "Der Drache nutzt Zauberwirken, um *Furcht* zu wirken. Er kann diese Aktion erst zu Beginn seines nächsten Zuges wieder einsetzen." },
+      { "name": "Anspringen", "text": "Der Drache bewegt sich bis zu seiner halben Bewegungsrate und führt einen Angriff mit Zerfleischen aus." }
+    ],
+    "text": ""
+  },
+  {
+    "id": "ancient-red-dragon", "name": "Uralter Roter Drache", "en": "Ancient Red Dragon",
+    "typ": "drache", "groessen": ["gigantisch"],
+    "groesse": "Gigantisch", "kreaturtyp": "Drache (chromatisch)", "gesinnung": "chaotisch böse",
+    "rk": 22, "rkText": "", "tp": 507, "tpFormel": "26W20 + 234", "bewegung": "40 ft, Klettern 40 ft, Fliegen 80 ft", "initiative": 14,
+    "attribute": { "st": 30, "ge": 10, "ko": 29, "in": 18, "we": 15, "ch": 27 },
+    "rettungswuerfe": ["ge", "we"], "fertigkeiten": { "wahrnehmung": 2, "heimlichkeit": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "Feuer", "zustandsimmunitaeten": "",
+    "sinne": "Blindsicht 60 ft, Dunkelsicht 120 ft", "sprachen": "Gemeinsprache, Drakonisch", "hg": "24",
+    "merkmale": [
+      { "name": "Legendäre Resistenz (4/Tag, im Hort 5/Tag)", "text": "Schlägt dem Drachen ein Rettungswurf fehl, kann er stattdessen entscheiden, dass er gelingt." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Drache führt drei Angriffe mit Zerfleischen aus. Einen davon kann er durch Zauberwirken ersetzen, um *Sengender Strahl* (Fassung des 3. Grades) zu wirken." },
+      { "name": "Zerfleischen", "text": "*Nahkampfangriffswurf:* +17, Reichweite 15 ft. 19 (2W8 + 10) Hiebschaden plus 10 (3W6) Feuerschaden.",
+        "angriff": { "art": "nah", "bonus": 17, "reichweite": 15, "schaden": "19 (2W8 + 10) Hieb + 10 (3W6) Feuer" } },
+      { "name": "Feueratem (Aufladung 5–6)", "text": "*Geschicklichkeitsrettungswurf:* SG 24, jede Kreatur in einem 90-Fuß-Kegel. *Fehlschlag:* 91 (26W6) Feuerschaden. *Erfolg:* halber Schaden." },
+      { "name": "Zauberwirken", "text": "Der Drache wirkt einen der folgenden Zauber, ohne Materialkomponenten, mit Charisma als Zauberattribut (Zauberrettungswurf-SG 23, +15 auf Zauberangriffe):\n**Beliebig oft:** *Befehl*, *Magie entdecken*, *Sengender Strahl*\n**Je 1/Tag:** *Feuerball*, *Ausspähen*" }
+    ],
+    "bonusaktionen": [], "reaktionen": [],
+    "legendaerAnzahl": 3,
+    "legendaerText": "Legendäre Aktionen: 3 (im Hort 4). Direkt nach dem Zug einer anderen Kreatur kann der Drache eine Option ausgeben; zu Beginn seines Zuges hat er alle wieder.",
+    "legendaer": [
+      { "name": "Gebieterische Präsenz", "text": "Der Drache nutzt Zauberwirken, um *Befehl* (Fassung des 2. Grades) zu wirken. Er kann diese Aktion erst zu Beginn seines nächsten Zuges wieder einsetzen." },
+      { "name": "Feurige Strahlen", "text": "Der Drache nutzt Zauberwirken, um *Sengender Strahl* (Fassung des 3. Grades) zu wirken. Er kann diese Aktion erst zu Beginn seines nächsten Zuges wieder einsetzen." },
+      { "name": "Anspringen", "text": "Der Drache bewegt sich bis zu seiner halben Bewegungsrate und führt einen Angriff mit Zerfleischen aus." }
+    ],
+    "text": ""
+  },
+  {
+    "id": "archmage", "name": "Erzmagier", "en": "Archmage",
+    "typ": "humanoide", "groessen": ["mittelgross", "klein"],
+    "groesse": "Mittelgroß oder klein", "kreaturtyp": "Humanoide (Magier)", "gesinnung": "neutral",
+    "rk": 17, "rkText": "", "tp": 170, "tpFormel": "31W8 + 31", "bewegung": "30 ft", "initiative": 7,
+    "attribute": { "st": 10, "ge": 14, "ko": 12, "in": 20, "we": 15, "ch": 16 },
+    "rettungswuerfe": ["in", "we"], "fertigkeiten": { "arkane": 2, "geschichte": 1, "wahrnehmung": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "psychisch", "zustandsimmunitaeten": "bezaubert (mit *Gedankenleere*)",
+    "sinne": "", "sprachen": "Gemeinsprache plus fünf weitere Sprachen", "hg": "12",
+    "merkmale": [
+      { "name": "Magieresistenz", "text": "Der Erzmagier hat Vorteil bei Rettungswürfen gegen Zauber und andere magische Effekte." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Erzmagier führt vier Angriffe mit Arkanem Ausbruch aus." },
+      { "name": "Arkaner Ausbruch", "text": "*Nah- oder Fernkampfangriffswurf:* +9, Reichweite 5 ft oder 150 ft. 27 (4W10 + 5) Energieschaden.",
+        "angriff": { "art": "nahfern", "bonus": 9, "reichweite": 5, "fern": 150, "schaden": "27 (4W10 + 5) Energie" } },
+      { "name": "Zauberwirken", "text": "Der Erzmagier wirkt einen der folgenden Zauber, mit Intelligenz als Zauberattribut (Zauberrettungswurf-SG 17):\n**Beliebig oft:** *Magie entdecken*, *Gedanken wahrnehmen*, *Selbstverkleidung*, *Unsichtbarkeit*, *Licht*, *Magierrüstung*, *Magierhand*, *Taschenspielerei*\n**Je 2/Tag:** *Fliegen*, *Blitzstrahl*\n**Je 1/Tag:** *Kältekegel*, *Gedankenleere*, *Ausspähen*, *Teleportieren*" }
+    ],
+    "bonusaktionen": [
+      { "name": "Nebelschritt (3/Tag)", "text": "Der Erzmagier wirkt *Nebelschritt*, mit demselben Zauberattribut wie beim Zauberwirken." }
+    ],
+    "reaktionen": [
+      { "name": "Schutzmagie (3/Tag)", "text": "Der Erzmagier wirkt *Gegenzauber* oder *Schild* als Reaktion auf den jeweiligen Auslöser des Zaubers, mit demselben Zauberattribut wie beim Zauberwirken." }
+    ],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "dragon-turtle", "name": "Drachenschildkröte", "en": "Dragon Turtle",
+    "typ": "drache", "groessen": ["gigantisch"],
+    "groesse": "Gigantisch", "kreaturtyp": "Drache", "gesinnung": "neutral",
+    "rk": 20, "rkText": "", "tp": 356, "tpFormel": "23W20 + 115", "bewegung": "20 ft, Schwimmen 50 ft", "initiative": 6,
+    "attribute": { "st": 25, "ge": 10, "ko": 20, "in": 10, "we": 12, "ch": 12 },
+    "rettungswuerfe": ["ko", "we"], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "Feuer", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 120 ft", "sprachen": "Drakonisch, Urtümlich (Aquan)", "hg": "17",
+    "merkmale": [
+      { "name": "Amphibisch", "text": "Der Drache kann Luft und Wasser atmen." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Drache führt drei Angriffe mit Biss aus. Einen davon kann er durch einen Angriff mit Schwanz ersetzen." },
+      { "name": "Biss", "text": "*Nahkampfangriffswurf:* +13, Reichweite 15 ft. 23 (3W10 + 7) Stichschaden plus 7 (2W6) Feuerschaden. Unter Wasser zu sein verleiht keine Resistenz gegen diesen Feuerschaden.",
+        "angriff": { "art": "nah", "bonus": 13, "reichweite": 15, "schaden": "23 (3W10 + 7) Stich + 7 (2W6) Feuer" } },
+      { "name": "Schwanz", "text": "*Nahkampfangriffswurf:* +13, Reichweite 15 ft. 18 (2W10 + 7) Wuchtschaden. Ist das Ziel eine riesige oder kleinere Kreatur, erhält es den Zustand *Liegend*.",
+        "angriff": { "art": "nah", "bonus": 13, "reichweite": 15, "schaden": "18 (2W10 + 7) Wucht" } },
+      { "name": "Dampfatem (Aufladung 5–6)", "text": "*Konstitutionsrettungswurf:* SG 19, jede Kreatur in einem 60-Fuß-Kegel. *Fehlschlag:* 56 (16W6) Feuerschaden. *Erfolg:* halber Schaden. *Fehlschlag oder Erfolg:* Unter Wasser zu sein verleiht keine Resistenz gegen diesen Feuerschaden." }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "efreeti", "name": "Ifrit", "en": "Efreeti",
+    "typ": "elementar", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Elementar (Dschinn)", "gesinnung": "neutral",
+    "rk": 17, "rkText": "", "tp": 212, "tpFormel": "17W10 + 119", "bewegung": "40 ft, Fliegen 60 ft (Schweben)", "initiative": 1,
+    "attribute": { "st": 22, "ge": 12, "ko": 24, "in": 16, "we": 15, "ch": 19 },
+    "rettungswuerfe": ["we", "ch"], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "Feuer", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 120 ft", "sprachen": "Urtümlich (Ignan)", "hg": "11",
+    "merkmale": [
+      { "name": "Elementare Wiederherstellung", "text": "Stirbt der Ifrit außerhalb der Elementarebene des Feuers, löst sich sein Körper zu Asche auf. Nach 1W4 Tagen erhält er einen neuen Körper und kehrt mit allen TP irgendwo auf der Ebene des Feuers zurück." },
+      { "name": "Magieresistenz", "text": "Der Ifrit hat Vorteil bei Rettungswürfen gegen Zauber und andere magische Effekte." },
+      { "name": "Wünsche", "text": "Der Ifrit kennt mit 30 Prozent Wahrscheinlichkeit den Zauber *Wunsch*. Kennt er ihn, kann er ihn nur für eine Kreatur wirken, die kein Dschinn ist und ihm ihren Wunsch auf eine für ihn verständliche Weise mitteilt. Wirkt der Ifrit den Zauber für eine Kreatur, erleidet er keine der Belastungen des Zaubers. Hat er ihn dreimal gewirkt, kann er das 365 Tage lang nicht mehr tun." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Ifrit führt drei Angriffe aus, wahlweise mit Erhitzter Klinge und Flammenwurf in beliebiger Kombination." },
+      { "name": "Erhitzte Klinge", "text": "*Nahkampfangriffswurf:* +10, Reichweite 5 ft. 13 (2W6 + 6) Hiebschaden plus 13 (2W12) Feuerschaden.",
+        "angriff": { "art": "nah", "bonus": 10, "reichweite": 5, "schaden": "13 (2W6 + 6) Hieb + 13 (2W12) Feuer" } },
+      { "name": "Flammenwurf", "text": "*Fernkampfangriffswurf:* +8, Reichweite 120 ft. 24 (7W6) Feuerschaden.",
+        "angriff": { "art": "fern", "bonus": 8, "fern": 120, "schaden": "24 (7W6) Feuer" } },
+      { "name": "Zauberwirken", "text": "Der Ifrit wirkt einen der folgenden Zauber, ohne Materialkomponenten, mit Charisma als Zauberattribut (Zauberrettungswurf-SG 16):\n**Beliebig oft:** *Magie entdecken*, *Elementarkunst*\n**Je 1/Tag:** *Gasförmige Gestalt*, *Unsichtbarkeit*, *Großes Trugbild*, *Ebenenwechsel*, *Zungen*, *Feuerwand*" }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  }
+]

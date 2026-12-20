@@ -1,0 +1,116 @@
+[
+  {
+    "id": "find-the-path", "name": "Pfad finden", "en": "Find the Path",
+    "grad": 6, "schule": "erkenntnis", "klassen": ["barde", "kleriker", "druide"], "ritual": false,
+    "zeit": "1 Minute", "zeitArt": "laenger",
+    "reichweite": { "art": "selbst" },
+    "zielArt": "selbst",
+    "konzentration": true, "dauer": "bis zu 1 Tag",
+    "komponenten": { "v": true, "g": true, "m": "ein Satz Weissagungswerkzeug, etwa Karten oder Runen, im Wert von mindestens 100 GM", "kosten": 100 },
+    "text": "Du erspürst magisch den direktesten körperlichen Weg zu einem Ort, den du nennst. Du musst den Ort kennen. Der Zauber schlägt fehl, wenn du ein Ziel auf einer anderen Existenzebene, ein bewegliches Ziel (etwa eine fahrende Festung) oder ein unbestimmtes Ziel (etwa „die Höhle eines grünen Drachen“) nennst.\n\nFür die Wirkungsdauer weißt du, solange du dich auf derselben Existenzebene wie das Ziel befindest, wie weit es entfernt ist und in welcher Richtung es liegt. Stehst du unterwegs vor der Wahl zwischen mehreren Wegen, weißt du, welcher der direkteste ist."
+  },
+  {
+    "id": "find-traps", "name": "Fallen finden", "en": "Find Traps",
+    "grad": 2, "schule": "erkenntnis", "klassen": ["kleriker", "druide", "waldlaeufer"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 120 },
+    "konzentration": false, "dauer": "Sofort",
+    "komponenten": { "v": true, "g": true },
+    "text": "Du spürst jede Falle in Reichweite, die in deiner Sichtlinie liegt. Als Falle gilt für diesen Zauber jeder Gegenstand und jeder Mechanismus, der geschaffen wurde, um Schaden oder andere Gefahr zu verursachen. Der Zauber würde also den Zauber *Alarm*, den Zauber *Schutzglyphe* oder eine mechanische Fallgrube aufspüren, nicht aber eine natürliche Schwachstelle im Boden, eine einsturzgefährdete Decke oder ein verborgenes Erdloch.\n\nDer Zauber verrät, dass eine Falle vorhanden ist, nicht aber, wo sie sich befindet. Du erfährst jedoch die allgemeine Art der Gefahr, die von einer aufgespürten Falle ausgeht."
+  },
+  {
+    "id": "finger-of-death", "name": "Finger des Todes", "en": "Finger of Death",
+    "grad": 7, "schule": "nekromantie", "klassen": ["zauberer", "hexenmeister", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 60 },
+    "ziele": 1, "zielArt": "kreatur", "rettungswurf": "ko",
+    "schaden": [{ "wuerfel": "7W8+30", "art": "nekrotisch" }],
+    "konzentration": false, "dauer": "Sofort",
+    "komponenten": { "v": true, "g": true },
+    "text": "Du entfesselst negative Energie gegen eine Kreatur, die du in Reichweite sehen kannst. Das Ziel legt einen Konstitutionsrettungswurf ab und erleidet bei einem Fehlschlag 7W8 + 30 nekrotischen Schaden, bei einem Erfolg die Hälfte.\n\nEin Humanoide, der durch diesen Zauber getötet wird, erhebt sich zu Beginn deines nächsten Zuges als **Zombie** (siehe die Monster), der deinen gesprochenen Befehlen folgt."
+  },
+  {
+    "id": "fire-bolt", "name": "Feuerpfeil", "en": "Fire Bolt",
+    "grad": 0, "schule": "hervorrufung", "klassen": ["zauberer", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 120 },
+    "ziele": 1, "zielArt": "kreatur-oder-gegenstand", "angriff": "fern",
+    "schaden": [{ "wuerfel": "1W10", "art": "feuer" }],
+    "skalierung": { "art": "stufe", "wuerfel": "1W10", "text": "Der Schaden steigt um 1W10, wenn du Stufe 5 (2W10), Stufe 11 (3W10) und Stufe 17 (4W10) erreichst." },
+    "konzentration": false, "dauer": "Sofort",
+    "komponenten": { "v": true, "g": true },
+    "text": "Du schleuderst einen Feuerfunken auf eine Kreatur oder einen Gegenstand in Reichweite. Führe einen Fernkampf-Zauberangriff gegen das Ziel aus. Bei einem Treffer erleidet das Ziel 1W10 Feuerschaden. Ein brennbarer Gegenstand, der von dem Zauber getroffen wird, fängt Feuer, wenn ihn niemand trägt oder hält.\n\n**Zaubertrick-Verbesserung:** Der Schaden steigt um 1W10, wenn du Stufe 5 (2W10), Stufe 11 (3W10) und Stufe 17 (4W10) erreichst."
+  },
+  {
+    "id": "fire-shield", "name": "Feuerschild", "en": "Fire Shield",
+    "grad": 4, "schule": "hervorrufung", "klassen": ["druide", "zauberer", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "selbst" },
+    "zielArt": "selbst",
+    "schaden": [{ "wuerfel": "2W8", "art": "feuer" }, { "wuerfel": "2W8", "art": "kaelte" }],
+    "konzentration": false, "dauer": "10 Minuten",
+    "komponenten": { "v": true, "g": true, "m": "ein Stück Phosphor oder ein Glühwürmchen" },
+    "text": "Für die Wirkungsdauer umhüllen dich züngelnde Flammen. Sie verbreiten helles Licht in einem Radius von 10 Fuß und dämmriges Licht für weitere 10 Fuß.\n\nDie Flammen bilden nach deiner Wahl einen warmen Schild oder einen kalten Schild. Der warme Schild verleiht dir Resistenz gegen Kälteschaden, der kalte Schild Resistenz gegen Feuerschaden.\n\nTrifft dich außerdem eine Kreatur in höchstens 5 Fuß Entfernung mit einem Nahkampfangriffswurf, bricht der Schild in Flammen aus: Der Angreifer erleidet 2W8 Feuerschaden bei einem warmen Schild oder 2W8 Kälteschaden bei einem kalten Schild."
+  },
+  {
+    "id": "fire-storm", "name": "Feuersturm", "en": "Fire Storm",
+    "grad": 7, "schule": "hervorrufung", "klassen": ["kleriker", "druide", "zauberer"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 150 },
+    "zielArt": "punkt", "rettungswurf": "ge",
+    "schaden": [{ "wuerfel": "7W10", "art": "feuer" }],
+    "konzentration": false, "dauer": "Sofort",
+    "komponenten": { "v": true, "g": true },
+    "text": "Ein Feuersturm bricht innerhalb der Reichweite los. Seine Fläche besteht aus bis zu zehn 10-Fuß-Würfeln, die du beliebig anordnest. Jeder Würfel muss an mindestens einen anderen Würfel angrenzen. Jede Kreatur in der Fläche legt einen Geschicklichkeitsrettungswurf ab und erleidet bei einem Fehlschlag 7W10 Feuerschaden, bei einem Erfolg die Hälfte.\n\nBrennbare Gegenstände in der Fläche, die niemand trägt oder hält, fangen Feuer."
+  },
+  {
+    "id": "fireball", "name": "Feuerball", "en": "Fireball",
+    "grad": 3, "schule": "hervorrufung", "klassen": ["zauberer", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 150 },
+    "flaeche": { "form": "kugel", "groesse": 20, "ursprung": "punkt" },
+    "zielArt": "punkt", "rettungswurf": "ge",
+    "schaden": [{ "wuerfel": "8W6", "art": "feuer" }],
+    "skalierung": { "art": "grad", "wuerfel": "1W6", "text": "Der Schaden steigt um 1W6 je Grad des Zauberplatzes über 3." },
+    "konzentration": false, "dauer": "Sofort",
+    "komponenten": { "v": true, "g": true, "m": "eine kleine Kugel aus Fledermausguano und Schwefel" },
+    "text": "Ein greller Lichtstreif schießt von dir zu einem Punkt in Reichweite und zerbirst dort mit dumpfem Grollen zu einer Feuerexplosion. Jede Kreatur in einer Kugel mit 20 Fuß Radius um diesen Punkt legt einen Geschicklichkeitsrettungswurf ab: bei einem Fehlschlag 8W6 Feuerschaden, bei einem Erfolg die Hälfte.\n\nBrennbare Gegenstände in der Fläche, die niemand trägt oder hält, fangen Feuer.\n\n**Mit einem höheren Zauberplatz:** Der Schaden steigt um 1W6 je Grad des Zauberplatzes über 3."
+  },
+  {
+    "id": "flame-blade", "name": "Flammenklinge", "en": "Flame Blade",
+    "grad": 2, "schule": "hervorrufung", "klassen": ["druide", "zauberer"], "ritual": false,
+    "zeit": "Bonusaktion", "zeitArt": "bonusaktion",
+    "reichweite": { "art": "selbst" },
+    "zielArt": "selbst", "angriff": "nah",
+    "schaden": [{ "wuerfel": "3W6", "art": "feuer" }],
+    "skalierung": { "art": "grad", "wuerfel": "1W6", "text": "Der Schaden steigt um 1W6 je Grad des Zauberplatzes über 2." },
+    "konzentration": true, "dauer": "bis zu 10 Minuten",
+    "komponenten": { "v": true, "g": true, "m": "ein Sumachblatt" },
+    "text": "Du rufst in deiner freien Hand eine Klinge aus Feuer hervor. Sie gleicht in Größe und Form einem Krummsäbel und hält für die Wirkungsdauer an. Lässt du die Klinge los, verschwindet sie, doch du kannst sie als Bonusaktion erneut hervorrufen.\n\nMit der Aktion „Magie“ kannst du mit der Feuerklinge einen Nahkampf-Zauberangriff ausführen. Bei einem Treffer erleidet das Ziel Feuerschaden in Höhe von 3W6 plus deinem Modifikator des Zauberattributs.\n\nDie Flammenklinge verbreitet helles Licht in einem Radius von 10 Fuß und dämmriges Licht für weitere 10 Fuß.\n\n**Mit einem höheren Zauberplatz:** Der Schaden steigt um 1W6 je Grad des Zauberplatzes über 2."
+  },
+  {
+    "id": "flame-strike", "name": "Flammenschlag", "en": "Flame Strike",
+    "grad": 5, "schule": "hervorrufung", "klassen": ["kleriker"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 60 },
+    "flaeche": { "form": "zylinder", "groesse": 10, "hoehe": 40, "ursprung": "punkt" },
+    "zielArt": "punkt", "rettungswurf": "ge",
+    "schaden": [{ "wuerfel": "5W6", "art": "feuer" }, { "wuerfel": "5W6", "art": "gleissend" }],
+    "skalierung": { "art": "grad", "wuerfel": "1W6", "text": "Der Feuerschaden und der gleißende Schaden steigen je um 1W6 je Grad des Zauberplatzes über 5." },
+    "konzentration": false, "dauer": "Sofort",
+    "komponenten": { "v": true, "g": true, "m": "eine Prise Schwefel" },
+    "text": "Eine senkrechte Säule aus gleißendem Feuer stürzt von oben herab. Jede Kreatur in einem Zylinder mit 10 Fuß Radius und 40 Fuß Höhe um einen Punkt in Reichweite legt einen Geschicklichkeitsrettungswurf ab und erleidet bei einem Fehlschlag 5W6 Feuerschaden und 5W6 gleißenden Schaden, bei einem Erfolg die Hälfte.\n\n**Mit einem höheren Zauberplatz:** Der Feuerschaden und der gleißende Schaden steigen je um 1W6 je Grad des Zauberplatzes über 5."
+  },
+  {
+    "id": "flaming-sphere", "name": "Flammenkugel", "en": "Flaming Sphere",
+    "grad": 2, "schule": "beschwoerung", "klassen": ["druide", "zauberer", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 60 },
+    "zielArt": "punkt", "rettungswurf": "ge",
+    "schaden": [{ "wuerfel": "2W6", "art": "feuer" }],
+    "skalierung": { "art": "grad", "wuerfel": "1W6", "text": "Der Schaden steigt um 1W6 je Grad des Zauberplatzes über 2." },
+    "konzentration": true, "dauer": "bis zu 1 Minute",
+    "komponenten": { "v": true, "g": true, "m": "eine Wachskugel" },
+    "text": "Du erschaffst in einem freien Feld auf dem Boden in Reichweite eine Feuerkugel mit 5 Fuß Durchmesser, die für die Wirkungsdauer bestehen bleibt. Jede Kreatur, die ihren Zug in höchstens 5 Fuß Entfernung von der Kugel beendet, legt einen Geschicklichkeitsrettungswurf ab und erleidet bei einem Fehlschlag 2W6 Feuerschaden, bei einem Erfolg die Hälfte.\n\nAls Bonusaktion kannst du die Kugel bis zu 30 Fuß weit über den Boden rollen. Bewegst du sie in das Feld einer Kreatur, legt diese den Rettungswurf gegen die Kugel ab, und die Kugel hält für diesen Zug an.\n\nWenn du die Kugel bewegst, kannst du sie über Hindernisse bis zu 5 Fuß Höhe lenken und über Gruben bis zu 10 Fuß Breite springen lassen. Brennbare Gegenstände, die niemand trägt oder hält, fangen Feuer, wenn die Kugel sie berührt. Die Kugel verbreitet helles Licht in einem Radius von 20 Fuß und dämmriges Licht für weitere 20 Fuß.\n\n**Mit einem höheren Zauberplatz:** Der Schaden steigt um 1W6 je Grad des Zauberplatzes über 2."
+  }
+]

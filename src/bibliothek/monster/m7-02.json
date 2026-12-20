@@ -1,0 +1,711 @@
+[
+  {
+    "id": "erinyes",
+    "name": "Erinnye",
+    "en": "Erinyes",
+    "typ": "unhold",
+    "groessen": [
+      "mittelgross"
+    ],
+    "groesse": "Mittelgroß",
+    "kreaturtyp": "Unhold (Teufel)",
+    "gesinnung": "rechtschaffen böse",
+    "rk": 18,
+    "rkText": "",
+    "tp": 178,
+    "tpFormel": "21W8 + 84",
+    "bewegung": "30 ft, Fliegen 60 ft",
+    "initiative": 7,
+    "attribute": {
+      "st": 18,
+      "ge": 16,
+      "ko": 18,
+      "in": 14,
+      "we": 14,
+      "ch": 18
+    },
+    "rettungswuerfe": [
+      "ge",
+      "ko",
+      "ch"
+    ],
+    "fertigkeiten": {
+      "wahrnehmung": 1,
+      "ueberzeugen": 1
+    },
+    "anfaelligkeiten": "",
+    "resistenzen": "Kälte",
+    "immunitaeten": "Feuer, Gift",
+    "zustandsimmunitaeten": "vergiftet",
+    "sinne": "Wahrsicht 120 ft",
+    "sprachen": "Infernalisch; Telepathie 120 ft",
+    "hg": "12",
+    "merkmale": [
+      {
+        "name": "Teuflische Wiederherstellung",
+        "text": "Stirbt die Erinnye außerhalb der Neun Höllen, löst sich ihr Körper in Schwefelrauch auf, und sie erhält sofort einen neuen Körper: Mit allen Trefferpunkten kehrt sie irgendwo in den Neun Höllen zurück."
+      },
+      {
+        "name": "Magieresistenz",
+        "text": "Die Erinnye hat Vorteil auf Rettungswürfe gegen Zauber und andere magische Effekte."
+      },
+      {
+        "name": "Magisches Seil",
+        "text": "Die Erinnye besitzt ein magisches Seil. Solange sie es bei sich trägt, kann sie die Aktion Fesselndes Seil einsetzen. Das Seil hat RK 20, 90 TP und Immunität gegen Gift- und psychischen Schaden. Es zerfällt zu Staub, wenn es auf 0 TP sinkt, wenn es 1 Stunde oder länger 5 Fuß oder mehr von der Erinnye entfernt ist oder wenn die Erinnye stirbt. Wurde das Seil beschädigt oder zerstört, kann die Erinnye es mit dem Abschluss einer kurzen oder langen Rast vollständig wiederherstellen."
+      }
+    ],
+    "aktionen": [
+      {
+        "name": "Mehrfachangriff",
+        "text": "Die Erinnye führt drei Angriffe mit Welkendem Schwert aus und kann Fesselndes Seil einsetzen."
+      },
+      {
+        "name": "Welkendes Schwert",
+        "text": "*Nahkampfangriffswurf:* +8, Reichweite 5 ft. *Treffer:* 13 (2W8 + 4) Hiebschaden plus 11 (2W10) nekrotischer Schaden.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 8,
+          "reichweite": 5,
+          "schaden": "13 (2W8 + 4) Hieb + 11 (2W10) nekrotisch"
+        }
+      },
+      {
+        "name": "Fesselndes Seil (benötigt das Magische Seil)",
+        "text": "*Stärkerettungswurf:* SG 16, eine Kreatur, die die Erinnye innerhalb von 120 Fuß sehen kann. *Fehlschlag:* 14 (4W6) Energieschaden, und das Ziel hat den Zustand *Festgesetzt*, bis das Seil zerstört wird, die Erinnye es mit einer Bonusaktion freigibt oder sie Fesselndes Seil erneut einsetzt."
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "gargoyle",
+    "name": "Gargyl",
+    "en": "Gargoyle",
+    "typ": "elementar",
+    "groessen": [
+      "mittelgross"
+    ],
+    "groesse": "Mittelgroß",
+    "kreaturtyp": "Elementar",
+    "gesinnung": "chaotisch böse",
+    "rk": 15,
+    "rkText": "",
+    "tp": 67,
+    "tpFormel": "9W8 + 27",
+    "bewegung": "30 ft, Fliegen 60 ft",
+    "initiative": 2,
+    "attribute": {
+      "st": 15,
+      "ge": 11,
+      "ko": 16,
+      "in": 6,
+      "we": 11,
+      "ch": 7
+    },
+    "rettungswuerfe": [],
+    "fertigkeiten": {
+      "heimlichkeit": 2
+    },
+    "anfaelligkeiten": "",
+    "resistenzen": "",
+    "immunitaeten": "Gift",
+    "zustandsimmunitaeten": "Erschöpfung, versteinert, vergiftet",
+    "sinne": "Dunkelsicht 60 ft",
+    "sprachen": "Urtümlich (Terran)",
+    "hg": "2",
+    "merkmale": [
+      {
+        "name": "Vorbeiflug",
+        "text": "Der Gargyl löst keinen Gelegenheitsangriff aus, wenn er aus der Reichweite eines Feindes fliegt."
+      }
+    ],
+    "aktionen": [
+      {
+        "name": "Mehrfachangriff",
+        "text": "Der Gargyl führt zwei Angriffe mit Klaue aus."
+      },
+      {
+        "name": "Klaue",
+        "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. *Treffer:* 7 (2W4 + 2) Hiebschaden.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 4,
+          "reichweite": 5,
+          "schaden": "7 (2W4 + 2) Hieb"
+        }
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "gladiator",
+    "name": "Gladiator",
+    "en": "Gladiator",
+    "typ": "humanoide",
+    "groessen": [
+      "mittelgross",
+      "klein"
+    ],
+    "groesse": "Mittelgroß oder klein",
+    "kreaturtyp": "Humanoide",
+    "gesinnung": "neutral",
+    "rk": 16,
+    "rkText": "",
+    "tp": 112,
+    "tpFormel": "15W8 + 45",
+    "bewegung": "30 ft",
+    "initiative": 5,
+    "attribute": {
+      "st": 18,
+      "ge": 15,
+      "ko": 16,
+      "in": 10,
+      "we": 12,
+      "ch": 15
+    },
+    "rettungswuerfe": [
+      "st",
+      "ge",
+      "ko",
+      "we"
+    ],
+    "fertigkeiten": {
+      "athletik": 2,
+      "auftreten": 1
+    },
+    "anfaelligkeiten": "",
+    "resistenzen": "",
+    "immunitaeten": "",
+    "zustandsimmunitaeten": "",
+    "sinne": "",
+    "sprachen": "Gemeinsprache",
+    "hg": "5",
+    "merkmale": [],
+    "aktionen": [
+      {
+        "name": "Mehrfachangriff",
+        "text": "Der Gladiator führt drei Angriffe mit dem Speer aus. Einen davon kann er durch einen Schildstoß ersetzen."
+      },
+      {
+        "name": "Speer",
+        "text": "*Nah- oder Fernkampfangriffswurf:* +7, Reichweite 5 ft oder 20/60 ft. *Treffer:* 11 (2W6 + 4) Stichschaden.",
+        "angriff": {
+          "art": "nahfern",
+          "bonus": 7,
+          "reichweite": 5,
+          "fern": 20,
+          "fernMax": 60,
+          "schaden": "11 (2W6 + 4) Stich"
+        }
+      },
+      {
+        "name": "Schildstoß",
+        "text": "*Stärkerettungswurf:* SG 15, eine Kreatur innerhalb von 5 Fuß, die der Gladiator sehen kann. *Fehlschlag:* 9 (2W4 + 4) Wuchtschaden. Ist das Ziel mittelgroß oder kleiner, hat es außerdem den Zustand *Liegend*."
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "gray-ooze",
+    "name": "Grauer Schlick",
+    "en": "Gray Ooze",
+    "typ": "schlick",
+    "groessen": [
+      "mittelgross"
+    ],
+    "groesse": "Mittelgroß",
+    "kreaturtyp": "Schlick",
+    "gesinnung": "ohne Gesinnung",
+    "rk": 9,
+    "rkText": "",
+    "tp": 22,
+    "tpFormel": "3W8 + 9",
+    "bewegung": "10 ft, Klettern 10 ft",
+    "initiative": -2,
+    "attribute": {
+      "st": 12,
+      "ge": 6,
+      "ko": 16,
+      "in": 1,
+      "we": 6,
+      "ch": 2
+    },
+    "rettungswuerfe": [],
+    "fertigkeiten": {
+      "heimlichkeit": 2
+    },
+    "anfaelligkeiten": "",
+    "resistenzen": "Säure, Kälte, Feuer",
+    "immunitaeten": "",
+    "zustandsimmunitaeten": "blind, bezaubert, taub, Erschöpfung, verängstigt, gepackt, liegend, festgesetzt",
+    "sinne": "Blindsicht 60 ft",
+    "sprachen": "keine",
+    "hg": "1/2",
+    "merkmale": [
+      {
+        "name": "Amorph",
+        "text": "Der Schlick kann sich durch einen nur 1 Zoll breiten Spalt zwängen, ohne dafür zusätzliche Bewegung aufzuwenden."
+      },
+      {
+        "name": "Ätzende Gestalt",
+        "text": "Nichtmagische Munition wird zerstört, sobald sie den Schlick getroffen und Schaden verursacht hat. Jede nichtmagische Waffe erhält einen kumulativen Malus von -1 auf Angriffswürfe, sobald sie dem Schlick Schaden zugefügt hat und mit ihm in Berührung gekommen ist; erreicht der Malus -5, wird die Waffe zerstört. Der Malus lässt sich beseitigen, indem man *Ausbessern* auf die Waffe wirkt.\n\nDer Schlick frisst sich in 1 Runde durch nichtmagisches Metall oder Holz von 2 Zoll Dicke."
+      }
+    ],
+    "aktionen": [
+      {
+        "name": "Scheinfuß",
+        "text": "*Nahkampfangriffswurf:* +3, Reichweite 5 ft. *Treffer:* 10 (2W8 + 1) Säureschaden. Nichtmagische Rüstung, die das Ziel trägt, erhält einen Malus von -1 auf die RK, die sie bietet; sinkt diese RK dadurch auf 10, wird die Rüstung zerstört. Der Malus lässt sich beseitigen, indem man *Ausbessern* auf die Rüstung wirkt.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 3,
+          "reichweite": 5,
+          "schaden": "10 (2W8 + 1) Säure"
+        }
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "guard-captain",
+    "name": "Wachhauptmann",
+    "en": "Guard Captain",
+    "typ": "humanoide",
+    "groessen": [
+      "mittelgross",
+      "klein"
+    ],
+    "groesse": "Mittelgroß oder klein",
+    "kreaturtyp": "Humanoide",
+    "gesinnung": "neutral",
+    "rk": 18,
+    "rkText": "",
+    "tp": 75,
+    "tpFormel": "10W8 + 30",
+    "bewegung": "30 ft",
+    "initiative": 4,
+    "attribute": {
+      "st": 18,
+      "ge": 14,
+      "ko": 16,
+      "in": 12,
+      "we": 14,
+      "ch": 13
+    },
+    "rettungswuerfe": [],
+    "fertigkeiten": {
+      "athletik": 1,
+      "wahrnehmung": 1
+    },
+    "anfaelligkeiten": "",
+    "resistenzen": "",
+    "immunitaeten": "",
+    "zustandsimmunitaeten": "",
+    "sinne": "",
+    "sprachen": "Gemeinsprache",
+    "hg": "4",
+    "merkmale": [],
+    "aktionen": [
+      {
+        "name": "Mehrfachangriff",
+        "text": "Der Wachhauptmann führt zwei Angriffe aus, wahlweise mit Wurfspeer oder Langschwert in beliebiger Mischung."
+      },
+      {
+        "name": "Wurfspeer",
+        "text": "*Nah- oder Fernkampfangriffswurf:* +6, Reichweite 5 ft oder 30/120 ft. *Treffer:* 14 (3W6 + 4) Stichschaden.",
+        "angriff": {
+          "art": "nahfern",
+          "bonus": 6,
+          "reichweite": 5,
+          "fern": 30,
+          "fernMax": 120,
+          "schaden": "14 (3W6 + 4) Stich"
+        }
+      },
+      {
+        "name": "Langschwert",
+        "text": "*Nahkampfangriffswurf:* +6, Reichweite 5 ft. *Treffer:* 15 (2W10 + 4) Hiebschaden.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 6,
+          "reichweite": 5,
+          "schaden": "15 (2W10 + 4) Hieb"
+        }
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "hippogriff",
+    "name": "Hippogreif",
+    "en": "Hippogriff",
+    "typ": "monstrositaet",
+    "groessen": [
+      "gross"
+    ],
+    "groesse": "Groß",
+    "kreaturtyp": "Monstrosität",
+    "gesinnung": "ohne Gesinnung",
+    "rk": 11,
+    "rkText": "",
+    "tp": 26,
+    "tpFormel": "4W10 + 4",
+    "bewegung": "40 ft, Fliegen 60 ft",
+    "initiative": 1,
+    "attribute": {
+      "st": 17,
+      "ge": 13,
+      "ko": 13,
+      "in": 2,
+      "we": 12,
+      "ch": 8
+    },
+    "rettungswuerfe": [],
+    "fertigkeiten": {
+      "wahrnehmung": 2
+    },
+    "anfaelligkeiten": "",
+    "resistenzen": "",
+    "immunitaeten": "",
+    "zustandsimmunitaeten": "",
+    "sinne": "",
+    "sprachen": "keine",
+    "hg": "1",
+    "merkmale": [
+      {
+        "name": "Vorbeiflug",
+        "text": "Der Hippogreif löst keinen Gelegenheitsangriff aus, wenn er aus der Reichweite eines Feindes fliegt."
+      }
+    ],
+    "aktionen": [
+      {
+        "name": "Mehrfachangriff",
+        "text": "Der Hippogreif führt zwei Angriffe mit Zerfleischen aus."
+      },
+      {
+        "name": "Zerfleischen",
+        "text": "*Nahkampfangriffswurf:* +5, Reichweite 5 ft. *Treffer:* 7 (1W8 + 3) Hiebschaden.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 5,
+          "reichweite": 5,
+          "schaden": "7 (1W8 + 3) Hieb"
+        }
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "ice-mephit",
+    "name": "Eismephit",
+    "en": "Ice Mephit",
+    "typ": "elementar",
+    "groessen": [
+      "klein"
+    ],
+    "groesse": "Klein",
+    "kreaturtyp": "Elementar",
+    "gesinnung": "neutral böse",
+    "rk": 11,
+    "rkText": "",
+    "tp": 21,
+    "tpFormel": "6W6",
+    "bewegung": "30 ft, Fliegen 30 ft",
+    "initiative": 1,
+    "attribute": {
+      "st": 7,
+      "ge": 13,
+      "ko": 10,
+      "in": 9,
+      "we": 11,
+      "ch": 12
+    },
+    "rettungswuerfe": [],
+    "fertigkeiten": {
+      "wahrnehmung": 1,
+      "heimlichkeit": 1
+    },
+    "anfaelligkeiten": "Feuer",
+    "resistenzen": "",
+    "immunitaeten": "Kälte, Gift",
+    "zustandsimmunitaeten": "Erschöpfung, vergiftet",
+    "sinne": "Dunkelsicht 60 ft",
+    "sprachen": "Urtümlich (Aquan, Auran)",
+    "hg": "1/2",
+    "merkmale": [
+      {
+        "name": "Todesexplosion",
+        "text": "Der Mephit explodiert, wenn er stirbt. *Konstitutionsrettungswurf:* SG 10, jede Kreatur in einer 5-Fuß-Ausstrahlung, die vom Mephit ausgeht. *Fehlschlag:* 5 (2W4) Kälteschaden. *Erfolg:* halber Schaden."
+      }
+    ],
+    "aktionen": [
+      {
+        "name": "Klaue",
+        "text": "*Nahkampfangriffswurf:* +3, Reichweite 5 ft. *Treffer:* 3 (1W4 + 1) Hiebschaden plus 2 (1W4) Kälteschaden.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 3,
+          "reichweite": 5,
+          "schaden": "3 (1W4 + 1) Hieb + 2 (1W4) Kälte"
+        }
+      },
+      {
+        "name": "Frostatem (Aufladung 6)",
+        "text": "*Konstitutionsrettungswurf:* SG 10, jede Kreatur in einem 15-Fuß-Kegel. *Fehlschlag:* 7 (3W4) Kälteschaden. *Erfolg:* halber Schaden."
+      },
+      {
+        "name": "Nebelwolke (1/Tag)",
+        "text": "Der Mephit wirkt den Zauber *Nebelwolke*, ohne Zauberkomponenten zu benötigen; Zauberattribut ist Charisma."
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "kraken",
+    "name": "Kraken",
+    "en": "Kraken",
+    "typ": "monstrositaet",
+    "groessen": [
+      "gigantisch"
+    ],
+    "groesse": "Gigantisch",
+    "kreaturtyp": "Monstrosität (Titan)",
+    "gesinnung": "chaotisch böse",
+    "rk": 18,
+    "rkText": "",
+    "tp": 481,
+    "tpFormel": "26W20 + 208",
+    "bewegung": "30 ft, Schwimmen 120 ft",
+    "initiative": 14,
+    "attribute": {
+      "st": 30,
+      "ge": 11,
+      "ko": 26,
+      "in": 22,
+      "we": 18,
+      "ch": 20
+    },
+    "rettungswuerfe": [
+      "st",
+      "ge",
+      "ko",
+      "we"
+    ],
+    "fertigkeiten": {
+      "geschichte": 1,
+      "wahrnehmung": 1
+    },
+    "anfaelligkeiten": "",
+    "resistenzen": "",
+    "immunitaeten": "Kälte, Blitz",
+    "zustandsimmunitaeten": "verängstigt, gepackt, gelähmt, festgesetzt",
+    "sinne": "Wahrsicht 120 ft",
+    "sprachen": "versteht Abyssisch, Celestisch, Infernalisch und Urtümlich, kann aber nicht sprechen; Telepathie 120 ft",
+    "hg": "23",
+    "merkmale": [
+      {
+        "name": "Amphibisch",
+        "text": "Der Kraken kann Luft und Wasser atmen."
+      },
+      {
+        "name": "Legendäre Resistenz (4/Tag, im Hort 5/Tag)",
+        "text": "Misslingt dem Kraken ein Rettungswurf, kann er stattdessen einen Erfolg wählen."
+      },
+      {
+        "name": "Belagerungsungeheuer",
+        "text": "Der Kraken richtet an Gegenständen und Bauwerken doppelten Schaden an."
+      }
+    ],
+    "aktionen": [
+      {
+        "name": "Mehrfachangriff",
+        "text": "Der Kraken führt zwei Angriffe mit Tentakel aus und setzt dann Schleudern, Blitzschlag oder Verschlingen ein."
+      },
+      {
+        "name": "Tentakel",
+        "text": "*Nahkampfangriffswurf:* +17, Reichweite 30 ft. *Treffer:* 24 (4W6 + 10) Wuchtschaden. Das Ziel hat durch einen von zehn Tentakeln den Zustand *Gepackt* (Entkommen-SG 20) und ist zudem *Festgesetzt*, bis der Griff endet.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 17,
+          "reichweite": 30,
+          "schaden": "24 (4W6 + 10) Wucht"
+        }
+      },
+      {
+        "name": "Schleudern",
+        "text": "Der Kraken wirft eine große oder kleinere Kreatur, die er gepackt hält, auf ein Feld innerhalb von 60 Fuß, das er sehen kann und das nicht in der Luft liegt. *Geschicklichkeitsrettungswurf:* SG 25, die geworfene Kreatur und jede Kreatur auf dem Zielfeld. *Fehlschlag:* 18 (4W8) Wuchtschaden, und das Ziel hat den Zustand *Liegend*. *Erfolg:* nur halber Schaden."
+      },
+      {
+        "name": "Blitzschlag",
+        "text": "*Geschicklichkeitsrettungswurf:* SG 23, eine Kreatur, die der Kraken innerhalb von 120 Fuß sehen kann. *Fehlschlag:* 33 (6W10) Blitzschaden. *Erfolg:* halber Schaden."
+      },
+      {
+        "name": "Verschlingen",
+        "text": "*Geschicklichkeitsrettungswurf:* SG 25, eine Kreatur, die der Kraken gepackt hält (bis zu vier Kreaturen können gleichzeitig verschlungen sein). *Fehlschlag:* 23 (3W8 + 10) Stichschaden. Ist das Ziel groß oder kleiner, wird es verschlungen und ist nicht mehr gepackt. Eine verschlungene Kreatur ist *Festgesetzt*, hat volle Deckung gegen Angriffe und andere Effekte von außerhalb des Kraken und erleidet zu Beginn jedes ihrer Züge 24 (7W6) Säureschaden.\n\nErleidet der Kraken in einem einzigen Zug 50 Schaden oder mehr von einer Kreatur in seinem Inneren, muss ihm am Ende dieses Zuges ein Konstitutionsrettungswurf gegen SG 25 gelingen, sonst würgt er alle verschlungenen Kreaturen aus; jede landet liegend auf einem Feld innerhalb von 10 Fuß um den Kraken. Stirbt der Kraken, sind verschlungene Kreaturen nicht mehr festgesetzt und können sich mit 15 Fuß Bewegung aus dem Kadaver befreien, wobei sie liegend herauskommen."
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaerAnzahl": 3,
+    "legendaerText": "Legendäre Aktionen: 3 (im Hort 4). Direkt nach dem Zug einer anderen Kreatur kann der Kraken eine Option ausgeben; zu Beginn seines Zuges hat er alle wieder.",
+    "legendaer": [
+      {
+        "name": "Sturmblitz",
+        "text": "Der Kraken setzt Blitzschlag ein."
+      },
+      {
+        "name": "Giftige Tinte",
+        "text": "*Konstitutionsrettungswurf:* SG 23, jede Kreatur in einer 15-Fuß-Ausstrahlung, die vom Kraken ausgeht, während er unter Wasser ist. *Fehlschlag:* Das Ziel hat bis zum Ende des nächsten Zuges des Kraken die Zustände *Blind* und *Vergiftet*. Danach bewegt sich der Kraken bis zu seiner Bewegungsrate. *Fehlschlag oder Erfolg:* Der Kraken kann diese Aktion erst zu Beginn seines nächsten Zuges wieder einsetzen."
+      }
+    ],
+    "text": ""
+  },
+  {
+    "id": "manticore",
+    "name": "Mantikor",
+    "en": "Manticore",
+    "typ": "monstrositaet",
+    "groessen": [
+      "gross"
+    ],
+    "groesse": "Groß",
+    "kreaturtyp": "Monstrosität",
+    "gesinnung": "rechtschaffen böse",
+    "rk": 14,
+    "rkText": "",
+    "tp": 68,
+    "tpFormel": "8W10 + 24",
+    "bewegung": "30 ft, Fliegen 50 ft",
+    "initiative": 3,
+    "attribute": {
+      "st": 17,
+      "ge": 16,
+      "ko": 17,
+      "in": 7,
+      "we": 12,
+      "ch": 8
+    },
+    "rettungswuerfe": [],
+    "fertigkeiten": {},
+    "anfaelligkeiten": "",
+    "resistenzen": "",
+    "immunitaeten": "",
+    "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft",
+    "sprachen": "Gemeinsprache",
+    "hg": "3",
+    "merkmale": [],
+    "aktionen": [
+      {
+        "name": "Mehrfachangriff",
+        "text": "Der Mantikor führt drei Angriffe aus, wahlweise mit Zerfleischen oder Schwanzstachel in beliebiger Mischung."
+      },
+      {
+        "name": "Zerfleischen",
+        "text": "*Nahkampfangriffswurf:* +5, Reichweite 5 ft. *Treffer:* 7 (1W8 + 3) Hiebschaden.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 5,
+          "reichweite": 5,
+          "schaden": "7 (1W8 + 3) Hieb"
+        }
+      },
+      {
+        "name": "Schwanzstachel",
+        "text": "*Fernkampfangriffswurf:* +5, Reichweite 100/200 ft. *Treffer:* 7 (1W8 + 3) Stichschaden.",
+        "angriff": {
+          "art": "fern",
+          "bonus": 5,
+          "fern": 100,
+          "fernMax": 200,
+          "schaden": "7 (1W8 + 3) Stich"
+        }
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "minotaur-skeleton",
+    "name": "Minotaurenskelett",
+    "en": "Minotaur Skeleton",
+    "typ": "untoter",
+    "groessen": [
+      "gross"
+    ],
+    "groesse": "Groß",
+    "kreaturtyp": "Untoter",
+    "gesinnung": "rechtschaffen böse",
+    "rk": 12,
+    "rkText": "",
+    "tp": 45,
+    "tpFormel": "6W10 + 12",
+    "bewegung": "40 ft",
+    "initiative": 0,
+    "attribute": {
+      "st": 18,
+      "ge": 11,
+      "ko": 15,
+      "in": 6,
+      "we": 8,
+      "ch": 5
+    },
+    "rettungswuerfe": [],
+    "fertigkeiten": {},
+    "anfaelligkeiten": "Wucht",
+    "resistenzen": "",
+    "immunitaeten": "Gift",
+    "zustandsimmunitaeten": "Erschöpfung, vergiftet",
+    "sinne": "Dunkelsicht 60 ft",
+    "sprachen": "versteht Abyssisch, kann aber nicht sprechen",
+    "hg": "2",
+    "merkmale": [],
+    "aktionen": [
+      {
+        "name": "Aufspießen",
+        "text": "*Nahkampfangriffswurf:* +6, Reichweite 5 ft. *Treffer:* 11 (2W6 + 4) Stichschaden. Ist das Ziel groß oder kleiner und hat sich das Skelett unmittelbar vor dem Treffer mindestens 20 Fuß geradlinig auf es zubewegt, erleidet das Ziel zusätzlich 9 (2W8) Stichschaden und hat den Zustand *Liegend*.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 6,
+          "reichweite": 5,
+          "schaden": "11 (2W6 + 4) Stich + 9 (2W8) Stich bei Ansturm"
+        }
+      },
+      {
+        "name": "Rammen",
+        "text": "*Nahkampfangriffswurf:* +6, Reichweite 5 ft. *Treffer:* 15 (2W10 + 4) Wuchtschaden.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 6,
+          "reichweite": 5,
+          "schaden": "15 (2W10 + 4) Wucht"
+        }
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  }
+]

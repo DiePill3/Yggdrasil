@@ -1,0 +1,333 @@
+[
+  {
+    "id": "magic-circle",
+    "name": "Magischer Kreis",
+    "en": "Magic Circle",
+    "grad": 3,
+    "schule": "bannmagie",
+    "klassen": [
+      "kleriker",
+      "paladin",
+      "hexenmeister",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "1 Minute",
+    "zeitArt": "laenger",
+    "reichweite": {
+      "art": "ft",
+      "ft": 10
+    },
+    "flaeche": {
+      "form": "zylinder",
+      "groesse": 10,
+      "hoehe": 20,
+      "ursprung": "punkt"
+    },
+    "zielArt": "punkt",
+    "rettungswurf": "ch",
+    "skalierung": {
+      "art": "grad",
+      "text": "Die Wirkungsdauer steigt um 1 Stunde je Grad des Zauberplatzes über 3."
+    },
+    "konzentration": false,
+    "dauer": "1 Stunde",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "Salz und Silberpulver im Wert von mindestens 100 GM, die der Zauber verbraucht",
+      "kosten": 100,
+      "verbraucht": true
+    },
+    "text": "Du erschaffst auf einem Punkt am Boden, den du in Reichweite sehen kannst, einen Zylinder aus magischer Energie mit 10 Fuß Radius und 20 Fuß Höhe. Leuchtende Runen erscheinen überall dort, wo der Zylinder auf den Boden oder eine andere Fläche trifft.\n\nWähle einen oder mehrere der folgenden Kreaturentypen: Himmlische, Elementare, Feenwesen, Unholde oder Untote. Der Kreis wirkt sich auf Kreaturen des gewählten Typs wie folgt aus:\n\n- Die Kreatur kann den Zylinder nicht freiwillig mit nichtmagischen Mitteln betreten. Versucht sie es per Teleportation oder Reise zwischen den Ebenen, muss ihr zuvor ein Charismarettungswurf gelingen.\n- Die Kreatur hat Nachteil auf Angriffswürfe gegen Ziele innerhalb des Zylinders.\n- Ziele innerhalb des Zylinders können von der Kreatur weder besessen noch mit den Zuständen *Bezaubert* oder *Verängstigt* belegt werden.\n\nBei jedem Wirken kannst du die Magie auch umgekehrt wirken lassen: Dann kann eine Kreatur des gewählten Typs den Zylinder nicht verlassen, und Ziele außerhalb sind vor ihr geschützt.\n\n**Mit einem höheren Zauberplatz:** Die Wirkungsdauer steigt um 1 Stunde je Grad des Zauberplatzes über 3."
+  },
+  {
+    "id": "magic-jar",
+    "name": "Magisches Gefäß",
+    "en": "Magic Jar",
+    "grad": 6,
+    "schule": "nekromantie",
+    "klassen": [
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "1 Minute",
+    "zeitArt": "laenger",
+    "reichweite": {
+      "art": "selbst"
+    },
+    "zielArt": "selbst",
+    "rettungswurf": "ch",
+    "konzentration": false,
+    "dauer": "bis gebannt",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "ein Edelstein, Kristall oder Reliquiar im Wert von mindestens 500 GM",
+      "kosten": 500
+    },
+    "text": "Dein Körper fällt in einen katatonen Zustand, während deine Seele ihn verlässt und in das Behältnis fährt, das du als Materialkomponente verwendet hast. Solange deine Seele im Behältnis steckt, nimmst du deine Umgebung wahr, als befändest du dich im Raum des Behältnisses. Du kannst dich nicht bewegen und keine Reaktionen ausführen. Als einzige Aktion kannst du deine Seele bis zu 100 Fuß weit aus dem Behältnis schicken, um entweder in deinen lebenden Körper zurückzukehren (was den Zauber beendet) oder zu versuchen, den Körper einer Humanoiden zu übernehmen.\n\nDu kannst versuchen, jede Humanoide in 100 Fuß Entfernung zu besitzen, die du sehen kannst (Kreaturen, die durch *Schutz vor Gut und Böse* oder *Magischer Kreis* geschützt sind, lassen sich nicht besitzen). Das Ziel legt einen Charismarettungswurf ab. Bei einem Fehlschlag fährt deine Seele in seinen Körper, und seine Seele wird im Behältnis gefangen. Bei einem Erfolg widersteht das Ziel deinem Versuch, und du kannst es 24 Stunden lang nicht erneut versuchen.\n\nHast du den Körper einer Kreatur übernommen, steuerst du ihn. Deine Trefferpunkte, Trefferwürfel, Stärke, Geschicklichkeit, Konstitution, Bewegungsrate und Sinne werden durch die der Kreatur ersetzt; deine übrigen Spielwerte behältst du.\n\nDie Seele der besessenen Kreatur kann währenddessen mit ihren eigenen Sinnen aus dem Behältnis heraus wahrnehmen, sich aber nicht bewegen und ist kampfunfähig.\n\nSolange du einen Körper besitzt, kannst du die Aktion „Magie“ ausführen, um aus dem Wirtskörper in das Behältnis zurückzukehren, sofern es höchstens 100 Fuß von dir entfernt ist; die Seele der Wirtskreatur kehrt dabei in ihren Körper zurück. Stirbt der Wirtskörper, während du darin steckst, stirbt auch die Kreatur, und du legst einen Charismarettungswurf gegen deinen eigenen Zauberrettungswurf-SG ab. Bei einem Erfolg kehrst du ins Behältnis zurück, falls es höchstens 100 Fuß entfernt ist. Andernfalls stirbst du.\n\nWird das Behältnis zerstört oder endet der Zauber, kehrt deine Seele in deinen Körper zurück. Ist dein Körper mehr als 100 Fuß entfernt oder tot, stirbst du. Befindet sich die Seele einer anderen Kreatur im Behältnis, wenn es zerstört wird, kehrt diese Seele in ihren Körper zurück, falls er lebt und höchstens 100 Fuß entfernt ist. Andernfalls stirbt die Kreatur.\n\nWenn der Zauber endet, wird das Behältnis zerstört."
+  },
+  {
+    "id": "magic-missile",
+    "name": "Magisches Geschoss",
+    "en": "Magic Missile",
+    "grad": 1,
+    "schule": "hervorrufung",
+    "klassen": [
+      "zauberer",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 120
+    },
+    "ziele": 3,
+    "zielArt": "kreatur",
+    "schaden": [
+      {
+        "wuerfel": "1W4+1",
+        "art": "energie"
+      }
+    ],
+    "skalierung": {
+      "art": "grad",
+      "ziele": 1,
+      "text": "Der Zauber erzeugt einen weiteren Pfeil je Grad des Zauberplatzes über 1."
+    },
+    "konzentration": false,
+    "dauer": "Sofort",
+    "komponenten": {
+      "v": true,
+      "g": true
+    },
+    "text": "Du erschaffst drei leuchtende Pfeile aus magischer Energie. Jeder Pfeil trifft eine Kreatur deiner Wahl, die du in Reichweite sehen kannst, und verursacht 1W4 + 1 Energieschaden. Alle Pfeile schlagen gleichzeitig ein; du kannst sie auf eine einzelne Kreatur oder auf mehrere verteilen.\n\n**Mit einem höheren Zauberplatz:** Der Zauber erzeugt einen weiteren Pfeil je Grad des Zauberplatzes über 1."
+  },
+  {
+    "id": "magic-mouth",
+    "name": "Magischer Mund",
+    "en": "Magic Mouth",
+    "grad": 2,
+    "schule": "illusion",
+    "klassen": [
+      "barde",
+      "magier"
+    ],
+    "ritual": true,
+    "zeit": "1 Minute",
+    "zeitArt": "laenger",
+    "reichweite": {
+      "art": "ft",
+      "ft": 30
+    },
+    "zielArt": "gegenstand",
+    "konzentration": false,
+    "dauer": "bis gebannt",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "Jadestaub im Wert von mindestens 10 GM, den der Zauber verbraucht",
+      "kosten": 10,
+      "verbraucht": true
+    },
+    "text": "Du legst in einen Gegenstand in Reichweite eine Botschaft, die ausgesprochen wird, sobald eine Auslösebedingung eintritt. Wähle einen Gegenstand, den du sehen kannst und der nicht von einer anderen Kreatur getragen oder gehalten wird. Sprich dann die Botschaft aus; sie darf höchstens 25 Wörter lang sein, kann aber über bis zu 10 Minuten verteilt vorgetragen werden. Lege schließlich fest, unter welchen Umständen der Zauber die Botschaft wiedergeben soll.\n\nTritt der Auslöser ein, erscheint auf dem Gegenstand ein magischer Mund und spricht die Botschaft in deiner Stimme und in der Lautstärke, in der du sie gesprochen hast. Hat der Gegenstand einen Mund oder etwas, das wie ein Mund aussieht (zum Beispiel den Mund einer Statue), erscheint der magische Mund dort, sodass die Worte aus dem Mund des Gegenstands zu kommen scheinen. Beim Wirken legst du fest, ob der Zauber nach der Wiedergabe endet oder bestehen bleibt und die Botschaft bei jedem Auslösen wiederholt.\n\nDer Auslöser kann so allgemein oder so genau sein, wie du willst, muss aber auf sichtbaren oder hörbaren Vorgängen beruhen, die sich innerhalb von 30 Fuß um den Gegenstand abspielen. Du könntest den Mund zum Beispiel sprechen lassen, wenn sich eine Kreatur auf weniger als 30 Fuß dem Gegenstand nähert oder wenn in dieser Entfernung eine Silberglocke läutet."
+  },
+  {
+    "id": "magic-weapon",
+    "name": "Magische Waffe",
+    "en": "Magic Weapon",
+    "grad": 2,
+    "schule": "verwandlung",
+    "klassen": [
+      "paladin",
+      "waldlaeufer",
+      "zauberer",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Bonusaktion",
+    "zeitArt": "bonusaktion",
+    "reichweite": {
+      "art": "beruehrung"
+    },
+    "zielArt": "gegenstand",
+    "skalierung": {
+      "art": "grad",
+      "text": "Der Bonus steigt auf +2 bei einem Zauberplatz des 3. bis 5. Grades und auf +3 bei einem Zauberplatz des 6. Grades oder höher."
+    },
+    "konzentration": false,
+    "dauer": "1 Stunde",
+    "komponenten": {
+      "v": true,
+      "g": true
+    },
+    "text": "Du berührst eine nichtmagische Waffe. Bis der Zauber endet, ist diese Waffe magisch und gewährt einen Bonus von +1 auf Angriffs- und Schadenswürfe. Der Zauber endet vorzeitig, wenn du ihn erneut wirkst.\n\n**Mit einem höheren Zauberplatz:** Der Bonus steigt auf +2 bei einem Zauberplatz des 3. bis 5. Grades und auf +3 bei einem Zauberplatz des 6. Grades oder höher."
+  },
+  {
+    "id": "magnificent-mansion",
+    "name": "Prächtiges Herrenhaus",
+    "en": "Magnificent Mansion",
+    "grad": 7,
+    "schule": "beschwoerung",
+    "klassen": [
+      "barde",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "1 Minute",
+    "zeitArt": "laenger",
+    "reichweite": {
+      "art": "ft",
+      "ft": 300
+    },
+    "zielArt": "punkt",
+    "konzentration": false,
+    "dauer": "24 Stunden",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "eine Miniaturtür im Wert von mindestens 15 GM",
+      "kosten": 15
+    },
+    "text": "Du beschwörst an einem Ort in Reichweite eine schimmernde Tür, die für die Wirkungsdauer bestehen bleibt. Die Tür ist 5 Fuß breit und 10 Fuß hoch und führt in eine extradimensionale Behausung. Du und jede Kreatur, die du beim Wirken bestimmst, könnt die Behausung betreten, solange die Tür offen ist. Du kannst sie öffnen oder schließen (ohne Aktion), wenn du dich höchstens 30 Fuß von ihr entfernt befindest. Geschlossen ist die Tür nicht wahrnehmbar.\n\nHinter der Tür liegt ein prächtiges Foyer, von dem zahlreiche Räume abgehen. Die Luft in der Behausung ist sauber, frisch und warm.\n\nDen Grundriss kannst du frei gestalten, er darf aber 50 zusammenhängende 10-Fuß-Würfel nicht überschreiten. Der Ort ist nach deinem Geschmack eingerichtet und ausgeschmückt. Es gibt genug Essen für ein Festmahl mit neun Gängen für bis zu 100 Personen. Einrichtung und andere Gegenstände, die dieser Zauber erschafft, lösen sich in Rauch auf, wenn man sie aus der Behausung entfernt.\n\nEine Dienerschaft aus 100 beinahe durchsichtigen Dienern kümmert sich um alle, die eintreten. Du bestimmst Aussehen und Kleidung der Diener. Sie sind unverwundbar und befolgen deine Befehle. Jeder Diener kann alle Aufgaben erledigen, die ein Mensch verrichten könnte, aber nicht angreifen und nichts tun, was einer anderen Kreatur unmittelbar schaden würde. Die Diener können also etwas holen, putzen, flicken, Kleidung falten, Feuer entzünden, Essen auftragen, Wein einschenken und Ähnliches, die Behausung aber nicht verlassen.\n\nWenn der Zauber endet, werden alle Kreaturen und Gegenstände, die sich noch im extradimensionalen Raum befinden, in die freien Bereiche nächst dem Eingang ausgestoßen."
+  },
+  {
+    "id": "major-image",
+    "name": "Großes Trugbild",
+    "en": "Major Image",
+    "grad": 3,
+    "schule": "illusion",
+    "klassen": [
+      "barde",
+      "zauberer",
+      "hexenmeister",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 120
+    },
+    "flaeche": {
+      "form": "wuerfel",
+      "groesse": 20,
+      "ursprung": "punkt"
+    },
+    "zielArt": "punkt",
+    "skalierung": {
+      "art": "grad",
+      "text": "Bei einem Zauberplatz des 4. Grades oder höher hält der Zauber an, bis er gebannt wird, und erfordert keine Konzentration."
+    },
+    "konzentration": true,
+    "dauer": "bis zu 10 Minuten",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "ein Stück Vlies"
+    },
+    "text": "Du erschaffst das Bild eines Gegenstands, einer Kreatur oder einer anderen sichtbaren Erscheinung, die nicht größer als ein 20-Fuß-Würfel ist. Das Bild erscheint an einer Stelle in Reichweite, die du sehen kannst, und besteht für die Wirkungsdauer. Es wirkt echt, einschließlich passender Geräusche, Gerüche und Temperaturen, kann aber weder Schaden verursachen noch Zustände auslösen.\n\nBefindest du dich in Reichweite der Illusion, kannst du die Aktion „Magie“ ausführen, um das Bild an eine andere Stelle in Reichweite zu bewegen. Dabei kannst du sein Aussehen so anpassen, dass die Bewegung natürlich wirkt. Erschaffst du etwa das Bild einer Kreatur und bewegst es, kannst du es gehend erscheinen lassen. Ebenso kannst du die Illusion zu verschiedenen Zeiten unterschiedliche Geräusche machen lassen, sie zum Beispiel ein Gespräch führen lassen.\n\nKörperlicher Kontakt mit dem Bild verrät die Illusion, denn man kann hindurchgreifen. Eine Kreatur, die die Aktion „Studieren“ ausführt, um das Bild zu untersuchen, erkennt es mit einem erfolgreichen Intelligenzwurf (Nachforschungen) gegen deinen Zauberrettungswurf-SG als Illusion. Durchschaut eine Kreatur die Illusion, kann sie hindurchsehen, und die übrigen Sinneseindrücke des Bildes werden für sie schwach.\n\n**Mit einem höheren Zauberplatz:** Bei einem Zauberplatz des 4. Grades oder höher hält der Zauber an, bis er gebannt wird, und erfordert keine Konzentration."
+  },
+  {
+    "id": "mass-cure-wounds",
+    "name": "Massen-Wunden heilen",
+    "en": "Mass Cure Wounds",
+    "grad": 5,
+    "schule": "bannmagie",
+    "klassen": [
+      "barde",
+      "kleriker",
+      "druide"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 60
+    },
+    "flaeche": {
+      "form": "kugel",
+      "groesse": 30,
+      "ursprung": "punkt"
+    },
+    "ziele": 6,
+    "zielArt": "kreatur",
+    "heilung": "5W8+Mod.",
+    "skalierung": {
+      "art": "grad",
+      "wuerfel": "1W8",
+      "text": "Die Heilung steigt um 1W8 je Grad des Zauberplatzes über 5."
+    },
+    "konzentration": false,
+    "dauer": "Sofort",
+    "komponenten": {
+      "v": true,
+      "g": true
+    },
+    "text": "Eine Welle heilender Energie breitet sich von einem Punkt aus, den du in Reichweite sehen kannst. Wähle bis zu sechs Kreaturen in einer Kugel mit 30 Fuß Radius um diesen Punkt. Jedes Ziel erhält Trefferpunkte in Höhe von 5W8 plus deinem Zauberattributsmodifikator zurück.\n\n**Mit einem höheren Zauberplatz:** Die Heilung steigt um 1W8 je Grad des Zauberplatzes über 5."
+  },
+  {
+    "id": "mass-heal",
+    "name": "Massenheilung",
+    "en": "Mass Heal",
+    "grad": 9,
+    "schule": "bannmagie",
+    "klassen": [
+      "kleriker"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 60
+    },
+    "zielArt": "kreatur",
+    "heilung": "700",
+    "konzentration": false,
+    "dauer": "Sofort",
+    "komponenten": {
+      "v": true,
+      "g": true
+    },
+    "text": "Eine Flut heilender Energie strömt von dir in die Kreaturen um dich herum. Du stellst bis zu 700 Trefferpunkte wieder her, die du beliebig auf beliebig viele Kreaturen verteilst, die du in Reichweite sehen kannst. Kreaturen, die durch diesen Zauber geheilt werden, verlieren außerdem die Zustände *Blind*, *Taub* und *Vergiftet*."
+  },
+  {
+    "id": "mass-healing-word",
+    "name": "Massen-Heilendes Wort",
+    "en": "Mass Healing Word",
+    "grad": 3,
+    "schule": "bannmagie",
+    "klassen": [
+      "barde",
+      "kleriker"
+    ],
+    "ritual": false,
+    "zeit": "Bonusaktion",
+    "zeitArt": "bonusaktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 60
+    },
+    "ziele": 6,
+    "zielArt": "kreatur",
+    "heilung": "2W4+Mod.",
+    "skalierung": {
+      "art": "grad",
+      "wuerfel": "1W4",
+      "text": "Die Heilung steigt um 1W4 je Grad des Zauberplatzes über 3."
+    },
+    "konzentration": false,
+    "dauer": "Sofort",
+    "komponenten": {
+      "v": true,
+      "g": false
+    },
+    "text": "Bis zu sechs Kreaturen deiner Wahl, die du in Reichweite sehen kannst, erhalten Trefferpunkte in Höhe von 2W4 plus deinem Zauberattributsmodifikator zurück.\n\n**Mit einem höheren Zauberplatz:** Die Heilung steigt um 1W4 je Grad des Zauberplatzes über 3."
+  }
+]

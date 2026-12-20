@@ -9,75 +9,23 @@ Stand: [STAND.md](STAND.md) · Erledigtes: [TECHNIK.md](TECHNIK.md) · Funktions
 - Test: `PORT=519x YGGDRASIL_DATA=<Scratch> npm run dev`, nie mit `welten/`. Nur Geändertes im Browser prüfen.
 - Fertig = `npx tsc --noEmit -p .` + `npm run build` fehlerfrei, getestet, BAUPLAN auf ✅, Eintrag hier löschen, Technik knapp in TECHNIK.md, Überblick in STAND.md nachziehen.
 - Nur eigene Texte/Grafiken, nichts von vvd. *Entscheidung durch Sean-Paul* = vor dem Start fragen.
-- Reihenfolge Spieltisch: N4 → N5; N10 braucht N3 + N7; N11 braucht N3. N6–N9, N12 unabhängig.
-
-## Fehler
-- **L8 Sichtbarkeitsregeln einmal im Code.** Heute doppelt: `src/wiki.ts` (`istVerborgen`, `istGmAbschnitt`, `wikiKarten`, `ohneNurDm`; nutzt `buildIndex` aus `links.ts`, `zerlege`/`zusammen` aus `abschnitte.ts`) und Abschrift in `server/spieler.mjs` (`index`, `istGm`, `zerlege`, `zusammen`, `ohneNurDm`, `weltFuerSpieler`). Ziel: ein Modul für Vite und Node ohne Build (z. B. `src/sichtbarkeit.mjs` + `.d.ts`; `tsconfig` hat kein `allowJs`) – Weg vorher festlegen. Prüfen, ob `schwaerzen` auch für Vorschauen/DM-Vorschau gilt (heute nur Server). Fertig: Wiki, Export, Spieltisch (Spieler + DM-Vorschau) und curl-JSON wie vorher.
-- **L9 Anfrage nach Neuanmeldung wiederholen.** Nach 401 und erneuter Anmeldung bleibt die abgelehnte Anfrage hängen (Papierkorb „Lade …“, Leiste „Bitte anmelden“). Dateien: `src/api.ts`, `Anmelden.tsx`.
+- Entschieden (N11): Wiki und statischer Export bleiben bei der SVG-Vorschau (`DokVorschau`), weil der Export ohne JavaScript funktionieren muss; nur der Spieltisch nutzt die Editor-Darstellung (`nurLesen`).
 
 ## Funktionen
-- **M1 Importformate.** Vorbild `scripts/import-markdown.mjs` → `scripts/import-<format>.mjs`. Kandidat: Obsidian-Ordner (`.md`, `[[Links]]`, Bilder). Format: *Entscheidung durch Sean-Paul*.
-- **M2 Daggerheart-Bogen und -Gegner**, **M3 Call-of-Cthulhu-Bogen** (nach Bedarf). Vorbild `Charakterbogen5e.tsx`, `Wertblock5e.tsx`, `Werkzeug5e.tsx`, `fuenfe.css`.
+- M2 Daggerheart, M3 Call of Cthulhu: vorerst nicht gebraucht (Sean-Paul, 2026-12-14).
 
-## N4 Eigener Charakterbogen und Gegenstände
-- a: Spieltisch zeigt zugeordneten `charakterbogen5e` (`Spieltisch.tsx`).
-- b: Spieler darf genau dieses Dokument speichern, Server prüft Zuordnung (`server/index.mjs`, `spieler.mjs`).
-- c: Gegenstand-Karten mit Verweis „Besitzer“ auf die Charakter-Karte im Spieltisch listen (nur freigegebene); Freitext-Inventar bleibt. Ggf. Eigenschaft in `vorlagen.ts`.
+## P – Ausbau nach Vergleich mit Foundry VTT und vvd (Stand 2026-12-14)
+Nur Funktionsidee übernehmen, Aussehen und Texte eigen. Reihenfolge = Nutzen für eine kleine 5e-Runde. Größe S/M/L.
+Paare, die sich keine Dateien teilen: P5 · P12 · P16+P17 · P18 · P19 · P22 vor P21 (beide Gefechtskarte) · P20 zuletzt und allein. P5, P12, P21, P22 arbeiten alle an der Gefechtskarte – nacheinander.
 
-## N5 Würfeln
-- a: `src/wuerfel.ts`: `1w20+5`, `2W6`, `d`-Schreibweise, Vorteil/Nachteil.
-- b: `Wuerfel.tsx` + `wuerfel.css`: Knöpfe w4–w100, Eingabe, letzte Würfe; Spieltisch und DM.
-- c: Klick auf Fertigkeit/Rettungswurf/Angriff im 5e-Bogen würfelt mit Modifikator.
-- d (optional): gemeinsames Wurfprotokoll über Server, DM verdeckt.
+- **P5 Zeigen und Herholen (S, nach P1).** Langer Klick = Ping für alle; DM „Alle hierher“ zieht alle Ansichten auf eine Stelle.
+- **P12 Dächer und Stockwerke (L).** Dachkacheln, die bei Figuren darunter ausblenden; mehrere Ebenen/Stockwerke je Gefechtskarte mit Treppen; Sicht je Stockwerk.
+- **P16 Gruppenkasse und Gruppeninventar (M).** Gemeinsame Kasse (KM/SM/EM/GM/PM, Umrechnen, Einnahmen/Ausgaben mit Buchungsliste „wer, wann, wofür“) und gemeinsames Inventar (Gegenstände aus der Bibliothek P13 oder frei, Menge, Gewicht, Wert, Träger/Lagerort). Gegenstand von der Gruppe an eine Figur geben und zurück (Bogen und Gegenstandskarte wie bei P13 mitführen); Beute nach Kampf direkt in die Gruppe legen; Gold gleichmäßig aufteilen. Spieler sehen und buchen (Rechte einstellbar), live für alle (P1), Verlauf nachvollziehbar.
+- **P17 Questboard (M).** Übersicht der Aufträge als Brett mit Spalten (Gerücht · Angenommen · Erledigt · Gescheitert), Quest als Karte mit Auftraggeber, Belohnung, Ort, Zielen als Abhakliste, Verweis auf Sitzungen (P7). DM gibt Quests und einzelne Ziele frei; Spieler sehen nur Freigegebenes, können eigene Notizen/Prioritäten setzen. Hinweise/Spuren an einer Quest sammeln. Auch als Block in Karten und am Spieltisch erreichbar.
+- **P18 Spielen übers Internet (M–L).** Spieler außerhalb des eigenen Netzes einladen, ohne Router-Freigabe. Entschieden (Sean-Paul): **beide Wege anbieten**, wählbar im Assistenten – a) Cloudflare-Tunnel (Spieler brauchen nur den Link; Yggdrasil ist öffentlich erreichbar, daher alle Schutzmaßnahmen unten Pflicht) und b) Tailscale (jeder Spieler installiert einmal die App; nichts ist öffentlich). Der Assistent erklärt Vor- und Nachteile, erkennt, ob `cloudflared` bzw. Tailscale installiert ist (nur prüfen, nichts selbst herunterladen – Installationsweg verlinken), startet/stoppt den Tunnel und zeigt die passende Einladungsadresse. Dazu: Assistent in den Einstellungen mit Schritt-für-Schritt-Anleitung und Verbindungstest, HTTPS (damit P14 Ton teilen, Kamera/Clipboard gehen), Schutz beim öffentlichen Betrieb (Pflicht-Passwort für DM, Einladungslinks mit Ablauf/Widerruf, Bremse gegen Passwort-Raten, sichere Cookies, Größenlimits), TURN-Fallback für P14 wenn direkte Verbindung scheitert, Hinweise zur Bandbreite (Bilder verkleinern).
+- **P19 Mobilansicht (M–L).** Spieltisch und Spieleransicht auf Handy und Tablet: eigene Anordnung unter ~800 px (Reiter unten: Karte · Bogen · Würfeln · Protokoll · Musik), Gefechtskarte mit Touch (Ziehen, Zwei-Finger-Zoom, langer Druck = Schnellmenü/Ping), große Tippflächen, Bogen einspaltig, Würfeln mit großen Knöpfen, Dialoge als Vollbild. DM-Werkzeuge auf dem Tablet mindestens lesbar. Test mit Viewport-Emulation und Touch.
+- **P20 Qualität und Oberfläche (M, laufend).** Durchgang durch alle Ansichten: einheitliche Abstände, Schriftgrößen, Farben und Symbole (gemeinsame CSS-Variablen), Hell/Dunkel sauber, Tastaturbedienung und Fokus, Ladezustände und verständliche Fehlermeldungen statt stiller Fehler, leere Zustände mit Hilfe, Tooltips. Technisch: große Komponenten aufteilen, doppelten Code zusammenführen, Konsolenwarnungen beseitigen, Ladezeit/Bundle prüfen (Codesplitting z. B. für 3D und Bibliothek), Prüfskripte in einem `npm run pruefen` bündeln. Ergebnis: Liste der Funde mit Vorher/Nachher-Screenshots.
+- **P21 Kartengrafik 2D und 3D (M–L).** Schönere Darstellung im Kartenmaler und auf der Gefechtskarte: Geländetexturen mit weichen Übergängen, Küsten/Wasser mit Wellen, Schatten und Licht, Wald/Gebirge als Symbolgruppen im Stil aus N12, bessere Schrift für Ortsnamen, Gefechtskarte mit Bodenkacheln (Stein, Holz, Gras, Wasser) und Mauern mit Tiefe. 3D (N8): Materialien, Licht/Schatten nach Tageszeit, Wasser, Nebel, Bäume/Felsen als einfache Modelle, flüssige Kamera. Eigene Grafiken oder freie Quellen mit Lizenzangabe (wie N12, z. B. game-icons.net CC BY), nichts aus kostenpflichtigen Paketen. Leistung auf schwächeren Rechnern prüfen (Qualitätsstufe einstellbar).
+- **P22 Mauern frei setzen (M).** Mauern, Türen und Fenster auf der Gefechtskarte nicht nur auf Hexkanten: frei gezeichnete Linienzüge, die an Hexecken, -mitten oder Rasterpunkte einrasten (Umschalttaste = frei), auch durch Felder hindurch und schräg; Bögen/Rundungen als Linienzug. Bestehende Kantenmauern bleiben gültig (Umstellung beim Laden). Sicht (N10, `src/sicht.ts`), Bewegung/Lineal (P4) und Flächen (P15) berücksichtigen beliebige Segmente; Türen öffnen/schließen/verschließen, Fenster lassen Sicht, aber keine Bewegung durch. Prüffälle für Sicht durch schräge Mauern.
 
-## N6 Verschachtelte Karten
-- a: Feld `ziel?` (Dok-ID Bildkarte/Kartenmaler) an Pin und Zone (`bildkarte.ts`, `kartenmaler.ts`).
-- b: Auswahl „Führt zu Karte …“ im Bearbeiten-Panel.
-- c: Doppelklick öffnet Ziel, Brotkrumen „Land › Dorf › Haus“.
-- d (optional): Hineinzoomen als Übergang. e: dasselbe im Spieltisch, wenn Ziel freigegeben.
-
-## N7 Stempel (Wände, Türen, Möbel, Gegner …)
-- a: Ort festlegen – Leinwand oder neues Werkzeug „Gefechtskarte“ mit Raster. *Entscheidung durch Sean-Paul.*
-- b: `src/stempel.ts` mit eigenen SVGs (Wand, Tür, Tisch, Stuhl, Kiste, Fass, Gegner-Marker, Blutfleck), gruppiert.
-- c: Palette, Setzen, Drehen, Skalieren, Einrasten. d: eigene Stempel hochladen (`bilder`). e: PNG-Export und „Den Spielern zeigen“.
-
-## N8 3D-Ansicht Kartenmaler
-Vorher Stand von Sean-Pauls Anfang prüfen. Ich-Perspektive nur optional.
-- a: Höhe je Geländeart → Höhenfeld aus Raster (`kartenmaler.ts`).
-- b: Bibliothek (z. B. three.js, nur im nachgeladenen Chunk). *Entscheidung durch Sean-Paul.*
-- c: `Kartenmaler3D.tsx`: Gelände schräg von oben, drehen/zoomen, Umschalter 2D/3D. d: Flüsse, Wege, Pins, Beschriftungen. e (optional): Ich-Perspektive.
-
-## N9 Brücken im Kartenmaler
-Nur berechnet, nicht gespeichert.
-- a: `bruecken(daten)` in `kartenmaler.ts`: Schnitt Weg × Fluss + Wegstücke über Meer-Zellen → `{x, y, winkel, laenge}`; nur sichtbare Ebenen.
-- b: Brücke zeichnen (Fahrbahn quer, zwei Geländer, Breite aus Weg) in `Kartenmaler.tsx`.
-- c: dasselbe in `pngExport` und `DokVorschau.tsx`. d (optional): abschaltbar; lange Wasserstrecken (> 3 km) als gestrichelte Fähre.
-
-## N10 Sicht der Spielfiguren
-Spieler sehen nur, was ihre Figur sieht. Reichweiten in ft; Vorgaben für Lichtquellen legt Sean-Paul fest. Dateien je nach N7.a.
-- a: Figuren (Position, Größe, Bild/Farbe, Zuordnung zu Spieler); Spieler zieht nur eigene (Server prüft).
-- b: Dunkelsicht und getragenes Licht je Figur (aus 5e-Bogen, sonst an der Figur).
-- c: Grundhelligkeit der Karte + Lichtquellen (Radius hell/dämmrig, an/aus).
-- d: Wände als Linien, Türen offen/zu (DM); Stempel Wand/Tür sind Blocker.
-- e: `src/sicht.ts`: Strahlen gegen Wände ∩ (Licht ∪ Dunkelsicht), mit Prüffällen (dunkle Höhle ohne Licht = nichts; Fackel = Radius; Wand blockiert 120 ft Dunkelsicht).
-- f: Spieltisch zeigt nur Sichtbares, Rest schwarz. g: DM schaltet Sicht je Karte, „Ansicht wie Figur X“.
-- h (optional): Erkundetes grau merken. i (optional): Verdecken auf dem Server; bis dahin README-Hinweis, dass Entwicklerwerkzeuge alles zeigen.
-
-## N11 Editor-Darstellung am Spieltisch
-Heute: Spieltisch zeigt `DokVorschau` (flache SVG-Zellen) statt Canvas des Editors.
-- a: `nurLesen` in `Kartenmaler.tsx`: ohne Werkzeugleisten/Panels/Titel/Rückgängig/PNG/Zeigen, ohne `useAutoSpeichern`; Zoomen, Verschieben, Maßstab bleiben.
-- b: dasselbe in `Bildkarte.tsx`.
-- c: Spieltisch nutzt diesen Modus (lazy) mit gefilterten `/tisch`-Daten (DM-Vorschau: `wikiDokument`); Ansicht bei neuem Stand behalten.
-- d: Doppelklick auf Pin mit sichtbarer Karte öffnet sie im Spieltisch.
-- e (optional): PNG-Export „wie für Spieler“ (`ohneNurDm`) – heute enthält das PNG auch „nur DM“.
-Vorher klären: Wiki/Export auch in Editor-Darstellung? (Export ist JS-frei, Canvas ginge dort nicht.)
-
-## N12 Kartenmaler schöner, Ortsgrafiken
-Ist: Zellraster je 10 px (`ZELLE`) per `zellenZeichnen`, Zoom per CSS-Transform ohne `devicePixelRatio`; Pins = Kreis + Emoji (`PIN_SYMBOLE`).
-Vorher festlegen (*Sean-Paul*): Stil (handgezeichnet oder flach), eigene Grafiken oder frei lizenzierte Sammlung.
-- a: Canvas in Bildschirmauflösung (Zoom × `devicePixelRatio`) für den Ausschnitt neu zeichnen.
-- b: Geländegrenzen/Küste als geglättete Konturen (`glatterPfad`), Muster über Zellgrenzen, leichte Schattierung; Raster-Speicherformat bleibt.
-- c: Pin-Feld `art` (Stadt, Dorf, Festung, Dungeon, Hafen, Tempel, Turm, Ruine, Höhle), Auswahl im Panel, alte Pins per Emoji zuordnen.
-- d: `src/ortsgrafiken.ts`: eigene SVGs je Ortsart, Größe nach Bedeutung, wächst mit Zoom.
-- e: auch in Vorschau (reines SVG), `pngExport`, Spieltisch. f (optional): Ortsgrafiken als Pin-Art in der Bildkarte.
-Berührt N7, N8, N9, N11.
+Kleinere Verbesserungen (je S, einzeln oder gebündelt): Befehlspalette Strg+K mit Volltextsuche ohne Akzente · „/“-Menü für Blöcke · @-Erwähnung mit Alias-Vorschlägen · markierten Text „als Karte anlegen“ · Pins im Kartenmaler beim Herauszoomen bündeln · Reisezeit zwischen zwei Punkten im Kartenmaler · Tabellenansicht für Karten eines Typs mit Massenbearbeitung · Gefechtskarte als Ziel verschachtelter Karten · `[[…]]` in Codeblöcken nicht verlinken (`src/links.ts`) · Spieler bleiben nach Server-Neustart angemeldet · Geräuschquelle auf der Gefechtskarte mit Reichweite in ft, leiser mit Abstand zur eigenen Figur (Rest von P9; Abspielen über `src/musik.ts`, Daten in der Gefechtskarte).

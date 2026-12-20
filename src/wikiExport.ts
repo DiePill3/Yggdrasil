@@ -3,11 +3,14 @@
 import { createElement } from 'react';
 import type { Card } from './types';
 import { buildBacklinks, buildIndex } from './links';
-import { exportDatei, wikiKarten, wikiName } from './wiki';
+import { exportDatei, wikiDokumente, wikiKarten, wikiName } from './wiki';
 import { api } from './api';
+import { SRD_QUELLE, nutztSrd } from './bibliothek/quelle';
 import wikiCss from './styles/wiki.css?raw';
 import bloeckeCss from './styles/bloecke.css?raw';
 import fuenfeCss from './styles/fuenfe.css?raw';
+import sitzungenCss from './styles/sitzungen.css?raw';
+import { gespielt, sitzungen } from './sitzungen';
 
 const esc = (s: string) =>
   s.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]!);
@@ -15,16 +18,18 @@ const esc = (s: string) =>
 // Kleine Suche auf der Startseite: blendet Einträge aus, die nicht passen.
 const SUCHE_JS = `document.getElementById('suche').addEventListener('input',function(e){var q=e.target.value.toLowerCase().split(/\\s+/).filter(Boolean);document.querySelectorAll('.wk-ordner').forEach(function(o){var n=0;o.querySelectorAll('li').forEach(function(li){var t=li.getAttribute('data-suche');var ok=q.every(function(w){return t.indexOf(w)>=0});li.style.display=ok?'':'none';if(ok)n++});o.style.display=n?'':'none'})});`;
 
-function seite(welt: string, titel: string, rumpf: string, suche = false) {
+function seite(welt: string, titel: string, rumpf: string, suche = false, fuss = '', rueckblicke = false) {
   return `<!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(titel)}</title><link rel="stylesheet" href="wiki.css">
 <style>body{margin:0}</style></head>
 <body><div class="wiki">
 <header class="wiki-kopf"><a class="wiki-name" href="index.html">📖 ${esc(welt)}</a><span class="wiki-marke">Wiki</span>${
+    rueckblicke ? '<a href="~rueckblicke.html">📖 Rückblicke</a>' : ''
+  }${
     suche ? '<input type="search" id="suche" placeholder="Suchen …">' : ''
   }</header>
-${rumpf}
+${rumpf}${fuss}
 </div>${suche ? `<script>${SUCHE_JS}</script>` : ''}</body></html>
 `;
 }
@@ -34,9 +39,10 @@ export async function wikiExportieren(welt: string, alle: Card[]): Promise<{ ord
   const { renderToStaticMarkup } = await import('react-dom/server');
   const { default: WikiKarte } = await import('./components/WikiKarte');
   const { WikiListe, WikiStart } = await import('./components/Wiki');
+  const { RueckblickFolge } = await import('./components/Rueckblicke');
   const { default: Vorschau } = await import('./components/DokVorschau');
   // eingebettete Werkzeug-Dokumente ({{dok:…}}) im aktuellen Stand
-  const { dokumente } = await api.welt(welt);
+  const dokumente = wikiDokumente((await api.welt(welt)).dokumente, alle);
 
   const cards = wikiKarten(alle);
   const resolve = buildIndex(cards);
@@ -47,7 +53,16 @@ export async function wikiExportieren(welt: string, alle: Card[]): Promise<{ ord
   // jedes benutzte Bild (Titelbild, Medienblock, Bildkarte, Leinwand) wird mitkopiert
   const bildUrl = (b: string) => (bilder.add(b), 'bilder/' + encodeURIComponent(b));
 
-  const dateien: Record<string, string> = { 'wiki.css': wikiCss + '\n' + bloeckeCss + '\n' + fuenfeCss };
+  // Bilder, die im Text über die Server-Adresse eingebunden sind, mitnehmen
+  const lokalBilder = (html: string) =>
+    html.replace(/(["'(])\/api\/welten\/[^/"')]+\/bilder\/([^"')]+)/g, (_m, vor: string, datei: string) => {
+      bilder.add(decodeURIComponent(datei));
+      return `${vor}bilder/${datei}`;
+    });
+  const dateien: Record<string, string> = { 'wiki.css': wikiCss + '\n' + bloeckeCss + '\n' + fuenfeCss + '\n' + sitzungenCss + '\n.blk-zt-knopf { display: none; }' };
+  // Rückblicke gespielter Sitzungen als eine Seite (P7)
+  const rueckblicke = sitzungen(cards).filter(gespielt);
+  const mitRb = rueckblicke.length > 0;
 
   const start = renderToStaticMarkup(
     createElement(
@@ -57,7 +72,20 @@ export async function wikiExportieren(welt: string, alle: Card[]): Promise<{ ord
       createElement('main', { className: 'wiki-inhalt' }, createElement(WikiStart, { welt, cards, href })),
     ),
   );
-  dateien['index.html'] = seite(welt, `${welt} – Wiki`, start, true);
+  // Quellenangabe (CC BY 4.0), sobald Karten aus der Bibliothek stammen (P13)
+  const fuss = nutztSrd(cards) ? `<footer class="wk-quelle">${esc(SRD_QUELLE)}</footer>` : '';
+  dateien['index.html'] = seite(welt, `${welt} – Wiki`, start, true, fuss, mitRb);
+  if (mitRb) {
+    const rb = renderToStaticMarkup(
+      createElement(
+        'main',
+        { className: 'wiki-inhalt' },
+        createElement(RueckblickFolge, { liste: rueckblicke, anker: true, resolve, href, bildUrl, dokumente, Vorschau, name }),
+      ),
+    );
+    // eigener Name mit „~“: Karten-IDs beginnen nie damit, also keine Verwechslung mit einer Karte „Rückblicke“
+    dateien['~rueckblicke.html'] = seite(welt, `Rückblicke – ${welt}`, lokalBilder(rb), false, fuss, true);
+  }
 
   for (const c of cards) {
     if (c.meta.bild) bilder.add(c.meta.bild);
@@ -68,12 +96,8 @@ export async function wikiExportieren(welt: string, alle: Card[]): Promise<{ ord
         createElement(WikiKarte, { card: c, resolve, backlinks: backlinks.get(c.id) ?? [], href, bildUrl, dokumente, Vorschau, name }),
       ),
     );
-    // Bilder, die im Text über die Server-Adresse eingebunden sind, mitnehmen
-    const lokal = html.replace(/(["'(])\/api\/welten\/[^/"')]+\/bilder\/([^"')]+)/g, (_m, vor: string, datei: string) => {
-      bilder.add(decodeURIComponent(datei));
-      return `${vor}bilder/${datei}`;
-    });
-    dateien[exportDatei(c)] = seite(welt, `${c.meta.titel} – ${welt}`, lokal);
+    const lokal = lokalBilder(html);
+    dateien[exportDatei(c)] = seite(welt, `${c.meta.titel} – ${welt}`, lokal, false, fuss, mitRb);
   }
 
   const { ordner } = await api.wikiExport(welt, dateien, [...bilder]);

@@ -1,0 +1,592 @@
+[
+  {
+    "id": "elephant",
+    "name": "Elefant",
+    "en": "Elephant",
+    "typ": "tier",
+    "groessen": [
+      "riesig"
+    ],
+    "tier": true,
+    "groesse": "Riesig",
+    "kreaturtyp": "Tier",
+    "gesinnung": "ohne Gesinnung",
+    "rk": 12,
+    "rkText": "",
+    "tp": 76,
+    "tpFormel": "8W12 + 24",
+    "bewegung": "40 ft",
+    "initiative": -1,
+    "attribute": {
+      "st": 22,
+      "ge": 9,
+      "ko": 17,
+      "in": 3,
+      "we": 11,
+      "ch": 6
+    },
+    "rettungswuerfe": [],
+    "fertigkeiten": {},
+    "anfaelligkeiten": "",
+    "resistenzen": "",
+    "immunitaeten": "",
+    "zustandsimmunitaeten": "",
+    "sinne": "",
+    "sprachen": "keine",
+    "hg": "4",
+    "merkmale": [],
+    "aktionen": [
+      {
+        "name": "Mehrfachangriff",
+        "text": "Der Elefant führt zwei Stoßzahnangriffe aus."
+      },
+      {
+        "name": "Stoßzahn",
+        "text": "*Nahkampfangriffswurf:* +8, Reichweite 5 ft. *Treffer:* 15 (2W8 + 6) Stichschaden. Ist das Ziel eine riesige oder kleinere Kreatur und hat sich der Elefant unmittelbar vor dem Treffer mindestens 20 Fuß geradlinig auf sie zubewegt, erhält das Ziel den Zustand *Liegend*.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 8,
+          "reichweite": 5,
+          "schaden": "15 (2W8 + 6) Stich"
+        }
+      }
+    ],
+    "bonusaktionen": [
+      {
+        "name": "Niedertrampeln",
+        "text": "*Geschicklichkeitsrettungswurf:* SG 16, eine Kreatur mit dem Zustand *Liegend* innerhalb von 5 Fuß. *Fehlschlag:* 17 (2W10 + 6) Wuchtschaden. *Erfolg:* halber Schaden."
+      }
+    ],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "flying-snake",
+    "name": "Flugschlange",
+    "en": "Flying Snake",
+    "typ": "monstrositaet",
+    "groessen": [
+      "winzig"
+    ],
+    "tier": true,
+    "groesse": "Winzig",
+    "kreaturtyp": "Monstrosität",
+    "gesinnung": "ohne Gesinnung",
+    "rk": 14,
+    "rkText": "",
+    "tp": 5,
+    "tpFormel": "2W4",
+    "bewegung": "30 ft, Fliegen 60 ft, Schwimmen 30 ft",
+    "initiative": 2,
+    "attribute": {
+      "st": 4,
+      "ge": 15,
+      "ko": 11,
+      "in": 2,
+      "we": 12,
+      "ch": 5
+    },
+    "rettungswuerfe": [],
+    "fertigkeiten": {},
+    "anfaelligkeiten": "",
+    "resistenzen": "",
+    "immunitaeten": "",
+    "zustandsimmunitaeten": "",
+    "sinne": "Blindsicht 10 ft",
+    "sprachen": "keine",
+    "hg": "1/8",
+    "merkmale": [
+      {
+        "name": "Vorbeiflug",
+        "text": "Die Schlange löst keinen Gelegenheitsangriff aus, wenn sie aus der Reichweite eines Feindes fliegt."
+      }
+    ],
+    "aktionen": [
+      {
+        "name": "Biss",
+        "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. *Treffer:* 1 Stichschaden plus 5 (2W4) Giftschaden.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 4,
+          "reichweite": 5,
+          "schaden": "1 Stich + 5 (2W4) Gift"
+        }
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "giant-ape",
+    "name": "Riesenaffe",
+    "en": "Giant Ape",
+    "typ": "tier",
+    "groessen": [
+      "riesig"
+    ],
+    "tier": true,
+    "groesse": "Riesig",
+    "kreaturtyp": "Tier",
+    "gesinnung": "ohne Gesinnung",
+    "rk": 12,
+    "rkText": "",
+    "tp": 168,
+    "tpFormel": "16W12 + 64",
+    "bewegung": "40 ft, Klettern 40 ft",
+    "initiative": 5,
+    "attribute": {
+      "st": 23,
+      "ge": 14,
+      "ko": 18,
+      "in": 5,
+      "we": 12,
+      "ch": 7
+    },
+    "rettungswuerfe": [],
+    "fertigkeiten": {
+      "athletik": 1,
+      "wahrnehmung": 1,
+      "ueberleben": 1
+    },
+    "anfaelligkeiten": "",
+    "resistenzen": "",
+    "immunitaeten": "",
+    "zustandsimmunitaeten": "",
+    "sinne": "",
+    "sprachen": "keine",
+    "hg": "7",
+    "merkmale": [],
+    "aktionen": [
+      {
+        "name": "Mehrfachangriff",
+        "text": "Der Affe führt zwei Faustangriffe aus."
+      },
+      {
+        "name": "Faust",
+        "text": "*Nahkampfangriffswurf:* +9, Reichweite 10 ft. *Treffer:* 22 (3W10 + 6) Wuchtschaden.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 9,
+          "reichweite": 10,
+          "schaden": "22 (3W10 + 6) Wucht"
+        }
+      },
+      {
+        "name": "Felsbrocken schleudern (Aufladung 6)",
+        "text": "Der Affe schleudert einen Felsbrocken auf einen Punkt, den er sehen kann, innerhalb von 90 Fuß. *Geschicklichkeitsrettungswurf:* SG 17, jede Kreatur in einer Kugel mit 5 Fuß Radius um diesen Punkt. *Fehlschlag:* 24 (7W6) Wuchtschaden. Ist das Ziel eine große oder kleinere Kreatur, erhält es den Zustand *Liegend*. *Erfolg:* nur halber Schaden."
+      }
+    ],
+    "bonusaktionen": [
+      {
+        "name": "Sprung",
+        "text": "Der Affe springt bis zu 30 Fuß weit und verbraucht dafür 10 Fuß seiner Bewegung."
+      }
+    ],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "giant-bat",
+    "name": "Riesenfledermaus",
+    "en": "Giant Bat",
+    "typ": "tier",
+    "groessen": [
+      "gross"
+    ],
+    "tier": true,
+    "groesse": "Groß",
+    "kreaturtyp": "Tier",
+    "gesinnung": "ohne Gesinnung",
+    "rk": 13,
+    "rkText": "",
+    "tp": 22,
+    "tpFormel": "4W10",
+    "bewegung": "10 ft, Fliegen 60 ft",
+    "initiative": 3,
+    "attribute": {
+      "st": 15,
+      "ge": 16,
+      "ko": 11,
+      "in": 2,
+      "we": 12,
+      "ch": 6
+    },
+    "rettungswuerfe": [],
+    "fertigkeiten": {},
+    "anfaelligkeiten": "",
+    "resistenzen": "",
+    "immunitaeten": "",
+    "zustandsimmunitaeten": "",
+    "sinne": "Blindsicht 120 ft",
+    "sprachen": "keine",
+    "hg": "1/4",
+    "merkmale": [],
+    "aktionen": [
+      {
+        "name": "Biss",
+        "text": "*Nahkampfangriffswurf:* +5, Reichweite 5 ft. *Treffer:* 6 (1W6 + 3) Stichschaden.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 5,
+          "reichweite": 5,
+          "schaden": "6 (1W6 + 3) Stich"
+        }
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "giant-centipede",
+    "name": "Riesentausendfüßler",
+    "en": "Giant Centipede",
+    "typ": "tier",
+    "groessen": [
+      "klein"
+    ],
+    "tier": true,
+    "groesse": "Klein",
+    "kreaturtyp": "Tier",
+    "gesinnung": "ohne Gesinnung",
+    "rk": 14,
+    "rkText": "",
+    "tp": 9,
+    "tpFormel": "2W6 + 2",
+    "bewegung": "30 ft, Klettern 30 ft",
+    "initiative": 2,
+    "attribute": {
+      "st": 5,
+      "ge": 14,
+      "ko": 12,
+      "in": 1,
+      "we": 7,
+      "ch": 3
+    },
+    "rettungswuerfe": [],
+    "fertigkeiten": {},
+    "anfaelligkeiten": "",
+    "resistenzen": "",
+    "immunitaeten": "",
+    "zustandsimmunitaeten": "",
+    "sinne": "Blindsicht 30 ft",
+    "sprachen": "keine",
+    "hg": "1/4",
+    "merkmale": [],
+    "aktionen": [
+      {
+        "name": "Biss",
+        "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. *Treffer:* 4 (1W4 + 2) Stichschaden, und das Ziel hat den Zustand *Vergiftet* bis zum Beginn des nächsten Zuges des Tausendfüßlers.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 4,
+          "reichweite": 5,
+          "schaden": "4 (1W4 + 2) Stich"
+        }
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "giant-crab",
+    "name": "Riesenkrabbe",
+    "en": "Giant Crab",
+    "typ": "tier",
+    "groessen": [
+      "mittelgross"
+    ],
+    "tier": true,
+    "groesse": "Mittelgroß",
+    "kreaturtyp": "Tier",
+    "gesinnung": "ohne Gesinnung",
+    "rk": 15,
+    "rkText": "",
+    "tp": 13,
+    "tpFormel": "3W8",
+    "bewegung": "30 ft, Schwimmen 30 ft",
+    "initiative": 1,
+    "attribute": {
+      "st": 13,
+      "ge": 13,
+      "ko": 11,
+      "in": 1,
+      "we": 9,
+      "ch": 3
+    },
+    "rettungswuerfe": [],
+    "fertigkeiten": {
+      "heimlichkeit": 1
+    },
+    "anfaelligkeiten": "",
+    "resistenzen": "",
+    "immunitaeten": "",
+    "zustandsimmunitaeten": "",
+    "sinne": "Blindsicht 30 ft",
+    "sprachen": "keine",
+    "hg": "1/8",
+    "merkmale": [
+      {
+        "name": "Amphibisch",
+        "text": "Die Krabbe kann Luft und Wasser atmen."
+      }
+    ],
+    "aktionen": [
+      {
+        "name": "Schere",
+        "text": "*Nahkampfangriffswurf:* +3, Reichweite 5 ft. *Treffer:* 4 (1W6 + 1) Wuchtschaden. Ist das Ziel eine mittelgroße oder kleinere Kreatur, hat es den Zustand *Gepackt* (Entkommen-SG 11); die Krabbe packt mit einer ihrer zwei Scheren.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 3,
+          "reichweite": 5,
+          "schaden": "4 (1W6 + 1) Wucht"
+        }
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "giant-eagle",
+    "name": "Riesenadler",
+    "en": "Giant Eagle",
+    "typ": "himmlischer",
+    "groessen": [
+      "gross"
+    ],
+    "tier": true,
+    "groesse": "Groß",
+    "kreaturtyp": "Himmlischer",
+    "gesinnung": "neutral gut",
+    "rk": 13,
+    "rkText": "",
+    "tp": 26,
+    "tpFormel": "4W10 + 4",
+    "bewegung": "10 ft, Fliegen 80 ft",
+    "initiative": 3,
+    "attribute": {
+      "st": 16,
+      "ge": 17,
+      "ko": 13,
+      "in": 8,
+      "we": 14,
+      "ch": 10
+    },
+    "rettungswuerfe": [],
+    "fertigkeiten": {
+      "wahrnehmung": 2
+    },
+    "anfaelligkeiten": "",
+    "resistenzen": "nekrotisch, gleißend",
+    "immunitaeten": "",
+    "zustandsimmunitaeten": "",
+    "sinne": "",
+    "sprachen": "Celestisch; versteht Gemeinsprache und Urtümlich (Auran), kann sie aber nicht sprechen",
+    "hg": "1",
+    "merkmale": [],
+    "aktionen": [
+      {
+        "name": "Mehrfachangriff",
+        "text": "Der Adler führt zwei Reißangriffe aus."
+      },
+      {
+        "name": "Zerfleischen",
+        "text": "*Nahkampfangriffswurf:* +5, Reichweite 5 ft. *Treffer:* 5 (1W4 + 3) Hiebschaden plus 3 (1W6) gleißender Schaden.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 5,
+          "reichweite": 5,
+          "schaden": "5 (1W4 + 3) Hieb + 3 (1W6) gleißend"
+        }
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "giant-fire-beetle",
+    "name": "Riesenfeuerkäfer",
+    "en": "Giant Fire Beetle",
+    "typ": "tier",
+    "groessen": [
+      "klein"
+    ],
+    "tier": true,
+    "groesse": "Klein",
+    "kreaturtyp": "Tier",
+    "gesinnung": "ohne Gesinnung",
+    "rk": 13,
+    "rkText": "",
+    "tp": 4,
+    "tpFormel": "1W6 + 1",
+    "bewegung": "30 ft, Klettern 30 ft",
+    "initiative": 0,
+    "attribute": {
+      "st": 8,
+      "ge": 10,
+      "ko": 12,
+      "in": 1,
+      "we": 7,
+      "ch": 3
+    },
+    "rettungswuerfe": [],
+    "fertigkeiten": {},
+    "anfaelligkeiten": "",
+    "resistenzen": "Feuer",
+    "immunitaeten": "",
+    "zustandsimmunitaeten": "",
+    "sinne": "Blindsicht 30 ft",
+    "sprachen": "keine",
+    "hg": "0",
+    "merkmale": [
+      {
+        "name": "Leuchten",
+        "text": "Der Käfer strahlt helles Licht in einem Radius von 10 Fuß und dämmriges Licht für weitere 10 Fuß aus."
+      }
+    ],
+    "aktionen": [
+      {
+        "name": "Biss",
+        "text": "*Nahkampfangriffswurf:* +1, Reichweite 5 ft. *Treffer:* 1 Feuerschaden.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 1,
+          "reichweite": 5,
+          "schaden": "1 Feuer"
+        }
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "giant-goat",
+    "name": "Riesenziege",
+    "en": "Giant Goat",
+    "typ": "tier",
+    "groessen": [
+      "gross"
+    ],
+    "tier": true,
+    "groesse": "Groß",
+    "kreaturtyp": "Tier",
+    "gesinnung": "ohne Gesinnung",
+    "rk": 11,
+    "rkText": "",
+    "tp": 19,
+    "tpFormel": "3W10 + 3",
+    "bewegung": "40 ft, Klettern 30 ft",
+    "initiative": 1,
+    "attribute": {
+      "st": 17,
+      "ge": 13,
+      "ko": 12,
+      "in": 3,
+      "we": 12,
+      "ch": 6
+    },
+    "rettungswuerfe": [
+      "st"
+    ],
+    "fertigkeiten": {
+      "wahrnehmung": 1
+    },
+    "anfaelligkeiten": "",
+    "resistenzen": "",
+    "immunitaeten": "",
+    "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft",
+    "sprachen": "keine",
+    "hg": "1/2",
+    "merkmale": [],
+    "aktionen": [
+      {
+        "name": "Rammen",
+        "text": "*Nahkampfangriffswurf:* +5, Reichweite 5 ft. *Treffer:* 6 (1W6 + 3) Wuchtschaden. Ist das Ziel eine große oder kleinere Kreatur und hat sich die Ziege unmittelbar vor dem Treffer mindestens 20 Fuß geradlinig auf sie zubewegt, erleidet das Ziel zusätzlich 5 (2W4) Wuchtschaden und erhält den Zustand *Liegend*.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 5,
+          "reichweite": 5,
+          "schaden": "6 (1W6 + 3) Wucht"
+        }
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "giant-lizard",
+    "name": "Riesenechse",
+    "en": "Giant Lizard",
+    "typ": "tier",
+    "groessen": [
+      "gross"
+    ],
+    "tier": true,
+    "groesse": "Groß",
+    "kreaturtyp": "Tier",
+    "gesinnung": "ohne Gesinnung",
+    "rk": 12,
+    "rkText": "",
+    "tp": 19,
+    "tpFormel": "3W10 + 3",
+    "bewegung": "40 ft, Klettern 40 ft",
+    "initiative": 1,
+    "attribute": {
+      "st": 15,
+      "ge": 12,
+      "ko": 13,
+      "in": 2,
+      "we": 10,
+      "ch": 5
+    },
+    "rettungswuerfe": [
+      "ge"
+    ],
+    "fertigkeiten": {},
+    "anfaelligkeiten": "",
+    "resistenzen": "",
+    "immunitaeten": "",
+    "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft",
+    "sprachen": "keine",
+    "hg": "1/4",
+    "merkmale": [
+      {
+        "name": "Spinnenklettern",
+        "text": "Die Echse kann schwierige Flächen, auch Decken, erklettern, ohne dafür einen Attributswurf ablegen zu müssen."
+      }
+    ],
+    "aktionen": [
+      {
+        "name": "Biss",
+        "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. *Treffer:* 6 (1W8 + 2) Stichschaden.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 4,
+          "reichweite": 5,
+          "schaden": "6 (1W8 + 2) Stich"
+        }
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  }
+]

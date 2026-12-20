@@ -1,0 +1,113 @@
+[
+  {
+    "id": "remorhaz", "name": "Remorhaz", "en": "Remorhaz",
+    "typ": "monstrositaet", "groessen": ["riesig"],
+    "groesse": "Riesig", "kreaturtyp": "Monstrosität", "gesinnung": "ohne Gesinnung",
+    "rk": 17, "rkText": "", "tp": 195, "tpFormel": "17W12 + 85", "bewegung": "40 ft, Graben 30 ft", "initiative": 5,
+    "attribute": { "st": 24, "ge": 13, "ko": 21, "in": 4, "we": 10, "ch": 5 },
+    "rettungswuerfe": [], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "Kälte, Feuer", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft, Erschütterungssinn 60 ft", "sprachen": "keine", "hg": "11",
+    "merkmale": [
+      { "name": "Hitzeaura", "text": "Am Ende jedes Zuges des Remorhaz erleidet jede Kreatur in einer 5-Fuß-Ausstrahlung, die vom Remorhaz ausgeht, 16 (3W10) Feuerschaden." }
+    ],
+    "aktionen": [
+      { "name": "Biss", "text": "*Nahkampfangriffswurf:* +11, Reichweite 10 ft. *Treffer:* 18 (2W10 + 7) Stichschaden plus 14 (4W6) Feuerschaden. Ist das Ziel eine große oder kleinere Kreatur, hat es den Zustand *Gepackt* (Befreiungs-SG 17) und, bis der Haltegriff endet, zusätzlich den Zustand *Festgesetzt*.",
+        "angriff": { "art": "nah", "bonus": 11, "reichweite": 10, "schaden": "18 (2W10 + 7) Stich + 14 (4W6) Feuer" } }
+    ],
+    "bonusaktionen": [
+      { "name": "Verschlingen", "text": "*Stärkerettungswurf:* SG 19, eine große oder kleinere Kreatur, die vom Remorhaz gepackt wird (er kann bis zu zwei Kreaturen gleichzeitig verschluckt haben). *Fehlschlag:* Das Ziel wird vom Remorhaz verschluckt, und der Zustand *Gepackt* endet. Eine verschluckte Kreatur hat die Zustände *Blind* und *Festgesetzt*, genießt volle Deckung gegen Angriffe und andere Effekte von außerhalb des Remorhaz und erleidet zu Beginn jedes Zuges des Remorhaz 10 (3W6) Säureschaden plus 10 (3W6) Feuerschaden.\nErleidet der Remorhaz in einem einzigen Zug 30 Schaden oder mehr von einer Kreatur in seinem Inneren, muss ihm am Ende dieses Zuges ein Konstitutionsrettungswurf gegen SG 15 gelingen, sonst würgt er alle verschluckten Kreaturen wieder hervor. Sie landen jeweils in einem Raum innerhalb von 5 Fuß um den Remorhaz und haben den Zustand *Liegend*. Stirbt der Remorhaz, sind verschluckte Kreaturen nicht mehr festgesetzt und können sich aus dem Kadaver befreien, indem sie 15 Fuß Bewegung aufwenden und dabei liegend austreten." }
+    ],
+    "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "adult-bronze-dragon", "name": "Ausgewachsener Bronzedrache", "en": "Adult Bronze Dragon",
+    "typ": "drache", "groessen": ["riesig"],
+    "groesse": "Riesig", "kreaturtyp": "Drache (metallisch)", "gesinnung": "rechtschaffen gut",
+    "rk": 18, "rkText": "", "tp": 212, "tpFormel": "17W12 + 102", "bewegung": "40 ft, Fliegen 80 ft, Schwimmen 40 ft", "initiative": 10,
+    "attribute": { "st": 25, "ge": 10, "ko": 23, "in": 16, "we": 15, "ch": 20 },
+    "rettungswuerfe": ["ge", "we"], "fertigkeiten": { "motiv": 1, "wahrnehmung": 2, "heimlichkeit": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "Blitz", "zustandsimmunitaeten": "",
+    "sinne": "Blindsicht 60 ft, Dunkelsicht 120 ft", "sprachen": "Gemeinsprache, Drakonisch", "hg": "15",
+    "merkmale": [
+      { "name": "Amphibisch", "text": "Der Drache kann Luft und Wasser atmen." },
+      { "name": "Legendäre Resistenz (3/Tag, im Hort 4/Tag)", "text": "Misslingt dem Drachen ein Rettungswurf, kann er stattdessen beschließen, dass er gelingt." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Drache führt drei Angriffe mit Zerfleischen aus. Er kann einen Angriff ersetzen durch (A) den Einsatz von Abstoßungsatem oder (B) den Einsatz von Zauberwirken, um *Lenkendes Geschoss* (Fassung des 2. Grades) zu wirken." },
+      { "name": "Zerfleischen", "text": "*Nahkampfangriffswurf:* +12, Reichweite 10 ft. *Treffer:* 16 (2W8 + 7) Hiebschaden plus 5 (1W10) Blitzschaden.",
+        "angriff": { "art": "nah", "bonus": 12, "reichweite": 10, "schaden": "16 (2W8 + 7) Hieb + 5 (1W10) Blitz" } },
+      { "name": "Blitzatem (Aufladung 5–6)", "text": "*Geschicklichkeitsrettungswurf:* SG 19, jede Kreatur in einer Linie von 90 Fuß Länge und 5 Fuß Breite. *Fehlschlag:* 55 (10W10) Blitzschaden. *Erfolg:* halber Schaden." },
+      { "name": "Abstoßungsatem", "text": "*Stärkerettungswurf:* SG 19, jede Kreatur in einem 30-Fuß-Kegel. *Fehlschlag:* Das Ziel wird bis zu 60 Fuß geradlinig vom Drachen weggestoßen und hat den Zustand *Liegend*." },
+      { "name": "Zauberwirken", "text": "Der Drache wirkt einen der folgenden Zauber, ohne Materialkomponenten zu benötigen; sein Zauberattribut ist Charisma (Zauberrettungswurf-SG 17, +10 auf Zauberangriffe):\n**Beliebig oft:** *Magie entdecken*, *Lenkendes Geschoss*, *Gestaltwandel*, *Mit Tieren sprechen*, *Thaumaturgie*\n**Je 1/Tag:** *Gedanken wahrnehmen*, *Wasseratmung*" }
+    ],
+    "bonusaktionen": [], "reaktionen": [],
+    "legendaerAnzahl": 3,
+    "legendaerText": "Legendäre Aktionen: 3 (im Hort 4). Direkt nach dem Zug einer anderen Kreatur kann der Drache eine Option ausgeben; zu Beginn seines Zuges hat er alle wieder.",
+    "legendaer": [
+      { "name": "Lenkendes Licht", "text": "Der Drache setzt Zauberwirken ein, um *Lenkendes Geschoss* (Fassung des 2. Grades) zu wirken." },
+      { "name": "Anspringen", "text": "Der Drache bewegt sich bis zur Hälfte seiner Bewegungsrate und führt einen Angriff mit Zerfleischen aus." },
+      { "name": "Donnerschlag", "text": "*Konstitutionsrettungswurf:* SG 17, jede Kreatur in einer Kugel mit 20 Fuß Radius um einen Punkt, den der Drache innerhalb von 90 Fuß sehen kann. *Fehlschlag:* 10 (3W6) Schallschaden, und das Ziel hat bis zum Ende seines nächsten Zuges den Zustand *Taub*." }
+    ],
+    "text": ""
+  },
+  {
+    "id": "balor", "name": "Balor", "en": "Balor",
+    "typ": "unhold", "groessen": ["riesig"],
+    "groesse": "Riesig", "kreaturtyp": "Unhold (Dämon)", "gesinnung": "chaotisch böse",
+    "rk": 19, "rkText": "", "tp": 287, "tpFormel": "23W12 + 138", "bewegung": "40 ft, Fliegen 80 ft", "initiative": 14,
+    "attribute": { "st": 26, "ge": 15, "ko": 22, "in": 20, "we": 16, "ch": 22 },
+    "rettungswuerfe": ["ko", "we"], "fertigkeiten": { "wahrnehmung": 1 },
+    "anfaelligkeiten": "", "resistenzen": "Kälte, Blitz", "immunitaeten": "Feuer, Gift", "zustandsimmunitaeten": "bezaubert, verängstigt, vergiftet",
+    "sinne": "Wahrsicht 120 ft", "sprachen": "Abyssisch; Telepathie 120 ft", "hg": "19",
+    "merkmale": [
+      { "name": "Todeszuckungen", "text": "Der Balor explodiert, wenn er stirbt. *Geschicklichkeitsrettungswurf:* SG 20, jede Kreatur in einer 30-Fuß-Ausstrahlung, die vom Balor ausgeht. *Fehlschlag:* 31 (9W6) Feuerschaden plus 31 (9W6) Energieschaden. *Erfolg:* halber Schaden. *Fehlschlag oder Erfolg:* Stirbt der Balor außerhalb des Abyss, erhält er augenblicklich einen neuen Körper: Er kehrt mit allen Trefferpunkten irgendwo im Abyss zurück." },
+      { "name": "Feueraura", "text": "Am Ende jedes Zuges des Balors erleidet jede Kreatur in einer 5-Fuß-Ausstrahlung, die vom Balor ausgeht, 13 (3W8) Feuerschaden." },
+      { "name": "Legendäre Resistenz (3/Tag)", "text": "Misslingt dem Balor ein Rettungswurf, kann er stattdessen beschließen, dass er gelingt." },
+      { "name": "Magieresistenz", "text": "Der Balor hat Vorteil auf Rettungswürfe gegen Zauber und andere magische Effekte." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Balor führt einen Angriff mit Flammenpeitsche und einen Angriff mit Blitzklinge aus." },
+      { "name": "Flammenpeitsche", "text": "*Nahkampfangriffswurf:* +14, Reichweite 30 ft. *Treffer:* 18 (3W6 + 8) Energieschaden plus 17 (5W6) Feuerschaden. Ist das Ziel eine riesige oder kleinere Kreatur, zieht der Balor es bis zu 25 Fuß geradlinig zu sich heran, und das Ziel hat den Zustand *Liegend*.",
+        "angriff": { "art": "nah", "bonus": 14, "reichweite": 30, "schaden": "18 (3W6 + 8) Energie + 17 (5W6) Feuer" } },
+      { "name": "Blitzklinge", "text": "*Nahkampfangriffswurf:* +14, Reichweite 10 ft. *Treffer:* 21 (3W8 + 8) Energieschaden plus 22 (4W10) Blitzschaden, und das Ziel kann bis zum Beginn des nächsten Zuges des Balors keine Reaktionen ausführen.",
+        "angriff": { "art": "nah", "bonus": 14, "reichweite": 10, "schaden": "21 (3W8 + 8) Energie + 22 (4W10) Blitz" } }
+    ],
+    "bonusaktionen": [
+      { "name": "Teleportieren", "text": "Der Balor teleportiert sich selbst oder einen einwilligenden Dämon innerhalb von 10 Fuß um ihn bis zu 60 Fuß weit in einen freien Raum, den der Balor sehen kann." }
+    ],
+    "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "ancient-green-dragon", "name": "Uralter Grüner Drache", "en": "Ancient Green Dragon",
+    "typ": "drache", "groessen": ["gigantisch"],
+    "groesse": "Gigantisch", "kreaturtyp": "Drache (chromatisch)", "gesinnung": "rechtschaffen böse",
+    "rk": 21, "rkText": "", "tp": 402, "tpFormel": "23W20 + 161", "bewegung": "40 ft, Fliegen 80 ft, Schwimmen 40 ft", "initiative": 15,
+    "attribute": { "st": 27, "ge": 12, "ko": 25, "in": 20, "we": 17, "ch": 22 },
+    "rettungswuerfe": ["ge", "we"], "fertigkeiten": { "taeuschen": 1, "wahrnehmung": 2, "ueberzeugen": 1, "heimlichkeit": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "Gift", "zustandsimmunitaeten": "vergiftet",
+    "sinne": "Blindsicht 60 ft, Dunkelsicht 120 ft", "sprachen": "Gemeinsprache, Drakonisch", "hg": "22",
+    "merkmale": [
+      { "name": "Amphibisch", "text": "Der Drache kann Luft und Wasser atmen." },
+      { "name": "Legendäre Resistenz (4/Tag, im Hort 5/Tag)", "text": "Misslingt dem Drachen ein Rettungswurf, kann er stattdessen beschließen, dass er gelingt." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Drache führt drei Angriffe mit Zerfleischen aus. Er kann einen Angriff durch den Einsatz von Zauberwirken ersetzen, um *Gedankenstachel* (Fassung des 5. Grades) zu wirken." },
+      { "name": "Zerfleischen", "text": "*Nahkampfangriffswurf:* +15, Reichweite 15 ft. *Treffer:* 17 (2W8 + 8) Hiebschaden plus 10 (3W6) Giftschaden.",
+        "angriff": { "art": "nah", "bonus": 15, "reichweite": 15, "schaden": "17 (2W8 + 8) Hieb + 10 (3W6) Gift" } },
+      { "name": "Giftatem (Aufladung 5–6)", "text": "*Konstitutionsrettungswurf:* SG 22, jede Kreatur in einem 90-Fuß-Kegel. *Fehlschlag:* 77 (22W6) Giftschaden. *Erfolg:* halber Schaden." },
+      { "name": "Zauberwirken", "text": "Der Drache wirkt einen der folgenden Zauber, ohne Materialkomponenten zu benötigen; sein Zauberattribut ist Charisma (Zauberrettungswurf-SG 21):\n**Beliebig oft:** *Magie entdecken*, *Gedankenstachel*\n**Je 1/Tag:** *Geas*, *Erinnerung verändern*" }
+    ],
+    "bonusaktionen": [], "reaktionen": [],
+    "legendaerAnzahl": 3,
+    "legendaerText": "Legendäre Aktionen: 3 (im Hort 4). Direkt nach dem Zug einer anderen Kreatur kann der Drache eine Option ausgeben; zu Beginn seines Zuges hat er alle wieder.",
+    "legendaer": [
+      { "name": "Gedankeneindringen", "text": "Der Drache setzt Zauberwirken ein, um *Gedankenstachel* (Fassung des 5. Grades) zu wirken." },
+      { "name": "Giftiger Dunst", "text": "*Konstitutionsrettungswurf:* SG 21, jede Kreatur in einer Kugel mit 30 Fuß Radius um einen Punkt, den der Drache innerhalb von 90 Fuß sehen kann. *Fehlschlag:* 17 (5W6) Giftschaden, und das Ziel erhält bis zum Ende seines nächsten Zuges einen Malus von -2 auf die RK. *Fehlschlag oder Erfolg:* Der Drache kann diese Aktion erst zu Beginn seines nächsten Zuges wieder einsetzen." },
+      { "name": "Anspringen", "text": "Der Drache bewegt sich bis zur Hälfte seiner Bewegungsrate und führt einen Angriff mit Zerfleischen aus." }
+    ],
+    "text": ""
+  }
+]

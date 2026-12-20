@@ -5,8 +5,9 @@
 .km-flaeche.km-w-fuellen { cursor: cell; }
 .km-flaeche.km-w-pin, .km-flaeche.km-w-text { cursor: copy; }
 
-.km-welt { position: absolute; top: 0; left: 0; transform-origin: 0 0; background: #efe6d2; box-shadow: 0 4px 24px #0004; }
-.km-gelaende { position: absolute; inset: 0; display: block; }
+.km-welt { position: absolute; top: 0; left: 0; transform-origin: 0 0; box-shadow: 0 4px 24px #0004; }
+/* Gelände-Leinwand über die ganze Fläche, in Bildschirmauflösung je Ansicht gezeichnet (N12) */
+.km-gelaende { position: absolute; top: 0; left: 0; display: block; pointer-events: none; }
 .km-objekte { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
 .km-w-auswahl .km-objekte > g:not(.km-nur-ansicht) * { pointer-events: visiblePainted; cursor: move; }
 .km-w-auswahl .km-objekte .km-treffer { pointer-events: stroke; }
@@ -40,6 +41,13 @@
 .km-ebenen li button:disabled { opacity: .3; }
 .km-ebenen .km-ebenen-name { flex: 1; text-align: left; font-size: .9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .km-ebene-gelaende { border-top: 1px dashed var(--rand) !important; margin-top: 3px; color: var(--leise); }
+.km-ortarten-feld { display: flex; flex-direction: column; gap: 4px; }
+.km-feld-titel { font-size: .85em; color: var(--leise); }
+.km-ortarten { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
+.km-ortarten button { display: flex; flex-direction: column; align-items: center; padding: 2px 0 1px; background: #f4ead0; border: 1px solid transparent; border-radius: 6px; color: #3b2a1c; }
+.km-ortarten button:hover { border-color: var(--rand); }
+.km-ortarten button.aktiv { border-color: var(--akzent); outline: 2px solid var(--akzent); outline-offset: 0; }
+.km-ortarten small { font-size: .62em; line-height: 1.1; }
 .km-symbole { display: flex; flex-wrap: wrap; gap: 3px; }
 .km-symbole button { padding: 2px 4px; min-width: 30px; }
 .km-symbole button.aktiv, .km-farben button.aktiv { outline: 2px solid var(--akzent); outline-offset: 1px; }

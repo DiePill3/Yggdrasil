@@ -1,0 +1,358 @@
+[
+  {
+    "id": "commune",
+    "name": "Göttliche Zwiesprache",
+    "en": "Commune",
+    "grad": 5,
+    "schule": "erkenntnis",
+    "klassen": [
+      "kleriker"
+    ],
+    "ritual": true,
+    "zeit": "1 Minute",
+    "zeitArt": "laenger",
+    "reichweite": {
+      "art": "selbst"
+    },
+    "zielArt": "selbst",
+    "konzentration": false,
+    "dauer": "1 Minute",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "Weihrauch"
+    },
+    "text": "Du trittst mit einer Gottheit oder deren Boten in Verbindung und stellst bis zu drei Fragen, die sich mit Ja oder Nein beantworten lassen. Du musst die Fragen stellen, bevor der Zauber endet. Auf jede Frage erhältst du eine zutreffende Antwort.\n\nGöttliche Wesen sind nicht zwingend allwissend. Betrifft eine Frage etwas, das jenseits des Wissens der Gottheit liegt, lautet die Antwort womöglich „unklar“. Könnte ein einzelnes Wort irreführend sein oder den Interessen der Gottheit widersprechen, darf die Spielleitung stattdessen eine kurze Wendung als Antwort geben.\n\nWirkst du den Zauber mehr als einmal, bevor du eine lange Rast beendet hast, besteht bei jedem weiteren Wirken eine kumulative Wahrscheinlichkeit von 25 Prozent, dass du keine Antwort erhältst."
+  },
+  {
+    "id": "commune-with-nature",
+    "name": "Zwiesprache mit der Natur",
+    "en": "Commune with Nature",
+    "grad": 5,
+    "schule": "erkenntnis",
+    "klassen": [
+      "druide",
+      "waldlaeufer"
+    ],
+    "ritual": true,
+    "zeit": "1 Minute",
+    "zeitArt": "laenger",
+    "reichweite": {
+      "art": "selbst"
+    },
+    "zielArt": "selbst",
+    "konzentration": false,
+    "dauer": "Sofort",
+    "komponenten": {
+      "v": true,
+      "g": true
+    },
+    "text": "Du verständigst dich mit den Naturgeistern und erfährst Wissenswertes über die Umgebung. Im Freien erfasst der Zauber das Gebiet im Umkreis von 3 Meilen um dich; in Höhlen und anderen natürlichen unterirdischen Räumen ist der Radius auf 300 Fuß beschränkt. Dort, wo die Natur durch Bauwerke verdrängt wurde, etwa in Burgen und Siedlungen, wirkt der Zauber nicht.\n\nWähle drei der folgenden Punkte; du erfährst sie für das betroffene Gebiet:\n\n- Standorte von Siedlungen\n- Standorte von Portalen zu anderen Existenzebenen\n- der Standort einer Kreatur mit Herausforderungsgrad 10 oder höher (nach Wahl der Spielleitung), die ein Himmlischer, Elementar, Feenwesen, Unhold oder Untoter ist\n- die häufigste Art von Pflanze, Mineral oder Tier (du wählst, was du erfährst)\n- Standorte von Gewässern\n\nSo könntest du beispielsweise den Aufenthaltsort eines mächtigen Monsters in der Gegend, die Gewässer und alle Ortschaften in Erfahrung bringen."
+  },
+  {
+    "id": "comprehend-languages",
+    "name": "Sprachen verstehen",
+    "en": "Comprehend Languages",
+    "grad": 1,
+    "schule": "erkenntnis",
+    "klassen": [
+      "barde",
+      "zauberer",
+      "hexenmeister",
+      "magier"
+    ],
+    "ritual": true,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "selbst"
+    },
+    "zielArt": "selbst",
+    "konzentration": false,
+    "dauer": "1 Stunde",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "eine Prise Ruß und Salz"
+    },
+    "text": "Solange der Zauber wirkt, verstehst du den wörtlichen Sinn jeder Sprache, die du hörst oder in Gebärden siehst. Auch jede Schrift, die du siehst, kannst du verstehen, allerdings musst du dazu die Fläche berühren, auf der die Worte stehen. Eine Seite Text zu lesen dauert etwa 1 Minute. Der Zauber entschlüsselt weder Symbole noch Geheimbotschaften."
+  },
+  {
+    "id": "compulsion",
+    "name": "Zwang",
+    "en": "Compulsion",
+    "grad": 4,
+    "schule": "verzauberung",
+    "klassen": [
+      "barde"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 30
+    },
+    "zielArt": "kreatur",
+    "rettungswurf": "we",
+    "konzentration": true,
+    "dauer": "bis zu 1 Minute",
+    "komponenten": {
+      "v": true,
+      "g": true
+    },
+    "text": "Jede Kreatur deiner Wahl, die du in Reichweite sehen kannst, muss einen Weisheitsrettungswurf bestehen, sonst hat sie bis zum Ende des Zaubers den Zustand *Bezaubert*.\n\nSolange der Zauber wirkt, kannst du als Bonusaktion eine waagerechte Richtung von dir aus bestimmen. Jedes bezauberte Ziel muss in seinem nächsten Zug so weit wie möglich in diese Richtung ziehen und dabei den sichersten Weg nehmen. Nach dieser Bewegung wiederholt das Ziel den Rettungswurf; bei einem Erfolg endet der Zauber für diese Kreatur."
+  },
+  {
+    "id": "cone-of-cold",
+    "name": "Kältekegel",
+    "en": "Cone of Cold",
+    "grad": 5,
+    "schule": "hervorrufung",
+    "klassen": [
+      "druide",
+      "zauberer",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "selbst"
+    },
+    "flaeche": {
+      "form": "kegel",
+      "groesse": 60,
+      "ursprung": "selbst"
+    },
+    "zielArt": "selbst",
+    "rettungswurf": "ko",
+    "schaden": [
+      {
+        "wuerfel": "8W8",
+        "art": "kaelte"
+      }
+    ],
+    "skalierung": {
+      "art": "grad",
+      "wuerfel": "1W8",
+      "text": "Der Schaden steigt um 1W8 je Grad des Zauberplatzes über 5."
+    },
+    "konzentration": false,
+    "dauer": "Sofort",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "ein kleiner Kegel aus Kristall oder Glas"
+    },
+    "text": "Du entfesselst einen Stoß eisiger Luft. Jede Kreatur in einem 60-Fuß-Kegel, der von dir ausgeht, legt einen Konstitutionsrettungswurf ab: bei einem Fehlschlag 8W8 Kälteschaden, bei einem Erfolg die Hälfte. Eine Kreatur, die durch den Zauber stirbt, wird zu einer gefrorenen Statue, bis sie auftaut.\n\n**Mit einem höheren Zauberplatz:** Der Schaden steigt um 1W8 je Grad des Zauberplatzes über 5."
+  },
+  {
+    "id": "confusion",
+    "name": "Verwirrung",
+    "en": "Confusion",
+    "grad": 4,
+    "schule": "verzauberung",
+    "klassen": [
+      "barde",
+      "druide",
+      "zauberer",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 90
+    },
+    "flaeche": {
+      "form": "kugel",
+      "groesse": 10,
+      "ursprung": "punkt"
+    },
+    "zielArt": "punkt",
+    "rettungswurf": "we",
+    "skalierung": {
+      "art": "grad",
+      "text": "Der Radius der Kugel wächst um 5 Fuß je Grad des Zauberplatzes über 4."
+    },
+    "konzentration": true,
+    "dauer": "bis zu 1 Minute",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "drei Nussschalen"
+    },
+    "text": "Jede Kreatur in einer Kugel mit 10 Fuß Radius um einen Punkt deiner Wahl in Reichweite muss einen Weisheitsrettungswurf bestehen. Bei einem Fehlschlag kann das Ziel keine Bonusaktionen und keine Reaktionen nutzen und würfelt zu Beginn jedes seiner Züge mit einem W10, um sein Verhalten in diesem Zug zu bestimmen (siehe Tabelle).\n\n| W10 | Verhalten im Zug |\n|---|---|\n| 1 | Das Ziel führt keine Aktion aus und nutzt seine gesamte Bewegung zum Laufen. Würfle mit einem W4 für die Richtung: 1 Norden, 2 Osten, 3 Süden, 4 Westen. |\n| 2–6 | Das Ziel bewegt sich nicht und führt keine Aktionen aus. |\n| 7–8 | Das Ziel bewegt sich nicht und führt die Aktion „Angriff“ aus, um einen Nahkampfangriff gegen eine zufällige Kreatur in seiner Reichweite zu machen. Ist keine in Reichweite, unternimmt es nichts. |\n| 9–10 | Das Ziel bestimmt sein Verhalten selbst. |\n\nAm Ende jedes seiner Züge wiederholt ein betroffenes Ziel den Rettungswurf; bei einem Erfolg endet der Zauber für diese Kreatur.\n\n**Mit einem höheren Zauberplatz:** Der Radius der Kugel wächst um 5 Fuß je Grad des Zauberplatzes über 4."
+  },
+  {
+    "id": "conjure-animals",
+    "name": "Tiere beschwören",
+    "en": "Conjure Animals",
+    "grad": 3,
+    "schule": "beschwoerung",
+    "klassen": [
+      "druide",
+      "waldlaeufer"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 60
+    },
+    "zielArt": "punkt",
+    "rettungswurf": "ge",
+    "schaden": [
+      {
+        "wuerfel": "3W10",
+        "art": "hieb"
+      }
+    ],
+    "skalierung": {
+      "art": "grad",
+      "wuerfel": "1W10",
+      "text": "Der Schaden steigt um 1W10 je Grad des Zauberplatzes über 3."
+    },
+    "konzentration": true,
+    "dauer": "bis zu 10 Minuten",
+    "komponenten": {
+      "v": true,
+      "g": true
+    },
+    "text": "Du rufst Naturgeister herbei, die als großes Rudel durchscheinender, körperloser Tiere in einem freien Bereich erscheinen, den du in Reichweite sehen kannst. Das Rudel bleibt für die Wirkungsdauer bestehen; die Tiergestalt der Geister wählst du selbst, etwa Wölfe, Schlangen oder Vögel.\n\nSolange du dich innerhalb von 5 Fuß um das Rudel befindest, hast du Vorteil auf Stärkerettungswürfe. Wenn du dich in deinem Zug bewegst, kannst du außerdem das Rudel um bis zu 30 Fuß in einen freien Bereich versetzen, den du sehen kannst.\n\nWann immer sich das Rudel auf 10 Fuß an eine Kreatur heranbewegt, die du sehen kannst, und wann immer eine Kreatur, die du sehen kannst, einen Bereich innerhalb von 10 Fuß um das Rudel betritt oder dort ihren Zug beendet, kannst du sie zu einem Geschicklichkeitsrettungswurf zwingen. Bei einem Fehlschlag erleidet sie 3W10 Hiebschaden. Eine Kreatur legt diesen Rettungswurf nur einmal pro Zug ab.\n\n**Mit einem höheren Zauberplatz:** Der Schaden steigt um 1W10 je Grad des Zauberplatzes über 3."
+  },
+  {
+    "id": "conjure-celestial",
+    "name": "Himmlischen beschwören",
+    "en": "Conjure Celestial",
+    "grad": 7,
+    "schule": "beschwoerung",
+    "klassen": [
+      "kleriker"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 90
+    },
+    "flaeche": {
+      "form": "zylinder",
+      "groesse": 10,
+      "hoehe": 40,
+      "ursprung": "punkt"
+    },
+    "zielArt": "punkt",
+    "rettungswurf": "ge",
+    "schaden": [
+      {
+        "wuerfel": "6W12",
+        "art": "gleissend"
+      }
+    ],
+    "heilung": "4W12+Mod.",
+    "skalierung": {
+      "art": "grad",
+      "wuerfel": "1W12",
+      "text": "Heilung und Schaden steigen um je 1W12 je Grad des Zauberplatzes über 7."
+    },
+    "konzentration": true,
+    "dauer": "bis zu 10 Minuten",
+    "komponenten": {
+      "v": true,
+      "g": true
+    },
+    "text": "Du rufst einen Geist aus den Oberen Ebenen herbei, der sich als Lichtsäule in einem Zylinder mit 10 Fuß Radius und 40 Fuß Höhe um einen Punkt in Reichweite zeigt. Für jede Kreatur, die du im Zylinder sehen kannst, bestimmst du, welches der beiden Lichter auf sie scheint:\n\n**Heilendes Licht.** Das Ziel erhält Trefferpunkte in Höhe von 4W12 plus deinem Zauberattributsmodifikator zurück.\n\n**Sengendes Licht.** Das Ziel legt einen Geschicklichkeitsrettungswurf ab: bei einem Fehlschlag 6W12 gleißenden Schaden, bei einem Erfolg die Hälfte.\n\nBis der Zauber endet, erfüllt helles Licht den Zylinder, und wenn du dich in deinem Zug bewegst, kannst du den Zylinder zusätzlich um bis zu 30 Fuß versetzen.\n\nWann immer der Zylinder in den Bereich einer Kreatur wandert, die du sehen kannst, und wann immer eine Kreatur, die du sehen kannst, den Zylinder betritt oder dort ihren Zug beendet, kannst du sie in eines der Lichter tauchen. Eine Kreatur kann pro Zug nur einmal von diesem Zauber betroffen sein.\n\n**Mit einem höheren Zauberplatz:** Heilung und Schaden steigen um je 1W12 je Grad des Zauberplatzes über 7."
+  },
+  {
+    "id": "conjure-elemental",
+    "name": "Elementar beschwören",
+    "en": "Conjure Elemental",
+    "grad": 5,
+    "schule": "beschwoerung",
+    "klassen": [
+      "druide",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 60
+    },
+    "zielArt": "punkt",
+    "rettungswurf": "ge",
+    "schaden": [
+      {
+        "wuerfel": "8W8",
+        "art": "blitz"
+      },
+      {
+        "wuerfel": "8W8",
+        "art": "schall"
+      },
+      {
+        "wuerfel": "8W8",
+        "art": "feuer"
+      },
+      {
+        "wuerfel": "8W8",
+        "art": "kaelte"
+      }
+    ],
+    "skalierung": {
+      "art": "grad",
+      "wuerfel": "1W8",
+      "text": "Der Schaden steigt um 1W8 je Grad des Zauberplatzes über 5."
+    },
+    "konzentration": true,
+    "dauer": "bis zu 10 Minuten",
+    "komponenten": {
+      "v": true,
+      "g": true
+    },
+    "text": "Du rufst einen großen, körperlosen Geist aus den Elementarebenen herbei, der in einem freien Bereich in Reichweite erscheint. Wähle das Element des Geistes; es bestimmt die Schadensart: Luft (Blitz), Erde (Schall), Feuer (Feuer) oder Wasser (Kälte). Der Geist bleibt für die Wirkungsdauer bestehen.\n\nWann immer eine Kreatur, die du sehen kannst, den Bereich des Geistes betritt oder ihren Zug innerhalb von 5 Fuß um ihn beginnt, kannst du sie zu einem Geschicklichkeitsrettungswurf zwingen, sofern der Geist gerade keine Kreatur festhält. Bei einem Fehlschlag erleidet das Ziel 8W8 Schaden der Art des Geistes und hat bis zum Ende des Zaubers den Zustand *Festgesetzt*. Zu Beginn jedes seiner Züge wiederholt das festgesetzte Ziel den Rettungswurf: bei einem Fehlschlag erleidet es 4W8 Schaden der Art des Geistes, bei einem Erfolg ist es nicht mehr vom Geist festgesetzt.\n\n**Mit einem höheren Zauberplatz:** Der Schaden steigt um 1W8 je Grad des Zauberplatzes über 5."
+  },
+  {
+    "id": "conjure-fey",
+    "name": "Feenwesen beschwören",
+    "en": "Conjure Fey",
+    "grad": 6,
+    "schule": "beschwoerung",
+    "klassen": [
+      "druide"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 60
+    },
+    "zielArt": "punkt",
+    "angriff": "nah",
+    "schaden": [
+      {
+        "wuerfel": "3W12",
+        "art": "psychisch"
+      }
+    ],
+    "skalierung": {
+      "art": "grad",
+      "wuerfel": "1W12",
+      "text": "Der Schaden steigt um 1W12 je Grad des Zauberplatzes über 6."
+    },
+    "konzentration": true,
+    "dauer": "bis zu 10 Minuten",
+    "komponenten": {
+      "v": true,
+      "g": true
+    },
+    "text": "Du rufst einen mittelgroßen Geist aus der Feenwildnis in einem freien Bereich herbei, den du in Reichweite sehen kannst. Der Geist bleibt für die Wirkungsdauer bestehen und sieht aus wie ein Feenwesen deiner Wahl. Sobald er erscheint, kannst du einen Nahkampfzauberangriff gegen eine Kreatur innerhalb von 5 Fuß um ihn machen. Bei einem Treffer erleidet das Ziel psychischen Schaden in Höhe von 3W12 plus deinem Zauberattributsmodifikator und hat bis zum Beginn deines nächsten Zuges den Zustand *Verängstigt*; Furchtquelle sind dabei sowohl du als auch der Geist.\n\nIn deinen späteren Zügen kannst du als Bonusaktion den Geist in einen freien Bereich teleportieren, den du sehen kannst und der höchstens 30 Fuß von seinem bisherigen Platz entfernt liegt, und mit ihm den Angriff gegen eine Kreatur innerhalb von 5 Fuß um ihn ausführen.\n\n**Mit einem höheren Zauberplatz:** Der Schaden steigt um 1W12 je Grad des Zauberplatzes über 6."
+  }
+]

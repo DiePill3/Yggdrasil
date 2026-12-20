@@ -14,6 +14,8 @@ import {
   platzhalterErsetzen,
   wertblock,
 } from '../dnd5e';
+import { wertblockAktion } from '../wurfkarte.mjs';
+import { zielen } from '../zielmodus';
 import { KarteVerknuepfung, UebungsKnopf, WerkzeugKopf, Zahl, useAutoSpeichern } from './Werkzeug5e';
 
 interface Props {
@@ -69,7 +71,7 @@ export default function Wertblock5e(p: Props) {
                 </a>
               </p>
             )}
-            <WertblockAnsicht w={w} ersatzName={titel} />
+            <WertblockAnsicht w={w} ersatzName={titel} dok={p.dokument.id} />
           </div>
         ) : (
           <div className="fe-wb-bearbeiten">
@@ -117,6 +119,28 @@ function formatiert(text: string): ReactNode[] {
   return teile;
 }
 
+/** Wurf-Knopf an einem Wertblock-Eintrag, wenn es etwas zu würfeln gibt (Angriff oder Rettungswurf mit SG) */
+function WbWurf(p: { e: WertEintrag; dok: string; name: string; text: string }) {
+  const aktion = wertblockAktion({ ...p.e, text: p.text });
+  if (!aktion) return null;
+  const titel = `${p.name}: ${aktion.name}`;
+  return (
+    <button
+      type="button"
+      className="wk-wurfknopf"
+      title="Wurfkarte: würfeln, Ziele wählen, Schaden anwenden"
+      onClick={() =>
+        zielen({
+          vorlage: { quelle: { art: 'wertblock', dok: p.dok, aktion: { ...aktion, name: titel } }, name: titel, angriff: !!aktion.angriff },
+          eintrag: { text: p.text, ...(p.e.angriff ? { angriff: p.e.angriff } : {}) },
+        })
+      }
+    >
+      🎲
+    </button>
+  );
+}
+
 function Trenner() {
   return (
     <svg className="fe-wb-trenner" viewBox="0 0 400 6" preserveAspectRatio="none" aria-hidden>
@@ -125,7 +149,8 @@ function Trenner() {
   );
 }
 
-export function WertblockAnsicht({ w, ersatzName }: { w: Wertblock; ersatzName: string }) {
+/** `dok`: Wurf-Knöpfe (Wurfkarten P6) an Angriffen und Rettungswurf-Aktionen */
+export function WertblockAnsicht({ w, ersatzName, dok }: { w: Wertblock; ersatzName: string; dok?: string }) {
   const r = useMemo(() => blockWerte(w), [w]);
   const name = w.name.trim() || ersatzName;
   const txt = (t: string) => formatiert(platzhalterErsetzen(t, r.mod, r.ub));
@@ -154,6 +179,7 @@ export function WertblockAnsicht({ w, ersatzName }: { w: Wertblock; ersatzName: 
       <p key={e.id} className="fe-wb-eintrag">
         {e.name.trim() && <strong className="fe-wb-eintrag-name">{e.name.trim().replace(/\.$/, '')}. </strong>}
         {txt(e.text)}
+        {dok && <WbWurf e={e} dok={dok} name={name} text={platzhalterErsetzen(e.text, r.mod, r.ub)} />}
       </p>
     ));
 
@@ -175,6 +201,9 @@ export function WertblockAnsicht({ w, ersatzName }: { w: Wertblock; ersatzName: 
       </p>
       <p className="fe-wb-zeile">
         <strong>Bewegungsrate</strong> {w.bewegung || '–'}
+      </p>
+      <p className="fe-wb-zeile">
+        <strong>Initiative</strong> {mitVorzeichen(r.initiative)} ({10 + r.initiative})
       </p>
       <Trenner />
       <div className="fe-wb-attribute">
@@ -280,6 +309,16 @@ function Formular({
             platzhalter={r.tpSchnitt !== undefined ? `Ø ${r.tpSchnitt}` : '–'}
             titel="Leer lassen für den Durchschnitt der Formel"
             onAendern={(n) => set('tp', n)}
+          />
+        </label>
+        <label className="fe-feld schmal">
+          <span>Initiative</span>
+          <Zahl
+            wert={w.initiative}
+            leerErlaubt
+            platzhalter={mitVorzeichen(r.mod.ge)}
+            titel="Initiativebonus; leer lassen für den GE-Modifikator"
+            onAendern={(n) => set('initiative', n)}
           />
         </label>
         <label className="fe-feld breit">

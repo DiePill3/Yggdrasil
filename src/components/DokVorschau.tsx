@@ -1,26 +1,51 @@
 // Schreibgeschützte Vorschau eines Werkzeug-Dokuments für Blöcke in Karten ({{dok:…}}).
 // Bearbeitet wird immer im Werkzeug selbst – so gibt es nie zwei Stände desselben Dokuments.
 // Reines SVG/HTML ohne Effekte, damit es auch im statischen Wiki-Export funktioniert.
-import { Fragment, useId } from 'react';
-import type { ReactNode } from 'react';
+import { Fragment, useId, useState } from 'react';
+import type { MouseEvent as ReactMouseEvent, ReactNode } from 'react';
 import type { Dokument } from '../types';
 import { baumDaten, KNOTEN_GROESSE, knotenName, STRICH } from '../baum';
 import type { BeziehungsArt, Blatt } from '../baum';
 import { bildkartenDaten, markierungName as markierungNameRoh, zonenMitte } from '../bildkarte';
 import { leinwandDaten, farbeVon, NOTIZ_FARBEN, pfeilPunkte, stiftPfad, umriss } from '../leinwand';
 import type { Objekt } from '../leinwand';
-import { dekodieren, GELAENDE, glatterPfad, karteDaten, schwerpunkt, ZELLE } from '../kartenmaler';
+import { bruecken, dekodieren, glatterPfad, karteDaten, linienBreite, schwerpunkt, ZELLE } from '../kartenmaler';
+import { gelaendeFormen } from '../kartenstil';
+import { BrueckenSvg } from './Bruecken';
+import { GelaendeSvg, PinGrafik } from './KartenstilSvg';
+import { GefechtsSvgInhalt } from './GefechtsSvg';
+import { gefechtsDaten, kartenPixel } from '../gefechtskarte';
 import { eintragZeitText, jahrText, nachbarAbstaende, tageProJahr, tagNach, tagVon, zeitstrahlDaten } from '../zeitstrahl';
 import { notizenDaten } from './Notizen';
 import { ATTRIBUTE, bogenWerte, charakterbogen, mitVorzeichen, wertblock } from '../dnd5e';
 import { WertblockAnsicht } from './Wertblock5e';
+import { tabelleBereiche, tabellenDaten, wegText } from '../zufall.mjs';
+import type { TabellenErgebnis } from '../zufall.mjs';
+import { tabelleAnfordern } from '../wuerfel';
 
 export interface VorschauProps {
   dok: Dokument;
   bildUrl: (datei: string) => string;
   /** Anzeigename einer verknüpften Karte; null = nicht zeigen (z. B. vor dem Wiki verborgen) */
   name?: (karte: string) => string | null;
+  /** Verschachtelte Karten (N6, Spieltisch): Doppelklick auf Pin/Zone/Region mit freigegebenem Ziel */
+  ziel?: { offen: (id: string) => boolean; oeffnen: (id: string, e: ReactMouseEvent) => void };
 }
+
+/** Ereignisse und Hinweis für eine Markierung, die in eine andere Karte führt */
+function zielAttr(ziel: VorschauProps['ziel'], m: { ziel?: string }) {
+  if (!ziel || !m.ziel || !ziel.offen(m.ziel)) return {};
+  const id = m.ziel;
+  return {
+    className: 'vk-ziel',
+    onDoubleClick: (e: ReactMouseEvent) => {
+      e.stopPropagation();
+      ziel.oeffnen(id, e);
+    },
+  };
+}
+const zielTitel = (ziel: VorschauProps['ziel'], m: { ziel?: string }) =>
+  ziel && m.ziel && ziel.offen(m.ziel) ? <title>Doppelklick: hineingehen</title> : null;
 
 const RAND = 24;
 type Box = { x1: number; y1: number; x2: number; y2: number };
@@ -236,7 +261,7 @@ function ZeitstrahlVorschau({ dok }: VorschauProps) {
 
 // ---------------------------------------------------------------- Bildkarte
 
-function BildkartenVorschau({ dok, bildUrl, name }: VorschauProps) {
+function BildkartenVorschau({ dok, bildUrl, name, ziel }: VorschauProps) {
   const d = bildkartenDaten(dok.daten);
   // Ohne eigene Beschriftung steht der Kartenname da – verborgene Karten werden zu „…“ (wie im Wiki)
   const markierungName = (m: { beschriftung?: string; karte?: string }) =>
@@ -254,7 +279,8 @@ function BildkartenVorschau({ dok, bildUrl, name }: VorschauProps) {
         .map((z) => {
           const m = zonenMitte(z);
           return (
-            <g key={z.id}>
+            <g key={z.id} {...zielAttr(ziel, z)}>
+              {zielTitel(ziel, z)}
               <polygon points={z.punkte.map((p) => p.join(',')).join(' ')} fill={z.farbe} fillOpacity={0.25} stroke={z.farbe} strokeWidth={s / 6} />
               {markierungName(z) && (
                 <text x={m.x} y={m.y} textAnchor="middle" fontSize={s * 0.9} className="blk-halo">
@@ -267,7 +293,8 @@ function BildkartenVorschau({ dok, bildUrl, name }: VorschauProps) {
       {d.pins
         .filter((p) => sichtbar.has(p.ebene))
         .map((p) => (
-          <g key={p.id} transform={`translate(${p.x} ${p.y})`}>
+          <g key={p.id} transform={`translate(${p.x} ${p.y})`} {...zielAttr(ziel, p)}>
+            {zielTitel(ziel, p)}
             <circle r={s * 0.7} fill={p.farbe} stroke="#fff" strokeWidth={s / 8} />
             <text textAnchor="middle" dominantBaseline="central" fontSize={s * 0.75}>
               {p.symbol}
@@ -410,35 +437,26 @@ function LeinwandVorschau({ dok, bildUrl, name }: VorschauProps) {
 
 // ---------------------------------------------------------------- Kartenmaler
 
-function KartenmalerVorschau({ dok }: VorschauProps) {
+function KartenmalerVorschau({ dok, ziel }: VorschauProps) {
   const d = karteDaten(dok.daten);
   const Z = ZELLE;
   const sichtbar = new Set(d.ebenen.filter((e) => e.sichtbar).map((e) => e.id));
   const raster = dekodieren(d.gelaende, d.breite * d.hoehe);
-  // Gelände als Läufe gleicher Zellen je Zeile – kompakt genug für SVG
-  const laeufe: ReactNode[] = [];
-  if (d.gelaendeSichtbar) {
-    for (let y = 0; y < d.hoehe; y++) {
-      let x = 0;
-      while (x < d.breite) {
-        const v = raster[y * d.breite + x];
-        let e = x + 1;
-        while (e < d.breite && raster[y * d.breite + e] === v) e++;
-        if (v !== 0) laeufe.push(<rect key={y + ':' + x} x={x * Z} y={y * Z} width={(e - x) * Z} height={Z} fill={GELAENDE[v]?.farbe} />);
-        x = e;
-      }
-    }
-  }
+  // Handgezeichneter Stil (N12): geglättete Formen, Muster, Pergament – reines SVG
+  const formen = gelaendeFormen(raster, d.breite, d.hoehe);
+  const id = 'kmv' + useId().replace(/[^a-zA-Z0-9]/g, '');
+  // Ortsgrafiken wachsen mit großen Karten, damit sie in der verkleinerten Vorschau lesbar bleiben
+  const pf = Math.max(1, Math.min(2.2, Math.sqrt((Math.max(d.breite, d.hoehe) * Z) / 1200)));
   return (
     <svg className="blk-svg" viewBox={`0 0 ${d.breite * Z} ${d.hoehe * Z}`} preserveAspectRatio="xMidYMid meet" role="img">
-      <rect width={d.breite * Z} height={d.hoehe * Z} fill={d.gelaendeSichtbar ? GELAENDE[0].farbe : '#efe9df'} />
-      <g shapeRendering="crispEdges">{laeufe}</g>
+      <GelaendeSvg formen={formen} gelaende={d.gelaendeSichtbar} id={id} />
       {d.regionen
         .filter((r) => sichtbar.has(r.ebene) && r.punkte.length >= 6)
         .map((r) => {
           const m = schwerpunkt(r.punkte);
           return (
-            <g key={r.id}>
+            <g key={r.id} {...zielAttr(ziel, r)}>
+              {zielTitel(ziel, r)}
               <path d={glatterPfad(r.punkte, Z, true)} fill={r.farbe} fillOpacity={0.22} stroke={r.farbe} strokeWidth={2} strokeDasharray="7 4" />
               {r.name && (
                 <text x={m.x * Z} y={m.y * Z} textAnchor="middle" fontSize={16} fontFamily="Georgia, serif" className="blk-halo">
@@ -452,7 +470,7 @@ function KartenmalerVorschau({ dok }: VorschauProps) {
         .filter((l) => sichtbar.has(l.ebene))
         .map((l) => {
           const fluss = l.art === 'fluss';
-          const bw = fluss ? l.breite * 4.5 : l.breite * 3;
+          const bw = linienBreite(l);
           return (
             <path
               key={l.id}
@@ -466,6 +484,7 @@ function KartenmalerVorschau({ dok }: VorschauProps) {
             />
           );
         })}
+      <BrueckenSvg liste={bruecken(d, raster)} />
       {d.beschriftungen
         .filter((t) => sichtbar.has(t.ebene))
         .map((t) => (
@@ -476,16 +495,9 @@ function KartenmalerVorschau({ dok }: VorschauProps) {
       {d.pins
         .filter((p) => sichtbar.has(p.ebene))
         .map((p) => (
-          <g key={p.id} transform={`translate(${p.x * Z} ${p.y * Z})`}>
-            <circle r={10} fill={p.farbe} stroke="#fffdf9" strokeWidth={2} />
-            <text textAnchor="middle" dominantBaseline="central" fontSize={11}>
-              {p.symbol}
-            </text>
-            {p.name && (
-              <text y={23} textAnchor="middle" fontFamily="Georgia, serif" fontWeight="bold" fontSize={12} className="blk-halo">
-                {p.name}
-              </text>
-            )}
+          <g key={p.id} transform={`translate(${p.x * Z} ${p.y * Z})`} {...zielAttr(ziel, p)}>
+            {zielTitel(ziel, p)}
+            <PinGrafik pin={p} f={pf} />
           </g>
         ))}
     </svg>
@@ -571,10 +583,82 @@ function CharakterbogenVorschau({ dok }: VorschauProps) {
   );
 }
 
+// ---------------------------------------------------------------- Gefechtskarte
+
+function GefechtskartenVorschau({ dok, bildUrl }: VorschauProps) {
+  const d = gefechtsDaten(dok.daten);
+  const { b, h } = kartenPixel(d);
+  return (
+    <svg className="blk-svg" viewBox={`0 0 ${Math.round(b)} ${Math.round(h)}`} preserveAspectRatio="xMidYMid meet" role="img">
+      <GefechtsSvgInhalt d={d} bildUrl={bildUrl} nebel />
+    </svg>
+  );
+}
+
 function WertblockVorschau({ dok }: VorschauProps) {
   return (
     <div className="blk-wertblock">
       <WertblockAnsicht w={wertblock(dok.daten)} ersatzName={dok.titel} />
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- Zufallstabelle (P10)
+
+/** [[Karte|Name]] als Name; verborgene Karten (name → null) als „…“ */
+function ohneLinks(text: string, name?: VorschauProps['name']) {
+  return text.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, ziel: string, anzeige?: string) => {
+    const n = name ? name(ziel.trim()) : ziel.trim();
+    return n === null ? '…' : (anzeige ?? n).trim();
+  });
+}
+
+// Der Würfelknopf geht über die Würfelleiste (Spieltisch, Arbeitsfläche); im statischen Export blendet CSS ihn aus.
+function ZufallstabellenVorschau({ dok, name }: VorschauProps) {
+  const d = tabellenDaten(dok.daten);
+  const { formel, bereiche } = tabelleBereiche(d);
+  const [ergebnis, setErgebnis] = useState<TabellenErgebnis[] | null>(null);
+  const [hinweis, setHinweis] = useState('');
+  if (!d.eintraege.length) return <Leer>Noch keine Einträge in der Zufallstabelle.</Leer>;
+  const getroffen = new Set(ergebnis?.map((e) => e.eintrag));
+  const zeigen = d.eintraege.slice(0, 20);
+  const wuerfeln = () => {
+    setHinweis('');
+    const ok = tabelleAnfordern({ dok: dok.id, fertig: setErgebnis, fehler: setHinweis });
+    if (!ok) setHinweis('Würfeln geht am Spieltisch und auf der Arbeitsfläche.');
+  };
+  return (
+    <div className="blk-zt">
+      <div className="blk-zt-kopf">
+        <button className="mini blk-zt-knopf" onClick={wuerfeln} disabled={!formel} title="Auf dieser Tabelle würfeln (Ergebnis ins Wurfprotokoll)">
+          🎲 Würfeln
+        </button>
+        {formel && <span className="blk-leise">{formel.teile.map((t, i) => (t.vz < 0 ? '−' : i ? '+' : '') + ('wert' in t ? t.wert : `${t.anzahl}W${t.seiten}`)).join('')}</span>}
+        {hinweis && <span className="blk-zt-hinweis">{hinweis}</span>}
+      </div>
+      {ergebnis?.map((e, i) => (
+        <div key={i} className="blk-zt-ergebnis">
+          <b>{e.wurf}:</b> {ohneLinks(e.text, name)}
+          <small>{wegText(e.weg)}</small>
+        </div>
+      ))}
+      <table className="blk-zt-liste">
+        <tbody>
+          {zeigen.map((e, i) => {
+            const b = bereiche[i];
+            return (
+              <tr key={e.id} className={getroffen.has(i) ? 'getroffen' : undefined}>
+                <td>{b ? (b[0] === b[1] ? b[0] : `${b[0]}–${b[1]}`) : '–'}</td>
+                <td>
+                  {ohneLinks(e.text, name)}
+                  {e.tabelle && <span className="blk-leise"> → {e.tabelle}</span>}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      {d.eintraege.length > zeigen.length && <div className="blk-leise">+ {d.eintraege.length - zeigen.length} weitere</div>}
     </div>
   );
 }
@@ -587,13 +671,15 @@ const VORSCHAUEN: Record<Dokument['art'], (p: VorschauProps) => ReactNode | null
   bildkarte: BildkartenVorschau,
   leinwand: LeinwandVorschau,
   kartenmaler: KartenmalerVorschau,
+  gefechtskarte: GefechtskartenVorschau,
   notizen: NotizenVorschau,
   charakterbogen5e: CharakterbogenVorschau,
   wertblock5e: WertblockVorschau,
+  zufallstabelle: ZufallstabellenVorschau,
 };
 
 /** Grafische Werkzeuge bekommen eine feste Höhe, Text-Werkzeuge wachsen mit dem Inhalt. */
-export const GRAFISCH = new Set<Dokument['art']>(['beziehungsbaum', 'zeitstrahl', 'bildkarte', 'leinwand', 'kartenmaler']);
+export const GRAFISCH = new Set<Dokument['art']>(['beziehungsbaum', 'zeitstrahl', 'bildkarte', 'leinwand', 'kartenmaler', 'gefechtskarte']);
 
 export default function DokVorschau(p: VorschauProps) {
   const V = VORSCHAUEN[p.dok.art];

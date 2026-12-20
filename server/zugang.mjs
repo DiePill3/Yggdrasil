@@ -138,8 +138,8 @@ export async function sitzung(req) {
 function stand(s) {
   if (!s) return { schutz: !!passwort, angemeldet: false, rolle: null };
   if (s.rolle === 'dm') return { schutz: !!passwort, angemeldet: true, rolle: 'dm' };
-  const { name, charakter } = s.spieler;
-  return { schutz: !!passwort, angemeldet: true, rolle: 'spieler', welt: s.welt, name, ...(charakter ? { charakter } : {}) };
+  const { id, name, charakter } = s.spieler;
+  return { schutz: !!passwort, angemeldet: true, rolle: 'spieler', welt: s.welt, id, name, ...(charakter ? { charakter } : {}) };
 }
 
 function sicher(req) {

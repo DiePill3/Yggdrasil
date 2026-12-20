@@ -1,0 +1,194 @@
+[
+  {
+    "id": "giant-rat", "name": "Riesenratte", "en": "Giant Rat",
+    "typ": "tier", "tier": true, "groessen": ["klein"],
+    "groesse": "Klein", "kreaturtyp": "Tier", "gesinnung": "ohne Gesinnung",
+    "rk": 13, "rkText": "", "tp": 7, "tpFormel": "2W6", "bewegung": "30 ft, Klettern 30 ft", "initiative": 3,
+    "attribute": { "st": 7, "ge": 16, "ko": 11, "in": 2, "we": 10, "ch": 4 },
+    "rettungswuerfe": ["ge"], "fertigkeiten": { "wahrnehmung": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "keine", "hg": "1/8",
+    "merkmale": [
+      { "name": "Rudeltaktik", "text": "Die Ratte hat Vorteil auf einen Angriffswurf gegen eine Kreatur, wenn sich mindestens ein Verbündeter der Ratte höchstens 5 Fuß von ihr entfernt befindet und dieser Verbündete nicht kampfunfähig ist." }
+    ],
+    "aktionen": [
+      { "name": "Biss", "text": "*Nahkampfangriffswurf:* +5, Reichweite 5 ft. *Treffer:* 5 (1W4 + 3) Stichschaden.",
+        "angriff": { "art": "nah", "bonus": 5, "reichweite": 5, "schaden": "5 (1W4 + 3) Stich" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "giant-seahorse", "name": "Riesenseepferdchen", "en": "Giant Seahorse",
+    "typ": "tier", "tier": true, "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Tier", "gesinnung": "ohne Gesinnung",
+    "rk": 14, "rkText": "", "tp": 16, "tpFormel": "3W10", "bewegung": "5 ft, Schwimmen 40 ft", "initiative": 1,
+    "attribute": { "st": 15, "ge": 12, "ko": 11, "in": 2, "we": 12, "ch": 5 },
+    "rettungswuerfe": [], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "", "sprachen": "keine", "hg": "1/2",
+    "merkmale": [
+      { "name": "Wasseratmung", "text": "Das Seepferdchen kann nur unter Wasser atmen." }
+    ],
+    "aktionen": [
+      { "name": "Rammen", "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. *Treffer:* 9 (2W6 + 2) Wuchtschaden, oder 11 (2W8 + 2) Wuchtschaden, wenn sich das Seepferdchen unmittelbar vor dem Treffer mindestens 20 Fuß geradlinig auf das Ziel zu bewegt hat.",
+        "angriff": { "art": "nah", "bonus": 4, "reichweite": 5, "schaden": "9 (2W6 + 2) Wucht, 11 (2W8 + 2) Wucht nach Ansturm" } }
+    ],
+    "bonusaktionen": [
+      { "name": "Blasensprint", "text": "Unter Wasser bewegt sich das Seepferdchen bis zur Hälfte seiner Schwimmbewegungsrate, ohne Gelegenheitsangriffe auszulösen." }
+    ],
+    "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "giant-spider", "name": "Riesenspinne", "en": "Giant Spider",
+    "typ": "tier", "tier": true, "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Tier", "gesinnung": "ohne Gesinnung",
+    "rk": 14, "rkText": "", "tp": 26, "tpFormel": "4W10 + 4", "bewegung": "30 ft, Klettern 30 ft", "initiative": 3,
+    "attribute": { "st": 14, "ge": 16, "ko": 12, "in": 2, "we": 11, "ch": 4 },
+    "rettungswuerfe": [], "fertigkeiten": { "wahrnehmung": 2, "heimlichkeit": 2 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "keine", "hg": "1",
+    "merkmale": [
+      { "name": "Spinnenklettern", "text": "Die Spinne kann schwierige Oberflächen, auch Decken, ohne Attributswurf erklettern." },
+      { "name": "Netzläufer", "text": "Die Spinne ignoriert Bewegungseinschränkungen durch Netze und kennt die Position jeder anderen Kreatur, die mit demselben Netz in Berührung ist." }
+    ],
+    "aktionen": [
+      { "name": "Biss", "text": "*Nahkampfangriffswurf:* +5, Reichweite 5 ft. *Treffer:* 7 (1W8 + 3) Stichschaden plus 7 (2W6) Giftschaden.",
+        "angriff": { "art": "nah", "bonus": 5, "reichweite": 5, "schaden": "7 (1W8 + 3) Stich + 7 (2W6) Gift" } },
+      { "name": "Netz (Aufladung 5–6)", "text": "*Geschicklichkeitsrettungswurf:* SG 13, eine Kreatur, die die Spinne sehen kann und die höchstens 60 Fuß entfernt ist. *Fehlschlag:* Das Ziel hat den Zustand *Festgesetzt*, bis das Netz zerstört wird (RK 10; TP 5; anfällig für Feuerschaden; immun gegen Gift- und psychischen Schaden)." }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "giant-venomous-snake", "name": "Riesengiftschlange", "en": "Giant Venomous Snake",
+    "typ": "tier", "tier": true, "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Tier", "gesinnung": "ohne Gesinnung",
+    "rk": 14, "rkText": "", "tp": 11, "tpFormel": "2W8 + 2", "bewegung": "40 ft, Schwimmen 40 ft", "initiative": 4,
+    "attribute": { "st": 10, "ge": 18, "ko": 13, "in": 2, "we": 10, "ch": 3 },
+    "rettungswuerfe": [], "fertigkeiten": { "wahrnehmung": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Blindsicht 10 ft", "sprachen": "keine", "hg": "1/4",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Biss", "text": "*Nahkampfangriffswurf:* +6, Reichweite 10 ft. *Treffer:* 6 (1W4 + 4) Stichschaden plus 4 (1W8) Giftschaden.",
+        "angriff": { "art": "nah", "bonus": 6, "reichweite": 10, "schaden": "6 (1W4 + 4) Stich + 4 (1W8) Gift" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "giant-wasp", "name": "Riesenwespe", "en": "Giant Wasp",
+    "typ": "tier", "tier": true, "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Tier", "gesinnung": "ohne Gesinnung",
+    "rk": 13, "rkText": "", "tp": 22, "tpFormel": "5W8", "bewegung": "10 ft, Fliegen 50 ft", "initiative": 2,
+    "attribute": { "st": 10, "ge": 14, "ko": 10, "in": 1, "we": 10, "ch": 3 },
+    "rettungswuerfe": [], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "", "sprachen": "keine", "hg": "1/2",
+    "merkmale": [
+      { "name": "Vorbeiflug", "text": "Die Wespe löst keinen Gelegenheitsangriff aus, wenn sie aus der Reichweite eines Gegners fliegt." }
+    ],
+    "aktionen": [
+      { "name": "Stich", "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. *Treffer:* 5 (1W6 + 2) Stichschaden plus 5 (2W4) Giftschaden.",
+        "angriff": { "art": "nah", "bonus": 4, "reichweite": 5, "schaden": "5 (1W6 + 2) Stich + 5 (2W4) Gift" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "giant-wolf-spider", "name": "Riesenwolfsspinne", "en": "Giant Wolf Spider",
+    "typ": "tier", "tier": true, "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Tier", "gesinnung": "ohne Gesinnung",
+    "rk": 13, "rkText": "", "tp": 11, "tpFormel": "2W8 + 2", "bewegung": "40 ft, Klettern 40 ft", "initiative": 3,
+    "attribute": { "st": 12, "ge": 16, "ko": 13, "in": 3, "we": 12, "ch": 4 },
+    "rettungswuerfe": [], "fertigkeiten": { "wahrnehmung": 1, "heimlichkeit": 2 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Blindsicht 10 ft, Dunkelsicht 60 ft", "sprachen": "keine", "hg": "1/4",
+    "merkmale": [
+      { "name": "Spinnenklettern", "text": "Die Spinne kann schwierige Oberflächen, auch Decken, ohne Attributswurf erklettern." }
+    ],
+    "aktionen": [
+      { "name": "Biss", "text": "*Nahkampfangriffswurf:* +5, Reichweite 5 ft. *Treffer:* 5 (1W4 + 3) Stichschaden plus 5 (2W4) Giftschaden.",
+        "angriff": { "art": "nah", "bonus": 5, "reichweite": 5, "schaden": "5 (1W4 + 3) Stich + 5 (2W4) Gift" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "hawk", "name": "Falke", "en": "Hawk",
+    "typ": "tier", "tier": true, "groessen": ["winzig"],
+    "groesse": "Winzig", "kreaturtyp": "Tier", "gesinnung": "ohne Gesinnung",
+    "rk": 13, "rkText": "", "tp": 1, "tpFormel": "1W4 - 1", "bewegung": "10 ft, Fliegen 60 ft", "initiative": 3,
+    "attribute": { "st": 5, "ge": 16, "ko": 8, "in": 2, "we": 14, "ch": 6 },
+    "rettungswuerfe": [], "fertigkeiten": { "wahrnehmung": 2 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "", "sprachen": "keine", "hg": "0",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Fänge", "text": "*Nahkampfangriffswurf:* +5, Reichweite 5 ft. *Treffer:* 1 Hiebschaden.",
+        "angriff": { "art": "nah", "bonus": 5, "reichweite": 5, "schaden": "1 Hieb" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "hunter-shark", "name": "Jagdhai", "en": "Hunter Shark",
+    "typ": "tier", "tier": true, "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Tier", "gesinnung": "ohne Gesinnung",
+    "rk": 12, "rkText": "", "tp": 45, "tpFormel": "6W10 + 12", "bewegung": "5 ft, Schwimmen 40 ft", "initiative": 2,
+    "attribute": { "st": 18, "ge": 14, "ko": 15, "in": 1, "we": 10, "ch": 4 },
+    "rettungswuerfe": [], "fertigkeiten": { "wahrnehmung": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Blindsicht 60 ft", "sprachen": "keine", "hg": "2",
+    "merkmale": [
+      { "name": "Wasseratmung", "text": "Der Hai kann nur unter Wasser atmen." }
+    ],
+    "aktionen": [
+      { "name": "Biss", "text": "*Nahkampfangriffswurf:* +6 (mit Vorteil, wenn das Ziel nicht alle seine TP hat), Reichweite 5 ft. *Treffer:* 14 (3W6 + 4) Stichschaden.",
+        "angriff": { "art": "nah", "bonus": 6, "reichweite": 5, "schaden": "14 (3W6 + 4) Stich" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "jackal", "name": "Schakal", "en": "Jackal",
+    "typ": "tier", "tier": true, "groessen": ["klein"],
+    "groesse": "Klein", "kreaturtyp": "Tier", "gesinnung": "ohne Gesinnung",
+    "rk": 12, "rkText": "", "tp": 3, "tpFormel": "1W6", "bewegung": "40 ft", "initiative": 2,
+    "attribute": { "st": 8, "ge": 15, "ko": 11, "in": 3, "we": 12, "ch": 6 },
+    "rettungswuerfe": [], "fertigkeiten": { "wahrnehmung": 2, "heimlichkeit": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 90 ft", "sprachen": "keine", "hg": "0",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Biss", "text": "*Nahkampfangriffswurf:* +1, Reichweite 5 ft. *Treffer:* 1 (1W4 - 1) Stichschaden.",
+        "angriff": { "art": "nah", "bonus": 1, "reichweite": 5, "schaden": "1 (1W4 - 1) Stich" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "lion", "name": "Löwe", "en": "Lion",
+    "typ": "tier", "tier": true, "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Tier", "gesinnung": "ohne Gesinnung",
+    "rk": 12, "rkText": "", "tp": 22, "tpFormel": "4W10", "bewegung": "50 ft", "initiative": 2,
+    "attribute": { "st": 17, "ge": 15, "ko": 11, "in": 3, "we": 12, "ch": 8 },
+    "rettungswuerfe": [], "fertigkeiten": { "wahrnehmung": 1, "heimlichkeit": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "keine", "hg": "1",
+    "merkmale": [
+      { "name": "Rudeltaktik", "text": "Der Löwe hat Vorteil auf einen Angriffswurf gegen eine Kreatur, wenn sich mindestens ein Verbündeter des Löwen höchstens 5 Fuß von ihr entfernt befindet und dieser Verbündete nicht kampfunfähig ist." },
+      { "name": "Sprung mit Anlauf", "text": "Mit 10 Fuß Anlauf kann der Löwe bis zu 25 Fuß weit springen." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Löwe führt zwei Zerfleischen-Angriffe aus. Er kann einen davon durch Brüllen ersetzen." },
+      { "name": "Zerfleischen", "text": "*Nahkampfangriffswurf:* +5, Reichweite 5 ft. *Treffer:* 7 (1W8 + 3) Hiebschaden.",
+        "angriff": { "art": "nah", "bonus": 5, "reichweite": 5, "schaden": "7 (1W8 + 3) Hieb" } },
+      { "name": "Brüllen", "text": "*Weisheitsrettungswurf:* SG 11, eine Kreatur in höchstens 15 Fuß Entfernung. *Fehlschlag:* Das Ziel hat den Zustand *Verängstigt* bis zum Beginn des nächsten Zuges des Löwen." }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  }
+]

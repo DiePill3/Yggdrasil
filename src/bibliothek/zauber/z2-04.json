@@ -1,0 +1,306 @@
+[
+  {
+    "id": "demiplane",
+    "name": "Halbebene",
+    "en": "Demiplane",
+    "grad": 8,
+    "schule": "beschwoerung",
+    "klassen": [
+      "zauberer",
+      "hexenmeister",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 60
+    },
+    "zielArt": "punkt",
+    "konzentration": false,
+    "dauer": "1 Stunde",
+    "komponenten": {
+      "v": false,
+      "g": true
+    },
+    "text": "Du erschaffst auf einer ebenen, festen Fläche, die du in Reichweite sehen kannst, eine schattenhafte mittelgroße Tür. Sie lässt sich öffnen und schließen und führt in eine Halbebene: einen leeren Raum von 30 Fuß Kantenlänge, dessen Wände nach deiner Wahl aus Holz oder Stein bestehen.\n\nEndet der Zauber, verschwindet die Tür; Gegenstände in der Halbebene bleiben dort zurück. Auch Kreaturen im Inneren bleiben, es sei denn, sie lassen sich beim Verschwinden der Tür hinausstoßen. Dann landen sie mit dem Zustand *Liegend* auf den freien Plätzen, die dem früheren Platz der Tür am nächsten liegen.\n\nBei jedem Wirken kannst du eine neue Halbebene erschaffen oder die schattenhafte Tür mit einer Halbebene verbinden, die du bei einem früheren Wirken dieses Zaubers erschaffen hast. Kennst du außerdem Beschaffenheit und Inhalt einer Halbebene, die eine andere Kreatur mit diesem Zauber erschaffen hat, kannst du die Tür stattdessen mit dieser verbinden."
+  },
+  {
+    "id": "detect-evil-and-good",
+    "name": "Gut und Böse entdecken",
+    "en": "Detect Evil and Good",
+    "grad": 1,
+    "schule": "erkenntnis",
+    "klassen": [
+      "kleriker",
+      "paladin"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "selbst"
+    },
+    "zielArt": "selbst",
+    "konzentration": true,
+    "dauer": "bis zu 10 Minuten",
+    "komponenten": {
+      "v": true,
+      "g": true
+    },
+    "text": "Für die Wirkungsdauer spürst du den Ort jeder Aberration, jedes Himmlischen, Elementars, Feenwesens, Unholds und Untoten innerhalb von 30 Fuß um dich auf. Außerdem nimmst du wahr, ob dort der Zauber *Weihen* wirkt, und wenn ja, wo.\n\nDer Zauber wird durch 1 Fuß Stein, Erde oder Holz, 1 Zoll Metall oder eine dünne Bleiplatte blockiert."
+  },
+  {
+    "id": "detect-magic",
+    "name": "Magie entdecken",
+    "en": "Detect Magic",
+    "grad": 1,
+    "schule": "erkenntnis",
+    "klassen": [
+      "barde",
+      "kleriker",
+      "druide",
+      "paladin",
+      "waldlaeufer",
+      "zauberer",
+      "hexenmeister",
+      "magier"
+    ],
+    "ritual": true,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "selbst"
+    },
+    "zielArt": "selbst",
+    "konzentration": true,
+    "dauer": "bis zu 10 Minuten",
+    "komponenten": {
+      "v": true,
+      "g": true
+    },
+    "text": "Für die Wirkungsdauer nimmst du magische Wirkungen innerhalb von 30 Fuß um dich wahr. Spürst du solche Wirkungen, kannst du die Aktion „Magie“ ausführen, um um jede sichtbare Kreatur und jeden sichtbaren Gegenstand im Bereich, die diese Magie tragen, eine schwache Aura zu sehen. Stammt eine Wirkung von einem Zauber, erfährst du dessen Schule der Magie.\n\nDer Zauber wird durch 1 Fuß Stein, Erde oder Holz, 1 Zoll Metall oder eine dünne Bleiplatte blockiert."
+  },
+  {
+    "id": "detect-poison-and-disease",
+    "name": "Gift und Krankheit entdecken",
+    "en": "Detect Poison and Disease",
+    "grad": 1,
+    "schule": "erkenntnis",
+    "klassen": [
+      "kleriker",
+      "druide",
+      "paladin",
+      "waldlaeufer"
+    ],
+    "ritual": true,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "selbst"
+    },
+    "zielArt": "selbst",
+    "konzentration": true,
+    "dauer": "bis zu 10 Minuten",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "ein Eibenblatt"
+    },
+    "text": "Für die Wirkungsdauer spürst du den Ort von Giften, giftigen oder Gift absondernden Kreaturen und magischen Seuchen innerhalb von 30 Fuß um dich auf. Du erkennst jeweils die Art des Gifts, der Kreatur oder der Seuche.\n\nDer Zauber wird durch 1 Fuß Stein, Erde oder Holz, 1 Zoll Metall oder eine dünne Bleiplatte blockiert."
+  },
+  {
+    "id": "detect-thoughts",
+    "name": "Gedanken wahrnehmen",
+    "en": "Detect Thoughts",
+    "grad": 2,
+    "schule": "erkenntnis",
+    "klassen": [
+      "barde",
+      "zauberer",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "selbst"
+    },
+    "zielArt": "selbst",
+    "rettungswurf": "we",
+    "konzentration": true,
+    "dauer": "bis zu 1 Minute",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "1 Kupferstück"
+    },
+    "text": "Du aktivierst eine der folgenden Wirkungen. Bis der Zauber endet, kannst du in deinen späteren Zügen jede der beiden Wirkungen als Aktion „Magie“ aktivieren.\n\n**Gedanken spüren.** Du nimmst Gedanken innerhalb von 30 Fuß um dich wahr, die zu Kreaturen gehören, die Sprachen kennen oder telepathisch sind. Du liest die Gedanken nicht, weißt aber, dass ein denkendes Wesen anwesend ist.\n\nDiese Wirkung wird durch 1 Fuß Stein, Erde oder Holz, 1 Zoll Metall oder eine dünne Bleiplatte blockiert.\n\n**Gedanken lesen.** Wähle als Ziel eine Kreatur, die du innerhalb von 30 Fuß sehen kannst, oder eine Kreatur innerhalb von 30 Fuß, die du mit „Gedanken spüren“ aufgespürt hast. Du erfährst, was dem Ziel gerade am meisten durch den Kopf geht. Kennt das Ziel keine Sprachen und ist nicht telepathisch, erfährst du nichts.\n\nMit einer Aktion „Magie“ in deinem nächsten Zug kannst du versuchen, tiefer in den Geist des Ziels einzudringen. Tust du das, legt das Ziel einen Weisheitsrettungswurf ab. Bei einem Fehlschlag erkennst du seine Überlegungen, seine Gefühle und etwas, das in seinen Gedanken groß aufragt (etwa eine Sorge, Liebe oder einen Hass). Bei einem Erfolg endet der Zauber. In beiden Fällen weiß das Ziel, dass du in seinem Geist forschst, und solange du deine Aufmerksamkeit nicht von seinem Geist abwendest, kann es in seinem Zug eine Aktion für einen Intelligenzwurf (Arkane Kunde) gegen deinen Zauberrettungswurf-SG nutzen; bei einem Erfolg endet der Zauber."
+  },
+  {
+    "id": "dimension-door",
+    "name": "Dimensionstür",
+    "en": "Dimension Door",
+    "grad": 4,
+    "schule": "beschwoerung",
+    "klassen": [
+      "barde",
+      "zauberer",
+      "hexenmeister",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 500
+    },
+    "ziele": 1,
+    "zielArt": "punkt",
+    "schaden": [
+      {
+        "wuerfel": "4W6",
+        "art": "energie"
+      }
+    ],
+    "konzentration": false,
+    "dauer": "Sofort",
+    "komponenten": {
+      "v": true,
+      "g": false
+    },
+    "text": "Du teleportierst dich an einen Ort in Reichweite und kommst genau an der gewünschten Stelle an. Das kann ein Ort sein, den du sehen kannst, den du dir vorstellen kannst oder den du durch Entfernung und Richtung beschreibst, etwa „200 Fuß senkrecht nach unten“ oder „300 Fuß nach Nordwesten in einem Winkel von 45 Grad aufwärts“.\n\nDu kannst außerdem eine willige Kreatur mitteleportieren. Sie muss sich beim Teleportieren höchstens 5 Fuß von dir entfernt befinden und erscheint auf einem Platz innerhalb von 5 Fuß um dein Ziel.\n\nWürdest du, die andere Kreatur oder ihr beide an einem Platz ankommen, der von einer Kreatur besetzt oder vollständig von einem oder mehreren Gegenständen ausgefüllt ist, erleidest du und jede mitreisende Kreatur 4W6 Energieschaden, und die Teleportation misslingt."
+  },
+  {
+    "id": "disguise-self",
+    "name": "Selbstverkleidung",
+    "en": "Disguise Self",
+    "grad": 1,
+    "schule": "illusion",
+    "klassen": [
+      "barde",
+      "zauberer",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "selbst"
+    },
+    "zielArt": "selbst",
+    "konzentration": false,
+    "dauer": "1 Stunde",
+    "komponenten": {
+      "v": true,
+      "g": true
+    },
+    "text": "Bis der Zauber endet, lässt du dich selbst samt Kleidung, Rüstung, Waffen und anderen Besitztümern an deinem Körper anders aussehen. Du kannst 1 Fuß größer oder kleiner wirken und schwerer oder leichter erscheinen. Die gewählte Gestalt muss dieselbe grundlegende Anordnung der Gliedmaßen haben wie du; im Übrigen entscheidest du selbst, wie weit die Täuschung geht.\n\nDie Veränderungen halten einer körperlichen Untersuchung nicht stand. Fügst du deiner Kleidung etwa einen Hut hinzu, gehen Gegenstände hindurch, und wer ihn berührt, spürt nichts.\n\nUm zu erkennen, dass du verkleidet bist, muss eine Kreatur die Aktion „Studieren“ ausführen, um dein Erscheinungsbild zu prüfen, und einen Intelligenzwurf (Nachforschungen) gegen deinen Zauberrettungswurf-SG bestehen."
+  },
+  {
+    "id": "disintegrate",
+    "name": "Auflösung",
+    "en": "Disintegrate",
+    "grad": 6,
+    "schule": "verwandlung",
+    "klassen": [
+      "zauberer",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 60
+    },
+    "ziele": 1,
+    "zielArt": "kreatur-oder-gegenstand",
+    "rettungswurf": "ge",
+    "schaden": [
+      {
+        "wuerfel": "10W6+40",
+        "art": "energie"
+      }
+    ],
+    "skalierung": {
+      "art": "grad",
+      "wuerfel": "3W6",
+      "text": "Der Schaden steigt um 3W6 je Grad des Zauberplatzes über 6."
+    },
+    "konzentration": false,
+    "dauer": "Sofort",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "ein Magneteisenstein und Staub"
+    },
+    "text": "Du schießt einen grünen Strahl auf ein Ziel, das du in Reichweite sehen kannst. Das Ziel kann eine Kreatur, ein nichtmagischer Gegenstand oder ein Gebilde aus magischer Energie sein, etwa die Wand des Zaubers *Energiewand*.\n\nEine anvisierte Kreatur legt einen Geschicklichkeitsrettungswurf ab. Bei einem Fehlschlag erleidet sie 10W6 + 40 Energieschaden. Sinkt sie dadurch auf 0 Trefferpunkte, zerfallen sie und alles Nichtmagische, das sie trägt oder bei sich hat, zu grauem Staub. Das Ziel kann nur durch *Wahre Auferstehung* oder *Wunsch* wiederbelebt werden.\n\nDer Zauber löst einen großen oder kleineren nichtmagischen Gegenstand oder ein Gebilde aus magischer Energie automatisch auf. Ist ein solches Ziel riesig oder größer, löst der Zauber einen 10-Fuß-Würfel davon auf.\n\n**Mit einem höheren Zauberplatz:** Der Schaden steigt um 3W6 je Grad des Zauberplatzes über 6."
+  },
+  {
+    "id": "dispel-evil-and-good",
+    "name": "Gut und Böse bannen",
+    "en": "Dispel Evil and Good",
+    "grad": 5,
+    "schule": "bannmagie",
+    "klassen": [
+      "kleriker",
+      "paladin"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "selbst"
+    },
+    "zielArt": "selbst",
+    "rettungswurf": "ch",
+    "konzentration": true,
+    "dauer": "bis zu 1 Minute",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "Silber- und Eisenpulver"
+    },
+    "text": "Für die Wirkungsdauer haben Himmlische, Elementare, Feenwesen, Unholde und Untote Nachteil auf Angriffswürfe gegen dich. Du kannst den Zauber vorzeitig beenden, indem du eine der folgenden Sonderfunktionen nutzt.\n\n*Verzauberung brechen.* Mit der Aktion „Magie“ berührst du eine Kreatur, die von Wesen der oben genannten Typen besessen ist oder durch sie den Zustand *Bezaubert* oder *Verängstigt* hat. Das Ziel ist von solchen Wesen nicht mehr besessen, bezaubert oder verängstigt.\n\n*Verbannung.* Mit der Aktion „Magie“ wählst du eine Kreatur, die du sehen kannst, innerhalb von 5 Fuß um dich und die einem der oben genannten Typen angehört. Das Ziel muss einen Charismarettungswurf bestehen, sonst wird es auf seine Heimatebene zurückgeschickt, sofern es nicht schon dort ist. Befinden sie sich nicht auf ihrer Heimatebene, werden Untote ins Schattenfell geschickt und Feenwesen in die Feenwildnis."
+  },
+  {
+    "id": "dispel-magic",
+    "name": "Magie bannen",
+    "en": "Dispel Magic",
+    "grad": 3,
+    "schule": "bannmagie",
+    "klassen": [
+      "barde",
+      "kleriker",
+      "druide",
+      "paladin",
+      "waldlaeufer",
+      "zauberer",
+      "hexenmeister",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 120
+    },
+    "ziele": 1,
+    "zielArt": "kreatur-oder-gegenstand",
+    "skalierung": {
+      "art": "grad",
+      "text": "Du beendest automatisch einen Zauber auf dem Ziel, wenn sein Grad höchstens dem Grad des eingesetzten Zauberplatzes entspricht."
+    },
+    "konzentration": false,
+    "dauer": "Sofort",
+    "komponenten": {
+      "v": true,
+      "g": true
+    },
+    "text": "Wähle eine Kreatur, einen Gegenstand oder eine magische Wirkung in Reichweite. Jeder laufende Zauber des 3. Grades oder niedriger auf dem Ziel endet. Für jeden laufenden Zauber des 4. Grades oder höher auf dem Ziel legst du einen Attributswurf mit deinem Zauberattribut ab (SG 10 plus der Grad dieses Zaubers). Bei einem Erfolg endet der Zauber.\n\n**Mit einem höheren Zauberplatz:** Du beendest automatisch einen Zauber auf dem Ziel, wenn sein Grad höchstens dem Grad des eingesetzten Zauberplatzes entspricht."
+  }
+]

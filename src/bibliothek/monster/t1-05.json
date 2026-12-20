@@ -1,0 +1,472 @@
+[
+  {
+    "id": "spider",
+    "name": "Spinne",
+    "en": "Spider",
+    "typ": "tier",
+    "groessen": [
+      "winzig"
+    ],
+    "tier": true,
+    "groesse": "Winzig",
+    "kreaturtyp": "Tier",
+    "gesinnung": "ohne Gesinnung",
+    "rk": 12,
+    "rkText": "",
+    "tp": 1,
+    "tpFormel": "1W4 - 1",
+    "bewegung": "20 ft, Klettern 20 ft",
+    "initiative": 2,
+    "attribute": {
+      "st": 2,
+      "ge": 14,
+      "ko": 8,
+      "in": 1,
+      "we": 10,
+      "ch": 2
+    },
+    "rettungswuerfe": [],
+    "fertigkeiten": {
+      "heimlichkeit": 1
+    },
+    "anfaelligkeiten": "",
+    "resistenzen": "",
+    "immunitaeten": "",
+    "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 30 ft",
+    "sprachen": "keine",
+    "hg": "0",
+    "merkmale": [
+      {
+        "name": "Spinnenklettern",
+        "text": "Die Spinne kann schwierige Flächen, auch Decken, erklettern, ohne dafür einen Attributswurf ablegen zu müssen."
+      },
+      {
+        "name": "Netzläufer",
+        "text": "Die Spinne ignoriert Bewegungseinschränkungen durch Netze und kennt die Position jeder anderen Kreatur, die mit demselben Netz in Kontakt steht."
+      }
+    ],
+    "aktionen": [
+      {
+        "name": "Biss",
+        "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. *Treffer:* 1 Stichschaden plus 2 (1W4) Giftschaden.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 4,
+          "reichweite": 5,
+          "schaden": "1 Stich + 2 (1W4) Gift"
+        }
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "swarm-of-insects",
+    "name": "Insektenschwarm",
+    "en": "Swarm of Insects",
+    "typ": "tier",
+    "groessen": [
+      "mittelgross"
+    ],
+    "tier": true,
+    "groesse": "Mittelgroß",
+    "kreaturtyp": "Schwarm winziger Tiere",
+    "gesinnung": "ohne Gesinnung",
+    "rk": 11,
+    "rkText": "",
+    "tp": 19,
+    "tpFormel": "3W8 + 6",
+    "bewegung": "20 ft, Klettern oder Fliegen 20 ft (Wahl der Spielleitung)",
+    "initiative": 1,
+    "attribute": {
+      "st": 3,
+      "ge": 13,
+      "ko": 14,
+      "in": 1,
+      "we": 7,
+      "ch": 1
+    },
+    "rettungswuerfe": [],
+    "fertigkeiten": {},
+    "anfaelligkeiten": "",
+    "resistenzen": "Wucht, Stich, Hieb",
+    "immunitaeten": "",
+    "zustandsimmunitaeten": "bezaubert, verängstigt, gepackt, gelähmt, versteinert, liegend, festgesetzt, betäubt",
+    "sinne": "Blindsicht 30 ft",
+    "sprachen": "keine",
+    "hg": "1/2",
+    "merkmale": [
+      {
+        "name": "Spinnenklettern",
+        "text": "Hat der Schwarm eine Kletterbewegungsrate, kann er schwierige Flächen, auch Decken, erklettern, ohne dafür einen Attributswurf ablegen zu müssen."
+      },
+      {
+        "name": "Schwarm",
+        "text": "Der Schwarm kann den Raum einer anderen Kreatur betreten und umgekehrt, und er kann sich durch jede Öffnung bewegen, die für ein winziges Insekt groß genug ist. Der Schwarm kann weder Trefferpunkte zurückgewinnen noch temporäre Trefferpunkte erhalten."
+      }
+    ],
+    "aktionen": [
+      {
+        "name": "Bisse",
+        "text": "*Nahkampfangriffswurf:* +3, Reichweite 5 ft. *Treffer:* 6 (2W4 + 1) Giftschaden, oder 3 (1W4 + 1) Giftschaden, wenn der Schwarm angeschlagen ist.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 3,
+          "reichweite": 5,
+          "schaden": "6 (2W4 + 1) Gift, 3 (1W4 + 1) wenn angeschlagen"
+        }
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "swarm-of-rats",
+    "name": "Rattenschwarm",
+    "en": "Swarm of Rats",
+    "typ": "tier",
+    "groessen": [
+      "mittelgross"
+    ],
+    "tier": true,
+    "groesse": "Mittelgroß",
+    "kreaturtyp": "Schwarm winziger Tiere",
+    "gesinnung": "ohne Gesinnung",
+    "rk": 10,
+    "rkText": "",
+    "tp": 14,
+    "tpFormel": "4W8 - 4",
+    "bewegung": "30 ft, Klettern 30 ft",
+    "initiative": 0,
+    "attribute": {
+      "st": 9,
+      "ge": 11,
+      "ko": 9,
+      "in": 2,
+      "we": 10,
+      "ch": 3
+    },
+    "rettungswuerfe": [
+      "ge"
+    ],
+    "fertigkeiten": {},
+    "anfaelligkeiten": "",
+    "resistenzen": "Wucht, Stich, Hieb",
+    "immunitaeten": "",
+    "zustandsimmunitaeten": "bezaubert, verängstigt, gepackt, gelähmt, versteinert, liegend, festgesetzt, betäubt",
+    "sinne": "Dunkelsicht 30 ft",
+    "sprachen": "keine",
+    "hg": "1/4",
+    "merkmale": [
+      {
+        "name": "Schwarm",
+        "text": "Der Schwarm kann den Raum einer anderen Kreatur betreten und umgekehrt, und er kann sich durch jede Öffnung bewegen, die für eine winzige Ratte groß genug ist. Der Schwarm kann weder Trefferpunkte zurückgewinnen noch temporäre Trefferpunkte erhalten."
+      }
+    ],
+    "aktionen": [
+      {
+        "name": "Bisse",
+        "text": "*Nahkampfangriffswurf:* +2, Reichweite 5 ft. *Treffer:* 5 (2W4) Stichschaden, oder 2 (1W4) Stichschaden, wenn der Schwarm angeschlagen ist.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 2,
+          "reichweite": 5,
+          "schaden": "5 (2W4) Stich, 2 (1W4) wenn angeschlagen"
+        }
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "swarm-of-venomous-snakes",
+    "name": "Giftschlangenschwarm",
+    "en": "Swarm of Venomous Snakes",
+    "typ": "tier",
+    "groessen": [
+      "mittelgross"
+    ],
+    "tier": true,
+    "groesse": "Mittelgroß",
+    "kreaturtyp": "Schwarm winziger Tiere",
+    "gesinnung": "ohne Gesinnung",
+    "rk": 14,
+    "rkText": "",
+    "tp": 36,
+    "tpFormel": "8W8",
+    "bewegung": "30 ft, Schwimmen 30 ft",
+    "initiative": 4,
+    "attribute": {
+      "st": 8,
+      "ge": 18,
+      "ko": 11,
+      "in": 1,
+      "we": 10,
+      "ch": 3
+    },
+    "rettungswuerfe": [],
+    "fertigkeiten": {},
+    "anfaelligkeiten": "",
+    "resistenzen": "Wucht, Stich, Hieb",
+    "immunitaeten": "",
+    "zustandsimmunitaeten": "bezaubert, verängstigt, gepackt, gelähmt, versteinert, liegend, festgesetzt, betäubt",
+    "sinne": "Blindsicht 10 ft",
+    "sprachen": "keine",
+    "hg": "2",
+    "merkmale": [
+      {
+        "name": "Schwarm",
+        "text": "Der Schwarm kann den Raum einer anderen Kreatur betreten und umgekehrt, und er kann sich durch jede Öffnung bewegen, die für eine winzige Schlange groß genug ist. Der Schwarm kann weder Trefferpunkte zurückgewinnen noch temporäre Trefferpunkte erhalten."
+      }
+    ],
+    "aktionen": [
+      {
+        "name": "Bisse",
+        "text": "*Nahkampfangriffswurf:* +6, Reichweite 5 ft. *Treffer:* 8 (1W8 + 4) Stichschaden – oder 6 (1W4 + 4) Stichschaden, wenn der Schwarm angeschlagen ist – plus 10 (3W6) Giftschaden.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 6,
+          "reichweite": 5,
+          "schaden": "8 (1W8 + 4) Stich (6 (1W4 + 4) wenn angeschlagen) + 10 (3W6) Gift"
+        }
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "triceratops",
+    "name": "Triceratops",
+    "en": "Triceratops",
+    "typ": "tier",
+    "groessen": [
+      "riesig"
+    ],
+    "tier": true,
+    "groesse": "Riesig",
+    "kreaturtyp": "Tier (Dinosaurier)",
+    "gesinnung": "ohne Gesinnung",
+    "rk": 14,
+    "rkText": "",
+    "tp": 114,
+    "tpFormel": "12W12 + 36",
+    "bewegung": "50 ft",
+    "initiative": -1,
+    "attribute": {
+      "st": 22,
+      "ge": 9,
+      "ko": 17,
+      "in": 2,
+      "we": 11,
+      "ch": 5
+    },
+    "rettungswuerfe": [],
+    "fertigkeiten": {},
+    "anfaelligkeiten": "",
+    "resistenzen": "",
+    "immunitaeten": "",
+    "zustandsimmunitaeten": "",
+    "sinne": "",
+    "sprachen": "keine",
+    "hg": "5",
+    "merkmale": [],
+    "aktionen": [
+      {
+        "name": "Mehrfachangriff",
+        "text": "Der Triceratops führt zwei Hornangriffe aus."
+      },
+      {
+        "name": "Hörner",
+        "text": "*Nahkampfangriffswurf:* +9, Reichweite 5 ft. *Treffer:* 19 (2W12 + 6) Stichschaden. Ist das Ziel riesig oder kleiner und hat sich der Triceratops unmittelbar vor dem Treffer mindestens 20 Fuß geradlinig auf es zubewegt, erleidet das Ziel zusätzlich 9 (2W8) Stichschaden und erhält den Zustand *Liegend*.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 9,
+          "reichweite": 5,
+          "schaden": "19 (2W12 + 6) Stich"
+        }
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "venomous-snake",
+    "name": "Giftschlange",
+    "en": "Venomous Snake",
+    "typ": "tier",
+    "groessen": [
+      "winzig"
+    ],
+    "tier": true,
+    "groesse": "Winzig",
+    "kreaturtyp": "Tier",
+    "gesinnung": "ohne Gesinnung",
+    "rk": 12,
+    "rkText": "",
+    "tp": 5,
+    "tpFormel": "2W4",
+    "bewegung": "30 ft, Schwimmen 30 ft",
+    "initiative": 2,
+    "attribute": {
+      "st": 2,
+      "ge": 15,
+      "ko": 11,
+      "in": 1,
+      "we": 10,
+      "ch": 3
+    },
+    "rettungswuerfe": [],
+    "fertigkeiten": {},
+    "anfaelligkeiten": "",
+    "resistenzen": "",
+    "immunitaeten": "",
+    "zustandsimmunitaeten": "",
+    "sinne": "Blindsicht 10 ft",
+    "sprachen": "keine",
+    "hg": "1/8",
+    "merkmale": [],
+    "aktionen": [
+      {
+        "name": "Biss",
+        "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. *Treffer:* 4 (1W4 + 2) Stichschaden plus 3 (1W6) Giftschaden.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 4,
+          "reichweite": 5,
+          "schaden": "4 (1W4 + 2) Stich + 3 (1W6) Gift"
+        }
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "warhorse",
+    "name": "Schlachtross",
+    "en": "Warhorse",
+    "typ": "tier",
+    "groessen": [
+      "gross"
+    ],
+    "tier": true,
+    "groesse": "Groß",
+    "kreaturtyp": "Tier",
+    "gesinnung": "ohne Gesinnung",
+    "rk": 11,
+    "rkText": "",
+    "tp": 19,
+    "tpFormel": "3W10 + 3",
+    "bewegung": "60 ft",
+    "initiative": 1,
+    "attribute": {
+      "st": 18,
+      "ge": 12,
+      "ko": 13,
+      "in": 2,
+      "we": 12,
+      "ch": 7
+    },
+    "rettungswuerfe": [
+      "we"
+    ],
+    "fertigkeiten": {},
+    "anfaelligkeiten": "",
+    "resistenzen": "",
+    "immunitaeten": "",
+    "zustandsimmunitaeten": "",
+    "sinne": "",
+    "sprachen": "keine",
+    "hg": "1/2",
+    "merkmale": [],
+    "aktionen": [
+      {
+        "name": "Hufe",
+        "text": "*Nahkampfangriffswurf:* +6, Reichweite 5 ft. *Treffer:* 9 (2W4 + 4) Wuchtschaden. Ist das Ziel eine große oder kleinere Kreatur und hat sich das Pferd unmittelbar vor dem Treffer mindestens 20 Fuß geradlinig auf sie zubewegt, erleidet das Ziel zusätzlich 5 (2W4) Wuchtschaden und erhält den Zustand *Liegend*.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 6,
+          "reichweite": 5,
+          "schaden": "9 (2W4 + 4) Wucht"
+        }
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "wolf",
+    "name": "Wolf",
+    "en": "Wolf",
+    "typ": "tier",
+    "groessen": [
+      "mittelgross"
+    ],
+    "tier": true,
+    "groesse": "Mittelgroß",
+    "kreaturtyp": "Tier",
+    "gesinnung": "ohne Gesinnung",
+    "rk": 12,
+    "rkText": "",
+    "tp": 11,
+    "tpFormel": "2W8 + 2",
+    "bewegung": "40 ft",
+    "initiative": 2,
+    "attribute": {
+      "st": 14,
+      "ge": 15,
+      "ko": 12,
+      "in": 3,
+      "we": 12,
+      "ch": 6
+    },
+    "rettungswuerfe": [],
+    "fertigkeiten": {
+      "wahrnehmung": 2,
+      "heimlichkeit": 1
+    },
+    "anfaelligkeiten": "",
+    "resistenzen": "",
+    "immunitaeten": "",
+    "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft",
+    "sprachen": "keine",
+    "hg": "1/4",
+    "merkmale": [
+      {
+        "name": "Rudeltaktik",
+        "text": "Der Wolf hat Vorteil auf Angriffswürfe gegen eine Kreatur, wenn sich mindestens ein Verbündeter in 5 Fuß Entfernung zu ihr befindet und dieser Verbündete nicht den Zustand *Kampfunfähig* hat."
+      }
+    ],
+    "aktionen": [
+      {
+        "name": "Biss",
+        "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. *Treffer:* 5 (1W6 + 2) Stichschaden. Ist das Ziel eine mittelgroße oder kleinere Kreatur, erhält es den Zustand *Liegend*.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 4,
+          "reichweite": 5,
+          "schaden": "5 (1W6 + 2) Stich"
+        }
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  }
+]

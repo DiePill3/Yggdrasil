@@ -1,0 +1,304 @@
+[
+  {
+    "id": "telekinesis",
+    "name": "Telekinese",
+    "en": "Telekinesis",
+    "grad": 5,
+    "schule": "verwandlung",
+    "klassen": [
+      "zauberer",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 60
+    },
+    "ziele": 1,
+    "zielArt": "kreatur-oder-gegenstand",
+    "rettungswurf": "st",
+    "konzentration": true,
+    "dauer": "bis zu 10 Minuten",
+    "komponenten": {
+      "v": true,
+      "g": true
+    },
+    "text": "Du erhältst die Fähigkeit, Kreaturen oder Gegenstände allein mit der Kraft deiner Gedanken zu bewegen oder zu handhaben. Beim Wirken und in deinen späteren Zügen mit der Aktion „Magie“ – solange der Zauber andauert – kannst du deinen Willen auf eine Kreatur oder einen Gegenstand in Reichweite richten, den du sehen kannst, und so eine der folgenden Wirkungen erzielen. Du kannst dasselbe Ziel Runde um Runde beeinflussen oder jederzeit ein neues wählen. Wechselst du das Ziel, steht das vorherige nicht mehr unter dem Zauber.\n\n- **Kreatur.** Du kannst versuchen, eine riesige oder kleinere Kreatur zu bewegen. Das Ziel muss einen Stärkerettungswurf bestehen, sonst bewegst du es bis zu 30 Fuß in eine beliebige Richtung innerhalb der Reichweite des Zaubers. Bis zum Ende deines nächsten Zuges hat die Kreatur den Zustand *Festgesetzt*, und hebst du sie in die Luft, schwebt sie dort. Am Ende deines nächsten Zuges fällt sie herab, es sei denn, du setzt diese Option erneut gegen sie ein und sie scheitert am Rettungswurf.\n- **Gegenstand.** Du kannst versuchen, einen riesigen oder kleineren Gegenstand zu bewegen. Wird er weder getragen noch gehalten, bewegst du ihn automatisch bis zu 30 Fuß in eine beliebige Richtung innerhalb der Reichweite des Zaubers. Wird er von einer Kreatur getragen oder gehalten, muss diese einen Stärkerettungswurf bestehen, sonst entreißt du ihr den Gegenstand und bewegst ihn bis zu 30 Fuß in eine beliebige Richtung innerhalb der Reichweite.\n\nMit deinem telekinetischen Griff kannst du Gegenstände auch fein steuern, etwa ein einfaches Werkzeug bedienen, eine Tür oder einen Behälter öffnen, einen Gegenstand in einen offenen Behälter legen oder daraus holen oder den Inhalt einer Phiole ausgießen."
+  },
+  {
+    "id": "telepathic-bond",
+    "name": "Telepathisches Band",
+    "en": "Telepathic Bond",
+    "grad": 5,
+    "schule": "erkenntnis",
+    "klassen": [
+      "barde",
+      "magier"
+    ],
+    "ritual": true,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 30
+    },
+    "ziele": 8,
+    "zielArt": "kreatur",
+    "konzentration": false,
+    "dauer": "1 Stunde",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "zwei Eier"
+    },
+    "text": "Du knüpfst ein telepathisches Band zwischen bis zu acht bereitwilligen Kreaturen deiner Wahl in Reichweite und verbindest jede mit allen anderen auf geistiger Ebene. Kreaturen, die sich in keiner Sprache verständigen können, werden vom Zauber nicht betroffen.\n\nBis der Zauber endet, können die Ziele über das Band telepathisch miteinander kommunizieren, gleich ob sie eine gemeinsame Sprache haben. Die Verständigung funktioniert über jede Entfernung, reicht aber nicht über die Grenzen einer Existenzebene hinaus."
+  },
+  {
+    "id": "teleport",
+    "name": "Teleportieren",
+    "en": "Teleport",
+    "grad": 7,
+    "schule": "beschwoerung",
+    "klassen": [
+      "barde",
+      "zauberer",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 10
+    },
+    "ziele": 8,
+    "zielArt": "kreatur-oder-gegenstand",
+    "schaden": [
+      {
+        "wuerfel": "3W10",
+        "art": "energie"
+      }
+    ],
+    "konzentration": false,
+    "dauer": "Sofort",
+    "komponenten": {
+      "v": true,
+      "g": false
+    },
+    "text": "Dieser Zauber befördert dich und bis zu acht bereitwillige Kreaturen, die du in Reichweite sehen kannst, oder einen einzelnen Gegenstand, den du in Reichweite sehen kannst, augenblicklich an ein Ziel deiner Wahl. Wählst du einen Gegenstand, darf er höchstens groß sein und nicht von einer unwilligen Kreatur gehalten oder getragen werden.\n\nDas Ziel muss dir bekannt sein und auf derselben Existenzebene liegen wie du. Wie gut du das Ziel kennst, entscheidet darüber, ob du dort sicher ankommst. Die Spielleitung würfelt 1W100 und liest das Ergebnis in der Tabelle „Teleportationsergebnis“ ab; die Erläuterungen darunter erklären die Spalten.\n\n**Teleportationsergebnis**\n\n| Vertrautheit | Panne | Ähnlicher Ort | Verfehlt | Ziel getroffen |\n|---|---|---|---|---|\n| Permanenter Kreis | — | — | — | 01–00 |\n| Verbundener Gegenstand | — | — | — | 01–00 |\n| Sehr vertraut | 01–05 | 06–13 | 14–24 | 25–00 |\n| Beiläufig gesehen | 01–33 | 34–43 | 44–53 | 54–00 |\n| Einmal gesehen oder beschrieben | 01–43 | 44–53 | 54–73 | 74–00 |\n| Falsches Ziel | 01–50 | 51–00 | — | — |\n\n**Vertrautheit.** So sind die Begriffe der ersten Spalte gemeint:\n\n- „Permanenter Kreis“: ein dauerhafter Teleportationskreis, dessen Zeichenfolge du kennst.\n- „Verbundener Gegenstand“: Du besitzt einen Gegenstand, der innerhalb der letzten sechs Monate vom gewünschten Ziel stammt, etwa ein Buch aus der Bibliothek eines Magiers.\n- „Sehr vertraut“: ein Ort, den du oft besucht oder sorgfältig studiert hast oder den du beim Wirken des Zaubers sehen kannst.\n- „Beiläufig gesehen“: ein Ort, den du mehr als einmal gesehen hast, mit dem du aber nicht sehr vertraut bist.\n- „Einmal gesehen oder beschrieben“: ein Ort, den du einmal gesehen hast (möglicherweise mithilfe von Magie), oder einer, den du aus der Beschreibung eines anderen kennst, etwa von einer Karte.\n- „Falsches Ziel“: ein Ort, der nicht existiert. Vielleicht wolltest du das Heiligtum eines Feindes ausspähen und hast stattdessen eine Illusion erblickt, oder du willst an einen Ort, der nicht mehr besteht.\n\n**Panne.** Die unberechenbare Magie des Zaubers führt zu einer beschwerlichen Reise. Jede teleportierende Kreatur (oder der Zielgegenstand) erleidet 3W10 Energieschaden, und die Spielleitung würfelt erneut auf der Tabelle, um zu bestimmen, wo ihr landet (mehrere Pannen sind möglich und verursachen jeweils Schaden).\n\n**Ähnlicher Ort.** Du und deine Gruppe (oder der Zielgegenstand) erscheint an einem anderen Ort, der dem Ziel optisch oder thematisch ähnelt, und zwar am nächstgelegenen solchen Ort. Willst du etwa in dein heimisches Labor, landest du vielleicht im Labor eines anderen in derselben Stadt.\n\n**Verfehlt.** Du und deine Gruppe (oder der Zielgegenstand) erscheint 2W12 Meilen vom Ziel entfernt in einer zufälligen Richtung. Würfle 1W8 für die Richtung: 1 Osten, 2 Südosten, 3 Süden, 4 Südwesten, 5 Westen, 6 Nordwesten, 7 Norden, 8 Nordosten.\n\n**Ziel getroffen.** Du und deine Gruppe (oder der Zielgegenstand) erscheint wie beabsichtigt."
+  },
+  {
+    "id": "teleportation-circle",
+    "name": "Teleportationskreis",
+    "en": "Teleportation Circle",
+    "grad": 5,
+    "schule": "beschwoerung",
+    "klassen": [
+      "barde",
+      "zauberer",
+      "hexenmeister",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "1 Minute",
+    "zeitArt": "laenger",
+    "reichweite": {
+      "art": "ft",
+      "ft": 10
+    },
+    "zielArt": "punkt",
+    "konzentration": false,
+    "dauer": "1 Runde",
+    "komponenten": {
+      "v": true,
+      "g": false,
+      "m": "seltene Tinten im Wert von mindestens 50 GM, die der Zauber verbraucht",
+      "kosten": 50,
+      "verbraucht": true
+    },
+    "text": "Beim Wirken zeichnest du einen Kreis mit 5 Fuß Radius auf den Boden, versehen mit Zeichen, die deinen Standort mit einem permanenten Teleportationskreis deiner Wahl verbinden. Du musst dessen Zeichenfolge kennen, und er muss auf derselben Existenzebene liegen wie du. Im gezeichneten Kreis öffnet sich ein schimmerndes Portal, das bis zum Ende deines nächsten Zuges offen bleibt. Jede Kreatur, die das Portal betritt, erscheint augenblicklich bis zu 5 Fuß vom Zielkreis entfernt oder, wenn dieser Platz besetzt ist, im nächsten freien Bereich.\n\nViele bedeutende Tempel, Gildenhäuser und andere wichtige Orte besitzen permanente Teleportationskreise. Jeder Kreis hat eine einzigartige Zeichenfolge – eine Reihe von Runen in bestimmter Anordnung.\n\nWenn du diesen Zauber erstmals wirken kannst, lernst du die Zeichenfolgen zweier Ziele auf der Materiellen Ebene, die die Spielleitung bestimmt. Im Laufe deiner Abenteuer kannst du weitere erfahren. Eine neue Zeichenfolge prägst du dir ein, nachdem du sie 1 Minute lang studiert hast.\n\nDu kannst einen permanenten Teleportationskreis erschaffen, indem du den Zauber 365 Tage lang jeden Tag am selben Ort wirkst."
+  },
+  {
+    "id": "thaumaturgy",
+    "name": "Thaumaturgie",
+    "en": "Thaumaturgy",
+    "grad": 0,
+    "schule": "verwandlung",
+    "klassen": [
+      "kleriker"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 30
+    },
+    "zielArt": "punkt",
+    "konzentration": false,
+    "dauer": "bis zu 1 Minute",
+    "komponenten": {
+      "v": true,
+      "g": false
+    },
+    "text": "Du lässt in Reichweite ein kleines Wunder geschehen und erzeugst eine der folgenden Wirkungen. Wirkst du den Zauber mehrmals, können bis zu drei der Wirkungen mit 1 Minute Dauer gleichzeitig bestehen.\n\n- **Veränderte Augen.** Du veränderst 1 Minute lang das Aussehen deiner Augen.\n- **Dröhnende Stimme.** Deine Stimme dröhnt 1 Minute lang bis zu dreimal so laut wie gewöhnlich. Währenddessen hast du Vorteil auf Charismawürfe (Einschüchtern).\n- **Feuerspiel.** Du lässt Flammen 1 Minute lang flackern, heller oder dunkler werden oder die Farbe wechseln.\n- **Unsichtbare Hand.** Du lässt eine unverschlossene Tür oder ein unverschlossenes Fenster augenblicklich aufspringen oder zuschlagen.\n- **Geisterklang.** Du erzeugst ein kurzes Geräusch, das von einem Punkt deiner Wahl in Reichweite ausgeht, etwa Donnergrollen, den Schrei eines Raben oder unheilvolles Flüstern.\n- **Beben.** Du lässt den Boden 1 Minute lang harmlos beben."
+  },
+  {
+    "id": "thunderwave",
+    "name": "Donnerwoge",
+    "en": "Thunderwave",
+    "grad": 1,
+    "schule": "hervorrufung",
+    "klassen": [
+      "barde",
+      "druide",
+      "zauberer",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "selbst"
+    },
+    "flaeche": {
+      "form": "wuerfel",
+      "groesse": 15,
+      "ursprung": "selbst"
+    },
+    "zielArt": "selbst",
+    "rettungswurf": "ko",
+    "schaden": [
+      {
+        "wuerfel": "2W8",
+        "art": "schall"
+      }
+    ],
+    "skalierung": {
+      "art": "grad",
+      "wuerfel": "1W8",
+      "text": "Der Schaden steigt um 1W8 je Grad des Zauberplatzes über 1."
+    },
+    "konzentration": false,
+    "dauer": "Sofort",
+    "komponenten": {
+      "v": true,
+      "g": true
+    },
+    "text": "Du entfesselst eine donnernde Druckwelle. Jede Kreatur in einem 15-Fuß-Würfel, der von dir ausgeht, legt einen Konstitutionsrettungswurf ab. Bei einem Fehlschlag erleidet sie 2W8 Schallschaden und wird 10 Fuß von dir weggestoßen. Bei einem Erfolg erleidet sie nur den halben Schaden.\n\nAußerdem werden ungesicherte Gegenstände, die vollständig im Würfel liegen, 10 Fuß von dir weggestoßen, und ein donnernder Knall ist im Umkreis von 300 Fuß zu hören.\n\n**Mit einem höheren Zauberplatz:** Der Schaden steigt um 1W8 je Grad des Zauberplatzes über 1."
+  },
+  {
+    "id": "time-stop",
+    "name": "Zeitstopp",
+    "en": "Time Stop",
+    "grad": 9,
+    "schule": "verwandlung",
+    "klassen": [
+      "zauberer",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "selbst"
+    },
+    "zielArt": "selbst",
+    "konzentration": false,
+    "dauer": "Sofort",
+    "komponenten": {
+      "v": true,
+      "g": false
+    },
+    "text": "Du hältst den Lauf der Zeit für alle außer dir kurz an. Für andere Kreaturen vergeht keine Zeit, während du 1W4 + 1 Züge hintereinander erhältst, in denen du wie gewohnt Aktionen ausführen und dich bewegen kannst.\n\nDer Zauber endet, wenn eine deiner Aktionen in dieser Zeit oder eine von dir erzeugte Wirkung eine andere Kreatur als dich oder einen Gegenstand betrifft, den jemand anderes trägt oder am Körper hat. Er endet außerdem, wenn du dich mehr als 1.000 Fuß von dem Ort entfernst, an dem du ihn gewirkt hast."
+  },
+  {
+    "id": "tiny-hut",
+    "name": "Winzige Hütte",
+    "en": "Tiny Hut",
+    "grad": 3,
+    "schule": "hervorrufung",
+    "klassen": [
+      "barde",
+      "magier"
+    ],
+    "ritual": true,
+    "zeit": "1 Minute",
+    "zeitArt": "laenger",
+    "reichweite": {
+      "art": "selbst"
+    },
+    "flaeche": {
+      "form": "ausstrahlung",
+      "groesse": 10,
+      "ursprung": "selbst"
+    },
+    "zielArt": "selbst",
+    "konzentration": false,
+    "dauer": "8 Stunden",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "eine Kristallperle"
+    },
+    "text": "Um dich entsteht eine 10-Fuß-Ausstrahlung, die für die Wirkungsdauer ortsfest bleibt. Der Zauber misslingt beim Wirken, wenn die Ausstrahlung nicht groß genug ist, um alle Kreaturen in ihrem Bereich vollständig zu umschließen.\n\nKreaturen und Gegenstände, die sich beim Wirken in der Ausstrahlung befinden, können sie frei durchqueren. Alle anderen Kreaturen und Gegenstände können sie nicht durchdringen. Zauber des 3. Grades oder niedriger können nicht hindurch gewirkt werden, und ihre Wirkungen reichen nicht hinein.\n\nDie Luft im Inneren ist angenehm und trocken, gleich wie das Wetter draußen ist. Bis der Zauber endet, kannst du dem Inneren befehlen, dämmrig oder dunkel zu sein (ohne Aktion). Die Ausstrahlung ist von außen undurchsichtig und hat eine Farbe deiner Wahl, von innen ist sie durchsichtig.\n\nDer Zauber endet vorzeitig, wenn du die Ausstrahlung verlässt oder ihn erneut wirkst."
+  },
+  {
+    "id": "tongues",
+    "name": "Zungen",
+    "en": "Tongues",
+    "grad": 3,
+    "schule": "erkenntnis",
+    "klassen": [
+      "barde",
+      "kleriker",
+      "zauberer",
+      "hexenmeister",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "beruehrung"
+    },
+    "ziele": 1,
+    "zielArt": "kreatur",
+    "konzentration": false,
+    "dauer": "1 Stunde",
+    "komponenten": {
+      "v": true,
+      "g": false,
+      "m": "ein winziges Ziggurat-Modell"
+    },
+    "text": "Dieser Zauber verleiht der berührten Kreatur die Fähigkeit, jede gesprochene oder gebärdete Sprache zu verstehen, die sie hört oder sieht. Außerdem kann jede Kreatur, die mindestens eine Sprache beherrscht, das Ziel verstehen, wenn es spricht oder gebärdet, sofern sie die Rede hören oder die Gebärden sehen kann."
+  },
+  {
+    "id": "transport-via-plants",
+    "name": "Reise durch Pflanzen",
+    "en": "Transport via Plants",
+    "grad": 6,
+    "schule": "beschwoerung",
+    "klassen": [
+      "druide"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 10
+    },
+    "ziele": 1,
+    "zielArt": "gegenstand",
+    "konzentration": false,
+    "dauer": "1 Minute",
+    "komponenten": {
+      "v": true,
+      "g": true
+    },
+    "text": "Dieser Zauber knüpft eine magische Verbindung zwischen einer unbelebten Pflanze von mindestens großer Größe in Reichweite und einer anderen Pflanze in beliebiger Entfernung auf derselben Existenzebene. Du musst die Zielpflanze zuvor mindestens einmal gesehen oder berührt haben. Für die Wirkungsdauer kann jede Kreatur in die Pflanze in Reichweite treten und aus der Zielpflanze wieder hervortreten, wofür sie 5 Fuß Bewegung aufwendet."
+  }
+]

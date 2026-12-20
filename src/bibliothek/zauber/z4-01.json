@@ -1,0 +1,108 @@
+[
+  {
+    "id": "grease", "name": "Schmieren", "en": "Grease",
+    "grad": 1, "schule": "beschwoerung", "klassen": ["zauberer", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 60 },
+    "flaeche": { "form": "wuerfel", "groesse": 10, "ursprung": "punkt" },
+    "zielArt": "punkt", "rettungswurf": "ge",
+    "konzentration": false, "dauer": "1 Minute",
+    "komponenten": { "v": true, "g": true, "m": "ein Stück Schweineschwarte oder Butter" },
+    "text": "Nicht brennbares Fett überzieht den Boden in einem 10-Fuß-Quadrat um einen Punkt in Reichweite und macht ihn für die Wirkungsdauer zu schwierigem Gelände.\n\nSobald das Fett erscheint, muss jede Kreatur, die in der Fläche steht, einen Geschicklichkeitsrettungswurf bestehen, sonst erhält sie den Zustand *Liegend*. Auch eine Kreatur, die die Fläche betritt oder dort ihren Zug beendet, muss diesen Rettungswurf bestehen, sonst stürzt sie."
+  },
+  {
+    "id": "greater-invisibility", "name": "Mächtige Unsichtbarkeit", "en": "Greater Invisibility",
+    "grad": 4, "schule": "illusion", "klassen": ["barde", "zauberer", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "beruehrung" },
+    "zielArt": "kreatur", "ziele": 1,
+    "konzentration": true, "dauer": "bis zu 1 Minute",
+    "komponenten": { "v": true, "g": true },
+    "text": "Eine Kreatur, die du berührst, hat bis zum Ende des Zaubers den Zustand *Unsichtbar*."
+  },
+  {
+    "id": "greater-restoration", "name": "Mächtige Genesung", "en": "Greater Restoration",
+    "grad": 5, "schule": "bannmagie", "klassen": ["barde", "kleriker", "druide", "paladin", "waldlaeufer"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "beruehrung" },
+    "zielArt": "kreatur", "ziele": 1,
+    "konzentration": false, "dauer": "Sofort",
+    "komponenten": { "v": true, "g": true, "m": "Diamantstaub im Wert von mindestens 100 GM, den der Zauber verbraucht", "kosten": 100, "verbraucht": true },
+    "text": "Du berührst eine Kreatur und entfernst magisch einen der folgenden Effekte von ihr:\n\n- eine Stufe *Erschöpfung*\n- den Zustand *Bezaubert* oder *Versteinert*\n- einen Fluch, auch die Einstimmung des Ziels auf einen verfluchten magischen Gegenstand\n- jede Verringerung eines Attributswerts des Ziels\n- jede Verringerung des Maximums der Trefferpunkte des Ziels"
+  },
+  {
+    "id": "guardian-of-faith", "name": "Wächter des Glaubens", "en": "Guardian of Faith",
+    "grad": 4, "schule": "beschwoerung", "klassen": ["kleriker"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 30 },
+    "zielArt": "punkt", "rettungswurf": "ge",
+    "schaden": [{ "wuerfel": "20", "art": "gleissend" }],
+    "konzentration": false, "dauer": "8 Stunden",
+    "komponenten": { "v": true, "g": false },
+    "text": "Ein großer, geisterhafter Wächter erscheint und schwebt für die Wirkungsdauer in einem freien Feld, das du in Reichweite sehen kannst. Er nimmt dieses Feld ein und ist unverwundbar; seine Gestalt passt zu deiner Gottheit oder deinem Pantheon.\n\nJeder Feind, der sich zum ersten Mal in einem Zug in ein Feld innerhalb von 10 Fuß um den Wächter bewegt oder dort seinen Zug beginnt, legt einen Geschicklichkeitsrettungswurf ab. Bei einem Fehlschlag erleidet er 20 gleißenden Schaden, bei einem Erfolg die Hälfte. Der Wächter verschwindet, sobald er insgesamt 60 Schaden verursacht hat."
+  },
+  {
+    "id": "guards-and-wards", "name": "Wachen und Schutzzeichen", "en": "Guards and Wards",
+    "grad": 6, "schule": "bannmagie", "klassen": ["barde", "magier"], "ritual": false,
+    "zeit": "1 Stunde", "zeitArt": "laenger",
+    "reichweite": { "art": "beruehrung" },
+    "zielArt": "punkt",
+    "konzentration": false, "dauer": "24 Stunden",
+    "komponenten": { "v": true, "g": true, "m": "ein Silberstab im Wert von mindestens 10 GM", "kosten": 10 },
+    "text": "Du erschaffst einen Schutzbereich, der bis zu 2.500 Quadratfuß Bodenfläche abdeckt. Er kann bis zu 20 Fuß hoch sein, und du formst ihn als ein 50-Fuß-Quadrat, als hundert zusammenhängende 5-Fuß-Quadrate oder als fünfundzwanzig zusammenhängende 10-Fuß-Quadrate.\n\nBeim Wirken kannst du Personen bestimmen, auf die der Zauber nicht wirkt. Außerdem kannst du ein Passwort festlegen: Wer es innerhalb von 5 Fuß um den Schutzbereich laut ausspricht, ist gegen die Wirkungen immun.\n\nDer Zauber erzeugt im Schutzbereich die folgenden Effekte. *Magie bannen* wirkt nicht auf *Wachen und Schutzzeichen* selbst, aber jeder einzelne Effekt kann gebannt werden. Sind alle vier gebannt, endet der Zauber. Wirkst du ihn 365 Tage lang jeden Tag auf dieselbe Fläche, hält er danach an, bis alle seine Effekte gebannt sind.\n\n**Korridore.** Nebel füllt alle geschützten Korridore und macht sie stark verschleiert. An jeder Kreuzung und Gabelung, an der man die Richtung wählen muss, besteht für jede Kreatur außer dir eine Chance von 50 Prozent, dass sie glaubt, in die entgegengesetzte Richtung zu gehen, als sie gewählt hat.\n\n**Türen.** Alle Türen im Schutzbereich sind magisch verschlossen, als wären sie mit *Arkanes Schloss* versiegelt. Zusätzlich kannst du bis zu zehn Türen mit einer Illusion überdecken, sodass sie wie schlichte Wandabschnitte aussehen.\n\n**Treppen.** Spinnweben füllen alle Treppen im Schutzbereich von oben bis unten, wie beim Zauber *Netz*. Werden diese Fäden zerstört, wachsen sie nach 10 Minuten nach, solange *Wachen und Schutzzeichen* wirkt.\n\n**Weiterer Zaubereffekt.** Platziere im Schutzbereich einen der folgenden magischen Effekte:\n\n- *Tanzende Lichter* in vier Korridoren, mit einem einfachen Ablauf, den die Lichter wiederholen, solange *Wachen und Schutzzeichen* wirkt\n- *Magischer Mund* an zwei Orten\n- *Stinkende Wolke* an zwei Orten (die Dämpfe kehren innerhalb von 10 Minuten zurück, wenn sie zerstreut werden, solange *Wachen und Schutzzeichen* wirkt)\n- *Windstoß* in einem Korridor oder Raum (der Wind weht dauerhaft, solange der Zauber wirkt)\n- *Einflüsterung* in einem 5-Fuß-Quadrat; jede Kreatur, die dieses Quadrat betritt, empfängt die Einflüsterung gedanklich"
+  },
+  {
+    "id": "guidance", "name": "Führung", "en": "Guidance",
+    "grad": 0, "schule": "erkenntnis", "klassen": ["kleriker", "druide"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "beruehrung" },
+    "zielArt": "kreatur", "ziele": 1,
+    "konzentration": true, "dauer": "bis zu 1 Minute",
+    "komponenten": { "v": true, "g": true },
+    "text": "Du berührst eine willige Kreatur und wählst eine Fertigkeit. Bis zum Ende des Zaubers addiert die Kreatur 1W4 auf jeden Attributswurf, der diese Fertigkeit verwendet."
+  },
+  {
+    "id": "guiding-bolt", "name": "Lenkendes Geschoss", "en": "Guiding Bolt",
+    "grad": 1, "schule": "hervorrufung", "klassen": ["kleriker"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 120 },
+    "zielArt": "kreatur", "ziele": 1, "angriff": "fern",
+    "schaden": [{ "wuerfel": "4W6", "art": "gleissend" }],
+    "skalierung": { "art": "grad", "wuerfel": "1W6", "text": "Der Schaden steigt um 1W6 je Grad des Zauberplatzes über 1." },
+    "konzentration": false, "dauer": "1 Runde",
+    "komponenten": { "v": true, "g": true },
+    "text": "Du schleuderst einen Lichtblitz auf eine Kreatur in Reichweite. Führe einen Fernkampf-Zauberangriff gegen das Ziel aus. Bei einem Treffer erleidet es 4W6 gleißenden Schaden, und der nächste Angriffswurf gegen es bis zum Ende deines nächsten Zuges erfolgt mit Vorteil.\n\n**Mit einem höheren Zauberplatz:** Der Schaden steigt um 1W6 je Grad des Zauberplatzes über 1."
+  },
+  {
+    "id": "gust-of-wind", "name": "Windstoß", "en": "Gust of Wind",
+    "grad": 2, "schule": "hervorrufung", "klassen": ["druide", "waldlaeufer", "zauberer", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "selbst" },
+    "flaeche": { "form": "linie", "groesse": 60, "breite": 10, "ursprung": "selbst" },
+    "zielArt": "selbst", "rettungswurf": "st",
+    "konzentration": true, "dauer": "bis zu 1 Minute",
+    "komponenten": { "v": true, "g": true, "m": "ein Hülsenfruchtsamen" },
+    "text": "Für die Wirkungsdauer bläst eine Linie starken Windes von 60 Fuß Länge und 10 Fuß Breite von dir in eine Richtung deiner Wahl. Jede Kreatur in der Linie muss einen Stärkerettungswurf bestehen, sonst wird sie 15 Fuß weit in Richtung der Linie von dir weggeschoben. Eine Kreatur, die ihren Zug in der Linie beendet, muss denselben Rettungswurf ablegen.\n\nJede Kreatur in der Linie muss 2 Fuß Bewegung aufwenden, um sich 1 Fuß auf dich zuzubewegen.\n\nDer Windstoß zerstreut Gas und Dämpfe und löscht Kerzen und ähnliche ungeschützte Flammen im Bereich. Geschützte Flammen, etwa die von Laternen, tanzen wild und erlöschen mit einer Wahrscheinlichkeit von 50 Prozent.\n\nAls Bonusaktion kannst du in späteren Zügen die Richtung ändern, in die die Linie von dir weg bläst."
+  },
+  {
+    "id": "hallow", "name": "Weihen", "en": "Hallow",
+    "grad": 5, "schule": "bannmagie", "klassen": ["kleriker"], "ritual": false,
+    "zeit": "24 Stunden", "zeitArt": "laenger",
+    "reichweite": { "art": "beruehrung" },
+    "zielArt": "punkt",
+    "konzentration": false, "dauer": "bis gebannt",
+    "komponenten": { "v": true, "g": true, "m": "Weihrauch im Wert von mindestens 1.000 GM, den der Zauber verbraucht", "kosten": 1000, "verbraucht": true },
+    "text": "Du berührst einen Punkt und erfüllst das Gebiet um ihn mit heiliger oder unheiliger Macht. Das Gebiet kann einen Radius von bis zu 60 Fuß haben; der Zauber schlägt fehl, wenn der Radius ein Gebiet einschließt, auf dem bereits *Weihen* wirkt. Das Gebiet hat folgende Wirkungen.\n\n**Geweihter Schutz.** Wähle beliebige der folgenden Kreaturentypen: Aberration, Himmlischer, Elementar, Feenwesen, Unhold oder Untoter. Kreaturen der gewählten Typen können das Gebiet nicht freiwillig betreten. Jede Kreatur, die von solchen Kreaturen besessen ist oder durch sie den Zustand *Bezaubert* oder *Verängstigt* hat, ist im Gebiet nicht besessen, bezaubert oder verängstigt durch sie.\n\n**Zusatzeffekt.** Du bindest einen zusätzlichen Effekt aus der folgenden Liste an das Gebiet:\n\n- **Mut.** Kreaturen beliebiger von dir gewählter Typen können im Gebiet den Zustand *Verängstigt* nicht erhalten.\n- **Dunkelheit.** Dunkelheit erfüllt das Gebiet. Normales Licht sowie magisches Licht aus Zaubern niedrigeren Grades als dieser Zauber kann es nicht erhellen.\n- **Tageslicht.** Helles Licht erfüllt das Gebiet. Magische Dunkelheit aus Zaubern niedrigeren Grades als dieser Zauber kann das Licht nicht auslöschen.\n- **Ruhe der Toten.** Im Gebiet bestattete Leichname können nicht zu Untoten gemacht werden.\n- **Außerdimensionale Störung.** Kreaturen beliebiger von dir gewählter Typen können das Gebiet nicht per Teleportation oder Reisen zwischen den Ebenen betreten oder verlassen.\n- **Furcht.** Kreaturen beliebiger von dir gewählter Typen haben im Gebiet den Zustand *Verängstigt*.\n- **Resistenz.** Kreaturen beliebiger von dir gewählter Typen haben im Gebiet Resistenz gegen eine Schadensart deiner Wahl.\n- **Stille.** Aus dem Gebiet dringt kein Laut heraus, und kein Laut dringt hinein.\n- **Zungen.** Kreaturen beliebiger von dir gewählter Typen können im Gebiet mit jeder anderen Kreatur sprechen, auch ohne gemeinsame Sprache.\n- **Anfälligkeit.** Kreaturen beliebiger von dir gewählter Typen haben im Gebiet Anfälligkeit gegen eine Schadensart deiner Wahl."
+  },
+  {
+    "id": "hallucinatory-terrain", "name": "Halluzinatorisches Gelände", "en": "Hallucinatory Terrain",
+    "grad": 4, "schule": "illusion", "klassen": ["barde", "druide", "hexenmeister", "magier"], "ritual": false,
+    "zeit": "10 Minuten", "zeitArt": "laenger",
+    "reichweite": { "art": "ft", "ft": 300 },
+    "flaeche": { "form": "wuerfel", "groesse": 150, "ursprung": "punkt" },
+    "zielArt": "punkt",
+    "konzentration": false, "dauer": "24 Stunden",
+    "komponenten": { "v": true, "g": true, "m": "ein Pilz" },
+    "text": "Du lässt natürliches Gelände in einem 150-Fuß-Würfel in Reichweite aussehen, klingen und riechen wie eine andere Art natürlichen Geländes. So kann freies Feld oder eine Straße wie ein Sumpf, ein Hügel, eine Spalte oder anderes schwieriges oder unpassierbares Gelände wirken. Ein Teich kann wie eine Wiese erscheinen, ein Abgrund wie ein sanfter Hang, eine steinige Schlucht wie ein breiter, glatter Weg. Errichtete Bauwerke, Ausrüstung und Kreaturen im Bereich werden nicht verändert.\n\nDie Beschaffenheit beim Berühren bleibt unverändert, daher bemerken Kreaturen, die das Gebiet betreten, die Illusion wahrscheinlich. Ist der Unterschied nicht durch Fühlen offensichtlich, kann eine Kreatur, die die Illusion untersucht, mit der Aktion Studieren einen Intelligenzwurf (Nachforschungen) gegen deinen Zauberrettungswurf-SG ablegen, um sie zu durchschauen. Erkennt eine Kreatur das Gelände als Illusion, sieht sie ein schwaches Bild, das dem echten Gelände überlagert ist."
+  }
+]

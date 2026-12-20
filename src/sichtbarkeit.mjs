@@ -1,0 +1,194 @@
+// Sichtbarkeitsregeln: was Mitspieler sehen dürfen und was bei der Spielleitung bleibt.
+// Einzige Stelle für diese Regeln – Browser (Wiki, Export, Spieltisch-Vorschau) und Server (server/spieler.mjs)
+// laden dieselbe Datei. Darum reines JavaScript ohne Abhängigkeiten; die Typen stehen in sichtbarkeit.d.mts.
+
+const norm = (s) => String(s ?? '').trim().toLowerCase();
+
+/** Index aus Titeln und Aliasen, um Namen auf Karten aufzulösen (Titel gewinnt vor Alias). */
+export function namensIndex(cards) {
+  const map = new Map();
+  for (const c of cards) for (const a of Array.isArray(c.meta.aliase) ? c.meta.aliase : []) if (!map.has(norm(a))) map.set(norm(a), c);
+  for (const c of cards) map.set(norm(c.meta.titel), c);
+  return (name) => map.get(norm(name));
+}
+
+// ---------- Abschnitte: jede Überschrift „## Titel“ beginnt einen; Text davor ist die Einleitung ----------
+
+export function zerlege(md) {
+  const out = [];
+  let cur = { titel: '', text: '' };
+  for (const zeile of String(md || '').split(/\r?\n/)) {
+    const h = zeile.match(/^##\s+(.+?)\s*$/);
+    if (h) {
+      if (cur.titel || cur.text.trim()) out.push(cur);
+      cur = { titel: h[1], text: '' };
+    } else cur.text += zeile + '\n';
+  }
+  if (cur.titel || cur.text.trim()) out.push(cur);
+  return out.map((a) => ({ ...a, text: a.text.trim() }));
+}
+
+export const zusammen = (abschnitte) =>
+  abschnitte
+    .map((a) => [a.titel ? `## ${a.titel.trim()}` : '', a.text.trim()].filter(Boolean).join('\n\n'))
+    .filter(Boolean)
+    .join('\n\n');
+
+// ---------- Karten ----------
+
+/** Karte ist vor Mitspielern verborgen (`meta.verborgen`). */
+export const istVerborgen = (meta) => meta?.verborgen === true;
+
+// ---------- Sitzungen (P7) ----------
+
+/** Wert einer Eigenschaft (nach Name, ohne Groß/Klein); fehlt sie, undefined. */
+export function eigenschaftWert(meta, name) {
+  const e = (Array.isArray(meta?.eigenschaften) ? meta.eigenschaften : []).find((x) => norm(x?.name) === norm(name));
+  return e ? (e.wert ?? '') : undefined;
+}
+
+/** Sitzungskarte: Typ Ereignis, Untertyp „Sitzung“. */
+export const istSitzung = (meta) => meta?.typ === 'ereignis' && norm(meta?.untertyp) === 'sitzung';
+
+/**
+ * Geplante Sitzung: Sitzungskarte mit Eigenschaft „Status“, die nicht „Gespielt“ ist (auch leer).
+ * Ältere Sitzungskarten ohne „Status“ bleiben, wie sie waren.
+ */
+export function istGeplanteSitzung(meta) {
+  if (!istSitzung(meta)) return false;
+  const status = eigenschaftWert(meta, 'Status');
+  return status !== undefined && norm(Array.isArray(status) ? status[0] : status) !== 'gespielt';
+}
+
+/** Mitspieler sehen die Karte nicht: verborgen oder eine geplante Sitzung. */
+export const fuerSpielerVerborgen = (meta) => istVerborgen(meta) || istGeplanteSitzung(meta);
+
+/** Titel der Abschnitte, die nur die Spielleitung sieht (`meta.gm`). */
+export const gmListe = (meta) => (Array.isArray(meta?.gm) ? meta.gm : []);
+
+/** Markierung im Titel: „[GM]“ irgendwo oder „(GM)“ am Ende. */
+const GM_MARKE = /\[GM\]|\(GM\)\s*$/i;
+
+export const istGmAbschnitt = (meta, titel) => !!titel && (gmListe(meta).includes(titel) || GM_MARKE.test(titel));
+
+/** Abschnitte einer Karte, die Mitspieler sehen dürfen. */
+export const oeffentlicheAbschnitte = (card) => zerlege(card.text).filter((a) => !istGmAbschnitt(card.meta, a.titel));
+
+/** Prüft, ob ein Name eine verborgene Karte meint. */
+export function geheimPruefer(cards) {
+  const alle = namensIndex(cards);
+  return (name) => fuerSpielerVerborgen(alle(name)?.meta);
+}
+
+/**
+ * Alle Karten, wie Mitspieler sie sehen: ohne verborgene Karten und geplante Sitzungen, ohne GM-Abschnitte, ohne GM-Liste und Hinweise
+ * und ohne Verweise (Eigenschaften, Beziehungen, Verknüpfungen) auf verborgene Karten.
+ */
+export function sichtbareKarten(cards) {
+  const geheim = geheimPruefer(cards);
+  const ohneGeheim = (liste) => (Array.isArray(liste) ? liste.filter((n) => !geheim(n)) : liste);
+  return cards
+    .filter((c) => !fuerSpielerVerborgen(c.meta))
+    .map((c) => {
+      const { gm: _gm, hinweise: _hinweise, ...meta } = c.meta;
+      if (Array.isArray(meta.eigenschaften))
+        meta.eigenschaften = meta.eigenschaften.map((e) => (e?.art === 'verweis' && Array.isArray(e.wert) ? { ...e, wert: ohneGeheim(e.wert) } : e));
+      if (Array.isArray(meta.beziehungen)) meta.beziehungen = meta.beziehungen.filter((b) => !geheim(b?.zu));
+      if (Array.isArray(meta.verknuepfungen)) meta.verknuepfungen = ohneGeheim(meta.verknuepfungen);
+      return { ...c, meta, text: zusammen(oeffentlicheAbschnitte(c)) };
+    });
+}
+
+// ---------- Werkzeug-Dokumente ----------
+
+/**
+ * Werkzeug-Daten ohne „nur DM“ (Bildkarte, Kartenmaler): Ebenen mit `nurDm` fallen weg, ebenso jedes Objekt mit
+ * `nurDm` oder auf so einer Ebene. Objekte ohne gültige Ebene zählen zur ersten (wie beim Laden der Werkzeuge).
+ */
+export function ohneNurDm(daten) {
+  if (!daten || typeof daten !== 'object' || !Array.isArray(daten.ebenen) || !daten.ebenen.length) return daten;
+  const ebenen = daten.ebenen;
+  const ids = new Set(ebenen.map((e) => e?.id));
+  const dm = new Set(ebenen.filter((e) => e?.nurDm === true).map((e) => e.id));
+  const geheim = (o) => {
+    if (!o || typeof o !== 'object') return false;
+    if (o.nurDm === true) return true;
+    if (!('ebene' in o)) return false;
+    return dm.has(ids.has(o.ebene) ? o.ebene : ebenen[0]?.id);
+  };
+  return Object.fromEntries(
+    Object.entries(daten).map(([k, v]) => [k, k === 'ebenen' ? ebenen.filter((e) => e?.nurDm !== true) : Array.isArray(v) ? v.filter((o) => !geheim(o)) : v]),
+  );
+}
+
+/** Ersetzt in Werkzeug-Daten jeden Text, der genau eine verborgene Karte benennt, durch „…“. */
+export function schwaerzen(wert, geheim) {
+  if (typeof wert === 'string') return wert.length <= 200 && geheim(wert) ? '…' : wert;
+  if (Array.isArray(wert)) return wert.map((w) => schwaerzen(w, geheim));
+  if (wert && typeof wert === 'object') return Object.fromEntries(Object.entries(wert).map(([k, w]) => [k, schwaerzen(w, geheim)]));
+  return wert;
+}
+
+// ---------- Kampfleiste der Gefechtskarte (P2) ----------
+
+/** Grobe TP-Stufe für Spieler: unverletzt / angeschlagen (über der Hälfte) / schwer (verletzt) / besiegt. */
+export function tpStufe(tp, max) {
+  if (typeof tp !== 'number' || !Number.isFinite(tp)) return undefined;
+  if (tp <= 0) return 'besiegt';
+  if (typeof max !== 'number' || !(max > 0) || tp >= max) return 'unverletzt';
+  return tp * 2 > max ? 'angeschlagen' : 'schwer';
+}
+
+const ohneWertblock = (s) => {
+  if (!s || typeof s !== 'object' || !('wertblock' in s)) return s;
+  const { wertblock: _w, ...rest } = s;
+  return rest;
+};
+
+/**
+ * Gefechtskarten-Daten für Spieler (vor `ohneNurDm`): In der Kampfleiste fehlen verborgene Teilnehmer und Gegner,
+ * deren Marker „nur DM“ ist; Gegner zeigen statt Initiative, Bonus und TP nur die TP-Stufe; ist ein verborgener
+ * Teilnehmer am Zug, ist für Spieler niemand am Zug. Verknüpfte Wertblöcke an Gegner-Markern fallen weg.
+ */
+export function kampfFuerSpieler(daten) {
+  if (!daten || typeof daten !== 'object' || Array.isArray(daten)) return daten;
+  const stempel = Array.isArray(daten.stempel) ? daten.stempel.map(ohneWertblock) : daten.stempel;
+  // Figuren-Schnellmenü (P3): Marken (Zustände, Höhe, Haltung) nur für Figuren/Marker, die Spieler sehen
+  if (daten.marken && typeof daten.marken === 'object') {
+    const s = ohneNurDm({ ...daten, stempel });
+    const da = new Set([...(Array.isArray(s.figuren) ? s.figuren : []), ...(Array.isArray(s.stempel) ? s.stempel : [])].map((x) => x?.id));
+    daten = { ...daten, marken: Object.fromEntries(Object.entries(daten.marken).filter(([id]) => da.has(id))) };
+  }
+  const k = daten.kampf;
+  if (!k || typeof k !== 'object' || !Array.isArray(k.teilnehmer)) return { ...daten, stempel };
+  const sichtbar = ohneNurDm({ ...daten, stempel });
+  const marker = new Set((Array.isArray(sichtbar.stempel) ? sichtbar.stempel : []).map((s) => s?.id));
+  const teilnehmer = k.teilnehmer
+    .filter((t) => t && typeof t === 'object' && t.verborgen !== true && (t.art !== 'gegner' || marker.has(t.id)))
+    .map((t) => {
+      if (t.art !== 'gegner') return t;
+      // schon gefiltert (Wiki/Spieltisch filtern ein zweites Mal): die Stufe bleibt
+      const stufe = tpStufe(t.tp, t.tpMax) ?? (typeof t.stufe === 'string' ? t.stufe : undefined);
+      return { id: t.id, art: 'gegner', ...(t.name ? { name: t.name } : {}), zufall: 0, ...(stufe ? { stufe } : {}) };
+    });
+  const { aktiv, ...rest } = k;
+  return { ...daten, stempel, kampf: { ...rest, teilnehmer, ...(teilnehmer.some((t) => t.id === aktiv) ? { aktiv } : {}) } };
+}
+
+/**
+ * Ein Werkzeug-Dokument, wie Mitspieler es sehen: ohne „nur DM“, Namen verborgener Karten geschwärzt,
+ * bei Gefechtskarten die Kampfleiste gefiltert. Ob das Dokument selbst verborgen ist (`verborgen`), prüft der Aufrufer.
+ */
+export const sichtbaresDokument = (d, geheim) => ({
+  ...d,
+  daten: schwaerzen(ohneNurDm(d.art === 'gefechtskarte' ? kampfFuerSpieler(d.daten) : d.daten), geheim),
+});
+
+/** Die Welt, wie Mitspieler sie sehen: sichtbare Karten und nicht verborgene Dokumente. */
+export function sichtbareWelt({ cards, dokumente }) {
+  const geheim = geheimPruefer(cards);
+  return {
+    cards: sichtbareKarten(cards),
+    dokumente: dokumente.filter((d) => d.verborgen !== true).map((d) => sichtbaresDokument(d, geheim)),
+  };
+}

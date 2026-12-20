@@ -1,0 +1,614 @@
+[
+  {
+    "id": "allosaurus",
+    "name": "Allosaurus",
+    "en": "Allosaurus",
+    "typ": "tier",
+    "groessen": [
+      "gross"
+    ],
+    "tier": true,
+    "groesse": "Groß",
+    "kreaturtyp": "Tier (Dinosaurier)",
+    "gesinnung": "ohne Gesinnung",
+    "rk": 13,
+    "rkText": "",
+    "tp": 51,
+    "tpFormel": "6W10 + 18",
+    "bewegung": "60 ft",
+    "initiative": 1,
+    "attribute": {
+      "st": 19,
+      "ge": 13,
+      "ko": 17,
+      "in": 2,
+      "we": 12,
+      "ch": 5
+    },
+    "rettungswuerfe": [],
+    "fertigkeiten": {
+      "wahrnehmung": 2
+    },
+    "anfaelligkeiten": "",
+    "resistenzen": "",
+    "immunitaeten": "",
+    "zustandsimmunitaeten": "",
+    "sinne": "",
+    "sprachen": "keine",
+    "hg": "2",
+    "merkmale": [],
+    "aktionen": [
+      {
+        "name": "Biss",
+        "text": "*Nahkampfangriffswurf:* +6, Reichweite 5 ft. *Treffer:* 15 (2W10 + 4) Stichschaden.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 6,
+          "reichweite": 5,
+          "schaden": "15 (2W10 + 4) Stich"
+        }
+      },
+      {
+        "name": "Klauen",
+        "text": "*Nahkampfangriffswurf:* +6, Reichweite 5 ft. *Treffer:* 8 (1W8 + 4) Hiebschaden. Ist das Ziel eine große oder kleinere Kreatur und hat sich der Allosaurus unmittelbar vor dem Treffer mindestens 30 Fuß geradlinig auf sie zubewegt, erhält das Ziel den Zustand *Liegend*, und der Allosaurus kann einen Bissangriff gegen es ausführen.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 6,
+          "reichweite": 5,
+          "schaden": "8 (1W8 + 4) Hieb"
+        }
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "ape",
+    "name": "Menschenaffe",
+    "en": "Ape",
+    "typ": "tier",
+    "groessen": [
+      "mittelgross"
+    ],
+    "tier": true,
+    "groesse": "Mittelgroß",
+    "kreaturtyp": "Tier",
+    "gesinnung": "ohne Gesinnung",
+    "rk": 12,
+    "rkText": "",
+    "tp": 19,
+    "tpFormel": "3W8 + 6",
+    "bewegung": "30 ft, Klettern 30 ft",
+    "initiative": 2,
+    "attribute": {
+      "st": 16,
+      "ge": 14,
+      "ko": 14,
+      "in": 6,
+      "we": 12,
+      "ch": 7
+    },
+    "rettungswuerfe": [],
+    "fertigkeiten": {
+      "athletik": 1,
+      "wahrnehmung": 1
+    },
+    "anfaelligkeiten": "",
+    "resistenzen": "",
+    "immunitaeten": "",
+    "zustandsimmunitaeten": "",
+    "sinne": "",
+    "sprachen": "keine",
+    "hg": "1/2",
+    "merkmale": [],
+    "aktionen": [
+      {
+        "name": "Mehrfachangriff",
+        "text": "Der Menschenaffe führt zwei Faustangriffe aus."
+      },
+      {
+        "name": "Faust",
+        "text": "*Nahkampfangriffswurf:* +5, Reichweite 5 ft. *Treffer:* 5 (1W4 + 3) Wuchtschaden.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 5,
+          "reichweite": 5,
+          "schaden": "5 (1W4 + 3) Wucht"
+        }
+      },
+      {
+        "name": "Felsen (Aufladung 6)",
+        "text": "*Fernkampfangriffswurf:* +5, Reichweite 25/50 ft. *Treffer:* 10 (2W6 + 3) Wuchtschaden.",
+        "angriff": {
+          "art": "fern",
+          "bonus": 5,
+          "fern": 25,
+          "fernMax": 50,
+          "schaden": "10 (2W6 + 3) Wucht"
+        }
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "baboon",
+    "name": "Pavian",
+    "en": "Baboon",
+    "typ": "tier",
+    "groessen": [
+      "klein"
+    ],
+    "tier": true,
+    "groesse": "Klein",
+    "kreaturtyp": "Tier",
+    "gesinnung": "ohne Gesinnung",
+    "rk": 12,
+    "rkText": "",
+    "tp": 3,
+    "tpFormel": "1W6",
+    "bewegung": "30 ft, Klettern 30 ft",
+    "initiative": 2,
+    "attribute": {
+      "st": 8,
+      "ge": 14,
+      "ko": 11,
+      "in": 4,
+      "we": 12,
+      "ch": 6
+    },
+    "rettungswuerfe": [],
+    "fertigkeiten": {},
+    "anfaelligkeiten": "",
+    "resistenzen": "",
+    "immunitaeten": "",
+    "zustandsimmunitaeten": "",
+    "sinne": "",
+    "sprachen": "keine",
+    "hg": "0",
+    "merkmale": [
+      {
+        "name": "Rudeltaktik",
+        "text": "Der Pavian hat Vorteil auf Angriffswürfe gegen eine Kreatur, wenn sich mindestens ein Verbündeter in 5 Fuß Entfernung zu ihr befindet und dieser Verbündete nicht den Zustand *Kampfunfähig* hat."
+      }
+    ],
+    "aktionen": [
+      {
+        "name": "Biss",
+        "text": "*Nahkampfangriffswurf:* +1, Reichweite 5 ft. *Treffer:* 1 (1W4 - 1) Stichschaden.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 1,
+          "reichweite": 5,
+          "schaden": "1 (1W4 - 1) Stich"
+        }
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "bat",
+    "name": "Fledermaus",
+    "en": "Bat",
+    "typ": "tier",
+    "groessen": [
+      "winzig"
+    ],
+    "tier": true,
+    "groesse": "Winzig",
+    "kreaturtyp": "Tier",
+    "gesinnung": "ohne Gesinnung",
+    "rk": 12,
+    "rkText": "",
+    "tp": 1,
+    "tpFormel": "1W4 - 1",
+    "bewegung": "5 ft, Fliegen 30 ft",
+    "initiative": 2,
+    "attribute": {
+      "st": 2,
+      "ge": 15,
+      "ko": 8,
+      "in": 2,
+      "we": 12,
+      "ch": 4
+    },
+    "rettungswuerfe": [],
+    "fertigkeiten": {},
+    "anfaelligkeiten": "",
+    "resistenzen": "",
+    "immunitaeten": "",
+    "zustandsimmunitaeten": "",
+    "sinne": "Blindsicht 60 ft",
+    "sprachen": "keine",
+    "hg": "0",
+    "merkmale": [],
+    "aktionen": [
+      {
+        "name": "Biss",
+        "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. *Treffer:* 1 Stichschaden.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 4,
+          "reichweite": 5,
+          "schaden": "1 Stich"
+        }
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "blood-hawk",
+    "name": "Blutfalke",
+    "en": "Blood Hawk",
+    "typ": "tier",
+    "groessen": [
+      "klein"
+    ],
+    "tier": true,
+    "groesse": "Klein",
+    "kreaturtyp": "Tier",
+    "gesinnung": "ohne Gesinnung",
+    "rk": 12,
+    "rkText": "",
+    "tp": 7,
+    "tpFormel": "2W6",
+    "bewegung": "10 ft, Fliegen 60 ft",
+    "initiative": 2,
+    "attribute": {
+      "st": 6,
+      "ge": 14,
+      "ko": 10,
+      "in": 3,
+      "we": 14,
+      "ch": 5
+    },
+    "rettungswuerfe": [],
+    "fertigkeiten": {
+      "wahrnehmung": 2
+    },
+    "anfaelligkeiten": "",
+    "resistenzen": "",
+    "immunitaeten": "",
+    "zustandsimmunitaeten": "",
+    "sinne": "",
+    "sprachen": "keine",
+    "hg": "1/8",
+    "merkmale": [
+      {
+        "name": "Rudeltaktik",
+        "text": "Der Falke hat Vorteil auf Angriffswürfe gegen eine Kreatur, wenn sich mindestens ein Verbündeter in 5 Fuß Entfernung zu ihr befindet und dieser Verbündete nicht den Zustand *Kampfunfähig* hat."
+      }
+    ],
+    "aktionen": [
+      {
+        "name": "Schnabel",
+        "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. *Treffer:* 4 (1W4 + 2) Stichschaden, oder 6 (1W8 + 2) Stichschaden, wenn das Ziel angeschlagen ist (höchstens halbe TP).",
+        "angriff": {
+          "art": "nah",
+          "bonus": 4,
+          "reichweite": 5,
+          "schaden": "4 (1W4 + 2) Stich, 6 (1W8 + 2) bei angeschlagenem Ziel"
+        }
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "brown-bear",
+    "name": "Braunbär",
+    "en": "Brown Bear",
+    "typ": "tier",
+    "groessen": [
+      "gross"
+    ],
+    "tier": true,
+    "groesse": "Groß",
+    "kreaturtyp": "Tier",
+    "gesinnung": "ohne Gesinnung",
+    "rk": 11,
+    "rkText": "",
+    "tp": 22,
+    "tpFormel": "3W10 + 6",
+    "bewegung": "40 ft, Klettern 30 ft",
+    "initiative": 1,
+    "attribute": {
+      "st": 17,
+      "ge": 12,
+      "ko": 15,
+      "in": 2,
+      "we": 13,
+      "ch": 7
+    },
+    "rettungswuerfe": [],
+    "fertigkeiten": {
+      "wahrnehmung": 1
+    },
+    "anfaelligkeiten": "",
+    "resistenzen": "",
+    "immunitaeten": "",
+    "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft",
+    "sprachen": "keine",
+    "hg": "1",
+    "merkmale": [],
+    "aktionen": [
+      {
+        "name": "Mehrfachangriff",
+        "text": "Der Bär führt einen Bissangriff und einen Klauenangriff aus."
+      },
+      {
+        "name": "Biss",
+        "text": "*Nahkampfangriffswurf:* +5, Reichweite 5 ft. *Treffer:* 7 (1W8 + 3) Stichschaden.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 5,
+          "reichweite": 5,
+          "schaden": "7 (1W8 + 3) Stich"
+        }
+      },
+      {
+        "name": "Klaue",
+        "text": "*Nahkampfangriffswurf:* +5, Reichweite 5 ft. *Treffer:* 5 (1W4 + 3) Hiebschaden. Ist das Ziel eine große oder kleinere Kreatur, erhält es den Zustand *Liegend*.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 5,
+          "reichweite": 5,
+          "schaden": "5 (1W4 + 3) Hieb"
+        }
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "cat",
+    "name": "Katze",
+    "en": "Cat",
+    "typ": "tier",
+    "groessen": [
+      "winzig"
+    ],
+    "tier": true,
+    "groesse": "Winzig",
+    "kreaturtyp": "Tier",
+    "gesinnung": "ohne Gesinnung",
+    "rk": 12,
+    "rkText": "",
+    "tp": 2,
+    "tpFormel": "1W4",
+    "bewegung": "40 ft, Klettern 40 ft",
+    "initiative": 2,
+    "attribute": {
+      "st": 3,
+      "ge": 15,
+      "ko": 10,
+      "in": 3,
+      "we": 12,
+      "ch": 7
+    },
+    "rettungswuerfe": [
+      "ge"
+    ],
+    "fertigkeiten": {
+      "wahrnehmung": 1,
+      "heimlichkeit": 1
+    },
+    "anfaelligkeiten": "",
+    "resistenzen": "",
+    "immunitaeten": "",
+    "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft",
+    "sprachen": "keine",
+    "hg": "0",
+    "merkmale": [
+      {
+        "name": "Springer",
+        "text": "Die Sprungweite der Katze richtet sich nach ihrer Geschicklichkeit statt nach ihrer Stärke."
+      }
+    ],
+    "aktionen": [
+      {
+        "name": "Kratzen",
+        "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. *Treffer:* 1 Hiebschaden.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 4,
+          "reichweite": 5,
+          "schaden": "1 Hieb"
+        }
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "crab",
+    "name": "Krabbe",
+    "en": "Crab",
+    "typ": "tier",
+    "groessen": [
+      "winzig"
+    ],
+    "tier": true,
+    "groesse": "Winzig",
+    "kreaturtyp": "Tier",
+    "gesinnung": "ohne Gesinnung",
+    "rk": 11,
+    "rkText": "",
+    "tp": 3,
+    "tpFormel": "1W4 + 1",
+    "bewegung": "20 ft, Schwimmen 20 ft",
+    "initiative": 0,
+    "attribute": {
+      "st": 6,
+      "ge": 11,
+      "ko": 12,
+      "in": 1,
+      "we": 8,
+      "ch": 2
+    },
+    "rettungswuerfe": [],
+    "fertigkeiten": {
+      "heimlichkeit": 1
+    },
+    "anfaelligkeiten": "",
+    "resistenzen": "",
+    "immunitaeten": "",
+    "zustandsimmunitaeten": "",
+    "sinne": "Blindsicht 30 ft",
+    "sprachen": "keine",
+    "hg": "0",
+    "merkmale": [
+      {
+        "name": "Amphibisch",
+        "text": "Die Krabbe kann Luft und Wasser atmen."
+      }
+    ],
+    "aktionen": [
+      {
+        "name": "Schere",
+        "text": "*Nahkampfangriffswurf:* +2, Reichweite 5 ft. *Treffer:* 1 Wuchtschaden.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 2,
+          "reichweite": 5,
+          "schaden": "1 Wucht"
+        }
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "deer",
+    "name": "Hirsch",
+    "en": "Deer",
+    "typ": "tier",
+    "groessen": [
+      "mittelgross"
+    ],
+    "tier": true,
+    "groesse": "Mittelgroß",
+    "kreaturtyp": "Tier",
+    "gesinnung": "ohne Gesinnung",
+    "rk": 13,
+    "rkText": "",
+    "tp": 4,
+    "tpFormel": "1W8",
+    "bewegung": "50 ft",
+    "initiative": 3,
+    "attribute": {
+      "st": 11,
+      "ge": 16,
+      "ko": 11,
+      "in": 2,
+      "we": 14,
+      "ch": 5
+    },
+    "rettungswuerfe": [],
+    "fertigkeiten": {
+      "wahrnehmung": 1
+    },
+    "anfaelligkeiten": "",
+    "resistenzen": "",
+    "immunitaeten": "",
+    "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft",
+    "sprachen": "keine",
+    "hg": "0",
+    "merkmale": [
+      {
+        "name": "Flink",
+        "text": "Der Hirsch löst keinen Gelegenheitsangriff aus, wenn er sich aus der Reichweite eines Feindes bewegt."
+      }
+    ],
+    "aktionen": [
+      {
+        "name": "Rammen",
+        "text": "*Nahkampfangriffswurf:* +2, Reichweite 5 ft. *Treffer:* 2 (1W4) Wuchtschaden.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 2,
+          "reichweite": 5,
+          "schaden": "2 (1W4) Wucht"
+        }
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "draft-horse",
+    "name": "Zugpferd",
+    "en": "Draft Horse",
+    "typ": "tier",
+    "groessen": [
+      "gross"
+    ],
+    "tier": true,
+    "groesse": "Groß",
+    "kreaturtyp": "Tier",
+    "gesinnung": "ohne Gesinnung",
+    "rk": 10,
+    "rkText": "",
+    "tp": 15,
+    "tpFormel": "2W10 + 4",
+    "bewegung": "40 ft",
+    "initiative": 0,
+    "attribute": {
+      "st": 18,
+      "ge": 10,
+      "ko": 15,
+      "in": 2,
+      "we": 11,
+      "ch": 7
+    },
+    "rettungswuerfe": [],
+    "fertigkeiten": {},
+    "anfaelligkeiten": "",
+    "resistenzen": "",
+    "immunitaeten": "",
+    "zustandsimmunitaeten": "",
+    "sinne": "",
+    "sprachen": "keine",
+    "hg": "1/4",
+    "merkmale": [],
+    "aktionen": [
+      {
+        "name": "Hufe",
+        "text": "*Nahkampfangriffswurf:* +6, Reichweite 5 ft. *Treffer:* 6 (1W4 + 4) Wuchtschaden.",
+        "angriff": {
+          "art": "nah",
+          "bonus": 6,
+          "reichweite": 5,
+          "schaden": "6 (1W4 + 4) Wucht"
+        }
+      }
+    ],
+    "bonusaktionen": [],
+    "reaktionen": [],
+    "legendaer": [],
+    "text": ""
+  }
+]

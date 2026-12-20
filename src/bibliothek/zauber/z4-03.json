@@ -1,0 +1,363 @@
+[
+  {
+    "id": "hold-monster",
+    "name": "Monster festhalten",
+    "en": "Hold Monster",
+    "grad": 5,
+    "schule": "verzauberung",
+    "klassen": [
+      "barde",
+      "zauberer",
+      "hexenmeister",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 90
+    },
+    "zielArt": "kreatur",
+    "ziele": 1,
+    "rettungswurf": "we",
+    "skalierung": {
+      "art": "grad",
+      "ziele": 1,
+      "text": "Du kannst je Grad des Zauberplatzes über 5 eine zusätzliche Kreatur als Ziel wählen."
+    },
+    "konzentration": true,
+    "dauer": "bis zu 1 Minute",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "ein gerades Stück Eisen"
+    },
+    "text": "Wähle eine Kreatur, die du in Reichweite sehen kannst. Das Ziel muss einen Weisheitsrettungswurf bestehen, sonst hat es für die Wirkungsdauer den Zustand *Gelähmt*. Am Ende jedes seiner Züge wiederholt das Ziel den Rettungswurf; bei einem Erfolg endet der Zauber für es.\n\n**Mit einem höheren Zauberplatz:** Du kannst je Grad des Zauberplatzes über 5 eine zusätzliche Kreatur als Ziel wählen."
+  },
+  {
+    "id": "hold-person",
+    "name": "Person festhalten",
+    "en": "Hold Person",
+    "grad": 2,
+    "schule": "verzauberung",
+    "klassen": [
+      "barde",
+      "kleriker",
+      "druide",
+      "zauberer",
+      "hexenmeister",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 60
+    },
+    "zielArt": "kreatur",
+    "ziele": 1,
+    "rettungswurf": "we",
+    "skalierung": {
+      "art": "grad",
+      "ziele": 1,
+      "text": "Du kannst je Grad des Zauberplatzes über 2 einen zusätzlichen Humanoiden als Ziel wählen."
+    },
+    "konzentration": true,
+    "dauer": "bis zu 1 Minute",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "ein gerades Stück Eisen"
+    },
+    "text": "Wähle einen Humanoiden, den du in Reichweite sehen kannst. Das Ziel muss einen Weisheitsrettungswurf bestehen, sonst hat es für die Wirkungsdauer den Zustand *Gelähmt*. Am Ende jedes seiner Züge wiederholt das Ziel den Rettungswurf; bei einem Erfolg endet der Zauber für es.\n\n**Mit einem höheren Zauberplatz:** Du kannst je Grad des Zauberplatzes über 2 einen zusätzlichen Humanoiden als Ziel wählen."
+  },
+  {
+    "id": "holy-aura",
+    "name": "Heilige Aura",
+    "en": "Holy Aura",
+    "grad": 8,
+    "schule": "bannmagie",
+    "klassen": [
+      "kleriker"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "selbst"
+    },
+    "flaeche": {
+      "form": "ausstrahlung",
+      "groesse": 30,
+      "ursprung": "selbst"
+    },
+    "zielArt": "selbst",
+    "rettungswurf": "ko",
+    "konzentration": true,
+    "dauer": "bis zu 1 Minute",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "ein Reliquiar im Wert von mindestens 1.000 GM",
+      "kosten": 1000
+    },
+    "text": "Für die Wirkungsdauer strahlst du eine Aura in einer 30-Fuß-Ausstrahlung aus. Solange sie sich in der Aura befinden, haben Kreaturen deiner Wahl Vorteil bei allen Rettungswürfen, und andere Kreaturen haben Nachteil bei Angriffswürfen gegen sie. Trifft außerdem ein Unhold oder Untoter eine betroffene Kreatur mit einem Nahkampf-Angriffswurf, muss der Angreifer einen Konstitutionsrettungswurf bestehen, sonst hat er bis zum Ende seines nächsten Zuges den Zustand *Blind*."
+  },
+  {
+    "id": "hunters-mark",
+    "name": "Mal des Jägers",
+    "en": "Hunter's Mark",
+    "grad": 1,
+    "schule": "erkenntnis",
+    "klassen": [
+      "waldlaeufer"
+    ],
+    "ritual": false,
+    "zeit": "Bonusaktion",
+    "zeitArt": "bonusaktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 90
+    },
+    "zielArt": "kreatur",
+    "ziele": 1,
+    "schaden": [
+      {
+        "wuerfel": "1W6",
+        "art": "energie"
+      }
+    ],
+    "skalierung": {
+      "art": "grad",
+      "text": "Deine Konzentration kann länger halten: mit einem Zauberplatz des 3. oder 4. Grades bis zu 8 Stunden, ab dem 5. Grad bis zu 24 Stunden."
+    },
+    "konzentration": true,
+    "dauer": "bis zu 1 Stunde",
+    "komponenten": {
+      "v": true,
+      "g": false
+    },
+    "text": "Du markierst magisch eine Kreatur in Reichweite, die du sehen kannst, als deine Beute. Bis zum Ende des Zaubers verursachst du bei dem Ziel zusätzlich 1W6 Energieschaden, sooft du es mit einem Angriffswurf triffst. Außerdem hast du Vorteil bei jedem Weisheitswurf (Wahrnehmung oder Überlebenskunst), den du ablegst, um es aufzuspüren.\n\nFällt das Ziel auf 0 Trefferpunkte, bevor der Zauber endet, kannst du eine Bonusaktion aufwenden, um das Mal auf eine neue Kreatur in Reichweite zu übertragen, die du sehen kannst.\n\n**Mit einem höheren Zauberplatz:** Deine Konzentration kann länger halten: mit einem Zauberplatz des 3. oder 4. Grades bis zu 8 Stunden, ab dem 5. Grad bis zu 24 Stunden."
+  },
+  {
+    "id": "hypnotic-pattern",
+    "name": "Hypnotisches Muster",
+    "en": "Hypnotic Pattern",
+    "grad": 3,
+    "schule": "illusion",
+    "klassen": [
+      "barde",
+      "zauberer",
+      "hexenmeister",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 120
+    },
+    "flaeche": {
+      "form": "wuerfel",
+      "groesse": 30,
+      "ursprung": "punkt"
+    },
+    "zielArt": "punkt",
+    "rettungswurf": "we",
+    "konzentration": true,
+    "dauer": "bis zu 1 Minute",
+    "komponenten": {
+      "v": false,
+      "g": true,
+      "m": "eine Prise Konfetti"
+    },
+    "text": "Du erzeugst in einem 30-Fuß-Würfel in Reichweite ein verschlungenes Muster aus Farben. Es erscheint für einen Moment und verschwindet wieder. Jede Kreatur im Bereich, die das Muster sehen kann, muss einen Weisheitsrettungswurf bestehen, sonst hat sie für die Wirkungsdauer den Zustand *Bezaubert*. Solange sie bezaubert ist, hat die Kreatur den Zustand *Kampfunfähig* und Bewegungsrate 0.\n\nDer Zauber endet für eine betroffene Kreatur, wenn sie Schaden erleidet oder wenn jemand anderes eine Aktion aufwendet, um sie aus ihrer Benommenheit zu rütteln."
+  },
+  {
+    "id": "ice-knife",
+    "name": "Eismesser",
+    "en": "Ice Knife",
+    "grad": 1,
+    "schule": "beschwoerung",
+    "klassen": [
+      "druide",
+      "zauberer",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 60
+    },
+    "zielArt": "kreatur",
+    "ziele": 1,
+    "angriff": "fern",
+    "rettungswurf": "ge",
+    "schaden": [
+      {
+        "wuerfel": "1W10",
+        "art": "stich"
+      },
+      {
+        "wuerfel": "2W6",
+        "art": "kaelte"
+      }
+    ],
+    "skalierung": {
+      "art": "grad",
+      "wuerfel": "1W6",
+      "text": "Der Kälteschaden steigt um 1W6 je Grad des Zauberplatzes über 1."
+    },
+    "konzentration": false,
+    "dauer": "Sofort",
+    "komponenten": {
+      "v": false,
+      "g": true,
+      "m": "ein Tropfen Wasser oder ein Stück Eis"
+    },
+    "text": "Du erschaffst einen Eissplitter und schleuderst ihn auf eine Kreatur in Reichweite. Führe einen Fernkampf-Zauberangriff gegen das Ziel aus. Bei einem Treffer erleidet es 1W10 Stichschaden. Ob Treffer oder Fehlschlag, der Splitter explodiert anschließend: Das Ziel und jede Kreatur innerhalb von 5 Fuß um es müssen einen Geschicklichkeitsrettungswurf bestehen, sonst erleiden sie 2W6 Kälteschaden.\n\n**Mit einem höheren Zauberplatz:** Der Kälteschaden steigt um 1W6 je Grad des Zauberplatzes über 1."
+  },
+  {
+    "id": "ice-storm",
+    "name": "Eissturm",
+    "en": "Ice Storm",
+    "grad": 4,
+    "schule": "hervorrufung",
+    "klassen": [
+      "druide",
+      "zauberer",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 300
+    },
+    "flaeche": {
+      "form": "zylinder",
+      "groesse": 20,
+      "hoehe": 40,
+      "ursprung": "punkt"
+    },
+    "zielArt": "punkt",
+    "rettungswurf": "ge",
+    "schaden": [
+      {
+        "wuerfel": "2W10",
+        "art": "wucht"
+      },
+      {
+        "wuerfel": "4W6",
+        "art": "kaelte"
+      }
+    ],
+    "skalierung": {
+      "art": "grad",
+      "wuerfel": "1W10",
+      "text": "Der Wuchtschaden steigt um 1W10 je Grad des Zauberplatzes über 4."
+    },
+    "konzentration": false,
+    "dauer": "Sofort",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "ein Fäustling"
+    },
+    "text": "Hagel geht in einem Zylinder mit 20 Fuß Radius und 40 Fuß Höhe nieder, der um einen Punkt in Reichweite zentriert ist. Jede Kreatur im Zylinder legt einen Geschicklichkeitsrettungswurf ab. Bei einem Fehlschlag erleidet sie 2W10 Wuchtschaden und 4W6 Kälteschaden, bei einem Erfolg die Hälfte.\n\nDie Hagelkörner machen den Boden im Zylinder bis zum Ende deines nächsten Zuges zu schwierigem Gelände.\n\n**Mit einem höheren Zauberplatz:** Der Wuchtschaden steigt um 1W10 je Grad des Zauberplatzes über 4."
+  },
+  {
+    "id": "identify",
+    "name": "Identifizieren",
+    "en": "Identify",
+    "grad": 1,
+    "schule": "erkenntnis",
+    "klassen": [
+      "barde",
+      "magier"
+    ],
+    "ritual": true,
+    "zeit": "1 Minute",
+    "zeitArt": "laenger",
+    "reichweite": {
+      "art": "beruehrung"
+    },
+    "zielArt": "kreatur-oder-gegenstand",
+    "ziele": 1,
+    "konzentration": false,
+    "dauer": "Sofort",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "eine Perle im Wert von mindestens 100 GM",
+      "kosten": 100
+    },
+    "text": "Du berührst während des gesamten Wirkens einen Gegenstand. Ist er ein magischer Gegenstand oder sonst ein magisches Objekt, erfährst du seine Eigenschaften und wie man sie einsetzt, ob er Einstimmung erfordert und wie viele Ladungen er gegebenenfalls hat. Du erfährst, ob laufende Zauber auf den Gegenstand wirken und welche. Wurde er durch einen Zauber erschaffen, erfährst du dessen Namen.\n\nBerührst du stattdessen während des Wirkens eine Kreatur, erfährst du, welche laufenden Zauber gegebenenfalls gerade auf sie wirken."
+  },
+  {
+    "id": "illusory-script",
+    "name": "Illusionsschrift",
+    "en": "Illusory Script",
+    "grad": 1,
+    "schule": "illusion",
+    "klassen": [
+      "barde",
+      "hexenmeister",
+      "magier"
+    ],
+    "ritual": true,
+    "zeit": "1 Minute",
+    "zeitArt": "laenger",
+    "reichweite": {
+      "art": "beruehrung"
+    },
+    "zielArt": "gegenstand",
+    "ziele": 1,
+    "konzentration": false,
+    "dauer": "10 Tage",
+    "komponenten": {
+      "v": false,
+      "g": true,
+      "m": "Tinte im Wert von mindestens 10 GM, die der Zauber verbraucht",
+      "kosten": 10,
+      "verbraucht": true
+    },
+    "text": "Du schreibst auf Pergament, Papier oder ein anderes geeignetes Material und versiehst die Schrift mit einer Illusion, die für die Wirkungsdauer anhält. Für dich und alle Kreaturen, die du beim Wirken bestimmst, sieht die Schrift normal aus, wirkt wie in deiner Handschrift verfasst und vermittelt genau den Sinn, den du beim Schreiben beabsichtigt hast. Für alle anderen erscheint sie wie in einer unbekannten oder magischen Schrift verfasst und ist unlesbar. Alternativ kann die Illusion Bedeutung, Handschrift und Sprache des Textes verändern, wobei es eine Sprache sein muss, die du beherrschst.\n\nWird der Zauber gebannt, verschwinden die ursprüngliche Schrift und die Illusion.\n\nEine Kreatur mit Wahrsicht kann die verborgene Botschaft lesen."
+  },
+  {
+    "id": "imprisonment",
+    "name": "Einkerkerung",
+    "en": "Imprisonment",
+    "grad": 9,
+    "schule": "bannmagie",
+    "klassen": [
+      "hexenmeister",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "1 Minute",
+    "zeitArt": "laenger",
+    "reichweite": {
+      "art": "ft",
+      "ft": 30
+    },
+    "zielArt": "kreatur",
+    "ziele": 1,
+    "rettungswurf": "we",
+    "konzentration": false,
+    "dauer": "bis gebannt",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "eine Statuette des Ziels im Wert von mindestens 5.000 GM",
+      "kosten": 5000
+    },
+    "text": "Du erschaffst eine magische Fessel, die eine Kreatur festhält, die du in Reichweite sehen kannst. Das Ziel muss einen Weisheitsrettungswurf ablegen. Bei einem Erfolg bleibt es unbeeinflusst und ist die nächsten 24 Stunden gegen diesen Zauber immun. Bei einem Fehlschlag wird es eingekerkert. Solange es eingekerkert ist, muss das Ziel weder atmen noch essen oder trinken, und es altert nicht. Erkenntniszauber können das eingekerkerte Ziel weder aufspüren noch wahrnehmen, und es kann sich nicht teleportieren.\n\nBis zum Ende des Zaubers unterliegt das Ziel außerdem einem der folgenden Effekte deiner Wahl:\n\n- **Begraben.** Das Ziel wird unter der Erde in einer hohlen Kugel aus magischer Energie eingeschlossen, die gerade groß genug für es ist. Nichts kann in die Kugel hinein oder aus ihr heraus.\n- **Ketten.** Fest im Boden verankerte Ketten halten das Ziel an Ort und Stelle. Das Ziel hat den Zustand *Festgesetzt* und kann auf keine Weise bewegt werden.\n- **Umhegtes Gefängnis.** Das Ziel ist in einer Halbebene gefangen, die gegen Teleportation und Reisen zwischen den Ebenen geschützt ist. Du bestimmst, ob die Halbebene ein Labyrinth, ein Käfig, ein Turm oder Ähnliches ist.\n- **Winzige Haft.** Das Ziel wird 1 Zoll groß und in einem unzerstörbaren Edelstein oder einem ähnlichen Objekt gefangen. Licht dringt durch den Stein (das Ziel kann hinaussehen, andere hineinsehen), sonst aber kann nichts auf irgendeine Weise hindurch.\n- **Schlummer.** Das Ziel hat den Zustand *Bewusstlos* und kann nicht geweckt werden.\n\n**Den Zauber beenden.** Lege beim Wirken einen Auslöser fest, der den Zauber beendet. Der Auslöser kann so einfach oder so aufwendig sein, wie du willst, doch die Spielleitung muss zustimmen, dass er mit hoher Wahrscheinlichkeit innerhalb des nächsten Jahrzehnts eintritt. Er muss eine beobachtbare Handlung sein, etwa dass jemand im Tempel deines Gottes ein bestimmtes Opfer darbringt, deine große Liebe rettet oder ein bestimmtes Monster besiegt.\n\n*Magie bannen* kann den Zauber nur beenden, wenn es mit einem Zauberplatz des 9. Grades gewirkt wird und entweder das Gefängnis oder die zu seiner Erschaffung verwendete Komponente zum Ziel hat."
+  }
+]

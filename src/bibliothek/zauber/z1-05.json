@@ -1,0 +1,124 @@
+[
+  {
+    "id": "chain-lightning", "name": "Kettenblitz", "en": "Chain Lightning",
+    "grad": 6, "schule": "hervorrufung", "klassen": ["zauberer", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 150 },
+    "ziele": 4, "zielArt": "kreatur-oder-gegenstand", "rettungswurf": "ge",
+    "schaden": [{ "wuerfel": "10W8", "art": "blitz" }],
+    "skalierung": { "art": "grad", "ziele": 1, "text": "Je Grad des Zauberplatzes über 6 springt ein weiterer Blitz vom ersten Ziel auf ein anderes Ziel." },
+    "konzentration": false, "dauer": "Sofort",
+    "komponenten": { "v": true, "g": true, "m": "drei Silbernadeln" },
+    "text": "Du schleuderst einen Blitz auf ein Ziel in Reichweite, das du sehen kannst. Von diesem Ziel springen dann drei Blitze auf bis zu drei weitere Ziele deiner Wahl über, die jeweils höchstens 30 Fuß vom ersten Ziel entfernt sein müssen. Ein Ziel kann eine Kreatur oder ein Gegenstand sein und darf nur von einem der Blitze anvisiert werden.\n\nJedes Ziel legt einen Geschicklichkeitsrettungswurf ab und erleidet bei einem Fehlschlag 10W8 Blitzschaden, bei einem Erfolg die Hälfte.\n\n**Mit einem höheren Zauberplatz:** Je Grad des Zauberplatzes über 6 springt ein weiterer Blitz vom ersten Ziel auf ein anderes Ziel."
+  },
+  {
+    "id": "charm-monster", "name": "Monster bezaubern", "en": "Charm Monster",
+    "grad": 4, "schule": "verzauberung", "klassen": ["barde", "druide", "zauberer", "hexenmeister", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 30 },
+    "ziele": 1, "zielArt": "kreatur", "rettungswurf": "we",
+    "skalierung": { "art": "grad", "ziele": 1, "text": "Du kannst je Grad des Zauberplatzes über 4 eine weitere Kreatur als Ziel wählen." },
+    "konzentration": false, "dauer": "1 Stunde",
+    "komponenten": { "v": true, "g": true },
+    "text": "Eine Kreatur in Reichweite, die du sehen kannst, legt einen Weisheitsrettungswurf ab, und zwar mit Vorteil, wenn du oder deine Verbündeten gegen sie kämpfen. Bei einem Fehlschlag hat das Ziel den Zustand *Bezaubert*, bis der Zauber endet oder du oder deine Verbündeten ihm Schaden zufügen. Die bezauberte Kreatur ist dir freundlich gesinnt. Endet der Zauber, weiß das Ziel, dass du es bezaubert hattest.\n\n**Mit einem höheren Zauberplatz:** Du kannst je Grad des Zauberplatzes über 4 eine weitere Kreatur als Ziel wählen."
+  },
+  {
+    "id": "charm-person", "name": "Person bezaubern", "en": "Charm Person",
+    "grad": 1, "schule": "verzauberung", "klassen": ["barde", "druide", "zauberer", "hexenmeister", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 30 },
+    "ziele": 1, "zielArt": "kreatur", "rettungswurf": "we",
+    "skalierung": { "art": "grad", "ziele": 1, "text": "Du kannst je Grad des Zauberplatzes über 1 eine weitere Kreatur als Ziel wählen." },
+    "konzentration": false, "dauer": "1 Stunde",
+    "komponenten": { "v": true, "g": true },
+    "text": "Ein Humanoider in Reichweite, den du sehen kannst, legt einen Weisheitsrettungswurf ab, und zwar mit Vorteil, wenn du oder deine Verbündeten gegen ihn kämpfen. Bei einem Fehlschlag hat das Ziel den Zustand *Bezaubert*, bis der Zauber endet oder du oder deine Verbündeten ihm Schaden zufügen. Die bezauberte Kreatur ist dir freundlich gesinnt. Endet der Zauber, weiß das Ziel, dass du es bezaubert hattest.\n\n**Mit einem höheren Zauberplatz:** Du kannst je Grad des Zauberplatzes über 1 eine weitere Kreatur als Ziel wählen."
+  },
+  {
+    "id": "chill-touch", "name": "Eisige Berührung", "en": "Chill Touch",
+    "grad": 0, "schule": "nekromantie", "klassen": ["zauberer", "hexenmeister", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "beruehrung" },
+    "ziele": 1, "zielArt": "kreatur", "angriff": "nah",
+    "schaden": [{ "wuerfel": "1W10", "art": "nekrotisch" }],
+    "skalierung": { "art": "stufe", "wuerfel": "1W10", "text": "Der Schaden steigt um 1W10, sobald du die Stufen 5 (2W10), 11 (3W10) und 17 (4W10) erreichst." },
+    "konzentration": false, "dauer": "Sofort",
+    "komponenten": { "v": true, "g": true },
+    "text": "Du lenkst die Kälte des Grabes und führst einen Nahkampf-Zauberangriff gegen ein Ziel in Reichweite deiner Berührung aus. Bei einem Treffer erleidet das Ziel 1W10 nekrotischen Schaden und kann bis zum Ende deines nächsten Zuges keine Trefferpunkte zurückerhalten.\n\n**Zaubertrick-Verbesserung:** Der Schaden steigt um 1W10, sobald du die Stufen 5 (2W10), 11 (3W10) und 17 (4W10) erreichst."
+  },
+  {
+    "id": "chromatic-orb", "name": "Chromatische Kugel", "en": "Chromatic Orb",
+    "grad": 1, "schule": "hervorrufung", "klassen": ["zauberer", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 90 },
+    "ziele": 1, "zielArt": "kreatur", "angriff": "fern",
+    "schaden": [
+      { "wuerfel": "3W8", "art": "saeure" },
+      { "wuerfel": "3W8", "art": "kaelte" },
+      { "wuerfel": "3W8", "art": "feuer" },
+      { "wuerfel": "3W8", "art": "blitz" },
+      { "wuerfel": "3W8", "art": "gift" },
+      { "wuerfel": "3W8", "art": "schall" }
+    ],
+    "skalierung": { "art": "grad", "wuerfel": "1W8", "text": "Der Schaden steigt um 1W8 je Grad des Zauberplatzes über 1. Die Kugel kann höchstens so oft überspringen, wie der Grad des eingesetzten Zauberplatzes beträgt, und eine Kreatur kann pro Wirken nur einmal Ziel sein." },
+    "konzentration": false, "dauer": "Sofort",
+    "komponenten": { "v": true, "g": true, "m": "ein Diamant im Wert von mindestens 50 GM", "kosten": 50 },
+    "text": "Du schleuderst eine Kugel aus Energie auf ein Ziel in Reichweite. Wähle Säure, Kälte, Feuer, Blitz, Gift oder Schall als Art der Kugel und führe dann einen Fernkampf-Zauberangriff gegen das Ziel aus. Bei einem Treffer erleidet das Ziel 3W8 Schaden der gewählten Art.\n\nWürfelst du bei zwei oder mehr der W8 dieselbe Zahl, springt die Kugel auf ein anderes Ziel deiner Wahl im Umkreis von 30 Fuß um das erste Ziel über. Führe einen Angriffswurf gegen das neue Ziel aus und würfle den Schaden neu. Die Kugel kann nicht erneut überspringen, es sei denn, du wirkst den Zauber mit einem Zauberplatz des 2. Grades oder höher.\n\n**Mit einem höheren Zauberplatz:** Der Schaden steigt um 1W8 je Grad des Zauberplatzes über 1. Die Kugel kann höchstens so oft überspringen, wie der Grad des eingesetzten Zauberplatzes beträgt, und eine Kreatur kann pro Wirken nur einmal Ziel sein."
+  },
+  {
+    "id": "circle-of-death", "name": "Todeskreis", "en": "Circle of Death",
+    "grad": 6, "schule": "nekromantie", "klassen": ["zauberer", "hexenmeister", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 150 },
+    "flaeche": { "form": "kugel", "groesse": 60, "ursprung": "punkt" },
+    "zielArt": "punkt", "rettungswurf": "ko",
+    "schaden": [{ "wuerfel": "8W8", "art": "nekrotisch" }],
+    "skalierung": { "art": "grad", "wuerfel": "2W8", "text": "Der Schaden steigt um 2W8 je Grad des Zauberplatzes über 6." },
+    "konzentration": false, "dauer": "Sofort",
+    "komponenten": { "v": true, "g": true, "m": "das Pulver einer zerstoßenen schwarzen Perle im Wert von mindestens 500 GM", "kosten": 500 },
+    "text": "Negative Energie breitet sich in einer Kugel mit 60 Fuß Radius um einen Punkt deiner Wahl in Reichweite aus. Jede Kreatur in diesem Bereich legt einen Konstitutionsrettungswurf ab und erleidet bei einem Fehlschlag 8W8 nekrotischen Schaden, bei einem Erfolg die Hälfte.\n\n**Mit einem höheren Zauberplatz:** Der Schaden steigt um 2W8 je Grad des Zauberplatzes über 6."
+  },
+  {
+    "id": "clairvoyance", "name": "Hellsehen", "en": "Clairvoyance",
+    "grad": 3, "schule": "erkenntnis", "klassen": ["barde", "kleriker", "zauberer", "magier"], "ritual": false,
+    "zeit": "10 Minuten", "zeitArt": "laenger",
+    "reichweite": { "art": "meilen", "meilen": 1 },
+    "zielArt": "punkt",
+    "konzentration": true, "dauer": "bis zu 10 Minuten",
+    "komponenten": { "v": true, "g": true, "m": "ein Fokus im Wert von mindestens 100 GM, entweder ein juwelenbesetztes Horn zum Hören oder ein Glasauge zum Sehen", "kosten": 100 },
+    "text": "Du erschaffst in Reichweite einen unsichtbaren Sensor an einem Ort, der dir vertraut ist (den du schon besucht oder gesehen hast), oder an einem offensichtlichen Ort, der dir unbekannt ist (etwa hinter einer Tür, um eine Ecke oder in einem Hain). Der körperlose, unverwundbare Sensor bleibt für die Wirkungsdauer an Ort und Stelle.\n\nBeim Wirken wählst du Sehen oder Hören. Du kannst den gewählten Sinn durch den Sensor nutzen, als befändest du dich an seiner Stelle. Als Bonusaktion kannst du zwischen Sehen und Hören wechseln.\n\nEine Kreatur, die den Sensor sieht (etwa eine, die von *Unsichtbares sehen* oder Wahrsicht profitiert), erblickt eine leuchtende Kugel von der Größe deiner Faust."
+  },
+  {
+    "id": "clone", "name": "Klon", "en": "Clone",
+    "grad": 8, "schule": "nekromantie", "klassen": ["magier"], "ritual": false,
+    "zeit": "1 Stunde", "zeitArt": "laenger",
+    "reichweite": { "art": "beruehrung" },
+    "ziele": 1, "zielArt": "kreatur",
+    "konzentration": false, "dauer": "Sofort",
+    "komponenten": { "v": true, "g": true, "m": "ein Diamant im Wert von mindestens 1.000 GM, den der Zauber verbraucht, und ein verschließbares Gefäß im Wert von mindestens 2.000 GM, groß genug für die zu klonende Kreatur", "kosten": 3000 },
+    "text": "Du berührst eine Kreatur oder mindestens 1 Kubikzoll ihres Fleisches. In dem Gefäß, das du beim Wirken verwendest, bildet sich ein lebloses Duplikat dieser Kreatur, das nach 120 Tagen ausgewachsen ist; du entscheidest, ob der fertige Klon so alt ist wie die Kreatur oder jünger. Der Klon bleibt leblos und hält unbegrenzt, solange sein Gefäß ungestört bleibt.\n\nStirbt die ursprüngliche Kreatur, nachdem der Klon fertig geformt ist, wechselt ihre Seele in den Klon, sofern sie frei und bereit zur Rückkehr ist. Der Klon ist körperlich identisch mit dem Original und hat dieselbe Persönlichkeit, dieselben Erinnerungen und Fähigkeiten, aber keine Ausrüstung des Originals. Die etwaigen sterblichen Überreste des Originals werden leblos und können nicht wiederbelebt werden, da die Seele anderswo ist."
+  },
+  {
+    "id": "cloudkill", "name": "Todeswolke", "en": "Cloudkill",
+    "grad": 5, "schule": "beschwoerung", "klassen": ["zauberer", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 120 },
+    "flaeche": { "form": "kugel", "groesse": 20, "ursprung": "punkt" },
+    "zielArt": "punkt", "rettungswurf": "ko",
+    "schaden": [{ "wuerfel": "5W8", "art": "gift" }],
+    "skalierung": { "art": "grad", "wuerfel": "1W8", "text": "Der Schaden steigt um 1W8 je Grad des Zauberplatzes über 5." },
+    "konzentration": true, "dauer": "bis zu 10 Minuten",
+    "komponenten": { "v": true, "g": true },
+    "text": "Du erschaffst eine Kugel aus gelbgrünem Nebel mit 20 Fuß Radius um einen Punkt in Reichweite. Der Nebel hält für die Wirkungsdauer an oder bis starker Wind (etwa der von *Windstoß*) ihn zerstreut, was den Zauber beendet. Sein Bereich ist stark verschleiert.\n\nJede Kreatur in der Kugel legt einen Konstitutionsrettungswurf ab und erleidet bei einem Fehlschlag 5W8 Giftschaden, bei einem Erfolg die Hälfte. Eine Kreatur muss diesen Wurf auch ablegen, wenn sich die Kugel in ihr Feld bewegt oder wenn sie die Kugel betritt oder ihren Zug darin beendet. Eine Kreatur legt diesen Wurf nur einmal pro Zug ab.\n\nDie Kugel bewegt sich zu Beginn jedes deiner Züge 10 Fuß von dir weg.\n\n**Mit einem höheren Zauberplatz:** Der Schaden steigt um 1W8 je Grad des Zauberplatzes über 5."
+  },
+  {
+    "id": "color-spray", "name": "Farbstrahl", "en": "Color Spray",
+    "grad": 1, "schule": "illusion", "klassen": ["barde", "zauberer", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "selbst" },
+    "flaeche": { "form": "kegel", "groesse": 15, "ursprung": "selbst" },
+    "rettungswurf": "ko",
+    "konzentration": false, "dauer": "Sofort",
+    "komponenten": { "v": true, "g": true, "m": "eine Prise bunter Sand" },
+    "text": "Du schleuderst ein blendendes Feuerwerk aus blitzendem, buntem Licht. Jede Kreatur in einem 15-Fuß-Kegel, der von dir ausgeht, muss einen Konstitutionsrettungswurf bestehen, sonst hat sie bis zum Ende deines nächsten Zuges den Zustand *Blind*."
+  }
+]

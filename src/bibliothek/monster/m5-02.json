@@ -1,0 +1,229 @@
+[
+  {
+    "id": "chuul", "name": "Chuul", "en": "Chuul",
+    "typ": "aberration", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Aberration", "gesinnung": "chaotisch böse",
+    "rk": 16, "rkText": "", "tp": 76, "tpFormel": "9W10 + 27", "bewegung": "30 ft, Schwimmen 30 ft", "initiative": 0,
+    "attribute": { "st": 19, "ge": 10, "ko": 16, "in": 5, "we": 11, "ch": 5 },
+    "rettungswuerfe": [], "fertigkeiten": { "wahrnehmung": 2 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "Gift", "zustandsimmunitaeten": "vergiftet",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "versteht Tiefensprache, kann aber nicht sprechen", "hg": "4",
+    "merkmale": [
+      { "name": "Amphibisch", "text": "Der Chuul kann Luft und Wasser atmen." },
+      { "name": "Magie spüren", "text": "Der Chuul nimmt Magie im Umkreis von 120 Fuß um sich wahr. Das Merkmal funktioniert ansonsten wie der Zauber *Magie entdecken*, ist selbst aber nicht magisch." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Chuul führt zwei Angriffe mit Schere aus und setzt Lähmende Tentakel ein." },
+      { "name": "Schere", "text": "*Nahkampfangriffswurf:* +6, Reichweite 10 ft. *Treffer:* 9 (1W10 + 4) Wuchtschaden. Ist das Ziel eine große oder kleinere Kreatur, hat es den Zustand *Gepackt* (Befreiungs-SG 14), und zwar von einer von zwei Scheren.",
+        "angriff": { "art": "nah", "bonus": 6, "reichweite": 10, "schaden": "9 (1W10 + 4) Wucht" } },
+      { "name": "Lähmende Tentakel", "text": "*Konstitutionsrettungswurf:* SG 13, eine Kreatur, die vom Chuul gepackt wird. *Fehlschlag:* Das Ziel hat den Zustand *Vergiftet* und wiederholt den Rettungswurf am Ende jedes seiner Züge; bei einem Erfolg endet die Wirkung für das Ziel. Nach 1 Minute gelingt der Wurf automatisch. Solange das Ziel vergiftet ist, hat es zusätzlich den Zustand *Gelähmt*." }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "couatl", "name": "Couatl", "en": "Couatl",
+    "typ": "himmlischer", "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Himmlischer", "gesinnung": "rechtschaffen gut",
+    "rk": 19, "rkText": "", "tp": 60, "tpFormel": "8W8 + 24", "bewegung": "30 ft, Fliegen 90 ft", "initiative": 5,
+    "attribute": { "st": 16, "ge": 20, "ko": 17, "in": 18, "we": 20, "ch": 18 },
+    "rettungswuerfe": ["ko", "we"], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "Wucht, Stich, Hieb", "immunitaeten": "psychisch, gleißend", "zustandsimmunitaeten": "",
+    "sinne": "Wahrsicht 120 ft", "sprachen": "alle; Telepathie 120 ft", "hg": "4",
+    "merkmale": [
+      { "name": "Abgeschirmter Geist", "text": "Die Gedanken des Couatls können mit keinem Mittel gelesen werden, und andere Kreaturen können nur dann telepathisch mit ihm in Kontakt treten, wenn er es erlaubt." }
+    ],
+    "aktionen": [
+      { "name": "Biss", "text": "*Nahkampfangriffswurf:* +7, Reichweite 5 ft. *Treffer:* 11 (1W12 + 5) Stichschaden, und das Ziel hat bis zum Ende des nächsten Zuges des Couatls den Zustand *Vergiftet*.",
+        "angriff": { "art": "nah", "bonus": 7, "reichweite": 5, "schaden": "11 (1W12 + 5) Stich + vergiftet" } },
+      { "name": "Umschlingen", "text": "*Stärkerettungswurf:* SG 15, eine mittelgroße oder kleinere Kreatur, die der Couatl innerhalb von 5 Fuß sehen kann. *Fehlschlag:* 8 (1W6 + 5) Wuchtschaden. Das Ziel hat den Zustand *Gepackt* (Befreiungs-SG 13) und, bis der Haltegriff endet, zusätzlich den Zustand *Festgesetzt*." },
+      { "name": "Zauberwirken", "text": "Der Couatl wirkt einen der folgenden Zauber, ohne Zauberkomponenten zu benötigen; sein Zauberattribut ist Weisheit (Zauberrettungswurf-SG 15):\n**Beliebig oft:** *Gut und Böse entdecken*, *Magie entdecken*, *Gedanken wahrnehmen*, *Gestaltwandel*\n**Je 1/Tag:** *Speise und Trank erschaffen*, *Traum*, *Mächtige Genesung*, *Ausspähen*, *Schlaf*" }
+    ],
+    "bonusaktionen": [
+      { "name": "Göttlicher Beistand (2/Tag)", "text": "Der Couatl wirkt *Segnen*, *Schwache Genesung* oder *Heiligtum*, ohne Zauberkomponenten zu benötigen; er nutzt dasselbe Zauberattribut wie bei Zauberwirken." }
+    ],
+    "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "doppelganger", "name": "Doppelgänger", "en": "Doppelganger",
+    "typ": "monstrositaet", "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Monstrosität", "gesinnung": "neutral",
+    "rk": 14, "rkText": "", "tp": 52, "tpFormel": "8W8 + 16", "bewegung": "30 ft", "initiative": 4,
+    "attribute": { "st": 11, "ge": 18, "ko": 14, "in": 11, "we": 12, "ch": 14 },
+    "rettungswuerfe": [], "fertigkeiten": { "taeuschen": 2, "motiv": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "bezaubert",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "Gemeinsprache und drei weitere Sprachen", "hg": "3",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Doppelgänger führt zwei Angriffe mit Schlag aus und setzt Verstörendes Antlitz ein, falls verfügbar." },
+      { "name": "Schlag", "text": "*Nahkampfangriffswurf:* +6 (mit Vorteil in der ersten Runde jedes Kampfes), Reichweite 5 ft. *Treffer:* 11 (2W6 + 4) Wuchtschaden.",
+        "angriff": { "art": "nah", "bonus": 6, "reichweite": 5, "schaden": "11 (2W6 + 4) Wucht" } },
+      { "name": "Verstörendes Antlitz (Aufladung 6)", "text": "*Weisheitsrettungswurf:* SG 12, jede Kreatur in einer 15-Fuß-Ausstrahlung, die vom Doppelgänger ausgeht und ihn sehen kann. *Fehlschlag:* Das Ziel hat den Zustand *Verängstigt* und wiederholt den Rettungswurf am Ende jedes seiner Züge; bei einem Erfolg endet die Wirkung für das Ziel. Nach 1 Minute gelingt der Wurf automatisch." },
+      { "name": "Gedanken lesen", "text": "Der Doppelgänger wirkt *Gedanken wahrnehmen*, ohne Zauberkomponenten zu benötigen; sein Zauberattribut ist Charisma (Zauberrettungswurf-SG 12).\n**Beliebig oft:** *Gedanken wahrnehmen*" }
+    ],
+    "bonusaktionen": [
+      { "name": "Gestaltwandel", "text": "Der Doppelgänger nimmt die Gestalt eines mittelgroßen oder kleinen Humanoiden an oder kehrt in seine wahre Gestalt zurück. Seine Spielwerte bleiben in jeder Gestalt gleich, abgesehen von der Größe. Getragene oder gehaltene Ausrüstung verwandelt sich nicht mit." }
+    ],
+    "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "earth-elemental", "name": "Erdelementar", "en": "Earth Elemental",
+    "typ": "elementar", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Elementar", "gesinnung": "neutral",
+    "rk": 17, "rkText": "", "tp": 147, "tpFormel": "14W10 + 70", "bewegung": "30 ft, Graben 30 ft", "initiative": -1,
+    "attribute": { "st": 20, "ge": 8, "ko": 20, "in": 5, "we": 10, "ch": 5 },
+    "rettungswuerfe": [], "fertigkeiten": {},
+    "anfaelligkeiten": "Schall", "resistenzen": "", "immunitaeten": "Gift", "zustandsimmunitaeten": "Erschöpfung, gelähmt, versteinert, vergiftet, bewusstlos",
+    "sinne": "Dunkelsicht 60 ft, Erschütterungssinn 60 ft", "sprachen": "Urtümlich (Terran)", "hg": "5",
+    "merkmale": [
+      { "name": "Erdgleiten", "text": "Der Elementar kann sich durch nichtmagische, unbearbeitete Erde und Stein graben. Dabei lässt er das Material, durch das er sich bewegt, unberührt." },
+      { "name": "Belagerungsmonster", "text": "Der Elementar richtet an Gegenständen und Bauwerken doppelten Schaden an." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Elementar führt zwei Angriffe aus, wobei er Hieb und Felswurf beliebig kombinieren kann." },
+      { "name": "Hieb", "text": "*Nahkampfangriffswurf:* +8, Reichweite 10 ft. *Treffer:* 14 (2W8 + 5) Wuchtschaden.",
+        "angriff": { "art": "nah", "bonus": 8, "reichweite": 10, "schaden": "14 (2W8 + 5) Wucht" } },
+      { "name": "Felswurf", "text": "*Fernkampfangriffswurf:* +8, Reichweite 60 ft. *Treffer:* 8 (1W6 + 5) Wuchtschaden. Ist das Ziel eine große oder kleinere Kreatur, hat es den Zustand *Liegend*.",
+        "angriff": { "art": "fern", "bonus": 8, "fern": 60, "schaden": "8 (1W6 + 5) Wucht" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "flesh-golem", "name": "Fleischgolem", "en": "Flesh Golem",
+    "typ": "konstrukt", "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Konstrukt", "gesinnung": "neutral",
+    "rk": 9, "rkText": "", "tp": 127, "tpFormel": "15W8 + 60", "bewegung": "30 ft", "initiative": -1,
+    "attribute": { "st": 19, "ge": 9, "ko": 18, "in": 6, "we": 10, "ch": 5 },
+    "rettungswuerfe": [], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "Blitz, Gift", "zustandsimmunitaeten": "bezaubert, Erschöpfung, verängstigt, gelähmt, versteinert, vergiftet",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "versteht Gemeinsprache und eine weitere Sprache, kann aber nicht sprechen", "hg": "5",
+    "merkmale": [
+      { "name": "Abneigung gegen Feuer", "text": "Erleidet der Golem Feuerschaden, hat er bis zum Ende seines nächsten Zuges Nachteil auf Angriffswürfe und Attributswürfe." },
+      { "name": "Raserei", "text": "Beginnt der Golem seinen Zug *angeschlagen* (höchstens die Hälfte seiner Trefferpunkte), würfelt er 1W6. Bei einer 6 gerät er in Raserei. In jedem seiner Züge, in denen er rast, greift er die nächste Kreatur an, die er sehen kann. Ist keine Kreatur nah genug, um sie zu erreichen und anzugreifen, greift er einen Gegenstand an. Hat die Raserei einmal begonnen, hält sie an, bis der Golem zerstört ist oder nicht mehr angeschlagen ist.\nSein Erschaffer kann versuchen, ihn zu beruhigen, wenn er sich höchstens 60 Fuß vom rasenden Golem entfernt befindet: Er muss dafür eine Aktion aufwenden und einen Charismawurf (Überzeugen) gegen SG 15 bestehen, wobei der Golem seinen Erschaffer hören können muss. Gelingt der Wurf, ist die Raserei bis zum Beginn des nächsten Golemzuges unterbrochen; dann würfelt der Golem erneut auf das Merkmal Raserei, sofern er noch angeschlagen ist." },
+      { "name": "Unveränderliche Gestalt", "text": "Der Golem kann seine Gestalt nicht wandeln." },
+      { "name": "Blitzabsorption", "text": "Erleidet der Golem Blitzschaden, erhält er Trefferpunkte in Höhe des verursachten Blitzschadens zurück." },
+      { "name": "Magieresistenz", "text": "Der Golem hat Vorteil auf Rettungswürfe gegen Zauber und andere magische Effekte." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Golem führt zwei Angriffe mit Schlag aus." },
+      { "name": "Schlag", "text": "*Nahkampfangriffswurf:* +7, Reichweite 5 ft. *Treffer:* 13 (2W8 + 4) Wuchtschaden plus 4 (1W8) Blitzschaden.",
+        "angriff": { "art": "nah", "bonus": 7, "reichweite": 5, "schaden": "13 (2W8 + 4) Wucht + 4 (1W8) Blitz" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "gibbering-mouther", "name": "Brabbelnder Schlund", "en": "Gibbering Mouther",
+    "typ": "aberration", "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Aberration", "gesinnung": "chaotisch neutral",
+    "rk": 9, "rkText": "", "tp": 52, "tpFormel": "7W8 + 21", "bewegung": "20 ft, Schwimmen 20 ft", "initiative": -1,
+    "attribute": { "st": 10, "ge": 8, "ko": 16, "in": 3, "we": 10, "ch": 6 },
+    "rettungswuerfe": [], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "liegend",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "keine", "hg": "2",
+    "merkmale": [
+      { "name": "Aberranter Boden", "text": "Der Boden in einer 10-Fuß-Ausstrahlung, die vom Schlund ausgeht, ist schwieriges Gelände." },
+      { "name": "Brabbeln", "text": "Der Schlund brabbelt wirres Zeug, solange er nicht den Zustand *Kampfunfähig* hat. *Weisheitsrettungswurf:* SG 10, jede Kreatur, die ihren Zug innerhalb von 20 Fuß um den brabbelnden Schlund beginnt. *Fehlschlag:* Das Ziel würfelt 1W8, um zu bestimmen, was es in diesem Zug tut:\n**1–4:** Das Ziel tut nichts.\n**5–6:** Das Ziel führt weder Aktion noch Bonusaktion aus und bewegt sich mit seiner gesamten Bewegung in eine zufällige Richtung.\n**7–8:** Das Ziel führt einen Nahkampfangriff gegen eine zufällig bestimmte Kreatur in seiner Reichweite aus oder tut nichts, falls es keinen solchen Angriff ausführen kann." }
+    ],
+    "aktionen": [
+      { "name": "Biss", "text": "*Nahkampfangriffswurf:* +2, Reichweite 5 ft. *Treffer:* 7 (2W6) Stichschaden. Ist das Ziel eine mittelgroße oder kleinere Kreatur, hat es den Zustand *Liegend*. Sinken die Trefferpunkte des Ziels durch diesen Angriff auf 0, stirbt es; sein Körper wird dann vom Schlund aufgesogen, und nur die Ausrüstung bleibt zurück.",
+        "angriff": { "art": "nah", "bonus": 2, "reichweite": 5, "schaden": "7 (2W6) Stich" } },
+      { "name": "Blendender Speichel (Aufladung 5–6)", "text": "*Geschicklichkeitsrettungswurf:* SG 10, jede Kreatur in einer Kugel mit 10 Fuß Radius um einen Punkt innerhalb von 30 Fuß. *Fehlschlag:* 7 (2W6) gleißender Schaden, und das Ziel hat bis zum Ende des nächsten Zuges des Schlunds den Zustand *Blind*." }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "gold-dragon-wyrmling", "name": "Golddrachen-Nestling", "en": "Gold Dragon Wyrmling",
+    "typ": "drache", "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Drache (metallisch)", "gesinnung": "rechtschaffen gut",
+    "rk": 17, "rkText": "", "tp": 60, "tpFormel": "8W8 + 24", "bewegung": "30 ft, Fliegen 60 ft, Schwimmen 30 ft", "initiative": 4,
+    "attribute": { "st": 19, "ge": 14, "ko": 17, "in": 14, "we": 11, "ch": 16 },
+    "rettungswuerfe": ["ge", "we"], "fertigkeiten": { "wahrnehmung": 2, "heimlichkeit": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "Feuer", "zustandsimmunitaeten": "",
+    "sinne": "Blindsicht 10 ft, Dunkelsicht 60 ft", "sprachen": "Drakonisch", "hg": "3",
+    "merkmale": [
+      { "name": "Amphibisch", "text": "Der Drache kann Luft und Wasser atmen." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Drache führt zwei Angriffe mit Zerfleischen aus." },
+      { "name": "Zerfleischen", "text": "*Nahkampfangriffswurf:* +6, Reichweite 5 ft. *Treffer:* 9 (1W10 + 4) Hiebschaden.",
+        "angriff": { "art": "nah", "bonus": 6, "reichweite": 5, "schaden": "9 (1W10 + 4) Hieb" } },
+      { "name": "Feueratem (Aufladung 5–6)", "text": "*Geschicklichkeitsrettungswurf:* SG 13, jede Kreatur in einem 15-Fuß-Kegel. *Fehlschlag:* 22 (4W10) Feuerschaden. *Erfolg:* halber Schaden." },
+      { "name": "Schwächender Atem", "text": "*Stärkerettungswurf:* SG 13, jede Kreatur in einem 15-Fuß-Kegel, die nicht bereits von diesem Atem betroffen ist. *Fehlschlag:* Das Ziel hat Nachteil auf W20-Tests, die auf Stärke beruhen, und zieht 2 (1W4) von seinen Schadenswürfen ab. Es wiederholt den Rettungswurf am Ende jedes seiner Züge; bei einem Erfolg endet die Wirkung für das Ziel. Nach 1 Minute gelingt der Wurf automatisch." }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "air-elemental", "name": "Luftelementar", "en": "Air Elemental",
+    "typ": "elementar", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Elementar", "gesinnung": "neutral",
+    "rk": 15, "rkText": "", "tp": 90, "tpFormel": "12W10 + 24", "bewegung": "10 ft, Fliegen 90 ft (Schweben)", "initiative": 5,
+    "attribute": { "st": 14, "ge": 20, "ko": 14, "in": 6, "we": 10, "ch": 6 },
+    "rettungswuerfe": [], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "Blitz, Wucht, Stich, Hieb", "immunitaeten": "Gift, Schall", "zustandsimmunitaeten": "Erschöpfung, gepackt, gelähmt, versteinert, vergiftet, liegend, festgesetzt, bewusstlos",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "Urtümlich (Auran)", "hg": "5",
+    "merkmale": [
+      { "name": "Luftgestalt", "text": "Der Elementar kann den Raum einer Kreatur betreten und dort stehen bleiben. Er kann sich durch einen nur 1 Zoll breiten Raum bewegen, ohne dafür zusätzliche Bewegung aufzuwenden." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Elementar führt zwei Angriffe mit Donnernder Schlag aus." },
+      { "name": "Donnernder Schlag", "text": "*Nahkampfangriffswurf:* +8, Reichweite 10 ft. *Treffer:* 14 (2W8 + 5) Schallschaden.",
+        "angriff": { "art": "nah", "bonus": 8, "reichweite": 10, "schaden": "14 (2W8 + 5) Schall" } },
+      { "name": "Wirbelwind (Aufladung 4–6)", "text": "*Stärkerettungswurf:* SG 13, eine mittelgroße oder kleinere Kreatur im Raum des Elementars. *Fehlschlag:* 24 (4W10 + 2) Schallschaden; das Ziel wird bis zu 20 Fuß geradlinig vom Elementar weggestoßen und hat den Zustand *Liegend*. *Erfolg:* nur halber Schaden." }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "hezrou", "name": "Hezrou", "en": "Hezrou",
+    "typ": "unhold", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Unhold (Dämon)", "gesinnung": "chaotisch böse",
+    "rk": 18, "rkText": "", "tp": 157, "tpFormel": "15W10 + 75", "bewegung": "30 ft", "initiative": 6,
+    "attribute": { "st": 19, "ge": 17, "ko": 20, "in": 5, "we": 12, "ch": 13 },
+    "rettungswuerfe": ["st", "ko", "we"], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "Kälte, Feuer, Blitz", "immunitaeten": "Gift", "zustandsimmunitaeten": "vergiftet",
+    "sinne": "Dunkelsicht 120 ft", "sprachen": "Abyssisch; Telepathie 120 ft", "hg": "8",
+    "merkmale": [
+      { "name": "Dämonische Wiederherstellung", "text": "Stirbt der Hezrou außerhalb des Abyss, löst sich sein Körper in Ichor auf, und er erhält augenblicklich einen neuen Körper: Er kehrt mit allen Trefferpunkten irgendwo im Abyss zurück." },
+      { "name": "Magieresistenz", "text": "Der Hezrou hat Vorteil auf Rettungswürfe gegen Zauber und andere magische Effekte." },
+      { "name": "Gestank", "text": "*Konstitutionsrettungswurf:* SG 16, jede Kreatur, die ihren Zug in einer 10-Fuß-Ausstrahlung beginnt, die vom Hezrou ausgeht. *Fehlschlag:* Das Ziel hat bis zum Beginn seines nächsten Zuges den Zustand *Vergiftet*." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Hezrou führt drei Angriffe mit Zerfleischen aus." },
+      { "name": "Zerfleischen", "text": "*Nahkampfangriffswurf:* +7, Reichweite 5 ft. *Treffer:* 6 (1W4 + 4) Hiebschaden plus 9 (2W8) Giftschaden.",
+        "angriff": { "art": "nah", "bonus": 7, "reichweite": 5, "schaden": "6 (1W4 + 4) Hieb + 9 (2W8) Gift" } }
+    ],
+    "bonusaktionen": [
+      { "name": "Sprung", "text": "Der Hezrou springt bis zu 30 Fuß weit und verbraucht dafür 10 Fuß seiner Bewegung." }
+    ],
+    "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "hydra", "name": "Hydra", "en": "Hydra",
+    "typ": "monstrositaet", "groessen": ["riesig"],
+    "groesse": "Riesig", "kreaturtyp": "Monstrosität", "gesinnung": "ohne Gesinnung",
+    "rk": 15, "rkText": "", "tp": 184, "tpFormel": "16W12 + 80", "bewegung": "40 ft, Schwimmen 40 ft", "initiative": 4,
+    "attribute": { "st": 20, "ge": 12, "ko": 20, "in": 2, "we": 10, "ch": 7 },
+    "rettungswuerfe": [], "fertigkeiten": { "wahrnehmung": 2 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "blind, bezaubert, taub, verängstigt, betäubt, bewusstlos",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "keine", "hg": "8",
+    "merkmale": [
+      { "name": "Luft anhalten", "text": "Die Hydra kann 1 Stunde lang die Luft anhalten." },
+      { "name": "Mehrere Köpfe", "text": "Die Hydra hat fünf Köpfe. Erleidet sie in einem einzigen Zug 25 Schaden oder mehr, stirbt einer ihrer Köpfe. Sie stirbt, wenn alle Köpfe tot sind. Am Ende jedes ihrer Züge, in denen sie noch mindestens einen lebenden Kopf hat, wachsen ihr für jeden seit ihrem letzten Zug gestorbenen Kopf zwei neue nach – es sei denn, sie hat seit ihrem letzten Zug Feuerschaden erlitten. Wachsen neue Köpfe nach, erhält die Hydra 20 Trefferpunkte zurück." },
+      { "name": "Reaktive Köpfe", "text": "Für jeden Kopf, den die Hydra über den ersten hinaus hat, erhält sie eine zusätzliche Reaktion, die nur für Gelegenheitsangriffe verwendet werden kann." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Die Hydra führt so viele Angriffe mit Biss aus, wie sie Köpfe hat." },
+      { "name": "Biss", "text": "*Nahkampfangriffswurf:* +8, Reichweite 10 ft. *Treffer:* 10 (1W10 + 5) Stichschaden.",
+        "angriff": { "art": "nah", "bonus": 8, "reichweite": 10, "schaden": "10 (1W10 + 5) Stich" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  }
+]

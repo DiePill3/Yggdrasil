@@ -3,7 +3,8 @@
 // steht in .papierkorb/index.json (ältere Einträge ohne Index werden aus dem Dateinamen erschlossen).
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { HttpError, TRASH, DOK_ENDUNG, cleanRel, worldDir, exists, parseCard, tischUmziehen } from './store.mjs';
+import { HttpError, TRASH, DOK_ENDUNG, cleanRel, worldDir, exists, parseCard, tischUmziehen, zieleUmziehen } from './store.mjs';
+import { ordnerVerlaufUmziehen, verlaufAufraeumen } from './versionen.mjs';
 
 const INDEX = 'index.json';
 
@@ -124,15 +125,18 @@ export async function wiederherstellen(world, name) {
 /** Löscht einen Eintrag endgültig, ohne Namen den ganzen Papierkorb. */
 export async function endgueltigLoeschen(world, name) {
   const trash = path.join(worldDir(world), TRASH);
+  // Versionsverlauf (P11) der endgültig gelöschten Einträge mit wegräumen, sofern dort nichts Neues liegt
+  const eintraege = (await listePapierkorb(world)).filter((e) => !name || e.name === name);
   if (!name) {
     await fs.rm(trash, { recursive: true, force: true });
-    return;
+  } else {
+    const n = eintragName(name);
+    await fs.rm(path.join(trash, n), { recursive: true, force: true });
+    const index = await leseIndex(trash);
+    delete index[n];
+    await schreibeIndex(trash, index);
   }
-  const n = eintragName(name);
-  await fs.rm(path.join(trash, n), { recursive: true, force: true });
-  const index = await leseIndex(trash);
-  delete index[n];
-  await schreibeIndex(trash, index);
+  for (const e of eintraege) await verlaufAufraeumen(world, e.art, e.pfad);
 }
 
 // ---------- Ordner ----------
@@ -148,7 +152,10 @@ export async function ordnerUmbenennen(world, von, nach) {
   if (await exists(path.join(root, neu))) throw new HttpError(409, 'Diesen Ordner gibt es schon');
   await fs.mkdir(path.dirname(path.join(root, neu)), { recursive: true });
   await fs.rename(path.join(root, alt), path.join(root, neu));
-  await tischUmziehen(world, (id) => (id.startsWith(alt + '/') ? neu + id.slice(alt.length) : id));
+  await ordnerVerlaufUmziehen(world, alt, neu);
+  const wechsel = (id) => (id.startsWith(alt + '/') ? neu + id.slice(alt.length) : id);
+  await tischUmziehen(world, wechsel);
+  await zieleUmziehen(world, wechsel);
   return neu;
 }
 

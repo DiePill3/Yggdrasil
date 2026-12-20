@@ -1,0 +1,113 @@
+[
+  {
+    "id": "starry-wisp", "name": "Sternenfunke", "en": "Starry Wisp",
+    "grad": 0, "schule": "hervorrufung", "klassen": ["barde", "druide"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 60 },
+    "ziele": 1, "zielArt": "kreatur-oder-gegenstand", "angriff": "fern",
+    "schaden": [{ "wuerfel": "1W8", "art": "gleissend" }],
+    "skalierung": { "art": "stufe", "wuerfel": "1W8", "text": "Der Schaden steigt um 1W8, sobald du die Stufen 5 (2W8), 11 (3W8) und 17 (4W8) erreichst." },
+    "konzentration": false, "dauer": "Sofort",
+    "komponenten": { "v": true, "g": true },
+    "text": "Du schleuderst ein leuchtendes Fünkchen auf eine Kreatur oder einen Gegenstand in Reichweite. Führe einen Fernkampf-Zauberangriff gegen das Ziel aus. Bei einem Treffer erleidet es 1W8 gleißenden Schaden. Außerdem sendet es bis zum Ende deines nächsten Zuges dämmriges Licht in einem Radius von 10 Fuß aus und kann in dieser Zeit nicht vom Zustand *Unsichtbar* profitieren.\n\n**Zaubertrick-Verbesserung:** Der Schaden steigt um 1W8, sobald du die Stufen 5 (2W8), 11 (3W8) und 17 (4W8) erreichst."
+  },
+  {
+    "id": "stinking-cloud", "name": "Stinkende Wolke", "en": "Stinking Cloud",
+    "grad": 3, "schule": "beschwoerung", "klassen": ["barde", "zauberer", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 90 },
+    "flaeche": { "form": "kugel", "groesse": 20, "ursprung": "punkt" },
+    "zielArt": "punkt", "rettungswurf": "ko",
+    "konzentration": true, "dauer": "bis zu 1 Minute",
+    "komponenten": { "v": true, "g": true, "m": "ein faules Ei" },
+    "text": "Du erzeugst um einen Punkt in Reichweite eine Kugel mit 20 Fuß Radius aus gelbem, Übelkeit erregendem Gas. Die Wolke ist stark verschleiert. Sie hält sich für die Wirkungsdauer in der Luft oder bis ein starker Wind – etwa von *Windstoß* – sie zerstreut.\n\nJede Kreatur, die ihren Zug in der Kugel beginnt, muss einen Konstitutionsrettungswurf bestehen, sonst hat sie bis zum Ende des aktuellen Zuges den Zustand *Vergiftet*. Solange sie so vergiftet ist, kann sie weder eine Aktion noch eine Bonusaktion ausführen."
+  },
+  {
+    "id": "stone-shape", "name": "Stein formen", "en": "Stone Shape",
+    "grad": 4, "schule": "verwandlung", "klassen": ["kleriker", "druide", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "beruehrung" },
+    "ziele": 1, "zielArt": "gegenstand",
+    "konzentration": false, "dauer": "Sofort",
+    "komponenten": { "v": true, "g": true, "m": "weicher Ton" },
+    "text": "Du berührst einen Steingegenstand von höchstens mittlerer Größe oder einen Steinabschnitt, der in keiner Richtung mehr als 5 Fuß misst, und formst ihn nach Belieben um. So kannst du etwa aus einem großen Felsbrocken eine Waffe, eine Statue oder eine Truhe machen oder einen schmalen Durchgang durch eine 5 Fuß dicke Mauer schaffen. Du kannst auch eine steinerne Tür oder ihren Rahmen so verformen, dass die Tür verschlossen bleibt. Der erschaffene Gegenstand kann bis zu zwei Scharniere und einen Riegel haben; feinere mechanische Einzelheiten sind nicht möglich."
+  },
+  {
+    "id": "stoneskin", "name": "Steinhaut", "en": "Stoneskin",
+    "grad": 4, "schule": "verwandlung", "klassen": ["druide", "waldlaeufer", "zauberer", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "beruehrung" },
+    "ziele": 1, "zielArt": "kreatur",
+    "konzentration": true, "dauer": "bis zu 1 Stunde",
+    "komponenten": { "v": true, "g": true, "m": "Diamantstaub im Wert von mindestens 100 GM, den der Zauber verbraucht", "kosten": 100, "verbraucht": true },
+    "text": "Eine bereitwillige Kreatur, die du berührst, hat bis zum Ende des Zaubers Resistenz gegen Wucht-, Stich- und Hiebschaden."
+  },
+  {
+    "id": "storm-of-vengeance", "name": "Sturm der Vergeltung", "en": "Storm of Vengeance",
+    "grad": 9, "schule": "beschwoerung", "klassen": ["druide"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "meilen", "meilen": 1 },
+    "zielArt": "punkt", "rettungswurf": "ko",
+    "schaden": [{ "wuerfel": "2W6", "art": "schall" }],
+    "konzentration": true, "dauer": "bis zu 1 Minute",
+    "komponenten": { "v": true, "g": true },
+    "text": "Für die Wirkungsdauer braut sich eine brodelnde Sturmwolke zusammen, deren Mittelpunkt ein Punkt in Reichweite ist und die sich bis auf einen Radius von 300 Fuß ausbreitet. Jede Kreatur unter der Wolke, wenn sie erscheint, muss einen Konstitutionsrettungswurf bestehen, sonst erleidet sie 2W6 Schallschaden und hat für die Wirkungsdauer den Zustand *Taub*.\n\nZu Beginn jedes deiner folgenden Züge entfaltet der Sturm neue Wirkungen:\n\n- **Zug 2:** Säurehaltiger Regen geht nieder. Jede Kreatur und jeder Gegenstand unter der Wolke erleidet 4W6 Säureschaden.\n- **Zug 3:** Du rufst sechs Blitze aus der Wolke, die auf sechs verschiedene Kreaturen oder Gegenstände darunter einschlagen. Jedes Ziel legt einen Geschicklichkeitsrettungswurf ab und erleidet bei einem Fehlschlag 10W6 Blitzschaden, bei einem Erfolg die Hälfte.\n- **Zug 4:** Hagelkörner prasseln herab. Jede Kreatur unter der Wolke erleidet 2W6 Wuchtschaden.\n- **Züge 5–10:** Böen und eiskalter Regen peitschen das Gebiet unter der Wolke. Jede Kreatur dort erleidet 1W6 Kälteschaden. Bis der Zauber endet, ist das Gebiet schwieriges Gelände und stark verschleiert, Fernkampfangriffe mit Waffen sind dort unmöglich, und es weht ein starker Wind."
+  },
+  {
+    "id": "suggestion", "name": "Einflüsterung", "en": "Suggestion",
+    "grad": 2, "schule": "verzauberung", "klassen": ["barde", "zauberer", "hexenmeister", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 30 },
+    "ziele": 1, "zielArt": "kreatur", "rettungswurf": "we",
+    "konzentration": true, "dauer": "bis zu 8 Stunden",
+    "komponenten": { "v": true, "g": false, "m": "ein Tropfen Honig" },
+    "text": "Du flüsterst einer Kreatur in Reichweite, die du sehen kannst und die dich hören und verstehen kann, einen Handlungsvorschlag von höchstens 25 Wörtern ein. Der Vorschlag muss ausführbar klingen und darf nichts verlangen, was dem Ziel oder seinen Verbündeten offensichtlich Schaden zufügen würde. Du könntest etwa sagen: „Hole den Schlüssel zur Schatzkammer des Kultes und bring ihn mir.“ Oder: „Hör auf zu kämpfen, verlass diese Bibliothek in Frieden und kehre nie zurück.“\n\nDas Ziel muss einen Weisheitsrettungswurf bestehen, sonst hat es für die Wirkungsdauer den Zustand *Bezaubert* – oder bis du oder deine Verbündeten ihm Schaden zufügen. Das bezauberte Ziel verfolgt den Vorschlag nach besten Kräften. Die vorgeschlagene Tätigkeit kann die gesamte Wirkungsdauer andauern; lässt sie sich schneller erledigen, endet der Zauber für das Ziel, sobald es damit fertig ist."
+  },
+  {
+    "id": "summon-dragon", "name": "Drache herbeirufen", "en": "Summon Dragon",
+    "grad": 5, "schule": "beschwoerung", "klassen": ["magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 60 },
+    "zielArt": "punkt",
+    "skalierung": { "art": "grad", "text": "Verwende den Grad des Zauberplatzes als Grad des Zaubers im Werteblock." },
+    "konzentration": true, "dauer": "bis zu 1 Stunde",
+    "komponenten": { "v": true, "g": true, "m": "ein Gegenstand mit eingraviertem Drachenbild im Wert von mindestens 500 GM", "kosten": 500 },
+    "text": "Du rufst einen Drachengeist herbei. Er erscheint in einem freien Bereich in Reichweite, den du sehen kannst, und verwendet den Werteblock *Drakonischer Geist*. Die Kreatur verschwindet, wenn ihre TP auf 0 sinken oder der Zauber endet.\n\nDie Kreatur ist dein Verbündeter und der deiner Gefährten. Im Kampf teilt sie deinen Initiativewert, handelt aber unmittelbar nach dir. Sie gehorcht deinen gesprochenen Befehlen (dafür brauchst du keine Aktion). Gibst du keine, führt sie die Aktion Ausweichen aus und nutzt ihre Bewegung, um Gefahren zu meiden.\n\n**Mit einem höheren Zauberplatz:** Verwende den Grad des Zauberplatzes als Grad des Zaubers im Werteblock.\n\n**Drakonischer Geist**\n\n*Großer Drache, neutral*\n\n- **RK** 14 + Grad des Zaubers\n- **TP** 50 + 10 je Grad des Zaubers über 5\n- **Bewegungsrate** 30 ft, Fliegen 60 ft, Schwimmen 30 ft\n\n| ST | GE | KO | IN | WE | CH |\n|---|---|---|---|---|---|\n| 19 (+4) | 14 (+2) | 17 (+3) | 10 (+0) | 14 (+2) | 14 (+2) |\n\n- **Resistenzen** Säure, Kälte, Feuer, Blitz, Gift\n- **Immunitäten** Bezaubert, Verängstigt, Vergiftet\n- **Sinne** Blindsicht 30 ft, Dunkelsicht 60 ft; passive Wahrnehmung 12\n- **Sprachen** Drakonisch, versteht die Sprachen, die du kennst\n- **HG** keiner (ÜB entspricht deinem Übungsbonus)\n\n**Geteilte Resistenzen.** Wenn du den Geist herbeirufst, wähle eine seiner Resistenzen. Du hast bis zum Ende des Zaubers Resistenz gegen diese Schadensart.\n\n**Mehrfachangriff.** Der Geist führt eine Anzahl Reißen-Angriffe aus, die dem halben Grad des Zaubers entspricht (abgerundet), und setzt Odemwaffe ein.\n\n**Reißen.** *Nahkampfangriffswurf:* Bonus entspricht deinem Zauberangriffsbonus, Reichweite 10 ft. *Treffer:* 1W6 + 4 + Grad des Zaubers Stichschaden.\n\n**Odemwaffe.** *Geschicklichkeitsrettungswurf:* SG entspricht deinem Zauberrettungswurf-SG, jede Kreatur in einem 30-Fuß-Kegel. *Fehlschlag:* 2W6 Schaden einer Art, gegen die der Geist Resistenz hat (du wählst sie beim Wirken des Zaubers). *Erfolg:* halber Schaden."
+  },
+  {
+    "id": "sunbeam", "name": "Sonnenstrahl", "en": "Sunbeam",
+    "grad": 6, "schule": "hervorrufung", "klassen": ["kleriker", "druide", "zauberer", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "selbst" },
+    "flaeche": { "form": "linie", "groesse": 60, "breite": 5, "ursprung": "selbst" },
+    "zielArt": "selbst", "rettungswurf": "ko",
+    "schaden": [{ "wuerfel": "6W8", "art": "gleissend" }],
+    "konzentration": true, "dauer": "bis zu 1 Minute",
+    "komponenten": { "v": true, "g": true, "m": "eine Lupe" },
+    "text": "Du schießt einen Sonnenstrahl in einer Linie von 60 Fuß Länge und 5 Fuß Breite ab. Jede Kreatur in der Linie legt einen Konstitutionsrettungswurf ab. Bei einem Fehlschlag erleidet sie 6W8 gleißenden Schaden und hat bis zum Beginn deines nächsten Zuges den Zustand *Blind*. Bei einem Erfolg erleidet sie nur den halben Schaden.\n\nBis der Zauber endet, kannst du mit der Aktion „Magie“ eine neue Linie aus gleißendem Licht erzeugen.\n\nFür die Wirkungsdauer schwebt ein Funke strahlender Helligkeit über dir. Er spendet helles Licht in einem Radius von 30 Fuß und dämmriges Licht für weitere 30 Fuß. Dieses Licht ist Sonnenlicht."
+  },
+  {
+    "id": "sunburst", "name": "Sonnenexplosion", "en": "Sunburst",
+    "grad": 8, "schule": "hervorrufung", "klassen": ["kleriker", "druide", "zauberer", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 150 },
+    "flaeche": { "form": "kugel", "groesse": 60, "ursprung": "punkt" },
+    "zielArt": "punkt", "rettungswurf": "ko",
+    "schaden": [{ "wuerfel": "12W6", "art": "gleissend" }],
+    "konzentration": false, "dauer": "Sofort",
+    "komponenten": { "v": true, "g": true, "m": "ein Stück Sonnenstein" },
+    "text": "Gleißendes Sonnenlicht blitzt in einer Kugel mit 60 Fuß Radius um einen Punkt deiner Wahl in Reichweite auf. Jede Kreatur in der Kugel legt einen Konstitutionsrettungswurf ab. Bei einem Fehlschlag erleidet sie 12W6 gleißenden Schaden und hat für 1 Minute den Zustand *Blind*. Bei einem Erfolg erleidet sie nur den halben Schaden.\n\nEine durch diesen Zauber geblendete Kreatur wiederholt am Ende jedes ihrer Züge den Konstitutionsrettungswurf; bei einem Erfolg endet die Blindheit.\n\nDer Zauber bannt in seinem Bereich jede Dunkelheit, die durch einen Zauber entstanden ist."
+  },
+  {
+    "id": "symbol", "name": "Symbol", "en": "Symbol",
+    "grad": 7, "schule": "bannmagie", "klassen": ["barde", "kleriker", "druide", "magier"], "ritual": false,
+    "zeit": "1 Minute", "zeitArt": "laenger",
+    "reichweite": { "art": "beruehrung" },
+    "flaeche": { "form": "kugel", "groesse": 60, "ursprung": "punkt" },
+    "zielArt": "punkt",
+    "schaden": [{ "wuerfel": "10W10", "art": "nekrotisch" }],
+    "konzentration": false, "dauer": "bis gebannt oder ausgelöst",
+    "komponenten": { "v": true, "g": true, "m": "Diamantstaub im Wert von mindestens 1.000 GM, den der Zauber verbraucht", "kosten": 1000, "verbraucht": true },
+    "text": "Du bringst eine schädliche Glyphe auf einer Oberfläche (etwa einem Stück Boden oder Wand) oder im Inneren eines verschließbaren Gegenstands (etwa einem Buch oder einer Truhe) an. Die Glyphe darf höchstens 10 Fuß Durchmesser haben. Wählst du einen Gegenstand, muss er an Ort und Stelle bleiben: Wird er mehr als 10 Fuß von der Stelle entfernt, an der du den Zauber gewirkt hast, zerbricht die Glyphe, und der Zauber endet, ohne ausgelöst zu werden.\n\nDie Glyphe ist kaum wahrnehmbar; sie zu bemerken erfordert einen erfolgreichen Weisheitswurf (Wahrnehmung) gegen deinen Zauberrettungswurf-SG.\n\nBeim Anbringen legst du den Auslöser fest und wählst die Wirkung des Symbols: Tod, Zwietracht, Furcht, Schmerz, Schlaf oder Betäubung. Jede ist unten erklärt.\n\n**Den Auslöser festlegen.** Du bestimmst beim Wirken, was die Glyphe auslöst. Bei Glyphen auf einer Oberfläche sind übliche Auslöser das Berühren oder Betreten der Glyphe, das Entfernen eines sie bedeckenden Gegenstands oder das Näherkommen auf eine bestimmte Entfernung. Bei Glyphen in einem Gegenstand sind übliche Auslöser das Öffnen des Gegenstands oder das Erblicken der Glyphe.\n\nDu kannst den Auslöser verfeinern, sodass nur Kreaturen bestimmter Arten ihn aktivieren (etwa nur Aberrationen). Du kannst auch Bedingungen für Kreaturen festlegen, die die Glyphe nicht auslösen, etwa weil sie ein bestimmtes Passwort nennen.\n\nSobald sie ausgelöst wird, leuchtet die Glyphe auf und erfüllt eine Kugel mit 60 Fuß Radius 10 Minuten lang mit dämmrigem Licht; danach endet der Zauber. Jede Kreatur in der Kugel, wenn die Glyphe aktiviert wird, ist von der Wirkung betroffen, ebenso jede Kreatur, die die Kugel erstmals in einem Zug betritt oder dort ihren Zug beendet. Eine Kreatur wird pro Zug nur einmal betroffen.\n\n- **Tod.** Jedes Ziel legt einen Konstitutionsrettungswurf ab und erleidet bei einem Fehlschlag 10W10 nekrotischen Schaden, bei einem Erfolg die Hälfte.\n- **Zwietracht.** Jedes Ziel legt einen Weisheitsrettungswurf ab. Bei einem Fehlschlag streitet es 1 Minute lang mit anderen Kreaturen. In dieser Zeit ist es zu keiner sinnvollen Verständigung fähig und hat Nachteil bei Angriffswürfen und Attributswürfen.\n- **Furcht.** Jedes Ziel muss einen Weisheitsrettungswurf bestehen, sonst hat es 1 Minute lang den Zustand *Verängstigt*. Solange es verängstigt ist, muss es sich in jedem seiner Züge, wenn möglich, mindestens 30 Fuß von der Glyphe entfernen.\n- **Schmerz.** Jedes Ziel muss einen Konstitutionsrettungswurf bestehen, sonst hat es 1 Minute lang den Zustand *Kampfunfähig*.\n- **Schlaf.** Jedes Ziel muss einen Weisheitsrettungswurf bestehen, sonst hat es 10 Minuten lang den Zustand *Bewusstlos*. Eine Kreatur erwacht, wenn sie Schaden erleidet oder jemand eine Aktion nutzt, um sie wachzurütteln.\n- **Betäubung.** Jedes Ziel muss einen Weisheitsrettungswurf bestehen, sonst hat es 1 Minute lang den Zustand *Betäubt*."
+  }
+]

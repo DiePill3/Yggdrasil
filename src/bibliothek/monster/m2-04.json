@@ -1,0 +1,116 @@
+[
+  {
+    "id": "vampire-spawn", "name": "Vampirbrut", "en": "Vampire Spawn",
+    "typ": "untoter", "groessen": ["mittelgross", "klein"],
+    "groesse": "Mittelgroß oder klein", "kreaturtyp": "Untoter", "gesinnung": "neutral böse",
+    "rk": 16, "rkText": "", "tp": 90, "tpFormel": "12W8 + 36", "bewegung": "30 ft", "initiative": 3,
+    "attribute": { "st": 16, "ge": 16, "ko": 16, "in": 11, "we": 10, "ch": 12 },
+    "rettungswuerfe": ["ge", "we"], "fertigkeiten": { "wahrnehmung": 1, "heimlichkeit": 1 },
+    "anfaelligkeiten": "", "resistenzen": "nekrotisch", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "Gemeinsprache und eine weitere Sprache", "hg": "5",
+    "merkmale": [
+      { "name": "Spinnenklettern", "text": "Der Vampir kann schwierige Oberflächen – auch kopfüber an Decken – erklettern, ohne einen Attributswurf ablegen zu müssen." },
+      { "name": "Vampirschwächen", "text": "Der Vampir hat folgende Schwächen:\n**Verbot:** Der Vampir kann eine Behausung nicht ohne Einladung eines Bewohners betreten.\n**Fließendes Wasser:** Der Vampir erleidet 20 Säureschaden, wenn er seinen Zug in fließendem Wasser beendet.\n**Pfahl ins Herz:** Der Vampir wird vernichtet, wenn eine Waffe, die Stichschaden verursacht, in sein Herz getrieben wird, während er den Zustand *Kampfunfähig* hat.\n**Sonnenlicht:** Der Vampir erleidet 20 gleißenden Schaden, wenn er seinen Zug im Sonnenlicht beginnt. Im Sonnenlicht hat er Nachteil auf Angriffswürfe und Attributswürfe." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Vampir führt zwei Klauenangriffe aus und setzt Biss ein." },
+      { "name": "Klaue", "text": "*Nahkampfangriffswurf:* +6, Reichweite 5 ft. *Treffer:* 8 (2W4 + 3) Hiebschaden. Ist das Ziel eine mittelgroße oder kleinere Kreatur, hat es den Zustand *Gepackt* (Befreiungs-SG 13) durch eine von zwei Klauen.",
+        "angriff": { "art": "nah", "bonus": 6, "reichweite": 5, "schaden": "8 (2W4 + 3) Hieb" } },
+      { "name": "Biss", "text": "*Konstitutionsrettungswurf:* SG 14, eine Kreatur in 5 Fuß Entfernung, die willig ist oder den Zustand *Gepackt*, *Kampfunfähig* oder *Festgesetzt* hat. *Fehlschlag:* 5 (1W4 + 3) Stichschaden plus 10 (3W6) nekrotischer Schaden. Das Trefferpunktemaximum des Ziels sinkt um den erlittenen nekrotischen Schaden, und der Vampir erhält Trefferpunkte in dieser Höhe zurück." }
+    ],
+    "bonusaktionen": [
+      { "name": "Untote Gewandtheit", "text": "Der Vampir führt die Aktion Spurt oder Rückzug aus." }
+    ],
+    "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "werebear", "name": "Werbär", "en": "Werebear",
+    "typ": "monstrositaet", "groessen": ["mittelgross", "klein"],
+    "groesse": "Mittelgroß oder klein", "kreaturtyp": "Monstrosität (Lykanthrop)", "gesinnung": "neutral gut",
+    "rk": 15, "rkText": "", "tp": 135, "tpFormel": "18W8 + 54", "bewegung": "30 ft, 40 ft (nur Bärengestalt), Klettern 30 ft (nur Bärengestalt)", "initiative": 3,
+    "attribute": { "st": 19, "ge": 10, "ko": 17, "in": 11, "we": 12, "ch": 12 },
+    "rettungswuerfe": [], "fertigkeiten": { "wahrnehmung": 2 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "Gemeinsprache (kann in Bärengestalt nicht sprechen)", "hg": "5",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Werbär führt zwei Angriffe aus, wahlweise mit Handbeil oder Zerfleischen in beliebiger Kombination. Einen Angriff kann er durch einen Bissangriff ersetzen." },
+      { "name": "Biss (nur Bären- oder Hybridgestalt)", "text": "*Nahkampfangriffswurf:* +7, Reichweite 5 ft. *Treffer:* 17 (2W12 + 4) Stichschaden. Ist das Ziel ein Humanoide(r), unterliegt es folgendem Effekt. *Konstitutionsrettungswurf:* SG 14. *Fehlschlag:* Das Ziel ist verflucht. Sinkt das verfluchte Ziel auf 0 Trefferpunkte, wird es stattdessen zu einem Werbären unter der Kontrolle der Spielleitung und hat 10 Trefferpunkte. *Erfolg:* Das Ziel ist 24 Stunden lang immun gegen den Fluch dieses Werbären.",
+        "angriff": { "art": "nah", "bonus": 7, "reichweite": 5, "schaden": "17 (2W12 + 4) Stich" } },
+      { "name": "Handbeil (nur Humanoiden- oder Hybridgestalt)", "text": "*Nah- oder Fernkampfangriffswurf:* +7, Reichweite 5 ft oder 20/60 ft. *Treffer:* 14 (3W6 + 4) Hiebschaden.",
+        "angriff": { "art": "nahfern", "bonus": 7, "reichweite": 5, "fern": 20, "fernMax": 60, "schaden": "14 (3W6 + 4) Hieb" } },
+      { "name": "Zerfleischen (nur Bären- oder Hybridgestalt)", "text": "*Nahkampfangriffswurf:* +7, Reichweite 5 ft. *Treffer:* 13 (2W8 + 4) Hiebschaden.",
+        "angriff": { "art": "nah", "bonus": 7, "reichweite": 5, "schaden": "13 (2W8 + 4) Hieb" } }
+    ],
+    "bonusaktionen": [
+      { "name": "Gestaltwandel", "text": "Der Werbär nimmt eine große Bär-Humanoiden-Hybridgestalt oder die Gestalt eines großen Bären an oder kehrt in seine wahre humanoide Gestalt zurück. Seine Werte bleiben in jeder Gestalt gleich, abgesehen von der Größe. Getragene oder mitgeführte Ausrüstung verwandelt sich nicht mit." }
+    ],
+    "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "will-o-wisp", "name": "Irrlicht", "en": "Will-o'-Wisp",
+    "typ": "untoter", "groessen": ["winzig"],
+    "groesse": "Winzig", "kreaturtyp": "Untoter", "gesinnung": "chaotisch böse",
+    "rk": 19, "rkText": "", "tp": 27, "tpFormel": "11W4", "bewegung": "5 ft, Fliegen 50 ft (Schweben)", "initiative": 9,
+    "attribute": { "st": 1, "ge": 28, "ko": 10, "in": 13, "we": 14, "ch": 11 },
+    "rettungswuerfe": [], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "Säure, Wucht, Kälte, Feuer, nekrotisch, Stich, Hieb", "immunitaeten": "Blitz, Gift", "zustandsimmunitaeten": "Erschöpfung, gepackt, gelähmt, versteinert, vergiftet, liegend, festgesetzt, bewusstlos",
+    "sinne": "Dunkelsicht 120 ft", "sprachen": "Gemeinsprache und eine weitere Sprache", "hg": "2",
+    "merkmale": [
+      { "name": "Flüchtig", "text": "Das Irrlicht kann nichts tragen oder bei sich führen." },
+      { "name": "Leuchten", "text": "Das Irrlicht strahlt in 20 Fuß Radius helles Licht und in weiteren 20 Fuß dämmeriges Licht aus." },
+      { "name": "Körperlose Bewegung", "text": "Das Irrlicht kann sich durch andere Kreaturen und Gegenstände bewegen, als wären sie schwieriges Gelände. Beendet es seinen Zug in einem Gegenstand, erleidet es 5 (1W10) Energieschaden." }
+    ],
+    "aktionen": [
+      { "name": "Schock", "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. *Treffer:* 11 (2W8 + 2) Blitzschaden.",
+        "angriff": { "art": "nah", "bonus": 4, "reichweite": 5, "schaden": "11 (2W8 + 2) Blitz" } }
+    ],
+    "bonusaktionen": [
+      { "name": "Leben verzehren", "text": "*Konstitutionsrettungswurf:* SG 10, eine lebende Kreatur mit 0 Trefferpunkten, die das Irrlicht in 5 Fuß Entfernung sehen kann. *Fehlschlag:* Das Ziel stirbt, und das Irrlicht erhält 10 (3W6) Trefferpunkte zurück." },
+      { "name": "Verschwinden", "text": "Das Irrlicht und sein Licht haben den Zustand *Unsichtbar*, bis die Konzentration des Irrlichts auf diesen Effekt endet. Der Effekt endet vorzeitig unmittelbar nach einem Angriffswurf des Irrlichts oder nach Einsatz von Leben verzehren." }
+    ],
+    "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "young-blue-dragon", "name": "Junger Blauer Drache", "en": "Young Blue Dragon",
+    "typ": "drache", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Drache (chromatisch)", "gesinnung": "rechtschaffen böse",
+    "rk": 18, "rkText": "", "tp": 152, "tpFormel": "16W10 + 64", "bewegung": "40 ft, Graben 20 ft, Fliegen 80 ft", "initiative": 4,
+    "attribute": { "st": 21, "ge": 10, "ko": 19, "in": 14, "we": 13, "ch": 17 },
+    "rettungswuerfe": ["ge", "we"], "fertigkeiten": { "wahrnehmung": 2, "heimlichkeit": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "Blitz", "zustandsimmunitaeten": "",
+    "sinne": "Blindsicht 30 ft, Dunkelsicht 120 ft", "sprachen": "Gemeinsprache, Drakonisch", "hg": "9",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Drache führt drei Zerfleischen-Angriffe aus." },
+      { "name": "Zerfleischen", "text": "*Nahkampfangriffswurf:* +9, Reichweite 10 ft. *Treffer:* 12 (2W6 + 5) Hiebschaden plus 5 (1W10) Blitzschaden.",
+        "angriff": { "art": "nah", "bonus": 9, "reichweite": 10, "schaden": "12 (2W6 + 5) Hieb + 5 (1W10) Blitz" } },
+      { "name": "Blitzatem (Aufladung 5–6)", "text": "*Geschicklichkeitsrettungswurf:* SG 16, jede Kreatur in einer Linie von 60 Fuß Länge und 5 Fuß Breite. *Fehlschlag:* 55 (10W10) Blitzschaden. *Erfolg:* halber Schaden." }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "young-silver-dragon", "name": "Junger Silberdrache", "en": "Young Silver Dragon",
+    "typ": "drache", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Drache (metallisch)", "gesinnung": "rechtschaffen gut",
+    "rk": 18, "rkText": "", "tp": 168, "tpFormel": "16W10 + 80", "bewegung": "40 ft, Fliegen 80 ft", "initiative": 4,
+    "attribute": { "st": 23, "ge": 10, "ko": 21, "in": 14, "we": 11, "ch": 19 },
+    "rettungswuerfe": ["ge", "we"], "fertigkeiten": { "geschichte": 1, "wahrnehmung": 2, "heimlichkeit": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "Kälte", "zustandsimmunitaeten": "",
+    "sinne": "Blindsicht 30 ft, Dunkelsicht 120 ft", "sprachen": "Gemeinsprache, Drakonisch", "hg": "9",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Drache führt drei Zerfleischen-Angriffe aus. Einen Angriff kann er durch den Einsatz von Lähmender Atem ersetzen." },
+      { "name": "Zerfleischen", "text": "*Nahkampfangriffswurf:* +10, Reichweite 10 ft. *Treffer:* 15 (2W8 + 6) Hiebschaden.",
+        "angriff": { "art": "nah", "bonus": 10, "reichweite": 10, "schaden": "15 (2W8 + 6) Hieb" } },
+      { "name": "Kälteatem (Aufladung 5–6)", "text": "*Konstitutionsrettungswurf:* SG 17, jede Kreatur in einem 30-Fuß-Kegel. *Fehlschlag:* 49 (11W8) Kälteschaden. *Erfolg:* halber Schaden." },
+      { "name": "Lähmender Atem", "text": "*Konstitutionsrettungswurf:* SG 17, jede Kreatur in einem 30-Fuß-Kegel. *Erster Fehlschlag:* Das Ziel hat bis zum Ende seines nächsten Zuges den Zustand *Kampfunfähig* und wiederholt dann den Rettungswurf. *Zweiter Fehlschlag:* Das Ziel hat den Zustand *Gelähmt* und wiederholt den Rettungswurf am Ende jedes seiner Züge; bei einem Erfolg endet der Effekt. Nach 1 Minute gelingt er automatisch." }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  }
+]

@@ -1,0 +1,108 @@
+[
+  {
+    "id": "sorcerous-burst", "name": "Zauberausbruch", "en": "Sorcerous Burst",
+    "grad": 0, "schule": "hervorrufung", "klassen": ["zauberer"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 120 },
+    "ziele": 1, "zielArt": "kreatur-oder-gegenstand", "angriff": "fern",
+    "schaden": [
+      { "wuerfel": "1W8", "art": "saeure" }, { "wuerfel": "1W8", "art": "kaelte" }, { "wuerfel": "1W8", "art": "feuer" },
+      { "wuerfel": "1W8", "art": "blitz" }, { "wuerfel": "1W8", "art": "gift" }, { "wuerfel": "1W8", "art": "psychisch" },
+      { "wuerfel": "1W8", "art": "schall" }
+    ],
+    "skalierung": { "art": "stufe", "wuerfel": "1W8", "text": "Der Schaden steigt um 1W8, wenn du die Stufen 5 (2W8), 11 (3W8) und 17 (4W8) erreichst." },
+    "konzentration": false, "dauer": "Sofort",
+    "komponenten": { "v": true, "g": true },
+    "text": "Du schleuderst zauberische Energie auf eine Kreatur oder einen Gegenstand in Reichweite. Führe einen Fernkampf-Zauberangriff gegen das Ziel aus. Bei einem Treffer erleidet es 1W8 Schaden einer Art deiner Wahl: Säure, Kälte, Feuer, Blitz, Gift, psychisch oder Schall.\n\nWürfelst du mit diesem Zauber bei einem W8 eine 8, darfst du einen weiteren W8 würfeln und zum Schaden addieren. Wenn du den Zauber wirkst, entspricht die Höchstzahl dieser zusätzlichen W8 deinem Modifikator für das Zauberattribut.\n\n**Zaubertrick-Verbesserung:** Der Schaden steigt um 1W8, wenn du die Stufen 5 (2W8), 11 (3W8) und 17 (4W8) erreichst."
+  },
+  {
+    "id": "spare-the-dying", "name": "Verschonung der Sterbenden", "en": "Spare the Dying",
+    "grad": 0, "schule": "nekromantie", "klassen": ["kleriker", "druide"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 15 },
+    "ziele": 1, "zielArt": "kreatur",
+    "skalierung": { "art": "stufe", "text": "Die Reichweite verdoppelt sich, wenn du die Stufen 5 (30 Fuß), 11 (60 Fuß) und 17 (120 Fuß) erreichst." },
+    "konzentration": false, "dauer": "Sofort",
+    "komponenten": { "v": true, "g": true },
+    "text": "Wähle eine Kreatur in Reichweite, die 0 Trefferpunkte hat und nicht tot ist. Die Kreatur wird stabil.\n\n**Zaubertrick-Verbesserung:** Die Reichweite verdoppelt sich, wenn du die Stufen 5 (30 Fuß), 11 (60 Fuß) und 17 (120 Fuß) erreichst."
+  },
+  {
+    "id": "speak-with-animals", "name": "Mit Tieren sprechen", "en": "Speak with Animals",
+    "grad": 1, "schule": "erkenntnis", "klassen": ["barde", "druide", "waldlaeufer", "hexenmeister"], "ritual": true,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "selbst" },
+    "zielArt": "selbst",
+    "konzentration": false, "dauer": "10 Minuten",
+    "komponenten": { "v": true, "g": true },
+    "text": "Für die Wirkungsdauer kannst du Tiere verstehen und dich mit ihnen verständigen, und du kannst bei ihnen jede Fertigkeitsoption der Aktion „Einfluss nehmen“ einsetzen.\n\nDie meisten Tiere haben zu Themen, die nicht mit Überleben oder Gesellschaft zu tun haben, wenig zu sagen. Mindestens aber kann dir ein Tier Auskunft über nahe Orte und Monster geben, einschließlich allem, was es innerhalb des letzten Tages wahrgenommen hat."
+  },
+  {
+    "id": "speak-with-dead", "name": "Mit Toten sprechen", "en": "Speak with Dead",
+    "grad": 3, "schule": "nekromantie", "klassen": ["barde", "kleriker", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 10 },
+    "ziele": 1, "zielArt": "gegenstand",
+    "konzentration": false, "dauer": "10 Minuten",
+    "komponenten": { "v": true, "g": true, "m": "brennender Weihrauch" },
+    "text": "Du verleihst dem Leichnam deiner Wahl in Reichweite den Anschein von Leben, sodass er deine Fragen beantworten kann. Der Leichnam muss einen Mund haben, und der Zauber scheitert, wenn die verstorbene Kreatur beim Tod ein Untoter war. Er scheitert auch, wenn der Leichnam innerhalb der letzten 10 Tage Ziel dieses Zaubers war.\n\nBis der Zauber endet, kannst du dem Leichnam bis zu fünf Fragen stellen. Er weiß nur, was er zu Lebzeiten wusste, einschließlich der Sprachen, die er beherrschte. Die Antworten sind meist knapp, rätselhaft oder wiederholend, und der Leichnam ist nicht gezwungen, wahrheitsgemäß zu antworten, wenn du ihm feindselig begegnest oder er dich als Feind erkennt. Der Zauber bringt nicht die Seele der Kreatur in ihren Körper zurück, sondern nur den belebenden Geist. Daher kann der Leichnam nichts Neues lernen, begreift nichts von dem, was seit seinem Tod geschehen ist, und kann nicht über künftige Ereignisse mutmaßen."
+  },
+  {
+    "id": "speak-with-plants", "name": "Mit Pflanzen sprechen", "en": "Speak with Plants",
+    "grad": 3, "schule": "verwandlung", "klassen": ["barde", "druide", "waldlaeufer"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "selbst" },
+    "flaeche": { "form": "ausstrahlung", "groesse": 30, "ursprung": "selbst" },
+    "zielArt": "selbst",
+    "konzentration": false, "dauer": "10 Minuten",
+    "komponenten": { "v": true, "g": true },
+    "text": "Du erfüllst Pflanzen in einer ortsfesten 30-Fuß-Ausstrahlung mit begrenztem Empfindungsvermögen und Beweglichkeit, sodass sie mit dir kommunizieren und deinen einfachen Befehlen folgen können. Du kannst Pflanzen nach Ereignissen im Bereich des Zaubers während des letzten Tages befragen und so Informationen über vorbeigekommene Kreaturen, das Wetter und andere Umstände erhalten.\n\nDu kannst außerdem schwieriges Gelände, das durch Pflanzenwuchs entsteht (etwa Dickicht und Unterholz), für die Wirkungsdauer in gewöhnliches Gelände verwandeln. Oder du verwandelst gewöhnliches Gelände mit Pflanzenbewuchs für die Wirkungsdauer in schwieriges Gelände.\n\nDer Zauber befähigt Pflanzen nicht, sich zu entwurzeln und umherzuwandern, doch sie können für dich Äste, Ranken und Halme bewegen.\n\nBefindet sich eine Pflanzenkreatur im Bereich, kannst du mit ihr kommunizieren, als hättet ihr eine gemeinsame Sprache."
+  },
+  {
+    "id": "spider-climb", "name": "Spinnenklettern", "en": "Spider Climb",
+    "grad": 2, "schule": "verwandlung", "klassen": ["zauberer", "hexenmeister", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "beruehrung" },
+    "ziele": 1, "zielArt": "kreatur",
+    "skalierung": { "art": "grad", "ziele": 1, "text": "Du kannst je Grad des Zauberplatzes über 2 eine weitere Kreatur als Ziel wählen." },
+    "konzentration": true, "dauer": "bis zu 1 Stunde",
+    "komponenten": { "v": true, "g": true, "m": "ein Tropfen Bitumen und eine Spinne" },
+    "text": "Bis der Zauber endet, kann eine willige Kreatur, die du berührst, an senkrechten Flächen auf und ab sowie quer entlang und an Decken entlang klettern, wobei ihre Hände frei bleiben. Das Ziel erhält außerdem eine Kletterbewegungsrate, die seiner Bewegungsrate entspricht.\n\n**Mit einem höheren Zauberplatz:** Du kannst je Grad des Zauberplatzes über 2 eine weitere Kreatur als Ziel wählen."
+  },
+  {
+    "id": "spike-growth", "name": "Dornenwuchs", "en": "Spike Growth",
+    "grad": 2, "schule": "verwandlung", "klassen": ["druide", "waldlaeufer"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 150 },
+    "flaeche": { "form": "kugel", "groesse": 20, "ursprung": "punkt" },
+    "zielArt": "punkt",
+    "schaden": [{ "wuerfel": "2W4", "art": "stich" }],
+    "konzentration": true, "dauer": "bis zu 10 Minuten",
+    "komponenten": { "v": true, "g": true, "m": "sieben Dornen" },
+    "text": "Der Boden in einer Kugel mit 20 Fuß Radius um einen Punkt in Reichweite treibt harte Stacheln und Dornen. Der Bereich wird für die Wirkungsdauer zu schwierigem Gelände. Bewegt sich eine Kreatur in den Bereich hinein oder darin, erleidet sie 2W4 Stichschaden für je 5 Fuß, die sie zurücklegt.\n\nDie Veränderung des Bodens ist so getarnt, dass sie natürlich aussieht. Eine Kreatur, die den Bereich beim Wirken des Zaubers nicht sehen kann, muss die Aktion „Suchen“ ausführen und einen Weisheitswurf (Wahrnehmung oder Überlebenskunst) gegen deinen Zauberrettungswurf-SG bestehen, um das Gelände als gefährlich zu erkennen, bevor sie es betritt."
+  },
+  {
+    "id": "spirit-guardians", "name": "Schutzgeister", "en": "Spirit Guardians",
+    "grad": 3, "schule": "beschwoerung", "klassen": ["kleriker"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "selbst" },
+    "flaeche": { "form": "ausstrahlung", "groesse": 15, "ursprung": "selbst" },
+    "zielArt": "selbst", "rettungswurf": "we",
+    "schaden": [{ "wuerfel": "3W8", "art": "gleissend" }, { "wuerfel": "3W8", "art": "nekrotisch" }],
+    "skalierung": { "art": "grad", "wuerfel": "1W8", "text": "Der Schaden steigt um 1W8 je Grad des Zauberplatzes über 3." },
+    "konzentration": true, "dauer": "bis zu 10 Minuten",
+    "komponenten": { "v": true, "g": true, "m": "eine Gebetsrolle" },
+    "text": "Beschützende Geister umschwirren dich für die Wirkungsdauer in einer 15-Fuß-Ausstrahlung. Bist du gut oder neutral, erscheint ihre Geistergestalt engelhaft oder feenhaft (nach deiner Wahl). Bist du böse, erscheinen sie unholdhaft.\n\nBeim Wirken des Zaubers kannst du Kreaturen bestimmen, auf die er keine Wirkung hat. Bei jeder anderen Kreatur ist die Bewegungsrate in der Ausstrahlung halbiert. Wann immer die Ausstrahlung den Bereich einer Kreatur erreicht und wann immer eine Kreatur die Ausstrahlung betritt oder ihren Zug darin beendet, muss sie einen Weisheitsrettungswurf ablegen. Bei einem Fehlschlag erleidet sie 3W8 gleißenden Schaden (wenn du gut oder neutral bist) oder 3W8 nekrotischen Schaden (wenn du böse bist), bei einem Erfolg die Hälfte. Eine Kreatur legt diesen Rettungswurf nur einmal pro Zug ab.\n\n**Mit einem höheren Zauberplatz:** Der Schaden steigt um 1W8 je Grad des Zauberplatzes über 3."
+  },
+  {
+    "id": "spiritual-weapon", "name": "Spirituelle Waffe", "en": "Spiritual Weapon",
+    "grad": 2, "schule": "hervorrufung", "klassen": ["kleriker"], "ritual": false,
+    "zeit": "Bonusaktion", "zeitArt": "bonusaktion",
+    "reichweite": { "art": "ft", "ft": 60 },
+    "ziele": 1, "zielArt": "kreatur", "angriff": "nah",
+    "schaden": [{ "wuerfel": "1W8+Mod.", "art": "energie" }],
+    "skalierung": { "art": "grad", "wuerfel": "1W8", "text": "Der Schaden steigt um 1W8 je Grad des Zauberplatzes über 2." },
+    "konzentration": true, "dauer": "bis zu 1 Minute",
+    "komponenten": { "v": true, "g": true },
+    "text": "Du erschaffst eine schwebende, geisterhafte Kraft in Gestalt einer Waffe deiner Wahl, die für die Wirkungsdauer besteht. Sie erscheint auf einem Feld deiner Wahl in Reichweite, und du kannst sofort einen Nahkampf-Zauberangriff gegen eine Kreatur in höchstens 5 Fuß Entfernung von ihr ausführen. Bei einem Treffer erleidet das Ziel Energieschaden in Höhe von 1W8 plus deinem Modifikator für das Zauberattribut.\n\nIn deinen späteren Zügen kannst du als Bonusaktion die Kraft bis zu 20 Fuß bewegen und den Angriff gegen eine Kreatur in höchstens 5 Fuß Entfernung von ihr wiederholen.\n\n**Mit einem höheren Zauberplatz:** Der Schaden steigt um 1W8 je Grad des Zauberplatzes über 2."
+  }
+]

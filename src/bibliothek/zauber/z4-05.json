@@ -1,0 +1,280 @@
+[
+  {
+    "id": "levitate",
+    "name": "Schweben",
+    "en": "Levitate",
+    "grad": 2,
+    "schule": "verwandlung",
+    "klassen": [
+      "zauberer",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 60
+    },
+    "zielArt": "kreatur-oder-gegenstand",
+    "ziele": 1,
+    "rettungswurf": "ko",
+    "konzentration": true,
+    "dauer": "bis zu 10 Minuten",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "eine Metallfeder"
+    },
+    "text": "Eine Kreatur oder ein loser Gegenstand deiner Wahl, den du in Reichweite sehen kannst, steigt senkrecht bis zu 20 Fuß auf und bleibt für die Wirkungsdauer dort in der Schwebe. Der Zauber kann einen Gegenstand von bis zu 500 Pfund Gewicht schweben lassen. Eine unwillige Kreatur, die einen Konstitutionsrettungswurf besteht, bleibt unbeeinflusst.\n\nDas Ziel kann sich nur bewegen, indem es sich an einem festen Gegenstand oder einer festen Fläche in Reichweite (etwa einer Wand oder Decke) abstößt oder daran zieht; so bewegt es sich wie beim Klettern. In deinem Zug kannst du die Höhe des Ziels um bis zu 20 Fuß in beide Richtungen ändern. Bist du selbst das Ziel, kannst du dich als Teil deiner Bewegung auf- oder abwärts bewegen. Andernfalls kannst du die Aktion „Magie“ ausführen, um das Ziel zu bewegen; es muss dabei in Reichweite des Zaubers bleiben.\n\nWenn der Zauber endet, schwebt das Ziel sanft zu Boden, falls es noch in der Luft ist."
+  },
+  {
+    "id": "light",
+    "name": "Licht",
+    "en": "Light",
+    "grad": 0,
+    "schule": "hervorrufung",
+    "klassen": [
+      "barde",
+      "kleriker",
+      "zauberer",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "beruehrung"
+    },
+    "zielArt": "gegenstand",
+    "ziele": 1,
+    "konzentration": false,
+    "dauer": "1 Stunde",
+    "komponenten": {
+      "v": true,
+      "g": false,
+      "m": "ein Glühwürmchen oder phosphoreszierendes Moos"
+    },
+    "text": "Du berührst einen großen oder kleineren Gegenstand, der nicht von jemand anderem getragen oder gehalten wird. Bis zum Ende des Zaubers verbreitet der Gegenstand helles Licht in einem Radius von 20 Fuß und dämmriges Licht weitere 20 Fuß darüber hinaus. Das Licht kann beliebig gefärbt sein.\n\nWird der Gegenstand mit etwas Undurchsichtigem bedeckt, ist das Licht blockiert. Der Zauber endet, wenn du ihn erneut wirkst."
+  },
+  {
+    "id": "lightning-bolt",
+    "name": "Blitzstrahl",
+    "en": "Lightning Bolt",
+    "grad": 3,
+    "schule": "hervorrufung",
+    "klassen": [
+      "zauberer",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "selbst"
+    },
+    "flaeche": {
+      "form": "linie",
+      "groesse": 100,
+      "breite": 5,
+      "ursprung": "selbst"
+    },
+    "zielArt": "selbst",
+    "rettungswurf": "ge",
+    "schaden": [
+      {
+        "wuerfel": "8W6",
+        "art": "blitz"
+      }
+    ],
+    "skalierung": {
+      "art": "grad",
+      "wuerfel": "1W6",
+      "text": "Der Schaden steigt um 1W6 je Grad des Zauberplatzes über 3."
+    },
+    "konzentration": false,
+    "dauer": "Sofort",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "ein Stück Fell und ein Kristallstab"
+    },
+    "text": "Ein Blitz in Form einer Linie von 100 Fuß Länge und 5 Fuß Breite schießt von dir in eine Richtung deiner Wahl. Jede Kreatur in der Linie legt einen Geschicklichkeitsrettungswurf ab und erleidet bei einem Fehlschlag 8W6 Blitzschaden, bei einem Erfolg die Hälfte.\n\n**Mit einem höheren Zauberplatz:** Der Schaden steigt um 1W6 je Grad des Zauberplatzes über 3."
+  },
+  {
+    "id": "locate-animals-or-plants",
+    "name": "Tiere oder Pflanzen aufspüren",
+    "en": "Locate Animals or Plants",
+    "grad": 2,
+    "schule": "erkenntnis",
+    "klassen": [
+      "barde",
+      "druide",
+      "waldlaeufer"
+    ],
+    "ritual": true,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "selbst"
+    },
+    "zielArt": "selbst",
+    "konzentration": false,
+    "dauer": "Sofort",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "Fell eines Bluthunds"
+    },
+    "text": "Beschreibe oder nenne eine bestimmte Art von Tier, Pflanzenkreatur oder nichtmagischer Pflanze. Du erfährst Richtung und Entfernung zur nächsten Kreatur oder Pflanze dieser Art im Umkreis von 5 Meilen, falls eine vorhanden ist."
+  },
+  {
+    "id": "locate-creature",
+    "name": "Kreatur aufspüren",
+    "en": "Locate Creature",
+    "grad": 4,
+    "schule": "erkenntnis",
+    "klassen": [
+      "barde",
+      "kleriker",
+      "druide",
+      "paladin",
+      "waldlaeufer",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "selbst"
+    },
+    "zielArt": "selbst",
+    "konzentration": true,
+    "dauer": "bis zu 1 Stunde",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "Fell eines Bluthunds"
+    },
+    "text": "Beschreibe oder nenne eine Kreatur, die dir vertraut ist. Du spürst die Richtung zum Aufenthaltsort der Kreatur, wenn sie sich innerhalb von 1.000 Fuß um dich befindet. Bewegt sich die Kreatur, kennst du die Richtung ihrer Bewegung.\n\nDer Zauber kann eine bestimmte, dir bekannte Kreatur aufspüren oder die nächste Kreatur einer bestimmten Art (etwa einen Menschen oder ein Einhorn), sofern du eine solche Kreatur mindestens einmal aus der Nähe, innerhalb von 30 Fuß, gesehen hast. Befindet sich die beschriebene oder genannte Kreatur in anderer Gestalt, etwa unter der Wirkung von *Fleisch zu Stein* oder *Verwandlung*, spürt der Zauber sie nicht auf.\n\nDer Zauber kann eine Kreatur nicht aufspüren, wenn eine Bleischicht beliebiger Dicke den direkten Weg zwischen dir und der Kreatur versperrt."
+  },
+  {
+    "id": "locate-object",
+    "name": "Gegenstand aufspüren",
+    "en": "Locate Object",
+    "grad": 2,
+    "schule": "erkenntnis",
+    "klassen": [
+      "barde",
+      "kleriker",
+      "druide",
+      "paladin",
+      "waldlaeufer",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "selbst"
+    },
+    "zielArt": "selbst",
+    "konzentration": true,
+    "dauer": "bis zu 10 Minuten",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "ein gegabeltes Zweiglein"
+    },
+    "text": "Beschreibe oder nenne einen Gegenstand, der dir vertraut ist. Du spürst die Richtung zum Standort des Gegenstands, wenn er sich innerhalb von 1.000 Fuß um dich befindet. Ist der Gegenstand in Bewegung, kennst du die Richtung seiner Bewegung.\n\nDer Zauber kann einen bestimmten, dir bekannten Gegenstand aufspüren, sofern du ihn mindestens einmal aus der Nähe, innerhalb von 30 Fuß, gesehen hast. Alternativ kann er den nächsten Gegenstand einer bestimmten Art finden, etwa eine bestimmte Art von Kleidung, Schmuck, Möbeln, Werkzeug oder Waffe.\n\nDer Zauber kann einen Gegenstand nicht aufspüren, wenn eine Bleischicht beliebiger Dicke den direkten Weg zwischen dir und dem Gegenstand versperrt."
+  },
+  {
+    "id": "longstrider",
+    "name": "Weiter Schritt",
+    "en": "Longstrider",
+    "grad": 1,
+    "schule": "verwandlung",
+    "klassen": [
+      "barde",
+      "druide",
+      "waldlaeufer",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "beruehrung"
+    },
+    "zielArt": "kreatur",
+    "ziele": 1,
+    "skalierung": {
+      "art": "grad",
+      "ziele": 1,
+      "text": "Du kannst je Grad des Zauberplatzes über 1 eine zusätzliche Kreatur als Ziel wählen."
+    },
+    "konzentration": false,
+    "dauer": "1 Stunde",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "eine Prise Erde"
+    },
+    "text": "Du berührst eine Kreatur. Die Bewegungsrate des Ziels steigt bis zum Ende des Zaubers um 10 Fuß.\n\n**Mit einem höheren Zauberplatz:** Du kannst je Grad des Zauberplatzes über 1 eine zusätzliche Kreatur als Ziel wählen."
+  },
+  {
+    "id": "mage-armor",
+    "name": "Magierrüstung",
+    "en": "Mage Armor",
+    "grad": 1,
+    "schule": "bannmagie",
+    "klassen": [
+      "zauberer",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "beruehrung"
+    },
+    "zielArt": "kreatur",
+    "ziele": 1,
+    "konzentration": false,
+    "dauer": "8 Stunden",
+    "komponenten": {
+      "v": true,
+      "g": true,
+      "m": "ein Stück gegerbtes Leder"
+    },
+    "text": "Du berührst eine willige Kreatur, die keine Rüstung trägt. Bis zum Ende des Zaubers beträgt die Basis-RK des Ziels 13 plus seinem Geschicklichkeitsmodifikator. Der Zauber endet vorzeitig, wenn das Ziel eine Rüstung anlegt."
+  },
+  {
+    "id": "mage-hand",
+    "name": "Magierhand",
+    "en": "Mage Hand",
+    "grad": 0,
+    "schule": "beschwoerung",
+    "klassen": [
+      "barde",
+      "zauberer",
+      "hexenmeister",
+      "magier"
+    ],
+    "ritual": false,
+    "zeit": "Aktion",
+    "zeitArt": "aktion",
+    "reichweite": {
+      "art": "ft",
+      "ft": 30
+    },
+    "zielArt": "punkt",
+    "konzentration": false,
+    "dauer": "1 Minute",
+    "komponenten": {
+      "v": true,
+      "g": true
+    },
+    "text": "An einem Punkt deiner Wahl in Reichweite erscheint eine geisterhafte, schwebende Hand. Sie bleibt für die Wirkungsdauer bestehen. Die Hand verschwindet, sobald sie sich mehr als 30 Fuß von dir entfernt oder du den Zauber erneut wirkst.\n\nBeim Wirken kannst du die Hand einen Gegenstand handhaben, eine unverschlossene Tür oder einen unverschlossenen Behälter öffnen, einen Gegenstand in einen offenen Behälter legen oder daraus holen oder den Inhalt einer Phiole ausgießen lassen.\n\nMit der Aktion „Magie“ kannst du die Hand in späteren Zügen auf dieselbe Weise steuern. Als Teil dieser Aktion kannst du die Hand bis zu 30 Fuß weit bewegen.\n\nDie Hand kann nicht angreifen, keine magischen Gegenstände aktivieren und nicht mehr als 10 Pfund tragen."
+  }
+]

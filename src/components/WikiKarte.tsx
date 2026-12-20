@@ -5,7 +5,7 @@ import type { Card, Dokument, Eigenschaft } from '../types';
 import { typInfo } from '../types';
 import type { Resolve } from '../links';
 import { zerlege, zeilen } from '../abschnitte';
-import { wikiDokument, wikiMarkdown } from '../wiki';
+import { wikiMarkdown } from '../wiki';
 import Bloecke from './Bloecke';
 import type { VorschauProps } from './DokVorschau';
 
@@ -15,7 +15,7 @@ interface Props {
   backlinks: Card[];
   href: (c: Card) => string;
   bildUrl: (datei: string) => string;
-  /** Eingebettete Werkzeug-Dokumente ({{dok:…}}); vor dem Wiki verborgene werden nicht gezeigt */
+  /** Eingebettete Werkzeug-Dokumente ({{dok:…}}), schon gefiltert mit `wikiDokumente`; verborgene werden nicht gezeigt */
   dokumente?: Dokument[];
   Vorschau?: ComponentType<VorschauProps>;
   /** Anzeigename verknüpfter Karten in Vorschauen; null = vor dem Wiki verborgen */
@@ -104,8 +104,7 @@ export default function WikiKarte({ card, resolve, backlinks, href, bildUrl, dok
                 html={(md) => wikiMarkdown(md, resolve, href)}
                 textKlasse="wk-text"
                 dok={(id) => {
-                  const d = dokumente?.find((x) => x.id === id);
-                  return d && wikiDokument(d); // ohne „nur DM“
+                  return dokumente?.find((x) => x.id === id);
                 }}
                 bildUrl={bildUrl}
                 Vorschau={Vorschau ?? KeineVorschau}

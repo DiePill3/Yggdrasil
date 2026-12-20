@@ -1,20 +1,12 @@
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
 import type { Card } from './types';
+import { namensIndex } from './sichtbarkeit.mjs';
 
 const WIKILINK = /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g;
 
-const norm = (s: string) => s.trim().toLowerCase();
-
-/** Index aus Titeln und Aliasen, um Namen auf Cards aufzulösen. */
-export function buildIndex(cards: Card[]) {
-  const map = new Map<string, Card>();
-  for (const c of cards) {
-    for (const a of c.meta.aliase ?? []) if (!map.has(norm(a))) map.set(norm(a), c);
-  }
-  for (const c of cards) map.set(norm(c.meta.titel), c); // Titel gewinnt vor Alias
-  return (name: string) => map.get(norm(name));
-}
+/** Index aus Titeln und Aliasen, um Namen auf Cards aufzulösen (dieselbe Regel nutzt der Server: sichtbarkeit.mjs). */
+export const buildIndex = (cards: Card[]) => namensIndex(cards);
 
 export type Resolve = ReturnType<typeof buildIndex>;
 

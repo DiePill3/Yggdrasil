@@ -1,0 +1,225 @@
+[
+  {
+    "id": "hell-hound", "name": "Höllenhund", "en": "Hell Hound",
+    "typ": "unhold", "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Unhold", "gesinnung": "rechtschaffen böse",
+    "rk": 15, "rkText": "", "tp": 58, "tpFormel": "9W8 + 18", "bewegung": "50 ft", "initiative": 1,
+    "attribute": { "st": 17, "ge": 12, "ko": 14, "in": 6, "we": 13, "ch": 6 },
+    "rettungswuerfe": [], "fertigkeiten": { "wahrnehmung": 2 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "Feuer", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "versteht Infernalisch, kann aber nicht sprechen", "hg": "3",
+    "merkmale": [
+      { "name": "Rudeltaktik", "text": "Der Hund hat Vorteil auf einen Angriffswurf gegen eine Kreatur, wenn sich mindestens ein Verbündeter des Hundes innerhalb von 5 Fuß um die Kreatur befindet und dieser Verbündete nicht kampfunfähig ist." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Hund führt zwei Bissangriffe aus." },
+      { "name": "Biss", "text": "*Nahkampfangriffswurf:* +5, Reichweite 5 ft. *Treffer:* 7 (1W8 + 3) Stichschaden plus 3 (1W6) Feuerschaden.",
+        "angriff": { "art": "nah", "bonus": 5, "reichweite": 5, "schaden": "7 (1W8 + 3) Stich + 3 (1W6) Feuer" } },
+      { "name": "Feueratem (Aufladung 5–6)", "text": "*Geschicklichkeitsrettungswurf:* SG 12, jede Kreatur in einem 15-Fuß-Kegel. *Fehlschlag:* 17 (5W6) Feuerschaden. *Erfolg:* halber Schaden." }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "mage", "name": "Magier", "en": "Mage",
+    "typ": "humanoide", "groessen": ["mittelgross", "klein"],
+    "groesse": "Mittelgroß oder klein", "kreaturtyp": "Humanoide (Magier)", "gesinnung": "neutral",
+    "rk": 15, "rkText": "", "tp": 81, "tpFormel": "18W8", "bewegung": "30 ft", "initiative": 2,
+    "attribute": { "st": 9, "ge": 14, "ko": 11, "in": 17, "we": 12, "ch": 11 },
+    "rettungswuerfe": ["in", "we"], "fertigkeiten": { "arkane": 1, "geschichte": 1, "wahrnehmung": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "", "sprachen": "Gemeinsprache plus drei weitere Sprachen", "hg": "6",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Magier führt drei Angriffe mit Arkanausbruch aus." },
+      { "name": "Arkanausbruch", "text": "*Nah- oder Fernkampfangriffswurf:* +6, Reichweite 5 ft oder 120 ft. *Treffer:* 16 (3W8 + 3) Energieschaden.",
+        "angriff": { "art": "nahfern", "bonus": 6, "reichweite": 5, "fern": 120, "schaden": "16 (3W8 + 3) Energie" } },
+      { "name": "Zauberwirken", "text": "Der Magier wirkt einen der folgenden Zauber und nutzt dabei Intelligenz als Zauberattribut (Zauberrettungswurf-SG 14):\n**Beliebig oft:** *Magie entdecken*, *Licht*, *Magierrüstung*, *Magierhand*, *Taschenspielerei*\n**Je 2/Tag:** *Feuerball*, *Unsichtbarkeit*\n**Je 1/Tag:** *Kältekegel*, *Fliegen*" }
+    ],
+    "bonusaktionen": [
+      { "name": "Nebelschritt (3/Tag)", "text": "Der Magier wirkt *Nebelschritt* und nutzt dasselbe Zauberattribut wie beim Zauberwirken." }
+    ],
+    "reaktionen": [
+      { "name": "Schützende Magie (3/Tag)", "text": "Der Magier wirkt *Gegenzauber* oder *Schild* als Reaktion auf den jeweiligen Auslöser des Zaubers und nutzt dasselbe Zauberattribut wie beim Zauberwirken." }
+    ],
+    "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "merrow", "name": "Merrow", "en": "Merrow",
+    "typ": "monstrositaet", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Monstrosität", "gesinnung": "chaotisch böse",
+    "rk": 13, "rkText": "", "tp": 45, "tpFormel": "6W10 + 12", "bewegung": "10 ft, Schwimmen 40 ft", "initiative": 2,
+    "attribute": { "st": 18, "ge": 15, "ko": 15, "in": 8, "we": 10, "ch": 9 },
+    "rettungswuerfe": [], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "Abyssisch, Urtümlich (Aquan)", "hg": "2",
+    "merkmale": [
+      { "name": "Amphibisch", "text": "Der Merrow kann Luft und Wasser atmen." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Merrow führt zwei Angriffe aus, wobei er Biss, Klaue und Harpune beliebig kombinieren kann." },
+      { "name": "Biss", "text": "*Nahkampfangriffswurf:* +6, Reichweite 5 ft. *Treffer:* 6 (1W4 + 4) Stichschaden, und das Ziel hat bis zum Ende des nächsten Zuges des Merrows den Zustand *Vergiftet*.",
+        "angriff": { "art": "nah", "bonus": 6, "reichweite": 5, "schaden": "6 (1W4 + 4) Stich" } },
+      { "name": "Klaue", "text": "*Nahkampfangriffswurf:* +6, Reichweite 5 ft. *Treffer:* 9 (2W4 + 4) Hiebschaden.",
+        "angriff": { "art": "nah", "bonus": 6, "reichweite": 5, "schaden": "9 (2W4 + 4) Hieb" } },
+      { "name": "Harpune", "text": "*Nah- oder Fernkampfangriffswurf:* +6, Reichweite 5 ft oder 20/60 ft. *Treffer:* 11 (2W6 + 4) Stichschaden. Ist das Ziel eine große oder kleinere Kreatur, zieht der Merrow sie bis zu 15 Fuß geradlinig zu sich heran.",
+        "angriff": { "art": "nahfern", "bonus": 6, "reichweite": 5, "fern": 20, "fernMax": 60, "schaden": "11 (2W6 + 4) Stich" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "night-hag", "name": "Nachtvettel", "en": "Night Hag",
+    "typ": "unhold", "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Unhold", "gesinnung": "neutral böse",
+    "rk": 17, "rkText": "", "tp": 112, "tpFormel": "15W8 + 45", "bewegung": "30 ft", "initiative": 5,
+    "attribute": { "st": 18, "ge": 15, "ko": 16, "in": 16, "we": 14, "ch": 16 },
+    "rettungswuerfe": [], "fertigkeiten": { "taeuschen": 1, "motiv": 1, "wahrnehmung": 1, "heimlichkeit": 1 },
+    "anfaelligkeiten": "", "resistenzen": "Kälte, Feuer", "immunitaeten": "", "zustandsimmunitaeten": "bezaubert",
+    "sinne": "Dunkelsicht 120 ft", "sprachen": "Abyssisch, Gemeinsprache, Infernalisch, Urtümlich", "hg": "5",
+    "merkmale": [
+      { "name": "Magieresistenz", "text": "Die Vettel hat Vorteil bei Rettungswürfen gegen Zauber und andere magische Effekte." },
+      { "name": "Seelenbeutel", "text": "Die Vettel besitzt einen Seelenbeutel. Solange sie ihn hält oder bei sich trägt, kann sie die Aktion Albtraumheimsuchung einsetzen.\n\nDer Beutel hat RK 15, 20 TP und Resistenz gegen jeden Schaden. Sinken seine TP auf 0, zerfällt er zu Staub. Wird er zerstört, werden alle darin gefangenen Seelen freigelassen. Die Vettel kann nach 7 Tagen einen neuen Beutel erschaffen." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Die Vettel führt zwei Klauenangriffe aus." },
+      { "name": "Klaue", "text": "*Nahkampfangriffswurf:* +7, Reichweite 5 ft. *Treffer:* 13 (2W8 + 4) Hiebschaden.",
+        "angriff": { "art": "nah", "bonus": 7, "reichweite": 5, "schaden": "13 (2W8 + 4) Hieb" } },
+      { "name": "Zauberwirken", "text": "Die Vettel wirkt einen der folgenden Zauber, ohne Materialkomponenten zu benötigen, und nutzt dabei Intelligenz als Zauberattribut (Zauberrettungswurf-SG 14):\n**Beliebig oft:** *Magie entdecken*, *Ätherischer Wandel*, *Magisches Geschoss*\n**Je 2/Tag:** *Phantastischer Mörder*, *Ebenenwechsel*" },
+      { "name": "Albtraumheimsuchung (1/Tag, benötigt Seelenbeutel)", "text": "Während die Vettel auf der Ätherebene ist, wirkt sie *Traum* und nutzt dasselbe Zauberattribut wie beim Zauberwirken. Nur die Vettel selbst kann den Boten des Zaubers stellen, und das Ziel muss eine Kreatur sein, die sie auf der Materiellen Ebene sehen kann. Der Zauber schlägt fehl und ist verbraucht, wenn das Ziel unter der Wirkung von *Schutz vor Gut und Böse* steht oder sich innerhalb eines *Magischen Kreises* befindet.\n\nErleidet das Ziel Schaden durch den Zauber *Traum*, sinkt sein TP-Maximum um denselben Betrag. Tötet der Zauber das Ziel, wird dessen Seele im Seelenbeutel der Vettel gefangen, und das Ziel kann nicht von den Toten zurückgeholt werden, bevor seine Seele befreit wurde." }
+    ],
+    "bonusaktionen": [
+      { "name": "Gestaltwandel", "text": "Die Vettel verwandelt sich in einen kleinen oder mittelgroßen Humanoiden oder kehrt in ihre wahre Gestalt zurück. Abgesehen von der Größe bleiben ihre Spielwerte in beiden Gestalten gleich. Getragene oder mitgeführte Ausrüstung wird nicht mitverwandelt." }
+    ],
+    "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "otyugh", "name": "Otyugh", "en": "Otyugh",
+    "typ": "aberration", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Aberration", "gesinnung": "neutral",
+    "rk": 14, "rkText": "", "tp": 104, "tpFormel": "11W10 + 44", "bewegung": "30 ft", "initiative": 0,
+    "attribute": { "st": 16, "ge": 11, "ko": 19, "in": 6, "we": 13, "ch": 6 },
+    "rettungswuerfe": ["ko"], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 120 ft", "sprachen": "Otyugh; Telepathie 120 ft (die empfangende Kreatur kann nicht telepathisch antworten)", "hg": "5",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Otyugh führt einen Bissangriff und zwei Tentakelangriffe aus." },
+      { "name": "Biss", "text": "*Nahkampfangriffswurf:* +6, Reichweite 5 ft. *Treffer:* 12 (2W8 + 3) Stichschaden, und das Ziel hat den Zustand *Vergiftet*. Jedes Mal, wenn das vergiftete Ziel eine lange Rast beendet, wirkt folgender Effekt auf es. *Konstitutionsrettungswurf:* SG 15. *Fehlschlag:* Das TP-Maximum des Ziels sinkt um 5 (1W10) und kehrt erst zum Normalwert zurück, wenn der Zustand *Vergiftet* beim Ziel endet. *Erfolg:* Der Zustand *Vergiftet* endet.",
+        "angriff": { "art": "nah", "bonus": 6, "reichweite": 5, "schaden": "12 (2W8 + 3) Stich" } },
+      { "name": "Tentakel", "text": "*Nahkampfangriffswurf:* +6, Reichweite 10 ft. *Treffer:* 12 (2W8 + 3) Stichschaden. Ist das Ziel eine mittelgroße oder kleinere Kreatur, hat es den Zustand *Gepackt* (Entkommen-SG 13) von einem der beiden Tentakel.",
+        "angriff": { "art": "nah", "bonus": 6, "reichweite": 10, "schaden": "12 (2W8 + 3) Stich" } },
+      { "name": "Tentakelschlag", "text": "*Konstitutionsrettungswurf:* SG 14, jede Kreatur, die vom Otyugh gepackt ist. *Fehlschlag:* 16 (3W8 + 3) Wuchtschaden, und das Ziel ist *Betäubt* bis zum Beginn des nächsten Zuges des Otyughs. *Erfolg:* halber Schaden, sonst keine Wirkung." }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "red-dragon-wyrmling", "name": "Roter Drachen-Nestling", "en": "Red Dragon Wyrmling",
+    "typ": "drache", "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Drache (chromatisch)", "gesinnung": "chaotisch böse",
+    "rk": 17, "rkText": "", "tp": 75, "tpFormel": "10W8 + 30", "bewegung": "30 ft, Klettern 30 ft, Fliegen 60 ft", "initiative": 2,
+    "attribute": { "st": 19, "ge": 10, "ko": 17, "in": 12, "we": 11, "ch": 15 },
+    "rettungswuerfe": ["ge", "we"], "fertigkeiten": { "wahrnehmung": 2, "heimlichkeit": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "Feuer", "zustandsimmunitaeten": "",
+    "sinne": "Blindsicht 10 ft, Dunkelsicht 60 ft", "sprachen": "Drakonisch", "hg": "4",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Drache führt zwei Angriffe mit Zerfleischen aus." },
+      { "name": "Zerfleischen", "text": "*Nahkampfangriffswurf:* +6, Reichweite 5 ft. *Treffer:* 9 (1W10 + 4) Hiebschaden plus 3 (1W6) Feuerschaden.",
+        "angriff": { "art": "nah", "bonus": 6, "reichweite": 5, "schaden": "9 (1W10 + 4) Hieb + 3 (1W6) Feuer" } },
+      { "name": "Feueratem (Aufladung 5–6)", "text": "*Geschicklichkeitsrettungswurf:* SG 13, jede Kreatur in einem 15-Fuß-Kegel. *Fehlschlag:* 24 (7W6) Feuerschaden. *Erfolg:* halber Schaden." }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "satyr", "name": "Satyr", "en": "Satyr",
+    "typ": "feenwesen", "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Feenwesen", "gesinnung": "chaotisch neutral",
+    "rk": 13, "rkText": "", "tp": 31, "tpFormel": "7W8", "bewegung": "40 ft", "initiative": 3,
+    "attribute": { "st": 12, "ge": 16, "ko": 11, "in": 12, "we": 10, "ch": 14 },
+    "rettungswuerfe": [], "fertigkeiten": { "wahrnehmung": 1, "auftreten": 2, "heimlichkeit": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "", "sprachen": "Gemeinsprache, Elfisch, Sylvanisch", "hg": "1/2",
+    "merkmale": [
+      { "name": "Magieresistenz", "text": "Der Satyr hat Vorteil bei Rettungswürfen gegen Zauber und andere magische Effekte." }
+    ],
+    "aktionen": [
+      { "name": "Hufe", "text": "*Nahkampfangriffswurf:* +5, Reichweite 5 ft. *Treffer:* 5 (1W4 + 3) Wuchtschaden. Ist das Ziel eine mittelgroße oder kleinere Kreatur, stößt der Satyr es bis zu 10 Fuß geradlinig von sich weg.",
+        "angriff": { "art": "nah", "bonus": 5, "reichweite": 5, "schaden": "5 (1W4 + 3) Wucht" } },
+      { "name": "Spott", "text": "*Weisheitsrettungswurf:* SG 12, eine Kreatur, die der Satyr innerhalb von 90 Fuß sehen kann. *Fehlschlag:* 5 (1W6 + 2) psychischer Schaden." }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "silver-dragon-wyrmling", "name": "Silberdrachen-Nestling", "en": "Silver Dragon Wyrmling",
+    "typ": "drache", "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Drache (metallisch)", "gesinnung": "rechtschaffen gut",
+    "rk": 17, "rkText": "", "tp": 45, "tpFormel": "6W8 + 18", "bewegung": "30 ft, Fliegen 60 ft", "initiative": 2,
+    "attribute": { "st": 19, "ge": 10, "ko": 17, "in": 12, "we": 11, "ch": 15 },
+    "rettungswuerfe": ["ge", "we"], "fertigkeiten": { "wahrnehmung": 2, "heimlichkeit": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "Kälte", "zustandsimmunitaeten": "",
+    "sinne": "Blindsicht 10 ft, Dunkelsicht 60 ft", "sprachen": "Drakonisch", "hg": "2",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Drache führt zwei Angriffe mit Zerfleischen aus." },
+      { "name": "Zerfleischen", "text": "*Nahkampfangriffswurf:* +6, Reichweite 5 ft. *Treffer:* 9 (1W10 + 4) Stichschaden.",
+        "angriff": { "art": "nah", "bonus": 6, "reichweite": 5, "schaden": "9 (1W10 + 4) Stich" } },
+      { "name": "Kälteatem (Aufladung 5–6)", "text": "*Konstitutionsrettungswurf:* SG 13, jede Kreatur in einem 15-Fuß-Kegel. *Fehlschlag:* 18 (4W8) Kälteschaden. *Erfolg:* halber Schaden." },
+      { "name": "Lähmender Atem", "text": "*Konstitutionsrettungswurf:* SG 13, jede Kreatur in einem 15-Fuß-Kegel. *Erster Fehlschlag:* Das Ziel ist *Kampfunfähig* bis zum Ende seines nächsten Zuges und wiederholt dann den Rettungswurf. *Zweiter Fehlschlag:* Das Ziel ist *Gelähmt* und wiederholt den Rettungswurf am Ende jedes seiner Züge; bei einem Erfolg endet der Effekt für das Ziel. Nach 1 Minute gelingt der Rettungswurf automatisch." }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "spirit-naga", "name": "Geisternaga", "en": "Spirit Naga",
+    "typ": "unhold", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Unhold", "gesinnung": "chaotisch böse",
+    "rk": 17, "rkText": "", "tp": 135, "tpFormel": "18W10 + 36", "bewegung": "40 ft", "initiative": 3,
+    "attribute": { "st": 18, "ge": 17, "ko": 14, "in": 16, "we": 15, "ch": 16 },
+    "rettungswuerfe": ["ge", "ko", "we", "ch"], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "Gift", "zustandsimmunitaeten": "bezaubert, vergiftet",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "Abyssisch, Gemeinsprache", "hg": "8",
+    "merkmale": [
+      { "name": "Unholdische Wiederherstellung", "text": "Stirbt die Naga, kehrt sie nach 1W6 Tagen mit allen ihren TP ins Leben zurück. Nur der Zauber *Wunsch* kann diese Eigenschaft außer Kraft setzen." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Die Naga führt drei Angriffe aus, wobei sie Biss und Nekrotischen Strahl beliebig kombinieren kann." },
+      { "name": "Biss", "text": "*Nahkampfangriffswurf:* +7, Reichweite 10 ft. *Treffer:* 7 (1W6 + 4) Stichschaden plus 14 (4W6) Giftschaden.",
+        "angriff": { "art": "nah", "bonus": 7, "reichweite": 10, "schaden": "7 (1W6 + 4) Stich + 14 (4W6) Gift" } },
+      { "name": "Nekrotischer Strahl", "text": "*Fernkampfangriffswurf:* +6, Reichweite 60 ft. *Treffer:* 21 (6W6) nekrotischer Schaden.",
+        "angriff": { "art": "fern", "bonus": 6, "fern": 60, "schaden": "21 (6W6) nekrotisch" } },
+      { "name": "Zauberwirken", "text": "Die Naga wirkt einen der folgenden Zauber, ohne Gesten- oder Materialkomponenten zu benötigen, und nutzt dabei Intelligenz als Zauberattribut (Zauberrettungswurf-SG 14):\n**Beliebig oft:** *Magie entdecken*, *Magierhand*, *Kleine Illusion*, *Wasseratmung*\n**Je 2/Tag:** *Gedanken wahrnehmen*, *Dimensionstür*, *Person festhalten*, *Blitzstrahl*" }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "troll", "name": "Troll", "en": "Troll",
+    "typ": "riese", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Riese", "gesinnung": "chaotisch böse",
+    "rk": 15, "rkText": "", "tp": 94, "tpFormel": "9W10 + 45", "bewegung": "30 ft", "initiative": 1,
+    "attribute": { "st": 18, "ge": 13, "ko": 20, "in": 7, "we": 9, "ch": 7 },
+    "rettungswuerfe": [], "fertigkeiten": { "wahrnehmung": 2 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "Riesisch", "hg": "5",
+    "merkmale": [
+      { "name": "Abscheuliche Glieder (4/Tag)", "text": "Beendet der Troll einen Zug angeschlagen (höchstens halbe TP) und hat in diesem Zug mindestens 15 Hiebschaden erlitten, wird eines seiner Glieder abgetrennt, fällt in das Feld des Trolls und wird zu einem Trollglied. Das Glied handelt unmittelbar nach dem Zug des Trolls. Der Troll erhält 1 Stufe Erschöpfung für jedes fehlende Glied und lässt Ersatzglieder wachsen, sobald er das nächste Mal TP zurückerhält." },
+      { "name": "Regeneration", "text": "Der Troll erhält zu Beginn jedes seiner Züge 15 TP zurück. Erleidet er Säure- oder Feuerschaden, wirkt diese Eigenschaft in seinem nächsten Zug nicht. Der Troll stirbt nur, wenn er seinen Zug mit 0 TP beginnt und nicht regeneriert." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Troll führt drei Angriffe mit Zerfleischen aus." },
+      { "name": "Zerfleischen", "text": "*Nahkampfangriffswurf:* +7, Reichweite 10 ft. *Treffer:* 11 (2W6 + 4) Hiebschaden.",
+        "angriff": { "art": "nah", "bonus": 7, "reichweite": 10, "schaden": "11 (2W6 + 4) Hieb" } }
+    ],
+    "bonusaktionen": [
+      { "name": "Ansturm", "text": "Der Troll bewegt sich bis zu seiner halben Bewegungsrate geradlinig auf einen Feind zu, den er sehen kann." }
+    ],
+    "reaktionen": [], "legendaer": [],
+    "text": ""
+  }
+]

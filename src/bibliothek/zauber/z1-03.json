@@ -1,0 +1,107 @@
+[
+  {
+    "id": "astral-projection", "name": "Astrale Projektion", "en": "Astral Projection",
+    "grad": 9, "schule": "nekromantie", "klassen": ["kleriker", "hexenmeister", "magier"], "ritual": false,
+    "zeit": "1 Stunde", "zeitArt": "laenger",
+    "reichweite": { "art": "ft", "ft": 10 },
+    "ziele": 8, "zielArt": "kreatur",
+    "konzentration": false, "dauer": "bis gebannt",
+    "komponenten": { "v": true, "g": true, "m": "für jedes Ziel des Zaubers ein Hyazinth im Wert von mindestens 1.000 GM und ein Silberbarren im Wert von mindestens 100 GM, die der Zauber verbraucht", "kosten": 1100, "verbraucht": true },
+    "text": "Du und bis zu acht einwillige Kreaturen in Reichweite projiziert eure Astralkörper auf die Astralebene (befindest du dich bereits auf dieser Ebene, endet der Zauber sofort). Der Körper jedes Ziels bleibt in einem Zustand der Schwebe zurück: Er hat den Zustand *Bewusstlos*, braucht weder Nahrung noch Luft und altert nicht.\n\nDie Astralgestalt eines Ziels gleicht seinem Körper in fast jeder Hinsicht und übernimmt seine Spielwerte und seinen Besitz. Der wichtigste Unterschied ist eine silbrige Schnur, die zwischen den Schulterblättern der Astralgestalt entspringt. Nach 1 Fuß verschwindet die Schnur aus dem Blick. Wird die Schnur durchtrennt, was nur geschieht, wenn ein Effekt es ausdrücklich sagt, sterben Körper und Astralgestalt des Ziels.\n\nDie Astralgestalt eines Ziels kann durch die Astralebene reisen. Im Moment, in dem sie die Ebene verlässt, folgen der Körper und der Besitz des Ziels entlang der silbernen Schnur, sodass das Ziel auf der neuen Ebene wieder in seinen Körper zurückkehrt.\n\nSchaden und andere Effekte, die eine Astralgestalt treffen, wirken nicht auf den Körper des Ziels und umgekehrt. Fällt der Körper oder die Astralgestalt eines Ziels auf 0 Trefferpunkte, endet der Zauber für dieses Ziel. Für alle Ziele endet der Zauber, wenn du ihn mit der Aktion „Magie“ beendest.\n\nEndet der Zauber für ein Ziel, das nicht tot ist, erscheint es wieder in seinem Körper und verlässt den Zustand der Schwebe."
+  },
+  {
+    "id": "augury", "name": "Omen", "en": "Augury",
+    "grad": 2, "schule": "erkenntnis", "klassen": ["kleriker", "druide", "magier"], "ritual": true,
+    "zeit": "1 Minute", "zeitArt": "laenger",
+    "reichweite": { "art": "selbst" },
+    "zielArt": "selbst",
+    "konzentration": false, "dauer": "Sofort",
+    "komponenten": { "v": true, "g": true, "m": "besonders gekennzeichnete Stäbchen, Knochen, Karten oder andere Weissagungsmittel im Wert von mindestens 25 GM", "kosten": 25 },
+    "text": "Ein jenseitiges Wesen gibt dir ein Omen über die Folgen einer Handlung, die du in den nächsten 30 Minuten vorhast. Die Spielleitung wählt das Omen aus der Tabelle „Omen“.\n\n| Omen | Für Folgen, die … sein werden |\n|---|---|\n| Heil | gut |\n| Unheil | schlecht |\n| Heil und Unheil | gut und schlecht |\n| Gleichgültigkeit | weder gut noch schlecht |\n\nDer Zauber berücksichtigt keine Umstände, etwa andere Zauber, die die Folgen verändern könnten.\n\nWirkst du den Zauber vor dem Ende einer langen Rast mehrmals, besteht für jedes Wirken nach dem ersten eine kumulative Chance von 25 Prozent, dass du keine Antwort erhältst."
+  },
+  {
+    "id": "aura-of-life", "name": "Aura des Lebens", "en": "Aura of Life",
+    "grad": 4, "schule": "bannmagie", "klassen": ["kleriker", "paladin"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "selbst" },
+    "flaeche": { "form": "ausstrahlung", "groesse": 30, "ursprung": "selbst" },
+    "zielArt": "selbst",
+    "konzentration": true, "dauer": "bis zu 10 Minuten",
+    "komponenten": { "v": true, "g": false },
+    "text": "Für die Wirkungsdauer geht von dir eine Aura als 30-Fuß-Ausstrahlung aus. In der Aura haben du und deine Verbündeten Resistenz gegen nekrotischen Schaden, und euer Trefferpunktemaximum kann nicht verringert werden. Beginnt ein Verbündeter mit 0 Trefferpunkten seinen Zug in der Aura, erhält er 1 Trefferpunkt zurück."
+  },
+  {
+    "id": "awaken", "name": "Erwecken", "en": "Awaken",
+    "grad": 5, "schule": "verwandlung", "klassen": ["barde", "druide"], "ritual": false,
+    "zeit": "8 Stunden", "zeitArt": "laenger",
+    "reichweite": { "art": "beruehrung" },
+    "ziele": 1, "zielArt": "kreatur-oder-gegenstand",
+    "konzentration": false, "dauer": "Sofort",
+    "komponenten": { "v": true, "g": true, "m": "ein Achat im Wert von mindestens 1.000 GM, den der Zauber verbraucht", "kosten": 1000, "verbraucht": true },
+    "text": "Du verbringst die Zeit des Wirkens damit, magische Pfade in einem kostbaren Edelstein nachzuzeichnen, und berührst dann das Ziel. Das Ziel muss ein Tier oder eine Pflanzenkreatur mit Intelligenz 3 oder weniger oder eine natürliche Pflanze sein, die keine Kreatur ist. Das Ziel erhält Intelligenz 10 und die Fähigkeit, eine Sprache zu sprechen, die du kennst. Ist das Ziel eine natürliche Pflanze, wird es zu einer Pflanzenkreatur, kann Äste, Wurzeln, Ranken und Ähnliches bewegen und erhält Sinne, die denen eines Menschen ähneln. Die Spielleitung wählt Werte, die zur erweckten Pflanze passen, etwa die des *Erweckten Strauchs* oder des *Erweckten Baums* unter den Monstern.\n\nDas erweckte Ziel hat 30 Tage lang oder bis du oder deine Verbündeten ihm Schaden zufügen den Zustand *Bezaubert*. Endet dieser Zustand, entscheidet die erweckte Kreatur selbst, wie sie zu dir steht."
+  },
+  {
+    "id": "bane", "name": "Unheil", "en": "Bane",
+    "grad": 1, "schule": "verzauberung", "klassen": ["barde", "kleriker", "hexenmeister"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 30 },
+    "ziele": 3, "zielArt": "kreatur", "rettungswurf": "ch",
+    "skalierung": { "art": "grad", "ziele": 1, "text": "Du kannst je Grad des Zauberplatzes über 1 eine weitere Kreatur als Ziel wählen." },
+    "konzentration": true, "dauer": "bis zu 1 Minute",
+    "komponenten": { "v": true, "g": true, "m": "ein Tropfen Blut" },
+    "text": "Bis zu drei Kreaturen deiner Wahl, die du in Reichweite sehen kannst, müssen jeweils einen Charismarettungswurf ablegen. Immer wenn ein Ziel, das diesen Wurf nicht bestanden hat, vor dem Ende des Zaubers einen Angriffswurf oder Rettungswurf ablegt, muss es 1W4 vom Wurf abziehen.\n\n**Mit einem höheren Zauberplatz:** Du kannst je Grad des Zauberplatzes über 1 eine weitere Kreatur als Ziel wählen."
+  },
+  {
+    "id": "banishment", "name": "Verbannung", "en": "Banishment",
+    "grad": 4, "schule": "bannmagie", "klassen": ["kleriker", "paladin", "zauberer", "hexenmeister", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 30 },
+    "ziele": 1, "zielArt": "kreatur", "rettungswurf": "ch",
+    "skalierung": { "art": "grad", "ziele": 1, "text": "Du kannst je Grad des Zauberplatzes über 4 eine weitere Kreatur als Ziel wählen." },
+    "konzentration": true, "dauer": "bis zu 1 Minute",
+    "komponenten": { "v": true, "g": true, "m": "ein Pentagramm" },
+    "text": "Eine Kreatur, die du in Reichweite sehen kannst, muss einen Charismarettungswurf bestehen, sonst wird sie für die Wirkungsdauer auf eine harmlose Halbebene versetzt. Dort hat das Ziel den Zustand *Kampfunfähig*. Endet der Zauber, erscheint das Ziel wieder in dem Feld, das es verlassen hat, oder im nächsten freien Feld, falls jenes besetzt ist.\n\nIst das Ziel eine Aberration, ein Himmlischer, ein Elementar, ein Feenwesen oder ein Unhold und hält der Zauber volle 1 Minute an, kehrt es nicht zurück. Stattdessen wird es an einen zufälligen Ort auf einer Ebene versetzt (Wahl der Spielleitung), die zu seinem Kreaturentyp gehört.\n\n**Mit einem höheren Zauberplatz:** Du kannst je Grad des Zauberplatzes über 4 eine weitere Kreatur als Ziel wählen."
+  },
+  {
+    "id": "barkskin", "name": "Rindenhaut", "en": "Barkskin",
+    "grad": 2, "schule": "verwandlung", "klassen": ["druide", "waldlaeufer"], "ritual": false,
+    "zeit": "Bonusaktion", "zeitArt": "bonusaktion",
+    "reichweite": { "art": "beruehrung" },
+    "ziele": 1, "zielArt": "kreatur",
+    "konzentration": false, "dauer": "1 Stunde",
+    "komponenten": { "v": true, "g": true, "m": "eine Handvoll Rinde" },
+    "text": "Du berührst eine einwillige Kreatur. Bis der Zauber endet, nimmt die Haut des Ziels das Aussehen von Baumrinde an, und das Ziel hat Rüstungsklasse 17, sofern seine RK niedriger ist."
+  },
+  {
+    "id": "beacon-of-hope", "name": "Leuchtfeuer der Hoffnung", "en": "Beacon of Hope",
+    "grad": 3, "schule": "bannmagie", "klassen": ["kleriker"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 30 },
+    "zielArt": "kreatur",
+    "konzentration": true, "dauer": "bis zu 1 Minute",
+    "komponenten": { "v": true, "g": true },
+    "text": "Wähle beliebig viele Kreaturen in Reichweite. Für die Wirkungsdauer hat jedes Ziel Vorteil auf Weisheitsrettungswürfe und Todesrettungswürfe und erhält bei jeder Heilung die größtmögliche Anzahl Trefferpunkte zurück."
+  },
+  {
+    "id": "befuddlement", "name": "Geistesverwirrung", "en": "Befuddlement",
+    "grad": 8, "schule": "verzauberung", "klassen": ["barde", "druide", "hexenmeister", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 150 },
+    "ziele": 1, "zielArt": "kreatur", "rettungswurf": "in",
+    "schaden": [{ "wuerfel": "10W12", "art": "psychisch" }],
+    "konzentration": false, "dauer": "Sofort",
+    "komponenten": { "v": true, "g": true, "m": "ein Schlüsselring ohne Schlüssel" },
+    "text": "Du triffst den Geist einer Kreatur in Reichweite, die du sehen kannst, mit einer Druckwelle. Das Ziel legt einen Intelligenzrettungswurf ab.\n\nBei einem Fehlschlag erleidet das Ziel 10W12 psychischen Schaden und kann weder Zauber wirken noch die Aktion „Magie“ ausführen. Am Ende von jeweils 30 Tagen wiederholt das Ziel den Rettungswurf und beendet den Effekt bei einem Erfolg. Der Effekt lässt sich auch durch die Zauber *Mächtige Genesung*, *Heilung* oder *Wunsch* beenden.\n\nBei einem Erfolg erleidet das Ziel nur den halben Schaden."
+  },
+  {
+    "id": "bestow-curse", "name": "Fluch auferlegen", "en": "Bestow Curse",
+    "grad": 3, "schule": "nekromantie", "klassen": ["barde", "kleriker", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "beruehrung" },
+    "ziele": 1, "zielArt": "kreatur", "rettungswurf": "we",
+    "skalierung": { "art": "grad", "text": "Wirkst du den Zauber mit einem Zauberplatz des 4. Grades, kannst du die Konzentration bis zu 10 Minuten aufrechterhalten. Bei einem Zauberplatz ab dem 5. Grad braucht der Zauber keine Konzentration, und die Wirkungsdauer beträgt 8 Stunden (Grad 5–6) oder 24 Stunden (Grad 7–8). Bei einem Zauberplatz des 9. Grades hält der Zauber an, bis er gebannt wird." },
+    "konzentration": true, "dauer": "bis zu 1 Minute",
+    "komponenten": { "v": true, "g": true },
+    "text": "Du berührst eine Kreatur, die einen Weisheitsrettungswurf bestehen muss, sonst ist sie für die Wirkungsdauer verflucht. Bis der Fluch endet, leidet das Ziel unter einem der folgenden Effekte deiner Wahl:\n\n- Wähle ein Attribut. Das Ziel hat Nachteil auf Attributswürfe und Rettungswürfe mit diesem Attribut.\n- Das Ziel hat Nachteil auf Angriffswürfe gegen dich.\n- Im Kampf muss das Ziel zu Beginn jedes seiner Züge einen Weisheitsrettungswurf bestehen, sonst muss es in diesem Zug die Aktion Ausweichen ausführen.\n- Fügst du dem Ziel mit einem Angriffswurf oder einem Zauber Schaden zu, erleidet es zusätzlich 1W8 nekrotischen Schaden.\n\n**Mit einem höheren Zauberplatz:** Wirkst du den Zauber mit einem Zauberplatz des 4. Grades, kannst du die Konzentration bis zu 10 Minuten aufrechterhalten. Bei einem Zauberplatz ab dem 5. Grad braucht der Zauber keine Konzentration, und die Wirkungsdauer beträgt 8 Stunden (Grad 5–6) oder 24 Stunden (Grad 7–8). Bei einem Zauberplatz des 9. Grades hält der Zauber an, bis er gebannt wird."
+  }
+]

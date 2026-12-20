@@ -18,6 +18,7 @@ import Startseite from './components/Startseite';
 import Papierkorb from './components/Papierkorb';
 import TabLeiste from './components/TabLeiste';
 import { baumDaten, bezuegeFuerKarte, neuerBaum } from './baum';
+import { zieleErsetzen } from './verschachtelt';
 import { bildkartenDaten, bildkartenFokusSetzen, bildkartenFuerKarte, neueBildkarte } from './bildkarte';
 import { neueMalkarte } from './kartenmaler';
 import WikiKnoepfe from './components/WikiKnoepfe';
@@ -26,7 +27,10 @@ import { typenAnwenden } from './eigeneTypen';
 import { gmListe, istGmAbschnitt } from './wiki';
 import { dokIdsErsetzen } from './bloecke';
 import AbmeldenKnopf from './components/AbmeldenKnopf';
+import { useLiveAbfrage } from './live';
+import { neueSitzungsKarte } from './sitzungen';
 import { SpielerKnopf } from './components/SpielerDialog';
+import { BibliothekKnopf } from './components/BibliothekKnopf';
 import { neuerZeitstrahl, zeitBezuegeFuerKarte, zeitstrahlDaten } from './zeitstrahl';
 import type { Ansicht, Arbeit, Seite, Ziel } from './arbeitsflaeche';
 import {
@@ -50,6 +54,12 @@ const Notizen = lazy(() => import('./components/Notizen'));
 const Charakterbogen5e = lazy(() => import('./components/Charakterbogen5e'));
 const Wertblock5e = lazy(() => import('./components/Wertblock5e'));
 const Kartenmaler = lazy(() => import('./components/Kartenmaler'));
+const Gefechtskarte = lazy(() => import('./components/Gefechtskarte'));
+const Wuerfel = lazy(() => import('./components/Wuerfel'));
+const Zufallstabelle = lazy(() => import('./components/Zufallstabelle'));
+const Musik = lazy(() => import('./components/Musik'));
+const Sitzungsuebersicht = lazy(() => import('./components/Sitzungsuebersicht'));
+const Verlauf = lazy(() => import('./components/Verlauf'));
 
 const Laedt = () => (
   <div className="leer">
@@ -57,18 +67,21 @@ const Laedt = () => (
   </div>
 );
 
-/** Adresse: #/<Welt>/<Karten-ID>, #/<Welt>/~/<Dokument-ID> oder #/<Welt>/~graph[/<Karten-ID>] */
+/** Adresse: #/<Welt>/<Karten-ID>, #/<Welt>/~/<Dokument-ID>, #/<Welt>/~graph[/<Karten-ID>] oder #/<Welt>/~sitzungen */
 function readHash() {
   const [, welt, ...rest] = decodeURIComponent(location.hash.slice(1)).split('/');
   const dok = rest[0] === '~';
   const graph = rest[0] === '~graph';
-  return { welt: welt || '', id: (dok || graph ? rest.slice(1) : rest).join('/'), dok, graph };
+  const sitzungen = rest[0] === '~sitzungen';
+  return { welt: welt || '', id: (dok || graph || sitzungen ? rest.slice(1) : rest).join('/'), dok, graph, sitzungen };
 }
 
 const ansichtAusHash = (h: ReturnType<typeof readHash>): Ansicht =>
   h.graph
     ? { art: 'graph', fokus: h.id || undefined }
-    : !h.id
+    : h.sitzungen
+      ? { art: 'sitzungen' }
+      : !h.id
       ? { art: 'leer' }
       : h.dok
         ? { art: 'dok', id: h.id, schluessel: h.id }
@@ -97,6 +110,8 @@ export default function App() {
   const [menue, setMenue] = useState<{ x: number; y: number; punkte: MenuePunkt[] } | null>(null);
   const [umbenennen, setUmbenennen] = useState<string | null>(null);
   const [verschieben, setVerschieben] = useState<Ziel[] | null>(null);
+  /** Versionsverlauf (P11) einer Karte oder eines Werkzeug-Dokuments */
+  const [verlauf, setVerlauf] = useState<{ art: 'karte' | 'dokument'; id: string; titel: string } | null>(null);
   const [rueckgaengig, setRueckgaengig] = useState<{ text: string; namen: string[] } | null>(null);
   /** Dokument-IDs bzw. Ordner (mit „/“), die gerade gelöscht werden */
   const wirdGeloescht = useRef(new Set<string>());
@@ -158,14 +173,13 @@ export default function App() {
         setWelten(liste);
         const h = readHash();
         const start = liste.includes(h.welt) ? h.welt : liste[0] || '';
-        if (start) wechsleWelt(start, (h.id || h.graph) && start === h.welt ? ansichtAusHash(h) : undefined);
+        if (start) wechsleWelt(start, (h.id || h.graph || h.sitzungen) && start === h.welt ? ansichtAusHash(h) : undefined);
       })
       .catch(melde);
   }, [wechsleWelt, melde]);
 
-  useEffect(() => {
-    void ladeWelt(welt);
-  }, [welt, ladeWelt]);
+  // Live-Abgleich (P1): Änderungen aus anderen Tabs (Karten, Dokumente, Spieler-Bögen, Ordner) neu laden
+  useLiveAbfrage(welt, () => ladeWelt(welt), (e) => e.art === 'karte' || e.art === 'dokument' || e.art === 'welt', { nurLive: true });
 
   useEffect(() => {
     if (welt) speichereArbeit(welt, arbeit);
@@ -190,7 +204,9 @@ export default function App() {
           ? '/~/' + ansicht.id
           : ansicht.art === 'graph'
             ? '/~graph' + (ansicht.fokus ? '/' + ansicht.fokus : '')
-            : ''
+            : ansicht.art === 'sitzungen'
+              ? '/~sitzungen'
+              : ''
     }`;
     if (decodeURIComponent(location.hash) !== ziel) history.pushState(null, '', ziel);
   }, [welt, ansicht]);
@@ -222,7 +238,7 @@ export default function App() {
   const titelTeil =
     aktiveCard?.meta.titel ??
     aktivesDok?.titel ??
-    (ansicht.art === 'graph' ? 'Welt-Graph' : ansicht.art === 'papierkorb' ? 'Papierkorb' : '');
+    (ansicht.art === 'graph' ? 'Welt-Graph' : ansicht.art === 'papierkorb' ? 'Papierkorb' : ansicht.art === 'sitzungen' ? 'Sitzungen' : '');
   useEffect(() => {
     document.title = [titelTeil, welt, 'Yggdrasil'].filter(Boolean).join(' – ');
   }, [titelTeil, welt]);
@@ -341,7 +357,11 @@ export default function App() {
   const neueCardAnlegen = (typ: Typ, untertyp?: string) => {
     setAnsicht({
       art: 'bearbeiten',
-      card: { ordner: neueKarte?.ordner ?? '', meta: { titel: '', typ, untertyp }, text: '' },
+      // Sitzung (P7): gleich mit Vorlage, nächster Nummer und Datum
+      card:
+        typ === 'ereignis' && untertyp === 'Sitzung'
+          ? neueSitzungsKarte(daten.cards, neueKarte?.ordner || undefined)
+          : { ordner: neueKarte?.ordner ?? '', meta: { titel: '', typ, untertyp }, text: '' },
     });
     setNeueKarte(null);
   };
@@ -375,9 +395,10 @@ export default function App() {
     if (art === 'beziehungsbaum') setBaumNeu({ ordner: neueKarte?.ordner ?? '' });
     if (art === 'zeitstrahl') void zeitstrahlAnlegen(neueKarte?.ordner ?? '');
     if (art === 'bildkarte') void bildkarteAnlegen(neueKarte?.ordner ?? '');
-    if (art === 'leinwand' || art === 'notizen') void leeresDokAnlegen(art, neueKarte?.ordner ?? '');
+    if (art === 'leinwand' || art === 'notizen' || art === 'zufallstabelle') void leeresDokAnlegen(art, neueKarte?.ordner ?? '');
     if (art === 'charakterbogen5e' || art === 'wertblock5e') void dok5eAnlegen(art, neueKarte?.ordner ?? '');
     if (art === 'kartenmaler') void kartenmalerAnlegen(neueKarte?.ordner ?? '');
+    if (art === 'gefechtskarte') void gefechtskarteAnlegen(neueKarte?.ordner ?? '');
     setNeueKarte(null);
   };
 
@@ -413,10 +434,22 @@ export default function App() {
     }
   };
 
-  const leeresDokAnlegen = async (art: 'leinwand' | 'notizen', ordner: string) => {
+  /** Gefechtskarte (N7) mit leeren Daten – die Komponente füllt Größe, Boden und Ebenen auf */
+  const gefechtskarteAnlegen = async (ordner: string) => {
     try {
-      const titel = art === 'leinwand' ? 'Neue Leinwand' : 'Notizen';
-      const daten = art === 'leinwand' ? { objekte: [] } : { zettel: [], ansicht: 'raster' };
+      const d = await api.dokumentSpeichern(welt, { art: 'gefechtskarte', titel: 'Neue Gefechtskarte', ordner, daten: {} });
+      await ladeWelt(welt);
+      setAnsicht({ art: 'dok', id: d.id, schluessel: d.id });
+    } catch (e) {
+      melde(e);
+    }
+  };
+
+  const leeresDokAnlegen = async (art: 'leinwand' | 'notizen' | 'zufallstabelle', ordner: string) => {
+    try {
+      const titel = art === 'leinwand' ? 'Neue Leinwand' : art === 'zufallstabelle' ? 'Neue Zufallstabelle' : 'Notizen';
+      const daten =
+        art === 'leinwand' ? { objekte: [] } : art === 'zufallstabelle' ? { formel: '', bereiche: false, eintraege: [] } : { zettel: [], ansicht: 'raster' };
       const d = await api.dokumentSpeichern(welt, { art, titel, ordner, daten });
       await ladeWelt(welt);
       setAnsicht({ art: 'dok', id: d.id, schluessel: d.id });
@@ -459,7 +492,10 @@ export default function App() {
     setDaten((alt) => ({ ...alt, dokumente: alt.dokumente.map((x) => (x.id === d.id ? d : x)) }));
     try {
       const neu = await api.dokumentSpeichern(welt, d);
-      setDaten((alt) => ({ ...alt, dokumente: [...alt.dokumente.filter((x) => x.id !== d.id), neu] }));
+      setDaten((alt) => {
+        const dokumente = [...alt.dokumente.filter((x) => x.id !== d.id), neu];
+        return { ...alt, dokumente: neu.id !== d.id ? zieleErsetzen(dokumente, d.id, neu.id) : dokumente };
+      });
       if (neu.id !== d.id) alleTabs((a) => (a.art === 'dok' && a.id === d.id ? { ...a, id: neu.id } : a));
     } catch (e) {
       melde(e);
@@ -580,6 +616,25 @@ export default function App() {
         idsErsetzen(ordnerPrefix(z.pfad, nach.pfad), undefined, true);
         await dokVerweiseAnpassen(ordnerPrefix(z.pfad, nach.pfad));
       }
+      await ladeWelt(welt);
+    } catch (e) {
+      melde(e);
+    }
+  };
+
+  /** Nach „Diese Fassung wiederherstellen“ (P11): neu laden, geänderte ID nachziehen, offene Werkzeuge neu aufbauen. */
+  const nachWiederherstellen = async (v: { art: 'karte' | 'dokument'; id: string }, neu: { id: string }) => {
+    setVerlauf(null);
+    try {
+      if (v.art === 'dokument') {
+        if (neu.id !== v.id) await dokVerweiseAnpassen((id) => (id === v.id ? neu.id : id));
+        // erst den neuen Stand laden, dann mit neuem Schlüssel neu aufbauen – das Werkzeug hält sonst den alten
+        await ladeWelt(welt);
+        const frisch = '@' + Date.now();
+        alleTabs((a) => (a.art === 'dok' && a.id === v.id ? { ...a, id: neu.id, schluessel: neu.id + frisch } : a));
+        return;
+      }
+      if (neu.id !== v.id) idsErsetzen((id) => (id === v.id ? neu.id : id), 'karte');
       await ladeWelt(welt);
     } catch (e) {
       melde(e);
@@ -775,6 +830,11 @@ export default function App() {
           },
         },
         { icon: '📂', label: 'In Ordner verschieben …', onClick: () => setVerschieben([z]) },
+        {
+          icon: '🕘',
+          label: 'Verlauf …',
+          onClick: () => setVerlauf(c ? { art: 'karte', id: c.id, titel: c.meta.titel } : { art: 'dokument', id: d!.id, titel: d!.titel }),
+        },
         { trenner: true },
         { icon: angeheftet ? '📍' : '📌', label: angeheftet ? 'Lösen' : 'Anheften', onClick: () => merkerSetzen([z], 'angeheftet', !angeheftet) },
         { icon: verborgen ? '👁' : '⦸', label: verborgen ? 'Im Wiki zeigen' : 'Vor Wiki verbergen', onClick: () => merkerSetzen([z], 'verborgen', !verborgen) },
@@ -878,6 +938,7 @@ export default function App() {
             onDuplizieren={() => duplizieren(card)}
             onSichtbarkeit={() => merkerSetzen([{ art: 'karte', id: card.id }], 'verborgen', !card.meta.verborgen)}
             onGmUmschalten={(titel) => gmUmschalten(card, titel)}
+            onVerlauf={() => setVerlauf({ art: 'karte', id: card.id, titel: card.meta.titel })}
             baumBezuege={baumBezuegeFuer(card)}
             zeitBezuege={zeitBezuegeFuer(card)}
             onDokOeffnen={(id) => setAnsicht({ art: 'dok', id, schluessel: id })}
@@ -927,6 +988,8 @@ export default function App() {
             resolve={resolve}
             onSpeichern={dokSpeichern}
             onKarteOeffnen={(name) => oeffneName(name)}
+            dokumente={daten.dokumente}
+            onDokOeffnen={(id) => setAnsicht({ art: 'dok', id, schluessel: id })}
             onLoeschen={() => loeschen([{ art: 'dok', id: dok.id }])}
             onFehler={melde}
           />
@@ -954,6 +1017,23 @@ export default function App() {
             onLoeschen={() => loeschen([{ art: 'dok', id: dok.id }])}
           />
         )}
+        {a.art === 'dok' && dok?.art === 'zufallstabelle' && (
+          <Zufallstabelle
+            key={a.schluessel}
+            welt={welt}
+            dokument={dok}
+            dokumente={daten.dokumente}
+            resolve={resolve}
+            onSpeichern={dokSpeichern}
+            onKarteOeffnen={(name) => oeffneName(name)}
+            onDokOeffnen={(id) => setAnsicht({ art: 'dok', id, schluessel: id })}
+            onNeueTabelle={async (titel, inhalt) => {
+              await api.dokumentSpeichern(welt, { art: 'zufallstabelle', titel, ordner: dok.ordner, daten: inhalt });
+              await ladeWelt(welt);
+            }}
+            onLoeschen={() => loeschen([{ art: 'dok', id: dok.id }])}
+          />
+        )}
         {a.art === 'dok' && dok?.art === 'charakterbogen5e' && (
           <Charakterbogen5e
             key={a.schluessel}
@@ -964,6 +1044,7 @@ export default function App() {
             onSpeichern={dokSpeichern}
             onKarteOeffnen={(name) => oeffneName(name)}
             onLoeschen={() => loeschen([{ art: 'dok', id: dok.id }])}
+            onGegenstandAngelegt={() => ladeWelt(welt)}
           />
         )}
         {a.art === 'dok' && dok?.art === 'wertblock5e' && (
@@ -987,7 +1068,42 @@ export default function App() {
             resolve={resolve}
             onSpeichern={dokSpeichern}
             onKarteOeffnen={(name) => oeffneName(name)}
+            dokumente={daten.dokumente}
+            onDokOeffnen={(id) => setAnsicht({ art: 'dok', id, schluessel: id })}
             onLoeschen={() => loeschen([{ art: 'dok', id: dok.id }])}
+          />
+        )}
+        {a.art === 'dok' && dok?.art === 'gefechtskarte' && (
+          <Gefechtskarte
+            key={a.schluessel}
+            dokumente={daten.dokumente}
+            welt={welt}
+            dokument={dok}
+            cards={daten.cards}
+            resolve={resolve}
+            onSpeichern={dokSpeichern}
+            onKarteOeffnen={(name) => oeffneName(name)}
+            onLoeschen={() => loeschen([{ art: 'dok', id: dok.id }])}
+            onFehler={melde}
+            onDokAnlegen={async (d) => {
+              const neu = await api.dokumentSpeichern(welt, d); // Bestiarium (P8): Wertblock eines Gegners
+              setDaten((alt) => ({ ...alt, dokumente: [...alt.dokumente, neu] }));
+              return neu;
+            }}
+          />
+        )}
+        {a.art === 'sitzungen' && (
+          <Sitzungsuebersicht
+            welt={welt}
+            cards={daten.cards}
+            resolve={resolve}
+            onOeffnen={(id) => setAnsicht({ art: 'card', id })}
+            onNeu={() => setAnsicht({ art: 'bearbeiten', card: neueSitzungsKarte(daten.cards) })}
+            onSpeichern={async (c) => {
+              await api.speichern(welt, c);
+              await ladeWelt(welt);
+            }}
+            onFehler={melde}
           />
         )}
         {a.art === 'graph' && (
@@ -1081,8 +1197,18 @@ export default function App() {
             🕸️ Graph
           </button>
         )}
+        {welt && (
+          <button
+            className={ansicht.art === 'sitzungen' ? 'primaer' : ''}
+            onClick={() => setAnsicht(ansicht.art === 'sitzungen' ? { art: 'leer' } : { art: 'sitzungen' })}
+            title="Sitzungen planen, als gespielt markieren, Rückblicke schreiben"
+          >
+            📅 Sitzungen
+          </button>
+        )}
         <WikiKnoepfe welt={welt} cards={daten.cards} typen={eigeneTypen} onTypenGeaendert={() => ladeWelt(welt)} onFehler={melde} />
         <SpielerKnopf welt={welt} daten={daten} onFehler={melde} />
+        <BibliothekKnopf welt={welt} boegen={daten.dokumente} onAngelegt={() => ladeWelt(welt)} />
         <AbmeldenKnopf onFehler={melde} />
       </header>
 
@@ -1163,6 +1289,18 @@ export default function App() {
           onSchliessen={() => setVorlagenFuer(null)}
         />
       )}
+      {verlauf && (
+        <Suspense fallback={null}>
+          <Verlauf
+            key={verlauf.art + verlauf.id}
+            welt={welt}
+            {...verlauf}
+            onSchliessen={() => setVerlauf(null)}
+            onWiederhergestellt={(neu) => nachWiederherstellen(verlauf, neu)}
+            onFehler={melde}
+          />
+        </Suspense>
+      )}
       {menue && <KontextMenue x={menue.x} y={menue.y} punkte={menue.punkte} onSchliessen={() => setMenue(null)} />}
       {verschieben && (
         <OrdnerWaehlen
@@ -1173,6 +1311,12 @@ export default function App() {
           onWaehlen={verschiebenNach}
           onSchliessen={() => setVerschieben(null)}
         />
+      )}
+      {welt && (
+        <Suspense fallback={null}>
+          <Wuerfel welt={welt} dm />
+          <Musik key={welt} welt={welt} steuern />
+        </Suspense>
       )}
       {rueckgaengig && (
         <div className="rueckgaengig-leiste" role="status">

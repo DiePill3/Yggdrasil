@@ -20,7 +20,7 @@ Legende: ✅ fertig · 🚧 in Arbeit · ⬜ geplant · ➖ bewusst weggelassen 
 | Mehrere Dokumente nebeneinander (geteilte Ansicht), Tabs | ja | ✅ |
 | Startseite mit Schnellzugriff auf die Werkzeuge | ja | ✅ angeheftet, zuletzt geöffnet |
 | Seitenleiste ein-/ausklappbar (schmale Fenster) | – | ✅ |
-| Import „von überall“ | ja | ✅ Markdown-Anleitung · ⬜ weitere Formate |
+| Import „von überall“ | ja | ✅ Markdown-Anleitung, Obsidian-Ordner (M1) |
 | Wiki-Ansicht (Lesemodus für Spieler) | ja | ✅ `#/wiki/<Welt>`, Suche, ohne verborgene Karten und GM-Abschnitte |
 | Statischer HTML-Export des Wikis | – | ✅ nach `<Daten>/.export/<Welt>/` |
 | Mitspieler einladen (Spieltisch, siehe Abschnitt 4) | ja | ✅ Einladungslink je Spieler, Spieltisch `#/spiel/<Welt>` (N1–N2) |
@@ -44,6 +44,9 @@ Legende: ✅ fertig · 🚧 in Arbeit · ⬜ geplant · ➖ bewusst weggelassen 
 | Verlinkung im Text (`[[Name]]`), Rückverweise | ja | ✅ |
 | Sichtbarkeit (Auge-Symbol: im Wiki zeigen/verbergen) | ja | ✅ |
 | GM-Abschnitte (einzelne Abschnitte nur für die Spielleitung) | ja | ✅ `meta.gm` oder „[GM]“ im Titel |
+| Versionsverlauf: frühere Fassungen vergleichen und wiederherstellen | – | ✅ P11 (Karten und Werkzeug-Dokumente, 🕘 an der Karte und „Verlauf …“ im Kontextmenü, zeilenweiser Vergleich, nur Spielleitung; 5-Minuten-Zusammenfassen, höchstens 50 je Eintrag) |
+| Spoiler-Block: bei Spielern unscharf, per Klick aufgedeckt | – | ✅ P11 (`:::spoiler Titel` … `:::`, auch im statischen Export ohne JavaScript; keine Geheimhaltung) |
+| Zufallstabellen: gewichtet oder mit Bereichen, verschachtelt, Ergebnis ins Wurfprotokoll, als Block in Karten | – | ✅ P10 (Werkzeug „📜 Zufallstabelle“: Gewichte oder feste Bereiche (W100 01–05), Formel W6/2W6/W100 oder automatisch; `[[Tabelle]]` und „weiter auf“ würfeln weiter, „2W6 Goldstücke“ wird ausgerechnet, Schleifenschutz; ×N, ohne Wiederholung, verdeckt; Import aus Text; fünf eigene Beispiele; Spieler würfeln auf freigegebenen Tabellen, der Server würfelt) |
 
 ### Eingebaute Vorlagen (eigene Formulierung)
 
@@ -62,11 +65,11 @@ Magiesystem, Kultur, Historisches Ereignis, Quest, Sitzung, Beziehung, Charakter
 | **Leinwand:** unendliches Whiteboard mit Stift, Notizzetteln, Bildern, Karten-Kacheln, Formen, Pfeilen, Text, Rahmen | ja | ✅ (Formen Rechteck/Ellipse/Raute; Pfeile docken an Objekte an; Rahmen nehmen Inhalt mit; Bilder per Knopf, Ziehen oder Einfügen; Lasso- und Mehrfachauswahl, Größe ändern, Ebenen, Duplizieren, Rückgängig/Wiederholen) |
 | **Bildkarte:** eigenes Bild hochladen, Orte (Pins) und Zonen markieren, mit Karten verknüpfen | ja | ✅ (Zoomen/Verschieben, Pins mit Symbol, Farbe, Beschriftung; Zonen als Polygone; Ebenen; Markierungsliste; „Auf Karte …“ in der Kartenansicht) |
 | **Kartenmaler:** Gelände malen (Meer, Grasland, Acker, Wüste, Ödland, Wald, Nadelwald, Dschungel, Sumpf, Tundra, Gebirge), Pinselgröße in km, Flüsse, Wege, Pins, Regionen, Beschriftung, Ebenen, Maßstab, Größenvorgaben (Insel/Land/Kontinent/eigene) | ja (Beta) | ✅ (2D-Raster mit 11 Geländearten, Pinsel mit Größe in Zellen/km, Radierer, Füllen, zufällige Landmasse; Flüsse und Wege mit Namen; Pins mit Symbol, Farbe und Kartenverknüpfung; Regionen; Beschriftungen; Ebenen; Maßstabsleiste; Größenvorgaben Insel/Land/Kontinent/eigene; Rückgängig/Wiederholen; lauflängenkodiert gespeichert; Export als PNG) |
-| 3D-Ansicht des Kartenmalers | ja | ⬜ N8 (Ich-Perspektive nur optional) |
-| Kartenmaler: Brücken automatisch, wo Wege Flüsse oder Wasser kreuzen | – | ⬜ N9 |
-| Kartenmaler: schärfere, weichere Darstellung und Ortsgrafiken (Burg, Stadt, Dorf, Dungeon …) | – | ⬜ N12 |
-| Verschachtelte Karten (Pin führt zur Karte von Dorf/Haus, Brotkrumen zurück) | – | ⬜ N6 |
-| Stempel für Kartenbau (Wände, Türen, Möbel, Gegner …), eigene Grafiken | – | ⬜ N7 |
+| 3D-Ansicht des Kartenmalers | ja | ✅ N8 (mit Ich-Perspektive) |
+| Kartenmaler: Brücken automatisch, wo Wege Flüsse oder Wasser kreuzen | – | ✅ (berechnet, nicht gespeichert: Weg × Fluss und Wegstücke über Meer; Fahrbahn mit Bohlen und zwei Geländern, Breite aus dem Weg; über 3 km Wasser gestrichelte Fähre; im Ebenen-Panel abschaltbar; Editor, PNG-Export und Vorschau) |
+| Kartenmaler: schärfere, weichere Darstellung und Ortsgrafiken (Burg, Stadt, Dorf, Dungeon …) | – | ✅ N12 (handgezeichneter Stil: Leinwand in Bildschirmauflösung, geglättete Küsten und Geländegrenzen, Küstenlinien im Wasser, Muster über die Zellgrenzen, Pergament; Pin-Art mit neun eigenen Ortsgrafiken, Größe nach Bedeutung; Editor, Vorschau, PNG, Spieltisch, 3D) |
+| Verschachtelte Karten (Pin führt zur Karte von Dorf/Haus, Brotkrumen zurück) | – | ✅ (Pins und Zonen der Bildkarte, Pins und Regionen im Kartenmaler: „Führt zu Karte …“; Doppelklick geht hinein, mit kurzem Hineinzoomen; Brotkrumen „Land › Dorf › Haus“; am Spieltisch nur in freigegebene Karten; Umbenennen zieht die Verweise nach) |
+| Stempel für Kartenbau (Wände, Türen, Möbel, Gegner …), eigene Grafiken | – | ✅ N7 (neues Werkzeug **Gefechtskarte**: Hexfeld-Raster, 1 Feld = 5 ft; 21 handgezeichnete Stempel in 8 Gruppen – Wand, Tür, Tisch, Stuhl, Kiste, Fass, Gegner-Marker, Blut; Setzen, Einrasten auf Feldmitte bzw. Wände/Türen auf Feldkanten, Drehen in 60°-Schritten, Skalieren, Messen in ft; eigene Stempel hochladen; Ebenen mit „nur DM“; PNG, PNG für Spieler, „Den Spielern zeigen“) |
 | **Notizen:** schnelle Notizzettel | ja | ✅ (Raster/Liste, Farben und Farbfilter, Anheften, Suche, [[Links]] als Chips, Löschen mit Rückgängig) |
 | **Welt-Graph:** alle Karten und Verknüpfungen als Netz | ja | ✅ (Kanten aus [[Links]], Verweis-Eigenschaften und Beziehungsbäumen; kraftbasiertes Layout ohne Zusatzbibliothek; Farben, Filter nach Typ/Ordner/Tag/Kantenart, Suche, Fokus auf Nachbarn mit Tiefe, Doppelklick öffnet Karte) |
 | **5e Charakterbogen** | ja | ✅ |
@@ -81,14 +84,25 @@ Offene Pakete: `AUFGABEN.md`, Technik des Erledigten: `TECHNIK.md`.
 
 | Funktion | Yggdrasil |
 |---|---|
-| Im Netz erreichbar, DM-Anmeldung | ✅ `YGGDRASIL_HOST`, Passwort + Cookie (N1) |
-| Spieler mit Einladungslink, Spieler sehen nur Freigegebenes | ✅ `.spieler.json`, Server-Filter, Spieltisch (N2) |
-| DM zeigt den Spielern eine Karte (Bildkarte/Kartenmaler) | ✅ `.tisch.json`, „Den Spielern zeigen“, Spieltisch fragt alle 3 s nach (N3.a–c) |
+| Im Netz erreichbar, DM-Anmeldung | ✅ `YGGDRASIL_HOST`, Passwort + Cookie (N1); abgelehnte Anfragen laufen nach Neuanmeldung weiter (L9) |
+| Spieler mit Einladungslink, Spieler sehen nur Freigegebenes | ✅ `.spieler.json`, Server-Filter, Spieltisch (N2); Regeln für Wiki und Server in einer Datei `src/sichtbarkeit.mjs` (L8) |
+| DM zeigt den Spielern eine Karte (Bildkarte/Kartenmaler) | ✅ `.tisch.json`, „Den Spielern zeigen“ (N3.a–c), Spieltisch erfährt es sofort über den Live-Abgleich (P1) |
 | Ebenen bzw. einzelne Pins „nur DM“ | ✅ `nurDm` an Ebenen und Einträgen, Server- und Wiki-Filter (N3.d) |
-| Spieler sehen und pflegen ihren eigenen Charakterbogen, sehen eigene Gegenstände | ⬜ N4 |
-| Würfeln (auch aus dem Bogen heraus, gemeinsames Protokoll optional) | ⬜ N5 |
-| Sicht der Spielfiguren: Wände blockieren, Licht und Dunkelsicht begrenzen, was Spieler sehen | ⬜ N10 |
-| Spieler sehen die gezeigte Karte in der Editor-Darstellung (schreibgeschützt, nur Freigegebenes) | ⬜ N11 |
+| Spieler sehen und pflegen ihren eigenen Charakterbogen, sehen eigene Gegenstände | ✅ „🧙 Mein Bogen“ (`~bogen`), Server lässt nur den zugeordneten Bogen speichern, Gegenstände mit „Besitzer“ (N4) |
+| Würfeln (auch aus dem Bogen heraus, gemeinsames Protokoll optional) | ✅ 🎲-Leiste am Spieltisch und auf der Arbeitsfläche, Klick auf Werte im 5e-Bogen, gemeinsames Protokoll mit verdeckten Würfen der Spielleitung (N5) |
+| Sicht der Spielfiguren: Wände blockieren, Licht und Dunkelsicht begrenzen, was Spieler sehen | ✅ N10 (Gefechtskarte: Figuren mit Spieler-Zuordnung, nur die eigene ziehbar (Server prüft); Dunkelsicht und getragenes Licht aus dem 5e-Bogen oder an der Figur; Lichtquellen Kerze/Fackel/Laterne/Zauber „Licht“ mit hell/dämmrig, an/aus; Grundhelligkeit hell/dämmrig/dunkel; Wände und geschlossene Türen versperren, Doppelklick öffnet Türen; Nebel am Spieltisch: schwarz, Erkundetes grau ohne Figuren und Gegner; DM: Sicht an/aus, „Ansicht wie Figur X“; verdeckt wird vorerst nur im Browser) |
+| Live-Abgleich: Figurenzüge, Würfe, gezeigte Karte und Änderungen erscheinen in anderen Tabs in unter 1 s | ✅ P1 (Server-Sent Events `…/ereignisse`, gefiltert nach denselben Sichtbarkeitsregeln, verdeckte Würfe nur an die Spielleitung; Wiederverbinden mit Backoff, sonst Rückfall auf 3-s-Abfrage) |
+| Kampfverwaltung: Kampfleiste mit Initiative, Runde/Zug, aktiver Figur und TP; Spieler sehen die Reihenfolge ohne verborgene Gegner | ✅ P2 (seitliche Leiste auf der Gefechtskarte, Rechtsklick oder Mehrfachauswahl „in den Kampf“, Bonus aus 5e-Bogen/Wertblock, Würfe im Protokoll (NSC verdeckt), Gleichstand: Bonus, dann Zufall, Ziehen zum Umstellen, TP als Wert oder ±, mit dem Bogen synchron, Besiegte überspringen; Spieler würfeln und pflegen TP der eigenen Figur über eine geprüfte Route, Gegner nur als TP-Stufe) |
+| Figuren-Schnellmenü: Zustände, TP-Balken, Höhe und Haltung direkt an der Figur | ✅ P3 (Rechtsklick auf Figur/Gegner-Marker mit den Kampf-Punkten aus P2; 15 Zustände + Erschöpfung als eigene Symbole, TP-Balken mit ± aus der Kampfleiste, Höhe in ft als Plakette, Haltung als Randfarbe; Spieler ändern nur die eigene Figur (Server prüft), sehen bei Gegnern nur grobe TP; live) |
+| Standard-Gegenstände aus den 5e-Grundregeln (SRD 5.2.1): Spieler und DM wählen aus einer Bibliothek, es entsteht sofort eine Gegenstand-Karte | ✅ P13 (📚-Dialog in der Kopfleiste und im 5e-Bogen, 461 Einträge, Anzahl statt Doppelkarten, Server prüft Besitzer) |
+| Bestiarium und Zauber aus dem SRD 5.2.1: suchen, filtern, Monster auf die Gefechtskarte ziehen (Gegner mit Wertblock), eigene Kopien | ✅ P8 (📚 Reiter „Monster“ und „Zauber“, 331 Kreaturen und 339 Zauber auf Deutsch, Palette „🐉 Bestiarium“ auf der Gefechtskarte, Wertblock wird wiederverwendet, Homebrew-Kopie als Karte, Zauber in den 5e-Bogen) |
+| Sitzungen planen und nachbereiten, Rückblicke für Spieler, „Was die Gruppe weiß“ | ✅ P7 (Vorlage „Sitzung“ mit GM-Abschnitten Planung/Vorbereitete Szenen; 📅 Sitzungsübersicht mit Zeitachse, „Als gespielt markieren“, Rückblick schreiben, Freigegebenes je Sitzung; Rückblick-Buch am Spieltisch (Doppelseite, Klick/Pfeiltasten/Wischen, Inhaltsverzeichnis), im Wiki und Export als Seitenfolge; geplante Sitzungen sehen Spieler nicht) |
+| Wurfkarten: Angriffe und Zauber aus Bogen/Wertblock würfeln, Ziele wählen, Rettungswürfe, „Schaden auf Ziel anwenden“ | ✅ P6 (🎲 an Angriffen/Zaubern im 5e-Bogen und an Aktionen im Wertblock; Vorteil/Nachteil, kritisch = doppelte Schadenswürfel, Zaubergrad mit Hochstufen aus den P8-Daten; Ziele aus Kampfleiste/Gefechtskarte mit Treffer gegen RK, Rettungswurf je Ziel (Gegner: DM mit Wertblock-Bonus, Spieler selbst), halber Schaden, Resistenz/Anfälligkeit/Immunität, Anwenden voll/halb/doppelt/Heilung mit Zurücknehmen, live in Bogen und Kampfleiste; Server würfelt und prüft Rechte; Prüffälle `npm run pruefen:wurfkarten`) |
+| Zauber und Angriffe zielen: 🎲 bei offener Gefechtskarte startet den Zielmodus mit Fläche bzw. Reichweite aus den Daten | ✅ P15 (Flächenzauber legen die P4-Fläche in Datengröße – Kegel/Linie am Wirker drehbar, Kugel/Würfel/Zylinder an einem Punkt in Reichweite, Ausstrahlung um den Wirker –, Getroffene werden abwählbare Ziele, Fläche optional liegen lassen; Einzelziele nur in Reichweite (Berührung/Nahkampf angrenzend, Langwaffe 10 ft, Fern bis Reichweite, jenseits Normal Nachteil vorgeschlagen), Rest ausgegraut mit Abstand und Grund; Zielanzahl aus den Daten, Geschosse/Strahlen einzeln gewürfelt, auch mehrfach auf dasselbe Ziel; Filter nur Gegner/Verbündete, Haltung aus P3 farbig; Selbst-Zauber ohne Zielwahl; Esc bricht ab; Server prüft Spielerziele nach; Prüffälle `npm run pruefen:zielen`) |
+| Lineal mit Wegpunkten und Zauberflächen (Kegel, Kugel, Linie, Würfel) auf dem Hexraster | ✅ P4 (📏 Lineal: Ziehen oder Klicken mit Wegpunkten, ft je Abschnitt und gesamt, live für alle, „Figur entlang des Wegs ziehen“ für die eigene bzw. als DM jede Figur; ✨ Flächen in ft mit Farbe, an Figur/Gegner anheftbar, bleiben liegen; getroffene Felder nach der Mittelpunkt-Regel; Spieler setzen/entfernen nur eigene Flächen (Server prüft), „nur DM“-Flächen; Prüffälle `npm run pruefen:flaechen`) |
+| Musik und Geräusche: Wiedergabelisten der Spielleitung laufen bei allen Spielern mit, Lautstärke je Spieler | ✅ P9 (eigene Tondateien in `.audio`, 🎵-Feld neben dem 🎲: Listen, Abspielen/Pause/Weiter/Zurück/Stopp, Wiederholen Liste/Titel, Zufall, Überblenden, Lautstärke für alle; Spieler steigen an der laufenden Stelle ein, „Ton an“ bei Autoplay-Sperre, eigene Lautstärke und Stumm im Browser; Geräuschquellen auf der Gefechtskarte noch offen) |
+| Ton der Spielleitung übertragen (Spotify, YouTube … aus einem Browser-Tab), nur die Spielleitung braucht ein Konto | ✅ P14 (🎵 Ton teilen im Musikfeld: Tab-Audio per WebRTC direkt an jeden Spieler, Signalisierung gezielt über `…/ton` und den Live-Kanal, ohne fremde Server; Probeton, Liste der Zuhörenden, „Freigabe beenden“; Spieler mit eigener Lautstärke/Stumm, Pegel, „Ton an“, automatische Neuverbindung; Prüffälle `npm run pruefen:ton`) |
+| Spieler sehen die gezeigte Karte in der Editor-Darstellung (schreibgeschützt, nur Freigegebenes) | ✅ Kartenmaler/Bildkarte mit `nurLesen`, Doppelklick auf Pins, „PNG für Spieler“ (N11); Wiki und Export bleiben bei der SVG-Vorschau |
 
 ---
 
@@ -104,5 +118,5 @@ Offene Pakete: `AUFGABEN.md`, Technik des Erledigten: `TECHNIK.md`.
 8. **Blöcke in Karten** (Werkzeuge in eine Karte einbetten). ✅
 9. **Kartenmaler** (2D-Gelände). ✅
 10. **Wiki-Ansicht**. ✅
-11. **Spieltisch** – N1 → N2 → N3 → N4 → N5, danach Sicht der Spielfiguren (N10, braucht auch N7). N11 (Editor-Darstellung am Spieltisch) baut auf N3 auf.
-12. **Karten-Ausbau** – verschachtelte Karten (N6), Stempel (N7), 3D-Ansicht (N8), Brücken (N9), schönere Darstellung mit Ortsgrafiken (N12); unabhängig von 11.
+11. **Spieltisch** – N1 → N2 → N3 → N4 → N5 ✅, danach Sicht der Spielfiguren (N10 ✅). N11 (Editor-Darstellung am Spieltisch) ✅. Live-Abgleich (P1) ✅. Standard-Gegenstände (P13) ✅. Sitzungszentrale (P7) ✅. Kampfverwaltung (P2) ✅. Figuren-Schnellmenü (P3) ✅. Musik (P9) ✅. Versionsverlauf und Spoiler (P11) ✅. Zufallstabellen (P10) ✅. Lineal und Zauberflächen (P4) ✅. Bestiarium und Zauber (P8) ✅. Ton teilen (P14) ✅. Wurfkarten (P6) ✅. Zielen (P15) ✅.
+12. **Karten-Ausbau** – verschachtelte Karten (N6 ✅), Stempel (N7 ✅), 3D-Ansicht (N8 ✅), Brücken (N9), schönere Darstellung mit Ortsgrafiken (N12 ✅); unabhängig von 11.

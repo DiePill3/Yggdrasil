@@ -1,0 +1,564 @@
+[
+  {
+    "id": "ring-of-evasion",
+    "name": "Ring des Ausweichens",
+    "en": "Ring of Evasion",
+    "kategorie": "magisch",
+    "art": "Ring",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "werte": {
+      "Ladungen": "3 (1W3 je Morgengrauen)"
+    },
+    "text": "Dieser Ring hat 3 Ladungen und erhält jeden Tag im Morgengrauen 1W3 verbrauchte Ladungen zurück. Misslingt dir ein Geschicklichkeitsrettungswurf, während du den Ring trägst, kannst du als Reaktion 1 Ladung verbrauchen, damit der Rettungswurf stattdessen gelingt."
+  },
+  {
+    "id": "ring-of-feather-falling",
+    "name": "Ring des Federfalls",
+    "en": "Ring of Feather Falling",
+    "kategorie": "magisch",
+    "art": "Ring",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Fällst du, während du diesen Ring trägst, sinkst du 60 Fuß pro Runde und erleidest keinen Fallschaden."
+  },
+  {
+    "id": "ring-of-free-action",
+    "name": "Ring der Bewegungsfreiheit",
+    "en": "Ring of Free Action",
+    "kategorie": "magisch",
+    "art": "Ring",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Solange du diesen Ring trägst, kostet dich schwieriges Gelände keine zusätzliche Bewegung. Außerdem kann Magie weder eine deiner Bewegungsraten senken noch dir den Zustand *Gelähmt* oder *Festgesetzt* auferlegen."
+  },
+  {
+    "id": "ring-of-invisibility",
+    "name": "Ring der Unsichtbarkeit",
+    "en": "Ring of Invisibility",
+    "kategorie": "magisch",
+    "art": "Ring",
+    "seltenheit": "legendär",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Während du diesen Ring trägst, kannst du die Aktion „Magie“ nutzen, um dir den Zustand *Unsichtbar* zu geben. Du bleibst unsichtbar, bis der Ring abgenommen wird oder bis du mit einer Bonusaktion wieder sichtbar wirst."
+  },
+  {
+    "id": "ring-of-jumping",
+    "name": "Ring des Springens",
+    "en": "Ring of Jumping",
+    "kategorie": "magisch",
+    "art": "Ring",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Während du diesen Ring trägst, kannst du damit *Springen* (Jump) wirken, dabei aber nur dich selbst als Ziel wählen."
+  },
+  {
+    "id": "ring-of-mind-shielding",
+    "name": "Ring des Gedankenschutzes",
+    "en": "Ring of Mind Shielding",
+    "kategorie": "magisch",
+    "art": "Ring",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Solange du diesen Ring trägst, bist du immun gegen Magie, mit der andere Kreaturen deine Gedanken lesen, feststellen können, ob du lügst, deine Gesinnung erfahren oder deinen Kreaturentyp erkennen. Kreaturen können nur telepathisch mit dir sprechen, wenn du es zulässt.\n\nMit der Aktion „Magie“ kannst du den Ring unbemerkbar machen. Das bleibt so, bis du ihn mit einer weiteren Aktion „Magie“ wieder bemerkbar machst, ihn abnimmst oder stirbst.\n\nStirbst du, während du den Ring trägst, fährt deine Seele in ihn hinein, sofern er nicht schon eine Seele beherbergt. Du kannst im Ring bleiben oder ins Jenseits weiterziehen. Solange deine Seele im Ring ist, kannst du telepathisch mit jeder Kreatur sprechen, die ihn trägt. Der Träger kann diese telepathische Verbindung nicht verhindern."
+  },
+  {
+    "id": "ring-of-protection",
+    "name": "Ring des Schutzes",
+    "en": "Ring of Protection",
+    "kategorie": "magisch",
+    "art": "Ring",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Solange du diesen Ring trägst, erhältst du einen Bonus von +1 auf deine Rüstungsklasse und deine Rettungswürfe."
+  },
+  {
+    "id": "ring-of-regeneration",
+    "name": "Ring der Regeneration",
+    "en": "Ring of Regeneration",
+    "kategorie": "magisch",
+    "art": "Ring",
+    "seltenheit": "sehr selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Solange du diesen Ring trägst und mindestens 1 Trefferpunkt hast, erhältst du alle 10 Minuten 1W6 Trefferpunkte zurück. Verlierst du einen Körperteil, lässt der Ring ihn nachwachsen; nach 1W6 + 1 Tagen ist er wieder voll funktionsfähig, sofern du die ganze Zeit über mindestens 1 Trefferpunkt hattest."
+  },
+  {
+    "id": "ring-of-resistance",
+    "name": "Ring der Resistenz",
+    "en": "Ring of Resistance",
+    "kategorie": "magisch",
+    "art": "Ring",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "text": "Solange du diesen Ring trägst, hast du Resistenz gegen eine Schadensart. Der Edelstein im Ring zeigt die Art an; die Spielleitung wählt sie aus oder würfelt sie auf der folgenden Tabelle aus.\n\n| 1W10 | Schadensart | Edelstein |\n|---|---|---|\n| 1 | Säure | Perle |\n| 2 | Kälte | Turmalin |\n| 3 | Feuer | Granat |\n| 4 | Energie | Saphir |\n| 5 | Blitz | Citrin |\n| 6 | Nekrotisch | Gagat |\n| 7 | Gift | Amethyst |\n| 8 | Psychisch | Jade |\n| 9 | Gleißend | Topas |\n| 10 | Schall | Spinell |"
+  },
+  {
+    "id": "ring-of-shooting-stars",
+    "name": "Ring der Sternschnuppen",
+    "en": "Ring of Shooting Stars",
+    "kategorie": "magisch",
+    "art": "Ring",
+    "seltenheit": "sehr selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "werte": {
+      "Ladungen": "6 (1W6 je Morgengrauen)"
+    },
+    "text": "Du kannst mit dem Ring *Tanzende Lichter* (Dancing Lights) oder *Licht* (Light) wirken.\n\nDer Ring hat 6 Ladungen und erhält jeden Tag im Morgengrauen 1W6 verbrauchte Ladungen zurück. Du kannst seine Ladungen verbrauchen, um die folgenden Eigenschaften zu nutzen.\n\n**Feenfeuer.** Du kannst 1 Ladung verbrauchen, um mit dem Ring *Feenfeuer* (Faerie Fire) zu wirken.\n\n**Blitzkugeln.** Mit der Aktion „Magie“ kannst du 2 Ladungen verbrauchen, um bis zu vier Blitzkugeln mit 3 Fuß Durchmesser zu erschaffen.\n\nJede Kugel erscheint in einem freien Bereich, den du innerhalb von 120 Fuß um dich sehen kannst. Die Kugeln bestehen, solange du die Konzentration aufrechterhältst, höchstens 1 Minute. Jede Kugel verbreitet in einem Radius von 30 Fuß dämmriges Licht.\n\nAls Bonusaktion kannst du jede Kugel um bis zu 30 Fuß bewegen, aber nicht weiter als 120 Fuß von dir entfernt. Sobald eine Kugel zum ersten Mal bis auf 5 Fuß an eine andere Kreatur als dich herankommt, die nicht hinter voller Deckung steht, entlädt sie einen Blitz auf diese Kreatur und verschwindet. Die Kreatur legt einen Geschicklichkeitsrettungswurf gegen SG 15 ab. Bei einem Misserfolg erleidet sie Blitzschaden je nach Anzahl der erschaffenen Kugeln, wie in der folgenden Tabelle angegeben; bei einem Erfolg die Hälfte.\n\n| Anzahl Kugeln | Blitzschaden |\n|---|---|\n| 1 | 4W12 |\n| 2 | 5W4 |\n| 3 | 2W6 |\n| 4 | 2W4 |\n\n**Sternschnuppen.** Mit der Aktion „Magie“ kannst du 1 bis 3 Ladungen verbrauchen. Für jede verbrauchte Ladung schleuderst du ein leuchtendes Lichtpünktchen aus dem Ring auf einen Punkt, den du innerhalb von 60 Fuß sehen kannst. Jede Kreatur in einem Würfel von 15 Fuß, der von diesem Punkt ausgeht, wird von Funken überschüttet und legt einen Geschicklichkeitsrettungswurf gegen SG 15 ab. Bei einem Misserfolg erleidet sie 5W4 gleißenden Schaden, bei einem Erfolg die Hälfte."
+  },
+  {
+    "id": "ring-of-spell-storing",
+    "name": "Ring der Zauberspeicherung",
+    "en": "Ring of Spell Storing",
+    "kategorie": "magisch",
+    "art": "Ring",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Dieser Ring speichert Zauber, die in ihn gewirkt werden, und bewahrt sie auf, bis der eingestimmte Träger sie benutzt. Der Ring kann gleichzeitig Zauber im Umfang von bis zu 5 Graden speichern. Wenn er gefunden wird, enthält er gespeicherte Zauber im Umfang von 1W6 − 1 Graden, die die Spielleitung auswählt.\n\nJede Kreatur kann einen Zauber des 1. bis 5. Grades in den Ring wirken, indem sie ihn beim Wirken berührt. Der Zauber hat keine andere Wirkung, als im Ring gespeichert zu werden. Kann der Ring den Zauber nicht mehr aufnehmen, verpufft er wirkungslos. Der Grad des Zauberplatzes, mit dem der Zauber gewirkt wurde, bestimmt, wie viel Platz er belegt.\n\nSolange du den Ring trägst, kannst du jeden darin gespeicherten Zauber wirken. Der Zauber verwendet den Grad des Zauberplatzes, den Zauberrettungswurf-SG, den Zauberangriffsbonus und das Zauberattribut des ursprünglichen Zauberwirkers, wird aber ansonsten so behandelt, als hättest du ihn gewirkt. Ein aus dem Ring gewirkter Zauber ist danach nicht mehr darin gespeichert, sodass wieder Platz frei wird."
+  },
+  {
+    "id": "ring-of-spell-turning",
+    "name": "Ring der Zauberumkehr",
+    "en": "Ring of Spell Turning",
+    "kategorie": "magisch",
+    "art": "Ring",
+    "seltenheit": "legendär",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Solange du diesen Ring trägst, hast du Vorteil bei Rettungswürfen gegen Zauber. Gelingt dir der Rettungswurf gegen einen Zauber des 7. Grades oder niedriger, hat der Zauber keine Wirkung auf dich. Hatte dieser Zauber nur dich als Ziel und keinen Wirkungsbereich erzeugt, kannst du ihn als Reaktion auf seinen Wirker zurücklenken; der Wirker muss dann einen Rettungswurf gegen den Zauber mit seinem eigenen Zauberrettungswurf-SG ablegen."
+  },
+  {
+    "id": "ring-of-swimming",
+    "name": "Ring des Schwimmens",
+    "en": "Ring of Swimming",
+    "kategorie": "magisch",
+    "art": "Ring",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "text": "Solange du diesen Ring trägst, hast du eine Schwimmbewegung von 40 Fuß."
+  },
+  {
+    "id": "ring-of-telekinesis",
+    "name": "Ring der Telekinese",
+    "en": "Ring of Telekinesis",
+    "kategorie": "magisch",
+    "art": "Ring",
+    "seltenheit": "sehr selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Während du diesen Ring trägst, kannst du mit ihm *Telekinese* (Telekinesis) wirken."
+  },
+  {
+    "id": "ring-of-the-ram",
+    "name": "Ring des Widders",
+    "en": "Ring of the Ram",
+    "kategorie": "magisch",
+    "art": "Ring",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "werte": {
+      "Ladungen": "3 (1W3 je Morgengrauen)"
+    },
+    "text": "Dieser Ring hat 3 Ladungen und erhält jeden Tag im Morgengrauen 1W3 verbrauchte Ladungen zurück.\n\nWährend du den Ring trägst, kannst du mit der Aktion „Magie“ 1 bis 3 Ladungen verbrauchen, um einen Fernkampf-Zauberangriff gegen eine Kreatur auszuführen, die du innerhalb von 60 Fuß sehen kannst. Der Ring erzeugt einen geisterhaften Widderkopf und führt den Angriffswurf mit einem Bonus von +7 aus. Bei einem Treffer erleidet das Ziel für jede verbrauchte Ladung 2W10 Energieschaden und wird 5 Fuß von dir weggestoßen.\n\nAlternativ kannst du mit der Aktion „Magie“ 1 bis 3 Ladungen des Rings verbrauchen, um zu versuchen, einen nichtmagischen Gegenstand zu zerbrechen, den du innerhalb von 60 Fuß sehen kannst und der weder getragen noch mitgeführt wird. Der Ring legt einen Stärkewurf mit einem Bonus von +5 für jede verbrauchte Ladung ab."
+  },
+  {
+    "id": "ring-of-three-wishes",
+    "name": "Ring der drei Wünsche",
+    "en": "Ring of Three Wishes",
+    "kategorie": "magisch",
+    "art": "Ring",
+    "seltenheit": "legendär",
+    "preis": null,
+    "gewicht": null,
+    "werte": {
+      "Ladungen": "3 (keine Wiederaufladung)"
+    },
+    "text": "Während du diesen Ring trägst, kannst du 1 seiner 3 Ladungen verbrauchen, um mit ihm *Wunsch* (Wish) zu wirken. Sobald du die letzte Ladung verbrauchst, wird der Ring nichtmagisch."
+  },
+  {
+    "id": "ring-of-warmth",
+    "name": "Ring der Wärme",
+    "en": "Ring of Warmth",
+    "kategorie": "magisch",
+    "art": "Ring",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Erleidest du Kälteschaden, während du diesen Ring trägst, verringert der Ring den Schaden um 2W8. Außerdem schaden dir und allem, was du trägst und mitführst, Temperaturen von 0 Grad Fahrenheit (etwa −18 °C) oder darunter nicht, solange du den Ring trägst."
+  },
+  {
+    "id": "ring-of-water-walking",
+    "name": "Ring des Wasserwandelns",
+    "en": "Ring of Water Walking",
+    "kategorie": "magisch",
+    "art": "Ring",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "text": "Während du diesen Ring trägst, kannst du mit ihm *Wasserwandeln* (Water Walk) wirken, wobei nur du selbst das Ziel sein kannst."
+  },
+  {
+    "id": "ring-of-x-ray-vision",
+    "name": "Ring des Röntgenblicks",
+    "en": "Ring of X-ray Vision",
+    "kategorie": "magisch",
+    "art": "Ring",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Während du diesen Ring trägst, kannst du mit der Aktion „Magie“ für 1 Minute einen Röntgenblick mit einer Reichweite von 30 Fuß erhalten. Feste Gegenstände in diesem Radius erscheinen dir durchsichtig und lassen Licht ungehindert hindurch. Der Blick durchdringt 1 Fuß Stein, 1 Zoll gewöhnliches Metall oder bis zu 3 Fuß Holz oder Erde. Dickere Stoffe oder eine dünne Bleischicht halten ihn auf.\n\nJedes Mal, wenn du den Ring erneut benutzt, bevor du eine lange Rast beendet hast, musst du einen Konstitutionsrettungswurf gegen SG 15 bestehen, sonst erhältst du 1 Stufe Erschöpfung."
+  },
+  {
+    "id": "robe-of-eyes",
+    "name": "Robe der Augen",
+    "en": "Robe of Eyes",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Diese Robe ist mit augenähnlichen Mustern verziert. Solange du sie trägst, erhältst du die folgenden Vorteile.\n\n**Rundumblick.** Die Robe gibt dir Vorteil bei Weisheitswürfen (Wahrnehmung), die auf Sicht beruhen.\n\n**Besondere Sinne.** Du hast Dunkelsicht und Wahrsicht, beide mit einer Reichweite von 120 Fuß.\n\n**Nachteile.** Wird *Licht* (Light) auf die Robe gewirkt oder *Tageslicht* (Daylight) innerhalb von 5 Fuß um die Robe, erhältst du für 1 Minute den Zustand *Blind*. Am Ende jedes deiner Züge legst du einen Konstitutionsrettungswurf ab (SG 11 bei *Licht*, SG 15 bei *Tageslicht*); bei einem Erfolg endet der Zustand für dich."
+  },
+  {
+    "id": "robe-of-scintillating-colors",
+    "name": "Robe der schillernden Farben",
+    "en": "Robe of Scintillating Colors",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "sehr selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "werte": {
+      "Ladungen": "3 (1W3 je Morgengrauen)"
+    },
+    "text": "Diese Robe hat 3 Ladungen und erhält jeden Tag im Morgengrauen 1W3 verbrauchte Ladungen zurück. Während du sie trägst, kannst du mit der Aktion „Magie“ 1 Ladung verbrauchen, damit das Gewand bis zum Ende deines nächsten Zuges ein wechselndes Muster blendender Farben zeigt.\n\nIn dieser Zeit verbreitet die Robe in einem Radius von 30 Fuß helles Licht und weitere 30 Fuß dämmriges Licht, und Kreaturen, die dich sehen können, sind bei Angriffswürfen gegen dich im Nachteil. Jede Kreatur im hellen Licht, die dich sehen kann, wenn die Kraft der Robe aktiviert wird, muss einen Weisheitsrettungswurf gegen SG 15 bestehen, sonst erhält sie bis zum Ende der Wirkung den Zustand *Betäubt*."
+  },
+  {
+    "id": "robe-of-stars",
+    "name": "Robe der Sterne",
+    "en": "Robe of Stars",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "sehr selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Diese schwarze oder dunkelblaue Robe ist mit kleinen weißen oder silbernen Sternen bestickt. Solange du sie trägst, erhältst du einen Bonus von +1 auf Rettungswürfe.\n\nSechs Sterne vorn im oberen Teil der Robe sind besonders groß. Während du die Robe trägst, kannst du mit der Aktion „Magie“ einen dieser Sterne abnehmen und verbrauchen, um *Magisches Geschoss* (Magic Missile) als Zauber des 5. Grades zu wirken. Jeden Tag in der Abenddämmerung erscheinen 1W6 abgenommene Sterne wieder auf der Robe.\n\nSolange du die Robe trägst, kannst du mit der Aktion „Magie“ samt allem, was du trägst und mitführst, die Astralebene betreten. Du bleibst dort, bis du mit der Aktion „Magie“ auf die Ebene zurückkehrst, auf der du warst. Du erscheinst wieder in dem Bereich, den du zuletzt eingenommen hast, oder – falls er besetzt ist – im nächstgelegenen freien Bereich."
+  },
+  {
+    "id": "robe-of-the-archmagi",
+    "name": "Robe der Erzmagier",
+    "en": "Robe of the Archmagi",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "legendär",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "durch einen Zauberer, Hexenmeister oder Magier",
+    "text": "Dieses elegante Gewand ist aus erlesenem Stoff gefertigt und mit Runen verziert. Solange du die Robe trägst, erhältst du die folgenden Vorteile.\n\n**Rüstung.** Trägst du keine Rüstung, beträgt deine Grund-Rüstungsklasse 15 plus deinen Geschicklichkeitsmodifikator.\n\n**Magieresistenz.** Du hast Vorteil bei Rettungswürfen gegen Zauber und andere magische Effekte.\n\n**Kriegsmagier.** Dein Zauberrettungswurf-SG und dein Zauberangriffsbonus steigen jeweils um 2."
+  },
+  {
+    "id": "robe-of-useful-items",
+    "name": "Robe der nützlichen Dinge",
+    "en": "Robe of Useful Items",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "text": "Diese Robe ist mit Stoffflicken in verschiedenen Formen und Farben bedeckt. Während du die Robe trägst, kannst du mit der Aktion „Magie“ einen der Flicken ablösen, worauf er zu dem Gegenstand oder der Kreatur wird, die er darstellt. Sobald der letzte Flicken entfernt ist, wird die Robe zu einem gewöhnlichen Kleidungsstück.\n\nDie Robe trägt je zwei der folgenden Flicken:\n\n- Blendlaterne (gefüllt und entzündet)\n- Dolch\n- Spiegel\n- Stange\n- Seil (aufgerollt)\n- Sack\n\nAußerdem trägt die Robe 4W4 weitere Flicken. Die Spielleitung wählt sie aus oder würfelt sie auf der folgenden Tabelle aus.\n\n| 1W100 | Flicken |\n|---|---|\n| 01–08 | Beutel mit 100 GM |\n| 09–15 | Silberkästchen (1 Fuß lang, 6 Zoll breit und tief) im Wert von 500 GM |\n| 16–22 | Eisentür (bis zu 10 Fuß breit und 10 Fuß hoch, auf einer Seite deiner Wahl verriegelt), die du in eine Öffnung in deiner Reichweite setzen kannst; sie passt sich der Öffnung an und befestigt sich samt Angeln von selbst |\n| 23–30 | 10 Edelsteine im Wert von je 100 GM |\n| 31–44 | Holzleiter (24 Fuß lang) |\n| 45–51 | Reitpferd mit Reitsattel |\n| 52–59 | Offene Grube (ein Würfel von 10 Fuß), die du innerhalb von 10 Fuß um dich auf den Boden setzen kannst |\n| 60–68 | 4 Heiltränke |\n| 69–75 | Ruderboot (12 Fuß lang) |\n| 76–83 | Zauberschriftrolle mit einem Zauber des 1., 2. oder 3. Grades (nach deiner Wahl) |\n| 84–90 | 2 Mastiffs |\n| 91–96 | Fenster (2 mal 4 Fuß, bis zu 2 Fuß tief), das du auf eine senkrechte Fläche in deiner Reichweite setzen kannst |\n| 97–00 | Tragbarer Rammbock |"
+  },
+  {
+    "id": "rod-of-absorption",
+    "name": "Zepter der Absorption",
+    "en": "Rod of Absorption",
+    "kategorie": "magisch",
+    "art": "Zepter",
+    "seltenheit": "sehr selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Während du dieses Zepter hältst, kannst du als Reaktion einen Zauber absorbieren, der nur dich als Ziel hat und keinen Wirkungsbereich erzeugt. Die Wirkung des absorbierten Zaubers wird aufgehoben, und seine Energie – nicht der Zauber selbst – wird im Zepter gespeichert. Die Energie hat denselben Grad, mit dem der Zauber gewirkt wurde. Ein aufgehobener Zauber verpufft wirkungslos, und alle zum Wirken eingesetzten Mittel sind verloren.\n\nDas Zepter kann im Lauf seines Bestehens insgesamt bis zu 50 Grade an Energie absorbieren und speichern. Sobald es 50 Grade absorbiert hat, kann es keine weitere aufnehmen. Wirst du Ziel eines Zaubers, den das Zepter nicht speichern kann, hat es auf diesen Zauber keine Wirkung.\n\nWenn du dich auf das Zepter einstimmst, weißt du, wie viele Grade an Energie es im Lauf seines Bestehens absorbiert hat und wie viele Grade an Zauberenergie es gerade speichert.\n\nBist du ein Zauberwirker und hältst das Zepter, kannst du die darin gespeicherte Energie in Zauberplätze umwandeln, um Zauber zu wirken, die du vorbereitet hast oder kennst. Du kannst nur Zauberplätze eines Grades erschaffen, der höchstens deinen eigenen Zauberplätzen entspricht, bis maximal zum 5. Grad. Du setzt die gespeicherten Grade anstelle deiner Zauberplätze ein, wirkst den Zauber aber ansonsten wie üblich. Zum Beispiel kannst du 3 im Zepter gespeicherte Grade als Zauberplatz des 3. Grades nutzen.\n\nEin neu gefundenes Zepter enthält in der Regel 1W10 Grade an Zauberenergie. Ein Zepter, das keine Zauberenergie mehr absorbieren kann und keine Energie mehr gespeichert hat, wird nichtmagisch."
+  },
+  {
+    "id": "rod-of-alertness",
+    "name": "Zepter der Wachsamkeit",
+    "en": "Rod of Alertness",
+    "kategorie": "magisch",
+    "art": "Zepter",
+    "seltenheit": "sehr selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Dieses Zepter hat die folgenden Eigenschaften.\n\n**Wachsamkeit.** Während du das Zepter hältst, hast du Vorteil bei Weisheitswürfen (Wahrnehmung) und bei Initiativewürfen.\n\n**Zauber.** Während du das Zepter hältst, kannst du damit die folgenden Zauber wirken:\n\n- *Gut und Böse entdecken* (Detect Evil and Good)\n- *Magie entdecken* (Detect Magic)\n- *Gift und Krankheit entdecken* (Detect Poison and Disease)\n- *Unsichtbares sehen* (See Invisibility)\n\n**Schützende Aura.** Mit der Aktion „Magie“ kannst du das Schaftende des Zepters in den Boden stoßen. Daraufhin verbreitet der Kopf des Zepters in einem Radius von 60 Fuß helles Licht und weitere 60 Fuß dämmriges Licht. Solange ihr euch in diesem hellen Licht befindet, erhalten du und deine Verbündeten einen Bonus von +1 auf Rüstungsklasse und Rettungswürfe und könnt den Aufenthaltsort jeder unsichtbaren Kreatur wahrnehmen, die sich ebenfalls im hellen Licht befindet. Der Kopf des Zepters hört nach 10 Minuten auf zu leuchten und die Wirkung endet, oder schon früher, wenn eine Kreatur das Zepter mit der Aktion „Magie“ aus dem Boden zieht. Nach dem Einsatz kann diese Eigenschaft erst im nächsten Morgengrauen wieder genutzt werden."
+  },
+  {
+    "id": "rod-of-lordly-might",
+    "name": "Zepter der Herrschermacht",
+    "en": "Rod of Lordly Might",
+    "kategorie": "magisch",
+    "art": "Zepter",
+    "seltenheit": "legendär",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Dieses Zepter hat einen Kopf mit Schlagblättern und dient als magischer Streitkolben, der einen Bonus von +3 auf damit ausgeführte Angriffs- und Schadenswürfe gewährt. Das Zepter hat Eigenschaften, die an sechs verschiedene Knöpfe in einer Reihe am Schaft gebunden sind. Außerdem hat es drei weitere Eigenschaften, die unten beschrieben sind.\n\n**Knöpfe.** Du kannst einen der folgenden Knöpfe als Bonusaktion drücken. Die Wirkung eines Knopfes hält an, bis du einen anderen Knopf drückst oder denselben Knopf erneut drückst, wodurch das Zepter in seine normale Form zurückkehrt.\n\n- *Knopf 1:* Aus dem Ende gegenüber dem Kopf des Zepters wächst eine feurige Klinge. Die Flammen verbreiten in einem Radius von 40 Fuß helles Licht und weitere 40 Fuß dämmriges Licht, und die Klinge dient als magisches Langschwert oder Kurzschwert (nach deiner Wahl), das bei einem Treffer zusätzlich 2W6 Feuerschaden verursacht.\n- *Knopf 2:* Der Kopf des Zepters klappt nach unten und zwei sichelförmige Klingen springen heraus; das Zepter wird zu einer magischen Streitaxt, die einen Bonus von +3 auf damit ausgeführte Angriffs- und Schadenswürfe gewährt.\n- *Knopf 3:* Der Kopf des Zepters klappt nach unten, an der Spitze springt eine Speerspitze heraus und der Griff verlängert sich zu einem 6 Fuß langen Schaft; das Zepter wird zu einem magischen Speer, der einen Bonus von +3 auf damit ausgeführte Angriffs- und Schadenswürfe gewährt.\n- *Knopf 4:* Das Zepter wird zu einer bis zu 50 Fuß langen Kletterstange (du bestimmst die Länge), wobei seine Knöpfe in deiner Reichweite bleiben. Selbst in Oberflächen so hart wie Granit verankern ein Dorn am unteren Ende und drei Haken am oberen Ende die Stange. Seitlich klappen im Abstand von 1 Fuß 3 Zoll lange Querstreben aus und bilden eine Leiter. Die Stange trägt bis zu 4.000 Pfund. Mehr Gewicht oder fehlender fester Halt lässt das Zepter in seine normale Form zurückkehren.\n- *Knopf 5:* Das Zepter wird zu einem handlichen Rammbock und gewährt seinem Benutzer einen Bonus von +10 auf Stärkewürfe (Athletik), um Türen, Barrikaden und andere Hindernisse zu durchbrechen.\n- *Knopf 6:* Das Zepter nimmt seine normale Form an oder behält sie und zeigt nach magnetisch Nord. (An einem Ort ohne magnetischen Norden geschieht nichts.) Außerdem weißt du ungefähr, wie tief unter der Erde oder wie hoch darüber du dich befindest.\n\n**Leben entziehen.** Triffst du eine Kreatur mit einem Nahkampfangriff mit dem Zepter, kannst du das Ziel zu einem Konstitutionsrettungswurf gegen SG 17 zwingen. Bei einem Misserfolg erleidet es zusätzlich 4W6 nekrotischen Schaden, und du erhältst Trefferpunkte in Höhe der Hälfte dieses nekrotischen Schadens zurück. Nach dem Einsatz kann diese Eigenschaft erst im nächsten Morgengrauen wieder genutzt werden.\n\n**Lähmen.** Triffst du eine Kreatur mit einem Nahkampfangriff mit dem Zepter, kannst du das Ziel zu einem Konstitutionsrettungswurf gegen SG 17 zwingen. Bei einem Misserfolg hat das Ziel für 1 Minute den Zustand *Gelähmt*. Es wiederholt den Rettungswurf am Ende jedes seiner Züge; bei einem Erfolg endet die Wirkung. Nach dem Einsatz kann diese Eigenschaft erst im nächsten Morgengrauen wieder genutzt werden.\n\n**Schrecken verbreiten.** Während du das Zepter hältst, kannst du mit der Aktion „Magie“ jede Kreatur, die du innerhalb von 30 Fuß sehen kannst, zu einem Weisheitsrettungswurf gegen SG 17 zwingen. Bei einem Misserfolg hat ein Ziel für 1 Minute den Zustand *Verängstigt*. Ein verängstigtes Ziel wiederholt den Rettungswurf am Ende jedes seiner Züge; bei einem Erfolg endet die Wirkung für es. Nach dem Einsatz kann diese Eigenschaft erst im nächsten Morgengrauen wieder genutzt werden."
+  },
+  {
+    "id": "rod-of-rulership",
+    "name": "Zepter der Herrschaft",
+    "en": "Rod of Rulership",
+    "kategorie": "magisch",
+    "art": "Zepter",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Mit der Aktion „Magie“ kannst du das Zepter vorzeigen und Gehorsam von jeder Kreatur deiner Wahl verlangen, die du innerhalb von 120 Fuß sehen kannst. Jedes Ziel muss einen Weisheitsrettungswurf gegen SG 15 bestehen, sonst hat es für 8 Stunden den Zustand *Bezaubert*. Solange eine Kreatur auf diese Weise bezaubert ist, sieht sie in dir ihren vertrauenswürdigen Anführer. Wird ein Ziel von dir oder deinen Verbündeten verletzt oder erhält es einen Befehl, der seinem Wesen widerspricht, ist es nicht länger auf diese Weise bezaubert. Nach dem Einsatz kann diese Eigenschaft erst im nächsten Morgengrauen wieder genutzt werden."
+  },
+  {
+    "id": "rod-of-security",
+    "name": "Zepter der Zuflucht",
+    "en": "Rod of Security",
+    "kategorie": "magisch",
+    "art": "Zepter",
+    "seltenheit": "sehr selten",
+    "preis": null,
+    "gewicht": null,
+    "text": "Während du dieses Zepter hältst, kannst du es mit der Aktion „Magie“ aktivieren. Das Zepter versetzt dich und bis zu 199 andere bereitwillige Kreaturen, die du sehen kannst, augenblicklich auf eine Halbebene. Du bestimmst, welche Gestalt die Halbebene annimmt: ein stiller Garten, eine fröhliche Schenke, ein riesiger Palast, eine tropische Insel, ein fantastischer Jahrmarkt oder was immer du dir vorstellen kannst.\n\nGleich welcher Art, die Halbebene enthält genug Wasser und Nahrung für ihre Besucher, und ihre Umgebung kann den Anwesenden nicht schaden. Alles andere, womit man dort umgehen kann, existiert nur dort. So verschwindet zum Beispiel eine dort gepflückte Blume, wenn man sie aus der Halbebene hinausträgt.\n\nFür jede Stunde, die ein Besucher auf der Halbebene verbringt, erhält er Trefferpunkte zurück, als hätte er 1 Trefferwürfel ausgegeben. Außerdem altern Kreaturen dort nicht, obwohl die Zeit normal vergeht. Besucher können bis zu 200 Tage geteilt durch die Anzahl der anwesenden Kreaturen (abgerundet) dort bleiben.\n\nWenn die Zeit abläuft oder du die Wirkung mit der Aktion „Magie“ beendest, erscheinen alle Besucher wieder an dem Ort, an dem sie sich beim Aktivieren des Zepters befanden, oder im nächstgelegenen freien Bereich. Nach dem Einsatz kann diese Eigenschaft erst wieder genutzt werden, wenn 10 Tage vergangen sind."
+  },
+  {
+    "id": "rope-of-climbing",
+    "name": "Kletterseil",
+    "en": "Rope of Climbing",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "text": "Dieses 60 Fuß lange Seil kann bis zu 3.000 Pfund halten. Während du ein Ende des Seils hältst, kannst du mit der Aktion „Magie“ dem anderen Ende befehlen, sich zu beleben und auf ein Ziel deiner Wahl zuzubewegen, höchstens so weit von dir entfernt, wie das Seil lang ist. Dieses Ende bewegt sich in deinem Zug, wenn du es zum ersten Mal befehligst, 10 Fuß und zu Beginn jedes deiner folgenden Züge weitere 10 Fuß, bis es sein Ziel erreicht oder du ihm befiehlst anzuhalten.\n\nDu kannst dem Seil auch befehlen, sich fest an einem Gegenstand zu verknoten oder sich zu lösen, sich zu verknoten oder zu entknoten oder sich zum Tragen aufzurollen. Befiehlst du ihm, sich zu verknoten, erscheinen im Abstand von 1 Fuß große Knoten entlang des Seils. Verknotet verkürzt sich das Seil auf 50 Fuß und gewährt Vorteil bei Attributswürfen, um daran zu klettern.\n\nDas Seil hat RK 20, 20 TP und Immunität gegen Gift- und psychischen Schaden. Es erhält alle 5 Minuten 1 Trefferpunkt zurück, solange es mindestens 1 Trefferpunkt hat. Sinkt das Seil auf 0 Trefferpunkte, wird es zerstört."
+  },
+  {
+    "id": "rope-of-entanglement",
+    "name": "Fesselseil",
+    "en": "Rope of Entanglement",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "text": "Dieses Seil ist 30 Fuß lang. Während du ein Ende des Seils hältst, kannst du mit der Aktion „Magie“ dem anderen Ende befehlen, vorzuschnellen und eine Kreatur zu umschlingen, die du innerhalb von 20 Fuß sehen kannst. Das Ziel muss einen Geschicklichkeitsrettungswurf gegen SG 15 bestehen, sonst hat es den Zustand *Festgesetzt*.\n\nDu kannst das Ziel freigeben, indem du dein Ende des Seils loslässt (dann rollt sich das Seil im Bereich des Ziels zusammen) oder den Befehl als Bonusaktion wiederholst (dann rollt sich das Seil in deiner Hand zusammen).\n\nEin vom Seil festgesetztes Ziel kann mit einer Aktion nach eigener Wahl einen Stärkewurf (Athletik) oder Geschicklichkeitswurf (Akrobatik) gegen SG 15 ablegen. Bei einem Erfolg ist es nicht länger vom Seil festgesetzt. Hältst du das Seil noch, wenn sich ein Ziel befreit, kannst du dem Seil als Reaktion befehlen, sich in deiner Hand aufzurollen; andernfalls rollt es sich im Bereich des Ziels zusammen.\n\nDas Seil hat RK 20, 20 TP und Immunität gegen Gift- und psychischen Schaden. Es erhält alle 5 Minuten 1 Trefferpunkt zurück, solange es mindestens 1 Trefferpunkt hat. Sinkt das Seil auf 0 Trefferpunkte, wird es zerstört."
+  },
+  {
+    "id": "scarab-of-protection",
+    "name": "Skarabäus des Schutzes",
+    "en": "Scarab of Protection",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "legendär",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "werte": {
+      "Ladungen": "12 (keine Wiederaufladung)"
+    },
+    "text": "Dieses käferförmige Medaillon gewährt dir drei Vorteile, solange du es bei dir trägst.\n\n**Abwehr.** Du erhältst einen Bonus von +1 auf deine Rüstungsklasse.\n\n**Bewahrung.** Der Skarabäus hat 12 Ladungen. Misslingt dir ein Rettungswurf gegen einen Nekromantie-Zauber oder eine schädliche Wirkung, die von einem Untoten ausgeht, kannst du als Reaktion 1 Ladung verbrauchen und den misslungenen Rettungswurf in einen gelungenen verwandeln. Sobald die letzte Ladung verbraucht ist, zerfällt der Skarabäus zu Staub und ist zerstört.\n\n**Zauberresistenz.** Du hast Vorteil bei Rettungswürfen gegen Zauber."
+  },
+  {
+    "id": "scimitar-of-speed",
+    "name": "Krummsäbel der Schnelligkeit",
+    "en": "Scimitar of Speed",
+    "kategorie": "magisch",
+    "art": "Waffe (Krummsäbel)",
+    "seltenheit": "sehr selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "basis": [
+      "scimitar"
+    ],
+    "text": "Du erhältst einen Bonus von +2 auf Angriffs- und Schadenswürfe mit dieser magischen Waffe. Außerdem kannst du in jedem deiner Züge als Bonusaktion einen Angriff mit ihr ausführen."
+  },
+  {
+    "id": "shield-plus-1-2-3",
+    "name": "Schild +1, +2 oder +3",
+    "en": "Shield, +1, +2, or +3",
+    "kategorie": "magisch",
+    "art": "Rüstung (Schild)",
+    "seltenheit": "variiert",
+    "preis": null,
+    "gewicht": null,
+    "basis": [
+      "shield"
+    ],
+    "varianten": [
+      {
+        "id": "shield-plus-1",
+        "name": "Schild +1",
+        "en": "Shield, +1",
+        "seltenheit": "ungewöhnlich",
+        "werte": {
+          "RK": "+3"
+        }
+      },
+      {
+        "id": "shield-plus-2",
+        "name": "Schild +2",
+        "en": "Shield, +2",
+        "seltenheit": "selten",
+        "werte": {
+          "RK": "+4"
+        }
+      },
+      {
+        "id": "shield-plus-3",
+        "name": "Schild +3",
+        "en": "Shield, +3",
+        "seltenheit": "sehr selten",
+        "werte": {
+          "RK": "+5"
+        }
+      }
+    ],
+    "text": "Solange du diesen Schild hältst, erhältst du zusätzlich zum normalen RK-Bonus des Schildes einen Bonus auf deine Rüstungsklasse, der von seiner Seltenheit abhängt: +1 (ungewöhnlich), +2 (selten) oder +3 (sehr selten)."
+  },
+  {
+    "id": "shield-of-missile-attraction",
+    "name": "Schild der Geschossanziehung",
+    "en": "Shield of Missile Attraction",
+    "kategorie": "magisch",
+    "art": "Rüstung (Schild)",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "basis": [
+      "shield"
+    ],
+    "text": "Solange du diesen Schild hältst, hast du Resistenz gegen Schaden durch Angriffe mit Fernkampfwaffen.\n\n**Fluch.** Dieser Schild ist verflucht. Wenn du dich auf ihn einstimmst, wirst du verflucht, bis du Ziel des Zaubers *Fluch brechen* (Remove Curse) oder ähnlicher Magie wirst. Den Schild abzulegen beendet den Fluch nicht. Immer wenn ein Angriff mit einer Fernkampfwaffe eine Kreatur innerhalb von 10 Fuß um dich zum Ziel hat, sorgt der Fluch dafür, dass stattdessen du das Ziel wirst."
+  },
+  {
+    "id": "slippers-of-spider-climbing",
+    "name": "Pantoffeln des Spinnenkletterns",
+    "en": "Slippers of Spider Climbing",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Solange du diese leichten Schuhe trägst, kannst du dich an senkrechten Flächen hinauf, hinab und quer sowie an Decken entlang bewegen und hast dabei die Hände frei. Du hast eine Kletterbewegung in Höhe deiner Bewegungsrate. Auf rutschigen Flächen, etwa solchen, die mit Eis oder Öl bedeckt sind, kannst du dich mit den Pantoffeln jedoch nicht so bewegen."
+  },
+  {
+    "id": "sovereign-glue",
+    "name": "Allmachtsleim",
+    "en": "Sovereign Glue",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "legendär",
+    "preis": null,
+    "gewicht": null,
+    "verbrauch": true,
+    "text": "Diese zähflüssige, milchig weiße Masse kann zwei beliebige Gegenstände dauerhaft miteinander verbinden. Sie muss in einem Krug oder einer Flasche aufbewahrt werden, die innen mit *Öl der Glätte* (Oil of Slipperiness) bestrichen wurde. Ein gefundenes Gefäß enthält 1W6 + 1 Unzen.\n\nEine Unze des Leims reicht für eine Fläche von 1 Quadratfuß. Eine Unze *Allmachtsleim* aufzutragen erfordert die Aktion „Benutzen“, und der aufgetragene Leim braucht 1 Minute, um auszuhärten. Danach lässt sich die entstandene Verbindung nur noch mit *Universelles Lösungsmittel* (Universal Solvent) oder *Öl der Körperlosigkeit* (Oil of Etherealness) oder mit dem Zauber *Wunsch* (Wish) lösen."
+  },
+  {
+    "id": "spellguard-shield",
+    "name": "Zauberwehrschild",
+    "en": "Spellguard Shield",
+    "kategorie": "magisch",
+    "art": "Rüstung (Schild)",
+    "seltenheit": "sehr selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "basis": [
+      "shield"
+    ],
+    "text": "Solange du diesen Schild hältst, hast du Vorteil bei Rettungswürfen gegen Zauber und andere magische Effekte, und Zauberangriffswürfe gegen dich sind im Nachteil."
+  },
+  {
+    "id": "sphere-of-annihilation",
+    "name": "Sphäre der Vernichtung",
+    "en": "Sphere of Annihilation",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "legendär",
+    "preis": null,
+    "gewicht": null,
+    "text": "Diese schwarze Kugel mit 2 Fuß Durchmesser ist ein Loch im Multiversum. Sie schwebt im Raum und wird von einem magischen Feld um sie herum stabil gehalten.\n\nDie Sphäre löscht alle Materie aus, durch die sie sich bewegt, und alle Materie, die sich durch sie bewegt. Ausgenommen sind Artefakte: Sofern ein Artefakt nicht durch eine *Sphäre der Vernichtung* beschädigt werden kann, passiert es die Sphäre unversehrt. Alles andere, was die Sphäre berührt, aber nicht vollständig von ihr verschlungen und ausgelöscht wird, erleidet 8W10 Energieschaden.\n\n**Die Sphäre lenken.** Eine *Sphäre der Vernichtung* bleibt an Ort und Stelle, bis jemand die Kontrolle über sie übernimmt. Bist du innerhalb von 60 Fuß um eine Sphäre, kannst du mit der Aktion „Magie“ einen Intelligenzwurf (Arkane Kunde) gegen SG 25 ablegen. Bei einem Erfolg kontrollierst du die Sphäre bis zum Beginn deines nächsten Zuges; stand sie unter der Kontrolle einer anderen Kreatur, verliert diese die Kontrolle. Bei einem Misserfolg bewegt sich die Sphäre 10 Fuß in gerader Linie auf dich zu.\n\nSolange du die Sphäre kontrollierst, kannst du sie als Bonusaktion in eine Richtung deiner Wahl bewegen, und zwar um bis zu 5 Fuß mal deinen Intelligenzmodifikator (mindestens 5 Fuß). Jede Kreatur, in deren Bereich die Sphäre eindringt, muss einen Geschicklichkeitsrettungswurf gegen SG 19 bestehen, sonst wird sie von ihr berührt und erleidet 8W10 Energieschaden. Eine Kreatur, die durch diesen Schaden auf 0 Trefferpunkte sinkt, wird ausgelöscht; ihre Habseligkeiten bleiben zurück, aber keine anderen körperlichen Überreste.\n\n**Wechselwirkungen der Sphäre.** Kommt die Sphäre mit einem Ebenenportal (wie es etwa der Zauber *Tor* (Gate) erschafft) oder einem extradimensionalen Raum (wie dem in einem *Tragbaren Loch* (Portable Hole)) in Berührung, bestimmt die Spielleitung mit der folgenden Tabelle zufällig, was geschieht.\n\n| 1W100 | Ergebnis |\n|---|---|\n| 01–50 | Die Sphäre wird zerstört. |\n| 51–85 | Die Sphäre bewegt sich durch das Portal oder in den extradimensionalen Raum. |\n| 86–00 | Ein Riss im Raum schleudert die Sphäre und jede Kreatur und jeden Gegenstand innerhalb von 180 Fuß um sie auf eine zufällige Existenzebene. |"
+  },
+  {
+    "id": "staff-of-charming",
+    "name": "Stab der Bezauberung",
+    "en": "Staff of Charming",
+    "kategorie": "magisch",
+    "art": "Stab",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "durch einen Barden, Kleriker, Druiden, Zauberer, Hexenmeister oder Magier",
+    "werte": {
+      "Ladungen": "10 (1W8 + 2 je Morgengrauen)"
+    },
+    "text": "Dieser Stab hat 10 Ladungen. Während du den Stab hältst, kannst du jede seiner Eigenschaften nutzen.\n\n**Zauber wirken.** Du kannst 1 Ladung des Stabes verbrauchen, um mit ihm *Person bezaubern* (Charm Person), *Befehl* (Command) oder *Sprachen verstehen* (Comprehend Languages) mit deinem Zauberrettungswurf-SG zu wirken.\n\n**Verzauberung zurückwerfen.** Gelingt dir ein Rettungswurf gegen einen Verzauberungszauber, der nur dich als Ziel hat, kannst du als Reaktion 1 Ladung des Stabes verbrauchen und den Zauber auf seinen Wirker zurücklenken, als hättest du ihn gewirkt.\n\n**Verzauberung widerstehen.** Misslingt dir ein Rettungswurf gegen einen Verzauberungszauber, der nur dich als Ziel hat, kannst du den misslungenen Rettungswurf in einen gelungenen verwandeln. Diese Eigenschaft des Stabes kannst du erst im nächsten Morgengrauen wieder nutzen.\n\n**Ladungen zurückerhalten.** Der Stab erhält jeden Tag im Morgengrauen 1W8 + 2 verbrauchte Ladungen zurück. Verbrauchst du die letzte Ladung, wirf einen W20. Bei einer 1 zerfällt der Stab zu Staub und ist zerstört."
+  },
+  {
+    "id": "staff-of-fire",
+    "name": "Stab des Feuers",
+    "en": "Staff of Fire",
+    "kategorie": "magisch",
+    "art": "Stab",
+    "seltenheit": "sehr selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "durch einen Druiden, Zauberer, Hexenmeister oder Magier",
+    "werte": {
+      "Ladungen": "10 (1W6 + 4 je Morgengrauen)"
+    },
+    "text": "Solange du diesen Stab hältst, hast du Resistenz gegen Feuerschaden.\n\n**Zauber.** Der Stab hat 10 Ladungen. Während du ihn hältst, kannst du mit ihm einen der Zauber aus der folgenden Tabelle mit deinem Zauberrettungswurf-SG wirken. Die Tabelle gibt an, wie viele Ladungen du dafür verbrauchen musst.\n\n| Zauber | Ladungen |\n|---|---|\n| *Brennende Hände* (Burning Hands) | 1 |\n| *Feuerball* (Fireball) | 3 |\n| *Feuerwand* (Wall of Fire) | 4 |\n\n**Ladungen zurückerhalten.** Der Stab erhält jeden Tag im Morgengrauen 1W6 + 4 verbrauchte Ladungen zurück. Verbrauchst du die letzte Ladung, wirf einen W20. Bei einer 1 zerfällt der Stab zu Asche und ist zerstört."
+  },
+  {
+    "id": "staff-of-frost",
+    "name": "Stab des Frostes",
+    "en": "Staff of Frost",
+    "kategorie": "magisch",
+    "art": "Stab",
+    "seltenheit": "sehr selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "durch einen Druiden, Zauberer, Hexenmeister oder Magier",
+    "werte": {
+      "Ladungen": "10 (1W6 + 4 je Morgengrauen)"
+    },
+    "text": "Solange du diesen Stab hältst, hast du Resistenz gegen Kälteschaden.\n\n**Zauber.** Der Stab hat 10 Ladungen. Während du ihn hältst, kannst du mit ihm einen der Zauber aus der folgenden Tabelle mit deinem Zauberrettungswurf-SG wirken. Die Tabelle gibt an, wie viele Ladungen du dafür verbrauchen musst.\n\n| Zauber | Ladungen |\n|---|---|\n| *Kältekegel* (Cone of Cold) | 5 |\n| *Nebelwolke* (Fog Cloud) | 1 |\n| *Eissturm* (Ice Storm) | 4 |\n| *Eiswand* (Wall of Ice) | 4 |\n\n**Ladungen zurückerhalten.** Der Stab erhält jeden Tag im Morgengrauen 1W6 + 4 verbrauchte Ladungen zurück. Verbrauchst du die letzte Ladung, wirf einen W20. Bei einer 1 wird der Stab zu Wasser und ist zerstört."
+  }
+]

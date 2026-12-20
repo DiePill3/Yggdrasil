@@ -1,0 +1,110 @@
+[
+  {
+    "id": "iron-golem", "name": "Eisengolem", "en": "Iron Golem",
+    "typ": "konstrukt", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Konstrukt", "gesinnung": "ohne Gesinnung",
+    "rk": 20, "rkText": "", "tp": 252, "tpFormel": "24W10 + 120", "bewegung": "30 ft", "initiative": 9,
+    "attribute": { "st": 24, "ge": 9, "ko": 20, "in": 3, "we": 11, "ch": 1 },
+    "rettungswuerfe": [], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "Feuer, Gift, psychisch",
+    "zustandsimmunitaeten": "bezaubert, Erschöpfung, verängstigt, gelähmt, versteinert, vergiftet",
+    "sinne": "Dunkelsicht 120 ft", "sprachen": "versteht Gemeinsprache und zwei weitere Sprachen, kann aber nicht sprechen", "hg": "16",
+    "merkmale": [
+      { "name": "Feuerabsorption", "text": "Erleidet der Golem Feuerschaden, erhält er so viele TP zurück, wie der Feuerschaden beträgt." },
+      { "name": "Unveränderliche Gestalt", "text": "Der Golem kann seine Gestalt nicht verändern." },
+      { "name": "Magieresistenz", "text": "Der Golem hat Vorteil bei Rettungswürfen gegen Zauber und andere magische Effekte." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Golem führt zwei Angriffe aus, wobei er Klingenarm und Feuerblitz beliebig kombinieren kann." },
+      { "name": "Klingenarm", "text": "*Nahkampfangriffswurf:* +12, Reichweite 10 ft. *Treffer:* 20 (3W8 + 7) Hiebschaden plus 10 (3W6) Feuerschaden.",
+        "angriff": { "art": "nah", "bonus": 12, "reichweite": 10, "schaden": "20 (3W8 + 7) Hieb + 10 (3W6) Feuer" } },
+      { "name": "Feuerblitz", "text": "*Fernkampfangriffswurf:* +10, Reichweite 120 ft. *Treffer:* 36 (8W8) Feuerschaden.",
+        "angriff": { "art": "fern", "bonus": 10, "fern": 120, "schaden": "36 (8W8) Feuer" } },
+      { "name": "Giftatem (Aufladung 6)", "text": "*Konstitutionsrettungswurf:* SG 18, jede Kreatur in einem 60-Fuß-Kegel. *Fehlschlag:* 55 (10W10) Giftschaden. *Erfolg:* halber Schaden." }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "planetar", "name": "Planetar", "en": "Planetar",
+    "typ": "himmlischer", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Himmlischer (Engel)", "gesinnung": "rechtschaffen gut",
+    "rk": 19, "rkText": "", "tp": 262, "tpFormel": "21W10 + 147", "bewegung": "40 ft, Fliegen 120 ft (Schweben)", "initiative": 10,
+    "attribute": { "st": 24, "ge": 20, "ko": 24, "in": 19, "we": 22, "ch": 25 },
+    "rettungswuerfe": ["st", "ko", "we", "ch"], "fertigkeiten": { "wahrnehmung": 1 },
+    "anfaelligkeiten": "", "resistenzen": "gleißend", "immunitaeten": "", "zustandsimmunitaeten": "bezaubert, Erschöpfung, verängstigt",
+    "sinne": "Wahrsicht 120 ft", "sprachen": "alle; Telepathie 120 ft", "hg": "16",
+    "merkmale": [
+      { "name": "Göttliches Gespür", "text": "Der Planetar erkennt, wenn er eine Lüge hört." },
+      { "name": "Erhabene Wiederherstellung", "text": "Stirbt der Planetar außerhalb des Bergs Celestia, verschwindet sein Körper, und er erhält sofort einen neuen Körper: Er kehrt mit allen TP irgendwo auf dem Berg Celestia ins Leben zurück." },
+      { "name": "Magieresistenz", "text": "Der Planetar hat Vorteil bei Rettungswürfen gegen Zauber und andere magische Effekte." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Planetar führt drei Angriffe mit dem Gleißenden Schwert aus oder setzt zweimal Heiligen Ausbruch ein." },
+      { "name": "Gleißendes Schwert", "text": "*Nahkampfangriffswurf:* +12, Reichweite 10 ft. *Treffer:* 14 (2W6 + 7) Hiebschaden plus 18 (4W8) gleißender Schaden.",
+        "angriff": { "art": "nah", "bonus": 12, "reichweite": 10, "schaden": "14 (2W6 + 7) Hieb + 18 (4W8) gleißend" } },
+      { "name": "Heiliger Ausbruch", "text": "*Geschicklichkeitsrettungswurf:* SG 20, jeder Feind in einer Kugel mit 20 Fuß Radius um einen Punkt, den der Planetar innerhalb von 120 Fuß sehen kann. *Fehlschlag:* 24 (7W6) gleißender Schaden. *Erfolg:* halber Schaden." },
+      { "name": "Zauberwirken", "text": "Der Planetar wirkt einen der folgenden Zauber, ohne Materialkomponenten zu benötigen, und nutzt dabei Charisma als Zauberattribut (Zauberrettungswurf-SG 20):\n**Beliebig oft:** *Gut und Böse entdecken*\n**Je 1/Tag:** *Göttliche Zwiesprache*, *Wetterkontrolle*, *Gut und Böse bannen*, *Tote erwecken*" }
+    ],
+    "bonusaktionen": [
+      { "name": "Göttlicher Beistand (2/Tag)", "text": "Der Planetar wirkt *Wunden heilen*, *Unsichtbarkeit*, *Schwache Genesung* oder *Fluch brechen* und nutzt dasselbe Zauberattribut wie beim Zauberwirken." }
+    ],
+    "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "storm-giant", "name": "Sturmriese", "en": "Storm Giant",
+    "typ": "riese", "groessen": ["riesig"],
+    "groesse": "Riesig", "kreaturtyp": "Riese", "gesinnung": "chaotisch gut",
+    "rk": 16, "rkText": "", "tp": 230, "tpFormel": "20W12 + 100", "bewegung": "50 ft, Fliegen 25 ft (Schweben), Schwimmen 50 ft", "initiative": 7,
+    "attribute": { "st": 29, "ge": 14, "ko": 20, "in": 16, "we": 20, "ch": 18 },
+    "rettungswuerfe": ["st", "ko", "we", "ch"], "fertigkeiten": { "arkane": 1, "athletik": 1, "geschichte": 1, "wahrnehmung": 1 },
+    "anfaelligkeiten": "", "resistenzen": "Kälte", "immunitaeten": "Blitz, Schall", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 120 ft, Wahrsicht 30 ft", "sprachen": "Gemeinsprache, Riesisch", "hg": "13",
+    "merkmale": [
+      { "name": "Amphibisch", "text": "Der Riese kann Luft und Wasser atmen." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Riese führt zwei Angriffe aus, wobei er Sturmschwert und Donnerkeil beliebig kombinieren kann." },
+      { "name": "Sturmschwert", "text": "*Nahkampfangriffswurf:* +14, Reichweite 10 ft. *Treffer:* 23 (4W6 + 9) Hiebschaden plus 13 (3W8) Blitzschaden.",
+        "angriff": { "art": "nah", "bonus": 14, "reichweite": 10, "schaden": "23 (4W6 + 9) Hieb + 13 (3W8) Blitz" } },
+      { "name": "Donnerkeil", "text": "*Fernkampfangriffswurf:* +14, Reichweite 500 ft. *Treffer:* 22 (2W12 + 9) Blitzschaden, und das Ziel ist *Blind* und *Taub* bis zum Beginn des nächsten Zuges des Riesen.",
+        "angriff": { "art": "fern", "bonus": 14, "fern": 500, "schaden": "22 (2W12 + 9) Blitz" } },
+      { "name": "Blitzsturm (Aufladung 5–6)", "text": "*Geschicklichkeitsrettungswurf:* SG 18, jede Kreatur in einem Zylinder mit 10 Fuß Radius und 40 Fuß Höhe um einen Punkt, den der Riese innerhalb von 500 Fuß sehen kann. *Fehlschlag:* 55 (10W10) Blitzschaden. *Erfolg:* halber Schaden." },
+      { "name": "Zauberwirken", "text": "Der Riese wirkt einen der folgenden Zauber, ohne Materialkomponenten zu benötigen, und nutzt dabei Weisheit als Zauberattribut (Zauberrettungswurf-SG 18):\n**Beliebig oft:** *Magie entdecken*, *Licht*\n**Je 1/Tag:** *Wetterkontrolle*" }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "ancient-gold-dragon", "name": "Uralter Golddrache", "en": "Ancient Gold Dragon",
+    "typ": "drache", "groessen": ["gigantisch"],
+    "groesse": "Gigantisch", "kreaturtyp": "Drache (metallisch)", "gesinnung": "rechtschaffen gut",
+    "rk": 22, "rkText": "", "tp": 546, "tpFormel": "28W20 + 252", "bewegung": "40 ft, Fliegen 80 ft, Schwimmen 40 ft", "initiative": 16,
+    "attribute": { "st": 30, "ge": 14, "ko": 29, "in": 18, "we": 17, "ch": 28 },
+    "rettungswuerfe": ["ge", "we"], "fertigkeiten": { "motiv": 1, "wahrnehmung": 2, "ueberzeugen": 1, "heimlichkeit": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "Feuer", "zustandsimmunitaeten": "",
+    "sinne": "Blindsicht 60 ft, Dunkelsicht 120 ft", "sprachen": "Gemeinsprache, Drakonisch", "hg": "24",
+    "merkmale": [
+      { "name": "Amphibisch", "text": "Der Drache kann Luft und Wasser atmen." },
+      { "name": "Legendäre Resistenz (4/Tag, im Hort 5/Tag)", "text": "Misslingt dem Drachen ein Rettungswurf, kann er stattdessen einen Erfolg wählen." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Drache führt drei Angriffe mit Zerfleischen aus. Einen davon kann er ersetzen durch (A) Zauberwirken, um *Lenkendes Geschoss* (Fassung des 4. Grades) zu wirken, oder (B) den Schwächenden Atem." },
+      { "name": "Zerfleischen", "text": "*Nahkampfangriffswurf:* +17, Reichweite 15 ft. *Treffer:* 19 (2W8 + 10) Hiebschaden plus 9 (2W8) Feuerschaden.",
+        "angriff": { "art": "nah", "bonus": 17, "reichweite": 15, "schaden": "19 (2W8 + 10) Hieb + 9 (2W8) Feuer" } },
+      { "name": "Feueratem (Aufladung 5–6)", "text": "*Geschicklichkeitsrettungswurf:* SG 24, jede Kreatur in einem 90-Fuß-Kegel. *Fehlschlag:* 71 (13W10) Feuerschaden. *Erfolg:* halber Schaden." },
+      { "name": "Schwächender Atem", "text": "*Stärkerettungswurf:* SG 24, jede Kreatur in einem 90-Fuß-Kegel, die nicht bereits von diesem Atem betroffen ist. *Fehlschlag:* Das Ziel hat Nachteil auf stärkebasierte W20-Tests und zieht 5 (1W10) von seinen Schadenswürfen ab. Es wiederholt den Rettungswurf am Ende jedes seiner Züge; bei einem Erfolg endet der Effekt für das Ziel. Nach 1 Minute gelingt der Rettungswurf automatisch." },
+      { "name": "Zauberwirken", "text": "Der Drache wirkt einen der folgenden Zauber, ohne Materialkomponenten zu benötigen, und nutzt dabei Charisma als Zauberattribut (Zauberrettungswurf-SG 24, +16 auf Zauberangriffe):\n**Beliebig oft:** *Magie entdecken*, *Lenkendes Geschoss*, *Gestaltwandel*\n**Je 1/Tag:** *Flammenschlag*, *Wort der Rückkehr*, *Zone der Wahrheit*" }
+    ],
+    "bonusaktionen": [], "reaktionen": [],
+    "legendaerAnzahl": 3,
+    "legendaerText": "Legendäre Aktionen: 3 (im Hort 4). Direkt nach dem Zug einer anderen Kreatur kann der Drache eine Option ausgeben; zu Beginn seines Zuges hat er alle wieder.",
+    "legendaer": [
+      { "name": "Verbannen", "text": "*Charismarettungswurf:* SG 24, eine Kreatur, die der Drache innerhalb von 120 Fuß sehen kann. *Fehlschlag:* 24 (7W6) Energieschaden, und das Ziel ist *Kampfunfähig* und wird bis zum Beginn des nächsten Zuges des Drachen in eine harmlose Halbebene versetzt. Dann erscheint es in einem freien Feld nach Wahl des Drachen innerhalb von 120 Fuß um ihn wieder. *Fehlschlag oder Erfolg:* Der Drache kann diese Aktion erst zu Beginn seines nächsten Zuges wieder einsetzen." },
+      { "name": "Leitendes Licht", "text": "Der Drache setzt Zauberwirken ein, um *Lenkendes Geschoss* (Fassung des 4. Grades) zu wirken." },
+      { "name": "Anspringen", "text": "Der Drache bewegt sich bis zu seiner halben Bewegungsrate und führt einen Angriff mit Zerfleischen aus." }
+    ],
+    "text": ""
+  }
+]

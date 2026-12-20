@@ -1,0 +1,217 @@
+[
+  {
+    "id": "cloud-giant", "name": "Wolkenriese", "en": "Cloud Giant",
+    "typ": "riese", "groessen": ["riesig"],
+    "groesse": "Riesig", "kreaturtyp": "Riese", "gesinnung": "neutral",
+    "rk": 14, "rkText": "", "tp": 200, "tpFormel": "16W12 + 96", "bewegung": "40 ft, Fliegen 20 ft (Schweben)", "initiative": 4,
+    "attribute": { "st": 27, "ge": 10, "ko": 22, "in": 12, "we": 16, "ch": 16 },
+    "rettungswuerfe": ["ko", "we"], "fertigkeiten": { "motiv": 1, "wahrnehmung": 2 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "", "sprachen": "Gemeinsprache, Riesisch", "hg": "9",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Riese führt zwei Angriffe aus und nutzt dabei beliebig kombiniert Donnernder Streitkolben oder Gewitterwolke. Einen Angriff kann er durch Zauberwirken ersetzen, um *Nebelwolke* zu wirken." },
+      { "name": "Donnernder Streitkolben", "text": "*Nahkampfangriffswurf:* +12, Reichweite 10 ft. *Treffer:* 21 (3W8 + 8) Wuchtschaden plus 7 (2W6) Schallschaden.",
+        "angriff": { "art": "nah", "bonus": 12, "reichweite": 10, "schaden": "21 (3W8 + 8) Wucht + 7 (2W6) Schall" } },
+      { "name": "Gewitterwolke", "text": "*Fernkampfangriffswurf:* +12, Reichweite 240 ft. *Treffer:* 18 (3W6 + 8) Schallschaden, und das Ziel ist bis zum Ende seines nächsten Zuges kampfunfähig.",
+        "angriff": { "art": "fern", "bonus": 12, "fern": 240, "schaden": "18 (3W6 + 8) Schall" } },
+      { "name": "Zauberwirken", "text": "Der Riese wirkt einen der folgenden Zauber. Materialkomponenten sind nicht nötig; Zauberattribut ist Charisma (Zauberrettungswurf-SG 15):\n**Beliebig oft:** *Magie entdecken*, *Nebelwolke*, *Licht*\n**Je 1/Tag:** *Wetterkontrolle*, *Gasförmige Gestalt*, *Telekinese*" }
+    ],
+    "bonusaktionen": [
+      { "name": "Nebelschritt", "text": "Der Riese wirkt *Nebelschritt* und nutzt dabei dasselbe Zauberattribut wie beim Zauberwirken." }
+    ],
+    "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "guardian-naga", "name": "Wächternaga", "en": "Guardian Naga",
+    "typ": "himmlischer", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Himmlischer", "gesinnung": "rechtschaffen gut",
+    "rk": 18, "rkText": "", "tp": 136, "tpFormel": "16W10 + 48", "bewegung": "40 ft, Klettern 40 ft, Schwimmen 40 ft", "initiative": 4,
+    "attribute": { "st": 19, "ge": 18, "ko": 16, "in": 16, "we": 19, "ch": 18 },
+    "rettungswuerfe": ["ge", "ko", "in", "we", "ch"], "fertigkeiten": { "arkane": 2, "geschichte": 2, "religion": 2 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "Gift", "zustandsimmunitaeten": "bezaubert, gelähmt, vergiftet, festgesetzt",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "Celestisch, Gemeinsprache", "hg": "10",
+    "merkmale": [
+      { "name": "Himmlische Wiederherstellung", "text": "Stirbt der Naga, kehrt er in 1W6 Tagen mit allen Trefferpunkten ins Leben zurück, außer auf seine Überreste wird *Gut und Böse bannen* gewirkt." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Naga führt zwei Bissangriffe aus. Jeden Angriff kann er durch Giftspucke ersetzen." },
+      { "name": "Biss", "text": "*Nahkampfangriffswurf:* +8, Reichweite 10 ft. *Treffer:* 17 (2W12 + 4) Stichschaden plus 22 (4W10) Giftschaden.",
+        "angriff": { "art": "nah", "bonus": 8, "reichweite": 10, "schaden": "17 (2W12 + 4) Stich + 22 (4W10) Gift" } },
+      { "name": "Giftspucke", "text": "*Konstitutionsrettungswurf:* SG 16, eine Kreatur, die der Naga sehen kann, in 60 ft Entfernung. *Fehlschlag:* 31 (7W8) Giftschaden, und das Ziel ist bis zum Beginn des nächsten Zuges des Naga blind. *Erfolg:* nur halber Schaden." },
+      { "name": "Zauberwirken", "text": "Der Naga wirkt einen der folgenden Zauber. Somatische und Materialkomponenten sind nicht nötig; Zauberattribut ist Weisheit (Zauberrettungswurf-SG 16):\n**Beliebig oft:** *Thaumaturgie*\n**Je 1/Tag:** *Hellsehen*, *Wunden heilen*, *Flammenschlag*, *Geas*, *Wahrer Blick*" }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "hobgoblin-captain", "name": "Hobgoblin-Hauptmann", "en": "Hobgoblin Captain",
+    "typ": "feenwesen", "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Feenwesen (Goblinoid)", "gesinnung": "rechtschaffen böse",
+    "rk": 17, "rkText": "", "tp": 58, "tpFormel": "9W8 + 18", "bewegung": "30 ft", "initiative": 4,
+    "attribute": { "st": 15, "ge": 14, "ko": 14, "in": 12, "we": 10, "ch": 13 },
+    "rettungswuerfe": [], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "Gemeinsprache, Goblinisch", "hg": "3",
+    "ausruestung": "Zweihandschwert, Halbplattenrüstung, Langbogen",
+    "merkmale": [
+      { "name": "Aura der Autorität", "text": "Solange sich der Hobgoblin und seine Verbündeten in einer 10-Fuß-Ausstrahlung befinden, die vom Hobgoblin ausgeht, haben sie Vorteil auf Angriffswürfe und Rettungswürfe, sofern der Hobgoblin nicht kampfunfähig ist." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Hobgoblin führt zwei Angriffe aus und nutzt dabei beliebig kombiniert Zweihandschwert oder Langbogen." },
+      { "name": "Zweihandschwert", "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. *Treffer:* 9 (2W6 + 2) Hiebschaden plus 3 (1W6) Giftschaden.",
+        "angriff": { "art": "nah", "bonus": 4, "reichweite": 5, "schaden": "9 (2W6 + 2) Hieb + 3 (1W6) Gift" } },
+      { "name": "Langbogen", "text": "*Fernkampfangriffswurf:* +4, Reichweite 150/600 ft. *Treffer:* 6 (1W8 + 2) Stichschaden plus 5 (2W4) Giftschaden.",
+        "angriff": { "art": "fern", "bonus": 4, "fern": 150, "fernMax": 600, "schaden": "6 (1W8 + 2) Stich + 5 (2W4) Gift" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "imp", "name": "Imp", "en": "Imp",
+    "typ": "unhold", "groessen": ["winzig"],
+    "groesse": "Winzig", "kreaturtyp": "Unhold (Teufel)", "gesinnung": "rechtschaffen böse",
+    "rk": 13, "rkText": "", "tp": 21, "tpFormel": "6W4 + 6", "bewegung": "20 ft, Fliegen 40 ft", "initiative": 3,
+    "attribute": { "st": 6, "ge": 17, "ko": 13, "in": 11, "we": 12, "ch": 14 },
+    "rettungswuerfe": [], "fertigkeiten": { "taeuschen": 1, "motiv": 1, "heimlichkeit": 1 },
+    "anfaelligkeiten": "", "resistenzen": "Kälte", "immunitaeten": "Feuer, Gift", "zustandsimmunitaeten": "vergiftet",
+    "sinne": "Dunkelsicht 120 ft (von magischer Dunkelheit ungehindert)", "sprachen": "Gemeinsprache, Infernalisch", "hg": "1",
+    "merkmale": [
+      { "name": "Magieresistenz", "text": "Der Imp hat Vorteil auf Rettungswürfe gegen Zauber und andere magische Effekte." }
+    ],
+    "aktionen": [
+      { "name": "Stich", "text": "*Nahkampfangriffswurf:* +5, Reichweite 5 ft. *Treffer:* 6 (1W6 + 3) Stichschaden plus 7 (2W6) Giftschaden.",
+        "angriff": { "art": "nah", "bonus": 5, "reichweite": 5, "schaden": "6 (1W6 + 3) Stich + 7 (2W6) Gift" } },
+      { "name": "Gestaltwandel", "text": "Der Imp nimmt die Gestalt einer Ratte (Bewegungsrate 20 ft), eines Raben (20 ft, Fliegen 60 ft) oder einer Spinne (20 ft, Klettern 20 ft) an oder kehrt in seine wahre Gestalt zurück. Seine Werte bleiben in jeder Gestalt gleich, außer der Bewegungsrate. Getragene oder gehaltene Ausrüstung verwandelt sich nicht mit." },
+      { "name": "Unsichtbarkeit", "text": "Der Imp wirkt *Unsichtbarkeit* auf sich selbst. Zauberkomponenten sind nicht nötig; Zauberattribut ist Charisma.\n**Beliebig oft:** *Unsichtbarkeit*" }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "lamia", "name": "Lamia", "en": "Lamia",
+    "typ": "unhold", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Unhold", "gesinnung": "chaotisch böse",
+    "rk": 13, "rkText": "", "tp": 97, "tpFormel": "13W10 + 26", "bewegung": "40 ft", "initiative": 1,
+    "attribute": { "st": 16, "ge": 13, "ko": 15, "in": 14, "we": 15, "ch": 16 },
+    "rettungswuerfe": [], "fertigkeiten": { "taeuschen": 2, "motiv": 1, "heimlichkeit": 2 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "Abyssisch, Gemeinsprache", "hg": "4",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Die Lamia führt zwei Klauenangriffe aus. Einen Angriff kann sie durch Verderbende Berührung ersetzen." },
+      { "name": "Klaue", "text": "*Nahkampfangriffswurf:* +5, Reichweite 5 ft. *Treffer:* 7 (1W8 + 3) Hiebschaden plus 7 (2W6) psychischer Schaden.",
+        "angriff": { "art": "nah", "bonus": 5, "reichweite": 5, "schaden": "7 (1W8 + 3) Hieb + 7 (2W6) psychisch" } },
+      { "name": "Verderbende Berührung", "text": "*Weisheitsrettungswurf:* SG 13, eine Kreatur, die die Lamia sehen kann, in 5 ft Entfernung. *Fehlschlag:* 13 (3W8) psychischer Schaden, und das Ziel ist 1 Stunde lang verflucht. Solange der Fluch anhält, ist das Ziel bezaubert und vergiftet." },
+      { "name": "Zauberwirken", "text": "Die Lamia wirkt einen der folgenden Zauber. Materialkomponenten sind nicht nötig; Zauberattribut ist Charisma (Zauberrettungswurf-SG 13):\n**Beliebig oft:** *Selbstverkleidung*, *Kleine Illusion*\n**Je 1/Tag:** *Geas*, *Großes Trugbild*, *Ausspähen*" }
+    ],
+    "bonusaktionen": [
+      { "name": "Sprung", "text": "Die Lamia springt bis zu 30 Fuß weit und verbraucht dafür 10 Fuß Bewegung." }
+    ],
+    "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "mummy", "name": "Mumie", "en": "Mummy",
+    "typ": "untoter", "groessen": ["mittelgross", "klein"],
+    "groesse": "Mittelgroß oder klein", "kreaturtyp": "Untoter", "gesinnung": "rechtschaffen böse",
+    "rk": 11, "rkText": "", "tp": 58, "tpFormel": "9W8 + 18", "bewegung": "20 ft", "initiative": -1,
+    "attribute": { "st": 16, "ge": 8, "ko": 15, "in": 6, "we": 12, "ch": 12 },
+    "rettungswuerfe": ["we"], "fertigkeiten": {},
+    "anfaelligkeiten": "Feuer", "resistenzen": "", "immunitaeten": "nekrotisch, Gift", "zustandsimmunitaeten": "bezaubert, Erschöpfung, verängstigt, gelähmt, vergiftet",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "Gemeinsprache und zwei weitere Sprachen", "hg": "3",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Die Mumie führt zwei Angriffe mit Fäulnisfaust aus und setzt Schrecklicher Blick ein." },
+      { "name": "Fäulnisfaust", "text": "*Nahkampfangriffswurf:* +5, Reichweite 5 ft. *Treffer:* 8 (1W10 + 3) Wuchtschaden plus 10 (3W6) nekrotischer Schaden. Ist das Ziel eine Kreatur, ist es verflucht. Solange der Fluch anhält, kann das Ziel keine Trefferpunkte zurückerhalten, sein Trefferpunktemaximum kehrt nach einer langen Rast nicht zum Normalwert zurück, und es sinkt alle 24 Stunden um 10 (3W6). Sinkt eine Kreatur durch diesen Angriff auf 0 Trefferpunkte, stirbt sie und zerfällt zu Staub.",
+        "angriff": { "art": "nah", "bonus": 5, "reichweite": 5, "schaden": "8 (1W10 + 3) Wucht + 10 (3W6) nekrotisch" } },
+      { "name": "Schrecklicher Blick", "text": "*Weisheitsrettungswurf:* SG 11, eine Kreatur, die die Mumie sehen kann, in 60 ft Entfernung. *Fehlschlag:* Das Ziel ist bis zum Ende des nächsten Zuges der Mumie verängstigt. *Erfolg:* Das Ziel ist 24 Stunden lang immun gegen den Schrecklichen Blick dieser Mumie." }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "ogre", "name": "Oger", "en": "Ogre",
+    "typ": "riese", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Riese", "gesinnung": "chaotisch böse",
+    "rk": 11, "rkText": "", "tp": 68, "tpFormel": "8W10 + 24", "bewegung": "40 ft", "initiative": -1,
+    "attribute": { "st": 19, "ge": 8, "ko": 16, "in": 5, "we": 7, "ch": 7 },
+    "rettungswuerfe": [], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "Gemeinsprache, Riesisch", "hg": "2",
+    "ausruestung": "Großknüppel, Wurfspeere (3)",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Großknüppel", "text": "*Nahkampfangriffswurf:* +6, Reichweite 5 ft. *Treffer:* 13 (2W8 + 4) Wuchtschaden.",
+        "angriff": { "art": "nah", "bonus": 6, "reichweite": 5, "schaden": "13 (2W8 + 4) Wucht" } },
+      { "name": "Wurfspeer", "text": "*Nah- oder Fernkampfangriffswurf:* +6, Reichweite 5 ft oder 30/120 ft. *Treffer:* 11 (2W6 + 4) Stichschaden.",
+        "angriff": { "art": "nahfern", "bonus": 6, "reichweite": 5, "fern": 30, "fernMax": 120, "schaden": "11 (2W6 + 4) Stich" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "pirate", "name": "Pirat", "en": "Pirate",
+    "typ": "humanoide", "groessen": ["mittelgross", "klein"],
+    "groesse": "Mittelgroß oder klein", "kreaturtyp": "Humanoide", "gesinnung": "neutral",
+    "rk": 14, "rkText": "", "tp": 33, "tpFormel": "6W8 + 6", "bewegung": "30 ft", "initiative": 5,
+    "attribute": { "st": 10, "ge": 16, "ko": 12, "in": 8, "we": 12, "ch": 14 },
+    "rettungswuerfe": ["ge", "ch"], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "", "sprachen": "Gemeinsprache und eine weitere Sprache", "hg": "1",
+    "ausruestung": "Dolche (6), Lederrüstung",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Pirat führt zwei Dolchangriffe aus. Einen Angriff kann er durch Betörende Eleganz ersetzen." },
+      { "name": "Dolch", "text": "*Nah- oder Fernkampfangriffswurf:* +5, Reichweite 5 ft oder 20/60 ft. *Treffer:* 5 (1W4 + 3) Stichschaden.",
+        "angriff": { "art": "nahfern", "bonus": 5, "reichweite": 5, "fern": 20, "fernMax": 60, "schaden": "5 (1W4 + 3) Stich" } },
+      { "name": "Betörende Eleganz", "text": "*Weisheitsrettungswurf:* SG 12, eine Kreatur, die der Pirat sehen kann, in 30 ft Entfernung. *Fehlschlag:* Das Ziel ist bis zum Beginn des nächsten Zuges des Piraten bezaubert." }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "rust-monster", "name": "Rostmonster", "en": "Rust Monster",
+    "typ": "monstrositaet", "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Monstrosität", "gesinnung": "ohne Gesinnung",
+    "rk": 14, "rkText": "", "tp": 33, "tpFormel": "6W8 + 6", "bewegung": "40 ft", "initiative": 1,
+    "attribute": { "st": 13, "ge": 12, "ko": 13, "in": 2, "we": 13, "ch": 6 },
+    "rettungswuerfe": [], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "keine", "hg": "1/2",
+    "merkmale": [
+      { "name": "Eisenwitterung", "text": "Das Rostmonster kann eisenhaltiges Metall im Umkreis von 30 Fuß genau orten." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Das Rostmonster führt einen Bissangriff aus und setzt Fühler zweimal ein." },
+      { "name": "Biss", "text": "*Nahkampfangriffswurf:* +3, Reichweite 5 ft. *Treffer:* 5 (1W8 + 1) Stichschaden.",
+        "angriff": { "art": "nah", "bonus": 3, "reichweite": 5, "schaden": "5 (1W8 + 1) Stich" } },
+      { "name": "Fühler", "text": "Das Rostmonster wählt einen nichtmagischen Metallgegenstand (Rüstung oder Waffe), den eine Kreatur in 5 ft Entfernung trägt oder hält. *Geschicklichkeitsrettungswurf:* SG 11, die Kreatur mit dem Gegenstand. *Fehlschlag:* Der Gegenstand erhält einen Malus von -1 auf die RK, die er bietet (Rüstung), bzw. auf Angriffswürfe (Waffe). Eine Rüstung wird zerstört, wenn der Malus ihre RK auf 10 senkt, eine Waffe, wenn ihr Malus -5 erreicht. Der Malus lässt sich beseitigen, indem *Ausbessern* auf Rüstung oder Waffe gewirkt wird." },
+      { "name": "Metall zerstören", "text": "Das Rostmonster berührt einen nichtmagischen Metallgegenstand in 5 ft Entfernung, der weder getragen noch gehalten wird. Die Berührung zerstört einen 1-Fuß-Würfel des Gegenstands." }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "shambling-mound", "name": "Schlurfender Hügel", "en": "Shambling Mound",
+    "typ": "pflanze", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Pflanze", "gesinnung": "ohne Gesinnung",
+    "rk": 15, "rkText": "", "tp": 110, "tpFormel": "13W10 + 39", "bewegung": "30 ft, Schwimmen 20 ft", "initiative": -1,
+    "attribute": { "st": 18, "ge": 8, "ko": 16, "in": 5, "we": 10, "ch": 5 },
+    "rettungswuerfe": [], "fertigkeiten": { "heimlichkeit": 1 },
+    "anfaelligkeiten": "", "resistenzen": "Kälte, Feuer", "immunitaeten": "Blitz", "zustandsimmunitaeten": "taub, Erschöpfung",
+    "sinne": "Blindsicht 60 ft", "sprachen": "keine", "hg": "5",
+    "merkmale": [
+      { "name": "Blitzabsorption", "text": "Erleidet der Schlurfende Hügel Blitzschaden, erhält er so viele Trefferpunkte zurück, wie der Blitzschaden beträgt." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Schlurfende Hügel führt drei Angriffe mit Geladene Ranke aus. Einen Angriff kann er durch Verschlingen ersetzen." },
+      { "name": "Geladene Ranke", "text": "*Nahkampfangriffswurf:* +7, Reichweite 10 ft. *Treffer:* 7 (1W6 + 4) Wuchtschaden plus 5 (2W4) Blitzschaden. Ist das Ziel eine mittelgroße oder kleinere Kreatur, zieht der Schlurfende Hügel es 5 Fuß geradewegs zu sich heran.",
+        "angriff": { "art": "nah", "bonus": 7, "reichweite": 10, "schaden": "7 (1W6 + 4) Wucht + 5 (2W4) Blitz" } },
+      { "name": "Verschlingen", "text": "*Stärkerettungswurf:* SG 15, eine mittelgroße oder kleinere Kreatur in 5 ft Entfernung. *Fehlschlag:* Das Ziel wird in den Bereich des Schlurfenden Hügels gezogen und ist gepackt (Befreiungs-SG 14). Solange der Haltegriff besteht, ist das Ziel blind und festgesetzt und erleidet zu Beginn jedes eigenen Zuges 10 (3W6) Blitzschaden. Bewegt sich der Schlurfende Hügel, bewegt sich das gepackte Ziel ohne zusätzliche Bewegungskosten mit. Er kann mit dieser Aktion jeweils nur eine Kreatur gepackt halten." }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  }
+]

@@ -1,0 +1,107 @@
+[
+  {
+    "id": "remove-curse", "name": "Fluch brechen", "en": "Remove Curse",
+    "grad": 3, "schule": "bannmagie", "klassen": ["kleriker", "paladin", "hexenmeister", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "beruehrung" },
+    "ziele": 1, "zielArt": "kreatur-oder-gegenstand",
+    "konzentration": false, "dauer": "Sofort",
+    "komponenten": { "v": true, "g": true },
+    "text": "Durch deine Berührung enden alle Flüche, die auf einer Kreatur oder einem Gegenstand liegen. Handelt es sich um einen verfluchten magischen Gegenstand, bleibt sein Fluch bestehen, doch der Zauber löst die Einstimmung seines Besitzers auf den Gegenstand, sodass dieser abgelegt oder weggeworfen werden kann."
+  },
+  {
+    "id": "resilient-sphere", "name": "Widerstandsfähige Kugel", "en": "Resilient Sphere",
+    "grad": 4, "schule": "bannmagie", "klassen": ["magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 30 },
+    "ziele": 1, "zielArt": "kreatur-oder-gegenstand", "rettungswurf": "ge",
+    "konzentration": true, "dauer": "bis zu 1 Minute",
+    "komponenten": { "v": true, "g": true, "m": "eine Glaskugel" },
+    "text": "Eine schimmernde Kugel umschließt eine große oder kleinere Kreatur oder einen großen oder kleineren Gegenstand in Reichweite. Eine unwillige Kreatur muss einen Geschicklichkeitsrettungswurf bestehen, sonst wird sie für die Wirkungsdauer eingeschlossen.\n\nNichts kann die Barriere durchdringen, weder nach innen noch nach außen – weder körperliche Gegenstände noch Energie noch andere Zaubereffekte –, doch eine Kreatur in der Kugel kann dort atmen. Die Kugel ist immun gegen jeden Schaden. Kreaturen und Gegenstände im Inneren können durch Angriffe oder Effekte von außen nicht beschädigt werden, und eine Kreatur in der Kugel kann auch nichts außerhalb von ihr beschädigen.\n\nDie Kugel ist gewichtslos und gerade groß genug, um die eingeschlossene Kreatur oder den Gegenstand zu fassen. Eine eingeschlossene Kreatur kann als Aktion gegen die Wand der Kugel drücken und sie so mit bis zu der Hälfte ihrer Bewegungsrate rollen. Ebenso können andere Kreaturen die Kugel aufheben und bewegen.\n\nEin Zauber *Auflösung*, der auf die Kugel zielt, zerstört sie, ohne dem Inhalt zu schaden."
+  },
+  {
+    "id": "resistance", "name": "Widerstand", "en": "Resistance",
+    "grad": 0, "schule": "bannmagie", "klassen": ["kleriker", "druide"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "beruehrung" },
+    "ziele": 1, "zielArt": "kreatur",
+    "konzentration": true, "dauer": "bis zu 1 Minute",
+    "komponenten": { "v": true, "g": true },
+    "text": "Du berührst eine willige Kreatur und wählst eine Schadensart: Säure, Wucht, Kälte, Feuer, Blitz, nekrotisch, Stich, Gift, gleißend, Hieb oder Schall. Erleidet die Kreatur, solange der Zauber wirkt, Schaden der gewählten Art, verringert sie den insgesamt erlittenen Schaden um 1W4. Eine Kreatur kann von diesem Zauber nur einmal pro Zug profitieren."
+  },
+  {
+    "id": "resurrection", "name": "Auferstehung", "en": "Resurrection",
+    "grad": 7, "schule": "nekromantie", "klassen": ["barde", "kleriker"], "ritual": false,
+    "zeit": "1 Stunde", "zeitArt": "laenger",
+    "reichweite": { "art": "beruehrung" },
+    "ziele": 1, "zielArt": "kreatur",
+    "konzentration": false, "dauer": "Sofort",
+    "komponenten": { "v": true, "g": true, "m": "ein Diamant im Wert von mindestens 1.000 GM, den der Zauber verbraucht", "kosten": 1000, "verbraucht": true },
+    "text": "Durch deine Berührung erweckst du eine tote Kreatur wieder zum Leben, sofern sie höchstens ein Jahrhundert tot ist, nicht an Altersschwäche gestorben ist und beim Tod kein Untoter war.\n\nDie Kreatur kehrt mit allen Trefferpunkten ins Leben zurück. Der Zauber neutralisiert außerdem alle Gifte, die zum Zeitpunkt des Todes in ihr wirkten, schließt alle tödlichen Wunden und stellt fehlende Körperteile wieder her.\n\nDie Rückkehr aus dem Tod ist eine Zumutung: Das Ziel erleidet einen Malus von −4 auf W20-Tests. Jedes Mal, wenn es eine lange Rast beendet, sinkt der Malus um 1, bis er 0 beträgt.\n\nWirkst du diesen Zauber auf eine Kreatur, die seit 365 Tagen oder länger tot ist, zehrt das an dir: Bis zum Ende einer langen Rast kannst du keine Zauber mehr wirken und hast Nachteil auf W20-Tests."
+  },
+  {
+    "id": "reverse-gravity", "name": "Umgekehrte Schwerkraft", "en": "Reverse Gravity",
+    "grad": 7, "schule": "verwandlung", "klassen": ["druide", "zauberer", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 100 },
+    "flaeche": { "form": "zylinder", "groesse": 50, "hoehe": 100, "ursprung": "punkt" },
+    "zielArt": "punkt", "rettungswurf": "ge",
+    "konzentration": true, "dauer": "bis zu 1 Minute",
+    "komponenten": { "v": true, "g": true, "m": "ein Magnetstein und Eisenfeilspäne" },
+    "text": "Dieser Zauber kehrt die Schwerkraft in einem Zylinder mit 50 Fuß Radius und 100 Fuß Höhe um einen Punkt in Reichweite um. Alle Kreaturen und Gegenstände in diesem Bereich, die nicht am Boden verankert sind, fallen nach oben und erreichen die Oberseite des Zylinders. Eine Kreatur kann einen Geschicklichkeitsrettungswurf ablegen, um einen festen Gegenstand zu ergreifen, den sie erreichen kann, und so dem Fall nach oben zu entgehen.\n\nStößt dieser Fall nach oben auf eine Decke oder einen verankerten Gegenstand, schlagen Kreaturen und Gegenstände dort auf, als würden sie nach unten fallen. Erreicht eine betroffene Kreatur oder ein betroffener Gegenstand die Oberseite des Zylinders, ohne auf etwas zu prallen, schwebt sie dort für die Wirkungsdauer. Endet der Zauber, fallen die betroffenen Gegenstände und Kreaturen nach unten."
+  },
+  {
+    "id": "revivify", "name": "Wiederbeleben", "en": "Revivify",
+    "grad": 3, "schule": "nekromantie", "klassen": ["kleriker", "druide", "paladin", "waldlaeufer"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "beruehrung" },
+    "ziele": 1, "zielArt": "kreatur",
+    "konzentration": false, "dauer": "Sofort",
+    "komponenten": { "v": true, "g": true, "m": "ein Diamant im Wert von mindestens 300 GM, den der Zauber verbraucht", "kosten": 300, "verbraucht": true },
+    "text": "Du berührst eine Kreatur, die innerhalb der letzten Minute gestorben ist. Sie lebt mit 1 Trefferpunkt wieder auf. Der Zauber kann keine Kreatur wiederbeleben, die an Altersschwäche gestorben ist, und stellt auch keine fehlenden Körperteile wieder her."
+  },
+  {
+    "id": "rope-trick", "name": "Seiltrick", "en": "Rope Trick",
+    "grad": 2, "schule": "verwandlung", "klassen": ["magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "beruehrung" },
+    "zielArt": "gegenstand",
+    "konzentration": false, "dauer": "1 Stunde",
+    "komponenten": { "v": true, "g": true, "m": "ein Stück Seil" },
+    "text": "Du berührst ein Seil. Ein Ende davon schwebt nach oben, bis das Seil senkrecht zum Boden hängt oder die Decke erreicht. Am oberen Ende des Seils öffnet sich ein unsichtbares Portal von 3 mal 5 Fuß in einen außerdimensionalen Raum, der bis zum Ende des Zaubers besteht. Man erreicht diesen Raum, indem man das Seil hinaufklettert; das Seil lässt sich hineinziehen oder herausfallen lassen.\n\nDer Raum fasst bis zu acht mittelgroße oder kleinere Kreaturen. Angriffe, Zauber und andere Effekte können nicht in den Raum hinein- oder aus ihm herausgelangen, doch Kreaturen im Inneren können durch das Portal hinaussehen. Alles, was sich beim Ende des Zaubers im Raum befindet, fällt heraus."
+  },
+  {
+    "id": "sacred-flame", "name": "Heilige Flamme", "en": "Sacred Flame",
+    "grad": 0, "schule": "hervorrufung", "klassen": ["kleriker"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 60 },
+    "ziele": 1, "zielArt": "kreatur", "rettungswurf": "ge",
+    "schaden": [{ "wuerfel": "1W8", "art": "gleissend" }],
+    "skalierung": { "art": "stufe", "wuerfel": "1W8", "text": "Der Schaden steigt um 1W8, wenn du die Stufen 5 (2W8), 11 (3W8) und 17 (4W8) erreichst." },
+    "konzentration": false, "dauer": "Sofort",
+    "komponenten": { "v": true, "g": true },
+    "text": "Flammengleiches Strahlen senkt sich auf eine Kreatur, die du in Reichweite sehen kannst. Das Ziel muss einen Geschicklichkeitsrettungswurf bestehen, sonst erleidet es 1W8 gleißenden Schaden. Für diesen Rettungswurf zieht das Ziel keinen Nutzen aus halber Deckung oder Dreiviertel-Deckung.\n\n**Zaubertrick-Verbesserung:** Der Schaden steigt um 1W8, wenn du die Stufen 5 (2W8), 11 (3W8) und 17 (4W8) erreichst."
+  },
+  {
+    "id": "sanctuary", "name": "Heiligtum", "en": "Sanctuary",
+    "grad": 1, "schule": "bannmagie", "klassen": ["kleriker"], "ritual": false,
+    "zeit": "Bonusaktion", "zeitArt": "bonusaktion",
+    "reichweite": { "art": "ft", "ft": 30 },
+    "ziele": 1, "zielArt": "kreatur", "rettungswurf": "we",
+    "konzentration": false, "dauer": "1 Minute",
+    "komponenten": { "v": true, "g": true, "m": "eine Spiegelscherbe aus Glas" },
+    "text": "Du schützt eine Kreatur in Reichweite. Bis der Zauber endet, muss jede Kreatur, die die geschützte Kreatur mit einem Angriffswurf oder einem schadenverursachenden Zauber ins Ziel nimmt, einen Weisheitsrettungswurf bestehen. Bei einem Fehlschlag muss sie ein neues Ziel wählen, sonst verfällt der Angriff oder Zauber. Vor Flächeneffekten schützt der Zauber die geschützte Kreatur nicht. Der Zauber endet, wenn die geschützte Kreatur einen Angriffswurf ausführt, einen Zauber wirkt oder Schaden verursacht."
+  },
+  {
+    "id": "scorching-ray", "name": "Sengender Strahl", "en": "Scorching Ray",
+    "grad": 2, "schule": "hervorrufung", "klassen": ["zauberer", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 120 },
+    "ziele": 3, "zielArt": "kreatur", "angriff": "fern",
+    "schaden": [{ "wuerfel": "2W6", "art": "feuer" }],
+    "skalierung": { "art": "grad", "ziele": 1, "text": "Du erschaffst einen zusätzlichen Strahl je Grad des Zauberplatzes über 2." },
+    "konzentration": false, "dauer": "Sofort",
+    "komponenten": { "v": true, "g": true },
+    "text": "Du schleuderst drei Feuerstrahlen. Du kannst sie auf ein einziges Ziel in Reichweite richten oder auf mehrere. Führe für jeden Strahl einen Fernkampf-Zauberangriff aus. Bei einem Treffer erleidet das Ziel 2W6 Feuerschaden.\n\n**Mit einem höheren Zauberplatz:** Du erschaffst einen zusätzlichen Strahl je Grad des Zauberplatzes über 2."
+  }
+]

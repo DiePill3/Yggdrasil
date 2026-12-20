@@ -1,14 +1,14 @@
 // Fläche zum Zoomen und Verschieben einer schreibgeschützten Vorschau (Spieltisch, N3.b).
 // Mausrad oder Zwei-Finger-Geste zoomt um den Zeiger, Ziehen verschiebt, Doppelklick setzt zurück.
 import { useEffect, useRef, useState } from 'react';
-import type { PointerEvent as RPointerEvent, ReactNode } from 'react';
+import type { CSSProperties, PointerEvent as RPointerEvent, ReactNode } from 'react';
 
 type Sicht = { x: number; y: number; k: number };
 const MIN = 0.5;
 const MAX = 12;
 const START: Sicht = { x: 0, y: 0, k: 1 };
 
-export default function ZoomFlaeche({ children, className = '' }: { children: ReactNode; className?: string }) {
+export default function ZoomFlaeche({ children, className = '', style }: { children: ReactNode; className?: string; style?: CSSProperties }) {
   const [sicht, setSicht] = useState<Sicht>(START);
   const flaeche = useRef<HTMLDivElement>(null);
   const zeiger = useRef(new Map<number, { x: number; y: number }>());
@@ -40,14 +40,19 @@ export default function ZoomFlaeche({ children, className = '' }: { children: Re
 
   function runter(e: RPointerEvent<HTMLDivElement>) {
     if ((e.target as Element).closest('button')) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
     zeiger.current.set(e.pointerId, relativ(e.clientX, e.clientY));
   }
 
   function bewegen(e: RPointerEvent<HTMLDivElement>) {
     const alt = zeiger.current.get(e.pointerId);
     if (!alt) return;
+    if (e.pointerType === 'mouse' && e.buttons === 0) return void zeiger.current.delete(e.pointerId);
     const neu = relativ(e.clientX, e.clientY);
+    // Erst beim Ziehen einfangen – sonst erreichen Klick und Doppelklick die Markierungen darunter nicht (N6.e)
+    if (!e.currentTarget.hasPointerCapture(e.pointerId)) {
+      if (Math.hypot(neu.x - alt.x, neu.y - alt.y) < 3) return;
+      e.currentTarget.setPointerCapture(e.pointerId);
+    }
     const andere = [...zeiger.current.entries()].find(([id]) => id !== e.pointerId)?.[1];
     if (andere) {
       // Zwei Finger: Abstand ändert den Zoom, die Mitte verschiebt mit
@@ -74,6 +79,7 @@ export default function ZoomFlaeche({ children, className = '' }: { children: Re
     <div
       ref={flaeche}
       className={'zoom-flaeche ' + className}
+      style={style}
       onPointerDown={runter}
       onPointerMove={bewegen}
       onPointerUp={loslassen}

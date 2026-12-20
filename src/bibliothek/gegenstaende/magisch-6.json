@@ -1,0 +1,971 @@
+[
+  {
+    "id": "staff-of-healing",
+    "name": "Stab der Heilung",
+    "en": "Staff of Healing",
+    "kategorie": "magisch",
+    "art": "Stab",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "durch einen Barden, Kleriker oder Druiden",
+    "werte": {
+      "Ladungen": "10 (1W6 + 4 im Morgengrauen)"
+    },
+    "text": "Dieser Stab hat 10 Ladungen. Solange du ihn hältst, kannst du einen der Zauber aus der folgenden Tabelle aus ihm wirken und verwendest dabei deinen Zaubermodifikator. Die Tabelle gibt an, wie viele Ladungen du dafür aufwenden musst.\n\n| Zauber | Ladungen |\n|---|---|\n| *Wunden heilen* (Cure Wounds) | 1 je Zaubergrad (höchstens 4 für einen Zauber des 4. Grades) |\n| *Schwache Genesung* (Lesser Restoration) | 2 |\n| *Massen-Wunden heilen* (Mass Cure Wounds) | 5 |\n\n**Ladungen zurückgewinnen.** Der Stab gewinnt täglich im Morgengrauen 1W6 + 4 verbrauchte Ladungen zurück. Wenn du die letzte Ladung aufwendest, wirf einen W20. Bei einer 1 verschwindet der Stab in einem Lichtblitz und ist für immer verloren."
+  },
+  {
+    "id": "staff-of-power",
+    "name": "Stab der Macht",
+    "en": "Staff of Power",
+    "kategorie": "magisch",
+    "art": "Stab",
+    "seltenheit": "sehr selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "durch einen Zauberer, Hexenmeister oder Magier",
+    "werte": {
+      "Ladungen": "20 (2W8 + 4 im Morgengrauen)"
+    },
+    "text": "Dieser Stab hat 20 Ladungen und kann als magischer Kampfstab geführt werden, der dir einen Bonus von +2 auf Angriffs- und Schadenswürfe mit ihm gewährt. Solange du ihn hältst, erhältst du einen Bonus von +2 auf deine Rüstungsklasse, deine Rettungswürfe und deine Zauberangriffswürfe.\n\n**Zauber.** Solange du den Stab hältst, kannst du einen der Zauber aus der folgenden Tabelle aus ihm wirken und verwendest dabei deinen Zauberrettungswurf-SG. Die Tabelle gibt an, wie viele Ladungen du dafür aufwenden musst.\n\n| Zauber | Ladungen |\n|---|---|\n| *Kältekegel* (Cone of Cold) | 5 |\n| *Feuerball* (Fireball; Fassung des 5. Grades) | 5 |\n| *Kugel der Unverwundbarkeit* (Globe of Invulnerability) | 6 |\n| *Monster festhalten* (Hold Monster) | 5 |\n| *Schweben* (Levitate) | 2 |\n| *Blitzstrahl* (Lightning Bolt; Fassung des 5. Grades) | 5 |\n| *Magisches Geschoss* (Magic Missile) | 1 |\n| *Strahl der Schwächung* (Ray of Enfeeblement) | 1 |\n| *Energiewand* (Wall of Force) | 5 |\n\n**Ladungen zurückgewinnen.** Der Stab gewinnt täglich im Morgengrauen 2W8 + 4 verbrauchte Ladungen zurück. Wenn du die letzte Ladung aufwendest, wirf einen W20. Bei einer 1 behält der Stab seinen Bonus von +2 auf Angriffs- und Schadenswürfe, verliert aber alle anderen Eigenschaften. Bei einer 20 gewinnt der Stab 1W8 + 2 Ladungen zurück.\n\n**Vergeltungsschlag.** Mit der Aktion „Magie“ kannst du den Stab über dem Knie oder an einer festen Oberfläche zerbrechen. Der Stab wird zerstört und entlädt seine Magie in einer Explosion, die eine Ausstrahlung von 30 Fuß um ihn herum ausfüllt. Mit einer Wahrscheinlichkeit von 50 Prozent wirst du sofort auf eine zufällige Existenzebene versetzt und entgehst so der Explosion. Entgehst du ihr nicht, erleidest du Energieschaden in Höhe des 16-Fachen der Ladungen im Stab. Jede andere Kreatur im Bereich legt einen Geschicklichkeitsrettungswurf gegen SG 17 ab. Bei einem Misserfolg erleidet sie Energieschaden in Höhe des 4-Fachen der Ladungen im Stab, bei einem Erfolg die Hälfte davon."
+  },
+  {
+    "id": "staff-of-striking",
+    "name": "Stab des Schlagens",
+    "en": "Staff of Striking",
+    "kategorie": "magisch",
+    "art": "Stab",
+    "seltenheit": "sehr selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "werte": {
+      "Ladungen": "10 (1W6 + 4 im Morgengrauen)"
+    },
+    "text": "Dieser Stab kann als magischer Kampfstab geführt werden, der dir einen Bonus von +3 auf Angriffs- und Schadenswürfe mit ihm gewährt. Der Stab hat 10 Ladungen. Wenn du mit ihm einen Nahkampfangriff landest, kannst du bis zu 3 Ladungen aufwenden. Für jede aufgewendete Ladung erleidet das Ziel zusätzlich 1W6 Energieschaden.\n\n**Ladungen zurückgewinnen.** Der Stab gewinnt täglich im Morgengrauen 1W6 + 4 verbrauchte Ladungen zurück. Wenn du die letzte Ladung aufwendest, wirf einen W20. Bei einer 1 wird der Stab zu einem nichtmagischen Kampfstab."
+  },
+  {
+    "id": "staff-of-swarming-insects",
+    "name": "Stab der schwärmenden Insekten",
+    "en": "Staff of Swarming Insects",
+    "kategorie": "magisch",
+    "art": "Stab",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "durch einen Barden, Kleriker, Druiden, Zauberer, Hexenmeister oder Magier",
+    "werte": {
+      "Ladungen": "10 (1W6 + 4 im Morgengrauen)"
+    },
+    "text": "Dieser Stab hat 10 Ladungen.\n\n**Insektenwolke.** Solange du den Stab hältst, kannst du mit der Aktion „Magie“ 1 Ladung aufwenden, damit ein Schwarm harmloser fliegender Insekten eine Ausstrahlung von 30 Fuß um dich herum ausfüllt. Die Insekten bleiben 10 Minuten und machen den Bereich für alle Kreaturen außer dir stark verschleiert. Ein starker Wind (etwa durch *Windstoß* (Gust of Wind)) zerstreut den Schwarm und beendet die Wirkung.\n\n**Zauber.** Solange du den Stab hältst, kannst du einen der Zauber aus der folgenden Tabelle aus ihm wirken und verwendest dabei deinen Zauberrettungswurf-SG und deinen Zauberangriffsmodifikator. Die Tabelle gibt an, wie viele Ladungen du dafür aufwenden musst.\n\n| Zauber | Ladungen |\n|---|---|\n| *Riesiges Ungeziefer* (Giant Insect) | 4 |\n| *Insektenplage* (Insect Plague) | 5 |\n\n**Ladungen zurückgewinnen.** Der Stab gewinnt täglich im Morgengrauen 1W6 + 4 verbrauchte Ladungen zurück. Wenn du die letzte Ladung aufwendest, wirf einen W20. Bei einer 1 frisst ein Insektenschwarm den Stab auf, zerstört ihn und zerstreut sich dann."
+  },
+  {
+    "id": "staff-of-the-magi",
+    "name": "Stab der Magier",
+    "en": "Staff of the Magi",
+    "kategorie": "magisch",
+    "art": "Stab",
+    "seltenheit": "legendär",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "durch einen Zauberer, Hexenmeister oder Magier",
+    "werte": {
+      "Ladungen": "50 (4W6 + 2 im Morgengrauen)"
+    },
+    "text": "Dieser Stab hat 50 Ladungen und kann als magischer Kampfstab geführt werden, der dir einen Bonus von +2 auf Angriffs- und Schadenswürfe mit ihm gewährt. Solange du ihn hältst, erhältst du einen Bonus von +2 auf deine Zauberangriffswürfe.\n\n**Zauberabsorption.** Solange du den Stab hältst, hast du Vorteil bei Rettungswürfen gegen Zauber. Außerdem kannst du eine Reaktion nutzen, wenn eine andere Kreatur einen Zauber wirkt, der nur dich zum Ziel hat. Dann saugt der Stab die Magie des Zaubers auf, hebt seine Wirkung auf und erhält so viele Ladungen, wie der Grad des aufgesogenen Zaubers beträgt. Steigt die Gesamtzahl seiner Ladungen dadurch über 50, explodiert der Stab, als hättest du seinen Vergeltungsschlag ausgelöst (siehe unten).\n\n**Zauber.** Solange du den Stab hältst, kannst du einen der Zauber aus der folgenden Tabelle aus ihm wirken und verwendest dabei deinen Zauberrettungswurf-SG. Die Tabelle gibt an, wie viele Ladungen du dafür aufwenden musst.\n\n| Zauber | Ladungen |\n|---|---|\n| *Arkanes Schloss* (Arcane Lock) | 0 |\n| *Elementar beschwören* (Conjure Elemental) | 7 |\n| *Magie entdecken* (Detect Magic) | 0 |\n| *Magie bannen* (Dispel Magic) | 3 |\n| *Vergrößern/Verkleinern* (Enlarge/Reduce) | 0 |\n| *Feuerball* (Fireball; Fassung des 7. Grades) | 7 |\n| *Flammenkugel* (Flaming Sphere) | 2 |\n| *Eissturm* (Ice Storm) | 4 |\n| *Unsichtbarkeit* (Invisibility) | 2 |\n| *Klopfen* (Knock) | 2 |\n| *Licht* (Light) | 0 |\n| *Blitzstrahl* (Lightning Bolt; Fassung des 7. Grades) | 7 |\n| *Magierhand* (Mage Hand) | 0 |\n| *Passwand* (Passwall) | 5 |\n| *Ebenenwechsel* (Plane Shift) | 7 |\n| *Schutz vor Gut und Böse* (Protection from Evil and Good) | 0 |\n| *Telekinese* (Telekinesis) | 5 |\n| *Feuerwand* (Wall of Fire) | 4 |\n| *Netz* (Web) | 2 |\n\n**Ladungen zurückgewinnen.** Der Stab gewinnt täglich im Morgengrauen 4W6 + 2 verbrauchte Ladungen zurück. Wenn du die letzte Ladung aufwendest, wirf einen W20. Bei einer 20 gewinnt der Stab 1W12 + 1 Ladungen zurück.\n\n**Vergeltungsschlag.** Mit der Aktion „Magie“ kannst du den Stab über dem Knie oder an einer festen Oberfläche zerbrechen. Der Stab wird zerstört und entlädt seine Magie in einer Explosion, die eine Ausstrahlung von 30 Fuß um ihn herum ausfüllt. Mit einer Wahrscheinlichkeit von 50 Prozent wirst du sofort auf eine zufällige Existenzebene versetzt und entgehst so der Explosion. Entgehst du ihr nicht, erleidest du Energieschaden in Höhe des 16-Fachen der Ladungen im Stab. Jede andere Kreatur im Bereich legt einen Geschicklichkeitsrettungswurf gegen SG 17 ab. Bei einem Misserfolg erleidet sie Energieschaden in Höhe des 6-Fachen der Ladungen im Stab, bei einem Erfolg die Hälfte davon."
+  },
+  {
+    "id": "staff-of-the-python",
+    "name": "Stab der Python",
+    "en": "Staff of the Python",
+    "kategorie": "magisch",
+    "art": "Stab",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "durch einen Kleriker, Druiden oder Hexenmeister",
+    "text": "Mit der Aktion „Magie“ kannst du diesen Stab so werfen, dass er in einem freien Feld im Umkreis von 10 Fuß um dich landet; dort verwandelt er sich in eine Riesenwürgeschlange. Die Schlange steht unter deiner Kontrolle, teilt deinen Initiativewert und ist unmittelbar nach dir am Zug. In deinem Zug kannst du der Schlange gedanklich Befehle erteilen (keine Aktion nötig), sofern sie sich im Umkreis von 60 Fuß um dich befindet und du nicht den Zustand *Kampfunfähig* hast. Du bestimmst, welche Aktion die Schlange in ihrem Zug ausführt und wohin sie sich bewegt, oder du gibst ihr einen allgemeinen Befehl, etwa deine Feinde anzugreifen oder einen Ort zu bewachen. Ohne Befehle verteidigt sich die Schlange selbst.\n\nAls Bonusaktion kannst du der Schlange befehlen, sich in ihrem aktuellen Feld wieder in den Stab zurückzuverwandeln; danach kannst du diese Eigenschaft des Stabs 1 Stunde lang nicht erneut nutzen. Sinken die Trefferpunkte der Schlange auf 0, stirbt sie und wird wieder zum Stab; der Stab zerbricht dann und ist zerstört. Verwandelt sich die Schlange zurück, bevor sie alle Trefferpunkte verloren hat, erhält sie alle zurück."
+  },
+  {
+    "id": "staff-of-the-woodlands",
+    "name": "Stab der Wälder",
+    "en": "Staff of the Woodlands",
+    "kategorie": "magisch",
+    "art": "Stab",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "durch einen Druiden",
+    "werte": {
+      "Ladungen": "6 (1W6 im Morgengrauen)"
+    },
+    "text": "Dieser Stab hat 6 Ladungen und kann als magischer Kampfstab geführt werden, der dir einen Bonus von +2 auf Angriffs- und Schadenswürfe mit ihm gewährt. Solange du ihn hältst, erhältst du einen Bonus von +2 auf deine Zauberangriffswürfe.\n\n**Zauber.** Solange du den Stab hältst, kannst du einen der Zauber aus der folgenden Tabelle aus ihm wirken und verwendest dabei deinen Zauberrettungswurf-SG. Die Tabelle gibt an, wie viele Ladungen du dafür aufwenden musst.\n\n| Zauber | Ladungen |\n|---|---|\n| *Tierfreundschaft* (Animal Friendship) | 1 |\n| *Erwecken* (Awaken) | 5 |\n| *Rindenhaut* (Barkskin) | 2 |\n| *Tiere oder Pflanzen aufspüren* (Locate Animals or Plants) | 2 |\n| *Spurloses Gehen* (Pass without Trace) | 2 |\n| *Mit Tieren sprechen* (Speak with Animals) | 1 |\n| *Mit Pflanzen sprechen* (Speak with Plants) | 3 |\n| *Dornenwand* (Wall of Thorns) | 6 |\n\n**Baumgestalt.** Mit der Aktion „Magie“ kannst du ein Ende des Stabs in einem freien Feld in die Erde stecken und 1 Ladung aufwenden, um den Stab in einen gesunden Baum zu verwandeln. Der Baum ist 60 Fuß hoch, sein Stamm hat 5 Fuß Durchmesser, und seine Äste breiten sich oben in einem Radius von 20 Fuß aus. Der Baum wirkt gewöhnlich, strahlt aber eine schwache Aura von Verwandlungsmagie aus, die sich mit dem Zauber *Magie entdecken* (Detect Magic) wahrnehmen lässt. Berührst du den Baum und nutzt die Aktion „Magie“, verwandelst du den Stab in seine normale Gestalt zurück. Alle Kreaturen im Baum fallen herab, wenn er wieder zum Stab wird.\n\n**Ladungen zurückgewinnen.** Der Stab gewinnt täglich im Morgengrauen 1W6 verbrauchte Ladungen zurück. Wenn du die letzte Ladung aufwendest, wirf einen W20. Bei einer 1 verliert der Stab seine Eigenschaften und wird zu einem nichtmagischen Kampfstab."
+  },
+  {
+    "id": "staff-of-thunder-and-lightning",
+    "name": "Stab von Donner und Blitz",
+    "en": "Staff of Thunder and Lightning",
+    "kategorie": "magisch",
+    "art": "Stab",
+    "seltenheit": "sehr selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Dieser Stab kann als magischer Kampfstab geführt werden, der dir einen Bonus von +2 auf Angriffs- und Schadenswürfe mit ihm gewährt. Außerdem hat er die folgenden zusätzlichen Eigenschaften. Wurde eine davon genutzt, kann sie erst im nächsten Morgengrauen wieder genutzt werden.\n\n**Blitz.** Wenn du mit dem Stab einen Nahkampfangriff landest, kannst du das Ziel zusätzlich 2W6 Blitzschaden erleiden lassen (keine Aktion nötig).\n\n**Donner.** Wenn du mit dem Stab einen Nahkampfangriff landest, kannst du ihn einen Donnerknall ausstoßen lassen, der bis auf 300 Fuß zu hören ist (keine Aktion nötig). Das getroffene Ziel muss einen Konstitutionsrettungswurf gegen SG 17 bestehen, sonst hat es bis zum Ende deines nächsten Zugs den Zustand *Betäubt*.\n\n**Donner und Blitz.** Unmittelbar nachdem du mit dem Stab einen Nahkampfangriff gelandet hast, kannst du mit einer Bonusaktion die Eigenschaften „Blitz“ und „Donner“ (siehe oben) gleichzeitig nutzen. Dabei verbrauchst du nicht deren tägliche Nutzung, sondern nur die dieser Eigenschaft.\n\n**Blitzschlag.** Mit der Aktion „Magie“ kannst du einen Blitz aus der Spitze des Stabs in einer Linie von 5 Fuß Breite und 120 Fuß Länge hervorschießen lassen. Jede Kreatur in dieser Linie legt einen Geschicklichkeitsrettungswurf gegen SG 17 ab und erleidet bei einem Misserfolg 9W6 Blitzschaden, bei einem Erfolg die Hälfte.\n\n**Donnerschlag.** Mit der Aktion „Magie“ kannst du den Stab einen Donnerschlag erzeugen lassen, der bis auf 600 Fuß zu hören ist. Jede Kreatur in einer Ausstrahlung von 60 Fuß um dich herum legt einen Konstitutionsrettungswurf gegen SG 17 ab. Bei einem Misserfolg erleidet sie 2W6 Schallschaden und hat 1 Minute lang den Zustand *Taub*. Bei einem Erfolg erleidet sie nur die Hälfte des Schadens."
+  },
+  {
+    "id": "staff-of-withering",
+    "name": "Stab des Verdorrens",
+    "en": "Staff of Withering",
+    "kategorie": "magisch",
+    "art": "Stab",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "durch einen Kleriker, Druiden oder Hexenmeister",
+    "werte": {
+      "Ladungen": "3 (1W3 im Morgengrauen)"
+    },
+    "text": "Dieser Stab hat 3 Ladungen und gewinnt täglich im Morgengrauen 1W3 verbrauchte Ladungen zurück.\n\nDer Stab kann als magischer Kampfstab geführt werden. Bei einem Treffer verursacht er Schaden wie ein gewöhnlicher Kampfstab, und du kannst 1 Ladung aufwenden, um dem Ziel zusätzlich 2W10 nekrotischen Schaden zuzufügen und es zu einem Konstitutionsrettungswurf gegen SG 15 zu zwingen. Bei einem Misserfolg hat das Ziel 1 Stunde lang Nachteil bei allen Attributs- und Rettungswürfen auf Stärke oder Konstitution."
+  },
+  {
+    "id": "stone-of-controlling-earth-elementals",
+    "name": "Stein der Erdelementar-Beherrschung",
+    "en": "Stone of Controlling Earth Elementals",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": 5,
+    "text": "Solange du diesen 5 Pfund schweren Stein auf den Boden drückst, kannst du mit der Aktion „Magie“ einen Erdelementar herbeirufen. Der Elementar erscheint in einem freien Feld deiner Wahl im Umkreis von 30 Fuß um dich, gehorcht deinen Befehlen und ist bei deinem Initiativewert unmittelbar nach dir am Zug. Der Elementar verschwindet nach 1 Stunde, wenn er stirbt oder wenn du ihn als Bonusaktion entlässt. Der Stein kann erst im nächsten Morgengrauen wieder so verwendet werden."
+  },
+  {
+    "id": "stone-of-good-luck-luckstone",
+    "name": "Stein des Glücks (Glücksstein)",
+    "en": "Stone of Good Luck (Luckstone)",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Solange du diesen polierten Achat bei dir trägst, erhältst du einen Bonus von +1 auf Attributswürfe und Rettungswürfe."
+  },
+  {
+    "id": "sun-blade",
+    "name": "Sonnenklinge",
+    "en": "Sun Blade",
+    "kategorie": "magisch",
+    "art": "Waffe (Langschwert)",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Dieser Gegenstand sieht aus wie ein Schwertgriff.\n\n**Klinge aus Licht.** Solange du den Griff umfasst, kannst du mit einer Bonusaktion eine Klinge aus reinem, gleißendem Licht entstehen oder wieder verschwinden lassen. Solange die Klinge besteht, funktioniert diese magische Waffe wie ein Langschwert mit der Eigenschaft Finesse. Bist du im Umgang mit Langschwertern oder Kurzschwertern geübt, bist du es auch mit der Sonnenklinge. Du erhältst einen Bonus von +2 auf Angriffs- und Schadenswürfe mit dieser Waffe, die gleißenden Schaden statt Hiebschaden verursacht. Triffst du damit einen Untoten, erleidet das Ziel zusätzlich 1W8 gleißenden Schaden.\n\n**Sonnenlicht.** Die leuchtende Klinge verbreitet in einem Radius von 15 Fuß helles Licht und weitere 15 Fuß dämmriges Licht. Das Licht ist Sonnenlicht. Solange die Klinge besteht, kannst du mit der Aktion „Magie“ den Radius des hellen und des dämmrigen Lichts um jeweils 5 Fuß vergrößern oder verkleinern, bis zu jeweils höchstens 30 Fuß und mindestens 10 Fuß."
+  },
+  {
+    "id": "talisman-of-pure-good",
+    "name": "Talisman des reinen Guten",
+    "en": "Talisman of Pure Good",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "legendär",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "durch einen Kleriker oder Paladin",
+    "werte": {
+      "Ladungen": "7"
+    },
+    "text": "Dieser Talisman ist ein mächtiges Sinnbild des Guten. Ein Unhold oder Untoter, der den Talisman berührt, erleidet 8W6 gleißenden Schaden und erleidet diesen Schaden erneut jedes Mal, wenn er seinen Zug beendet, während er den Talisman hält oder bei sich trägt.\n\n**Heiliges Symbol.** Du kannst den Talisman als heiliges Symbol verwenden. Solange du ihn trägst oder hältst, erhältst du einen Bonus von +2 auf Zauberangriffswürfe.\n\n**Reine Zurechtweisung.** Der Talisman hat 7 Ladungen. Solange du ihn trägst oder hältst, kannst du mit der Aktion „Magie“ 1 Ladung aufwenden und eine Kreatur am Boden in Sichtweite im Umkreis von 120 Fuß um dich zum Ziel wählen. Unter dem Ziel öffnet sich eine flammende Erdspalte, und das Ziel legt einen Geschicklichkeitsrettungswurf gegen SG 20 ab. Ist das Ziel ein Unhold oder Untoter, hat es Nachteil bei diesem Rettungswurf. Bei einem Misserfolg stürzt das Ziel in die Spalte und wird spurlos vernichtet. Bei einem Erfolg wird es nicht in die Spalte geworfen, erleidet durch die Tortur aber 4W6 psychischen Schaden. In beiden Fällen schließt sich die Spalte danach, ohne eine Spur zu hinterlassen. Wenn du die letzte Ladung aufwendest, zerfällt der Talisman in goldene Lichtfunken und ist zerstört."
+  },
+  {
+    "id": "talisman-of-the-sphere",
+    "name": "Talisman der Sphäre",
+    "en": "Talisman of the Sphere",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "legendär",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Solange du diesen Talisman hältst oder trägst, hast du Vorteil bei allen Intelligenzwürfen (Arkane Kunde), mit denen du eine Sphäre der Vernichtung (Sphere of Annihilation) kontrollieren willst. Beginnst du deinen Zug zudem mit der Kontrolle über eine Sphäre der Vernichtung, kannst du sie mit der Aktion „Magie“ um 10 Fuß plus zusätzlich das 10-Fache deines Intelligenzmodifikators in Fuß bewegen. Diese Bewegung muss nicht geradlinig verlaufen."
+  },
+  {
+    "id": "talisman-of-ultimate-evil",
+    "name": "Talisman des äußersten Bösen",
+    "en": "Talisman of Ultimate Evil",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "legendär",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "werte": {
+      "Ladungen": "6"
+    },
+    "text": "Dieser Gegenstand verkörpert unbußfertiges Böses. Eine Kreatur, die kein Unhold oder Untoter ist und den Talisman berührt, erleidet 8W6 nekrotischen Schaden und erleidet diesen Schaden erneut jedes Mal, wenn sie ihren Zug beendet, während sie den Talisman hält oder bei sich trägt.\n\n**Heiliges Symbol.** Du kannst den Talisman als heiliges Symbol verwenden. Solange du ihn trägst oder hältst, erhältst du einen Bonus von +2 auf Zauberangriffswürfe.\n\n**Endgültiges Ende.** Der Talisman hat 6 Ladungen. Solange du ihn trägst oder hältst, kannst du mit der Aktion „Magie“ 1 Ladung aufwenden und eine Kreatur am Boden in Sichtweite im Umkreis von 120 Fuß um dich zum Ziel wählen. Unter dem Ziel öffnet sich eine flammende Erdspalte, und das Ziel legt einen Geschicklichkeitsrettungswurf gegen SG 20 ab. Ist das Ziel ein Himmlischer, hat es Nachteil bei diesem Rettungswurf. Bei einem Misserfolg stürzt das Ziel in die Spalte und wird spurlos vernichtet. Bei einem Erfolg wird es nicht in die Spalte geworfen, erleidet durch die Tortur aber 4W6 psychischen Schaden. In beiden Fällen schließt sich die Spalte danach, ohne eine Spur zu hinterlassen. Wenn du die letzte Ladung aufwendest, zerfließt der Talisman zu übel riechendem Schleim und ist zerstört."
+  },
+  {
+    "id": "tome-of-clear-thought",
+    "name": "Foliant des klaren Denkens",
+    "en": "Tome of Clear Thought",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "sehr selten",
+    "preis": null,
+    "gewicht": null,
+    "text": "Dieses Buch enthält Gedächtnis- und Logikübungen, und seine Worte sind mit Magie aufgeladen. Verbringst du innerhalb von höchstens 6 Tagen insgesamt 48 Stunden damit, den Inhalt des Buchs zu studieren und seine Anleitungen zu üben, steigt deine Intelligenz um 2, bis zu einem Höchstwert von 30. Danach verliert das Buch seine Magie, erhält sie aber nach einem Jahrhundert zurück."
+  },
+  {
+    "id": "tome-of-leadership-and-influence",
+    "name": "Foliant der Führung und des Einflusses",
+    "en": "Tome of Leadership and Influence",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "sehr selten",
+    "preis": null,
+    "gewicht": null,
+    "text": "Dieses Buch enthält Anleitungen, wie man andere beeinflusst und für sich einnimmt, und seine Worte sind mit Magie aufgeladen. Verbringst du innerhalb von höchstens 6 Tagen insgesamt 48 Stunden damit, den Inhalt des Buchs zu studieren und seine Anleitungen zu üben, steigt dein Charisma um 2, bis zu einem Höchstwert von 30. Danach verliert das Buch seine Magie, erhält sie aber nach einem Jahrhundert zurück."
+  },
+  {
+    "id": "tome-of-understanding",
+    "name": "Foliant des Verständnisses",
+    "en": "Tome of Understanding",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "sehr selten",
+    "preis": null,
+    "gewicht": null,
+    "text": "Dieses Buch enthält Übungen für Intuition und Einsicht, und seine Worte sind mit Magie aufgeladen. Verbringst du innerhalb von höchstens 6 Tagen insgesamt 48 Stunden damit, den Inhalt des Buchs zu studieren und seine Anleitungen zu üben, steigt deine Weisheit um 2, bis zu einem Höchstwert von 30. Danach verliert das Buch seine Magie, erhält sie aber nach einem Jahrhundert zurück."
+  },
+  {
+    "id": "trident-of-fish-command",
+    "name": "Dreizack der Fischherrschaft",
+    "en": "Trident of Fish Command",
+    "kategorie": "magisch",
+    "art": "Waffe (Dreizack)",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "werte": {
+      "Ladungen": "3 (1W3 im Morgengrauen)"
+    },
+    "text": "Diese magische Waffe hat 3 Ladungen und gewinnt täglich im Morgengrauen 1W3 verbrauchte Ladungen zurück. Solange du sie bei dir trägst, kannst du 1 Ladung aufwenden, um mit ihr den Zauber *Tier beherrschen* (Dominate Beast; Rettungswurf-SG 15) auf ein Tier mit Schwimmbewegung zu wirken."
+  },
+  {
+    "id": "universal-solvent",
+    "name": "Universelles Lösungsmittel",
+    "en": "Universal Solvent",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "legendär",
+    "preis": null,
+    "gewicht": null,
+    "verbrauch": true,
+    "text": "Diese Röhre enthält eine milchige Flüssigkeit, die stark nach Alkohol riecht. Wenn man sie findet, enthält eine Röhre 1W6 + 1 Unzen. Mit der Aktion „Benutzen“ kannst du 1 oder mehr Unzen des Lösungsmittels aus der Röhre auf eine Oberfläche in deiner Reichweite gießen. Jede Unze löst sofort bis zu 1 Quadratfuß Klebstoff auf, mit dem sie in Berührung kommt, auch Allmachtsleim (Sovereign Glue)."
+  },
+  {
+    "id": "vicious-weapon",
+    "name": "Grausame Waffe",
+    "en": "Vicious Weapon",
+    "kategorie": "magisch",
+    "art": "Waffe (beliebige einfache oder Kriegswaffe)",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "basis": [
+      "battleaxe",
+      "blowgun",
+      "club",
+      "dagger",
+      "dart",
+      "flail",
+      "glaive",
+      "greataxe",
+      "greatclub",
+      "greatsword",
+      "halberd",
+      "hand-crossbow",
+      "handaxe",
+      "heavy-crossbow",
+      "javelin",
+      "lance",
+      "light-crossbow",
+      "light-hammer",
+      "longbow",
+      "longsword",
+      "mace",
+      "maul",
+      "morningstar",
+      "musket",
+      "pike",
+      "pistol",
+      "quarterstaff",
+      "rapier",
+      "scimitar",
+      "shortbow",
+      "shortsword",
+      "sickle",
+      "sling",
+      "spear",
+      "trident",
+      "war-pick",
+      "warhammer",
+      "whip"
+    ],
+    "text": "Diese magische Waffe fügt jeder Kreatur, die sie trifft, zusätzlich 2W6 Schaden zu. Dieser zusätzliche Schaden ist von derselben Art wie der normale Schaden der Waffe."
+  },
+  {
+    "id": "vorpal-sword",
+    "name": "Vorpalschwert",
+    "en": "Vorpal Sword",
+    "kategorie": "magisch",
+    "art": "Waffe (Glefe, Zweihandschwert, Langschwert oder Krummsäbel)",
+    "seltenheit": "legendär",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "basis": [
+      "glaive",
+      "greatsword",
+      "longsword",
+      "scimitar"
+    ],
+    "text": "Du erhältst einen Bonus von +3 auf Angriffs- und Schadenswürfe mit dieser magischen Waffe. Außerdem ignoriert die Waffe Resistenz gegen Hiebschaden.\n\nGreifst du mit dieser Waffe eine Kreatur an, die mindestens einen Kopf hat, und würfelst beim Angriffswurf eine 20 auf dem W20, schlägst du der Kreatur einen ihrer Köpfe ab. Die Kreatur stirbt, wenn sie ohne den verlorenen Kopf nicht überleben kann. Gegen diese Wirkung immun ist eine Kreatur, die Immunität gegen Hiebschaden hat, die keinen Kopf hat oder braucht oder die nach Entscheidung der Spielleitung zu groß ist, als dass ihr Kopf mit dieser Waffe abgetrennt werden könnte. Eine solche Kreatur erleidet durch den Treffer stattdessen zusätzlich 30 Hiebschaden. Hat die Kreatur legendäre Resistenz, kann sie eine tägliche Nutzung dieses Merkmals aufwenden, um ihren Kopf zu behalten, und erleidet stattdessen den zusätzlichen Schaden."
+  },
+  {
+    "id": "wand-of-binding",
+    "name": "Zauberstab der Fesselung",
+    "en": "Wand of Binding",
+    "kategorie": "magisch",
+    "art": "Zauberstab",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "durch einen Zauberwirker",
+    "werte": {
+      "Ladungen": "7 (1W6 + 1 im Morgengrauen)"
+    },
+    "text": "Dieser Zauberstab hat 7 Ladungen.\n\n**Zauber.** Solange du den Zauberstab hältst, kannst du einen der Zauber aus der folgenden Tabelle aus ihm wirken (Rettungswurf-SG 17). Die Tabelle gibt an, wie viele Ladungen du dafür aufwenden musst.\n\n| Zauber | Ladungen |\n|---|---|\n| *Monster festhalten* (Hold Monster) | 5 |\n| *Person festhalten* (Hold Person) | 2 |\n\n**Ladungen zurückgewinnen.** Der Zauberstab gewinnt täglich im Morgengrauen 1W6 + 1 verbrauchte Ladungen zurück. Wenn du seine letzte Ladung aufwendest, wirf einen W20. Bei einer 1 zerfällt der Zauberstab zu Asche und ist zerstört."
+  },
+  {
+    "id": "wand-of-enemy-detection",
+    "name": "Zauberstab der Feindentdeckung",
+    "en": "Wand of Enemy Detection",
+    "kategorie": "magisch",
+    "art": "Zauberstab",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "werte": {
+      "Ladungen": "7 (1W6 + 1 im Morgengrauen)"
+    },
+    "text": "Dieser Zauberstab hat 7 Ladungen. Solange du ihn hältst, kannst du mit der Aktion „Magie“ 1 Ladung aufwenden. 1 Minute lang kennst du die Richtung der nächsten dir feindseligen Kreatur im Umkreis von 60 Fuß, nicht aber ihre Entfernung zu dir. Der Zauberstab spürt feindselige Kreaturen auf, die unsichtbar, ätherisch, verkleidet oder versteckt sind, ebenso wie solche, die offen zu sehen sind. Die Wirkung endet, wenn du den Zauberstab nicht mehr hältst.\n\n**Ladungen zurückgewinnen.** Der Zauberstab gewinnt täglich im Morgengrauen 1W6 + 1 verbrauchte Ladungen zurück. Wenn du seine letzte Ladung aufwendest, wirf einen W20. Bei einer 1 zerfällt der Zauberstab zu Asche und ist zerstört."
+  },
+  {
+    "id": "wand-of-fear",
+    "name": "Zauberstab der Furcht",
+    "en": "Wand of Fear",
+    "kategorie": "magisch",
+    "art": "Zauberstab",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "werte": {
+      "Ladungen": "7 (1W6 + 1 im Morgengrauen)"
+    },
+    "text": "Dieser Zauberstab hat 7 Ladungen.\n\n**Zauber.** Solange du den Zauberstab hältst, kannst du einen der Zauber aus der folgenden Tabelle aus ihm wirken (Rettungswurf-SG 15). Die Tabelle gibt an, wie viele Ladungen du dafür aufwenden musst.\n\n| Zauber | Ladungen |\n|---|---|\n| *Befehl* (Command; nur „Flieh“ oder „Kriech“) | 1 |\n| *Furcht* (Fear; Kegel von 60 Fuß) | 3 |\n\n**Ladungen zurückgewinnen.** Der Zauberstab gewinnt täglich im Morgengrauen 1W6 + 1 verbrauchte Ladungen zurück. Wenn du seine letzte Ladung aufwendest, wirf einen W20. Bei einer 1 zerfällt der Zauberstab zu Asche und ist zerstört."
+  },
+  {
+    "id": "wand-of-fireballs",
+    "name": "Zauberstab der Feuerbälle",
+    "en": "Wand of Fireballs",
+    "kategorie": "magisch",
+    "art": "Zauberstab",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "durch einen Zauberwirker",
+    "werte": {
+      "Ladungen": "7 (1W6 + 1 im Morgengrauen)"
+    },
+    "text": "Dieser Zauberstab hat 7 Ladungen. Solange du ihn hältst, kannst du höchstens 3 Ladungen aufwenden, um mit ihm *Feuerball* (Fireball; Rettungswurf-SG 15) zu wirken. Für 1 Ladung wirkst du die Fassung des 3. Grades. Für jede weitere aufgewendete Ladung steigt der Grad des Zaubers um 1.\n\n**Ladungen zurückgewinnen.** Der Zauberstab gewinnt täglich im Morgengrauen 1W6 + 1 verbrauchte Ladungen zurück. Wenn du seine letzte Ladung aufwendest, wirf einen W20. Bei einer 1 zerfällt der Zauberstab zu Asche und ist zerstört."
+  },
+  {
+    "id": "wand-of-lightning-bolts",
+    "name": "Zauberstab der Blitzstrahlen",
+    "en": "Wand of Lightning Bolts",
+    "kategorie": "magisch",
+    "art": "Zauberstab",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "durch einen Zauberwirker",
+    "werte": {
+      "Ladungen": "7 (1W6 + 1 im Morgengrauen)"
+    },
+    "text": "Dieser Zauberstab hat 7 Ladungen. Solange du ihn hältst, kannst du höchstens 3 Ladungen aufwenden, um mit ihm *Blitzstrahl* (Lightning Bolt; Rettungswurf-SG 15) zu wirken. Für 1 Ladung wirkst du die Fassung des 3. Grades. Für jede weitere aufgewendete Ladung steigt der Grad des Zaubers um 1.\n\n**Ladungen zurückgewinnen.** Der Zauberstab gewinnt täglich im Morgengrauen 1W6 + 1 verbrauchte Ladungen zurück. Wenn du seine letzte Ladung aufwendest, wirf einen W20. Bei einer 1 zerfällt der Zauberstab zu Asche und ist zerstört."
+  },
+  {
+    "id": "wand-of-magic-detection",
+    "name": "Zauberstab der Magieentdeckung",
+    "en": "Wand of Magic Detection",
+    "kategorie": "magisch",
+    "art": "Zauberstab",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "werte": {
+      "Ladungen": "3 (1W3 im Morgengrauen)"
+    },
+    "text": "Dieser Zauberstab hat 3 Ladungen. Solange du ihn hältst, kannst du 1 Ladung aufwenden, um mit ihm *Magie entdecken* (Detect Magic) zu wirken. Der Zauberstab gewinnt täglich im Morgengrauen 1W3 verbrauchte Ladungen zurück."
+  },
+  {
+    "id": "wand-of-magic-missiles",
+    "name": "Zauberstab der magischen Geschosse",
+    "en": "Wand of Magic Missiles",
+    "kategorie": "magisch",
+    "art": "Zauberstab",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "werte": {
+      "Ladungen": "7 (1W6 + 1 im Morgengrauen)"
+    },
+    "text": "Dieser Zauberstab hat 7 Ladungen. Solange du ihn hältst, kannst du höchstens 3 Ladungen aufwenden, um mit ihm *Magisches Geschoss* (Magic Missile) zu wirken. Für 1 Ladung wirkst du die Fassung des 1. Grades. Für jede weitere aufgewendete Ladung steigt der Grad des Zaubers um 1.\n\n**Ladungen zurückgewinnen.** Der Zauberstab gewinnt täglich im Morgengrauen 1W6 + 1 verbrauchte Ladungen zurück. Wenn du seine letzte Ladung aufwendest, wirf einen W20. Bei einer 1 zerfällt der Zauberstab zu Asche und ist zerstört."
+  },
+  {
+    "id": "wand-of-paralysis",
+    "name": "Zauberstab der Lähmung",
+    "en": "Wand of Paralysis",
+    "kategorie": "magisch",
+    "art": "Zauberstab",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "durch einen Zauberwirker",
+    "werte": {
+      "Ladungen": "7 (1W6 + 1 im Morgengrauen)"
+    },
+    "text": "Dieser Zauberstab hat 7 Ladungen. Solange du ihn hältst, kannst du mit der Aktion „Magie“ 1 Ladung aufwenden, damit ein dünner blauer Strahl aus seiner Spitze auf eine Kreatur in Sichtweite im Umkreis von 60 Fuß um dich schießt. Das Ziel muss einen Konstitutionsrettungswurf gegen SG 15 bestehen, sonst hat es 1 Minute lang den Zustand *Gelähmt*. Am Ende jedes seiner Züge wiederholt das Ziel den Rettungswurf und beendet die Wirkung bei einem Erfolg.\n\n**Ladungen zurückgewinnen.** Der Zauberstab gewinnt täglich im Morgengrauen 1W6 + 1 verbrauchte Ladungen zurück. Wenn du seine letzte Ladung aufwendest, wirf einen W20. Bei einer 1 zerfällt der Zauberstab zu Asche und ist zerstört."
+  },
+  {
+    "id": "wand-of-polymorph",
+    "name": "Zauberstab der Verwandlung",
+    "en": "Wand of Polymorph",
+    "kategorie": "magisch",
+    "art": "Zauberstab",
+    "seltenheit": "sehr selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "durch einen Zauberwirker",
+    "werte": {
+      "Ladungen": "7 (1W6 + 1 im Morgengrauen)"
+    },
+    "text": "Dieser Zauberstab hat 7 Ladungen. Solange du ihn hältst, kannst du 1 Ladung aufwenden, um mit ihm *Verwandlung* (Polymorph; Rettungswurf-SG 15) zu wirken.\n\n**Ladungen zurückgewinnen.** Der Zauberstab gewinnt täglich im Morgengrauen 1W6 + 1 verbrauchte Ladungen zurück. Wenn du seine letzte Ladung aufwendest, wirf einen W20. Bei einer 1 zerfällt der Zauberstab zu Asche und ist zerstört."
+  },
+  {
+    "id": "wand-of-secrets",
+    "name": "Zauberstab der Geheimnisse",
+    "en": "Wand of Secrets",
+    "kategorie": "magisch",
+    "art": "Zauberstab",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "werte": {
+      "Ladungen": "3 (1W3 im Morgengrauen)"
+    },
+    "text": "Dieser Zauberstab hat 3 Ladungen und gewinnt täglich im Morgengrauen 1W3 verbrauchte Ladungen zurück. Solange du ihn hältst, kannst du mit der Aktion „Magie“ 1 Ladung aufwenden. Befindet sich im Umkreis von 60 Fuß um dich eine Geheimtür oder Falle, pulsiert der Zauberstab und zeigt auf diejenige, die dir am nächsten ist."
+  },
+  {
+    "id": "wand-of-the-war-mage-plus-1-2-3",
+    "name": "Zauberstab des Kriegsmagiers +1, +2 oder +3",
+    "en": "Wand of the War Mage, +1, +2, or +3",
+    "kategorie": "magisch",
+    "art": "Zauberstab",
+    "seltenheit": "variiert",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "durch einen Zauberwirker",
+    "varianten": [
+      {
+        "id": "wand-of-the-war-mage-plus-1",
+        "name": "Zauberstab des Kriegsmagiers +1",
+        "en": "Wand of the War Mage +1",
+        "seltenheit": "ungewöhnlich"
+      },
+      {
+        "id": "wand-of-the-war-mage-plus-2",
+        "name": "Zauberstab des Kriegsmagiers +2",
+        "en": "Wand of the War Mage +2",
+        "seltenheit": "selten"
+      },
+      {
+        "id": "wand-of-the-war-mage-plus-3",
+        "name": "Zauberstab des Kriegsmagiers +3",
+        "en": "Wand of the War Mage +3",
+        "seltenheit": "sehr selten"
+      }
+    ],
+    "text": "Solange du diesen Zauberstab hältst, erhältst du einen Bonus auf Zauberangriffswürfe, der von seiner Seltenheit abhängt (ungewöhnlich +1, selten +2, sehr selten +3). Außerdem ignorierst du bei Zauberangriffswürfen halbe Deckung."
+  },
+  {
+    "id": "wand-of-web",
+    "name": "Zauberstab des Netzes",
+    "en": "Wand of Web",
+    "kategorie": "magisch",
+    "art": "Zauberstab",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "durch einen Zauberwirker",
+    "werte": {
+      "Ladungen": "7 (1W6 + 1 im Morgengrauen)"
+    },
+    "text": "Dieser Zauberstab hat 7 Ladungen. Solange du ihn hältst, kannst du 1 Ladung aufwenden, um mit ihm *Netz* (Web; Rettungswurf-SG 13) zu wirken.\n\n**Ladungen zurückgewinnen.** Der Zauberstab gewinnt täglich im Morgengrauen 1W6 + 1 verbrauchte Ladungen zurück. Wenn du seine letzte Ladung aufwendest, wirf einen W20. Bei einer 1 zerfällt der Zauberstab zu Asche und ist zerstört."
+  },
+  {
+    "id": "wand-of-wonder",
+    "name": "Zauberstab der Wunder",
+    "en": "Wand of Wonder",
+    "kategorie": "magisch",
+    "art": "Zauberstab",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "durch einen Zauberwirker",
+    "werte": {
+      "Ladungen": "7 (1W6 + 1 im Morgengrauen)"
+    },
+    "text": "Dieser Zauberstab hat 7 Ladungen. Solange du ihn hältst, kannst du mit der Aktion „Magie“ 1 Ladung aufwenden und dabei einen Punkt im Umkreis von 120 Fuß um dich wählen. Dieser Ort wird zum Ursprungspunkt eines Zaubers oder einer anderen magischen Wirkung, die du mit einem Wurf auf die Tabelle „Wirkungen des Zauberstabs der Wunder“ bestimmst. Aus dem Zauberstab gewirkte Zauber haben einen Rettungswurf-SG von 15. Beträgt die höchste Reichweite eines Zaubers normalerweise weniger als 120 Fuß, beträgt sie beim Wirken aus dem Zauberstab 120 Fuß. Kommen für eine Wirkung mehrere Betroffene infrage, bestimmt die Spielleitung zufällig, welche davon betroffen sind.\n\n**Ladungen zurückgewinnen.** Der Zauberstab gewinnt täglich im Morgengrauen 1W6 + 1 verbrauchte Ladungen zurück. Wenn du seine letzte Ladung aufwendest, wirf einen W20. Bei einer 1 zerfällt der Zauberstab zu Staub und ist zerstört.\n\n**Wirkungen des Zauberstabs der Wunder**\n\n| 1W100 | Wirkung |\n|---|---|\n| 01–20 | Du wirkst einen Zauber, der vom gewählten Punkt ausgeht. Wirf einen W10, um den Zauber zu bestimmen: **1–2** *Dunkelheit* (Darkness), **3–4** *Feenfeuer* (Faerie Fire), **5–6** *Feuerball* (Fireball), **7–8** *Verlangsamen* (Slow), **9–10** *Stinkende Wolke* (Stinking Cloud). |\n| 21–25 | Am gewählten Ursprungspunkt geschieht nichts. Stattdessen hast du bis zum Beginn deines nächsten Zugs den Zustand *Betäubt*, weil du glaubst, gerade sei etwas Großartiges geschehen. |\n| 26–30 | Du wirkst *Windstoß* (Gust of Wind). Die Linie des Zaubers reicht von dir bis zum gewählten Ursprungspunkt. |\n| 31–35 | Am gewählten Ursprungspunkt geschieht nichts. Stattdessen erleidest du 1W6 psychischen Schaden. |\n| 36–40 | 1 Minute lang fällt starker Regen in einem Zylinder von 120 Fuß Höhe und 60 Fuß Radius, dessen Mittelpunkt der gewählte Ursprungspunkt ist. Währenddessen ist der Wirkungsbereich leicht verschleiert. |\n| 41–45 | Eine Wolke aus 600 übergroßen Schmetterlingen füllt einen Zylinder von 60 Fuß Höhe und 30 Fuß Radius, dessen Mittelpunkt der gewählte Ursprungspunkt ist. Die Schmetterlinge bleiben 10 Minuten, und so lange ist der Wirkungsbereich stark verschleiert. |\n| 46–50 | Du wirkst *Blitzstrahl* (Lightning Bolt). Die Linie des Zaubers reicht von dir bis zum gewählten Ursprungspunkt. |\n| 51–55 | Die Kreatur, die dem gewählten Ursprungspunkt am nächsten ist, wird vergrößert, als hättest du *Vergrößern/Verkleinern* (Enlarge/Reduce) auf sie gewirkt. Bist nicht du das Ziel und kann es von diesem Zauber nicht betroffen werden, wirst stattdessen du zum Ziel. |\n| 56–60 | Eine magisch geformte Kreatur erscheint in einem freien Feld so nah wie möglich am gewählten Ursprungspunkt. Sie steht nicht unter deiner Kontrolle, verhält sich wie gewohnt und verschwindet nach 1 Stunde oder wenn ihre Trefferpunkte auf 0 sinken. Wirf einen W4, um die Kreatur zu bestimmen: Bei **1** erscheint ein **Nashorn**, bei **2** ein **Elefant** und bei **3–4** eine **Ratte**. |\n| 61–64 | Gras bedeckt eine kreisförmige Bodenfläche mit 60 Fuß Radius, deren Mittelpunkt so nah wie möglich am gewählten Ursprungspunkt liegt. Bereits vorhandenes Gras wächst auf das Zehnfache seiner normalen Größe und bleibt 1 Minute lang überwuchert. |\n| 65–68 | Ein Gegenstand nach Wahl der Spielleitung verschwindet auf die Ätherebene. Der Gegenstand darf weder getragen noch mitgeführt werden, muss sich im Umkreis von 120 Fuß um den gewählten Ursprungspunkt befinden und darf in keiner Richtung größer als 10 Fuß sein. Gibt es keinen solchen Gegenstand in Reichweite, geschieht nichts. |\n| 69–72 | Am gewählten Ursprungspunkt geschieht nichts. Stattdessen schrumpfst du, als hättest du *Vergrößern/Verkleinern* auf dich selbst gewirkt, und bleibst 1 Minute lang in diesem Zustand. |\n| 73–77 | Der Kreatur, die dem gewählten Ursprungspunkt am nächsten ist, wachsen Blätter. Werden sie nicht abgezupft, werden sie nach 24 Stunden braun und fallen ab. |\n| 78–82 | Am gewählten Ursprungspunkt geschieht nichts. Stattdessen breitet sich ein Schwall bunten, schimmernden Lichts in einer Ausstrahlung von 30 Fuß um dich herum aus. Jede Kreatur im Bereich muss einen Konstitutionsrettungswurf gegen SG 15 bestehen, sonst hat sie 1 Minute lang den Zustand *Blind*. Eine Kreatur wiederholt den Rettungswurf am Ende jedes ihrer Züge und beendet die Wirkung bei einem Erfolg. |\n| 83–87 | Am gewählten Ursprungspunkt geschieht nichts. Stattdessen wirkst du *Unsichtbarkeit* (Invisibility) auf dich selbst. |\n| 88–92 | Am gewählten Ursprungspunkt geschieht nichts. Stattdessen schießt ein Strom aus 1W4 × 10 Edelsteinen im Wert von je 1 GM aus der Spitze des Zauberstabs in einer Linie von 30 Fuß Länge und 5 Fuß Breite auf den gewählten Ursprungspunkt zu. Jeder Edelstein verursacht 1 Wuchtschaden, und der Gesamtschaden der Edelsteine wird gleichmäßig auf alle Kreaturen in der Linie aufgeteilt. |\n| 93–97 | Du wirkst *Verwandlung* (Polymorph) auf die Kreatur, die dem gewählten Ursprungspunkt am nächsten ist. Wirf einen W4, um die neue Gestalt des Ziels zu bestimmen: Bei **1** ist es ein **Schwarzbär**, bei **2** eine **Riesenwespe** und bei **3–4** ein **Frosch**. |\n| 98–00 | Die Kreatur, die dem gewählten Ursprungspunkt am nächsten ist, legt einen Konstitutionsrettungswurf gegen SG 15 ab. Bei einem Misserfolg hat sie den Zustand *Festgesetzt* und beginnt zu versteinern. Solange sie auf diese Weise festgesetzt ist, wiederholt sie den Rettungswurf am Ende ihres nächsten Zugs. Bei einem Erfolg endet die Wirkung. Bei einem Misserfolg hat sie statt des Zustands *Festgesetzt* den Zustand *Versteinert*. Die Versteinerung hält an, bis die Kreatur durch den Zauber *Mächtige Genesung* (Greater Restoration) oder ähnliche Magie befreit wird. |"
+  },
+  {
+    "id": "weapon-of-warning",
+    "name": "Waffe der Warnung",
+    "en": "Weapon of Warning",
+    "kategorie": "magisch",
+    "art": "Waffe (beliebige einfache oder Kriegswaffe)",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "basis": [
+      "battleaxe",
+      "blowgun",
+      "club",
+      "dagger",
+      "dart",
+      "flail",
+      "glaive",
+      "greataxe",
+      "greatclub",
+      "greatsword",
+      "halberd",
+      "hand-crossbow",
+      "handaxe",
+      "heavy-crossbow",
+      "javelin",
+      "lance",
+      "light-crossbow",
+      "light-hammer",
+      "longbow",
+      "longsword",
+      "mace",
+      "maul",
+      "morningstar",
+      "musket",
+      "pike",
+      "pistol",
+      "quarterstaff",
+      "rapier",
+      "scimitar",
+      "shortbow",
+      "shortsword",
+      "sickle",
+      "sling",
+      "spear",
+      "trident",
+      "war-pick",
+      "warhammer",
+      "whip"
+    ],
+    "text": "Solange diese Waffe in deiner Reichweite ist und du auf sie eingestimmt bist, erhalten du und deine Verbündeten im Umkreis von 30 Fuß um dich die folgenden Vorteile.\n\n**Alarm.** Die Waffe weckt zu Beginn eines Kampfs jeden Betroffenen magisch auf, der auf natürliche Weise schläft. Aus magisch herbeigeführtem Schlaf weckt sie niemanden.\n\n**Übernatürliche Wachsamkeit.** Jeder Betroffene hat Vorteil bei seinen Initiativewürfen."
+  },
+  {
+    "id": "well-of-many-worlds",
+    "name": "Brunnen der vielen Welten",
+    "en": "Well of Many Worlds",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "legendär",
+    "preis": null,
+    "gewicht": null,
+    "text": "Dieses feine schwarze Tuch, weich wie Seide, ist auf die Größe eines Taschentuchs zusammengefaltet. Entfaltet ergibt es eine runde Fläche mit 6 Fuß Durchmesser.\n\nMit der Aktion „Magie“ kannst du den Brunnen der vielen Welten entfalten und auf eine feste Oberfläche legen. Dann bildet er ein kreisrundes Portal mit 6 Fuß Durchmesser, das in beide Richtungen durchschritten werden kann und zu einer anderen Welt oder Existenzebene führt. Jedes Mal, wenn der Gegenstand ein Portal öffnet, entscheidet die Spielleitung, wohin es führt. Das Portal bleibt offen, bis eine Kreatur im Umkreis von 5 Fuß um es mit der Aktion „Magie“ die Ränder des Tuchs ergreift und es zusammenfaltet, um es zu schließen. Hat der Brunnen der vielen Welten ein Portal geöffnet, kann er das 1W8 Stunden lang nicht erneut."
+  },
+  {
+    "id": "wind-fan",
+    "name": "Windfächer",
+    "en": "Wind Fan",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "text": "Solange du diesen Fächer hältst, kannst du mit ihm *Windstoß* (Gust of Wind; Rettungswurf-SG 13) wirken. Bei jeder weiteren Verwendung vor dem nächsten Morgengrauen versagt der Fächer mit einer kumulativen Wahrscheinlichkeit von 20 Prozent; versagt er, zerreißt er zu nutzlosen, nichtmagischen Fetzen."
+  },
+  {
+    "id": "winged-boots",
+    "name": "Geflügelte Stiefel",
+    "en": "Winged Boots",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "ungewöhnlich",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "werte": {
+      "Ladungen": "4 (1W4 im Morgengrauen)"
+    },
+    "text": "Diese Stiefel haben 4 Ladungen und gewinnen täglich im Morgengrauen 1W4 verbrauchte Ladungen zurück. Solange du die Stiefel trägst, kannst du mit der Aktion „Magie“ 1 Ladung aufwenden und erhältst 1 Stunde lang eine Flugbewegung von 30 Fuß. Fliegst du, wenn die Wirkungsdauer endet, sinkst du mit 30 Fuß pro Runde herab, bis du landest."
+  },
+  {
+    "id": "wings-of-flying",
+    "name": "Flügel des Fliegens",
+    "en": "Wings of Flying",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "selten",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "text": "Solange du diesen Umhang trägst, kannst du ihn mit der Aktion „Magie“ in ein Flügelpaar auf deinem Rücken verwandeln. Die Flügel bleiben 1 Stunde lang bestehen oder bis du die Wirkung vorzeitig mit der Aktion „Magie“ beendest. Die Flügel verleihen dir eine Flugbewegung von 60 Fuß. Bist du in der Luft, wenn die Flügel verschwinden, stürzt du. Nachdem die Flügel verschwunden sind, kannst du sie 1W12 Stunden lang nicht erneut nutzen."
+  },
+  {
+    "id": "ioun-stone",
+    "name": "Iounstein",
+    "en": "Ioun Stone",
+    "kategorie": "magisch",
+    "art": "Wundersamer Gegenstand",
+    "seltenheit": "variiert",
+    "preis": null,
+    "gewicht": null,
+    "einstimmung": "ja",
+    "varianten": [
+      {
+        "id": "ioun-stone-absorption",
+        "name": "Iounstein der Absorption",
+        "en": "Ioun Stone of Absorption",
+        "seltenheit": "sehr selten"
+      },
+      {
+        "id": "ioun-stone-agility",
+        "name": "Iounstein der Gewandtheit",
+        "en": "Ioun Stone of Agility",
+        "seltenheit": "sehr selten"
+      },
+      {
+        "id": "ioun-stone-awareness",
+        "name": "Iounstein der Wachsamkeit",
+        "en": "Ioun Stone of Awareness",
+        "seltenheit": "selten"
+      },
+      {
+        "id": "ioun-stone-fortitude",
+        "name": "Iounstein der Zähigkeit",
+        "en": "Ioun Stone of Fortitude",
+        "seltenheit": "sehr selten"
+      },
+      {
+        "id": "ioun-stone-greater-absorption",
+        "name": "Iounstein der großen Absorption",
+        "en": "Ioun Stone of Greater Absorption",
+        "seltenheit": "legendär"
+      },
+      {
+        "id": "ioun-stone-insight",
+        "name": "Iounstein der Einsicht",
+        "en": "Ioun Stone of Insight",
+        "seltenheit": "sehr selten"
+      },
+      {
+        "id": "ioun-stone-intellect",
+        "name": "Iounstein des Intellekts",
+        "en": "Ioun Stone of Intellect",
+        "seltenheit": "sehr selten"
+      },
+      {
+        "id": "ioun-stone-leadership",
+        "name": "Iounstein der Führung",
+        "en": "Ioun Stone of Leadership",
+        "seltenheit": "sehr selten"
+      },
+      {
+        "id": "ioun-stone-mastery",
+        "name": "Iounstein der Meisterschaft",
+        "en": "Ioun Stone of Mastery",
+        "seltenheit": "legendär"
+      },
+      {
+        "id": "ioun-stone-protection",
+        "name": "Iounstein des Schutzes",
+        "en": "Ioun Stone of Protection",
+        "seltenheit": "selten"
+      },
+      {
+        "id": "ioun-stone-regeneration",
+        "name": "Iounstein der Regeneration",
+        "en": "Ioun Stone of Regeneration",
+        "seltenheit": "legendär"
+      },
+      {
+        "id": "ioun-stone-reserve",
+        "name": "Iounstein der Reserve",
+        "en": "Ioun Stone of Reserve",
+        "seltenheit": "selten"
+      },
+      {
+        "id": "ioun-stone-strength",
+        "name": "Iounstein der Stärke",
+        "en": "Ioun Stone of Strength",
+        "seltenheit": "sehr selten"
+      },
+      {
+        "id": "ioun-stone-sustenance",
+        "name": "Iounstein der Versorgung",
+        "en": "Ioun Stone of Sustenance",
+        "seltenheit": "selten"
+      }
+    ],
+    "text": "Iounsteine sind etwa so groß wie eine Murmel und nach Ioun benannt, einem Gott des Wissens und der Weissagung, der auf manchen Welten verehrt wird. Es gibt viele Arten von Iounsteinen; jede Art hat ihre eigene Verbindung aus Form und Farbe.\n\nWenn du einen Iounstein mit der Aktion „Magie“ in die Luft wirfst, umkreist er deinen Kopf im Abstand von 1W3 Fuß und gewährt dir dabei seinen Nutzen. Bis zu drei Iounsteine können gleichzeitig deinen Kopf umkreisen. Jeder Iounstein, der deinen Kopf umkreist, gilt als Gegenstand, den du trägst. Der kreisende Stein meidet die Berührung mit anderen Kreaturen und Gegenständen, passt seine Bahn an, um Zusammenstöße zu vermeiden, und vereitelt alle Versuche anderer Kreaturen, ihn anzugreifen oder an sich zu reißen. Mit der Aktion „Benutzen“ kannst du beliebig viele Iounsteine, die deinen Kopf umkreisen, ergreifen und verstauen. Endet deine Einstimmung auf einen Iounstein, während er deinen Kopf umkreist, fällt er herab, als hättest du ihn fallen gelassen.\n\nDie Art des Steins bestimmt seine Seltenheit und seine Wirkung.\n\n**Absorption (sehr selten).** Solange dieses blasslila Ellipsoid deinen Kopf umkreist, kannst du mit einer Reaktion einen Zauber des 4. Grades oder niedriger aufheben, den eine Kreatur in deiner Sichtweite wirkt. Ein aufgehobener Zauber hat keine Wirkung, und alle zum Wirken eingesetzten Mittel sind verschwendet. Hat der Stein insgesamt 20 Zaubergrade aufgehoben, brennt er aus, wird stumpf grau und verliert seine Magie.\n\n**Gewandtheit (sehr selten).** Solange diese tiefrote Kugel deinen Kopf umkreist, steigt deine Geschicklichkeit um 2, bis zu einem Höchstwert von 20.\n\n**Wachsamkeit (selten).** Solange dieser dunkelblaue Rhombus deinen Kopf umkreist, hast du Vorteil bei Initiativewürfen und Weisheitswürfen (Wahrnehmung).\n\n**Zähigkeit (sehr selten).** Solange dieser rosafarbene Rhombus deinen Kopf umkreist, steigt deine Konstitution um 2, bis zu einem Höchstwert von 20.\n\n**Große Absorption (legendär).** Solange dieses lila und grün marmorierte Ellipsoid deinen Kopf umkreist, kannst du mit einer Reaktion einen Zauber des 8. Grades oder niedriger aufheben, den eine Kreatur in deiner Sichtweite wirkt. Ein aufgehobener Zauber hat keine Wirkung, und alle zum Wirken eingesetzten Mittel sind verschwendet. Hat der Stein insgesamt 20 Zaubergrade aufgehoben, brennt er aus, wird stumpf grau und verliert seine Magie.\n\n**Einsicht (sehr selten).** Solange diese weißglühend blaue Kugel deinen Kopf umkreist, steigt deine Weisheit um 2, bis zu einem Höchstwert von 20.\n\n**Intellekt (sehr selten).** Solange diese scharlachrot und blau marmorierte Kugel deinen Kopf umkreist, steigt deine Intelligenz um 2, bis zu einem Höchstwert von 20.\n\n**Führung (sehr selten).** Solange diese rosa und grün marmorierte Kugel deinen Kopf umkreist, steigt dein Charisma um 2, bis zu einem Höchstwert von 20.\n\n**Meisterschaft (legendär).** Solange dieses blassgrüne Prisma deinen Kopf umkreist, steigt dein Übungsbonus um 1.\n\n**Schutz (selten).** Solange dieses altrosa Prisma deinen Kopf umkreist, erhältst du einen Bonus von +1 auf deine Rüstungsklasse.\n\n**Regeneration (legendär).** Solange diese perlweiße Spindel deinen Kopf umkreist, erhältst du am Ende jeder Stunde 15 Trefferpunkte zurück, sofern du mindestens 1 Trefferpunkt hast.\n\n**Reserve (selten).** Dieses leuchtend violette Prisma speichert Zauber, die in es hineingewirkt werden, und bewahrt sie auf, bis du sie verwendest. Der Stein kann bis zu 4 Zaubergrade gleichzeitig speichern. Wenn man ihn findet, enthält er gespeicherte Zauber im Umfang von 1W4 Graden nach Wahl der Spielleitung. Jede Kreatur kann einen Zauber des 1. bis 4. Grades in den Stein wirken, indem sie ihn beim Wirken berührt. Der Zauber hat keine andere Wirkung, als im Stein gespeichert zu werden. Kann der Stein den Zauber nicht aufnehmen, ist er wirkungslos verbraucht. Der Grad des zum Wirken verwendeten Zauberplatzes bestimmt, wie viel Platz der Zauber belegt. Solange dieser Stein deinen Kopf umkreist, kannst du jeden in ihm gespeicherten Zauber wirken. Der Zauber verwendet den Platzgrad, den Zauberrettungswurf-SG, den Zauberangriffsbonus und das Zauberattribut des ursprünglichen Wirkers, gilt aber ansonsten als von dir gewirkt. Ein aus dem Stein gewirkter Zauber ist danach nicht mehr in ihm gespeichert, wodurch Platz frei wird.\n\n**Stärke (sehr selten).** Solange dieser hellblaue Rhombus deinen Kopf umkreist, steigt deine Stärke um 2, bis zu einem Höchstwert von 20.\n\n**Versorgung (selten).** Solange diese durchsichtige Spindel deinen Kopf umkreist, musst du weder essen noch trinken."
+  },
+  {
+    "id": "potion-of-giant-strength",
+    "name": "Trank der Riesenstärke",
+    "en": "Potion of Giant Strength",
+    "kategorie": "magisch",
+    "art": "Trank",
+    "seltenheit": "variiert",
+    "preis": null,
+    "gewicht": null,
+    "verbrauch": true,
+    "varianten": [
+      {
+        "id": "potion-of-giant-strength-hill",
+        "name": "Trank der Hügelriesenstärke",
+        "en": "Potion of Giant Strength (hill)",
+        "seltenheit": "ungewöhnlich",
+        "werte": {
+          "Stärke": "21"
+        }
+      },
+      {
+        "id": "potion-of-giant-strength-frost-or-stone",
+        "name": "Trank der Frost- oder Steinriesenstärke",
+        "en": "Potion of Giant Strength (frost or stone)",
+        "seltenheit": "selten",
+        "werte": {
+          "Stärke": "23"
+        }
+      },
+      {
+        "id": "potion-of-giant-strength-fire",
+        "name": "Trank der Feuerriesenstärke",
+        "en": "Potion of Giant Strength (fire)",
+        "seltenheit": "selten",
+        "werte": {
+          "Stärke": "25"
+        }
+      },
+      {
+        "id": "potion-of-giant-strength-cloud",
+        "name": "Trank der Wolkenriesenstärke",
+        "en": "Potion of Giant Strength (cloud)",
+        "seltenheit": "sehr selten",
+        "werte": {
+          "Stärke": "27"
+        }
+      },
+      {
+        "id": "potion-of-giant-strength-storm",
+        "name": "Trank der Sturmriesenstärke",
+        "en": "Potion of Giant Strength (storm)",
+        "seltenheit": "legendär",
+        "werte": {
+          "Stärke": "29"
+        }
+      }
+    ],
+    "text": "Wenn du diesen Trank trinkst, ändert sich deine Stärke für 1 Stunde. Die Art des Riesen bestimmt den Wert (siehe Tabelle). Ist deine Stärke bereits gleich hoch oder höher, hat der Trank keine Wirkung auf dich.\n\nIn der durchsichtigen Flüssigkeit dieses Tranks schwebt ein Lichtsplitter, der einem Fingernagel eines Riesen ähnelt.\n\n| Trank | ST | Seltenheit |\n|---|---|---|\n| Trank der Riesenstärke (Hügelriese) | 21 | ungewöhnlich |\n| Trank der Riesenstärke (Frost- oder Steinriese) | 23 | selten |\n| Trank der Riesenstärke (Feuerriese) | 25 | selten |\n| Trank der Riesenstärke (Wolkenriese) | 27 | sehr selten |\n| Trank der Riesenstärke (Sturmriese) | 29 | legendär |"
+  },
+  {
+    "id": "potion-of-healing",
+    "name": "Heiltrank",
+    "en": "Potion of Healing",
+    "kategorie": "magisch",
+    "art": "Trank",
+    "seltenheit": "variiert",
+    "preis": "50 GM",
+    "gewicht": 0.5,
+    "verbrauch": true,
+    "varianten": [
+      {
+        "id": "potion-of-healing-common",
+        "name": "Heiltrank",
+        "en": "Potion of Healing",
+        "seltenheit": "gewöhnlich",
+        "preis": "50 GM",
+        "werte": {
+          "Heilung": "2W4 + 2 TP"
+        }
+      },
+      {
+        "id": "potion-of-healing-greater",
+        "name": "Großer Heiltrank",
+        "en": "Potion of Healing (greater)",
+        "seltenheit": "ungewöhnlich",
+        "werte": {
+          "Heilung": "4W4 + 4 TP"
+        }
+      },
+      {
+        "id": "potion-of-healing-superior",
+        "name": "Überlegener Heiltrank",
+        "en": "Potion of Healing (superior)",
+        "seltenheit": "selten",
+        "werte": {
+          "Heilung": "8W4 + 8 TP"
+        }
+      },
+      {
+        "id": "potion-of-healing-supreme",
+        "name": "Höchster Heiltrank",
+        "en": "Potion of Healing (supreme)",
+        "seltenheit": "sehr selten",
+        "werte": {
+          "Heilung": "10W4 + 20 TP"
+        }
+      }
+    ],
+    "text": "Wenn du diesen Trank trinkst, erhältst du Trefferpunkte zurück. Wie viele, hängt von der Seltenheit des Tranks ab (siehe Tabelle). Als Bonusaktion kannst du den Trank selbst trinken oder einer anderen Kreatur im Umkreis von 5 Fuß um dich verabreichen.\n\nGleich wie stark er ist: Die rote Flüssigkeit des Tranks schimmert, wenn man sie schüttelt.\n\n| Trank | zurückerhaltene TP | Seltenheit |\n|---|---|---|\n| Heiltrank | 2W4 + 2 | gewöhnlich |\n| Großer Heiltrank | 4W4 + 4 | ungewöhnlich |\n| Überlegener Heiltrank | 8W4 + 8 | selten |\n| Höchster Heiltrank | 10W4 + 20 | sehr selten |"
+  },
+  {
+    "id": "spell-scroll",
+    "name": "Zauberschriftrolle",
+    "en": "Spell Scroll",
+    "kategorie": "magisch",
+    "art": "Schriftrolle",
+    "seltenheit": "variiert",
+    "preis": null,
+    "gewicht": null,
+    "verbrauch": true,
+    "varianten": [
+      {
+        "id": "spell-scroll-cantrip",
+        "name": "Zauberschriftrolle (Zaubertrick)",
+        "en": "Spell Scroll (Cantrip)",
+        "seltenheit": "gewöhnlich",
+        "preis": "30 GM",
+        "werte": {
+          "Rettungswurf-SG": "13",
+          "Angriffsbonus": "+5"
+        }
+      },
+      {
+        "id": "spell-scroll-level-1",
+        "name": "Zauberschriftrolle (1. Grad)",
+        "en": "Spell Scroll (Level 1)",
+        "seltenheit": "gewöhnlich",
+        "preis": "50 GM",
+        "werte": {
+          "Rettungswurf-SG": "13",
+          "Angriffsbonus": "+5"
+        }
+      },
+      {
+        "id": "spell-scroll-level-2",
+        "name": "Zauberschriftrolle (2. Grad)",
+        "en": "Spell Scroll (Level 2)",
+        "seltenheit": "ungewöhnlich",
+        "werte": {
+          "Rettungswurf-SG": "13",
+          "Angriffsbonus": "+5"
+        }
+      },
+      {
+        "id": "spell-scroll-level-3",
+        "name": "Zauberschriftrolle (3. Grad)",
+        "en": "Spell Scroll (Level 3)",
+        "seltenheit": "ungewöhnlich",
+        "werte": {
+          "Rettungswurf-SG": "15",
+          "Angriffsbonus": "+7"
+        }
+      },
+      {
+        "id": "spell-scroll-level-4",
+        "name": "Zauberschriftrolle (4. Grad)",
+        "en": "Spell Scroll (Level 4)",
+        "seltenheit": "selten",
+        "werte": {
+          "Rettungswurf-SG": "15",
+          "Angriffsbonus": "+7"
+        }
+      },
+      {
+        "id": "spell-scroll-level-5",
+        "name": "Zauberschriftrolle (5. Grad)",
+        "en": "Spell Scroll (Level 5)",
+        "seltenheit": "selten",
+        "werte": {
+          "Rettungswurf-SG": "17",
+          "Angriffsbonus": "+9"
+        }
+      },
+      {
+        "id": "spell-scroll-level-6",
+        "name": "Zauberschriftrolle (6. Grad)",
+        "en": "Spell Scroll (Level 6)",
+        "seltenheit": "sehr selten",
+        "werte": {
+          "Rettungswurf-SG": "17",
+          "Angriffsbonus": "+9"
+        }
+      },
+      {
+        "id": "spell-scroll-level-7",
+        "name": "Zauberschriftrolle (7. Grad)",
+        "en": "Spell Scroll (Level 7)",
+        "seltenheit": "sehr selten",
+        "werte": {
+          "Rettungswurf-SG": "18",
+          "Angriffsbonus": "+10"
+        }
+      },
+      {
+        "id": "spell-scroll-level-8",
+        "name": "Zauberschriftrolle (8. Grad)",
+        "en": "Spell Scroll (Level 8)",
+        "seltenheit": "sehr selten",
+        "werte": {
+          "Rettungswurf-SG": "18",
+          "Angriffsbonus": "+10"
+        }
+      },
+      {
+        "id": "spell-scroll-level-9",
+        "name": "Zauberschriftrolle (9. Grad)",
+        "en": "Spell Scroll (Level 9)",
+        "seltenheit": "legendär",
+        "werte": {
+          "Rettungswurf-SG": "19",
+          "Angriffsbonus": "+11"
+        }
+      }
+    ],
+    "text": "Eine Zauberschriftrolle trägt die Worte eines einzelnen Zaubers, niedergeschrieben in einer mystischen Geheimschrift. Steht der Zauber auf der Zauberliste deiner Klasse, kannst du die Schriftrolle lesen und ihren Zauber ohne Materialkomponenten wirken. Andernfalls ist die Schrift für dich unverständlich. Das Wirken durch Lesen der Schriftrolle dauert so lange wie der normale Zeitaufwand des Zaubers. Ist der Zauber gewirkt, zerfällt die Schriftrolle zu Staub. Wird das Wirken unterbrochen, ist die Schriftrolle nicht verloren.\n\nSteht der Zauber auf der Zauberliste deiner Klasse, ist aber von einem höheren Grad, als du normalerweise wirken kannst, legst du einen Attributswurf mit deinem Zauberattribut ab, um festzustellen, ob dir das Wirken gelingt. Der SG beträgt 10 + Grad des Zaubers. Bei einem Misserfolg verschwindet der Zauber ohne weitere Wirkung von der Schriftrolle.\n\nDer Grad des Zaubers auf der Schriftrolle bestimmt den Rettungswurf-SG und den Angriffsbonus des Zaubers sowie die Seltenheit der Schriftrolle (siehe Tabelle). Zauberschriftrollen mit einem Zaubertrick oder einem Zauber des 1. Grades sind auch als Ausrüstung erhältlich (30 GM bzw. 50 GM).\n\n| Zaubergrad | Seltenheit | Rettungswurf-SG | Angriffsbonus |\n|---|---|---|---|\n| Zaubertrick | gewöhnlich | 13 | +5 |\n| 1 | gewöhnlich | 13 | +5 |\n| 2 | ungewöhnlich | 13 | +5 |\n| 3 | ungewöhnlich | 15 | +7 |\n| 4 | selten | 15 | +7 |\n| 5 | selten | 17 | +9 |\n| 6 | sehr selten | 17 | +9 |\n| 7 | sehr selten | 18 | +10 |\n| 8 | sehr selten | 18 | +10 |\n| 9 | legendär | 19 | +11 |\n\n**Zauber eines Magiers abschreiben.** Ein Magierzauber auf einer Zauberschriftrolle kann in ein Zauberbuch übertragen werden. Wer das versucht, muss einen Intelligenzwurf (Arkane Kunde) gegen SG 10 + Grad des Zaubers bestehen. Bei einem Erfolg ist der Zauber abgeschrieben. Ob der Wurf gelingt oder nicht: Die Zauberschriftrolle wird dabei zerstört."
+  }
+]

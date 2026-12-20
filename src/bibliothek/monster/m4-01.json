@@ -1,0 +1,200 @@
+[
+  {
+    "id": "animated-rug-of-smothering", "name": "Belebter Erstickungsteppich", "en": "Animated Rug of Smothering",
+    "typ": "konstrukt", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Konstrukt", "gesinnung": "ohne Gesinnung",
+    "rk": 12, "rkText": "", "tp": 27, "tpFormel": "5W10", "bewegung": "10 ft", "initiative": 4,
+    "attribute": { "st": 17, "ge": 14, "ko": 10, "in": 1, "we": 3, "ch": 1 },
+    "rettungswuerfe": [], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "Gift, psychisch",
+    "zustandsimmunitaeten": "bezaubert, taub, Erschöpfung, verängstigt, gelähmt, versteinert, vergiftet",
+    "sinne": "Blindsicht 60 ft", "sprachen": "keine", "hg": "2",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Ersticken", "text": "*Nahkampfangriffswurf:* +5, Reichweite 5 ft. *Treffer:* 10 (2W6 + 3) Wuchtschaden. Ist das Ziel eine mittelgroße oder kleinere Kreatur, kann der Teppich statt des Schadens den Zustand *Gepackt* verursachen (Entkommen-SG 13). Solange der Haltegriff besteht, ist das Ziel *Blind* und *Festgesetzt*, erstickt und erleidet zu Beginn jedes seiner Züge 10 (2W6 + 3) Wuchtschaden. Der Teppich kann immer nur eine Kreatur ersticken.\n\nSolange der Teppich ein Ziel gepackt hält, kann er diese Aktion nicht einsetzen. Außerdem halbiert er (abgerundet) den Schaden, den er erleidet, und das Ziel erleidet denselben Betrag.",
+        "angriff": { "art": "nah", "bonus": 5, "reichweite": 5, "schaden": "10 (2W6 + 3) Wucht" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "azer-sentinel", "name": "Azer-Wächter", "en": "Azer Sentinel",
+    "typ": "elementar", "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Elementar", "gesinnung": "rechtschaffen neutral",
+    "rk": 17, "rkText": "", "tp": 39, "tpFormel": "6W8 + 12", "bewegung": "30 ft", "initiative": 1,
+    "attribute": { "st": 17, "ge": 12, "ko": 15, "in": 12, "we": 13, "ch": 10 },
+    "rettungswuerfe": ["ko"], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "Feuer, Gift", "zustandsimmunitaeten": "vergiftet",
+    "sinne": "", "sprachen": "Urtümlich (Ignan)", "hg": "2",
+    "merkmale": [
+      { "name": "Feueraura", "text": "Am Ende jedes Zuges des Azers erleidet jede Kreatur seiner Wahl in einer 5-Fuß-Ausstrahlung, die von ihm ausgeht, 5 (1W10) Feuerschaden – es sei denn, der Azer ist kampfunfähig." },
+      { "name": "Leuchten", "text": "Der Azer spendet helles Licht in einem Radius von 10 Fuß und dämmriges Licht für weitere 10 Fuß." }
+    ],
+    "aktionen": [
+      { "name": "Brennender Hammer", "text": "*Nahkampfangriffswurf:* +5, Reichweite 5 ft. *Treffer:* 8 (1W10 + 3) Wuchtschaden plus 3 (1W6) Feuerschaden.",
+        "angriff": { "art": "nah", "bonus": 5, "reichweite": 5, "schaden": "8 (1W10 + 3) Wucht + 3 (1W6) Feuer" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "brass-dragon-wyrmling", "name": "Messingdrachen-Nestling", "en": "Brass Dragon Wyrmling",
+    "typ": "drache", "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Drache (metallisch)", "gesinnung": "chaotisch gut",
+    "rk": 15, "rkText": "", "tp": 22, "tpFormel": "4W8 + 4", "bewegung": "30 ft, Graben 15 ft, Fliegen 60 ft", "initiative": 2,
+    "attribute": { "st": 15, "ge": 10, "ko": 13, "in": 10, "we": 11, "ch": 13 },
+    "rettungswuerfe": ["ge", "we"], "fertigkeiten": { "wahrnehmung": 2, "heimlichkeit": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "Feuer", "zustandsimmunitaeten": "",
+    "sinne": "Blindsicht 10 ft, Dunkelsicht 60 ft", "sprachen": "Drakonisch", "hg": "1",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Zerfleischen", "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. *Treffer:* 7 (1W10 + 2) Hiebschaden.",
+        "angriff": { "art": "nah", "bonus": 4, "reichweite": 5, "schaden": "7 (1W10 + 2) Hieb" } },
+      { "name": "Feueratem (Aufladung 5–6)", "text": "*Geschicklichkeitsrettungswurf:* SG 11, jede Kreatur in einer Linie von 20 Fuß Länge und 5 Fuß Breite. *Fehlschlag:* 14 (4W6) Feuerschaden. *Erfolg:* halber Schaden." },
+      { "name": "Schlafatem", "text": "*Konstitutionsrettungswurf:* SG 11, jede Kreatur in einem 15-Fuß-Kegel. *Fehlschlag:* Das Ziel ist *Kampfunfähig* bis zum Ende seines nächsten Zuges und wiederholt dann den Rettungswurf. *Zweiter Fehlschlag:* Das Ziel ist 1 Minute lang *Bewusstlos*. Der Effekt endet für das Ziel, wenn es Schaden erleidet oder eine Kreatur innerhalb von 5 Fuß um das Ziel eine Aktion aufwendet, um es zu wecken." }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "chimera", "name": "Chimäre", "en": "Chimera",
+    "typ": "monstrositaet", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Monstrosität", "gesinnung": "chaotisch böse",
+    "rk": 14, "rkText": "", "tp": 114, "tpFormel": "12W10 + 48", "bewegung": "30 ft, Fliegen 60 ft", "initiative": 0,
+    "attribute": { "st": 19, "ge": 11, "ko": 19, "in": 3, "we": 14, "ch": 10 },
+    "rettungswuerfe": [], "fertigkeiten": { "wahrnehmung": 2 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "versteht Drakonisch, kann aber nicht sprechen", "hg": "6",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Die Chimäre führt je einen Angriff mit Rammen, Biss und Klaue aus. Sie kann den Klauenangriff durch Feueratem ersetzen, sofern dieser verfügbar ist." },
+      { "name": "Biss", "text": "*Nahkampfangriffswurf:* +7, Reichweite 5 ft. *Treffer:* 11 (2W6 + 4) Stichschaden, oder 18 (4W6 + 4) Stichschaden, wenn die Chimäre den Angriffswurf mit Vorteil ausführte.",
+        "angriff": { "art": "nah", "bonus": 7, "reichweite": 5, "schaden": "11 (2W6 + 4) Stich, 18 (4W6 + 4) Stich bei Vorteil" } },
+      { "name": "Klaue", "text": "*Nahkampfangriffswurf:* +7, Reichweite 5 ft. *Treffer:* 7 (1W6 + 4) Hiebschaden.",
+        "angriff": { "art": "nah", "bonus": 7, "reichweite": 5, "schaden": "7 (1W6 + 4) Hieb" } },
+      { "name": "Rammen", "text": "*Nahkampfangriffswurf:* +7, Reichweite 5 ft. *Treffer:* 10 (1W12 + 4) Wuchtschaden. Ist das Ziel eine mittelgroße oder kleinere Kreatur, hat es den Zustand *Liegend*.",
+        "angriff": { "art": "nah", "bonus": 7, "reichweite": 5, "schaden": "10 (1W12 + 4) Wucht" } },
+      { "name": "Feueratem (Aufladung 5–6)", "text": "*Geschicklichkeitsrettungswurf:* SG 15, jede Kreatur in einem 15-Fuß-Kegel. *Fehlschlag:* 31 (7W8) Feuerschaden. *Erfolg:* halber Schaden." }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "copper-dragon-wyrmling", "name": "Kupferdrachen-Nestling", "en": "Copper Dragon Wyrmling",
+    "typ": "drache", "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Drache (metallisch)", "gesinnung": "chaotisch gut",
+    "rk": 16, "rkText": "", "tp": 22, "tpFormel": "4W8 + 4", "bewegung": "30 ft, Klettern 30 ft, Fliegen 60 ft", "initiative": 3,
+    "attribute": { "st": 15, "ge": 12, "ko": 13, "in": 14, "we": 11, "ch": 13 },
+    "rettungswuerfe": ["ge", "we"], "fertigkeiten": { "wahrnehmung": 2, "heimlichkeit": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "Säure", "zustandsimmunitaeten": "",
+    "sinne": "Blindsicht 10 ft, Dunkelsicht 60 ft", "sprachen": "Drakonisch", "hg": "1",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Zerfleischen", "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. *Treffer:* 7 (1W10 + 2) Hiebschaden.",
+        "angriff": { "art": "nah", "bonus": 4, "reichweite": 5, "schaden": "7 (1W10 + 2) Hieb" } },
+      { "name": "Säureatem (Aufladung 5–6)", "text": "*Geschicklichkeitsrettungswurf:* SG 11, jede Kreatur in einer Linie von 20 Fuß Länge und 5 Fuß Breite. *Fehlschlag:* 18 (4W8) Säureschaden. *Erfolg:* halber Schaden." },
+      { "name": "Verlangsamender Atem", "text": "*Konstitutionsrettungswurf:* SG 11, jede Kreatur in einem 15-Fuß-Kegel. *Fehlschlag:* Das Ziel kann keine Reaktionen ausführen, seine Bewegungsrate ist halbiert, und es kann in seinem Zug entweder eine Aktion oder eine Bonusaktion einsetzen, aber nicht beides. Der Effekt hält bis zum Ende seines nächsten Zuges an." }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "dust-mephit", "name": "Staubmephit", "en": "Dust Mephit",
+    "typ": "elementar", "groessen": ["klein"],
+    "groesse": "Klein", "kreaturtyp": "Elementar", "gesinnung": "neutral böse",
+    "rk": 12, "rkText": "", "tp": 17, "tpFormel": "5W6", "bewegung": "30 ft, Fliegen 30 ft", "initiative": 2,
+    "attribute": { "st": 5, "ge": 14, "ko": 10, "in": 9, "we": 11, "ch": 10 },
+    "rettungswuerfe": [], "fertigkeiten": { "wahrnehmung": 1, "heimlichkeit": 1 },
+    "anfaelligkeiten": "Feuer", "resistenzen": "", "immunitaeten": "Gift", "zustandsimmunitaeten": "Erschöpfung, vergiftet",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "Urtümlich (Aquan, Terran)", "hg": "1/2",
+    "merkmale": [
+      { "name": "Todesexplosion", "text": "Der Mephit explodiert, wenn er stirbt. *Geschicklichkeitsrettungswurf:* SG 10, jede Kreatur in einer 5-Fuß-Ausstrahlung, die vom Mephit ausgeht. *Fehlschlag:* 5 (2W4) Wuchtschaden. *Erfolg:* halber Schaden." }
+    ],
+    "aktionen": [
+      { "name": "Klaue", "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. *Treffer:* 4 (1W4 + 2) Hiebschaden.",
+        "angriff": { "art": "nah", "bonus": 4, "reichweite": 5, "schaden": "4 (1W4 + 2) Hieb" } },
+      { "name": "Blendender Atem (Aufladung 6)", "text": "*Geschicklichkeitsrettungswurf:* SG 10, jede Kreatur in einem 15-Fuß-Kegel. *Fehlschlag:* Das Ziel ist *Blind* bis zum Ende des nächsten Zuges des Mephits." },
+      { "name": "Schlaf (1/Tag)", "text": "Der Mephit wirkt den Zauber *Schlaf*, ohne Zauberkomponenten zu benötigen, und nutzt Charisma als Zauberattribut (Zauberrettungswurf-SG 10)." }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "fire-giant", "name": "Feuerriese", "en": "Fire Giant",
+    "typ": "riese", "groessen": ["riesig"],
+    "groesse": "Riesig", "kreaturtyp": "Riese", "gesinnung": "rechtschaffen böse",
+    "rk": 18, "rkText": "", "tp": 162, "tpFormel": "13W12 + 78", "bewegung": "30 ft", "initiative": 3,
+    "attribute": { "st": 25, "ge": 9, "ko": 23, "in": 10, "we": 14, "ch": 13 },
+    "rettungswuerfe": ["ge", "ko", "ch"], "fertigkeiten": { "athletik": 1, "wahrnehmung": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "Feuer", "zustandsimmunitaeten": "",
+    "sinne": "", "sprachen": "Riesisch", "hg": "9",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Riese führt zwei Angriffe aus, wobei er Flammenschwert und Hammerwurf beliebig kombinieren kann." },
+      { "name": "Flammenschwert", "text": "*Nahkampfangriffswurf:* +11, Reichweite 10 ft. *Treffer:* 21 (4W6 + 7) Hiebschaden plus 10 (3W6) Feuerschaden.",
+        "angriff": { "art": "nah", "bonus": 11, "reichweite": 10, "schaden": "21 (4W6 + 7) Hieb + 10 (3W6) Feuer" } },
+      { "name": "Hammerwurf", "text": "*Fernkampfangriffswurf:* +11, Reichweite 60/240 ft. *Treffer:* 23 (3W10 + 7) Wuchtschaden plus 4 (1W8) Feuerschaden. Das Ziel wird bis zu 15 Fuß geradlinig vom Riesen weggestoßen und hat bis zum Ende seines nächsten Zuges Nachteil auf den nächsten Angriffswurf, den es ausführt.",
+        "angriff": { "art": "fern", "bonus": 11, "fern": 60, "fernMax": 240, "schaden": "23 (3W10 + 7) Wucht + 4 (1W8) Feuer" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "ghoul", "name": "Ghul", "en": "Ghoul",
+    "typ": "untoter", "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Untoter", "gesinnung": "chaotisch böse",
+    "rk": 12, "rkText": "", "tp": 22, "tpFormel": "5W8", "bewegung": "30 ft", "initiative": 2,
+    "attribute": { "st": 13, "ge": 15, "ko": 10, "in": 7, "we": 10, "ch": 6 },
+    "rettungswuerfe": [], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "Gift", "zustandsimmunitaeten": "bezaubert, Erschöpfung, vergiftet",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "Gemeinsprache", "hg": "1",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Ghul führt zwei Bissangriffe aus." },
+      { "name": "Biss", "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. *Treffer:* 5 (1W6 + 2) Stichschaden plus 3 (1W6) nekrotischer Schaden.",
+        "angriff": { "art": "nah", "bonus": 4, "reichweite": 5, "schaden": "5 (1W6 + 2) Stich + 3 (1W6) nekrotisch" } },
+      { "name": "Klaue", "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. *Treffer:* 4 (1W4 + 2) Hiebschaden. Ist das Ziel eine Kreatur, die weder Untoter noch Elf ist, wirkt zusätzlich folgender Effekt. *Konstitutionsrettungswurf:* SG 10. *Fehlschlag:* Das Ziel ist *Gelähmt* bis zum Ende seines nächsten Zuges.",
+        "angriff": { "art": "nah", "bonus": 4, "reichweite": 5, "schaden": "4 (1W4 + 2) Hieb" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "goblin-warrior", "name": "Goblin-Krieger", "en": "Goblin Warrior",
+    "typ": "feenwesen", "groessen": ["klein"],
+    "groesse": "Klein", "kreaturtyp": "Feenwesen (Goblinoid)", "gesinnung": "chaotisch neutral",
+    "rk": 15, "rkText": "", "tp": 10, "tpFormel": "3W6", "bewegung": "30 ft", "initiative": 2,
+    "attribute": { "st": 8, "ge": 15, "ko": 10, "in": 10, "we": 8, "ch": 8 },
+    "rettungswuerfe": [], "fertigkeiten": { "heimlichkeit": 2 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "Gemeinsprache, Goblinisch", "hg": "1/4",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Krummsäbel", "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. *Treffer:* 5 (1W6 + 2) Hiebschaden, dazu 2 (1W4) Hiebschaden, wenn der Angriffswurf mit Vorteil erfolgte.",
+        "angriff": { "art": "nah", "bonus": 4, "reichweite": 5, "schaden": "5 (1W6 + 2) Hieb + 2 (1W4) Hieb bei Vorteil" } },
+      { "name": "Kurzbogen", "text": "*Fernkampfangriffswurf:* +4, Reichweite 80/320 ft. *Treffer:* 5 (1W6 + 2) Stichschaden, dazu 2 (1W4) Stichschaden, wenn der Angriffswurf mit Vorteil erfolgte.",
+        "angriff": { "art": "fern", "bonus": 4, "fern": 80, "fernMax": 320, "schaden": "5 (1W6 + 2) Stich + 2 (1W4) Stich bei Vorteil" } }
+    ],
+    "bonusaktionen": [ { "name": "Flinke Flucht", "text": "Der Goblin führt die Aktion Rückzug oder Verstecken aus." } ],
+    "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "griffon", "name": "Greif", "en": "Griffon",
+    "typ": "monstrositaet", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Monstrosität", "gesinnung": "ohne Gesinnung",
+    "rk": 12, "rkText": "", "tp": 59, "tpFormel": "7W10 + 21", "bewegung": "30 ft, Fliegen 80 ft", "initiative": 2,
+    "attribute": { "st": 18, "ge": 15, "ko": 16, "in": 2, "we": 13, "ch": 8 },
+    "rettungswuerfe": [], "fertigkeiten": { "wahrnehmung": 2 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "keine", "hg": "2",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Greif führt zwei Angriffe mit Zerfleischen aus." },
+      { "name": "Zerfleischen", "text": "*Nahkampfangriffswurf:* +6, Reichweite 5 ft. *Treffer:* 8 (1W8 + 4) Stichschaden. Ist das Ziel eine mittelgroße oder kleinere Kreatur, hat es den Zustand *Gepackt* (Entkommen-SG 14), gehalten von den beiden vorderen Klauen des Greifs.",
+        "angriff": { "art": "nah", "bonus": 6, "reichweite": 5, "schaden": "8 (1W8 + 4) Stich" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  }
+]

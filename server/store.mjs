@@ -3,6 +3,8 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import YAML from 'yaml';
 import { inPapierkorb } from './arbeitsflaeche.mjs';
+import { fuerSpielerVerborgen } from '../src/sichtbarkeit.mjs';
+import { vorSpeichern, verlaufUmziehen } from './versionen.mjs';
 
 export const DATA_DIR = path.resolve(process.env.YGGDRASIL_DATA || process.env.WELTENBUCH_DATA || 'welten');
 export const TRASH = '.papierkorb';
@@ -171,8 +173,11 @@ export async function createFolder(world, pfad) {
   return rel;
 }
 
-/** Legt eine Card an oder aktualisiert sie. Ändern sich Titel oder Ordner, wird die Datei verschoben. */
-export async function saveCard(world, card) {
+/**
+ * Legt eine Card an oder aktualisiert sie. Ändern sich Titel oder Ordner, wird die Datei verschoben.
+ * Die bisherige Fassung kommt in den Versionsverlauf (P11, `versionErzwingen` beim Wiederherstellen).
+ */
+export async function saveCard(world, card, { versionErzwingen = false } = {}) {
   const root = worldDir(world);
   if (!(await exists(root))) throw new HttpError(404, 'Welt nicht gefunden');
   const meta = normalizeMeta(card.meta || {});
@@ -180,6 +185,11 @@ export async function saveCard(world, card) {
   if (!meta.titel) throw new HttpError(400, 'Titel fehlt');
   const ordner = cleanRel(card.ordner, { allowEmpty: true });
   const oldId = card.id ? cleanRel(card.id) : null;
+  // P7: Tag, an dem eine bisher verborgene Karte für Spieler sichtbar wird („Was die Gruppe weiß“)
+  if (oldId && !fuerSpielerVerborgen(meta)) {
+    const vorher = await fs.readFile(path.join(root, `${oldId}.md`), 'utf8').then((r) => parseCard(r).meta, () => null);
+    if (vorher && fuerSpielerVerborgen(vorher)) meta.freigegeben = new Date().toISOString().slice(0, 10);
+  }
 
   const base = slugify(meta.titel);
   let newId = ordner ? `${ordner}/${base}` : base;
@@ -191,10 +201,13 @@ export async function saveCard(world, card) {
     }
   }
   const target = path.join(root, `${newId}.md`);
+  const inhalt = serializeCard(meta, card.text);
+  await vorSpeichern(world, 'karte', oldId, inhalt, { erzwingen: versionErzwingen });
   await fs.mkdir(path.dirname(target), { recursive: true });
-  await fs.writeFile(target, serializeCard(meta, card.text), 'utf8');
+  await fs.writeFile(target, inhalt, 'utf8');
   if (oldId && oldId !== newId) {
     await fs.rm(path.join(root, `${oldId}.md`), { force: true });
+    await verlaufUmziehen(world, 'karte', oldId, newId);
   }
   return { id: newId, ordner, meta, text: (card.text || '').trim() };
 }
@@ -203,8 +216,8 @@ export async function saveCard(world, card) {
 
 export const DOK_ENDUNG = '.wb.json';
 
-/** Legt ein Werkzeug-Dokument an oder aktualisiert es (Datei <titel>.wb.json). */
-export async function saveDokument(world, dok) {
+/** Legt ein Werkzeug-Dokument an oder aktualisiert es (Datei <titel>.wb.json); vorige Fassung → Versionsverlauf. */
+export async function saveDokument(world, dok, { versionErzwingen = false } = {}) {
   const root = worldDir(world);
   if (!(await exists(root))) throw new HttpError(404, 'Welt nicht gefunden');
   const titel = String(dok.titel || '').trim();
@@ -224,10 +237,14 @@ export async function saveDokument(world, dok) {
   const target = path.join(root, newId + DOK_ENDUNG);
   await fs.mkdir(path.dirname(target), { recursive: true });
   const merker = { ...(dok.angeheftet ? { angeheftet: true } : {}), ...(dok.verborgen ? { verborgen: true } : {}) };
-  await fs.writeFile(target, JSON.stringify({ art: dok.art, titel, ...merker, daten: dok.daten ?? {} }, null, 1), 'utf8');
+  const inhalt = JSON.stringify({ art: dok.art, titel, ...merker, daten: dok.daten ?? {} }, null, 1);
+  await vorSpeichern(world, 'dokument', oldId, inhalt, { erzwingen: versionErzwingen });
+  await fs.writeFile(target, inhalt, 'utf8');
   if (oldId && oldId !== newId) {
     await fs.rm(path.join(root, oldId + DOK_ENDUNG), { force: true });
+    await verlaufUmziehen(world, 'dokument', oldId, newId);
     await tischUmziehen(world, (id) => (id === oldId ? newId : id));
+    await zieleUmziehen(world, (id) => (id === oldId ? newId : id));
   }
   return { id: newId, ordner, art: dok.art, titel, ...merker, daten: dok.daten ?? {} };
 }
@@ -457,6 +474,30 @@ export async function tischSchreiben(world, gezeigt) {
   if (t.gezeigt && !(await exists(path.join(root, t.gezeigt + DOK_ENDUNG)))) throw new HttpError(404, 'Dokument nicht gefunden');
   await fs.writeFile(path.join(root, TISCH), JSON.stringify(t) + '\n', 'utf8');
   return t;
+}
+
+/** Nach Umbenennen/Verschieben: `ziel` verschachtelter Karten (N6, Pins/Zonen/Regionen) nachziehen. */
+export async function zieleUmziehen(world, wechsel) {
+  const root = worldDir(world);
+  const { dokumente } = await loadWorld(world);
+  for (const d of dokumente) {
+    if (d.art !== 'bildkarte' && d.art !== 'kartenmaler') continue;
+    let geaendert = false;
+    const daten = { ...d.daten };
+    for (const k of ['pins', 'zonen', 'regionen']) {
+      if (!Array.isArray(daten[k])) continue;
+      daten[k] = daten[k].map((m) => {
+        const neu = m && typeof m.ziel === 'string' ? wechsel(m.ziel) : undefined;
+        if (neu === undefined || neu === m.ziel) return m;
+        geaendert = true;
+        return { ...m, ziel: neu };
+      });
+    }
+    if (!geaendert) continue;
+    const datei = path.join(root, d.id + DOK_ENDUNG);
+    const j = JSON.parse(await fs.readFile(datei, 'utf8'));
+    await fs.writeFile(datei, JSON.stringify({ ...j, daten }, null, 1), 'utf8');
+  }
 }
 
 /** Nach Umbenennen/Verschieben eines Dokuments oder Ordners: gezeigte ID nachziehen. */

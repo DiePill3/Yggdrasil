@@ -1,8 +1,9 @@
 // „Den Spielern zeigen“ in der Kopfzeile von Bildkarte und Kartenmaler (N3.a).
-// Schreibt die Dok-ID in <Welt>/.tisch.json; der Spieltisch fragt sie alle paar Sekunden ab.
+// Schreibt die Dok-ID in <Welt>/.tisch.json; der Spieltisch erfährt es über den Live-Abgleich (P1).
 import { useEffect, useState } from 'react';
 import type { Dokument } from '../types';
 import { api } from '../api';
+import { useLive } from '../live';
 import { spielHref } from '../spiel';
 import '../styles/zeigen.css';
 
@@ -22,6 +23,9 @@ export default function ZeigenKnopf({ welt, dokument, onFehler }: { welt: string
       aus = true;
     };
   }, [welt, dokument.id]);
+
+  // Live-Abgleich (P1): zeigt ein anderer Tab der Spielleitung etwas anderes, springt der Knopf mit
+  useLive(welt, (e) => e.art === 'tisch' && e.gezeigt !== undefined && setGezeigt(e.gezeigt));
 
   const aktiv = gezeigt === dokument.id;
 

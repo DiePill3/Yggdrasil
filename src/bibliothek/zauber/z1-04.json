@@ -1,0 +1,116 @@
+[
+  {
+    "id": "black-tentacles", "name": "Schwarze Tentakel", "en": "Black Tentacles",
+    "grad": 4, "schule": "beschwoerung", "klassen": ["magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 90 },
+    "flaeche": { "form": "wuerfel", "groesse": 20, "ursprung": "punkt" },
+    "zielArt": "punkt", "rettungswurf": "st",
+    "schaden": [{ "wuerfel": "3W6", "art": "wucht" }],
+    "konzentration": true, "dauer": "bis zu 1 Minute",
+    "komponenten": { "v": true, "g": true, "m": "ein Tentakel" },
+    "text": "Sich windende, ebenholzschwarze Tentakel füllen ein Quadrat von 20 Fuß Seitenlänge auf einem Boden, den du in Reichweite sehen kannst. Für die Wirkungsdauer verwandeln diese Tentakel den Boden in diesem Bereich in schwieriges Gelände.\n\nJede Kreatur in diesem Bereich legt einen Stärkerettungswurf ab. Bei einem Fehlschlag erleidet sie 3W6 Wuchtschaden und hat bis zum Ende des Zaubers den Zustand *Festgesetzt*. Eine Kreatur legt diesen Rettungswurf auch ab, wenn sie den Bereich betritt oder ihren Zug darin beendet, aber nur einmal pro Zug.\n\nEine festgesetzte Kreatur kann eine Aktion nutzen, um einen Stärkewurf (Athletik) gegen deinen Zauberrettungswurf-SG abzulegen; bei einem Erfolg endet der Zustand bei ihr."
+  },
+  {
+    "id": "blade-barrier", "name": "Klingenbarriere", "en": "Blade Barrier",
+    "grad": 6, "schule": "hervorrufung", "klassen": ["kleriker"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 90 },
+    "zielArt": "punkt", "rettungswurf": "ge",
+    "schaden": [{ "wuerfel": "6W10", "art": "energie" }],
+    "konzentration": true, "dauer": "bis zu 10 Minuten",
+    "komponenten": { "v": true, "g": true },
+    "text": "Du erschaffst eine Wand aus wirbelnden Klingen aus magischer Energie. Die Wand erscheint in Reichweite und besteht für die Wirkungsdauer. Du formst entweder eine gerade Wand von bis zu 100 Fuß Länge, 20 Fuß Höhe und 5 Fuß Dicke oder eine ringförmige Wand von bis zu 60 Fuß Durchmesser, 20 Fuß Höhe und 5 Fuß Dicke. Die Wand bietet Dreiviertel-Deckung, und ihr Raum ist schwieriges Gelände.\n\nJede Kreatur im Raum der Wand legt einen Geschicklichkeitsrettungswurf ab und erleidet bei einem Fehlschlag 6W10 Energieschaden, bei einem Erfolg die Hälfte. Eine Kreatur legt diesen Wurf auch ab, wenn sie den Raum der Wand betritt oder ihren Zug darin beendet, aber nur einmal pro Zug."
+  },
+  {
+    "id": "bless", "name": "Segnen", "en": "Bless",
+    "grad": 1, "schule": "verzauberung", "klassen": ["kleriker", "paladin"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 30 },
+    "ziele": 3, "zielArt": "kreatur",
+    "skalierung": { "art": "grad", "ziele": 1, "text": "Du kannst je Grad des Zauberplatzes über 1 eine weitere Kreatur als Ziel wählen." },
+    "konzentration": true, "dauer": "bis zu 1 Minute",
+    "komponenten": { "v": true, "g": true, "m": "ein heiliges Symbol im Wert von mindestens 5 GM", "kosten": 5 },
+    "text": "Du segnest bis zu drei Kreaturen in Reichweite. Immer wenn ein Ziel vor dem Ende des Zaubers einen Angriffswurf oder Rettungswurf ablegt, addiert es 1W4 zum Wurf.\n\n**Mit einem höheren Zauberplatz:** Du kannst je Grad des Zauberplatzes über 1 eine weitere Kreatur als Ziel wählen."
+  },
+  {
+    "id": "blight", "name": "Verdorren", "en": "Blight",
+    "grad": 4, "schule": "nekromantie", "klassen": ["druide", "zauberer", "hexenmeister", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 30 },
+    "ziele": 1, "zielArt": "kreatur-oder-gegenstand", "rettungswurf": "ko",
+    "schaden": [{ "wuerfel": "8W8", "art": "nekrotisch" }],
+    "skalierung": { "art": "grad", "wuerfel": "1W8", "text": "Der Schaden steigt um 1W8 je Grad des Zauberplatzes über 4." },
+    "konzentration": false, "dauer": "Sofort",
+    "komponenten": { "v": true, "g": true },
+    "text": "Eine Kreatur in Reichweite, die du sehen kannst, legt einen Konstitutionsrettungswurf ab und erleidet bei einem Fehlschlag 8W8 nekrotischen Schaden, bei einem Erfolg die Hälfte. Eine Pflanzenkreatur besteht den Wurf automatisch nicht.\n\nAlternativ kannst du eine nichtmagische Pflanze als Ziel wählen, die keine Kreatur ist, etwa einen Baum oder Strauch. Sie legt keinen Rettungswurf ab, sondern verdorrt und stirbt einfach.\n\n**Mit einem höheren Zauberplatz:** Der Schaden steigt um 1W8 je Grad des Zauberplatzes über 4."
+  },
+  {
+    "id": "blindness-deafness", "name": "Blindheit/Taubheit", "en": "Blindness/Deafness",
+    "grad": 2, "schule": "verwandlung", "klassen": ["barde", "kleriker", "zauberer", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 120 },
+    "ziele": 1, "zielArt": "kreatur", "rettungswurf": "ko",
+    "skalierung": { "art": "grad", "ziele": 1, "text": "Du kannst je Grad des Zauberplatzes über 2 eine weitere Kreatur als Ziel wählen." },
+    "konzentration": false, "dauer": "1 Minute",
+    "komponenten": { "v": true, "g": false },
+    "text": "Eine Kreatur in Reichweite, die du sehen kannst, muss einen Konstitutionsrettungswurf bestehen, sonst hat sie für die Wirkungsdauer nach deiner Wahl den Zustand *Blind* oder *Taub*. Am Ende jedes ihrer Züge wiederholt das Ziel den Rettungswurf und beendet den Zauber bei sich bei einem Erfolg.\n\n**Mit einem höheren Zauberplatz:** Du kannst je Grad des Zauberplatzes über 2 eine weitere Kreatur als Ziel wählen."
+  },
+  {
+    "id": "blink", "name": "Blinzeln", "en": "Blink",
+    "grad": 3, "schule": "verwandlung", "klassen": ["zauberer", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "selbst" },
+    "zielArt": "selbst",
+    "konzentration": false, "dauer": "1 Minute",
+    "komponenten": { "v": true, "g": true },
+    "text": "Würfle am Ende jedes deiner Züge für die Wirkungsdauer mit 1W6. Bei einem Ergebnis von 4–6 verschwindest du von deiner aktuellen Existenzebene und erscheinst auf der Ätherebene (befindest du dich bereits auf dieser Ebene, endet der Zauber sofort). Auf der Ätherebene kannst du die Ebene wahrnehmen, die du verlassen hast; sie erscheint in Grautönen, und du siehst dort nichts, was weiter als 60 Fuß entfernt ist. Du kannst nur andere Kreaturen auf der Ätherebene beeinflussen und nur von ihnen beeinflusst werden, und Kreaturen auf der anderen Ebene können dich nicht wahrnehmen, es sei denn, sie haben eine besondere Fähigkeit, Dinge auf der Ätherebene wahrzunehmen.\n\nDu kehrst zu Beginn deines nächsten Zuges und, falls du dich dann auf der Ätherebene befindest, beim Ende des Zaubers auf die andere Ebene zurück. Du erscheinst in einem freien Feld deiner Wahl, das du sehen kannst und das höchstens 10 Fuß von dem Feld entfernt ist, das du verlassen hast. Ist in dieser Entfernung kein freies Feld verfügbar, erscheinst du im nächsten freien Feld."
+  },
+  {
+    "id": "blur", "name": "Verschwimmen", "en": "Blur",
+    "grad": 2, "schule": "illusion", "klassen": ["zauberer", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "selbst" },
+    "zielArt": "selbst",
+    "konzentration": true, "dauer": "bis zu 1 Minute",
+    "komponenten": { "v": true, "g": false },
+    "text": "Dein Körper verschwimmt. Für die Wirkungsdauer haben alle Kreaturen Nachteil auf Angriffswürfe gegen dich. Ein Angreifer ist gegen diesen Effekt immun, wenn er dich mit Blindsicht oder Wahrsicht wahrnimmt."
+  },
+  {
+    "id": "burning-hands", "name": "Brennende Hände", "en": "Burning Hands",
+    "grad": 1, "schule": "hervorrufung", "klassen": ["zauberer", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "selbst" },
+    "flaeche": { "form": "kegel", "groesse": 15, "ursprung": "selbst" },
+    "rettungswurf": "ge",
+    "schaden": [{ "wuerfel": "3W6", "art": "feuer" }],
+    "skalierung": { "art": "grad", "wuerfel": "1W6", "text": "Der Schaden steigt um 1W6 je Grad des Zauberplatzes über 1." },
+    "konzentration": false, "dauer": "Sofort",
+    "komponenten": { "v": true, "g": true },
+    "text": "Ein dünner Flammenschleier schießt aus dir hervor. Jede Kreatur in einem 15-Fuß-Kegel legt einen Geschicklichkeitsrettungswurf ab und erleidet bei einem Fehlschlag 3W6 Feuerschaden, bei einem Erfolg die Hälfte.\n\nBrennbare Gegenstände im Kegel, die niemand trägt oder hält, fangen Feuer.\n\n**Mit einem höheren Zauberplatz:** Der Schaden steigt um 1W6 je Grad des Zauberplatzes über 1."
+  },
+  {
+    "id": "call-lightning", "name": "Blitze herbeirufen", "en": "Call Lightning",
+    "grad": 3, "schule": "beschwoerung", "klassen": ["druide"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 120 },
+    "flaeche": { "form": "kugel", "groesse": 5, "ursprung": "punkt" },
+    "zielArt": "punkt", "rettungswurf": "ge",
+    "schaden": [{ "wuerfel": "3W10", "art": "blitz" }],
+    "skalierung": { "art": "grad", "wuerfel": "1W10", "text": "Der Schaden steigt um 1W10 je Grad des Zauberplatzes über 3." },
+    "konzentration": true, "dauer": "bis zu 10 Minuten",
+    "komponenten": { "v": true, "g": true },
+    "text": "An einem Punkt in Reichweite, den du über dir sehen kannst, erscheint eine Gewitterwolke. Sie hat die Form eines Zylinders von 10 Fuß Höhe und 60 Fuß Radius.\n\nBeim Wirken des Zaubers wählst du einen Punkt unter der Wolke, den du sehen kannst. Ein Blitz schießt von der Wolke auf diesen Punkt. Jede Kreatur im Umkreis von 5 Fuß um den Punkt legt einen Geschicklichkeitsrettungswurf ab und erleidet bei einem Fehlschlag 3W10 Blitzschaden, bei einem Erfolg die Hälfte.\n\nBis der Zauber endet, kannst du die Aktion „Magie“ ausführen, um auf diese Weise erneut einen Blitz herabzurufen, auf denselben oder einen anderen Punkt.\n\nBefindest du dich beim Wirken im Freien in einem Unwetter, gibt dir der Zauber die Kontrolle über dieses Unwetter, statt ein neues zu erschaffen. Unter solchen Bedingungen steigt der Schaden des Zaubers um 1W10.\n\n**Mit einem höheren Zauberplatz:** Der Schaden steigt um 1W10 je Grad des Zauberplatzes über 3."
+  },
+  {
+    "id": "calm-emotions", "name": "Gefühle beruhigen", "en": "Calm Emotions",
+    "grad": 2, "schule": "verzauberung", "klassen": ["barde", "kleriker"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 60 },
+    "flaeche": { "form": "kugel", "groesse": 20, "ursprung": "punkt" },
+    "zielArt": "punkt", "rettungswurf": "ch",
+    "konzentration": true, "dauer": "bis zu 1 Minute",
+    "komponenten": { "v": true, "g": true },
+    "text": "Jede Humanoide in einer Kugel mit 20 Fuß Radius um einen Punkt deiner Wahl in Reichweite muss einen Charismarettungswurf bestehen, sonst wirkt eine der folgenden Wirkungen auf sie (wähle für jede Kreatur einzeln):\n\n- Die Kreatur ist bis zum Ende des Zaubers immun gegen die Zustände *Bezaubert* und *Verängstigt*. War sie bereits bezaubert oder verängstigt, werden diese Zustände für die Wirkungsdauer unterdrückt.\n- Die Kreatur wird gleichgültig gegenüber Kreaturen deiner Wahl, denen gegenüber sie feindselig ist. Diese Gleichgültigkeit endet, wenn das Ziel Schaden erleidet oder miterlebt, wie seine Verbündeten Schaden erleiden. Endet der Zauber, kehrt die Einstellung der Kreatur zur Normalität zurück."
+  }
+]

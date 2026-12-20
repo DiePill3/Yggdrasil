@@ -93,3 +93,5 @@
   .wk-bild { width: 100%; }
   .wk-zeile.wk-zwei { grid-template-columns: 1fr; }
 }
+/* Quellenangabe für Inhalte aus der Bibliothek (SRD 5.2.1, CC BY 4.0) */
+.wk-quelle { margin-top: 48px; padding-top: 10px; border-top: 1px solid var(--rand, #ddd); color: var(--leise, #777); font-size: 0.75em; line-height: 1.4; }

@@ -20,6 +20,7 @@ Dann im Browser <http://localhost:5178> öffnen. Der Server lauscht standardmä�
 | `npm run build` | Typprüfung und Build nach `dist/` |
 | `npm start` | Für den Alltag: liefert den fertigen Build aus `dist/` aus (vorher einmal `npm run build`) |
 | `npm run import -- <datei.md> <Welt> [--ersetzen]` | Markdown-Import, siehe unten |
+| `npm run import:obsidian -- <Vault-Ordner> <Welt> [--ersetzen]` | Obsidian-Import, siehe unten |
 | `npm run passwort -- <Passwort>` | Zugangspasswort setzen, siehe [Auf Server/NAS betreiben](#auf-servernas-betreiben) |
 
 Umgebungsvariablen:
@@ -81,20 +82,46 @@ für alle gemeinsam. Für Uploads (Video/Ton bis 200 MB) muss der Proxy entsprec
 
 **Spieler einladen.** „🎲 Spieler“ in der Kopfzeile legt Spieler an. Jeder bekommt einen eigenen Einladungslink
 (`#/spiel/<Welt>?s=<Schlüssel>`); wer ihn öffnet, ist als dieser Spieler angemeldet (Cookie wie oben, 30 Tage) und
-landet am **Spieltisch** der Welt – kein Passwort nötig. Spieler können nur lesen und sehen nur ihre Welt, ohne
+landet am **Spieltisch** der Welt – kein Passwort nötig. Spieler können nur lesen (außer ihrem eigenen Charakterbogen) und sehen nur ihre Welt, ohne
 verborgene Karten, GM-Abschnitte, verborgene Dokumente und Bilder, die nichts Sichtbares benutzt (dieselben Regeln wie
-im Wiki, nur vom Server erzwungen). Im Dialog lässt sich jedem Spieler sein Charakter zuordnen („Mein Charakter“ am
-Spieltisch); „↻“ erzeugt einen neuen Link und meldet den Spieler ab, „✕“ entfernt ihn. „Spieltisch-Vorschau“ zeigt der
+im Wiki, nur vom Server erzwungen). Im Dialog lässt sich jedem Spieler sein Charakter zuordnen – eine Karte („Mein Charakter“
+am Spieltisch) oder ein 5e-Charakterbogen („🧙 Mein Bogen“, den der Spieler selbst pflegt; Titel und Verknüpfung bleiben
+bei der Spielleitung). Bei einer Karte gilt der Bogen, dessen Feld „Karte“ auf sie zeigt. Karten mit der Eigenschaft
+„Besitzer“ = eigener Charakter (z. B. nach der Vorlage „Gegenstand“) erscheinen dort als „Gegenstände im Besitz“. „↻“ erzeugt einen neuen Link und meldet den Spieler ab, „✕“ entfernt ihn. „Spieltisch-Vorschau“ zeigt der
 Spielleitung, was Spieler sehen. Ohne Passwort ist jeder, der keinen Einladungslink geöffnet hat, Spielleitung –
 Einladungen sind also erst mit Passwort im Netz sinnvoll.
 
-**Karte zeigen.** „📣 Den Spielern zeigen“ in der Kopfzeile von Bildkarte und Kartenmaler legt die Karte auf den
+**Karte zeigen.** „📣 Den Spielern zeigen“ in der Kopfzeile von Bildkarte, Kartenmaler und Gefechtskarte legt die Karte auf den
 Spieltisch (immer nur eine; ein zweiter Klick nimmt sie wieder weg). Der Spieltisch fragt alle drei Sekunden nach, springt
 bei einer neu gezeigten Karte von selbst dorthin und zeigt Änderungen nach wenigen Sekunden. Spieler sehen die Karte
 schreibgeschützt, zoombar (Mausrad, Zwei-Finger-Geste, Knöpfe) und verschiebbar; Namen verborgener Karten stehen dort
 als „…“. Ist die Karte vor dem Wiki verborgen, sehen Spieler sie nicht (⚠️ am Knopf).
 Ebenen (🔓/🔒) und einzelne Einträge („🔒 Nur für die Spielleitung“) lassen sich als „nur DM“ markieren: Spieler, Wiki
 und Export sehen sie nicht, im Werkzeug erscheinen sie halb durchsichtig. Der PNG-Export des Kartenmalers enthält sie.
+
+**Sicht der Spielfiguren.** Auf der Gefechtskarte setzt die Spielleitung Figuren (Palette „Figuren & Licht“) und ordnet sie
+einem Spieler und optional einem 5e-Bogen zu (Dunkelsicht und getragenes Licht kommen aus dem Bogen – „Dunkelsicht 60 ft“
+oder das Volk, „Licht: Fackel“ in Merkmalen/Notizen – oder werden an der Figur eingestellt). Dazu Lichtquellen (Kerze 5/10 ft,
+Fackel 20/40 ft, Laterne 30/60 ft, Zauber „Licht“ 20/40 ft, an/aus) und unter „👁 Sicht“ die Grundhelligkeit. Ist die Sicht an,
+sehen Spieler am Spieltisch nur, was ihre Figur sieht; Wände und geschlossene Türen versperren die Sicht (Doppelklick auf eine
+Tür öffnet/schließt sie), Unbekanntes ist schwarz, schon Erkundetes grau – dort erscheinen keine Figuren und Gegner. Spieler
+ziehen ihre eigene Figur selbst. „Ansicht wie“ zeigt der Spielleitung die Karte mit den Augen einer Figur.
+**Hinweis:** Verdeckt wird vorerst nur im Browser. Wer die Entwicklerwerkzeuge des Browsers öffnet, sieht die ganze Karte
+mit allen Figuren und Gegnern.
+
+**Würfeln.** Der 🎲-Knopf unten rechts (am Spieltisch und auf der Arbeitsfläche) öffnet die Würfelleiste: Knöpfe für
+w4 bis w100, ein Feld für Ausdrücke wie `1w20+5`, `2W6+3`, `d8` oder `1w20+2 vorteil` und eine Wahl Nachteil/Normal/Vorteil
+für W20-Würfe. Im 5e-Charakterbogen würfelt ein Klick auf Attributsmodifikator, Rettungswurf, Fertigkeit, Initiative,
+Angriffsbonus oder Schaden mit dem passenden Modifikator (Umschalt = Vorteil, Strg = Nachteil). Alle Würfe landen in
+einem gemeinsamen Protokoll, das alle am Tisch sehen; die Spielleitung kann verdeckt würfeln und das Protokoll leeren.
+Das Protokoll lebt nur, solange der Server läuft.
+
+**Musik.** Der 🎵-Knopf neben dem 🎲 öffnet die Musik. Die Spielleitung lädt eigene Tondateien hoch (MP3, OGG, WAV, M4A,
+bis 100 MB je Datei), stellt Wiedergabelisten zusammen und spielt sie für alle ab – mit Pause, Weiter, Zurück,
+Wiederholen (Liste oder Titel), Zufall, Überblenden und einer Lautstärke für alle. Am Spieltisch läuft die Musik mit,
+auch wer später dazukommt, steigt an der laufenden Stelle ein. Weil Browser Ton erst nach einem Klick erlauben, erscheint
+bei Bedarf „🔈 Ton an“. Jeder stellt seine eigene Lautstärke ein oder schaltet stumm; das merkt sich der Browser.
+Weitergeschaltet wird vom Browser der Spielleitung – bleibt ihr Tab offen, läuft die Liste durch.
 
 ## Funktionen
 
@@ -137,7 +164,8 @@ Neue Werkzeug-Dokumente über „Neue Karte“ → „Werkzeuge“.
 | 📌 Notizen | schnelle Notizzettel als Raster oder Liste, Farben, Anheften, Suche, `[[Links]]` |
 | 🧙 5e Charakterbogen | Attribute, Rettungswürfe, Fertigkeiten, Kampfwerte, Angriffe, Zauber, Ausrüstung, mit automatisch berechneten Werten |
 | 🐉 5e Wertblock | Monster-Wertblock mit Ansicht und Bearbeiten |
-| 🖌️ Kartenmaler | 2D-Gelände malen (11 Geländearten), Flüsse, Wege, Pins, Regionen, Beschriftungen, Ebenen, Maßstab, Größenvorgaben, Export als PNG |
+| 🖌️ Kartenmaler | 2D-Gelände malen (11 Geländearten) im Stil einer handgezeichneten Fantasy-Landkarte, Flüsse, Wege, Orte mit Grafiken (Stadt, Dorf, Festung, Dungeon, Hafen, Tempel, Turm, Ruine, Höhle), Regionen, Beschriftungen, Ebenen, Maßstab, Größenvorgaben, 3D-Ansicht, Export als PNG |
+| ⚔️ Gefechtskarte | Kampfkarte auf Hexfeldern (1 Feld = 5 ft) mit handgezeichneten Stempeln: Wände, Türen, Tische, Stühle, Kisten, Fässer, Gegner-Marker, Blut; eigene Stempel hochladen, Einrasten, Drehen in 60°-Schritten, Skalieren, Entfernungen in ft messen, Ebenen „nur DM“, Export als PNG, am Spieltisch zeigen; Spielfiguren mit Sicht (Licht, Dunkelsicht, Wände, Türen) – siehe „Sicht der Spielfiguren“ |
 
 Dazu der **Welt-Graph** (Knopf in der Kopfzeile): alle Karten als Netz, Kanten aus `[[Links]]`, Verweis-Eigenschaften und
 Beziehungsbäumen, mit Filtern, Suche und Fokus auf Nachbarn.
@@ -172,6 +200,7 @@ Die Kürzel wirken nicht, während in ein Eingabefeld getippt wird.
 | Bildkarte | `V` Auswahl · `H` Hand · `P` Pin · `Z` Zone · `Enter` schließt die Zone |
 | Leinwand | `V` Auswahl · `H` Hand (oder Leertaste halten) · `P` Stift · `N` Notizzettel · `T` Text · `R` Rechteck · `O` Ellipse · `D` Raute · `A` Pfeil · `F` Rahmen · `I` Bild · `K` Karten-Kachel · `Enter` bearbeiten · Pfeiltasten verschieben (mit Umschalt weiter) · `Strg+Z`/`Strg+Y` Rückgängig/Wiederholen · `Strg+D` Duplizieren · `Strg+A` alles wählen · `Strg+C`/`Strg+X` Kopieren/Ausschneiden |
 | Kartenmaler | `V` Auswahl · `H` Hand · `B` Pinsel · `E` Radierer · `G` Füllen · `F` Fluss · `W` Weg · `P` Pin · `R` Region · `T` Beschriftung · `[`/`]` Pinselgröße · `Enter` schließt die Region · `Strg+Z`/`Strg+Y` Rückgängig/Wiederholen |
+| Gefechtskarte | `V` Auswahl · `H` Hand · `M` Messen · `R`/`Umschalt+R` drehen (60°) · `+`/`−` Größe · `Alt` gedrückt = ohne Einrasten · `Strg+D` Kopie · `Entf` löschen · `Esc` Setzen beenden · `Strg+Z`/`Strg+Y` Rückgängig/Wiederholen |
 | Notizen | `Strg+Enter` fügt die Notiz hinzu |
 | Welt-Graph | `Esc` hebt den Fokus auf |
 
@@ -231,7 +260,7 @@ Wird ein eingebettetes Dokument umbenannt oder verschoben (auch mit seinem Ordne
 | `.vorlagen/` | eigene Kartenvorlagen als JSON |
 | `.typen.json` | eigene Kartentypen der Welt |
 | `.spieler.json` | eingeladene Spieler: Name, Schlüssel des Einladungslinks, zugeordneter Charakter |
-| `.tisch.json` | welche Bildkarte bzw. welcher Kartenmaler gerade am Spieltisch gezeigt wird |
+| `.tisch.json` | welche Karte (Bildkarte, Kartenmaler, Gefechtskarte) gerade am Spieltisch gezeigt wird |
 
 Der Wiki-Export landet in `<Datenordner>/.export/<Welt>/`.
 
@@ -247,11 +276,30 @@ npm run import -- meine-anleitung.md MeineWelt
 
 Liest eine Karten-Anleitung im Markdown-Format (Abschnitte mit `### Name`, `- **Tags:**`, Text-Codeblock, oder Tabellen mit den Spalten Titel, Tags, Text, Verknüpfungen, Liegt in, Besitzer, Datum; Beziehungen als Tabelle Von / Beziehung / Zu). Vorhandene Karten bleiben unberührt, außer mit `--ersetzen`. Details im Kopf von `scripts/import-markdown.mjs`.
 
+### Obsidian-Ordner
+
+```powershell
+npm run import:obsidian -- C:\Pfad\zu\MeinemVault MeineWelt
+```
+
+Übernimmt einen Obsidian-Vault: jede Notiz wird eine Karte (Dateiname = Titel), Unterordner werden Ordner. `tags` und `aliases` aus dem Frontmatter werden Tags und andere Namen, weitere einfache Felder Eigenschaften. Den Kartentyp leitet das Skript aus `typ`/`type`, Tags oder dem Ordnernamen ab (etwa „Orte“ → Ort, „Personen“ → Charakter). `[[Notiz]]`, `[[Notiz|Text]]` und `[[Notiz#Abschnitt]]` zeigen danach auf die importierte Karte; eingebettete Bilder (`![[bild.png]]`, `![](pfad)`) landen in der Bilderablage der Welt, Callouts wie `> [!note]` werden Hinweiskästen. `.obsidian/` und `.trash/` werden übersprungen. Am Ende steht ein Bericht mit Karten, Bildern, übersprungenen Dateien und toten Links. Vorhandene Karten bleiben unberührt, außer mit `--ersetzen`. Zum Ausprobieren liegt ein kleiner Vault unter `scripts/beispiele/obsidian-vault/`.
+
 ## Technik
 
 - Vite + React + TypeScript im Browser, kleiner Node-Server (`server/`) für den Dateizugriff.
 - Werkzeuge, Welt-Graph und Wiki werden erst beim Öffnen nachgeladen.
 - Funktionsübersicht: [docs/BAUPLAN.md](docs/BAUPLAN.md), Entwicklungsstand: [docs/STAND.md](docs/STAND.md), offene Aufgaben: [docs/AUFGABEN.md](docs/AUFGABEN.md).
+
+## Bibliothek und Quellenangabe
+
+Die Bibliothek (📚 in der Kopfzeile, „Gegenstand aus der Bibliothek“ im 5e-Charakterbogen) enthält Gegenstände, Monster und Zauber aus dem
+System Reference Document 5.2.1 in eigener deutscher Übersetzung (Daten: `src/bibliothek/`, Begriffe: `src/bibliothek/glossar.md`).
+Für diese Inhalte gilt die Creative-Commons-Lizenz CC BY 4.0 mit folgender Quellenangabe:
+
+> This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.
+
+Wiki, Spieltisch und statischer Export zeigen diese Angabe im Fuß, sobald eine Karte aus der Bibliothek stammt.
+Die Übersetzung ist eine Bearbeitung im Sinne der Lizenz; die MIT-/Commons-Clause-Lizenz unten gilt für den Programmcode, nicht für die SRD-Inhalte.
 
 ## Lizenz
 

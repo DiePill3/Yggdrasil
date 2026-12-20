@@ -1,0 +1,194 @@
+[
+  {
+    "id": "mammoth", "name": "Mammut", "en": "Mammoth",
+    "typ": "tier", "tier": true, "groessen": ["riesig"],
+    "groesse": "Riesig", "kreaturtyp": "Tier", "gesinnung": "ohne Gesinnung",
+    "rk": 13, "rkText": "", "tp": 126, "tpFormel": "11W12 + 55", "bewegung": "50 ft", "initiative": 2,
+    "attribute": { "st": 24, "ge": 9, "ko": 21, "in": 3, "we": 11, "ch": 6 },
+    "rettungswuerfe": ["st", "ko"], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "", "sprachen": "keine", "hg": "6",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Das Mammut führt zwei Aufspießen-Angriffe aus." },
+      { "name": "Aufspießen", "text": "*Nahkampfangriffswurf:* +10, Reichweite 10 ft. *Treffer:* 18 (2W10 + 7) Stichschaden. Ist das Ziel riesig oder kleiner und hat sich das Mammut unmittelbar vor dem Treffer mindestens 20 Fuß geradlinig auf es zu bewegt, erhält das Ziel den Zustand *Liegend*.",
+        "angriff": { "art": "nah", "bonus": 10, "reichweite": 10, "schaden": "18 (2W10 + 7) Stich" } }
+    ],
+    "bonusaktionen": [
+      { "name": "Niedertrampeln", "text": "*Geschicklichkeitsrettungswurf:* SG 18, eine Kreatur mit dem Zustand *Liegend* in höchstens 5 Fuß Entfernung. *Fehlschlag:* 29 (4W10 + 7) Wuchtschaden. *Erfolg:* halber Schaden." }
+    ],
+    "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "mule", "name": "Maultier", "en": "Mule",
+    "typ": "tier", "tier": true, "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Tier", "gesinnung": "ohne Gesinnung",
+    "rk": 10, "rkText": "", "tp": 11, "tpFormel": "2W8 + 2", "bewegung": "40 ft", "initiative": 0,
+    "attribute": { "st": 14, "ge": 10, "ko": 13, "in": 2, "we": 10, "ch": 5 },
+    "rettungswuerfe": ["st"], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "", "sprachen": "keine", "hg": "1/8",
+    "merkmale": [
+      { "name": "Lasttier", "text": "Für die Tragfähigkeit zählt das Maultier als eine Größenkategorie größer." }
+    ],
+    "aktionen": [
+      { "name": "Hufe", "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. *Treffer:* 4 (1W4 + 2) Wuchtschaden.",
+        "angriff": { "art": "nah", "bonus": 4, "reichweite": 5, "schaden": "4 (1W4 + 2) Wucht" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "owl", "name": "Eule", "en": "Owl",
+    "typ": "tier", "tier": true, "groessen": ["winzig"],
+    "groesse": "Winzig", "kreaturtyp": "Tier", "gesinnung": "ohne Gesinnung",
+    "rk": 11, "rkText": "", "tp": 1, "tpFormel": "1W4 - 1", "bewegung": "5 ft, Fliegen 60 ft", "initiative": 1,
+    "attribute": { "st": 3, "ge": 13, "ko": 8, "in": 2, "we": 12, "ch": 7 },
+    "rettungswuerfe": [], "fertigkeiten": { "wahrnehmung": 2, "heimlichkeit": 2 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 120 ft", "sprachen": "keine", "hg": "0",
+    "merkmale": [
+      { "name": "Vorbeiflug", "text": "Die Eule löst keine Gelegenheitsangriffe aus, wenn sie aus der Reichweite eines Gegners fliegt." }
+    ],
+    "aktionen": [
+      { "name": "Fänge", "text": "*Nahkampfangriffswurf:* +3, Reichweite 5 ft. *Treffer:* 1 Hiebschaden.",
+        "angriff": { "art": "nah", "bonus": 3, "reichweite": 5, "schaden": "1 Hieb" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "piranha", "name": "Piranha", "en": "Piranha",
+    "typ": "tier", "tier": true, "groessen": ["winzig"],
+    "groesse": "Winzig", "kreaturtyp": "Tier", "gesinnung": "ohne Gesinnung",
+    "rk": 13, "rkText": "", "tp": 1, "tpFormel": "1W4 - 1", "bewegung": "5 ft, Schwimmen 40 ft", "initiative": 3,
+    "attribute": { "st": 2, "ge": 16, "ko": 9, "in": 1, "we": 7, "ch": 2 },
+    "rettungswuerfe": [], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "keine", "hg": "0",
+    "merkmale": [
+      { "name": "Wasseratmung", "text": "Die Piranha kann nur unter Wasser atmen." }
+    ],
+    "aktionen": [
+      { "name": "Biss", "text": "*Nahkampfangriffswurf:* +5 (mit Vorteil, wenn das Ziel nicht alle seine TP hat), Reichweite 5 ft. *Treffer:* 1 Stichschaden.",
+        "angriff": { "art": "nah", "bonus": 5, "reichweite": 5, "schaden": "1 Stich" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "polar-bear", "name": "Eisbär", "en": "Polar Bear",
+    "typ": "tier", "tier": true, "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Tier", "gesinnung": "ohne Gesinnung",
+    "rk": 12, "rkText": "", "tp": 42, "tpFormel": "5W10 + 15", "bewegung": "40 ft, Schwimmen 40 ft", "initiative": 2,
+    "attribute": { "st": 20, "ge": 14, "ko": 16, "in": 2, "we": 13, "ch": 7 },
+    "rettungswuerfe": [], "fertigkeiten": { "wahrnehmung": 2, "heimlichkeit": 1 },
+    "anfaelligkeiten": "", "resistenzen": "Kälte", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "keine", "hg": "2",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Bär führt zwei Zerfleischen-Angriffe aus." },
+      { "name": "Zerfleischen", "text": "*Nahkampfangriffswurf:* +7, Reichweite 5 ft. *Treffer:* 9 (1W8 + 5) Hiebschaden.",
+        "angriff": { "art": "nah", "bonus": 7, "reichweite": 5, "schaden": "9 (1W8 + 5) Hieb" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "pteranodon", "name": "Pteranodon", "en": "Pteranodon",
+    "typ": "tier", "tier": true, "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Tier (Dinosaurier)", "gesinnung": "ohne Gesinnung",
+    "rk": 13, "rkText": "", "tp": 13, "tpFormel": "3W8", "bewegung": "10 ft, Fliegen 60 ft", "initiative": 2,
+    "attribute": { "st": 12, "ge": 15, "ko": 10, "in": 2, "we": 9, "ch": 5 },
+    "rettungswuerfe": [], "fertigkeiten": { "wahrnehmung": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "", "sprachen": "keine", "hg": "1/4",
+    "merkmale": [
+      { "name": "Vorbeiflug", "text": "Der Pteranodon löst keinen Gelegenheitsangriff aus, wenn er aus der Reichweite eines Gegners fliegt." }
+    ],
+    "aktionen": [
+      { "name": "Biss", "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. *Treffer:* 6 (1W8 + 2) Stichschaden.",
+        "angriff": { "art": "nah", "bonus": 4, "reichweite": 5, "schaden": "6 (1W8 + 2) Stich" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "raven", "name": "Rabe", "en": "Raven",
+    "typ": "tier", "tier": true, "groessen": ["winzig"],
+    "groesse": "Winzig", "kreaturtyp": "Tier", "gesinnung": "ohne Gesinnung",
+    "rk": 12, "rkText": "", "tp": 2, "tpFormel": "1W4", "bewegung": "10 ft, Fliegen 50 ft", "initiative": 2,
+    "attribute": { "st": 2, "ge": 14, "ko": 10, "in": 5, "we": 13, "ch": 6 },
+    "rettungswuerfe": [], "fertigkeiten": { "wahrnehmung": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "", "sprachen": "keine", "hg": "0",
+    "merkmale": [
+      { "name": "Nachahmung", "text": "Der Rabe kann einfache Laute nachahmen, die er gehört hat, etwa ein Flüstern oder Zirpen. Wer sie hört, erkennt sie mit einem erfolgreichen Weisheitswurf (Motiv erkennen) gegen SG 10 als Nachahmung." }
+    ],
+    "aktionen": [
+      { "name": "Schnabel", "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. *Treffer:* 1 Stichschaden.",
+        "angriff": { "art": "nah", "bonus": 4, "reichweite": 5, "schaden": "1 Stich" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "rhinoceros", "name": "Nashorn", "en": "Rhinoceros",
+    "typ": "tier", "tier": true, "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Tier", "gesinnung": "ohne Gesinnung",
+    "rk": 13, "rkText": "", "tp": 45, "tpFormel": "6W10 + 12", "bewegung": "40 ft", "initiative": -1,
+    "attribute": { "st": 21, "ge": 8, "ko": 15, "in": 2, "we": 12, "ch": 6 },
+    "rettungswuerfe": [], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "", "sprachen": "keine", "hg": "2",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Aufspießen", "text": "*Nahkampfangriffswurf:* +7, Reichweite 5 ft. *Treffer:* 14 (2W8 + 5) Stichschaden. Ist das Ziel groß oder kleiner und hat sich das Nashorn unmittelbar vor dem Treffer mindestens 20 Fuß geradlinig auf es zu bewegt, erleidet das Ziel zusätzlich 9 (2W8) Stichschaden und erhält den Zustand *Liegend*.",
+        "angriff": { "art": "nah", "bonus": 7, "reichweite": 5, "schaden": "14 (2W8 + 5) Stich + 9 (2W8) Stich bei Ansturm" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "saber-toothed-tiger", "name": "Säbelzahntiger", "en": "Saber-Toothed Tiger",
+    "typ": "tier", "tier": true, "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Tier", "gesinnung": "ohne Gesinnung",
+    "rk": 13, "rkText": "", "tp": 52, "tpFormel": "7W10 + 14", "bewegung": "40 ft", "initiative": 3,
+    "attribute": { "st": 18, "ge": 17, "ko": 15, "in": 3, "we": 12, "ch": 8 },
+    "rettungswuerfe": ["st", "ge"], "fertigkeiten": { "wahrnehmung": 2, "heimlichkeit": 2 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "keine", "hg": "2",
+    "merkmale": [
+      { "name": "Sprung mit Anlauf", "text": "Mit 10 Fuß Anlauf kann der Tiger bis zu 25 Fuß weit springen." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Tiger führt zwei Zerfleischen-Angriffe aus." },
+      { "name": "Zerfleischen", "text": "*Nahkampfangriffswurf:* +6, Reichweite 5 ft. *Treffer:* 11 (2W6 + 4) Hiebschaden.",
+        "angriff": { "art": "nah", "bonus": 6, "reichweite": 5, "schaden": "11 (2W6 + 4) Hieb" } }
+    ],
+    "bonusaktionen": [
+      { "name": "Flinke Flucht", "text": "Der Tiger führt die Aktion Rückzug oder Verstecken aus." }
+    ],
+    "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "seahorse", "name": "Seepferdchen", "en": "Seahorse",
+    "typ": "tier", "tier": true, "groessen": ["winzig"],
+    "groesse": "Winzig", "kreaturtyp": "Tier", "gesinnung": "ohne Gesinnung",
+    "rk": 12, "rkText": "", "tp": 1, "tpFormel": "1W4 - 1", "bewegung": "5 ft, Schwimmen 20 ft", "initiative": 1,
+    "attribute": { "st": 1, "ge": 12, "ko": 8, "in": 1, "we": 10, "ch": 2 },
+    "rettungswuerfe": [], "fertigkeiten": { "wahrnehmung": 1, "heimlichkeit": 2 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "", "sprachen": "keine", "hg": "0",
+    "merkmale": [
+      { "name": "Wasseratmung", "text": "Das Seepferdchen kann nur unter Wasser atmen." }
+    ],
+    "aktionen": [
+      { "name": "Blasensprint", "text": "Unter Wasser bewegt sich das Seepferdchen bis zu seiner Schwimmbewegungsrate, ohne Gelegenheitsangriffe auszulösen." }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  }
+]

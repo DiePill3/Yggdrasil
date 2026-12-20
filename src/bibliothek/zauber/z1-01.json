@@ -1,0 +1,91 @@
+[
+  {
+    "id": "acid-arrow", "name": "Säurepfeil", "en": "Acid Arrow",
+    "grad": 2, "schule": "hervorrufung", "klassen": ["magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 90 },
+    "ziele": 1, "zielArt": "kreatur", "angriff": "fern",
+    "schaden": [{ "wuerfel": "4W4", "art": "saeure" }],
+    "skalierung": { "art": "grad", "wuerfel": "1W4", "text": "Der Schaden (sowohl der anfängliche als auch der spätere) steigt um 1W4 je Grad des Zauberplatzes über 2." },
+    "konzentration": false, "dauer": "Sofort",
+    "komponenten": { "v": true, "g": true, "m": "gepulvertes Rhabarberblatt" },
+    "text": "Ein schimmernder grüner Pfeil schießt auf ein Ziel in Reichweite zu und zerplatzt in einem Säureregen. Führe einen Fernkampf-Zauberangriff gegen das Ziel aus. Bei einem Treffer erleidet es 4W4 Säureschaden und am Ende seines nächsten Zuges weitere 2W4 Säureschaden. Bei einem Fehlschlag spritzt dem Ziel nur Säure entgegen: Es erleidet dann lediglich die Hälfte des anfänglichen Schadens.\n\n**Mit einem höheren Zauberplatz:** Der Schaden (sowohl der anfängliche als auch der spätere) steigt um 1W4 je Grad des Zauberplatzes über 2."
+  },
+  {
+    "id": "acid-splash", "name": "Säurespritzer", "en": "Acid Splash",
+    "grad": 0, "schule": "hervorrufung", "klassen": ["zauberer", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 60 },
+    "flaeche": { "form": "kugel", "groesse": 5, "ursprung": "punkt" },
+    "zielArt": "punkt", "rettungswurf": "ge",
+    "schaden": [{ "wuerfel": "1W6", "art": "saeure" }],
+    "skalierung": { "art": "stufe", "wuerfel": "1W6", "text": "Der Schaden steigt um 1W6, sobald du die Stufen 5 (2W6), 11 (3W6) und 17 (4W6) erreichst." },
+    "konzentration": false, "dauer": "Sofort",
+    "komponenten": { "v": true, "g": true },
+    "text": "Du erschaffst an einem Punkt in Reichweite eine Blase aus Säure, die in einer Kugel mit 5 Fuß Radius zerplatzt. Jede Kreatur in dieser Kugel muss einen Geschicklichkeitsrettungswurf bestehen, sonst erleidet sie 1W6 Säureschaden.\n\n**Zaubertrick-Verbesserung:** Der Schaden steigt um 1W6, sobald du die Stufen 5 (2W6), 11 (3W6) und 17 (4W6) erreichst."
+  },
+  {
+    "id": "aid", "name": "Beistand", "en": "Aid",
+    "grad": 2, "schule": "bannmagie", "klassen": ["barde", "kleriker", "druide", "paladin", "waldlaeufer"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 30 },
+    "ziele": 3, "zielArt": "kreatur",
+    "skalierung": { "art": "grad", "text": "Die Trefferpunkte jedes Ziels steigen um 5 je Grad des Zauberplatzes über 2." },
+    "konzentration": false, "dauer": "8 Stunden",
+    "komponenten": { "v": true, "g": true, "m": "ein Streifen weißen Stoffs" },
+    "text": "Wähle bis zu drei Kreaturen in Reichweite. Für die Wirkungsdauer steigen das Trefferpunktemaximum und die aktuellen Trefferpunkte jedes Ziels um 5.\n\n**Mit einem höheren Zauberplatz:** Die Trefferpunkte jedes Ziels steigen um 5 je Grad des Zauberplatzes über 2."
+  },
+  {
+    "id": "alarm", "name": "Alarm", "en": "Alarm",
+    "grad": 1, "schule": "bannmagie", "klassen": ["waldlaeufer", "magier"], "ritual": true,
+    "zeit": "1 Minute", "zeitArt": "laenger",
+    "reichweite": { "art": "ft", "ft": 30 },
+    "flaeche": { "form": "wuerfel", "groesse": 20, "ursprung": "punkt" },
+    "zielArt": "punkt",
+    "konzentration": false, "dauer": "8 Stunden",
+    "komponenten": { "v": true, "g": true, "m": "eine Glocke und Silberdraht" },
+    "text": "Du sicherst einen Ort gegen Eindringlinge. Wähle eine Tür, ein Fenster oder einen Bereich in Reichweite, der nicht größer ist als ein 20-Fuß-Würfel. Für die Wirkungsdauer schlägt ein Alarm bei dir an, sobald eine Kreatur den bewachten Bereich berührt oder betritt. Beim Wirken kannst du Kreaturen bestimmen, die den Alarm nicht auslösen. Außerdem legst du fest, ob der Alarm hörbar oder gedanklich ist:\n\n**Hörbarer Alarm.** Der Alarm lässt 10 Sekunden lang den Klang einer Handglocke im Umkreis von 60 Fuß um den bewachten Bereich ertönen.\n\n**Gedanklicher Alarm.** Du spürst einen gedanklichen Impuls, solange du dich höchstens 1 Meile vom bewachten Bereich entfernt befindest. Der Impuls weckt dich auch aus dem Schlaf."
+  },
+  {
+    "id": "alter-self", "name": "Gestalt verändern", "en": "Alter Self",
+    "grad": 2, "schule": "verwandlung", "klassen": ["zauberer", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "selbst" },
+    "zielArt": "selbst",
+    "konzentration": true, "dauer": "bis zu 1 Stunde",
+    "komponenten": { "v": true, "g": true },
+    "text": "Du veränderst deinen Körper. Wähle eine der folgenden Optionen. Ihre Wirkung hält für die Wirkungsdauer an; währenddessen kannst du die Aktion „Magie“ ausführen, um die gewählte Option durch eine andere zu ersetzen.\n\n**Anpassung ans Wasser.** Dir wachsen Kiemen und Schwimmhäute zwischen den Fingern. Du kannst unter Wasser atmen und erhältst eine Schwimmbewegungsrate, die deiner Bewegungsrate entspricht.\n\n**Aussehen verändern.** Du wandelst dein Aussehen nach Belieben ab, darunter Größe, Gewicht, Gesichtszüge, Stimme, Haarlänge, Färbung und andere Merkmale. Du kannst wie ein Angehöriger einer anderen Spezies aussehen, doch deine Werte ändern sich nicht. Du kannst nicht wie eine Kreatur anderer Größe erscheinen, und deine Grundgestalt bleibt erhalten: Bist du zweibeinig, kannst du mit diesem Zauber nicht vierbeinig werden. Für die Wirkungsdauer kannst du die Aktion „Magie“ ausführen, um dein Aussehen erneut so zu verändern.\n\n**Natürliche Waffen.** Dir wachsen Klauen (Hieb), Reißzähne (Stich), Hörner (Stich) oder Hufe (Wucht). Wenn du mit deinem waffenlosen Schlag Schaden mit diesem Auswuchs verursachst, richtet er 1W6 Schaden der in Klammern genannten Art an statt des üblichen Schadens des waffenlosen Schlags. Für Angriffs- und Schadenswurf verwendest du dabei den Modifikator deines Zauberattributs statt Stärke."
+  },
+  {
+    "id": "animal-friendship", "name": "Tierfreundschaft", "en": "Animal Friendship",
+    "grad": 1, "schule": "verzauberung", "klassen": ["barde", "druide", "waldlaeufer"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 30 },
+    "ziele": 1, "zielArt": "kreatur", "rettungswurf": "we",
+    "skalierung": { "art": "grad", "ziele": 1, "text": "Du kannst je Grad des Zauberplatzes über 1 ein weiteres Tier als Ziel wählen." },
+    "konzentration": false, "dauer": "24 Stunden",
+    "komponenten": { "v": true, "g": true, "m": "ein Happen Futter" },
+    "text": "Wähle ein Tier, das du in Reichweite sehen kannst. Das Ziel muss einen Weisheitsrettungswurf bestehen, sonst erhält es für die Wirkungsdauer den Zustand *Bezaubert*. Fügst du oder einer deiner Verbündeten dem Ziel Schaden zu, endet der Zauber.\n\n**Mit einem höheren Zauberplatz:** Du kannst je Grad des Zauberplatzes über 1 ein weiteres Tier als Ziel wählen."
+  },
+  {
+    "id": "animal-messenger", "name": "Tierbote", "en": "Animal Messenger",
+    "grad": 2, "schule": "verzauberung", "klassen": ["barde", "druide", "waldlaeufer"], "ritual": true,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 30 },
+    "ziele": 1, "zielArt": "kreatur", "rettungswurf": "ch",
+    "skalierung": { "art": "grad", "text": "Die Wirkungsdauer des Zaubers steigt um 48 Stunden je Grad des Zauberplatzes über 2." },
+    "konzentration": false, "dauer": "24 Stunden",
+    "komponenten": { "v": true, "g": true, "m": "ein Happen Futter" },
+    "text": "Ein winziges Tier deiner Wahl, das du in Reichweite sehen kannst, muss einen Charismarettungswurf bestehen, sonst versucht es, eine Botschaft für dich zu überbringen (hat das Ziel einen Herausforderungsgrad von mehr als 0, gelingt ihm der Wurf automatisch). Du nennst einen Ort, den du schon besucht hast, und einen Empfänger, auf den eine allgemeine Beschreibung passt, etwa „eine Person in der Uniform der Stadtwache“ oder „ein rothaariger Zwerg mit spitzem Hut“. Außerdem übermittelst du eine Nachricht von höchstens 25 Wörtern. Das Tier reist für die Wirkungsdauer zum genannten Ort und legt dabei rund 25 Meilen je 24 Stunden zurück, bei fliegenden Tieren 50 Meilen.\n\nBei der Ankunft überbringt das Tier die Nachricht an die beschriebene Kreatur und ahmt dabei deine Art zu sprechen nach. Erreicht das Tier sein Ziel nicht vor Ablauf des Zaubers, geht die Nachricht verloren und das Tier kehrt an den Ort zurück, an dem du den Zauber gewirkt hast.\n\n**Mit einem höheren Zauberplatz:** Die Wirkungsdauer des Zaubers steigt um 48 Stunden je Grad des Zauberplatzes über 2."
+  },
+  {
+    "id": "animal-shapes", "name": "Tiergestalten", "en": "Animal Shapes",
+    "grad": 8, "schule": "verwandlung", "klassen": ["druide"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 30 },
+    "zielArt": "kreatur",
+    "konzentration": false, "dauer": "24 Stunden",
+    "komponenten": { "v": true, "g": true },
+    "text": "Wähle beliebig viele einwillige Kreaturen in Reichweite, die du sehen kannst. Jedes Ziel verwandelt sich in ein großes oder kleineres Tier deiner Wahl mit Herausforderungsgrad 4 oder niedriger. Für jedes Ziel kannst du eine andere Gestalt wählen. In späteren Zügen kannst du die Aktion „Magie“ ausführen, um die Ziele erneut zu verwandeln.\n\nDie Spielwerte eines Ziels werden durch die des gewählten Tiers ersetzt. Es behält jedoch seinen Kreaturentyp, seine Trefferpunkte, seine Trefferwürfel, seine Gesinnung, seine Fähigkeit zu kommunizieren sowie seine Werte für Intelligenz, Weisheit und Charisma. Die Handlungen des Ziels sind durch die Anatomie der Tiergestalt begrenzt, und es kann keine Zauber wirken. Seine Ausrüstung verschmilzt mit der neuen Gestalt, und es kann sie in dieser Gestalt nicht benutzen.\n\nDas Ziel erhält temporäre Trefferpunkte in Höhe der Trefferpunkte der ersten Gestalt, in die es sich verwandelt. Sie verfallen, falls bei Ablauf des Zaubers noch welche übrig sind. Die Verwandlung hält für die Wirkungsdauer an oder bis das Ziel sie als Bonusaktion beendet."
+  }
+]

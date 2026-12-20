@@ -1,0 +1,229 @@
+[
+  {
+    "id": "aboleth", "name": "Aboleth", "en": "Aboleth",
+    "typ": "aberration", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Aberration", "gesinnung": "rechtschaffen böse",
+    "rk": 17, "rkText": "", "tp": 150, "tpFormel": "20W10 + 40", "bewegung": "10 ft, Schwimmen 40 ft", "initiative": 7,
+    "attribute": { "st": 21, "ge": 9, "ko": 15, "in": 18, "we": 15, "ch": 18 },
+    "rettungswuerfe": ["ko", "in", "we"], "fertigkeiten": { "geschichte": 2, "wahrnehmung": 2 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 120 ft", "sprachen": "Tiefensprache, Telepathie 120 ft", "hg": "10",
+    "merkmale": [
+      { "name": "Amphibisch", "text": "Der Aboleth kann Luft und Wasser atmen." },
+      { "name": "Arkane Wiederkehr", "text": "Wird der Aboleth vernichtet, erhält er in 5W10 Tagen einen neuen Körper. Er kehrt dann mit allen Trefferpunkten im Fernen Reich oder an einem anderen Ort zurück, den die Spielleitung bestimmt." },
+      { "name": "Legendäre Resistenz (3/Tag, im Hort 4/Tag)", "text": "Misslingt dem Aboleth ein Rettungswurf, kann er stattdessen einen Erfolg wählen." },
+      { "name": "Schleimwolke", "text": "Unter Wasser ist der Aboleth von Schleim umgeben. *Konstitutionsrettungswurf:* SG 14, jede Kreatur in einer 5-Fuß-Ausstrahlung, die vom Aboleth ausgeht, am Ende seines Zuges. *Fehlschlag:* Das Ziel ist verflucht. Solange der Fluch anhält, wird seine Haut schleimig, es kann Luft und Wasser atmen und erhält nur dann Trefferpunkte zurück, wenn es unter Wasser ist.\nBefindet sich die verfluchte Kreatur außerhalb eines Gewässers, erleidet sie am Ende jeder 10 Minuten 6 (1W12) Säureschaden, sofern ihre Haut nicht rechtzeitig befeuchtet wurde." },
+      { "name": "Gedankensondierung", "text": "Kommuniziert eine Kreatur, die der Aboleth sehen kann, telepathisch mit ihm, erfährt er ihre größten Wünsche." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Aboleth führt zwei Tentakelangriffe aus und setzt zusätzlich Erinnerungen verschlingen oder Geist beherrschen ein, sofern verfügbar." },
+      { "name": "Tentakel", "text": "*Nahkampfangriffswurf:* +9, Reichweite 15 ft. *Treffer:* 12 (2W6 + 5) Wuchtschaden. Ist das Ziel eine große oder kleinere Kreatur, ist es durch einen von vier Tentakeln gepackt (Befreiungs-SG 14).",
+        "angriff": { "art": "nah", "bonus": 9, "reichweite": 15, "schaden": "12 (2W6 + 5) Wucht" } },
+      { "name": "Erinnerungen verschlingen", "text": "*Intelligenzrettungswurf:* SG 16, eine Kreatur in 30 ft Entfernung, die vom Aboleth bezaubert oder gepackt ist. *Fehlschlag:* 10 (3W6) psychischer Schaden. *Erfolg:* halber Schaden. *Fehlschlag oder Erfolg:* Ist das Ziel humanoid und sinkt durch diese Aktion auf 0 Trefferpunkte, erhält der Aboleth seine Erinnerungen." },
+      { "name": "Geist beherrschen (2/Tag)", "text": "*Weisheitsrettungswurf:* SG 16, eine Kreatur, die der Aboleth sehen kann, in 30 ft Entfernung. *Fehlschlag:* Das Ziel ist bezaubert, bis der Aboleth stirbt oder sich auf einer anderen Existenzebene als das Ziel befindet. Solange es bezaubert ist, handelt es als Verbündeter des Aboleth und steht unter dessen Kontrolle, sofern es sich höchstens 60 ft von ihm entfernt befindet. Außerdem können Aboleth und Ziel über jede Entfernung telepathisch miteinander kommunizieren.\nDas Ziel wiederholt den Rettungswurf, sobald es Schaden nimmt, sowie nach jeweils 24 Stunden, die es mindestens 1 Meile vom Aboleth entfernt verbringt. Bei einem Erfolg endet der Effekt für das Ziel." }
+    ],
+    "bonusaktionen": [], "reaktionen": [],
+    "legendaerAnzahl": 3,
+    "legendaerText": "Legendäre Aktionen: 3 (im Hort 4). Direkt nach dem Zug einer anderen Kreatur kann der Aboleth eine Option ausgeben; zu Beginn seines Zuges hat er alle wieder.",
+    "legendaer": [
+      { "name": "Peitschen", "text": "Der Aboleth führt einen Tentakelangriff aus." },
+      { "name": "Psychischer Entzug", "text": "Ist mindestens eine Kreatur vom Aboleth bezaubert oder gepackt, setzt er Erinnerungen verschlingen ein und erhält 5 (1W10) Trefferpunkte zurück." }
+    ],
+    "text": ""
+  },
+  {
+    "id": "awakened-shrub", "name": "Erweckter Strauch", "en": "Awakened Shrub",
+    "typ": "pflanze", "groessen": ["klein"],
+    "groesse": "Klein", "kreaturtyp": "Pflanze", "gesinnung": "neutral",
+    "rk": 9, "rkText": "", "tp": 10, "tpFormel": "3W6", "bewegung": "20 ft", "initiative": -1,
+    "attribute": { "st": 3, "ge": 8, "ko": 11, "in": 10, "we": 10, "ch": 6 },
+    "rettungswuerfe": [], "fertigkeiten": {},
+    "anfaelligkeiten": "Feuer", "resistenzen": "Stich", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "", "sprachen": "Gemeinsprache und eine weitere Sprache", "hg": "0",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Zerkratzen", "text": "*Nahkampfangriffswurf:* +1, Reichweite 5 ft. *Treffer:* 1 Hiebschaden.",
+        "angriff": { "art": "nah", "bonus": 1, "reichweite": 5, "schaden": "1 Hieb" } }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "blink-dog", "name": "Blinkhund", "en": "Blink Dog",
+    "typ": "feenwesen", "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Feenwesen", "gesinnung": "rechtschaffen gut",
+    "rk": 13, "rkText": "", "tp": 22, "tpFormel": "4W8 + 4", "bewegung": "40 ft", "initiative": 3,
+    "attribute": { "st": 12, "ge": 17, "ko": 12, "in": 10, "we": 13, "ch": 11 },
+    "rettungswuerfe": [], "fertigkeiten": { "wahrnehmung": 2, "heimlichkeit": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "Blinkhundisch; versteht Elfisch und Sylvanisch, kann sie aber nicht sprechen", "hg": "1/4",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Biss", "text": "*Nahkampfangriffswurf:* +5, Reichweite 5 ft. *Treffer:* 5 (1W4 + 3) Stichschaden.",
+        "angriff": { "art": "nah", "bonus": 5, "reichweite": 5, "schaden": "5 (1W4 + 3) Stich" } }
+    ],
+    "bonusaktionen": [
+      { "name": "Teleportieren (Aufladung 4–6)", "text": "Der Hund teleportiert sich bis zu 40 Fuß weit in einen freien Bereich, den er sehen kann." }
+    ],
+    "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "bulette", "name": "Bulette", "en": "Bulette",
+    "typ": "monstrositaet", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Monstrosität", "gesinnung": "ohne Gesinnung",
+    "rk": 17, "rkText": "", "tp": 94, "tpFormel": "9W10 + 45", "bewegung": "40 ft, Graben 40 ft", "initiative": 0,
+    "attribute": { "st": 19, "ge": 11, "ko": 21, "in": 2, "we": 10, "ch": 5 },
+    "rettungswuerfe": [], "fertigkeiten": { "wahrnehmung": 2 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft, Erschütterungssinn 120 ft", "sprachen": "keine", "hg": "5",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Die Bulette führt zwei Bissangriffe aus." },
+      { "name": "Biss", "text": "*Nahkampfangriffswurf:* +7, Reichweite 5 ft. *Treffer:* 17 (2W12 + 4) Stichschaden.",
+        "angriff": { "art": "nah", "bonus": 7, "reichweite": 5, "schaden": "17 (2W12 + 4) Stich" } },
+      { "name": "Todessprung", "text": "Die Bulette verbraucht 5 Fuß Bewegung und springt in einen Bereich in höchstens 15 Fuß Entfernung, in dem sich mindestens eine große oder kleinere Kreatur befindet. *Geschicklichkeitsrettungswurf:* SG 15, jede Kreatur im Zielbereich der Bulette. *Fehlschlag:* 19 (3W12) Wuchtschaden, und das Ziel ist liegend. *Erfolg:* halber Schaden, und das Ziel wird 5 Fuß geradewegs von der Bulette weggestoßen." }
+    ],
+    "bonusaktionen": [
+      { "name": "Sprung", "text": "Die Bulette springt bis zu 30 Fuß weit und verbraucht dafür 10 Fuß Bewegung." }
+    ],
+    "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "darkmantle", "name": "Dunkelmantel", "en": "Darkmantle",
+    "typ": "aberration", "groessen": ["klein"],
+    "groesse": "Klein", "kreaturtyp": "Aberration", "gesinnung": "ohne Gesinnung",
+    "rk": 11, "rkText": "", "tp": 22, "tpFormel": "5W6 + 5", "bewegung": "10 ft, Fliegen 30 ft", "initiative": 3,
+    "attribute": { "st": 16, "ge": 12, "ko": 13, "in": 2, "we": 10, "ch": 5 },
+    "rettungswuerfe": [], "fertigkeiten": { "heimlichkeit": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Blindsicht 60 ft", "sprachen": "keine", "hg": "1/2",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Zerquetschen", "text": "*Nahkampfangriffswurf:* +5, Reichweite 5 ft. *Treffer:* 6 (1W6 + 3) Wuchtschaden, und der Dunkelmantel haftet sich am Ziel fest. Ist das Ziel mittelgroß oder kleiner und der Angriffswurf erfolgte mit Vorteil, bedeckt der Dunkelmantel das Ziel: Es ist blind und erstickt, solange der Dunkelmantel auf diese Weise haftet.\nSolange er an einem Ziel haftet, kann der Dunkelmantel nur dieses angreifen, hat aber Vorteil auf seine Angriffswürfe. Seine Bewegungsrate sinkt auf 0, er kann keine Boni auf seine Bewegungsrate nutzen und bewegt sich mit dem Ziel mit.\nEine Kreatur kann eine Aktion aufwenden, um den Dunkelmantel von sich zu lösen; das gelingt mit einem Stärkewurf (Athletik) gegen SG 13. In seinem Zug kann sich der Dunkelmantel lösen, indem er 5 Fuß Bewegung aufwendet.",
+        "angriff": { "art": "nah", "bonus": 5, "reichweite": 5, "schaden": "6 (1W6 + 3) Wucht" } },
+      { "name": "Dunkelheitsaura (1/Tag)", "text": "Magische Dunkelheit füllt eine 15-Fuß-Ausstrahlung, die vom Dunkelmantel ausgeht. Der Effekt hält an, solange der Dunkelmantel sich darauf konzentriert, höchstens 10 Minuten. Dunkelsicht dringt nicht in diesen Bereich ein, und kein Licht kann ihn erhellen." }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "drider", "name": "Drider", "en": "Drider",
+    "typ": "monstrositaet", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Monstrosität", "gesinnung": "chaotisch böse",
+    "rk": 19, "rkText": "", "tp": 123, "tpFormel": "13W10 + 52", "bewegung": "30 ft, Klettern 30 ft", "initiative": 4,
+    "attribute": { "st": 16, "ge": 19, "ko": 18, "in": 13, "we": 16, "ch": 12 },
+    "rettungswuerfe": [], "fertigkeiten": { "wahrnehmung": 1, "heimlichkeit": 2 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 120 ft", "sprachen": "Elfisch, Gemeinsprache der Unterreiche", "hg": "6",
+    "merkmale": [
+      { "name": "Spinnenklettern", "text": "Der Drider kann schwierige Flächen, auch an Decken entlang, ohne Attributswurf erklimmen." },
+      { "name": "Sonnenlichtempfindlichkeit", "text": "Im Sonnenlicht hat der Drider Nachteil auf Attributswürfe und Angriffswürfe." },
+      { "name": "Netzläufer", "text": "Der Drider ignoriert Bewegungseinschränkungen durch Netze und kennt den Standort jeder anderen Kreatur, die dasselbe Netz berührt." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Drider führt drei Angriffe aus und nutzt dabei beliebig kombiniert Vorderbein oder Giftschub." },
+      { "name": "Vorderbein", "text": "*Nahkampfangriffswurf:* +7, Reichweite 10 ft. *Treffer:* 13 (2W8 + 4) Stichschaden.",
+        "angriff": { "art": "nah", "bonus": 7, "reichweite": 10, "schaden": "13 (2W8 + 4) Stich" } },
+      { "name": "Giftschub", "text": "*Fernkampfangriffswurf:* +6, Reichweite 120 ft. *Treffer:* 13 (3W6 + 3) Giftschaden.",
+        "angriff": { "art": "fern", "bonus": 6, "fern": 120, "schaden": "13 (3W6 + 3) Gift" } }
+    ],
+    "bonusaktionen": [
+      { "name": "Magie der Spinnenkönigin (Aufladung 5–6)", "text": "Der Drider wirkt *Dunkelheit*, *Feenfeuer* oder *Netz*. Materialkomponenten sind nicht nötig; Zauberattribut ist Weisheit (Zauberrettungswurf-SG 14)." }
+    ],
+    "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "ettercap", "name": "Ettercap", "en": "Ettercap",
+    "typ": "monstrositaet", "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Monstrosität", "gesinnung": "neutral böse",
+    "rk": 13, "rkText": "", "tp": 44, "tpFormel": "8W8 + 8", "bewegung": "30 ft, Klettern 30 ft", "initiative": 2,
+    "attribute": { "st": 14, "ge": 15, "ko": 13, "in": 7, "we": 12, "ch": 8 },
+    "rettungswuerfe": [], "fertigkeiten": { "wahrnehmung": 1, "heimlichkeit": 1, "ueberleben": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "keine", "hg": "2",
+    "merkmale": [
+      { "name": "Spinnenklettern", "text": "Der Ettercap kann schwierige Flächen, auch an Decken entlang, ohne Attributswurf erklimmen." },
+      { "name": "Netzläufer", "text": "Der Ettercap ignoriert Bewegungseinschränkungen durch Netze und kennt den Standort jeder anderen Kreatur, die dasselbe Netz berührt." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Ettercap führt einen Biss- und einen Klauenangriff aus." },
+      { "name": "Biss", "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. *Treffer:* 5 (1W6 + 2) Stichschaden plus 2 (1W4) Giftschaden, und das Ziel ist bis zum Beginn des nächsten Zuges des Ettercaps vergiftet.",
+        "angriff": { "art": "nah", "bonus": 4, "reichweite": 5, "schaden": "5 (1W6 + 2) Stich + 2 (1W4) Gift" } },
+      { "name": "Klaue", "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. *Treffer:* 7 (2W4 + 2) Hiebschaden.",
+        "angriff": { "art": "nah", "bonus": 4, "reichweite": 5, "schaden": "7 (2W4 + 2) Hieb" } },
+      { "name": "Netzfaden (Aufladung 5–6)", "text": "*Geschicklichkeitsrettungswurf:* SG 12, eine große oder kleinere Kreatur, die der Ettercap sehen kann, in 30 ft Entfernung. *Fehlschlag:* Das Ziel ist festgesetzt, bis das Netz zerstört wird (RK 10; TP 5; Anfälligkeit gegen Feuerschaden; Immunität gegen Wucht-, Gift- und psychischen Schaden)." }
+    ],
+    "bonusaktionen": [
+      { "name": "Einholen", "text": "Der Ettercap zieht eine Kreatur in 30 ft Entfernung, die von seinem Netzfaden festgesetzt ist, bis zu 25 Fuß geradewegs zu sich heran." }
+    ],
+    "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "gelatinous-cube", "name": "Gallertwürfel", "en": "Gelatinous Cube",
+    "typ": "schlick", "groessen": ["gross"],
+    "groesse": "Groß", "kreaturtyp": "Schlick", "gesinnung": "ohne Gesinnung",
+    "rk": 6, "rkText": "", "tp": 63, "tpFormel": "6W10 + 30", "bewegung": "15 ft", "initiative": -4,
+    "attribute": { "st": 14, "ge": 3, "ko": 20, "in": 1, "we": 6, "ch": 1 },
+    "rettungswuerfe": [], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "Säure", "zustandsimmunitaeten": "blind, bezaubert, taub, Erschöpfung, verängstigt, liegend",
+    "sinne": "Blindsicht 60 ft", "sprachen": "keine", "hg": "2",
+    "merkmale": [
+      { "name": "Schlickwürfel", "text": "Der Würfel füllt seinen gesamten Bereich aus und ist durchsichtig. Andere Kreaturen können diesen Bereich betreten, unterliegen dann aber seinem Verschlingen und haben Nachteil auf den Rettungswurf.\nKreaturen im Inneren des Würfels haben volle Deckung. Der Würfel kann eine große Kreatur oder bis zu vier mittelgroße oder kleine Kreaturen gleichzeitig in sich aufnehmen.\nAls Aktion kann eine Kreatur in 5 ft Entfernung zum Würfel eine Kreatur oder einen Gegenstand aus ihm herausziehen, wenn ihr ein Stärkewurf (Athletik) gegen SG 12 gelingt; die ziehende Kreatur erleidet dabei 10 (3W6) Säureschaden." },
+      { "name": "Durchsichtig", "text": "Selbst wenn der Würfel offen sichtbar ist, muss einer Kreatur ein Weisheitswurf (Wahrnehmung) gegen SG 15 gelingen, um ihn zu bemerken, sofern sie nicht gesehen hat, wie er sich bewegt oder anderweitig handelt." }
+    ],
+    "aktionen": [
+      { "name": "Scheinfuß", "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. *Treffer:* 12 (3W6 + 2) Säureschaden.",
+        "angriff": { "art": "nah", "bonus": 4, "reichweite": 5, "schaden": "12 (3W6 + 2) Säure" } },
+      { "name": "Verschlingen", "text": "Der Würfel bewegt sich bis zu seiner Bewegungsrate, ohne Gelegenheitsangriffe auszulösen. Er kann sich durch die Bereiche großer oder kleinerer Kreaturen bewegen, wenn er in sich Platz hat, sie aufzunehmen (siehe das Merkmal Schlickwürfel). *Geschicklichkeitsrettungswurf:* SG 12, jede Kreatur, in deren Bereich der Würfel bei dieser Bewegung zum ersten Mal eindringt. *Fehlschlag:* 10 (3W6) Säureschaden, und das Ziel wird verschlungen. Ein verschlungenes Ziel erstickt, kann keine Zauber mit verbaler Komponente wirken, ist festgesetzt und erleidet zu Beginn jedes Zuges des Würfels 10 (3W6) Säureschaden. Bewegt sich der Würfel, bewegt sich das verschlungene Ziel mit. Es kann mit einer Aktion zu entkommen versuchen: Gelingt ein Stärkewurf (Athletik) gegen SG 12, befreit es sich und gelangt in den nächsten freien Bereich. *Erfolg:* halber Schaden, und das Ziel gelangt in einen freien Bereich in höchstens 5 ft Entfernung vom Würfel. Gibt es keinen freien Bereich, gilt der Rettungswurf stattdessen als misslungen." }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "gnoll-warrior", "name": "Gnoll-Krieger", "en": "Gnoll Warrior",
+    "typ": "unhold", "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Unhold", "gesinnung": "chaotisch böse",
+    "rk": 15, "rkText": "", "tp": 27, "tpFormel": "6W8", "bewegung": "30 ft", "initiative": 1,
+    "attribute": { "st": 14, "ge": 12, "ko": 11, "in": 6, "we": 10, "ch": 7 },
+    "rettungswuerfe": [], "fertigkeiten": {},
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "", "zustandsimmunitaeten": "",
+    "sinne": "Dunkelsicht 60 ft", "sprachen": "Gnollisch", "hg": "1/2",
+    "merkmale": [],
+    "aktionen": [
+      { "name": "Zerfleischen", "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. *Treffer:* 5 (1W6 + 2) Stichschaden.",
+        "angriff": { "art": "nah", "bonus": 4, "reichweite": 5, "schaden": "5 (1W6 + 2) Stich" } },
+      { "name": "Knochenbogen", "text": "*Fernkampfangriffswurf:* +3, Reichweite 150/600 ft. *Treffer:* 6 (1W10 + 1) Stichschaden.",
+        "angriff": { "art": "fern", "bonus": 3, "fern": 150, "fernMax": 600, "schaden": "6 (1W10 + 1) Stich" } }
+    ],
+    "bonusaktionen": [
+      { "name": "Blutrausch (1/Tag)", "text": "Unmittelbar nachdem der Gnoll einer Kreatur Schaden zugefügt hat, die bereits angeschlagen ist (höchstens halbe TP), bewegt er sich bis zur Hälfte seiner Bewegungsrate und führt einen Angriff mit Zerfleischen aus." }
+    ],
+    "reaktionen": [], "legendaer": [],
+    "text": ""
+  },
+  {
+    "id": "green-dragon-wyrmling", "name": "Grüner Drachen-Nestling", "en": "Green Dragon Wyrmling",
+    "typ": "drache", "groessen": ["mittelgross"],
+    "groesse": "Mittelgroß", "kreaturtyp": "Drache (chromatisch)", "gesinnung": "rechtschaffen böse",
+    "rk": 17, "rkText": "", "tp": 38, "tpFormel": "7W8 + 7", "bewegung": "30 ft, Fliegen 60 ft, Schwimmen 30 ft", "initiative": 3,
+    "attribute": { "st": 15, "ge": 12, "ko": 13, "in": 14, "we": 11, "ch": 13 },
+    "rettungswuerfe": ["ge", "we"], "fertigkeiten": { "wahrnehmung": 2, "heimlichkeit": 1 },
+    "anfaelligkeiten": "", "resistenzen": "", "immunitaeten": "Gift", "zustandsimmunitaeten": "vergiftet",
+    "sinne": "Blindsicht 10 ft, Dunkelsicht 60 ft", "sprachen": "Drakonisch", "hg": "2",
+    "merkmale": [
+      { "name": "Amphibisch", "text": "Der Drache kann Luft und Wasser atmen." }
+    ],
+    "aktionen": [
+      { "name": "Mehrfachangriff", "text": "Der Drache führt zwei Zerfleischen-Angriffe aus." },
+      { "name": "Zerfleischen", "text": "*Nahkampfangriffswurf:* +4, Reichweite 5 ft. *Treffer:* 7 (1W10 + 2) Hiebschaden plus 3 (1W6) Giftschaden.",
+        "angriff": { "art": "nah", "bonus": 4, "reichweite": 5, "schaden": "7 (1W10 + 2) Hieb + 3 (1W6) Gift" } },
+      { "name": "Giftodem (Aufladung 5–6)", "text": "*Konstitutionsrettungswurf:* SG 11, jede Kreatur in einem 15-Fuß-Kegel. *Fehlschlag:* 21 (6W6) Giftschaden. *Erfolg:* halber Schaden." }
+    ],
+    "bonusaktionen": [], "reaktionen": [], "legendaer": [],
+    "text": ""
+  }
+]

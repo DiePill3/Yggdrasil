@@ -5,6 +5,9 @@
 //   :::notiz <Titel>                       Hinweiskasten (auch :::tipp, :::warnung, :::zitat)
 //   … Markdown …
 //   :::
+//   :::spoiler <Titel>                     Spoiler (P11): bei Spielern unscharf, per Klick aufgedeckt. Keine
+//   … Markdown, auch {{medien:…}} …       Geheimhaltung – der Inhalt geht an Spieler raus (Geheimes: GM-Abschnitt).
+//   :::
 //
 // Innerhalb von ```-Codeblöcken wird nichts erkannt.
 
@@ -21,11 +24,12 @@ export type Teil =
   | { art: 'text'; text: string }
   | { art: 'dok'; id: string }
   | { art: 'medien'; quelle: string; text: string }
-  | { art: 'hinweis'; stil: HinweisStil; titel: string; text: string };
+  | { art: 'hinweis'; stil: HinweisStil; titel: string; text: string }
+  | { art: 'spoiler'; titel: string; text: string };
 
 const DOK = /^\s*\{\{dok:([^}|]+?)\s*\}\}\s*$/;
 const MEDIEN = /^\s*\{\{medien:([^}|]+?)\s*(?:\|([^}]*))?\}\}\s*$/;
-const HINWEIS_AUF = /^\s*:::(notiz|tipp|warnung|zitat)\b[ \t]*(.*?)\s*$/;
+const HINWEIS_AUF = /^\s*:::(notiz|tipp|warnung|zitat|spoiler)\b[ \t]*(.*?)\s*$/;
 const HINWEIS_ZU = /^\s*:::\s*$/;
 const ZAUN = /^\s*(```|~~~)/;
 
@@ -33,8 +37,12 @@ const ZAUN = /^\s*(```|~~~)/;
 export function zerlegeBloecke(md: string): Teil[] {
   const out: Teil[] = [];
   let text: string[] = [];
-  let hinweis: { stil: HinweisStil; titel: string; zeilen: string[] } | null = null;
+  let hinweis: { stil: HinweisStil | 'spoiler'; titel: string; zeilen: string[] } | null = null;
   let imCode = false;
+  const kastenAbschliessen = (h: NonNullable<typeof hinweis>) => {
+    const text = h.zeilen.join('\n').trim();
+    out.push(h.stil === 'spoiler' ? { art: 'spoiler', titel: h.titel, text } : { art: 'hinweis', stil: h.stil, titel: h.titel, text });
+  };
   const textAbschliessen = () => {
     const t = text.join('\n').trim();
     if (t) out.push({ art: 'text', text: t });
@@ -45,7 +53,7 @@ export function zerlegeBloecke(md: string): Teil[] {
     if (ZAUN.test(zeile)) imCode = !imCode;
     if (hinweis) {
       if (!imCode && HINWEIS_ZU.test(zeile)) {
-        out.push({ art: 'hinweis', stil: hinweis.stil, titel: hinweis.titel, text: hinweis.zeilen.join('\n').trim() });
+        kastenAbschliessen(hinweis);
         hinweis = null;
       } else hinweis.zeilen.push(zeile);
       continue;
@@ -63,11 +71,11 @@ export function zerlegeBloecke(md: string): Teil[] {
       out.push({ art: 'medien', quelle: m[1].trim(), text: (m[2] ?? '').trim() });
     } else if (!imCode && (m = zeile.match(HINWEIS_AUF))) {
       textAbschliessen();
-      hinweis = { stil: m[1] as HinweisStil, titel: m[2], zeilen: [] };
+      hinweis = { stil: m[1] as HinweisStil | 'spoiler', titel: m[2], zeilen: [] };
     } else text.push(zeile);
   }
   // nicht geschlossener Hinweis: bis zum Ende
-  if (hinweis) out.push({ art: 'hinweis', stil: hinweis.stil, titel: hinweis.titel, text: hinweis.zeilen.join('\n').trim() });
+  if (hinweis) kastenAbschliessen(hinweis);
   textAbschliessen();
   return out;
 }
@@ -78,11 +86,12 @@ export const hatBloecke = (md: string) => zerlegeBloecke(md).some((t) => t.art !
 
 export const dokBlock = (id: string) => `{{dok:${id}}}`;
 export const medienBlock = (quelle: string, text = '') => `{{medien:${quelle}${text.trim() ? '|' + text.trim().replace(/[{}]/g, '') : ''}}}`;
-export const hinweisBlock = (stil: HinweisStil, titel = '', text = '') => `:::${stil}${titel ? ' ' + titel : ''}\n${text}\n:::`;
+export const hinweisBlock = (stil: HinweisStil | 'spoiler', titel = '', text = '') => `:::${stil}${titel ? ' ' + titel : ''}\n${text}\n:::`;
+export const spoilerBlock = (titel = '', text = '…') => hinweisBlock('spoiler', titel.trim(), text);
 
 /** IDs von Dokumenten, die im Text eingebettet sind. */
 export function eingebetteteDoks(md: string): string[] {
-  return zerlegeBloecke(md).flatMap((t) => (t.art === 'dok' ? [t.id] : []));
+  return zerlegeBloecke(md).flatMap((t) => (t.art === 'dok' ? [t.id] : t.art === 'spoiler' ? eingebetteteDoks(t.text) : []));
 }
 
 /** Ersetzt Dokument-IDs in allen {{dok:…}}-Blöcken (nach Umbenennen oder Verschieben). */

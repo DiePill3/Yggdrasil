@@ -1,0 +1,112 @@
+[
+  {
+    "id": "wall-of-fire", "name": "Feuerwand", "en": "Wall of Fire",
+    "grad": 4, "schule": "hervorrufung", "klassen": ["druide", "zauberer", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 120 },
+    "zielArt": "punkt", "rettungswurf": "ge",
+    "schaden": [{ "wuerfel": "5W8", "art": "feuer" }],
+    "skalierung": { "art": "grad", "wuerfel": "1W8", "text": "Der Schaden steigt um 1W8 je Grad des Zauberplatzes über 4." },
+    "konzentration": true, "dauer": "bis zu 1 Minute",
+    "komponenten": { "v": true, "g": true, "m": "ein Stück Holzkohle" },
+    "text": "Du erschaffst auf einer festen Oberfläche in Reichweite eine Feuerwand. Sie kann bis zu 60 Fuß lang, 20 Fuß hoch und 1 Fuß dick sein oder ein Ring mit bis zu 20 Fuß Durchmesser, 20 Fuß Höhe und 1 Fuß Dicke. Die Wand ist undurchsichtig und bleibt für die Wirkungsdauer bestehen.\n\nWenn die Wand erscheint, legt jede Kreatur in ihrem Bereich einen Geschicklichkeitsrettungswurf ab und erleidet bei einem Fehlschlag 5W8 Feuerschaden, bei einem Erfolg die Hälfte.\n\nEine Seite der Wand, die du beim Wirken wählst, verursacht 5W8 Feuerschaden bei jeder Kreatur, die ihren Zug bis zu 10 Fuß von dieser Seite entfernt oder in der Wand beendet. Denselben Schaden erleidet eine Kreatur, wenn sie die Wand in einem Zug erstmals betritt oder ihren Zug darin beendet. Die andere Seite der Wand verursacht keinen Schaden.\n\n**Mit einem höheren Zauberplatz:** Der Schaden steigt um 1W8 je Grad des Zauberplatzes über 4."
+  },
+  {
+    "id": "wall-of-force", "name": "Energiewand", "en": "Wall of Force",
+    "grad": 5, "schule": "hervorrufung", "klassen": ["magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 120 },
+    "zielArt": "punkt",
+    "konzentration": true, "dauer": "bis zu 10 Minuten",
+    "komponenten": { "v": true, "g": true, "m": "eine Glasscherbe" },
+    "text": "An einem Punkt deiner Wahl in Reichweite entsteht eine unsichtbare Energiewand. Du bestimmst ihre Ausrichtung: als waagerechte oder senkrechte Barriere oder schräg. Sie kann frei schweben oder auf einer festen Oberfläche ruhen. Du kannst sie zu einer Halbkugel oder Kugel mit bis zu 10 Fuß Radius formen oder zu einer ebenen Fläche aus zehn Platten von je 10 mal 10 Fuß. Jede Platte muss an eine andere angrenzen. In jeder Form ist die Wand ¼ Zoll dick und bleibt für die Wirkungsdauer bestehen. Schneidet die Wand beim Erscheinen durch den Bereich einer Kreatur, wird die Kreatur auf eine Seite der Wand geschoben (du wählst die Seite).\n\nNichts kann die Wand körperlich durchdringen. Sie ist immun gegen jeden Schaden und kann nicht mit *Magie bannen* gebannt werden. Ein Zauber *Auflösung* zerstört sie dagegen sofort. Die Wand reicht auch in die Ätherebene und versperrt dort das Hindurchreisen."
+  },
+  {
+    "id": "wall-of-ice", "name": "Eiswand", "en": "Wall of Ice",
+    "grad": 6, "schule": "hervorrufung", "klassen": ["magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 120 },
+    "zielArt": "punkt", "rettungswurf": "ge",
+    "schaden": [{ "wuerfel": "10W6", "art": "kaelte" }],
+    "skalierung": { "art": "grad", "wuerfel": "2W6", "text": "Der Schaden beim Erscheinen der Wand steigt um 2W6, der Schaden beim Durchqueren der eisigen Luft um 1W6 je Grad des Zauberplatzes über 6." },
+    "konzentration": true, "dauer": "bis zu 10 Minuten",
+    "komponenten": { "v": true, "g": true, "m": "ein Stück Quarz" },
+    "text": "Du erschaffst auf einer festen Oberfläche in Reichweite eine Eiswand. Du kannst sie zu einer Halbkugel oder Kugel mit bis zu 10 Fuß Radius formen oder zu einer ebenen Fläche aus zehn quadratischen Platten von je 10 Fuß Kantenlänge. Jede Platte muss an eine andere angrenzen. In jeder Form ist die Wand 1 Fuß dick und bleibt für die Wirkungsdauer bestehen.\n\nSchneidet die Wand beim Erscheinen durch den Bereich einer Kreatur, wird die Kreatur auf eine Seite der Wand geschoben (du wählst die Seite) und legt einen Geschicklichkeitsrettungswurf ab. Bei einem Fehlschlag erleidet sie 10W6 Kälteschaden, bei einem Erfolg die Hälfte.\n\nDie Wand ist ein Gegenstand, der beschädigt und damit durchbrochen werden kann. Sie hat RK 12 und 30 TP je 10-Fuß-Abschnitt, Immunität gegen Kälte-, Gift- und psychischen Schaden und Anfälligkeit gegen Feuerschaden. Sinken die TP eines 10-Fuß-Abschnitts auf 0, wird er zerstört und hinterlässt eine Schicht eisiger Luft in dem Bereich, den die Wand eingenommen hat.\n\nEine Kreatur, die die eisige Luft in einem Zug erstmals durchquert, legt einen Konstitutionsrettungswurf ab und erleidet bei einem Fehlschlag 5W6 Kälteschaden, bei einem Erfolg die Hälfte.\n\n**Mit einem höheren Zauberplatz:** Der Schaden beim Erscheinen der Wand steigt um 2W6, der Schaden beim Durchqueren der eisigen Luft um 1W6 je Grad des Zauberplatzes über 6."
+  },
+  {
+    "id": "wall-of-stone", "name": "Steinwand", "en": "Wall of Stone",
+    "grad": 5, "schule": "hervorrufung", "klassen": ["druide", "zauberer", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 120 },
+    "zielArt": "punkt", "rettungswurf": "ge",
+    "konzentration": true, "dauer": "bis zu 10 Minuten",
+    "komponenten": { "v": true, "g": true, "m": "ein Granitwürfel" },
+    "text": "An einem Punkt deiner Wahl in Reichweite entsteht eine nichtmagische Wand aus massivem Stein. Sie ist 6 Zoll dick und besteht aus zehn Platten von je 10 mal 10 Fuß. Jede Platte muss an eine andere angrenzen. Alternativ kannst du Platten von 10 mal 20 Fuß erschaffen, die nur 3 Zoll dick sind.\n\nSchneidet die Wand beim Erscheinen durch den Bereich einer Kreatur, wird die Kreatur auf eine Seite der Wand geschoben (du wählst die Seite). Würde eine Kreatur von allen Seiten von der Wand (oder der Wand und einer anderen festen Oberfläche) eingeschlossen, kann sie einen Geschicklichkeitsrettungswurf ablegen. Bei einem Erfolg kann sie ihre Reaktion nutzen, um sich bis zu ihrer Bewegungsrate so zu bewegen, dass sie nicht mehr von der Wand eingeschlossen ist.\n\nDie Wand kann jede gewünschte Form haben, darf aber nicht denselben Raum wie eine Kreatur oder einen Gegenstand einnehmen. Sie muss nicht senkrecht stehen oder auf festem Grund ruhen. Sie muss jedoch mit vorhandenem Stein verschmelzen und von diesem fest getragen werden. So kannst du mit dem Zauber etwa eine Schlucht überbrücken oder eine Rampe errichten.\n\nErschaffst du eine Spannweite von mehr als 20 Fuß Länge, musst du die Größe jeder Platte halbieren, um Stützen zu bilden. Du kannst die Wand grob formen, um etwa Zinnen zu schaffen.\n\nDie Wand ist ein Gegenstand aus Stein, der beschädigt und damit durchbrochen werden kann. Jede Platte hat RK 15 und 30 TP je Zoll Dicke sowie Immunität gegen Gift- und psychischen Schaden. Sinken die TP einer Platte auf 0, wird sie zerstört; nach Ermessen der Spielleitung können dadurch angrenzende Platten einstürzen.\n\nHältst du die Konzentration für die volle Wirkungsdauer aufrecht, wird die Wand dauerhaft und kann nicht gebannt werden. Andernfalls verschwindet sie, wenn der Zauber endet."
+  },
+  {
+    "id": "wall-of-thorns", "name": "Dornenwand", "en": "Wall of Thorns",
+    "grad": 6, "schule": "beschwoerung", "klassen": ["druide"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 120 },
+    "zielArt": "punkt", "rettungswurf": "ge",
+    "schaden": [{ "wuerfel": "7W8", "art": "stich" }, { "wuerfel": "7W8", "art": "hieb" }],
+    "skalierung": { "art": "grad", "wuerfel": "1W8", "text": "Beide Schadensarten steigen um 1W8 je Grad des Zauberplatzes über 6." },
+    "konzentration": true, "dauer": "bis zu 10 Minuten",
+    "komponenten": { "v": true, "g": true, "m": "eine Handvoll Dornen" },
+    "text": "Du erschaffst eine Wand aus verfilztem Gestrüpp, die vor nadelspitzen Dornen starrt. Sie erscheint in Reichweite auf einer festen Oberfläche und bleibt für die Wirkungsdauer bestehen. Du wählst, ob sie bis zu 60 Fuß lang, 10 Fuß hoch und 5 Fuß dick wird oder ein Kreis mit 20 Fuß Durchmesser, bis zu 20 Fuß Höhe und 5 Fuß Dicke. Die Wand versperrt die Sichtlinie.\n\nWenn die Wand erscheint, legt jede Kreatur in ihrem Bereich einen Geschicklichkeitsrettungswurf ab und erleidet bei einem Fehlschlag 7W8 Stichschaden, bei einem Erfolg die Hälfte.\n\nEine Kreatur kann die Wand durchqueren, wenn auch langsam und schmerzhaft. Für jeden Fuß, den sie sich durch die Wand bewegt, muss sie 4 Fuß Bewegung aufwenden. Außerdem legt eine Kreatur, wenn sie in einem Zug erstmals ein Feld der Wand betritt oder dort ihren Zug beendet, einen Geschicklichkeitsrettungswurf ab und erleidet bei einem Fehlschlag 7W8 Hiebschaden, bei einem Erfolg die Hälfte. Diesen Rettungswurf legt eine Kreatur nur einmal pro Zug ab.\n\n**Mit einem höheren Zauberplatz:** Beide Schadensarten steigen um 1W8 je Grad des Zauberplatzes über 6."
+  },
+  {
+    "id": "warding-bond", "name": "Schutzbund", "en": "Warding Bond",
+    "grad": 2, "schule": "bannmagie", "klassen": ["kleriker", "paladin"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "beruehrung" },
+    "ziele": 1, "zielArt": "kreatur",
+    "konzentration": false, "dauer": "1 Stunde",
+    "komponenten": { "v": true, "g": true, "m": "ein Paar Platinringe im Wert von mindestens je 50 GM, die du und das Ziel für die Wirkungsdauer tragen müsst", "kosten": 100 },
+    "text": "Du berührst eine andere, bereitwillige Kreatur und knüpfst bis zum Ende des Zaubers ein mystisches Band zwischen dir und dem Ziel. Solange das Ziel höchstens 60 Fuß von dir entfernt ist, erhält es einen Bonus von +1 auf RK und Rettungswürfe und hat Resistenz gegen jeden Schaden. Außerdem erleidest du jedes Mal, wenn es Schaden erleidet, denselben Schaden.\n\nDer Zauber endet, wenn deine TP auf 0 sinken oder wenn du und das Ziel mehr als 60 Fuß voneinander getrennt werdet. Er endet auch, wenn der Zauber auf eine der verbundenen Kreaturen erneut gewirkt wird."
+  },
+  {
+    "id": "water-breathing", "name": "Wasseratmung", "en": "Water Breathing",
+    "grad": 3, "schule": "verwandlung", "klassen": ["druide", "waldlaeufer", "zauberer", "magier"], "ritual": true,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 30 },
+    "ziele": 10, "zielArt": "kreatur",
+    "konzentration": false, "dauer": "24 Stunden",
+    "komponenten": { "v": true, "g": true, "m": "ein kurzes Schilfrohr" },
+    "text": "Dieser Zauber verleiht bis zu zehn bereitwilligen Kreaturen deiner Wahl in Reichweite die Fähigkeit, bis zum Ende des Zaubers unter Wasser zu atmen. Betroffene Kreaturen behalten außerdem ihre normale Atmung bei."
+  },
+  {
+    "id": "water-walk", "name": "Wasserwandeln", "en": "Water Walk",
+    "grad": 3, "schule": "verwandlung", "klassen": ["kleriker", "druide", "waldlaeufer", "zauberer"], "ritual": true,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 30 },
+    "ziele": 10, "zielArt": "kreatur",
+    "konzentration": false, "dauer": "1 Stunde",
+    "komponenten": { "v": true, "g": true, "m": "ein Stück Kork" },
+    "text": "Dieser Zauber verleiht die Fähigkeit, sich über jede flüssige Oberfläche – etwa Wasser, Säure, Schlamm, Schnee, Treibsand oder Lava – zu bewegen, als wäre sie harmloser fester Boden (Kreaturen, die über geschmolzene Lava gehen, können dennoch durch die Hitze Schaden erleiden). Bis zu zehn bereitwillige Kreaturen deiner Wahl in Reichweite erhalten diese Fähigkeit für die Wirkungsdauer.\n\nEin betroffenes Ziel muss eine Bonusaktion aufwenden, um von der Oberfläche der Flüssigkeit in die Flüssigkeit selbst zu gelangen und umgekehrt. Fällt das Ziel aber in die Flüssigkeit, sinkt es durch die Oberfläche in die Flüssigkeit darunter."
+  },
+  {
+    "id": "web", "name": "Netz", "en": "Web",
+    "grad": 2, "schule": "beschwoerung", "klassen": ["zauberer", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 60 },
+    "flaeche": { "form": "wuerfel", "groesse": 20, "ursprung": "punkt" },
+    "zielArt": "punkt", "rettungswurf": "ge",
+    "schaden": [{ "wuerfel": "2W4", "art": "feuer" }],
+    "konzentration": true, "dauer": "bis zu 1 Stunde",
+    "komponenten": { "v": true, "g": true, "m": "ein Stück Spinnennetz" },
+    "text": "Du beschwörst an einem Punkt in Reichweite eine Masse klebriger Spinnweben. Die Fäden füllen für die Wirkungsdauer einen 20-Fuß-Würfel. Die Netze sind schwieriges Gelände, und der Bereich in ihnen ist leicht verschleiert.\n\nSind die Netze nicht zwischen zwei festen Massen (etwa Wänden oder Bäumen) verankert oder über einen Boden, eine Wand oder eine Decke gespannt, fällt das Netz in sich zusammen, und der Zauber endet zu Beginn deines nächsten Zuges. Über einer ebenen Fläche liegende Netze haben eine Tiefe von 5 Fuß.\n\nWenn eine Kreatur die Netze in einem Zug erstmals betritt oder ihren Zug darin beginnt, muss sie einen Geschicklichkeitsrettungswurf bestehen, sonst hat sie den Zustand *Festgesetzt*, solange sie in den Netzen ist oder bis sie sich befreit.\n\nEine von den Netzen festgesetzte Kreatur kann eine Aktion nutzen, um einen Stärkewurf (Athletik) gegen deinen Zauberrettungswurf-SG abzulegen. Gelingt er, ist sie nicht mehr festgesetzt.\n\nDie Netze sind brennbar. Jeder 5-Fuß-Würfel Netz, der Feuer ausgesetzt ist, brennt in 1 Runde ab und verursacht 2W4 Feuerschaden bei jeder Kreatur, die ihren Zug im Feuer beginnt."
+  },
+  {
+    "id": "weird", "name": "Grauen", "en": "Weird",
+    "grad": 9, "schule": "illusion", "klassen": ["hexenmeister", "magier"], "ritual": false,
+    "zeit": "Aktion", "zeitArt": "aktion",
+    "reichweite": { "art": "ft", "ft": 120 },
+    "flaeche": { "form": "kugel", "groesse": 30, "ursprung": "punkt" },
+    "zielArt": "punkt", "rettungswurf": "we",
+    "schaden": [{ "wuerfel": "10W10", "art": "psychisch" }],
+    "konzentration": true, "dauer": "bis zu 1 Minute",
+    "komponenten": { "v": true, "g": true },
+    "text": "Du versuchst, in den Köpfen anderer illusionäre Schrecken zu erzeugen. Jede Kreatur deiner Wahl in einer Kugel mit 30 Fuß Radius um einen Punkt in Reichweite legt einen Weisheitsrettungswurf ab. Bei einem Fehlschlag erleidet ein Ziel 10W10 psychischen Schaden und hat für die Wirkungsdauer den Zustand *Verängstigt*. Bei einem Erfolg erleidet es nur den halben Schaden.\n\nEin verängstigtes Ziel legt am Ende jedes seiner Züge einen Weisheitsrettungswurf ab. Bei einem Fehlschlag erleidet es 5W10 psychischen Schaden. Bei einem Erfolg endet der Zauber für dieses Ziel."
+  }
+]
