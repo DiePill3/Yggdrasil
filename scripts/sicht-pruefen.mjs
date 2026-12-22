@@ -3,7 +3,8 @@
 import assert from 'node:assert/strict';
 import { hexSchluessel, hexZuPixel, kantenMitte, kartenLayout, nachbar, rasterFelder, versatzZuHex } from '../src/hex.ts';
 import { stempelArt } from '../src/stempel.ts';
-import { beleuchtung, bogenSicht, erkundetErgaenzen, lichtArt, sichtFelder, waendeAusStempeln } from '../src/sicht.ts';
+import { beleuchtung, bogenSicht, erkundetErgaenzen, lichtArt, schneidet, sichtFelder, waendeAusStempeln } from '../src/sicht.ts';
+import { ecken } from '../src/hex.ts';
 
 let anzahl = 0;
 function fall(name, f) {
@@ -132,6 +133,27 @@ fall('Mehrere Augen: Vereinigung', () => {
   const b = { ...hexZuPixel(unten(20), L), dunkelsicht: 60 };
   const s = sichtFelder(karte(), [a, b]);
   assert.ok(s.has(k(unten(1))) && s.has(k(unten(21))));
+});
+
+fall('Schräge Wände (P22): Wandraster liefert dieselben Felder wie die Prüfung jeder Wand', () => {
+  // 40 schräge Stücke rund um das Auge (mehr als 12: das Raster wird benutzt)
+  const waende = Array.from({ length: 40 }, (_, i) => {
+    const w = (i / 40) * Math.PI * 2;
+    const r = 120 + (i % 5) * 45;
+    const a = { x: mitte.x + Math.cos(w) * r, y: mitte.y + Math.sin(w) * r };
+    return { a, b: { x: a.x + Math.cos(w + 1.2) * 60, y: a.y + Math.sin(w + 1.2) * 60 } };
+  });
+  const s = sichtFelder(karte({ grundlicht: 'hell', waende }), [auge(0)]);
+  const frei = (p, q) => !waende.some((w) => schneidet(p, q, w));
+  let gleich = 0;
+  for (const h of rasterFelder(B, H)) {
+    const m = hexZuPixel(h, L);
+    const sichtbar = frei(mitte, m) || ecken(h, L).some((e) => frei(mitte, { x: (m.x + e.x) / 2, y: (m.y + e.y) / 2 }));
+    assert.equal(s.has(k(h)), sichtbar, `Feld ${k(h)}`);
+    gleich++;
+  }
+  assert.equal(gleich, B * H);
+  assert.ok(s.size < B * H, 'die Wände werfen Schatten');
 });
 
 fall('Erkundet ergänzen', () => {

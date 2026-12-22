@@ -18,6 +18,7 @@ import '../styles/bildkarte.css';
 import { useAutoSpeichern } from './useAutoSpeichern';
 import { useSchmal } from './useSchmal';
 import ZeigenKnopf from './ZeigenKnopf';
+import { useZeigen } from './Zeigen';
 import { Brotkrumen, ZielWahl } from './Verschachtelt';
 import { elternKette, hineinzoomenSetzen, hineinzoomenStil, masseOhneUebergang, zielKarten } from '../verschachtelt';
 
@@ -668,6 +669,17 @@ export default function Bildkarte(p: Props) {
     </>
   );
 
+  // Zeigen und Herholen (P5): langer Klick/Alt+Klick = Ping, Spielleitung holt alle her
+  const zg = useZeigen({
+    welt: p.welt,
+    dok: p.dokument.id,
+    sicht,
+    setSicht,
+    flaeche,
+    darfLang: !!daten.bild && (werkzeug === 'hand' || werkzeug === 'auswahl'),
+    dm: !p.nurLesen,
+  });
+
   return (
     <div className={'werkzeug' + uebergang.className + (p.nurLesen ? ' bk-lesen' : '')} style={uebergang.style}>
       {!p.nurLesen && (
@@ -684,6 +696,7 @@ export default function Bildkarte(p: Props) {
           🖼️ {daten.bild ? 'Bild ersetzen' : 'Bild hochladen'}
         </button>
         <ZeigenKnopf welt={p.welt} dokument={p.dokument} onFehler={p.onFehler} />
+        {zg.knopf}
         <button className="gefahr" onClick={p.onLoeschen} title="Bildkarte in den Papierkorb">
           🗑️
         </button>
@@ -696,6 +709,7 @@ export default function Bildkarte(p: Props) {
         <svg
           ref={flaeche}
           className={'bk-flaeche werkzeug-' + werkzeug}
+          {...zg.handler}
           onPointerDown={flaecheDown}
           onPointerMove={bewegen}
           onPointerUp={loslassen}
@@ -725,6 +739,7 @@ export default function Bildkarte(p: Props) {
             {daten.pins.filter((x) => sichtbar.has(x.ebene)).map(pinZeichnen)}
             {entwurfZeichnen()}
           </g>
+          {zg.ebene}
         </svg>
 
         {!daten.bild && p.nurLesen && (

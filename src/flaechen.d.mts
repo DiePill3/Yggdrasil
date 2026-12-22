@@ -20,6 +20,8 @@ export interface Flaeche {
   /** Spieler-ID, wenn ein Spieler die Fläche gesetzt hat */
   von?: string;
   nurDm?: boolean;
+  /** Ebene (P12); fehlt = erste */
+  stock?: string;
   /** Zeitpunkt der letzten Änderung (ms) */
   t?: number;
 }

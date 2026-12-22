@@ -7,6 +7,7 @@ import { KarteVerknuepfung, UebungsKnopf, WerkzeugKopf, Zahl, useAutoSpeichern }
 import { artAusKlick, w20Mit, wurfAmAnfang, wurfAnfordern } from '../wuerfel';
 import { besitzVonNamen } from '../spiel';
 import { zielen } from '../zielmodus';
+import { ladeZauber } from '../bibliothek';
 
 const BibliothekDialog = lazy(() => import('./BibliothekDialog'));
 import { bogenZauber } from '../bibliothek/bestiarium';
@@ -60,6 +61,15 @@ export default function Charakterbogen5e(p: Props) {
     if (neu === tpAussen.current) return;
     tpAussen.current = neu;
     setB((x) => (x.tpAktuell === n.tpAktuell && x.tpTemp === n.tpTemp ? x : { ...x, tpAktuell: n.tpAktuell, tpTemp: n.tpTemp }));
+  }, [p.dokument.daten]);
+  // Ebenso Münzen aus der Gruppenkasse (P16: einzahlen, auszahlen, aufteilen)
+  const muenzenAussen = useRef(JSON.stringify(b.muenzen));
+  useEffect(() => {
+    const n = charakterbogen(p.dokument.daten).muenzen;
+    const neu = JSON.stringify(n);
+    if (neu === muenzenAussen.current) return;
+    muenzenAussen.current = neu;
+    setB((x) => (JSON.stringify(x.muenzen) === neu ? x : { ...x, muenzen: n }));
   }, [p.dokument.daten]);
 
   const set = <K extends keyof Charakterbogen>(k: K, v: Charakterbogen[K]) => setB((x) => ({ ...x, [k]: v }));
@@ -264,11 +274,11 @@ export default function Charakterbogen5e(p: Props) {
                     <div className="fe-tp-feld">
                       Aktuelle TP
                       <span className="fe-tp-steuer">
-                        <button className="mini" onClick={() => set('tpAktuell', Math.max(0, b.tpAktuell - 1))}>
+                        <button className="mini" title="1 TP weniger" aria-label="1 TP weniger" onClick={() => set('tpAktuell', Math.max(0, b.tpAktuell - 1))}>
                           −
                         </button>
                         <Zahl wert={b.tpAktuell} onAendern={(n) => set('tpAktuell', n ?? 0)} />
-                        <button className="mini" onClick={() => set('tpAktuell', Math.min(b.tpMax, b.tpAktuell + 1))}>
+                        <button className="mini" title="1 TP mehr" aria-label="1 TP mehr" onClick={() => set('tpAktuell', Math.min(b.tpMax, b.tpAktuell + 1))}>
                           +
                         </button>
                       </span>
@@ -429,9 +439,18 @@ export default function Charakterbogen5e(p: Props) {
                           key={z.id}
                           z={z}
                           onAendern={(t) => listeAendern('zauber', z.id, t)}
-                          onWurfkarte={() =>
-                            zielen({ vorlage: { quelle: { art: 'bogen', dok: p.dokument.id, zauber: z.id }, name: z.name.trim() || 'Zauber', grundgrad: z.grad } })
-                          }
+                          onWurfkarte={async () => {
+                            // Vorteil/Nachteil nur bei Zaubern mit Angriffswurf anbieten (P20; Rettungswurf-Zauber ohne)
+                            const bib = z.bibliothek ? (await ladeZauber().catch(() => [])).find((x) => x.id === z.bibliothek) : undefined;
+                            zielen({
+                              vorlage: {
+                                quelle: { art: 'bogen', dok: p.dokument.id, zauber: z.id },
+                                name: z.name.trim() || 'Zauber',
+                                grundgrad: z.grad,
+                                ...(bib ? { angriff: !!bib.angriff } : {}),
+                              },
+                            });
+                          }}
                         />
                       ))}
                     </div>

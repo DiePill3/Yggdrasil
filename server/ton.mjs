@@ -6,6 +6,7 @@
 import crypto from 'node:crypto';
 import { HttpError } from './store.mjs';
 import { anAlle, anTab, tabKunde, beiTrennung } from './ereignisse.mjs';
+import { iceServer } from './internet.mjs';
 
 /** Welt → { id, tab, seit } der laufenden Freigabe */
 const freigaben = new Map();
@@ -66,7 +67,8 @@ export async function tonRoute(req, res, world, wer, { send, readBody }) {
   if (wer.rolle === 'spieler' && world !== wer.welt) throw new HttpError(403, 'Diese Welt ist für dich nicht freigegeben');
   const tab = tabVon(req);
   const f = freigaben.get(world);
-  if (req.method === 'GET') return send(res, 200, { ...oeffentlich(f), hoeren: wer.rolle === 'spieler', hier: !!f && !!tab && f.tab === tab });
+  // ice: STUN/TURN aus den Einstellungen (P18), damit Ton auch über das Internet ankommt; leer = nur eigenes Netz
+  if (req.method === 'GET') return send(res, 200, { ...oeffentlich(f), hoeren: wer.rolle === 'spieler', hier: !!f && !!tab && f.tab === tab, ice: await iceServer() });
   if (req.method !== 'POST') throw new HttpError(405, 'Methode nicht erlaubt');
   const eingabe = await readBody(req);
   const ich = tab ? tabKunde(world, tab) : undefined;

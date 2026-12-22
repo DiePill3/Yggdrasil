@@ -31,7 +31,8 @@ import {
   tischSchreiben,
 } from './store.mjs';
 import { listePapierkorb, wiederherstellen, endgueltigLoeschen, ordnerUmbenennen, ordnerLoeschen } from './arbeitsflaeche.mjs';
-import { zugangLaden, zugangRoute, sitzung } from './zugang.mjs';
+import { zugangLaden, zugangRoute, sitzung, anfragePruefen } from './zugang.mjs';
+import { internetRoute, internetEcho, internetEinrichten, devPfadErlaubt } from './internet.mjs';
 import { spielerListe, spielerSpeichern, spielerLoeschen, spielerAnfrage, spielerUmziehen } from './spieler.mjs';
 import { wuerfeRoute } from './wuerfe.mjs';
 import { gefechtVorSpeichern } from './gefecht.mjs';
@@ -42,6 +43,9 @@ import { tonRoute } from './ton.mjs';
 import { versionenRoute } from './versionen.mjs';
 import { zufallRoute } from './zufall.mjs';
 import { wurfkartenRoute } from './wurfkarten.mjs';
+import { gruppeRoute, gruppeVorSpeichern } from './gruppe.mjs';
+import { questsRoute, questNotizenUmziehen } from './quests.mjs';
+import { zeigenRoute } from './zeigen.mjs';
 import { fuerSpielerVerborgen } from '../src/sichtbarkeit.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -65,12 +69,14 @@ function send(res, status, data) {
   res.end(JSON.stringify(data));
 }
 
-async function readBody(req) {
+/** JSON-Körper lesen; `max` begrenzt die Größe (Standard 30 MB für Bilder als data-URL, Anmeldung nur 16 kB) */
+async function readBody(req, max = 30 * 1024 * 1024) {
+  if (Number(req.headers['content-length'] || 0) > max) throw new HttpError(413, 'Anfrage zu groß');
   const chunks = [];
   let size = 0;
   for await (const c of req) {
     size += c.length;
-    if (size > 30 * 1024 * 1024) throw new HttpError(413, 'Anfrage zu groß');
+    if (size > max) throw new HttpError(413, 'Anfrage zu groß');
     chunks.push(c);
   }
   const raw = Buffer.concat(chunks).toString('utf8');
@@ -115,11 +121,20 @@ async function handleApi(req, res, url) {
   const parts = url.pathname.split('/').filter(Boolean).map(decodeURIComponent); // ['api','welten',...]
   const [, resource, world, sub, datei] = parts;
   if (resource === 'zugang' && parts.length === 2) return zugangRoute(req, res, send, readBody);
+  if (resource === 'internet' && world === 'echo' && sub && req.method === 'GET') return internetEcho(req, res, sub, send); // Verbindungstest (P18)
   const wer = await sitzung(req);
   if (!wer) throw new HttpError(401, 'Bitte anmelden');
+  if (resource === 'internet') {
+    // Übers Internet spielen (P18): Assistent nur für die Spielleitung
+    if (wer.rolle !== 'dm') throw new HttpError(403, 'Nur die Spielleitung darf das');
+    return internetRoute(req, res, url, { send, readBody });
+  }
   if (resource !== 'welten') throw new HttpError(404, 'Unbekannter Pfad');
   if (world && sub === 'ereignisse') return ereignisseRoute(req, res, world, wer, () => sitzung(req)); // Live-Abgleich (P1)
   if (world && sub === 'ton') return tonRoute(req, res, world, wer, { send, readBody }); // Ton teilen (P14), prüft die Rolle selbst
+  if (world && sub === 'gruppe') return gruppeRoute(req, res, world, wer, { send, readBody }, url); // Gruppenkasse (P16), prüft die Rechte selbst
+  if (world && sub === 'zeigen') return zeigenRoute(req, res, world, wer, { send, readBody }); // Ping und Herholen (P5), prüft die Rolle selbst
+  if (world && sub === 'quests') return questsRoute(req, res, world, wer, { send, readBody }); // Questboard (P17), prüft die Rolle selbst
   if (wer.rolle === 'spieler') return spielerAnfrage(req, res, { world, sub, datei }, wer, { send, sendeMedium, readBody });
 
   if (!world) {
@@ -140,6 +155,7 @@ async function handleApi(req, res, url) {
       const { card } = await readBody(req);
       const gespeichert = await saveCard(world, card || {});
       await spielerUmziehen(world, card?.id, gespeichert.id); // Zuordnung „Charakter“ zieht beim Umbenennen mit
+      await questNotizenUmziehen(world, card?.id, gespeichert.id); // Notizen der Spieler an Quests (P17)
       await aenderungMelden(req, world, { art: 'karte', alt: card?.id, neu: gespeichert.id, verborgen: fuerSpielerVerborgen(gespeichert.meta) });
       return send(res, 200, gespeichert);
     }
@@ -152,7 +168,8 @@ async function handleApi(req, res, url) {
     if (req.method === 'PUT') {
       const { dokument } = await readBody(req);
       // Gefechtskarte (N10): inzwischen von Spielern gezogene Figuren und erkundete Felder nicht überschreiben
-      const gespeichert = await saveDokument(world, await gefechtVorSpeichern(world, dokument || {}));
+      // Gruppenkasse (P16): Inhalt ändert nur …/gruppe
+      const gespeichert = await saveDokument(world, await gruppeVorSpeichern(world, await gefechtVorSpeichern(world, dokument || {})));
       await spielerUmziehen(world, dokument?.id, gespeichert.id);
       await aenderungMelden(req, world, { art: 'dokument', alt: dokument?.id, neu: gespeichert.id, verborgen: gespeichert.verborgen === true, typ: gespeichert.art });
       return send(res, 200, gespeichert);
@@ -303,17 +320,24 @@ try {
   process.exit(1);
 }
 
+internetEinrichten({ port: PORT, host: HOST, dev: DEV });
+
 let vite = null;
-if (DEV) {
-  const { createServer } = await import('vite');
-  vite = await createServer({ root: ROOT, server: { middlewareMode: true }, appType: 'spa' });
-}
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
+  // Grundschutz für den Betrieb im Netz/Internet (P18): kein Einbetten in fremde Seiten, kein MIME-Raten
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('Referrer-Policy', 'same-origin');
   try {
+    anfragePruefen(req); // ohne Passwort nur lokal; ändernde Anfragen nur von der eigenen Seite
     if (url.pathname.startsWith('/api/')) return await handleApi(req, res, url);
-    if (vite) return vite.middlewares(req, res);
+    if (vite) {
+      // Vite liefert sonst jede Datei im Projektordner aus (auch welten/)
+      if (!devPfadErlaubt(url.pathname)) throw new HttpError(404, 'Nicht gefunden');
+      return vite.middlewares(req, res);
+    }
     return await serveStatic(req, res, url);
   } catch (err) {
     const status = err instanceof HttpError ? err.status : 500;
@@ -321,6 +345,17 @@ const server = http.createServer(async (req, res) => {
     send(res, status, { fehler: err.message || 'Unbekannter Fehler' });
   }
 });
+
+if (DEV) {
+  const { createServer } = await import('vite');
+  // allowedHosts: Adressen von Cloudflare-Schnelltunnel und Tailscale (P18) zusätzlich zu localhost/IP.
+  // Hot-Reload über denselben Port wie die Seite (kein eigener Port 24678, der mit anderen Vite-Prozessen kollidiert).
+  vite = await createServer({
+    root: ROOT,
+    server: { middlewareMode: true, hmr: { server }, allowedHosts: ['.trycloudflare.com', '.ts.net'] },
+    appType: 'spa',
+  });
+}
 
 server.listen(PORT, HOST, () => {
   const adresse = HOST === '127.0.0.1' || HOST === '::1' ? 'localhost' : HOST.includes(':') ? `[${HOST}]` : HOST;

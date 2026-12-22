@@ -3,12 +3,12 @@
 /* Kontextmenü */
 .kontext-menue {
   position: fixed; z-index: 80; min-width: 230px; padding: 4px;
-  background: var(--panel); border: 1px solid var(--rand); border-radius: 8px;
+  background: var(--panel); border: 1px solid var(--rand); border-radius: var(--radius-m);
   box-shadow: 0 10px 30px rgba(0,0,0,0.25);
 }
 .kontext-menue button {
-  display: flex; align-items: center; gap: 8px; width: 100%; text-align: left;
-  border: none; background: none; padding: 5px 10px; border-radius: 5px;
+  display: flex; align-items: center; gap: var(--abstand-2); width: 100%; text-align: left;
+  border: none; background: none; padding: 5px 10px; border-radius: var(--radius);
 }
 .kontext-menue button:hover, .kontext-menue button:focus { background: var(--akzent-hell); outline: none; }
 .kontext-menue button:disabled { opacity: .45; cursor: default; background: none; }
@@ -16,25 +16,25 @@
 .kontext-menue hr { border: none; border-top: 1px solid var(--rand); margin: 4px 2px; }
 .kontext-icon { width: 1.4em; text-align: center; flex: none; }
 .kontext-label { flex: 1; }
-.kontext-kopf { color: var(--leise); font-size: .8em; padding: 4px 10px 2px; text-transform: uppercase; letter-spacing: .04em; }
+.kontext-kopf { color: var(--leise); font-size: var(--schrift-s); padding: 4px 10px 2px; text-transform: uppercase; letter-spacing: .04em; }
 
 /* Seitenleiste: Auswahl, Markierungen, Umbenennen */
 .eintrag.gewaehlt, .ordner-kopf.gewaehlt { background: var(--akzent-hell); box-shadow: inset 3px 0 0 var(--akzent); }
 .eintrag.verborgen { opacity: .65; }
-.eintrag .marke { margin-left: 6px; font-size: .75em; color: var(--leise); }
+.eintrag .marke { margin-left: 6px; font-size: var(--schrift-xs); color: var(--leise); }
 .eintrag.umbenennen { display: flex; align-items: center; padding-right: 2px; }
-.ordner-name.umbenennen { display: flex; align-items: center; gap: 4px; }
+.ordner-name.umbenennen { display: flex; align-items: center; gap: var(--abstand-1); }
 .umbenennen-feld { flex: 1; min-width: 0; padding: 1px 6px; font-weight: 400; }
 .auswahl-leiste {
-  display: flex; align-items: center; gap: 4px; margin: 0 0 8px; padding: 4px 4px 4px 10px;
-  background: var(--akzent-hell); border-radius: 6px; font-size: .9em;
+  display: flex; align-items: center; gap: var(--abstand-1); margin: 0 0 8px; padding: 4px 4px 4px 10px;
+  background: var(--akzent-hell); border-radius: var(--radius); font-size: var(--schrift-l);
 }
 .auswahl-leiste span { flex: 1; font-weight: 600; color: var(--akzent); }
 .ordner.angeheftet { margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--rand); }
-.ordner.angeheftet .ordner-name { cursor: default; color: var(--leise); font-size: .85em; }
+.ordner.angeheftet .ordner-name { cursor: default; color: var(--leise); font-size: var(--schrift-m); }
 .seite { display: flex; flex-direction: column; }
 .seite-fuss { margin-top: auto; padding-top: 10px; display: flex; gap: 6px; }
-.seite-fuss button { flex: 1; font-size: .88em; }
+.seite-fuss button { flex: 1; font-size: var(--schrift-m); }
 
 /* Kopfzeile: Seitenleiste ein-/ausklappen */
 .seite-knopf { font-size: 1.1em; padding: 2px 9px; }
@@ -59,13 +59,13 @@
 .tab {
   display: flex; align-items: center; gap: 6px; max-width: 220px; min-width: 90px; flex-shrink: 0;
   padding: 5px 6px 5px 10px; border: 1px solid transparent; border-bottom: none; border-radius: 7px 7px 0 0;
-  cursor: pointer; color: var(--leise); font-size: .9em; user-select: none;
+  cursor: pointer; color: var(--leise); font-size: var(--schrift-l); user-select: none;
 }
 .tab:hover { background: var(--akzent-hell); }
 .tab.sichtbar { color: var(--text); }
 .tab.aktiv { background: var(--panel); border-color: var(--rand); color: var(--text); margin-bottom: -1px; padding-bottom: 6px; }
 .tab-titel { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tab-seite { color: var(--akzent); font-size: .85em; }
+.tab-seite { color: var(--akzent); font-size: var(--schrift-m); }
 .tab-zu { border: none; background: none; padding: 0 5px; line-height: 1.2; color: var(--leise); visibility: hidden; }
 .tab:hover .tab-zu, .tab.aktiv .tab-zu { visibility: visible; }
 .tab-zu:hover { color: var(--fehlt); }
@@ -77,15 +77,15 @@
 .rueckgaengig-leiste {
   position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 70;
   display: flex; align-items: center; gap: 10px; max-width: min(640px, 94vw);
-  padding: 8px 10px 8px 16px; border-radius: 10px;
+  padding: 8px 10px 8px 16px; border-radius: var(--radius-l);
   background: var(--text); color: var(--bg); box-shadow: 0 8px 30px rgba(0,0,0,.3);
 }
 .rueckgaengig-leiste span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rueckgaengig-leiste button { background: transparent; color: inherit; border-color: color-mix(in srgb, var(--bg) 40%, transparent); }
-.rueckgaengig-leiste button.primaer { background: var(--akzent); border-color: var(--akzent); color: #fff; }
+.rueckgaengig-leiste button.primaer { background: var(--akzent); border-color: var(--akzent); color: var(--auf-akzent); }
 
 /* Ordner wählen */
-.ordner-liste { max-height: 46vh; overflow-y: auto; border: 1px solid var(--rand); border-radius: 8px; padding: 4px; }
+.ordner-liste { max-height: 46vh; overflow-y: auto; border: 1px solid var(--rand); border-radius: var(--radius-m); padding: 4px; }
 .ordner-liste .dialog-eintrag:disabled { opacity: .4; cursor: not-allowed; background: none; }
 .ordner-neu { display: flex; gap: 6px; margin-top: 12px; }
 .ordner-neu input { flex: 1; min-width: 0; }
@@ -95,32 +95,35 @@
 .start-kopf h1 { font-family: Georgia, 'Times New Roman', serif; margin: 4px 0 2px; font-size: 2em; }
 .start-kopf p { margin: 0 0 8px; }
 .startseite section { margin-top: 18px; }
-.start-raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
+.start-raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: var(--abstand-2); }
 .start-kachel { display: flex; align-items: center; gap: 10px; text-align: left; padding: 8px 12px; min-width: 0; }
 .start-kachel-icon { font-size: 1.4em; flex: none; }
 .start-kachel-text { display: flex; flex-direction: column; min-width: 0; }
 .start-kachel-text b, .start-kachel-text small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.start-kachel-text small { color: var(--leise); font-size: .8em; }
+.start-kachel-text small { color: var(--leise); font-size: var(--schrift-s); }
 .start-knoepfe.links { margin: 0; max-width: none; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
-.start-knoepfe small { font-size: .75em; }
-.start-tipps { margin-top: 26px; font-size: .88em; line-height: 1.8; }
+.start-knoepfe small { font-size: var(--schrift-xs); }
+.start-tipps { margin-top: 26px; font-size: var(--schrift-m); line-height: 1.8; }
 
 /* Papierkorb */
 .papierkorb { max-width: 820px; margin: 0 auto; }
-.papierkorb-kopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.papierkorb-kopf { display: flex; align-items: center; justify-content: space-between; gap: var(--abstand-3); }
 .papierkorb-kopf h1 { font-family: Georgia, 'Times New Roman', serif; margin: 4px 0; }
 .papierkorb .leer { margin: 40px auto; }
 .papierkorb-liste { list-style: none; padding: 0; margin: 14px 0; display: flex; flex-direction: column; gap: 6px; }
-.papierkorb-liste li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--rand); border-radius: 8px; background: var(--panel); }
+.papierkorb-liste li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--rand); border-radius: var(--radius-m); background: var(--panel); }
 .papierkorb-icon { font-size: 1.3em; }
 .papierkorb-text { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-.papierkorb-text small { font-size: .82em; }
+.papierkorb-text small { font-size: var(--schrift-s); }
 
 /* Mittlere Breiten: Kopfzeile bricht um statt die Seite seitlich rollen zu lassen */
 .kopf { flex-wrap: wrap; row-gap: 6px; }
 .kopf .suche { min-width: 140px; }
-@media (max-width: 1000px) {
-  .kopf .zaehler { display: none; }
+/* P20: bis 1200 px nur Symbole (Tooltips nennen die Funktion), damit die Kopfzeile bei 1024 px einzeilig bleibt */
+@media (max-width: 1200px) {
+  .kopf .zaehler, .kopf .kopf-text { display: none; }
+  .kopf select { max-width: 130px; }
+  .kopf .suche { min-width: 110px; }
 }
 
 /* Schmale Fenster: Seitenleiste schwebt über dem Inhalt */

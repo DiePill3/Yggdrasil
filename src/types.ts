@@ -51,7 +51,7 @@ export interface Card {
   text: string;
 }
 
-export type DokArt = 'beziehungsbaum' | 'zeitstrahl' | 'bildkarte' | 'leinwand' | 'notizen' | 'charakterbogen5e' | 'wertblock5e' | 'kartenmaler' | 'gefechtskarte' | 'zufallstabelle';
+export type DokArt = 'beziehungsbaum' | 'zeitstrahl' | 'bildkarte' | 'leinwand' | 'notizen' | 'charakterbogen5e' | 'wertblock5e' | 'kartenmaler' | 'gefechtskarte' | 'zufallstabelle' | 'gruppenkasse' | 'questboard';
 
 /** Ein Werkzeug-Dokument (Beziehungsbaum, später Zeitstrahl, Landkarte, Leinwand …) */
 export interface Dokument {
@@ -71,12 +71,14 @@ export const DOK_ARTEN: Record<DokArt, { label: string; icon: string }> = {
   zeitstrahl: { label: 'Zeitstrahl', icon: '⏳' },
   bildkarte: { label: 'Bildkarte', icon: '🗺️' },
   leinwand: { label: 'Leinwand', icon: '🎨' },
-  notizen: { label: 'Notizen', icon: '📌' },
+  notizen: { label: 'Notizen', icon: '🗒️' },
   charakterbogen5e: { label: '5e Charakterbogen', icon: '🧙' },
   wertblock5e: { label: '5e Wertblock', icon: '🐉' },
   kartenmaler: { label: 'Kartenmaler', icon: '🖌️' },
   gefechtskarte: { label: 'Gefechtskarte', icon: '⚔️' },
   zufallstabelle: { label: 'Zufallstabelle', icon: '📜' },
+  gruppenkasse: { label: 'Gruppenkasse', icon: '💰' },
+  questboard: { label: 'Questboard', icon: '🧭' },
 };
 
 /** Eingeladener Spieler einer Welt (Datei .spieler.json, nur die Spielleitung sieht die Liste) */
@@ -87,6 +89,10 @@ export interface Spieler {
   schluessel: string;
   /** Karten- oder Dok-ID des eigenen Charakters */
   charakter?: string;
+  /** P18: bis wann (ms) sich mit dem Einladungslink neu anmelden lässt; fehlt = unbegrenzt */
+  linkBis?: number;
+  /** P18: Link gesperrt – Anmeldung abgelehnt, laufende Sitzung beendet */
+  gesperrt?: boolean;
 }
 
 export interface Welt {
@@ -108,7 +114,7 @@ export const TYPEN: Record<Typ, TypInfo> = {
     untertypen: ['Held', 'Bösewicht', 'Magier', 'Gottheit', 'Titan', 'Bürger', 'Rebell', 'Amtsträger', 'Überlebender', 'Jäger', 'Heiler'],
   },
   oekologie: { label: 'Ökologie', icon: '🌿', untertypen: ['Pflanze', 'Tier', 'Biom', 'Pilz', 'Mineral'] },
-  ereignis: { label: 'Ereignis', icon: '📅', untertypen: ['Schlacht', 'Fest', 'Katastrophe', 'Entdeckung', 'Vertrag', 'Sitzung'] },
+  ereignis: { label: 'Ereignis', icon: '📅', untertypen: ['Schlacht', 'Fest', 'Katastrophe', 'Entdeckung', 'Vertrag', 'Sitzung', 'Quest'] },
   fraktion: {
     label: 'Fraktion',
     icon: '🛡️',

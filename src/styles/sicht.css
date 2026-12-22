@@ -13,13 +13,13 @@
 .gk-licht-daemmrig { fill: #ffe97810; stroke: #e0b020aa; stroke-width: 1.2; stroke-dasharray: 6 5; }
 
 .gk-figur-kachel { color: #2f6f9e; }
-.gk-ansicht-hinweis { display: inline-flex; align-items: center; gap: 4px; padding: 2px 4px 2px 8px; border-radius: 12px; background: #1b1b1b; color: #f0e6cc; font-size: .82em; white-space: nowrap; }
+.gk-ansicht-hinweis { display: inline-flex; align-items: center; gap: var(--abstand-1); padding: 2px 4px 2px 8px; border-radius: var(--radius-xl); background: #1b1b1b; color: #f0e6cc; font-size: var(--schrift-s); white-space: nowrap; }
 .gk-ansicht-hinweis button { padding: 0 5px; background: none; border: none; color: inherit; }
 
 .gk-sicht-panel select:disabled { opacity: .5; }
 .gk-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
-.gk-liste li { display: flex; flex-direction: column; gap: 1px; padding: 3px 4px; border-radius: 6px; background: var(--akzent-hell); }
+.gk-liste li { display: flex; flex-direction: column; gap: 1px; padding: 3px 4px; border-radius: var(--radius); background: var(--akzent-hell); }
 .gk-liste li:has(.mini-check) { flex-direction: row; align-items: center; justify-content: space-between; }
 .gk-liste-name { background: none; border: none; padding: 0; text-align: left; font-weight: 600; display: flex; align-items: center; gap: 5px; }
 .gk-punkt { display: inline-block; width: 11px; height: 11px; border-radius: 50%; border: 1px solid #0005; }
-.gk-lese-tipp { font-size: .72em; color: var(--leise); max-width: 84px; line-height: 1.2; text-align: center; }
+.gk-lese-tipp { font-size: var(--schrift-xs); color: var(--leise); max-width: 84px; line-height: 1.2; text-align: center; }

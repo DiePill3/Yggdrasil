@@ -1,31 +1,31 @@
 /* ---------- Zufallstabelle (P10) ---------- */
-.zt-rumpf { flex: 1; overflow: auto; padding: 16px 22px 60px; display: flex; flex-direction: column; gap: 12px; max-width: 980px; }
+.zt-rumpf { flex: 1; overflow: auto; padding: 16px 22px 60px; display: flex; flex-direction: column; gap: var(--abstand-3); max-width: 980px; }
 .zt-beispiel { max-width: 180px; }
 
-.zt-wurf { border: 1px solid var(--rand); border-radius: 8px; padding: 10px 12px; background: var(--akzent-hell); display: flex; flex-direction: column; gap: 8px; }
-.zt-wurf-leiste { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-.zt-wurf-leiste label { display: inline-flex; align-items: center; gap: 4px; font-size: .92em; }
+.zt-wurf { border: 1px solid var(--rand); border-radius: var(--radius-m); padding: 10px 12px; background: var(--akzent-hell); display: flex; flex-direction: column; gap: var(--abstand-2); }
+.zt-wurf-leiste { display: flex; gap: var(--abstand-3); align-items: center; flex-wrap: wrap; }
+.zt-wurf-leiste label { display: inline-flex; align-items: center; gap: var(--abstand-1); font-size: var(--schrift-l); }
 .zt-wurf-leiste input[type=number] { width: 52px; }
 .zt-wuerfeln { font-weight: 600; }
 .zt-fehler { color: var(--fehlt); margin: 0; }
 .zt-ergebnisse { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .zt-ergebnis { display: flex; gap: 10px; align-items: baseline; font-size: 1.05em; }
-.zt-zahl { min-width: 2.2em; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--akzent); border: 1px solid var(--akzent); border-radius: 6px; padding: 0 4px; background: var(--flaeche, #fff); }
-.zt-weg { color: var(--leise); font-size: .82em; margin-left: calc(2.2em + 18px); overflow-wrap: anywhere; }
+.zt-zahl { min-width: 2.2em; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--akzent); border: 1px solid var(--akzent); border-radius: var(--radius); padding: 0 4px; background: var(--flaeche, #fff); }
+.zt-weg { color: var(--leise); font-size: var(--schrift-s); margin-left: calc(2.2em + 18px); overflow-wrap: anywhere; }
 .zt-warn { color: var(--fehlt); }
 .zt-link { border: none; background: none; padding: 0; font: inherit; font-weight: 600; color: var(--akzent); text-decoration: underline dotted; cursor: pointer; min-width: 0; }
 
-.zt-einstellungen { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.zt-einstellungen { display: flex; gap: var(--abstand-3); align-items: center; flex-wrap: wrap; }
 .zt-formel { width: 170px; }
 .zt-umschalter { display: inline-flex; }
 .zt-umschalter button { border-radius: 0; }
 .zt-umschalter button:first-child { border-radius: 6px 0 0 6px; }
 .zt-umschalter button:last-child { border-radius: 0 6px 6px 0; margin-left: -1px; }
 .zt-umschalter button.aktiv { background: var(--akzent-hell); border-color: var(--akzent); }
-.zt-hinweise { margin: 0; padding: 0; list-style: none; font-size: .88em; color: var(--fehlt); }
+.zt-hinweise { margin: 0; padding: 0; list-style: none; font-size: var(--schrift-m); color: var(--fehlt); }
 
 .zt-tabelle { border-collapse: collapse; width: 100%; }
-.zt-tabelle th { text-align: left; font-size: .8em; font-weight: 600; color: var(--leise); text-transform: uppercase; letter-spacing: .04em; padding: 2px 4px; }
+.zt-tabelle th { text-align: left; font-size: var(--schrift-s); font-weight: 600; color: var(--leise); text-transform: uppercase; letter-spacing: .04em; padding: 2px 4px; }
 .zt-tabelle td { padding: 3px 4px; border-top: 1px solid var(--rand); vertical-align: middle; }
 .zt-tabelle tr.getroffen td { background: var(--akzent-hell); }
 .zt-bereich { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--leise); width: 4.5em; }
@@ -35,6 +35,6 @@
 .zt-text { width: 100%; box-sizing: border-box; min-width: 160px; }
 .zt-tabelle select { max-width: 150px; }
 .zt-aktionen { white-space: nowrap; width: 1%; }
-.zt-unten { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.zt-unten { display: flex; gap: var(--abstand-2); align-items: center; flex-wrap: wrap; }
 .zt-import summary { cursor: pointer; color: var(--leise); }
 .zt-import textarea { width: 100%; box-sizing: border-box; margin: 8px 0; font: inherit; }

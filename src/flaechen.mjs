@@ -39,6 +39,7 @@ export function flaeche(roh) {
     ...(text(roh.name) ? { name: text(roh.name) } : {}),
     ...(text(roh.von, 40) ? { von: text(roh.von, 40) } : {}),
     ...(roh.nurDm === true ? { nurDm: true } : {}),
+    ...(text(roh.stock, 40) ? { stock: text(roh.stock, 40) } : {}),
     ...(t !== undefined ? { t } : {}),
   };
 }

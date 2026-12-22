@@ -12,8 +12,11 @@
     "import": "node scripts/import-markdown.mjs",
     "import:obsidian": "node scripts/import-obsidian.mjs",
     "passwort": "node server/zugang.mjs",
+    "pruefen": "node scripts/pruefen.mjs",
     "pruefen:hex": "node scripts/hex-pruefen.mjs",
     "pruefen:sicht": "node scripts/sicht-pruefen.mjs",
+    "pruefen:mauern": "node scripts/mauern-pruefen.mjs",
+    "pruefen:ebenen": "node scripts/ebenen-pruefen.mjs",
     "pruefen:hoehe": "node scripts/hoehenfeld-pruefen.mjs",
     "pruefen:bibliothek": "node scripts/bibliothek-pruefen.mjs",
     "pruefen:kampf": "node scripts/kampf-pruefen.mjs",
@@ -23,7 +26,13 @@
     "pruefen:zufall": "node scripts/zufall-pruefen.mjs",
     "pruefen:ton": "node scripts/ton-pruefen.mjs",
     "pruefen:wurfkarten": "node scripts/wurfkarten-pruefen.mjs",
-    "pruefen:zielen": "node scripts/zielen-pruefen.mjs"
+    "pruefen:zielen": "node scripts/zielen-pruefen.mjs",
+    "pruefen:gruppe": "node scripts/gruppe-pruefen.mjs",
+    "pruefen:quests": "node scripts/quests-pruefen.mjs",
+    "pruefen:zugang": "node scripts/zugang-pruefen.mjs",
+    "pruefen:zeigen": "node scripts/zeigen-pruefen.mjs",
+    "pruefen:wuerfe": "node scripts/wuerfe-pruefen.mjs",
+    "pruefen:links": "node scripts/links-pruefen.mjs"
   },
   "dependencies": {
     "dompurify": "^3.5.1",

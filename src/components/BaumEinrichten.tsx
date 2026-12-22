@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { BeziehungsArt, LinienStil } from '../baum';
 import { BAUM_VORLAGEN, STRICH, neueId } from '../baum';
+import { useDialog } from './Dialog';
 
 interface Props {
   /** Vorhandene Arten: dann wird direkt die Liste bearbeitet (Einstellungen eines bestehenden Baums) */
@@ -19,6 +20,7 @@ function Linie({ a }: { a: BeziehungsArt }) {
 }
 
 export default function BaumEinrichten({ arten: start, onFertig, onSchliessen }: Props) {
+  const dialogRef = useDialog(onSchliessen);
   const [vorlage, setVorlage] = useState(BAUM_VORLAGEN[0].id);
   const [arten, setArten] = useState<BeziehungsArt[] | null>(start ?? null);
 
@@ -26,7 +28,7 @@ export default function BaumEinrichten({ arten: start, onFertig, onSchliessen }:
 
   return (
     <div className="dialog-hintergrund" onClick={onSchliessen}>
-      <div className="dialog" onClick={(e) => e.stopPropagation()}>
+      <div ref={dialogRef} className="dialog" onClick={(e) => e.stopPropagation()}>
         <div className="dialog-kopf">
           {arten && !start && (
             <button onClick={() => setArten(null)} title="Zurück">
@@ -34,7 +36,7 @@ export default function BaumEinrichten({ arten: start, onFertig, onSchliessen }:
             </button>
           )}
           <h2>{start ? 'Beziehungsarten' : 'Beziehungsbaum'}</h2>
-          <button onClick={onSchliessen}>✕</button>
+          <button onClick={onSchliessen} title="Schließen (Esc)" aria-label="Schließen">✕</button>
         </div>
 
         {!arten && (

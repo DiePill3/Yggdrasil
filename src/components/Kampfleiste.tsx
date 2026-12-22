@@ -2,7 +2,7 @@
 // (alle / nur NSC), sortieren und per Ziehen umstellen, Runde und Zug vor/zurück, TP (Wert oder ±), verborgen.
 // Spieler am Spieltisch: Reihenfolge, Runde und aktive Figur (vom Server gefiltert), eigene Initiative und TP.
 // Datenmodell und Regeln: src/kampf.ts; Spieler-Filter: kampfFuerSpieler in src/sichtbarkeit.mjs.
-import { useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import type { DragEvent } from 'react';
 import type { Dokument } from '../types';
 import { api } from '../api';
@@ -13,6 +13,10 @@ import type { GefechtsDaten } from '../gefechtskarte';
 import { stempelArt } from '../stempel';
 import { w20Mit, wurfAnfordern, wuerfeln, wurfText } from '../wuerfel';
 import '../styles/kampf.css';
+import { fehlerMelden } from '../meldungen';
+
+// Beute in die Gruppenkasse (P16), erst beim Öffnen geladen
+const BeuteDialog = lazy(() => import('./BeuteDialog'));
 
 // ---------- Hilfen (auch für Gefechtskarte.tsx) ----------
 
@@ -73,7 +77,7 @@ function iniWurf(welt: string, name: string, bonus: number, verdeckt: boolean): 
   const e = wuerfeln(ausdruck, 'normal')!;
   void api
     .wurfMelden(welt, { ausdruck: e.ausdruck, titel, einzeln: wurfText(e), art: e.art, summe: e.summe, ...(e.krit ? { krit: e.krit } : {}), ...(verdeckt ? { verdeckt } : {}) })
-    .catch(() => {});
+    .catch(fehlerMelden('Initiativewurf nicht ins Protokoll übernommen'));
   return e.summe;
 }
 
@@ -116,6 +120,7 @@ export default function Kampfleiste(p: Props) {
   const [ziehen, setZiehen] = useState<{ id: string; ziel?: string; danach?: boolean } | null>(null);
   const [verdeckt, setVerdeckt] = useState(true);
   const [tpText, setTpText] = useState<{ id: string; text: string } | null>(null);
+  const [beute, setBeute] = useState(false);
 
   if (!k && !p.dm) return null;
 
@@ -166,7 +171,9 @@ export default function Kampfleiste(p: Props) {
   const tnAendern = (id: string, a: Partial<KampfTeilnehmer>, stempeln = false) =>
     aendern((alt) => alt && { ...alt, teilnehmer: alt.teilnehmer.map((t) => (t.id === id ? { ...t, ...a, ...(stempeln ? { t: Date.now() } : {}) } : t)) });
   const beenden = () => {
-    if (confirm('Kampf beenden? Reihenfolge, Initiative und Gegner-TP der Leiste werden entfernt.')) aendern(() => undefined);
+    if (!confirm('Kampf beenden? Reihenfolge, Initiative und Gegner-TP der Leiste werden entfernt.')) return;
+    aendern(() => undefined);
+    if (confirm('Beute in die Gruppenkasse legen?')) setBeute(true);
   };
 
   const tpSetzen = (t: KampfTeilnehmer, wert: string) => {
@@ -385,6 +392,9 @@ export default function Kampfleiste(p: Props) {
             ⚔️ Kampf beginnen
           </button>
           <p className="leise">Tipp: Rechtsklick auf eine Figur oder einen Gegner-Marker nimmt ihn einzeln in den Kampf.</p>
+          <button onClick={() => setBeute(true)} title="Gegenstände aus der Bibliothek und Münzen ins Gruppeninventar">
+            💰 Beute in die Gruppe legen
+          </button>
         </div>
       )}
 
@@ -479,6 +489,9 @@ export default function Kampfleiste(p: Props) {
                 <label title="Initiative der Gegner verdeckt würfeln: Spieler sehen den Wurf nicht im Protokoll">
                   <input type="checkbox" checked={verdeckt} onChange={(e) => setVerdeckt(e.target.checked)} /> NSC verdeckt würfeln
                 </label>
+                <button onClick={() => setBeute(true)} title="Beute in die Gruppenkasse legen (Bibliothek und Münzen)">
+                  💰 Beute
+                </button>
                 <button className="gefahr" onClick={beenden}>
                   Kampf beenden
                 </button>
@@ -486,6 +499,11 @@ export default function Kampfleiste(p: Props) {
             )}
           </footer>
         </>
+      )}
+      {beute && (
+        <Suspense fallback={null}>
+          <BeuteDialog welt={p.welt} onSchliessen={() => setBeute(false)} />
+        </Suspense>
       )}
     </aside>
   );

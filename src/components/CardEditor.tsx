@@ -266,12 +266,27 @@ export default function CardEditor(p: Props) {
     setAbschnitte(z.length ? z : [{ titel: '', text: '' }]);
   };
 
+  /**
+   * Ziele und Spuren einer Quest ändert nur das Questboard (P17). Hat der Editor sie nicht angefasst, gilt der
+   * neueste Stand der Karte, nicht der beim Öffnen – sonst schriebe das Speichern alte Haken zurück (P20).
+   */
+  const questListen = () => {
+    const frisch = p.card.id ? p.alleCards.find((c) => c.id === p.card.id)?.meta : undefined;
+    if (!frisch) return {};
+    const neu: Record<string, unknown> = {};
+    for (const k of ['ziele', 'spuren'] as const) {
+      if (JSON.stringify(meta[k]) === JSON.stringify(p.card.meta?.[k])) neu[k] = frisch[k];
+    }
+    return neu;
+  };
+
   const ergebnis = (): Partial<Card> => ({
     id: p.card.id,
     ordner: ordner.trim(),
     text: zusammen(abschnitte),
     meta: {
       ...meta,
+      ...questListen(),
       titel: meta.titel.trim(),
       tags: liste(tags),
       aliase: liste(aliase),

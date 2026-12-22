@@ -106,7 +106,7 @@ export default function Notizen(p: Props) {
   return (
     <div className="werkzeug">
       <div className="werkzeug-kopf">
-        <span className="typ-badge">📌 Notizen</span>
+        <span className="typ-badge">🗒️ Notizen</span>
         <input className="werkzeug-titel" value={titel} onChange={(e) => setTitel(e.target.value)} />
         <span className={'speicher-status ' + status}>{statusText(status)}</span>
         <div className="nz-umschalter">

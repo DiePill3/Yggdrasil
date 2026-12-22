@@ -8,6 +8,8 @@ import { zerlege, zeilen } from '../abschnitte';
 import { wikiMarkdown } from '../wiki';
 import Bloecke from './Bloecke';
 import type { VorschauProps } from './DokVorschau';
+import { istQuest } from '../quests.mjs';
+import QuestTeil from './QuestTeil';
 
 interface Props {
   card: Card;
@@ -93,6 +95,9 @@ export default function WikiKarte({ card, resolve, backlinks, href, bildUrl, dok
         </div>
         {meta.bild && <img className="wk-bild" src={bildUrl(meta.bild)} alt="" />}
       </div>
+
+      {/* Quest (P17): freigegebene Ziele und Spuren – schon gefiltert (sichtbarkeit.mjs) */}
+      {istQuest(meta) && <QuestTeil meta={meta} link={(n) => <Name name={n} resolve={resolve} href={href} />} kopf />}
 
       {zeilen(abschnitte, meta.halb).map((zeile, i) => (
         <div key={i} className={zeile.length > 1 ? 'wk-zeile wk-zwei' : 'wk-zeile'}>

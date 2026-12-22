@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import '../styles/arbeitsflaeche.css';
+import { useDialog } from './Dialog';
 
 interface Props {
   titel: string;
@@ -13,6 +14,7 @@ interface Props {
 
 /** Dialog „In Ordner verschieben“: Liste aller Ordner mit Filter, dazu ein neuer Ordner. */
 export default function OrdnerWaehlen(p: Props) {
+  const dialogRef = useDialog(p.onSchliessen);
   const [filter, setFilter] = useState('');
   const [neu, setNeu] = useState('');
   const liste = useMemo(
@@ -22,10 +24,10 @@ export default function OrdnerWaehlen(p: Props) {
 
   return (
     <div className="dialog-hintergrund" onMouseDown={(e) => e.target === e.currentTarget && p.onSchliessen()}>
-      <div className="dialog ordner-waehlen" onKeyDown={(e) => e.key === 'Escape' && p.onSchliessen()}>
+      <div ref={dialogRef} className="dialog ordner-waehlen">
         <div className="dialog-kopf">
           <h2>{p.titel}</h2>
-          <button onClick={p.onSchliessen}>✕</button>
+          <button onClick={p.onSchliessen} title="Schließen (Esc)" aria-label="Schließen">✕</button>
         </div>
         <input className="voll" placeholder="Ordner suchen …" value={filter} autoFocus onChange={(e) => setFilter(e.target.value)} />
         <div className="ordner-liste">

@@ -1,0 +1,50 @@
+/* ---------- Dächer und Stockwerke (P12) ---------- */
+.gk-stockwahl { position: absolute; top: 12px; left: 236px; display: flex; flex-wrap: wrap; gap: 3px; align-items: stretch; background: var(--panel); border: 1px solid var(--rand); border-radius: var(--radius-l); padding: 4px; box-shadow: var(--schatten-2); z-index: 3; max-width: calc(100% - 236px - 140px); }
+.gk-lesen .gk-stockwahl { left: 64px; max-width: calc(100% - 64px - 140px); }
+.gk-stockwahl button { display: flex; flex-direction: column; align-items: center; line-height: 1.1; padding: 3px 9px; font-size: var(--schrift-m); white-space: nowrap; }
+.gk-stockwahl button small { font-size: var(--schrift-xs); color: var(--leise); }
+.gk-stockwahl button.aktiv { background: var(--akzent); color: var(--auf-akzent); border-color: var(--akzent); font-weight: 600; }
+.gk-stockwahl button.aktiv small { color: inherit; opacity: .85; }
+.gk-stockwahl button:disabled { opacity: .45; }
+.gk-stockwahl-panel { justify-content: center; }
+@media (max-width: 700px) { .gk-stockwahl { left: 12px; max-width: calc(100% - 24px); top: 56px; } }
+
+.gk-stock-panel { width: 280px; overflow-x: hidden; }
+.gk-stock-panel .gk-zeile { flex-wrap: wrap; }
+.gk-stock-liste, .gk-stock-dinge { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--abstand-1); }
+.gk-stock-liste li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--abstand-1); padding: 4px; border: 1px solid transparent; border-radius: var(--radius-m); }
+.gk-stock-liste li.aktiv { border-color: var(--akzent); background: var(--akzent-hell); }
+.gk-stock-liste li > input { flex: 1; min-width: 80px; }
+.gk-stock-panel label.gk-stock-hoehe { flex-direction: row; align-items: center; gap: 3px; }
+.gk-stock-hoehe input { width: 62px; }
+.gk-stock-wahl { padding: 2px 6px; }
+.gk-stock-boden { display: flex; flex-wrap: wrap; gap: 3px; width: 100%; }
+.gk-stock-boden button { padding: 1px; border: 2px solid transparent; }
+.gk-stock-boden button.aktiv { border-color: var(--akzent); }
+.gk-stock-boden .gk-boden-probe { width: 26px; height: 26px; }
+.gk-stock-luft { display: flex !important; align-items: center; justify-content: center; background: repeating-linear-gradient(45deg, #0000 0 5px, #8884 5px 7px); font-size: 14px; color: var(--leise); }
+.gk-stock-dinge li { display: flex; align-items: center; gap: var(--abstand-1); padding: 2px 4px; border-radius: var(--radius); }
+.gk-stock-dinge li.aktiv { background: var(--akzent-hell); }
+.gk-stock-dinge li .leise { flex: 1; font-size: var(--schrift-s); }
+.gk-stock-dinge select { max-width: 110px; }
+.gk-stock-panel button.aktiv { border-color: var(--akzent); }
+
+/* Dächer: Spielleitung halbtransparent, offene noch blasser */
+.gk-daecher-dm .gk-dach { opacity: .5; }
+.gk-daecher-dm .gk-dach.gk-dach-offen { opacity: .22; }
+.gk-dach-markiert { opacity: .7 !important; }
+.gk-dach-markiert path:last-child { stroke: var(--akzent); }
+.gk-dach-pinsel { fill: #a4523a55; stroke: #6e3021; }
+.gk-dach-radierer { fill: #fff6; stroke: #b23a2e; stroke-dasharray: 4 3; }
+
+/* Treppen */
+.gk-treppe-grund { fill: #e8dcc4; stroke: #2e261f; stroke-width: 1.4; }
+.gk-treppe-stufe { fill: #8a6a45; }
+.gk-treppe-linie { fill: none; stroke: #5b4128; stroke-width: 2.6; stroke-linecap: round; }
+.gk-treppe-falltuer .gk-treppe-grund { fill: #9b7448; }
+.gk-treppe-ring { fill: none; stroke: #2e261f; stroke-width: 1.5; }
+.gk-treppe-text { font: 700 10px Georgia, serif; fill: #2e261f; stroke: #fffdf6; stroke-width: 3; paint-order: stroke; }
+.gk-treppe-markiert .gk-treppe-grund { stroke: var(--akzent); stroke-width: 3; }
+.gk-treppe-entwurf { fill: #2f6f9e33; stroke: #2f6f9e; }
+.gk-treppe-zeiger { fill: none; stroke: #2f6f9e; stroke-dasharray: 5 3; }
+.gk-unten { pointer-events: none; }

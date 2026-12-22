@@ -1,11 +1,11 @@
 // Datenmodell der Gefechtskarte (N7): Hexfeld-Raster (ein Feld = 5 ft) mit Stempeln auf Ebenen.
 // Sicht der Spielfiguren (N10): Figuren, Lichtquellen, Grundhelligkeit, Sicht an/aus und erkundete Felder;
-// die Berechnung steht in sicht.ts, Wände/Türen kommen aus den Stempeln (`stempelArt(art).blockiert`).
+// die Berechnung steht in sicht.ts, Wände/Türen kommen aus den Stempeln (`stempelArt(art).blockiert`) und den Mauern (P22, mauern.ts).
 // Zauberflächen (P4): `flaechen`/`flaechenWeg`, Regeln in flaechen.mjs, Felder in messen.ts.
 import { kartenLayout, kartenMasse } from './hex';
 import type { HexLayout } from './hex';
 import { stempelArt } from './stempel';
-import { bogenSicht, lichtArt, waendeAusStempeln } from './sicht';
+import { bogenSicht, lichtArt } from './sicht';
 import type { Auge, Grundlicht, Lichtquelle, SichtKarte } from './sicht';
 import { kampfDaten, kampfMischen } from './kampf';
 import type { KampfDaten } from './kampf';
@@ -13,6 +13,13 @@ import { dingIds, markenDaten, markenMischen } from './marken.mjs';
 import type { Marken } from './marken.mjs';
 import { flaechenDaten, flaechenMischen, wegDaten } from './flaechen.mjs';
 import type { Flaeche, FlaechenWeg } from './flaechen.mjs';
+import { mauernDaten, mauernMischen, sperrStrecken } from './mauern';
+import type { GkMauer } from './mauern';
+import type { Strecke } from './sicht';
+import { BODEN_ARTEN, bodenKachelnDaten } from './bodenkacheln';
+import type { BodenArt } from './bodenkacheln';
+import { ERKUNDET, daecherDaten, durchscheinenDaten, stockwerkeDaten, treppenDaten } from './stockwerke';
+import type { Durchscheinen, GkDach, GkStock, GkTreppe } from './stockwerke';
 
 /** Mitte → Ecke eines Feldes in Bildpunkten bei Zoom 1 (Feldbreite ≈ 52 px = 5 ft) */
 export const HEX_GROESSE = 30;
@@ -48,6 +55,8 @@ export interface GkStempel {
   nurDm?: boolean;
   /** Gegner-Marker (P2): Dok-ID eines verknüpften 5e-Wertblocks (Initiative, TP) */
   wertblock?: string;
+  /** Stockwerk (P12); fehlt = erste Ebene */
+  stock?: string;
 }
 
 /** Hochgeladene Stempel-Vorlage (Bild in .bilder) */
@@ -88,6 +97,24 @@ export interface GefechtsDaten {
   flaechen: Flaeche[];
   /** Entfernte Flächen { id: Zeitpunkt } – damit das Zusammenführen sie nicht zurückbringt */
   flaechenWeg: FlaechenWeg;
+  /** Frei gezeichnete Mauern, Türen, Fenster (P22); alte Wand-/Türstempel wirken daneben weiter */
+  mauern: GkMauer[];
+  /** Mauern schirmen Zauberflächen ab: Felder ohne Sichtlinie vom Ursprung zählen nicht (P22) */
+  mauernFlaechen: boolean;
+  /** Gemalte Bodenfelder { "q,r": Bodenart } über dem Grundboden (P21) */
+  bodenKacheln: Record<string, BodenArt>;
+  /** Deckkraft des Hexrasters 0,04–0,6; fehlt = nach Grafikstufe (P21) */
+  rasterDeckkraft?: number;
+  /** Stockwerke (P12): erste = Grundebene (Boden oben in den Daten); Regeln in stockwerke.ts */
+  stockwerke: GkStock[];
+  /** Treppen, Leitern, Falltüren zwischen zwei Ebenen */
+  treppen: GkTreppe[];
+  /** Dächer: verdecken das Innere, bis eine eigene Figur darunter steht */
+  daecher: GkDach[];
+  /** Wer die Ebene darunter blass durchscheinen sieht */
+  durchscheinen: Durchscheinen;
+  /** Nur in einer Ansicht (`aufStock`): die gezeigte Ebene */
+  stockAnsicht?: string;
 }
 
 /** Spielfigur (N10): Position in Bildpunkten (Feldmitte), Größe in Feldern */
@@ -111,6 +138,8 @@ export interface GkFigur {
   licht?: string;
   /** Zeitpunkt der letzten Bewegung (ms): beim Abgleich mit dem Server gewinnt die neuere Position */
   t?: number;
+  /** Stockwerk (P12); fehlt = erste Ebene. Wechselt mit der Position (gleiches `t`) */
+  stock?: string;
 }
 
 /** Lichtquelle (N10): Radien in ft */
@@ -124,6 +153,7 @@ export interface GkLicht {
   daemmrig: number;
   an: boolean;
   name?: string;
+  stock?: string;
 }
 
 export const FIGUR_GROESSEN: { felder: number; name: string }[] = [
@@ -134,15 +164,8 @@ export const FIGUR_GROESSEN: { felder: number; name: string }[] = [
 ];
 export const FIGUR_FARBEN = ['#2f6f9e', '#3f7a3a', '#c07a1c', '#7a3fa0', '#b23a2e', '#1f8a8a', '#8a6a1f', '#4b4b4b'];
 
-export const BOEDEN: { name: string; farbe: string }[] = [
-  { name: 'Pergament', farbe: '#efe6d2' },
-  { name: 'Steinboden', farbe: '#cfc8bb' },
-  { name: 'Holzdielen', farbe: '#d9bf95' },
-  { name: 'Erde', farbe: '#c7ad86' },
-  { name: 'Gras', farbe: '#b9c99a' },
-  { name: 'Höhle', farbe: '#9d958a' },
-  { name: 'Sand', farbe: '#e6d3a3' },
-];
+/** Grundböden (P21: aus den Bodenarten, mit Textur ab Grafikstufe mittel; alte Farben bleiben gleich) */
+export const BOEDEN: { name: string; farbe: string }[] = BODEN_ARTEN.map((b) => ({ name: b.name, farbe: b.farbe }));
 
 export const STANDARD_EBENEN: GkEbene[] = [
   { id: 'boden', name: 'Boden', sichtbar: true },
@@ -170,8 +193,17 @@ export function neueGefechtskarte(): GefechtsDaten {
     marken: {},
     flaechen: [],
     flaechenWeg: {},
+    mauern: [],
+    mauernFlaechen: false,
+    bodenKacheln: {},
+    stockwerke: stockwerkeDaten(undefined),
+    treppen: [],
+    daecher: [],
+    durchscheinen: 'dm',
   };
 }
+
+const stockFeld = (v: unknown) => (typeof v === 'string' && /^[\w-]{1,40}$/.test(v) ? { stock: v } : {});
 
 const zahl = (v: unknown, std: number, min: number, max: number) =>
   typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : std;
@@ -204,6 +236,7 @@ export function gefechtsDaten(roh: unknown): GefechtsDaten {
           ...(s.offen === true ? { offen: true } : {}),
           ...(s.nurDm === true ? { nurDm: true } : {}),
           ...(text(s.wertblock) ? { wertblock: s.wertblock } : {}),
+          ...stockFeld(s.stock),
         }))
     : [];
   const eigene: GkEigenerStempel[] = Array.isArray(d.eigene)
@@ -227,6 +260,7 @@ export function gefechtsDaten(roh: unknown): GefechtsDaten {
           ...(typeof f.dunkelsicht === 'number' ? { dunkelsicht: zahl(f.dunkelsicht, 0, 0, 1000) } : {}),
           ...(text(f.licht) ? { licht: f.licht } : {}),
           ...(typeof f.t === 'number' ? { t: f.t } : {}),
+          ...stockFeld(f.stock),
         }))
     : [];
   const lichter: GkLicht[] = Array.isArray(d.lichter)
@@ -243,20 +277,23 @@ export function gefechtsDaten(roh: unknown): GefechtsDaten {
             daemmrig: zahl(l.daemmrig, vorlage?.daemmrig ?? 40, 0, 1000),
             an: l.an !== false,
             ...(text(l.name) ? { name: l.name } : {}),
+            ...stockFeld(l.stock),
           };
         })
     : [];
+  const stockwerke = stockwerkeDaten(d.stockwerke, bodenKachelnDaten);
   return {
     ...d,
     figuren,
     lichter,
     grundlicht: d.grundlicht === 'dunkel' || d.grundlicht === 'daemmrig' ? d.grundlicht : 'hell',
     sicht: d.sicht === true,
-    erkundet: Array.isArray(d.erkundet) ? (d.erkundet as unknown[]).filter((x): x is string => typeof x === 'string' && /^-?\d+,-?\d+$/.test(x)) : [],
+    erkundet: Array.isArray(d.erkundet) ? (d.erkundet as unknown[]).filter((x): x is string => typeof x === 'string' && ERKUNDET.test(x)) : [],
     erkundetStand: Math.round(zahl(d.erkundetStand, 0, 0, 1e9)),
     breite: Math.round(zahl(d.breite, n.breite, 2, 120)),
     hoehe: Math.round(zahl(d.hoehe, n.hoehe, 2, 120)),
-    boden: text(d.boden) ?? n.boden,
+    // Ansicht einer oberen Ebene (P12): '' = durchsichtiger Grundboden
+    boden: typeof d.boden === 'string' && (d.boden || typeof d.stockAnsicht === 'string') ? d.boden : n.boden,
     raster: d.raster !== false,
     ebenen,
     stempel,
@@ -265,8 +302,19 @@ export function gefechtsDaten(roh: unknown): GefechtsDaten {
     marken: markenDaten(d.marken, dingIds({ figuren, stempel })),
     flaechen: flaechenDaten(d.flaechen),
     flaechenWeg: wegDaten(d.flaechenWeg),
+    mauern: mauernDaten(d.mauern),
+    mauernFlaechen: d.mauernFlaechen === true,
+    bodenKacheln: bodenKachelnDaten(d.bodenKacheln),
+    rasterDeckkraft: typeof d.rasterDeckkraft === 'number' && Number.isFinite(d.rasterDeckkraft) ? Math.min(0.6, Math.max(0.04, d.rasterDeckkraft)) : undefined,
+    stockwerke,
+    treppen: treppenDaten(d.treppen, stockwerke),
+    daecher: daecherDaten(d.daecher),
+    durchscheinen: durchscheinenDaten(d.durchscheinen),
   };
 }
+
+/** Sperrsegmente (P22): alte Wand-/Türstempel und Mauern – für Sicht/Licht und für Bewegung */
+export const sperren = (d: Pick<GefechtsDaten, 'stempel' | 'mauern'>): { sicht: Strecke[]; bewegung: Strecke[] } => sperrStrecken(d, stempelArt, FELD_PX);
 
 /** Größe der Karte in Bildpunkten bei Zoom 1 */
 export const kartenPixel = (d: { breite: number; hoehe: number }) => kartenMasse(d.breite, d.hoehe, HEX_GROESSE);
@@ -323,7 +371,7 @@ export function sichtKarte(d: GefechtsDaten, bogenDaten: (id: string) => unknown
     hoehe: d.hoehe,
     layout: LAYOUT,
     grundlicht: d.grundlicht,
-    waende: waendeAusStempeln(d.stempel, stempelArt, FELD_PX),
+    waende: sperren(d).sicht,
     lichter,
   };
 }
@@ -338,9 +386,10 @@ export function vomServerMischen(lokal: GefechtsDaten, server: GefechtsDaten): G
   let geaendert = false;
   const figuren = lokal.figuren.map((f) => {
     const s = server.figuren.find((x) => x.id === f.id);
-    if (!s || (s.t ?? 0) <= (f.t ?? 0) || (s.x === f.x && s.y === f.y)) return f;
+    if (!s || (s.t ?? 0) <= (f.t ?? 0) || (s.x === f.x && s.y === f.y && s.stock === f.stock)) return f;
     geaendert = true;
-    return { ...f, x: s.x, y: s.y, t: s.t };
+    const { stock: _s, ...rest } = f;
+    return { ...rest, x: s.x, y: s.y, t: s.t, ...(s.stock ? { stock: s.stock } : {}) };
   });
   let erkundet = lokal.erkundet;
   if (server.erkundetStand === lokal.erkundetStand) {
@@ -369,5 +418,12 @@ export function vomServerMischen(lokal: GefechtsDaten, server: GefechtsDaten): G
     ({ flaechen, flaechenWeg } = fm);
     geaendert = true;
   }
-  return geaendert ? { ...lokal, figuren, erkundet, marken, flaechen, flaechenWeg, ...(kampf ? { kampf } : {}) } : null;
+  // Mauern (P22): Türen, die Spieler geöffnet oder geschlossen haben (neueres `t`)
+  let mauern = lokal.mauern;
+  const mm = mauernMischen(server.mauern, lokal.mauern);
+  if (JSON.stringify(mm) !== JSON.stringify(lokal.mauern)) {
+    mauern = mm;
+    geaendert = true;
+  }
+  return geaendert ? { ...lokal, figuren, erkundet, marken, flaechen, flaechenWeg, mauern, ...(kampf ? { kampf } : {}) } : null;
 }

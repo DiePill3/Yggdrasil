@@ -6,10 +6,13 @@ import { buildBacklinks, buildIndex } from './links';
 import { exportDatei, wikiDokumente, wikiKarten, wikiName } from './wiki';
 import { api } from './api';
 import { SRD_QUELLE, nutztSrd } from './bibliothek/quelle';
+import gestaltungCss from './styles/gestaltung.css?raw';
 import wikiCss from './styles/wiki.css?raw';
 import bloeckeCss from './styles/bloecke.css?raw';
 import fuenfeCss from './styles/fuenfe.css?raw';
 import sitzungenCss from './styles/sitzungen.css?raw';
+import questsCss from './styles/quests.css?raw';
+import { KartenKontext } from './kartenKontext';
 import { gespielt, sitzungen } from './sitzungen';
 
 const esc = (s: string) =>
@@ -59,7 +62,7 @@ export async function wikiExportieren(welt: string, alle: Card[]): Promise<{ ord
       bilder.add(decodeURIComponent(datei));
       return `${vor}bilder/${datei}`;
     });
-  const dateien: Record<string, string> = { 'wiki.css': wikiCss + '\n' + bloeckeCss + '\n' + fuenfeCss + '\n' + sitzungenCss + '\n.blk-zt-knopf { display: none; }' };
+  const dateien: Record<string, string> = { 'wiki.css': gestaltungCss + '\n' + wikiCss + '\n' + bloeckeCss + '\n' + fuenfeCss + '\n' + sitzungenCss + '\n' + questsCss + '\n.blk-zt-knopf { display: none; }' };
   // Rückblicke gespielter Sitzungen als eine Seite (P7)
   const rueckblicke = sitzungen(cards).filter(gespielt);
   const mitRb = rueckblicke.length > 0;
@@ -78,9 +81,13 @@ export async function wikiExportieren(welt: string, alle: Card[]): Promise<{ ord
   if (mitRb) {
     const rb = renderToStaticMarkup(
       createElement(
-        'main',
-        { className: 'wiki-inhalt' },
-        createElement(RueckblickFolge, { liste: rueckblicke, anker: true, resolve, href, bildUrl, dokumente, Vorschau, name }),
+        KartenKontext.Provider,
+        { value: cards },
+        createElement(
+          'main',
+          { className: 'wiki-inhalt' },
+          createElement(RueckblickFolge, { liste: rueckblicke, anker: true, resolve, href, bildUrl, dokumente, Vorschau, name }),
+        ),
       ),
     );
     // eigener Name mit „~“: Karten-IDs beginnen nie damit, also keine Verwechslung mit einer Karte „Rückblicke“
@@ -90,10 +97,15 @@ export async function wikiExportieren(welt: string, alle: Card[]): Promise<{ ord
   for (const c of cards) {
     if (c.meta.bild) bilder.add(c.meta.bild);
     const html = renderToStaticMarkup(
+      // Questboard-Blöcke (P17) brauchen die (gefilterten) Karten der Welt
       createElement(
-        'main',
-        { className: 'wiki-inhalt' },
-        createElement(WikiKarte, { card: c, resolve, backlinks: backlinks.get(c.id) ?? [], href, bildUrl, dokumente, Vorschau, name }),
+        KartenKontext.Provider,
+        { value: cards },
+        createElement(
+          'main',
+          { className: 'wiki-inhalt' },
+          createElement(WikiKarte, { card: c, resolve, backlinks: backlinks.get(c.id) ?? [], href, bildUrl, dokumente, Vorschau, name }),
+        ),
       ),
     );
     const lokal = lokalBilder(html);

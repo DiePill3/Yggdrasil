@@ -6,6 +6,7 @@ import type { VerlaufArt, VersionInfo } from '../versionen';
 import { diffKuerzen, diffZaehlen, zeilenDiff } from '../versionen';
 import { api } from '../api';
 import '../styles/verlauf.css';
+import { useDialog } from './Dialog';
 
 interface Props {
   welt: string;
@@ -33,6 +34,7 @@ function vorWieLange(iso: string) {
 }
 
 export default function Verlauf(p: Props) {
+  const dialogRef = useDialog(p.onSchliessen);
   const [liste, setListe] = useState<VersionInfo[] | null>(null);
   const [roh, setRoh] = useState<Record<string, string>>({});
   const [alt, setAlt] = useState<string | null>(null);
@@ -100,11 +102,10 @@ export default function Verlauf(p: Props) {
 
   return (
     <div className="dialog-hintergrund" onMouseDown={(e) => e.target === e.currentTarget && p.onSchliessen()}>
-      <div
+      <div ref={dialogRef}
         className="dialog breit vl-dialog"
         role="dialog"
         aria-label={`Verlauf von ${p.titel}`}
-        onKeyDown={(e) => e.key === 'Escape' && p.onSchliessen()}
       >
         <div className="dialog-kopf">
           <h2>🕘 Verlauf · {p.titel}</h2>

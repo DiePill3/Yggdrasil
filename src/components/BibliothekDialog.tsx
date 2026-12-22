@@ -15,6 +15,7 @@ import { SRD_HINWEIS, SRD_QUELLE } from '../bibliothek/quelle';
 import type { BibZauber } from '../bibliothek';
 import { MonsterBereich, ZauberBereich } from './BestiariumBereich';
 import '../styles/bibliothek.css';
+import { useDialog } from './Dialog';
 
 /** Besitzer-Vorgabe der Spielleitung: Spieler-ID, Kartenname oder keiner */
 export type BibBesitzer = { spieler?: string; besitzer?: string };
@@ -44,12 +45,13 @@ const BEREICHE: { id: BibBereich; label: string }[] = [
 
 /** Rahmen des Dialogs mit Reitern für die Bereiche (P8); Gegenstände bleiben wie in P13 */
 export default function BibliothekDialog(p: Props) {
+  const dialogRef = useDialog(p.onSchliessen);
   const dm = p.rolle === 'dm';
   const [bereich, setBereich] = useState<BibBereich>(p.bereich && (dm || p.bereich !== 'monster') ? p.bereich : 'gegenstaende');
   if (bereich === 'gegenstaende') return <GegenstaendeDialog {...p} reiter={<Reiter dm={dm} bereich={bereich} setBereich={setBereich} />} />;
   return createPortal(
     <div className="dialog-hintergrund" onClick={p.onSchliessen}>
-      <div className="dialog breit bib-dialog" onClick={(e) => e.stopPropagation()}>
+      <div ref={dialogRef} className="dialog breit bib-dialog" onClick={(e) => e.stopPropagation()}>
         <div className="dialog-kopf">
           <h2>📚 Bibliothek</h2>
           <Reiter dm={dm} bereich={bereich} setBereich={setBereich} />
@@ -105,6 +107,7 @@ const ICON: Record<GegKategorie, string> = {
 const html = (md: string) => DOMPurify.sanitize(marked.parse(md, { async: false }) as string);
 
 function GegenstaendeDialog(p: Props & { reiter: ReactNode }) {
+  const dialogRef = useDialog(p.onSchliessen);
   const [alle, setAlle] = useState<BibGegenstand[] | null>(null);
   const [fehler, setFehler] = useState('');
   const [suche, setSuche] = useState('');
@@ -184,7 +187,7 @@ function GegenstaendeDialog(p: Props & { reiter: ReactNode }) {
   // Portal: der Dialog öffnet sich auch aus dem 5e-Bogen heraus und soll dessen Stile nicht erben
   return createPortal(
     <div className="dialog-hintergrund" onClick={p.onSchliessen}>
-      <div className="dialog breit bib-dialog" onClick={(e) => e.stopPropagation()}>
+      <div ref={dialogRef} className="dialog breit bib-dialog" onClick={(e) => e.stopPropagation()}>
         <div className="dialog-kopf">
           <h2>📚 Bibliothek</h2>
           {p.reiter}

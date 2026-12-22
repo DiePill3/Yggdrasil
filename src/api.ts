@@ -7,6 +7,8 @@ import type { Vorlage } from './vorlagen';
 import type { EigenerTyp } from './eigeneTypen';
 import { TAB_ID } from './live';
 import type { VerlaufArt, VersionInfo } from './versionen';
+import type { GruppeAktion, GruppeStand } from './gruppe.mjs';
+import type { NotizEintrag, QuestAenderung } from './quests.mjs';
 
 function call<T>(method: string, url: string, body?: unknown): Promise<T> {
   return mitAnmeldung<T>(() =>
@@ -120,7 +122,7 @@ export const api = {
     call<Card | Dokument>('POST', `${w(welt)}/versionen`, { art, id, version }),
   // Spieler (nur Spielleitung)
   spieler: (welt: string) => call<Spieler[]>('GET', `${w(welt)}/spieler`),
-  spielerSpeichern: (welt: string, spieler: Partial<Spieler> & { name: string; neuerSchluessel?: boolean }) =>
+  spielerSpeichern: (welt: string, spieler: Partial<Spieler> & { name: string; neuerSchluessel?: boolean; linkTage?: number | null }) =>
     call<Spieler>('PUT', `${w(welt)}/spieler`, { spieler }),
   spielerLoeschen: (welt: string, id: string) => call<{ ok: true }>('DELETE', `${w(welt)}/spieler?id=${encodeURIComponent(id)}`),
   // Spieltisch: gezeigte Karte (DM schreibt, Spieler lesen – für Spieler gefiltert wie die Welt)
@@ -140,8 +142,13 @@ export const api = {
   // Zauberflächen (P4): Spieler setzen/ändern eigene Flächen oder entfernen sie (Server prüft)
   flaecheAktion: (welt: string, aktion: { dok: string; flaeche: Flaeche } | { dok: string; loeschen: string }) =>
     call<{ ok: true }>('PUT', `${w(welt)}/flaechen`, aktion),
+  // Mauern (P22): Spieler öffnet/schließt eine Tür neben der eigenen Figur
+  tuerAktion: (welt: string, aktion: { dok: string; id: string; zustand: 'offen' | 'zu' }) => call<{ ok: true }>('PUT', `${w(welt)}/tuer`, aktion),
   // Lineal (P4): laufende Messung live zeigen (punkte = null: beendet); Spielleitung und Spieler
   messung: (welt: string, m: { dok: string; punkte: [number, number][] | null; figur?: string }) => call<{ ok: true }>('PUT', `${w(welt)}/messung`, m),
+  // Zeigen und Herholen (P5): Ping an einer Stelle bzw. (nur Spielleitung) alle Spieleransichten herholen; nur live
+  zeigen: (welt: string, z: { art: 'ping' | 'herholen'; dok: string; x: number; y: number; k?: number }) =>
+    call<{ ok: true; wer: string; farbe: string; erreicht: number }>('POST', `${w(welt)}/zeigen`, z),
   // Bibliothek (P13): Standard-Gegenstand als Karte anlegen; gleicher Gegenstand beim selben Besitzer erhöht die Anzahl.
   // Spieler: immer für die eigene Figur. Spielleitung: `spieler` (ID) oder `besitzer` (Kartenname), ohne = freie Karte.
   bibEinstellung: (welt: string) => call<BibEinstellung>('GET', `${w(welt)}/bibliothek`),
@@ -149,19 +156,31 @@ export const api = {
   bibAnlegen: (welt: string, wunsch: BibWunsch) => call<{ card: Card; neu: boolean }>('POST', `${w(welt)}/bibliothek`, wunsch),
   // Wurfprotokoll (N5.d): alle lesen und würfeln, nur die Spielleitung leert es
   wuerfe: (welt: string) => call<ProtokollWurf[]>('GET', `${w(welt)}/wuerfe`),
-  wurfMelden: (welt: string, wurf: WurfMeldung) => call<ProtokollWurf>('POST', `${w(welt)}/wuerfe`, wurf),
+  wurfMelden: (welt: string, wurf: WurfMeldung) => call<ProtokollWurf>('POST', `${w(welt)}/wuerfe`, wurf).then(eigenerWurf),
   wuerfeLeeren: (welt: string) => call<{ ok: true }>('DELETE', `${w(welt)}/wuerfe`),
   // Zufallstabellen (P10): der Server würfelt (Spieler nur auf freigegebenen Tabellen) und trägt ins Protokoll ein
   tabelleWuerfeln: (welt: string, wunsch: TabellenWunsch) =>
-    call<{ ergebnisse: TabellenErgebnis[]; wuerfe: ProtokollWurf[] }>('POST', `${w(welt)}/zufall`, wunsch),
+    call<{ ergebnisse: TabellenErgebnis[]; wuerfe: ProtokollWurf[] }>('POST', `${w(welt)}/zufall`, wunsch).then((r) => (r.wuerfe.forEach(eigenerWurf), r)),
   // Wurfkarten (P6): der Server würfelt Angriffe/Zauber, Rettungswürfe und wendet Schaden an
-  wurfkarte: (welt: string, wunsch: WurfkartenWunsch) => call<ProtokollWurf>('POST', `${w(welt)}/wurfkarten`, wunsch),
+  wurfkarte: (welt: string, wunsch: WurfkartenWunsch) => call<ProtokollWurf>('POST', `${w(welt)}/wurfkarten`, wunsch).then(eigenerWurf),
+  // Questboard (P17): Spielleitung ändert Quests (Status, Ziele, Spuren …); Spieler setzen eigene Notiz und Stern
+  questAendern: (welt: string, id: string, aenderung: QuestAenderung) => call<Card>('POST', `${w(welt)}/quests`, { id, aenderung }),
+  questNotizen: (welt: string) =>
+    call<{ notizen?: Record<string, NotizEintrag>; alle?: Record<string, Record<string, NotizEintrag>>; spieler?: { id: string; name: string }[] }>(
+      'GET',
+      `${w(welt)}/quests`,
+    ),
+  questNotiz: (welt: string, e: { quest: string; notiz?: string; stern?: boolean }) =>
+    call<{ notizen: Record<string, NotizEintrag> }>('POST', `${w(welt)}/quests`, e),
   wurfkartenAktion: (welt: string, id: string, a: WurfkartenAktion) =>
     call<ProtokollWurf>('POST', `${w(welt)}/wurfkarten/${encodeURIComponent(id)}`, a),
   wurfkartenZiele: (welt: string, dok?: string) =>
     call<{ dok: string | null; titel?: string; ziele: ZielKandidat[] }>('GET', `${w(welt)}/wurfkarten/ziele${dok ? '?dok=' + encodeURIComponent(dok) : ''}`),
   wurfkartenEinstellung: (welt: string) => call<{ spielerGegner: boolean }>('GET', `${w(welt)}/wurfkarten/einstellung`),
   wurfkartenEinstellen: (welt: string, e: { spielerGegner: boolean }) => call<{ spielerGegner: boolean }>('PUT', `${w(welt)}/wurfkarten/einstellung`, e),
+  // Gruppenkasse (P16): Stand lesen und Aktionen; der Server prüft die Rechte und schreibt Kasse, Bögen und Karten
+  gruppe: (welt: string, dok?: string) => call<GruppeStand>('GET', `${w(welt)}/gruppe${dok ? '?dok=' + encodeURIComponent(dok) : ''}`),
+  gruppeAktion: (welt: string, aktion: GruppeAktion & { dok?: string }) => call<GruppeStand>('POST', `${w(welt)}/gruppe`, aktion),
   // Musik (P9): Spieler lesen nur den Stand und den laufenden Titel; Hochladen und Steuern nur die Spielleitung
   musik: (welt: string) => call<MusikStand>('GET', `${w(welt)}/musik`),
   musikListen: (welt: string, listen: MusikListe[]) => call<MusikStand>('PUT', `${w(welt)}/musik`, { listen }),
@@ -248,6 +267,13 @@ export interface TabellenWunsch {
 }
 
 /** Eintrag im gemeinsamen Wurfprotokoll (Name und Zeit setzt der Server) */
+/** Würfe dieses Tabs (P20): zählen im Protokoll nicht als ungelesen */
+export const eigeneWuerfe = new Set<string>();
+function eigenerWurf<T extends { id: string }>(w: T): T {
+  eigeneWuerfe.add(w.id);
+  return w;
+}
+
 export interface ProtokollWurf extends WurfMeldung {
   id: string;
   zeit: number;
@@ -291,7 +317,40 @@ export type BibWunsch = { id: string; variante?: string; basis?: string; anzahl?
 // ---------- Ton teilen (P14, server/ton.mjs) ----------
 
 /** `hoeren`: dieser Browser ist Spieler und hört zu · `hier`: dieser Tab teilt gerade */
-export type TonStand = { aktiv: boolean; id?: string; seit?: number; hoeren: boolean; hier: boolean };
+// ---------- Übers Internet spielen (P18, server/internet.mjs) ----------
+
+export type Werkzeug = { da: boolean; pfad?: string; version?: string };
+export interface InternetStand {
+  werkzeuge: {
+    cloudflared: Werkzeug;
+    tailscale: Werkzeug & { status?: { laeuft: boolean; zustand: string; ips: string[]; dns: string; name: string } };
+  };
+  tunnel: { laeuft: boolean; adresse?: string; seit?: number; fehler?: string; ausgabe?: string[] };
+  einstellungen: { weg: '' | 'cloudflare' | 'tailscale'; basis: string; ice: RTCIceServer[] };
+  schutz: { passwort: boolean; quelle: string | null; aenderbar: boolean; min: number };
+  port: number;
+  host: string;
+  /** Server lauscht nur auf diesem Rechner (127.0.0.1) */
+  lokal: boolean;
+  dev: boolean;
+  /** Adresse, mit der Einladungslinks beginnen (leer = die eigene) */
+  einladungsBasis: string;
+}
+export type InternetTest = { ok: boolean; ms?: number; https?: boolean; aussen?: boolean; fehler?: string };
+export type InternetAktion =
+  | { aktion: 'passwort'; passwort: string; alt?: string }
+  | { aktion: 'starten' | 'stoppen' | 'alleAbmelden' }
+  | { aktion: 'testen'; adresse: string }
+  | { aktion: 'einstellungen'; weg?: InternetStand['einstellungen']['weg']; basis?: string; ice?: RTCIceServer[] };
+
+export const internetApi = {
+  stand: (neu = false) => call<InternetStand>('GET', `/api/internet${neu ? '?neu=1' : ''}`),
+  aktion: <T = InternetStand>(a: InternetAktion) => call<T>('POST', '/api/internet', a),
+  dateien: (welt: string) =>
+    call<{ bilder: { datei: string; groesse: number }[]; anzahl?: number; videos: number; gesamt: number }>('GET', `/api/internet/dateien?welt=${encodeURIComponent(welt)}`),
+};
+
+export type TonStand = { aktiv: boolean; id?: string; seit?: number; hoeren: boolean; hier: boolean; ice?: RTCIceServer[] };
 export type TonAktion =
   | { aktion: 'start' | 'stopp' }
   | { aktion: 'bereit'; id: string }

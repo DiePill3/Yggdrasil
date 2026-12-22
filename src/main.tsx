@@ -1,11 +1,14 @@
 import { StrictMode, Suspense, lazy, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
+import Meldungen from './components/Meldungen';
 import { wikiAdresse } from './wiki';
 import { api, ABGEMELDET, wiederAngemeldet } from './api';
 import type { Zugang } from './api';
 import { spielAdresse, spielHref } from './spiel';
 import './styles.css';
+// Mobilansicht (P19): sichere Ränder, Blätter, Tippflächen – für Spieltisch und Arbeitsfläche
+import './styles/mobil.css';
 
 // Der Lesemodus wird nur nachgeladen, wenn jemand #/wiki/… öffnet.
 const Wiki = lazy(() => import('./components/Wiki'));
@@ -125,6 +128,7 @@ function Wurzel() {
   return (
     <>
       {(stand === 'frei' || warFrei) && zugang && <Inhalt zugang={zugang} />}
+      <Meldungen />
       {stand === 'anmelden' && (
         <Suspense fallback={null}>
           <Anmelden

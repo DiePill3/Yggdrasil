@@ -1,30 +1,30 @@
 /* ---------- Kampfleiste der Gefechtskarte (P2) ---------- */
-.kl { position: absolute; top: 12px; right: 12px; width: 286px; max-height: calc(100% - 76px); display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--rand); border-radius: 10px; box-shadow: 0 2px 10px #0003; font-size: .9em; z-index: 3; overflow: auto; }
+.kl { position: absolute; top: 12px; right: 12px; width: 286px; max-height: calc(100% - 76px); display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--rand); border-radius: var(--radius-l); box-shadow: var(--schatten-2); font-size: var(--schrift-l); z-index: 3; overflow: auto; }
 .kl.kl-neben, .kl-zu.kl-neben { right: 274px; }
-.kl-zu { position: absolute; top: 12px; right: 12px; z-index: 3; padding: 6px 12px; border-radius: 18px; background: var(--panel); border: 1px solid var(--rand); box-shadow: 0 2px 10px #0003; font-weight: 600; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kl-zu { position: absolute; top: 12px; right: 12px; z-index: 3; padding: 6px 12px; border-radius: 18px; background: var(--panel); border: 1px solid var(--rand); box-shadow: var(--schatten-2); font-weight: 600; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kl-zu.kl-laeuft { border-color: var(--akzent); color: var(--akzent); }
 
-.kl-kopf { display: flex; align-items: center; gap: 8px; padding: 8px 10px 6px; border-bottom: 1px solid var(--rand); }
-.kl-runde { color: var(--leise); font-size: .9em; }
+.kl-kopf { display: flex; align-items: center; gap: var(--abstand-2); padding: 8px 10px 6px; border-bottom: 1px solid var(--rand); }
+.kl-runde { color: var(--leise); font-size: var(--schrift-l); }
 .kl-klein { margin-left: auto; padding: 1px 8px; }
 
 .kl-zug { display: flex; align-items: center; gap: 6px; padding: 8px 10px; }
 .kl-wer { flex: 1; min-width: 0; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; }
-.kl-weiter { background: var(--akzent); color: var(--bg); border-color: var(--akzent); font-weight: 600; }
+.kl-weiter { background: var(--akzent); color: var(--auf-akzent); border-color: var(--akzent); font-weight: 600; }
 .kl-weiter:disabled { opacity: .5; }
 
-.kl-werkzeuge { display: flex; gap: 4px; padding: 0 10px 8px; flex-wrap: wrap; }
+.kl-werkzeuge { display: flex; gap: var(--abstand-1); padding: 0 10px 8px; flex-wrap: wrap; }
 .kl-werkzeuge button { flex: 1; padding: 3px 6px; white-space: nowrap; }
 .kl-werkzeuge button.aktiv { background: var(--akzent-hell); border-color: var(--akzent); }
 
-.kl-hinzu { margin: 0 10px 8px; padding: 8px; border: 1px dashed var(--rand); border-radius: 8px; display: flex; flex-direction: column; gap: 6px; }
+.kl-hinzu { margin: 0 10px 8px; padding: 8px; border: 1px dashed var(--rand); border-radius: var(--radius-m); display: flex; flex-direction: column; gap: 6px; }
 .kl-hinzu ul { list-style: none; margin: 0; padding: 0; max-height: 180px; overflow: auto; }
 .kl-hinzu label { display: flex; align-items: center; gap: 5px; padding: 1px 0; cursor: pointer; }
-.kl-knoepfe { display: flex; gap: 4px; }
+.kl-knoepfe { display: flex; gap: var(--abstand-1); }
 .kl-knoepfe button { flex: 1; padding: 3px 6px; }
 
 .kl-liste { list-style: none; margin: 0; padding: 0 6px 6px; flex: none; }
-.kl-zeile { border-radius: 7px; border: 1px solid transparent; margin-bottom: 2px; }
+.kl-zeile { border-radius: var(--radius-m); border: 1px solid transparent; margin-bottom: 2px; }
 .kl-zeile[draggable='true'] { cursor: grab; }
 .kl-haupt { display: flex; align-items: center; gap: 5px; padding: 3px 4px; }
 .kl-zeile.kl-aktiv { background: var(--akzent-hell); border-color: var(--akzent); box-shadow: inset 3px 0 0 var(--akzent); }
@@ -34,7 +34,7 @@
 .kl-zeile.kl-gezogen { opacity: .4; }
 .kl-zeile.kl-drop-vor { box-shadow: 0 -2px 0 var(--akzent); }
 .kl-zeile.kl-drop-nach { box-shadow: 0 2px 0 var(--akzent); }
-.kl-griff { color: var(--leise); cursor: grab; font-size: .8em; letter-spacing: -2px; }
+.kl-griff { color: var(--leise); cursor: grab; font-size: var(--schrift-s); letter-spacing: -2px; }
 
 .kl-ini { width: 40px; flex: none; text-align: center; font-weight: 700; padding: 2px 2px; box-sizing: border-box; }
 input.kl-ini { -moz-appearance: textfield; appearance: textfield; color: var(--text); }
@@ -43,10 +43,10 @@ input.kl-ini::-webkit-inner-spin-button, input.kl-ini::-webkit-outer-spin-button
 
 .kl-name { flex: 1; min-width: 0; display: flex; align-items: center; gap: 5px; background: none; border: none; padding: 2px; text-align: left; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: inherit; cursor: pointer; }
 .kl-name:hover { color: var(--akzent); }
-.kl-art { font-size: .8em; }
+.kl-art { font-size: var(--schrift-s); }
 .kl-art-figur { color: #2f6f9e; }
 .kl-art-gegner { color: #b23a2e; }
-.kl-marke { font-style: normal; font-size: .72em; color: var(--leise); border: 1px solid var(--rand); border-radius: 8px; padding: 0 5px; }
+.kl-marke { font-style: normal; font-size: var(--schrift-xs); color: var(--leise); border: 1px solid var(--rand); border-radius: var(--radius-m); padding: 0 5px; }
 
 .kl-tp { flex: none; width: 66px; display: flex; flex-direction: column; align-items: stretch; gap: 2px; padding: 2px 4px; font-weight: 700; text-align: center; }
 .kl-tp:disabled { cursor: default; opacity: 1; background: none; border-color: transparent; color: inherit; }
@@ -56,7 +56,7 @@ input.kl-ini::-webkit-inner-spin-button, input.kl-ini::-webkit-outer-spin-button
 .kl-tp-balken > i.kl-tp-mittel { background: #c07a1c; }
 .kl-tp-balken > i.kl-tp-null { background: #b23a2e; }
 .kl-tp-eingabe { flex: none; width: 66px; box-sizing: border-box; color: var(--text); }
-.kl-stufe { flex: none; width: 92px; text-align: center; font-size: .8em; border-radius: 8px; padding: 1px 4px; }
+.kl-stufe { flex: none; width: 92px; text-align: center; font-size: var(--schrift-s); border-radius: var(--radius-m); padding: 1px 4px; }
 .kl-stufe-unverletzt { background: #3f7a3a22; color: #3f7a3a; }
 .kl-stufe-angeschlagen { background: #c07a1c22; color: #9a5f12; }
 .kl-stufe-schwer { background: #b23a2e22; color: #b23a2e; }
@@ -65,14 +65,14 @@ input.kl-ini::-webkit-inner-spin-button, input.kl-ini::-webkit-outer-spin-button
 .kl-mehr.aktiv { background: var(--akzent-hell); }
 
 .kl-details { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px 6px 8px 20px; }
-.kl-details label { display: flex; flex-direction: column; gap: 2px; font-size: .82em; color: var(--leise); }
+.kl-details label { display: flex; flex-direction: column; gap: 2px; font-size: var(--schrift-s); color: var(--leise); }
 .kl-details input, .kl-details select { color: var(--text); min-width: 0; }
 .kl-details .kl-breit { grid-column: 1 / -1; }
 .kl-wert { color: var(--text); font-weight: 600; }
 
-.kl-leer { padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.kl-leer { padding: 10px; display: flex; flex-direction: column; gap: var(--abstand-2); }
 .kl-leer p { margin: 0; }
-.kl-fuss { display: flex; flex-direction: column; gap: 3px; padding: 8px 10px; border-top: 1px solid var(--rand); font-size: .85em; }
+.kl-fuss { display: flex; flex-direction: column; gap: 3px; padding: 8px 10px; border-top: 1px solid var(--rand); font-size: var(--schrift-m); }
 .kl-fuss label { display: flex; align-items: center; gap: 5px; cursor: pointer; }
 .kl-fuss button { margin-top: 4px; }
 

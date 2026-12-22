@@ -15,36 +15,36 @@
 .km-text-markiert { stroke: #f0b030; }
 .km-entwurf { pointer-events: none; }
 
-.km-leiste { position: absolute; top: 12px; left: 12px; display: flex; flex-direction: column; gap: 3px; background: var(--panel); border: 1px solid var(--rand); border-radius: 10px; padding: 5px; box-shadow: 0 2px 10px #0003; }
+.km-leiste { position: absolute; top: 12px; left: 12px; display: flex; flex-direction: column; gap: 3px; background: var(--panel); border: 1px solid var(--rand); border-radius: var(--radius-l); padding: 5px; box-shadow: var(--schatten-2); }
 .km-leiste button { width: 36px; height: 34px; padding: 0; font-size: 1.05em; }
-.km-leiste button.aktiv { background: var(--akzent); color: var(--bg); border-color: var(--akzent); }
+.km-leiste button.aktiv { background: var(--akzent); color: var(--auf-akzent); border-color: var(--akzent); }
 
-.km-palette { position: absolute; top: 12px; left: 66px; width: 180px; display: flex; flex-direction: column; gap: 2px; background: var(--panel); border: 1px solid var(--rand); border-radius: 10px; padding: 6px; box-shadow: 0 2px 10px #0003; max-height: calc(100% - 90px); overflow: auto; }
-.km-palette button { display: flex; align-items: center; gap: 8px; background: none; border: 1px solid transparent; border-radius: 6px; padding: 3px 6px; text-align: left; font-size: .9em; }
+.km-palette { position: absolute; top: 12px; left: 66px; width: 180px; display: flex; flex-direction: column; gap: 2px; background: var(--panel); border: 1px solid var(--rand); border-radius: var(--radius-l); padding: 6px; box-shadow: var(--schatten-2); max-height: calc(100% - 90px); overflow: auto; }
+.km-palette button { display: flex; align-items: center; gap: var(--abstand-2); background: none; border: 1px solid transparent; border-radius: var(--radius); padding: 3px 6px; text-align: left; font-size: var(--schrift-l); }
 .km-palette button:hover { background: var(--akzent-hell); }
 .km-palette button.aktiv { border-color: var(--akzent); background: var(--akzent-hell); font-weight: 600; }
-.km-farbfeld { width: 18px; height: 14px; border-radius: 3px; border: 1px solid #0003; flex: none; }
-.km-pinsel { display: flex; flex-direction: column; gap: 4px; font-size: .8em; color: var(--leise); padding: 6px 4px 2px; border-top: 1px solid var(--rand); margin-top: 4px; }
+.km-farbfeld { width: 18px; height: 14px; border-radius: var(--radius-s); border: 1px solid #0003; flex: none; }
+.km-pinsel { display: flex; flex-direction: column; gap: var(--abstand-1); font-size: var(--schrift-s); color: var(--leise); padding: 6px 4px 2px; border-top: 1px solid var(--rand); margin-top: 4px; }
 
-.km-panel { position: absolute; top: 12px; right: 12px; width: 250px; max-height: calc(100% - 90px); overflow: auto; background: var(--panel); border: 1px solid var(--rand); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 2px 10px #0003; }
+.km-panel { position: absolute; top: 12px; right: 12px; width: 250px; max-height: calc(100% - 90px); overflow: auto; background: var(--panel); border: 1px solid var(--rand); border-radius: var(--radius-l); padding: 12px; display: flex; flex-direction: column; gap: var(--abstand-2); box-shadow: var(--schatten-2); }
 .km-panel h3, .km-panel h4 { margin: 0; }
-.km-panel h4 { font-size: .9em; color: var(--leise); }
-.km-panel label { display: flex; flex-direction: column; gap: 3px; font-size: .85em; color: var(--leise); }
+.km-panel h4 { font-size: var(--schrift-l); color: var(--leise); }
+.km-panel label { display: flex; flex-direction: column; gap: 3px; font-size: var(--schrift-m); color: var(--leise); }
 .km-panel label.mini-check { flex-direction: row; align-items: center; }
 .km-panel input, .km-panel select { color: var(--text); }
 .km-panel-kopf { display: flex; justify-content: space-between; align-items: center; }
-.km-hinweis { font-size: .8em; margin: 0; }
+.km-hinweis { font-size: var(--schrift-s); margin: 0; }
 .km-ebenen { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
-.km-ebenen li { display: flex; align-items: center; gap: 3px; border: 1px solid transparent; border-radius: 6px; padding: 1px 3px; }
+.km-ebenen li { display: flex; align-items: center; gap: 3px; border: 1px solid transparent; border-radius: var(--radius); padding: 1px 3px; }
 .km-ebenen li.aktiv { border-color: var(--akzent); background: var(--akzent-hell); }
-.km-ebenen li button { padding: 1px 5px; font-size: .75em; background: none; border-color: transparent; }
+.km-ebenen li button { padding: 1px 5px; font-size: var(--schrift-xs); background: none; border-color: transparent; }
 .km-ebenen li button:disabled { opacity: .3; }
-.km-ebenen .km-ebenen-name { flex: 1; text-align: left; font-size: .9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.km-ebenen .km-ebenen-name { flex: 1; text-align: left; font-size: var(--schrift-l); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .km-ebene-gelaende { border-top: 1px dashed var(--rand) !important; margin-top: 3px; color: var(--leise); }
-.km-ortarten-feld { display: flex; flex-direction: column; gap: 4px; }
-.km-feld-titel { font-size: .85em; color: var(--leise); }
+.km-ortarten-feld { display: flex; flex-direction: column; gap: var(--abstand-1); }
+.km-feld-titel { font-size: var(--schrift-m); color: var(--leise); }
 .km-ortarten { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
-.km-ortarten button { display: flex; flex-direction: column; align-items: center; padding: 2px 0 1px; background: #f4ead0; border: 1px solid transparent; border-radius: 6px; color: #3b2a1c; }
+.km-ortarten button { display: flex; flex-direction: column; align-items: center; padding: 2px 0 1px; background: #f4ead0; border: 1px solid transparent; border-radius: var(--radius); color: #3b2a1c; }
 .km-ortarten button:hover { border-color: var(--rand); }
 .km-ortarten button.aktiv { border-color: var(--akzent); outline: 2px solid var(--akzent); outline-offset: 0; }
 .km-ortarten small { font-size: .62em; line-height: 1.1; }
@@ -54,19 +54,19 @@
 .km-farben { display: flex; flex-wrap: wrap; gap: 5px; }
 .km-farben button { width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 2px solid var(--panel); }
 
-.km-masstab { position: absolute; left: 12px; bottom: 12px; background: var(--panel); border: 1px solid var(--rand); border-radius: 8px; padding: 6px 10px; font-size: .8em; color: var(--leise); display: flex; flex-direction: column; gap: 4px; box-shadow: 0 2px 10px #0002; }
+.km-masstab { position: absolute; left: 12px; bottom: 12px; background: var(--panel); border: 1px solid var(--rand); border-radius: var(--radius-m); padding: 6px 10px; font-size: var(--schrift-s); color: var(--leise); display: flex; flex-direction: column; gap: var(--abstand-1); box-shadow: var(--schatten-2); }
 .km-masstab-balken { height: 6px; background: repeating-linear-gradient(90deg, var(--text) 0 25%, var(--panel) 25% 50%); border: 1px solid var(--text); box-sizing: border-box; }
-.km-zoom { position: absolute; right: 12px; bottom: 12px; display: flex; gap: 4px; align-items: center; background: var(--panel); border: 1px solid var(--rand); border-radius: 8px; padding: 4px; box-shadow: 0 2px 10px #0002; }
-.km-zoom span { font-size: .8em; color: var(--leise); min-width: 42px; text-align: center; }
-.km-tipp { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); background: var(--panel); border: 1px solid var(--rand); border-radius: 8px; padding: 6px 12px; font-size: .85em; box-shadow: 0 2px 10px #0002; pointer-events: none; }
+.km-zoom { position: absolute; right: 12px; bottom: 12px; display: flex; gap: var(--abstand-1); align-items: center; background: var(--panel); border: 1px solid var(--rand); border-radius: var(--radius-m); padding: 4px; box-shadow: var(--schatten-2); }
+.km-zoom span { font-size: var(--schrift-s); color: var(--leise); min-width: 42px; text-align: center; }
+.km-tipp { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); background: var(--panel); border: 1px solid var(--rand); border-radius: var(--radius-m); padding: 6px 12px; font-size: var(--schrift-m); box-shadow: var(--schatten-2); pointer-events: none; }
 
 .km-dialog { max-width: 520px; }
 .km-vorgaben { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 8px 0; }
 .km-vorgaben button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; }
 .km-vorgaben button.aktiv { border-color: var(--akzent); background: var(--akzent-hell); }
-.km-vorgaben small { color: var(--leise); font-size: .75em; }
-.km-felder { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.km-felder label { display: flex; flex-direction: column; gap: 3px; font-size: .85em; color: var(--leise); }
+.km-vorgaben small { color: var(--leise); font-size: var(--schrift-xs); }
+.km-felder { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--abstand-2); }
+.km-felder label { display: flex; flex-direction: column; gap: 3px; font-size: var(--schrift-m); color: var(--leise); }
 .km-felder input { width: 100%; box-sizing: border-box; color: var(--text); }
 .km-abstand { flex: 1; }
 
@@ -76,14 +76,14 @@
 }
 
 /* Einklappen (schmale Fenster): Palette wird zur Farbleiste, Ebenen-Panel zum Knopf */
-.km-palette button.km-einklappen { justify-content: center; color: var(--leise); font-size: .8em; padding: 2px 6px; }
+.km-palette button.km-einklappen { justify-content: center; color: var(--leise); font-size: var(--schrift-s); padding: 2px 6px; }
 .km-palette.km-palette-schmal { width: auto; padding: 5px; gap: 3px; align-items: center; }
 .km-palette-schmal button { padding: 3px; justify-content: center; }
 .km-palette-schmal .km-farbfeld { width: 22px; height: 16px; }
-.km-palette-schmal .km-pinsel-wert { font-size: .75em; color: var(--leise); padding: 2px 3px; }
+.km-palette-schmal .km-pinsel-wert { font-size: var(--schrift-xs); color: var(--leise); padding: 2px 3px; }
 .km-panel .km-einklappen { padding: 1px 8px; background: none; border-color: transparent; color: var(--leise); }
 .km-panel .km-einklappen:hover { border-color: var(--rand); }
-.km-panel-knopf { position: absolute; top: 12px; right: 12px; background: var(--panel); border: 1px solid var(--rand); border-radius: 10px; padding: 6px 10px; box-shadow: 0 2px 10px #0003; }
+.km-panel-knopf { position: absolute; top: 12px; right: 12px; background: var(--panel); border: 1px solid var(--rand); border-radius: var(--radius-l); padding: 6px 10px; box-shadow: var(--schatten-2); }
 
 /* „Nur DM“ (N3.d) */
 .km-ebenen li button.km-dm { opacity: .45; }

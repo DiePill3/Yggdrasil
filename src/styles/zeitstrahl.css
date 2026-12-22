@@ -3,21 +3,21 @@
 .zs-flaeche.werkzeug-hand, .zs-flaeche.werkzeug-hand .zs-eintrag { cursor: grab; }
 
 .zs-achse { position: absolute; top: 0; left: 0; right: 0; background: var(--panel); border-bottom: 1px solid var(--rand); z-index: 3; overflow: hidden; }
-.zs-zeitalter { position: absolute; top: 0; height: 18px; font-size: .75em; color: #fff; font-weight: 600; white-space: nowrap; overflow: hidden; border-right: 1px solid var(--panel); opacity: .9; }
+.zs-zeitalter { position: absolute; top: 0; height: 18px; font-size: var(--schrift-xs); color: #fff; font-weight: 600; white-space: nowrap; overflow: hidden; border-right: 1px solid var(--panel); opacity: .9; }
 .zs-zeitalter span { display: inline-block; line-height: 18px; }
 .zs-strich { position: absolute; bottom: 0; height: 10px; border-left: 1px solid var(--rand); }
 .zs-strich.gross { height: 16px; border-left-color: var(--leise); }
-.zs-strich span { position: absolute; bottom: 12px; left: 3px; font-size: .75em; color: var(--leise); white-space: nowrap; }
+.zs-strich span { position: absolute; bottom: 12px; left: 3px; font-size: var(--schrift-xs); color: var(--leise); white-space: nowrap; }
 .zs-strich.gross span { color: var(--text); font-weight: 600; bottom: 16px; }
 
 .zs-spuren { position: absolute; left: 0; right: 0; }
 .zs-spur { position: absolute; left: 0; right: 0; border-bottom: 1px solid var(--rand); }
 .zs-spur.ungerade { background: color-mix(in srgb, var(--akzent-hell) 35%, transparent); }
-.zs-spur-name { position: absolute; left: 0; padding: 1px 8px; font-size: .75em; color: var(--leise); background: var(--bg); border: 1px solid var(--rand); border-left: none; border-radius: 0 6px 6px 0; pointer-events: none; z-index: 2; }
+.zs-spur-name { position: absolute; left: 0; padding: 1px 8px; font-size: var(--schrift-xs); color: var(--leise); background: var(--bg); border: 1px solid var(--rand); border-left: none; border-radius: 0 6px 6px 0; pointer-events: none; z-index: 2; }
 .zs-gitter { position: absolute; top: 0; bottom: 0; border-left: 1px dashed color-mix(in srgb, var(--rand) 60%, transparent); pointer-events: none; }
 .zs-gitter.gross { border-left: 1px solid var(--rand); }
 .zs-band { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--farbe) 16%, transparent); border-left: 2px solid var(--farbe); border-right: 1px dashed var(--farbe); pointer-events: none; }
-.zs-band span { position: sticky; display: block; font-size: .75em; font-weight: 600; color: var(--farbe); white-space: nowrap; overflow: hidden; padding-top: 1px; }
+.zs-band span { position: sticky; display: block; font-size: var(--schrift-xs); font-weight: 600; color: var(--farbe); white-space: nowrap; overflow: hidden; padding-top: 1px; }
 
 .zs-eintrag { position: absolute; z-index: 1; cursor: grab; }
 .zs-eintrag:active { cursor: grabbing; }
@@ -28,14 +28,14 @@
 .zs-ereignis.eng:hover .zs-ereignis-text, .zs-ereignis.eng.gewaehlt .zs-ereignis-text { display: flex; }
 .zs-ereignis:hover .zs-ereignis-text, .zs-ereignis.gewaehlt .zs-ereignis-text { background: var(--bg); }
 .zs-raute { width: 14px; height: 14px; flex: none; margin-top: 3px; background: var(--farbe); transform: rotate(45deg); border: 2px solid var(--bg); box-shadow: 0 0 0 1px var(--farbe); }
-.zs-ereignis-text { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; background: color-mix(in srgb, var(--bg) 82%, transparent); padding: 1px 5px; border-radius: 5px; }
+.zs-ereignis-text { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; background: color-mix(in srgb, var(--bg) 82%, transparent); padding: 1px 5px; border-radius: var(--radius); }
 .zs-ereignis-text b, .zs-ereignis-text small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.zs-ereignis-text b { font-size: .88em; }
-.zs-ereignis-text small { color: var(--leise); font-size: .75em; }
+.zs-ereignis-text b { font-size: var(--schrift-m); }
+.zs-ereignis-text small { color: var(--leise); font-size: var(--schrift-xs); }
 .zs-ereignis.gewaehlt .zs-raute { box-shadow: 0 0 0 3px var(--akzent); }
 .zs-ereignis.gewaehlt .zs-ereignis-text { outline: 2px solid var(--akzent); }
 
-.zs-zeitraum { height: 26px; border-radius: 6px; color: #fff; font-size: .85em; font-weight: 600; overflow: hidden; box-shadow: 0 1px 3px #0003; display: flex; align-items: center; }
+.zs-zeitraum { height: 26px; border-radius: var(--radius); color: #fff; font-size: var(--schrift-m); font-weight: 600; overflow: hidden; box-shadow: 0 1px 3px #0003; display: flex; align-items: center; }
 .zs-zeitraum.gewaehlt { outline: 3px solid var(--akzent); outline-offset: 1px; }
 .zs-balken-text { white-space: nowrap; text-shadow: 0 1px 2px #0006; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .zs-griff { position: absolute; right: 0; top: 0; bottom: 0; width: 8px; cursor: ew-resize; background: #fff3; }
@@ -50,8 +50,8 @@
 .zs-panel { z-index: 5; width: 290px; }
 .zs-panel .farbwahl { flex-wrap: wrap; align-items: center; }
 .zs-panel .farbwahl input[type=color] { width: 28px; height: 26px; padding: 0; border: none; background: none; }
-.zs-tagesinfo { font-size: .8em; }
-.zs-datum { display: flex; gap: 4px; flex-wrap: wrap; }
+.zs-tagesinfo { font-size: var(--schrift-s); }
+.zs-datum { display: flex; gap: var(--abstand-1); flex-wrap: wrap; }
 .zs-datum input, .zs-datum select { min-width: 0; }
 .zs-datum .zs-tag { width: 54px; }
 .zs-datum .zs-jahr { width: 84px; }
@@ -62,20 +62,20 @@
 .zs-reiter { display: flex; gap: 2px; flex-wrap: wrap; border-bottom: 1px solid var(--rand); margin-bottom: 12px; }
 .zs-reiter button { border-radius: 6px 6px 0 0; border-bottom: none; }
 .zs-reiter button.aktiv { background: var(--akzent-hell); border-color: var(--akzent); color: var(--akzent); font-weight: 600; }
-.zs-reiter-inhalt { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; overflow: auto; }
-.zs-reiter-inhalt > label { display: flex; flex-direction: column; gap: 3px; font-size: .9em; font-weight: 600; }
+.zs-reiter-inhalt { display: flex; flex-direction: column; gap: var(--abstand-2); align-items: flex-start; overflow: auto; }
+.zs-reiter-inhalt > label { display: flex; flex-direction: column; gap: 3px; font-size: var(--schrift-l); font-weight: 600; }
 .zs-reiter-inhalt label small { font-weight: 400; color: var(--leise); }
-.zs-reiter-inhalt .reihe label { display: flex; flex-direction: column; gap: 3px; font-size: .9em; font-weight: 600; }
-.zs-reiter-inhalt h4 { margin: 10px 0 0; font-size: .9em; color: var(--leise); }
+.zs-reiter-inhalt .reihe label { display: flex; flex-direction: column; gap: 3px; font-size: var(--schrift-l); font-weight: 600; }
+.zs-reiter-inhalt h4 { margin: 10px 0 0; font-size: var(--schrift-l); color: var(--leise); }
 .zs-reiter-inhalt p { margin: 2px 0; }
 .zs-tabelle { display: grid; grid-template-columns: minmax(140px, 1fr) 110px 130px 40px 32px; gap: 4px 6px; align-items: center; width: 100%; }
 .zs-tabelle.zwei { grid-template-columns: minmax(160px, 1fr) 90px 32px; max-width: 420px; }
 .zs-tabelle.eins { grid-template-columns: minmax(160px, 1fr) 64px; max-width: 380px; }
-.zs-tabelle > span { font-size: .8em; color: var(--leise); }
+.zs-tabelle > span { font-size: var(--schrift-s); color: var(--leise); }
 .zs-tabelle input[type=color] { width: 34px; height: 28px; padding: 0; border: none; background: none; }
 .zs-knoepfchen { display: flex; }
 .zs-baender { display: flex; flex-direction: column; gap: 6px; width: 100%; }
-.zs-band-zeile { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; padding: 6px; border: 1px solid var(--rand); border-radius: 8px; }
+.zs-band-zeile { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; padding: 6px; border: 1px solid var(--rand); border-radius: var(--radius-m); }
 .zs-band-zeile > input:first-child { width: 160px; }
 .zs-band-zeile input[type=color] { width: 34px; height: 28px; padding: 0; border: none; background: none; }
 
@@ -87,15 +87,15 @@
 .zs-kal-leiste { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
 .zs-kal-leiste h2 { margin: 0 8px; font-family: Georgia, serif; min-width: 220px; text-align: center; }
 .zs-kal-ungenau { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
-.zs-kal-raster { display: grid; gap: 1px; background: var(--rand); border: 1px solid var(--rand); border-radius: 8px; overflow: hidden; }
-.zs-kal-wochentag { background: var(--panel); text-align: center; font-size: .8em; font-weight: 600; color: var(--leise); padding: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.zs-kal-raster { display: grid; gap: 1px; background: var(--rand); border: 1px solid var(--rand); border-radius: var(--radius-m); overflow: hidden; }
+.zs-kal-wochentag { background: var(--panel); text-align: center; font-size: var(--schrift-s); font-weight: 600; color: var(--leise); padding: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .zs-kal-tag { user-select: none; background: var(--bg); min-height: 92px; padding: 4px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .zs-kal-tag.zs-kal-leer { background: var(--panel); opacity: .5; }
-.zs-kal-kopf { display: flex; justify-content: space-between; align-items: center; font-size: .9em; }
-.zs-monde { font-size: .85em; letter-spacing: 1px; }
-.zs-kal-eintrag { display: block; width: 100%; text-align: left; font-size: .78em; padding: 1px 5px; border-radius: 4px; border: none; border-left: 4px solid var(--farbe); background: color-mix(in srgb, var(--farbe) 14%, var(--bg)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.zs-kal-kopf { display: flex; justify-content: space-between; align-items: center; font-size: var(--schrift-l); }
+.zs-monde { font-size: var(--schrift-m); letter-spacing: 1px; }
+.zs-kal-eintrag { display: block; width: 100%; text-align: left; font-size: var(--schrift-xs); padding: 1px 5px; border-radius: var(--radius-s); border: none; border-left: 4px solid var(--farbe); background: color-mix(in srgb, var(--farbe) 14%, var(--bg)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
 .zs-kal-eintrag.zeitraum { background: var(--farbe); color: #fff; border-left-color: color-mix(in srgb, var(--farbe) 60%, #000); }
-.zs-kal-ungenau .zs-kal-eintrag { width: auto; font-size: .85em; }
+.zs-kal-ungenau .zs-kal-eintrag { width: auto; font-size: var(--schrift-m); }
 .zs-kal-eintrag.gewaehlt { outline: 2px solid var(--akzent); }
 .zs-werkzeug .werkzeug-kopf { min-width: 0; overflow: hidden; }
 .zs-werkzeug .werkzeug-titel { width: 0; min-width: 80px; }

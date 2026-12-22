@@ -3,7 +3,7 @@ import { useState } from 'react';
 import type { InputHTMLAttributes, ReactNode } from 'react';
 import type { Card } from '../types';
 import { typInfo } from '../types';
-import type { Band, Datum, Genauigkeit, Kalender, Mond, Spur, ZeitBezug, Zeitalter } from '../zeitstrahl';
+import type { Band, Datum, Genauigkeit, Kalender, Mond, Spur, Zeitalter } from '../zeitstrahl';
 import {
   FARBEN,
   KALENDER_VORLAGEN,
@@ -14,6 +14,7 @@ import {
   zeitalterVon,
 } from '../zeitstrahl';
 import { neueId } from '../baum';
+import { useDialog } from './Dialog';
 
 // ---------------------------------------------------------------- Zahlenfeld
 
@@ -152,6 +153,7 @@ export function ZeitstrahlEinstellungen({
   onFertig: (w: EinstellungsWerte) => void;
   onSchliessen: () => void;
 }) {
+  const dialogRef = useDialog(onSchliessen);
   const [w, setW] = useState<EinstellungsWerte>(() => structuredClone(start));
   const [reiter, setReiter] = useState<Reiter>('allgemein');
   const k = w.kalender;
@@ -163,7 +165,7 @@ export function ZeitstrahlEinstellungen({
 
   return (
     <div className="dialog-hintergrund" onClick={onSchliessen}>
-      <div className="dialog breit zs-einstellungen" onClick={(e) => e.stopPropagation()}>
+      <div ref={dialogRef} className="dialog breit zs-einstellungen" onClick={(e) => e.stopPropagation()}>
         <div className="dialog-kopf">
           <h2>Zeitstrahl einrichten</h2>
           <button onClick={onSchliessen}>Abbrechen</button>
@@ -457,12 +459,13 @@ export function KartenUebernehmen({
   onUebernehmen: (liste: ReturnType<typeof kartenVorschlaege>) => void;
   onSchliessen: () => void;
 }) {
+  const dialogRef = useDialog(onSchliessen);
   const [suche, setSuche] = useState('');
   const q = suche.toLowerCase();
   const vorschlaege = kartenVorschlaege(kalender, cards, vorhanden).filter((v) => !q || v.card.meta.titel.toLowerCase().includes(q));
   return (
     <div className="dialog-hintergrund" onClick={onSchliessen}>
-      <div className="dialog" onClick={(e) => e.stopPropagation()}>
+      <div ref={dialogRef} className="dialog" onClick={(e) => e.stopPropagation()}>
         <div className="dialog-kopf">
           <h2>Aus Karten übernehmen</h2>
           <button onClick={onSchliessen}>Fertig</button>
@@ -493,32 +496,5 @@ export function KartenUebernehmen({
   );
 }
 
-// ---------------------------------------------------------------- Abschnitt auf Karten
-
-export function ZeitstrahlBezuege({
-  bezuege,
-  onDokOeffnen,
-}: {
-  bezuege: ZeitBezug[];
-  onDokOeffnen?: (id: string) => void;
-}) {
-  if (!bezuege.length) return null;
-  return (
-    <section>
-      <h3>Im Zeitstrahl</h3>
-      <ul className="beziehungen">
-        {bezuege.map((b, i) => (
-          <li key={i}>
-            <span className="art" style={{ color: b.farbe }}>
-              ◆
-            </span>{' '}
-            <b>{b.zeit}</b> · {b.eintrag}{' '}
-            <button className="link-knopf leise" onClick={() => onDokOeffnen?.(b.dokId)}>
-              ⏳ {b.dokTitel}
-            </button>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
+// Abschnitt „Im Zeitstrahl“ auf Karten: components/ZeitstrahlBezuege.tsx (eigene Datei, damit dieser Teil nicht im Start-Chunk liegt)
+export { ZeitstrahlBezuege } from './ZeitstrahlBezuege';

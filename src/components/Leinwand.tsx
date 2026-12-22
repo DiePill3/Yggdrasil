@@ -28,6 +28,7 @@ import {
 } from '../leinwand';
 import { statusText, useAutoSpeichern } from './useAutoSpeichern';
 import '../styles/leinwand.css';
+import { useDialog } from './Dialog';
 
 interface Props {
   welt: string;
@@ -1100,6 +1101,7 @@ function EinzelPanel({
 }
 
 function KartenWahl({ cards, onWaehlen, onSchliessen }: { cards: Card[]; onWaehlen: (name: string) => void; onSchliessen: () => void }) {
+  const dialogRef = useDialog(onSchliessen);
   const [suche, setSuche] = useState('');
   const q = suche.toLowerCase();
   const liste = cards
@@ -1108,7 +1110,7 @@ function KartenWahl({ cards, onWaehlen, onSchliessen }: { cards: Card[]; onWaehl
     .slice(0, 200);
   return (
     <div className="dialog-hintergrund" onClick={onSchliessen}>
-      <div className="dialog" onClick={(e) => e.stopPropagation()}>
+      <div ref={dialogRef} className="dialog" onClick={(e) => e.stopPropagation()}>
         <div className="dialog-kopf">
           <h2>Karte auf die Leinwand legen</h2>
           <button onClick={onSchliessen}>Abbrechen</button>

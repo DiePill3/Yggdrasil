@@ -3,6 +3,9 @@
 // und auf einer Leinwand in Bildschirmauflösung (Editor, PNG).
 import { GELAENDE, MEER, ZELLE, glatterPfad, hash } from './kartenmaler';
 import type { Gelaende } from './kartenmaler';
+import { ZEICHEN_SCHATTEN, kartenZusatz, texturMuster, wellen } from './kartenrelief';
+import type { KartenZusatz } from './kartenrelief';
+import type { GrafikStufe } from './grafik';
 
 // ---------- Farben ----------
 
@@ -332,6 +335,8 @@ export const zeichenForm = (z: Pick<MusterZeichen, 'muster' | 'variante'>) => ZE
 export interface GelaendeBild extends GelaendeFormen {
   landPfad: Path2D | null;
   flaechenPfade: { art: number; pfad: Path2D }[];
+  /** Relief, Wassertiefe (P21) – beim ersten Zeichnen mit Stufe mittel/hoch berechnet und hier behalten */
+  zusatz?: KartenZusatz;
 }
 
 export function gelaendeBild(f: GelaendeFormen): GelaendeBild {
@@ -412,6 +417,10 @@ export interface MalOptionen {
   gelaende: boolean;
   /** Bildpunkte der Leinwand je Bildschirmpunkt (für gleich dicke Striche) */
   dpr?: number;
+  /** Qualitätsstufe (P21); fehlt = niedrig = Darstellung wie vor P21 */
+  stufe?: GrafikStufe;
+  /** Pergamentkörnung und vergilbte Ränder (Standard an) */
+  pergament?: boolean;
 }
 
 /** Zeichnet Pergament und Gelände in den sichtbaren Ausschnitt der Leinwand. */
@@ -439,13 +448,41 @@ export function gelaendeMalen(ctx: CanvasRenderingContext2D, bild: GelaendeBild,
   /** Strichstärke: wächst mit dem Zoom, aber gebremst */
   const strich = (basis: number) => (basis * Math.max(0.55, Math.min(2.2, Math.sqrt(o.k / dpr))) * dpr) / o.k;
 
+  const stufe = o.stufe ?? 'niedrig';
+  const fein = stufe !== 'niedrig';
+  const pergament = o.pergament !== false;
+  /** Relief und Wassertiefe einmal je Geländestand und Stufe */
+  const zusatz = fein && bild.landPfad ? (bild.zusatz?.stufe === stufe ? bild.zusatz : (bild.zusatz = kartenZusatz(bild.raster, b, h, stufe))) : undefined;
+  /** Fläche in Geländefarbe – ab Stufe mittel mit Textur */
+  const fuellung = (art: number) => (fein ? texturMuster(ctx, art, STIL_FARBE[art]) : STIL_FARBE[art]);
+
   if (!o.gelaende || !bild.landPfad) {
-    ctx.fillStyle = o.gelaende ? STIL_FARBE[MEER] : PAPIER;
+    ctx.fillStyle = o.gelaende ? fuellung(MEER) : pergament ? PAPIER : '#fbf8f1';
     ctx.fillRect(0, 0, W, H);
   } else {
-    ctx.fillStyle = STIL_FARBE[MEER];
+    ctx.fillStyle = fuellung(MEER);
     ctx.fillRect(0, 0, W, H);
     const land = bild.landPfad;
+    if (zusatz) {
+      // Tiefes Wasser dunkler (weich vergrößert), darüber Wellenzeichen
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(zusatz.tiefe, 0, 0, W, H);
+      if (o.k * Z >= 2.2 * dpr) {
+        ctx.strokeStyle = mischen(TINTE, STIL_FARBE[MEER], 0.5);
+        ctx.lineWidth = strich(0.8);
+        ctx.beginPath();
+        for (const w of wellen(zusatz.abstand, b, h, vx0 / Z, vy0 / Z, vx1 / Z, vy1 / Z)) {
+          const x = w.x * Z;
+          const y = w.y * Z;
+          const s = w.s * Z * 0.5;
+          ctx.moveTo(x - 1.6 * s, y);
+          ctx.quadraticCurveTo(x - 0.8 * s, y - 0.75 * s, x, y);
+          ctx.quadraticCurveTo(x + 0.8 * s, y - 0.75 * s, x + 1.6 * s, y);
+        }
+        ctx.stroke();
+      }
+    }
     // Seichtes Wasser: Bänder mit feiner Linie, von außen nach innen
     const ringe = [3.2, 2.0, 1.0];
     ringe.forEach((r, i) => {
@@ -453,18 +490,54 @@ export function gelaendeMalen(ctx: CanvasRenderingContext2D, bild: GelaendeBild,
       ctx.lineWidth = 2 * r * Z + strich(1);
       ctx.stroke(land);
       ctx.strokeStyle = BAENDER[i];
+      if (fein) ctx.globalAlpha = 0.72;
       ctx.lineWidth = 2 * r * Z - strich(1);
       ctx.stroke(land);
+      ctx.globalAlpha = 1;
     });
+    if (fein) {
+      // Brandung: heller Saum direkt an der Küste, darüber unterbrochene Schaumlinie
+      ctx.strokeStyle = 'rgba(255,253,244,0.55)';
+      ctx.lineWidth = 0.9 * Z;
+      ctx.stroke(land);
+      ctx.strokeStyle = 'rgba(255,255,250,0.85)';
+      ctx.lineWidth = Math.max(strich(0.9), 0.12 * Z);
+      ctx.setLineDash([0.9 * Z, 0.55 * Z]);
+      ctx.stroke(land);
+      ctx.setLineDash([]);
+    }
     // Flächen: zuerst alles Land in Grasfarbe (deckt Nähte), dann je Geländeart
-    ctx.fillStyle = STIL_FARBE[1];
+    ctx.fillStyle = fuellung(1);
     ctx.fill(land, 'evenodd');
     for (const f of bild.flaechenPfade) {
-      ctx.fillStyle = STIL_FARBE[f.art];
+      ctx.fillStyle = fuellung(f.art);
       ctx.fill(f.pfad, 'evenodd');
+      if (fein) {
+        // Weicher Übergang: die Fläche läuft mit abnehmender Deckkraft in die Nachbarn aus
+        ctx.save();
+        ctx.clip(land, 'evenodd');
+        ctx.strokeStyle = ctx.fillStyle;
+        for (const [breite, deck] of stufe === 'hoch' ? ([[1.5, 0.22], [0.9, 0.3], [0.4, 0.4]] as const) : ([[1.0, 0.3], [0.45, 0.4]] as const)) {
+          ctx.globalAlpha = deck;
+          ctx.lineWidth = breite * Z;
+          ctx.stroke(f.pfad);
+        }
+        ctx.restore();
+        ctx.globalAlpha = stufe === 'hoch' ? 0.35 : 0.6;
+      }
       ctx.strokeStyle = mischen(STIL_FARBE[f.art], TINTE, 0.28);
       ctx.lineWidth = strich(0.7);
       ctx.stroke(f.pfad);
+      ctx.globalAlpha = 1;
+    }
+    if (zusatz) {
+      // Relief aus dem Höhenfeld: Hänge nach Nordwesten hell, abgewandte dunkel
+      ctx.save();
+      ctx.clip(land, 'evenodd');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(zusatz.relief, 0, 0, W, H);
+      ctx.restore();
     }
     // Leichte Schattierung: zur Küste hin dunkler (innen, weich)
     ctx.save();
@@ -487,6 +560,14 @@ export function gelaendeMalen(ctx: CanvasRenderingContext2D, bild: GelaendeBild,
         const p = zeichenPfad(z);
         const m = (z.s * Z) / 10;
         ctx.setTransform(o.k * m * (z.spiegeln ? -1 : 1), 0, 0, o.k * m, o.dx + z.x * Z * o.k, o.dy + z.y * Z * o.k);
+        const sch = fein ? ZEICHEN_SCHATTEN[z.muster] : undefined;
+        if (sch) {
+          // Bodenschatten nach rechts unten (Licht von Nordwesten), auch bei gespiegelten Zeichen
+          ctx.fillStyle = 'rgba(52,36,22,0.2)';
+          ctx.beginPath();
+          ctx.ellipse(z.spiegeln ? -sch.x : sch.x, 0.2, sch.rx, sch.ry, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
         if (p.licht) {
           ctx.fillStyle = f.licht;
           ctx.fill(p.licht);
@@ -508,15 +589,17 @@ export function gelaendeMalen(ctx: CanvasRenderingContext2D, bild: GelaendeBild,
   }
 
   // Pergament: Körnung (multiplizieren), dunklere Ränder, doppelter Rahmen
-  ctx.globalCompositeOperation = 'multiply';
-  const korn = ctx.createPattern(papierKoernung(), 'repeat');
-  if (korn) {
-    korn.setTransform(new DOMMatrix([dpr / o.k, 0, 0, dpr / o.k, 0, 0]));
-    ctx.fillStyle = korn;
-    ctx.fillRect(vx0, vy0, vx1 - vx0, vy1 - vy0);
+  if (pergament) {
+    ctx.globalCompositeOperation = 'multiply';
+    const korn = ctx.createPattern(papierKoernung(), 'repeat');
+    if (korn) {
+      korn.setTransform(new DOMMatrix([dpr / o.k, 0, 0, dpr / o.k, 0, 0]));
+      ctx.fillStyle = korn;
+      ctx.fillRect(vx0, vy0, vx1 - vx0, vy1 - vy0);
+    }
+    randSchatten(ctx, W, H);
+    ctx.globalCompositeOperation = 'source-over';
   }
-  randSchatten(ctx, W, H);
-  ctx.globalCompositeOperation = 'source-over';
   ctx.restore();
   ctx.strokeStyle = TINTE;
   ctx.lineWidth = strich(2);

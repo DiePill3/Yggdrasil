@@ -4,13 +4,13 @@
 .graph-kopf input[type='search'] { width: 220px; }
 .graph-titel { font-family: Georgia, serif; font-size: 1.1em; margin-right: 4px; }
 .graph-abstand { flex: 1; }
-.weltgraph .leise { color: var(--leise); font-size: 0.9em; }
+.weltgraph .leise { color: var(--leise); font-size: var(--schrift-l); }
 
 .graph-leiste {
   display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
-  padding: 6px 14px; border-bottom: 1px solid var(--rand); background: var(--panel); font-size: 0.88em;
+  padding: 6px 14px; border-bottom: 1px solid var(--rand); background: var(--panel); font-size: var(--schrift-m);
 }
-.graph-chip { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px; opacity: 0.45; }
+.graph-chip { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: var(--radius-rund); opacity: 0.45; }
 .graph-chip.an { opacity: 1; }
 .graph-chip small { color: var(--leise); }
 .graph-punkt { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; }
@@ -28,26 +28,26 @@
 .graph-hinweis { position: absolute; inset: 0; display: grid; place-items: center; color: var(--leise); pointer-events: none; }
 .graph-tipp {
   position: absolute; left: 12px; bottom: 12px; pointer-events: none;
-  background: var(--panel); border: 1px solid var(--rand); border-radius: 6px; padding: 4px 10px;
+  background: var(--panel); border: 1px solid var(--rand); border-radius: var(--radius); padding: 4px 10px;
 }
 .graph-tipp small { color: var(--leise); }
 
 .graph-fokus {
   position: absolute; top: 12px; right: 12px; bottom: 12px; width: 290px; overflow-y: auto;
-  background: var(--panel); border: 1px solid var(--rand); border-radius: 10px; padding: 12px 14px;
+  background: var(--panel); border: 1px solid var(--rand); border-radius: var(--radius-l); padding: 12px 14px;
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
 }
 .graph-fokus-kopf { display: flex; gap: 10px; align-items: flex-start; }
 .graph-fokus-kopf > div { flex: 1; min-width: 0; }
 .graph-fokus h3 { margin: 0; font-family: Georgia, serif; font-size: 1.25em; overflow-wrap: anywhere; }
-.graph-fokus h4 { margin: 14px 0 6px; font-size: 0.85em; text-transform: uppercase; letter-spacing: 0.04em; color: var(--leise); }
+.graph-fokus h4 { margin: 14px 0 6px; font-size: var(--schrift-m); text-transform: uppercase; letter-spacing: 0.04em; color: var(--leise); }
 .graph-zu { border: none; background: none; padding: 2px 6px; }
 .graph-fokus-knoepfe { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-.graph-fokus-optionen { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; font-size: 0.9em; }
+.graph-fokus-optionen { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; font-size: var(--schrift-l); }
 .graph-fokus ul { list-style: none; margin: 0; padding: 0; }
 .graph-nachbar {
-  display: flex; align-items: center; gap: 8px; width: 100%; text-align: left;
-  border: none; background: none; padding: 4px 6px; border-radius: 6px;
+  display: flex; align-items: center; gap: var(--abstand-2); width: 100%; text-align: left;
+  border: none; background: none; padding: 4px 6px; border-radius: var(--radius);
 }
 .graph-nachbar:hover { background: var(--akzent-hell); }
 .graph-nachbar-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

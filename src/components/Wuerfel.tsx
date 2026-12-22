@@ -2,7 +2,7 @@
 // Vorteil/Nachteil und das gemeinsame Wurfprotokoll der Welt. Am Spieltisch und auf der Arbeitsfläche der Spielleitung.
 // Andere Komponenten (5e-Bogen) fordern Würfe per `wurfAnfordern` an (Event, siehe src/wuerfel.ts).
 import { useEffect, useRef, useState } from 'react';
-import { api } from '../api';
+import { api, eigeneWuerfe } from '../api';
 import { useLiveAbfrage } from '../live';
 import type { ProtokollWurf, WurfMeldung } from '../api';
 import type { Wurfart, WurfAnfrage, TabellenAnfrage } from '../wuerfel';
@@ -31,8 +31,43 @@ function Einzeln({ text }: { text: string }) {
   );
 }
 
-export default function Wuerfel({ welt, dm, spielerId }: { welt: string; dm: boolean; /** Spieler am Spieltisch (Wurfkarten P6) */ spielerId?: string }) {
-  const [offen, setOffen] = useState(false);
+/** Mobilansicht (P19): die Leiste als Blatt über den Reitern – „wuerfeln“ mit allem, „protokoll“ nur die Würfe */
+export type WuerfelBlatt = 'wuerfeln' | 'protokoll' | null;
+
+export default function Wuerfel({
+  welt,
+  dm,
+  spielerId,
+  blatt,
+  onBlatt,
+  onUngelesen,
+}: {
+  welt: string;
+  dm: boolean;
+  /** Spieler am Spieltisch (Wurfkarten P6) */
+  spielerId?: string;
+  /** Mobilansicht (P19): gesetzt (auch null) = gesteuert vom Spieltisch, ohne schwebenden 🎲-Knopf */
+  blatt?: WuerfelBlatt;
+  onBlatt?: (b: WuerfelBlatt) => void;
+  /** Zahl neuer Würfe für den Reiter „Protokoll“ */
+  onUngelesen?: (n: number) => void;
+}) {
+  const [offenIntern, setOffenIntern] = useState(false);
+  const blattModus = blatt !== undefined;
+  const offen = blattModus ? !!blatt : offenIntern;
+  const steuerung = useRef({ blattModus, blatt, onBlatt });
+  steuerung.current = { blattModus, blatt, onBlatt };
+  /** Mobil: neuer Wurf bei geschlossenem Blatt → kurze Meldung über den Reitern statt das Blatt zu öffnen */
+  const [meldungSeit, setMeldungSeit] = useState(0);
+  const setOffen = (v: boolean | ((o: boolean) => boolean), wie: 'wuerfeln' | 'meldung' = 'wuerfeln') => {
+    const st = steuerung.current;
+    if (!st.blattModus) return setOffenIntern(v);
+    const neu = typeof v === 'function' ? v(!!st.blatt) : v;
+    if (!neu) return st.onBlatt?.(null);
+    if (st.blatt) return;
+    if (wie === 'meldung') setMeldungSeit(Date.now());
+    else st.onBlatt?.(wie);
+  };
   const [art, setArt] = useState<Wurfart>('normal');
   const [verdeckt, setVerdeckt] = useState(false);
   const [eingabe, setEingabe] = useState('');
@@ -96,7 +131,7 @@ export default function Wuerfel({ welt, dm, spielerId }: { welt: string; dm: boo
     const id = `lokal-${++lokalZaehler}`;
     setListe((l) => [{ ...meldung, id, zeit: Date.now(), wer: dm ? 'Spielleitung' : 'Ich', dm }, ...l].slice(0, 100));
     setNeuId(id);
-    setOffen(true);
+    setOffen(true, 'meldung');
     api.wurfMelden(welt, meldung).then(
       (w) => {
         setListe((l) => l.filter((x) => x.id !== w.id).map((x) => (x.id === id ? w : x)));
@@ -167,7 +202,7 @@ export default function Wuerfel({ welt, dm, spielerId }: { welt: string; dm: boo
       if (!w?.id) return;
       setListe((l) => [w, ...l.filter((x) => x.id !== w.id)].slice(0, 100));
       setNeuId(w.id);
-      setOffen(true);
+      setOffen(true, 'meldung');
     };
     window.addEventListener(WURFKARTE_VORBEREITEN, vorbereiten);
     window.addEventListener(WURFKARTE_NEU, neu);
@@ -191,7 +226,18 @@ export default function Wuerfel({ welt, dm, spielerId }: { welt: string; dm: boo
 
   const bis = liste.findIndex((w) => w.id === gesehenBis);
   const ungelesen =
-    offen || gesehenBis === undefined ? 0 : (bis < 0 ? liste : liste.slice(0, bis)).filter((w) => !w.id.startsWith('lokal-')).length;
+    offen || gesehenBis === undefined ? 0 : (bis < 0 ? liste : liste.slice(0, bis)).filter((w) => !w.id.startsWith('lokal-') && !eigeneWuerfe.has(w.id)).length;
+
+  useEffect(() => onUngelesen?.(ungelesen), [ungelesen, onUngelesen]);
+  useEffect(() => {
+    if (!meldungSeit) return;
+    const uhr = window.setTimeout(() => setMeldungSeit(0), 4500);
+    return () => window.clearTimeout(uhr);
+  }, [meldungSeit]);
+  useEffect(() => {
+    if (offen) setMeldungSeit(0);
+  }, [offen]);
+  const gemeldet = blattModus && meldungSeit && !offen ? liste.find((w) => w.id === neuId) : undefined;
 
   async function leeren() {
     if (!confirm('Wurfprotokoll für alle leeren?')) return;
@@ -204,11 +250,17 @@ export default function Wuerfel({ welt, dm, spielerId }: { welt: string; dm: boo
   }
 
   return (
-    <div className="wf">
+    <div className={'wf' + (blattModus ? ' wf-im-blatt' : '')}>
+      {gemeldet && (
+        <button className="wf-meldung" onClick={() => onBlatt?.('protokoll')} title="Zum Protokoll">
+          🎲 <span className="wf-meldung-was">{gemeldet.titel || gemeldet.ausdruck}</span>
+          <strong className={gemeldet.krit ?? ''}>{gemeldet.summe}</strong>
+        </button>
+      )}
       {offen && (
-        <section className="wf-leiste" aria-label="Würfeln">
+        <section className={'wf-leiste' + (blattModus ? ' mobil-blatt wf-blatt-' + blatt : '')} aria-label={blatt === 'protokoll' ? 'Wurfprotokoll' : 'Würfeln'}>
           <header className="wf-kopfzeile">
-            <b>🎲 Würfeln</b>
+            <b>{blatt === 'protokoll' ? '📜 Protokoll' : '🎲 Würfeln'}</b>
             {dm && (
               <label className="wf-verdeckt" title="Verdeckte Würfe sehen nur Sie">
                 <input type="checkbox" checked={verdeckt} onChange={(e) => setVerdeckt(e.target.checked)} /> 🔒 verdeckt
@@ -252,7 +304,8 @@ export default function Wuerfel({ welt, dm, spielerId }: { welt: string; dm: boo
               onChange={(e) => setEingabe(e.target.value)}
               placeholder="z. B. 2w6+3 oder 1w20+5 vorteil"
               aria-label="Würfelausdruck"
-              autoFocus
+              autoFocus={!blattModus}
+              enterKeyHint="go"
             />
             <button type="submit" className="primaer">
               Würfeln
@@ -296,7 +349,7 @@ export default function Wuerfel({ welt, dm, spielerId }: { welt: string; dm: boo
           </ol>
           {dm && (
             <div className="wf-fuss">
-              <label className="wk-leise" title="Wurfkarten: Spieler dürfen Schaden und Heilung auch auf Gegner anwenden">
+              <label className="wkt-leise" title="Wurfkarten: Spieler dürfen Schaden und Heilung auch auf Gegner anwenden">
                 <input
                   type="checkbox"
                   checked={spielerGegner}
@@ -313,14 +366,16 @@ export default function Wuerfel({ welt, dm, spielerId }: { welt: string; dm: boo
           )}
         </section>
       )}
-      <button
-        className={'wf-knopf' + (offen ? ' aktiv' : '')}
-        onClick={() => setOffen((o) => !o)}
-        title={offen ? 'Würfelleiste schließen' : 'Würfeln'}
-        aria-expanded={offen}
-      >
-        🎲{ungelesen > 0 && <span className="wf-zahl">{ungelesen}</span>}
-      </button>
+      {!blattModus && (
+        <button
+          className={'wf-knopf' + (offen ? ' aktiv' : '')}
+          onClick={() => setOffen((o) => !o)}
+          title={offen ? 'Würfelleiste schließen' : 'Würfeln'}
+          aria-expanded={offen}
+        >
+          🎲{ungelesen > 0 && <span className="wf-zahl">{ungelesen}</span>}
+        </button>
+      )}
     </div>
   );
 }

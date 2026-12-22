@@ -27,7 +27,8 @@ import {
   zauberPlan,
   zielAbstand,
 } from '../zielen';
-import type { ZielDing, ZielFilter, ZielHaltung, ZielPlan } from '../zielen';
+import type { ZielDing, ZielFilter, ZielHaltung, ZielPlan, ZielSicht } from '../zielen';
+import { zielSichtbar } from '../zielen';
 import { planLaden, zielEmpfaengerAnmelden, zielVorgemerkt } from '../zielmodus';
 import type { GeladenerPlan, ZielAnfrage } from '../zielmodus';
 import { wurfkarteMitZielen } from '../wurfkarten';
@@ -79,6 +80,8 @@ export interface ZielmodusOptionen {
   /** Fläche nach dem Wurf liegen lassen */
   onFlaeche: (f: Flaeche) => void;
   onStart: () => void;
+  /** Mauern (P22): Sichtlinie für Einzelziele, bei `flaechen` auch für Flächen */
+  sicht?: ZielSicht;
 }
 
 export interface Zielmodus {
@@ -173,13 +176,18 @@ export function useZielmodus(o: ZielmodusOptionen): Zielmodus {
     [geladen, z?.grad], // eslint-disable-line react-hooks/exhaustive-deps
   );
 
-  // Dinge der Karte (sichtbar in dieser Ansicht) und mögliche Ziele (Kampfleiste bzw. alle)
+  // Dinge der Karte (sichtbar in dieser Ansicht, also derselben Ebene) und mögliche Ziele (Kampfleiste bzw. alle).
+  // Höhe (P12): Flughöhe aus dem Schnellmenü (P3) zählt beim Abstand mit
+  const flug = (id: string) => {
+    const h = o.daten.marken[id]?.hoehe;
+    return typeof h === 'number' && Number.isFinite(h) ? h : 0;
+  };
   const dinge = useMemo<(ZielDing & { art: 'figur' | 'gegner'; name: string })[]>(
     () => [
-      ...o.figuren.map((f) => ({ id: f.id, x: f.x, y: f.y, n: dingGroesse(f), art: 'figur' as const, name: f.name })),
-      ...o.stempel.filter((s) => o.istGegner(s.art)).map((s) => ({ id: s.id, x: s.x, y: s.y, n: dingGroesse(s), art: 'gegner' as const, name: s.name ?? 'Gegner' })),
+      ...o.figuren.map((f) => ({ id: f.id, x: f.x, y: f.y, n: dingGroesse(f), z: flug(f.id), art: 'figur' as const, name: f.name })),
+      ...o.stempel.filter((s) => o.istGegner(s.art)).map((s) => ({ id: s.id, x: s.x, y: s.y, n: dingGroesse(s), z: flug(s.id), art: 'gegner' as const, name: s.name ?? 'Gegner' })),
     ],
-    [o.figuren, o.stempel], // eslint-disable-line react-hooks/exhaustive-deps
+    [o.figuren, o.stempel, o.daten.marken], // eslint-disable-line react-hooks/exhaustive-deps
   );
   const kandidaten = useMemo(() => new Map<string, ZielKandidat>(zielKandidaten(o.daten).map((k) => [k.id, k])), [o.daten]);
   const wirker = z?.wirker ? (dinge.find((d) => d.id === z.wirker) ?? null) : null;
@@ -203,11 +211,12 @@ export function useZielmodus(o: ZielmodusOptionen): Zielmodus {
       }
       if (plan.art === 'einzel' && wirker && ft !== null) {
         const u = reichweitePruefen(plan, ft);
-        m.set(d.id, u.ok ? { ft, ok: true, nachteil: u.nachteil, haltung, name } : { ft, ok: false, grund: u.grund, nachteil: false, haltung, name });
+        if (u.ok && !zielSichtbar(wirker, d, LAYOUT, o.sicht)) m.set(d.id, { ft, ok: false, grund: 'hinter einer Mauer', nachteil: false, haltung, name });
+        else m.set(d.id, u.ok ? { ft, ok: true, nachteil: u.nachteil, haltung, name } : { ft, ok: false, grund: u.grund, nachteil: false, haltung, name });
       } else m.set(d.id, { ft, ok: true, nachteil: false, haltung, name });
     }
     return m;
-  }, [z, plan, dinge, kandidaten, wirker, o.daten.marken]);
+  }, [z, plan, dinge, kandidaten, wirker, o.daten.marken, o.sicht]);
 
   // Fläche: festgelegt oder Vorschau am Zeiger
   const flaeche = useMemo(() => {
@@ -226,9 +235,10 @@ export function useZielmodus(o: ZielmodusOptionen): Zielmodus {
     if (f.ursprung !== 'punkt' && !wirker) return null;
     const imBereich = f.ursprung !== 'punkt' || !wirker || plan.reichweite === null || punktAbstand(wirker, punkt, LAYOUT) <= plan.reichweite;
     const { mass, ursprung } = planFlaeche(f, wirker, punkt, winkel, LAYOUT);
-    const getroffen = imBereich ? flaechenZiele(mass, ursprung, dinge, LAYOUT, raster, ohneWirker(f) ? wirker?.id : undefined) : [];
-    return { f, mass, ursprung, punkt, winkel, imBereich, getroffen, felder: getroffeneFelder(mass, ursprung, LAYOUT, raster) };
-  }, [z, plan, wirker, dinge, o.maus, o.alt, o.daten.breite, o.daten.hoehe]);
+    const frei = o.sicht?.flaechen ? o.sicht.frei : undefined;
+    const getroffen = imBereich ? flaechenZiele(mass, ursprung, dinge, LAYOUT, raster, ohneWirker(f) ? wirker?.id : undefined, frei) : [];
+    return { f, mass, ursprung, punkt, winkel, imBereich, getroffen, felder: getroffeneFelder(mass, ursprung, LAYOUT, raster, frei) };
+  }, [z, plan, wirker, dinge, o.maus, o.alt, o.daten.breite, o.daten.hoehe, o.sicht]);
 
   /** Ziele der Fläche: getroffen und (Filter und Kampf) – abweichend umgeschaltete */
   const flaechenAuswahl = useMemo(() => {

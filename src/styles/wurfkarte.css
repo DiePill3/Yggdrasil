@@ -1,38 +1,39 @@
 /* Wurfkarten (P6): Wurf-Dialog und Karte im Wurfprotokoll (Wurfkarte.tsx) */
-.wf-leiste:has(.wk-karte, .wk-dialog) { width: min(420px, calc(100vw - 36px)); max-height: min(680px, calc(100vh - 110px)); }
-.wf-fuss { display: flex; align-items: center; gap: 8px; justify-content: space-between; font-size: .82em; }
+.wf-leiste:has(div.wk-karte, .wk-dialog) { width: min(420px, calc(100vw - 36px)); max-height: min(680px, calc(100vh - 110px)); }
+.wf-fuss { display: flex; align-items: center; gap: var(--abstand-2); justify-content: space-between; font-size: var(--schrift-s); }
 
-.wk-leise { color: var(--leise); font-size: .88em; }
+.wkt-leise { color: var(--leise); font-size: var(--schrift-m); }
 .wk-dialog {
   display: flex; flex-direction: column; gap: 6px; padding: 8px 10px;
-  border: 1px solid var(--akzent); border-radius: 10px; background: var(--akzent-hell);
+  border: 1px solid var(--akzent); border-radius: var(--radius-l); background: var(--akzent-hell);
 }
-.wk-dialog-kopf { display: flex; align-items: center; gap: 8px; }
+.wk-dialog-kopf { display: flex; align-items: center; gap: var(--abstand-2); }
 .wk-dialog-kopf b { flex: 1; }
-.wk-dialog .wk-zeile { display: flex; align-items: center; gap: 8px; }
+.wk-dialog .wkt-zeile { display: flex; align-items: center; gap: var(--abstand-2); }
 .wk-los { align-self: stretch; }
-.wk-zielwahl { border: 1px solid var(--rand); border-radius: 8px; margin: 0; padding: 4px 8px 6px; display: flex; flex-wrap: wrap; gap: 2px 12px; max-height: 140px; overflow-y: auto; }
-.wk-zielwahl legend { font-size: .82em; color: var(--leise); padding: 0 4px; }
-.wk-zielwahl label { display: flex; align-items: center; gap: 4px; font-size: .9em; white-space: nowrap; }
+.wk-zielwahl { border: 1px solid var(--rand); border-radius: var(--radius-m); margin: 0; padding: 4px 8px 6px; display: flex; flex-wrap: wrap; gap: 2px 12px; max-height: 140px; overflow-y: auto; }
+.wk-zielwahl legend { font-size: var(--schrift-s); color: var(--leise); padding: 0 4px; }
+.wk-zielwahl label { display: flex; align-items: center; gap: var(--abstand-1); font-size: var(--schrift-l); white-space: nowrap; }
 
-.wk-karte { margin-top: 4px; padding: 6px 8px; border-left: 3px solid var(--akzent); background: color-mix(in srgb, var(--akzent-hell) 45%, transparent); border-radius: 0 8px 8px 0; display: flex; flex-direction: column; gap: 3px; font-size: .92em; }
-.wk-karte .wk-zeile { display: grid; grid-template-columns: 6.5em 1fr auto auto; align-items: baseline; gap: 6px; }
-.wk-was { color: var(--leise); font-size: .88em; }
+/* div: <article class="wk-karte"> ist die Wiki-Karte (gleicher Name) – nicht mit umgestalten */
+div.wk-karte { margin-top: 4px; padding: 6px 8px; border-left: 3px solid var(--akzent); background: color-mix(in srgb, var(--akzent-hell) 45%, transparent); border-radius: 0 8px 8px 0; display: flex; flex-direction: column; gap: 3px; font-size: var(--schrift-l); }
+div.wk-karte .wkt-zeile { display: grid; grid-template-columns: 6.5em 1fr auto auto; align-items: baseline; gap: 6px; }
+.wk-was { color: var(--leise); font-size: var(--schrift-m); }
 .wk-summe { font-size: 1.15em; font-variant-numeric: tabular-nums; }
 .wk-hinweis { margin: 2px 0 0; }
-.wk-marke { display: inline-block; padding: 0 6px; border-radius: 8px; font-size: .82em; background: var(--rand); white-space: nowrap; }
+.wk-marke { display: inline-block; padding: 0 6px; border-radius: var(--radius-m); font-size: var(--schrift-s); background: var(--rand); white-space: nowrap; }
 .wk-marke.gut { background: #d9efd5; color: #245a1d; }
 .wk-marke.schlecht { background: #f6d8d4; color: #7a241b; }
 .wk-marke.warn { background: #f7e7c2; color: #6b4a07; }
-.wk-ziele { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-.wf-protokoll .wk-ziele li { padding: 4px 6px; border: 1px solid var(--rand); border-radius: 8px; background: var(--panel); }
+.wk-ziele { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--abstand-1); }
+.wf-protokoll .wk-ziele li { padding: 4px 6px; border: 1px solid var(--rand); border-radius: var(--radius-m); background: var(--panel); }
 .wk-ziel-kopf { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .wk-ziel-name { font-weight: 600; }
 .wk-anwenden, .wk-angewendet { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 3px; }
 .wk-angewendet { font-weight: 600; }
 .wk-knopf { margin-top: 3px; }
 .wk-zielknopf { align-self: flex-start; margin-top: 3px; }
-.wk-zielaendern { display: flex; flex-direction: column; gap: 4px; }
+.wk-zielaendern { display: flex; flex-direction: column; gap: var(--abstand-1); }
 .wk-knoepfe { display: flex; gap: 6px; }
 
 /* Wurf-Knopf an Angriffen/Zaubern (5e-Bogen, Wertblock) */

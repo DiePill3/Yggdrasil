@@ -11,7 +11,8 @@ import { buildBacklinks, buildIndex } from '../links';
 import { typenAnwenden } from '../eigeneTypen';
 import { wikiDokumente, wikiKarten, wikiName, wikiTrifft } from '../wiki';
 import { besitzVon, spielHref } from '../spiel';
-import { useLiveAbfrage } from '../live';
+import { useLive, useLiveAbfrage } from '../live';
+import { herholenVormerken } from './Zeigen';
 import { gespielt, sitzungen } from '../sitzungen';
 import { zielUmleitungSetzen, zielVormerken } from '../zielmodus';
 import DokVorschau from './DokVorschau';
@@ -19,13 +20,21 @@ import WikiKarte from './WikiKarte';
 import { SrdFuss, WikiListe, WikiStart } from './Wiki';
 import ZoomFlaeche from './ZoomFlaeche';
 import { Brotkrumen } from './Verschachtelt';
+import { KartenKontext } from '../kartenKontext';
+import { istQuest } from '../quests.mjs';
+import { useMobil, useTastaturAbstand } from '../mobil';
+import { MobilBlatt, MobilReiter } from './MobilLeiste';
+import type { MobilBlattArt } from './MobilLeiste';
 import '../styles/wiki.css';
 import '../styles/bloecke.css';
 import '../styles/spieltisch.css';
+import { fehlerMelden } from '../meldungen';
 
 const Charakterbogen5e = lazy(() => import('./Charakterbogen5e'));
 const Wuerfel = lazy(() => import('./Wuerfel'));
 const Musik = lazy(() => import('./Musik'));
+// Gruppenkasse (P16): 💰 neben 🎵 und 🎲
+const GruppeKnopf = lazy(() => import('./GruppeKnopf'));
 // Gezeigte Karte in der Darstellung des Editors (N11), nur zum Ansehen
 const Kartenmaler = lazy(() => import('./Kartenmaler'));
 const Bildkarte = lazy(() => import('./Bildkarte'));
@@ -33,6 +42,8 @@ const Gefechtskarte = lazy(() => import('./Gefechtskarte'));
 // Sitzungszentrale (P7): Rückblick-Buch und „Was die Gruppe weiß“
 const Rueckblickbuch = lazy(() => import('./Rueckblicke'));
 const GruppenWissen = lazy(() => import('./GruppenWissen'));
+// Questboard (P17): Brett mit den freigegebenen Quests, Spieler setzen Notiz und Stern
+const QuestBrett = lazy(() => import('./Questboard').then((m) => ({ default: m.Brett })));
 const nichts = async () => {};
 
 /** Adresse der gezeigten Karte: #/spiel/<Welt>/~karte (Karten-IDs beginnen nie mit „~“) */
@@ -42,6 +53,8 @@ const BOGEN_ID = '~bogen';
 /** Rückblick-Buch (P7): #/spiel/<Welt>/~buch, „Was die Gruppe weiß“: ~wissen */
 const BUCH_ID = '~buch';
 const WISSEN_ID = '~wissen';
+/** Questboard (P17): #/spiel/<Welt>/~quests */
+const QUESTS_ID = '~quests';
 
 const anzahlVon = (c: Card) => Number((c.meta.eigenschaften ?? []).find((e) => e.name === 'Anzahl')?.wert) || 1;
 
@@ -116,7 +129,7 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
         setAlle(d.cards);
         setDokumente((d.dokumente ?? []).filter((x) => !x.verborgen));
       })
-      .catch(() => {});
+      .catch(fehlerMelden('Die Welt konnte nicht geladen werden'));
   }, [welt, stand]);
 
   // Gezeigte Karte (N3.b/c): neu holen bei Ereignissen des Live-Abgleichs (P1), ohne Verbindung alle 3 s.
@@ -189,9 +202,23 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
   // Hineingehen aus dem Editor: den Übergang zeichnet das Werkzeug selbst (vk-hinein)
   const zielOeffnen = (id: string) => setInnen((alt) => [...alt, { id, x: 0, y: 0 }]);
   const aufBogen = id === BOGEN_ID;
+  // „Alle hierher“ (P5): Spieler springen auf die Karte der Spielleitung, falls sie sie sehen dürfen (der Server
+  // schickt es nur dann). Ist die Karte schon offen, richtet sie den Ausschnitt selbst aus (Zeigen.tsx).
+  useLive(welt, (e) => {
+    if (!spieler || e.art !== 'herholen' || !e.dok || !tisch) return;
+    if (aufTisch && gezeigt?.id === e.dok) return;
+    const ziel = e.dok === tisch.id ? null : doks.find((d) => d.id === e.dok);
+    if (ziel === undefined) return;
+    if (ziel && !['kartenmaler', 'bildkarte', 'gefechtskarte'].includes(ziel.art)) return;
+    herholenVormerken(e);
+    setInnen(ziel ? [{ id: ziel.id, x: 0, y: 0 }] : []);
+    if (!aufTisch) location.hash = spielHref(welt, TISCH_ID);
+  });
   const aufBuch = id === BUCH_ID;
   const aufWissen = id === WISSEN_ID;
-  const sonder = aufTisch || aufBogen || aufBuch || aufWissen;
+  const aufQuests = id === QUESTS_ID;
+  const sonder = aufTisch || aufBogen || aufBuch || aufWissen || aufQuests;
+  const questsDa = cards.some((c) => istQuest(c.meta));
   const karte = id && !sonder ? cards.find((c) => c.id === id) : undefined;
   const rueckblicke = useMemo(() => sitzungen(cards).filter(gespielt), [cards]);
   const treffer = suche ? cards.filter((c) => wikiTrifft(c, suche)) : cards;
@@ -200,6 +227,29 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
   const meinCharakter =
     (zugang.charakter ? cards.find((c) => c.id === zugang.charakter) : undefined) ?? (bogenKarte ? resolve(bogenKarte) : undefined);
   const besitz = useMemo(() => (meinCharakter ? besitzVon(meinCharakter, cards, resolve) : []), [meinCharakter, cards, resolve]);
+
+  // Mobilansicht (P19): Reiter unten, Würfeln/Protokoll/Musik/Gruppe/Mehr als Blatt darüber
+  const mobil = useMobil();
+  const [blatt, setBlatt] = useState<MobilBlattArt>(null);
+  const [neueWuerfe, setNeueWuerfe] = useState(0);
+  useEffect(() => setBlatt(null), [id]);
+  useEffect(() => {
+    if (!mobil) setBlatt(null);
+  }, [mobil]);
+  useTastaturAbstand(mobil);
+  const blattUm = (b: MobilBlattArt) => setBlatt((alt) => (alt === b ? null : b));
+  const reiter = [
+    { id: 'karte', icon: '🗺️', name: 'Karte', href: spielHref(welt, TISCH_ID), aktiv: aufTisch && !blatt, onTippen: () => setBlatt(null) },
+    { id: 'bogen', icon: '🧙', name: 'Bogen', href: spielHref(welt, BOGEN_ID), aktiv: aufBogen && !blatt, onTippen: () => setBlatt(null) },
+    { id: 'wuerfeln', icon: '🎲', name: 'Würfeln', aktiv: blatt === 'wuerfeln', onTippen: () => blattUm('wuerfeln') },
+    { id: 'protokoll', icon: '📜', name: 'Protokoll', aktiv: blatt === 'protokoll', zahl: neueWuerfe, onTippen: () => blattUm('protokoll') },
+    { id: 'mehr', icon: '☰', name: 'Mehr', aktiv: blatt === 'mehr' || blatt === 'musik' || blatt === 'gruppe', onTippen: () => blattUm('mehr') },
+  ];
+  const mehrLink = (h: string, text: string, aktiv = false) => (
+    <a className={'mobil-mehr-knopf' + (aktiv ? ' aktiv' : '')} href={h} onClick={() => setBlatt(null)}>
+      {text}
+    </a>
+  );
 
   async function abmelden() {
     try {
@@ -210,7 +260,8 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
   }
 
   return (
-    <div className="wiki spieltisch">
+    <KartenKontext.Provider value={cards}>
+    <div className={'wiki spieltisch' + (mobil ? ' st-mobil' : '')}>
       <header className="wiki-kopf">
         <a className="wiki-name" href={spielHref(welt)}>
           🎲 {welt}
@@ -239,6 +290,11 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
         <a className={`st-knopf${aufWissen ? ' aktiv' : ''}`} href={spielHref(welt, WISSEN_ID)} title="Freigegebene Karten nach Sitzung">
           🧠 Was wir wissen
         </a>
+        {questsDa && (
+          <a className={`st-knopf${aufQuests ? ' aktiv' : ''}`} href={spielHref(welt, QUESTS_ID)} title="Aufträge der Gruppe als Brett">
+            🧭 Quests
+          </a>
+        )}
         <input type="search" placeholder="Suchen …" value={suche} onChange={(e) => setSuche(e.target.value)} />
         {spieler && (
           <span className="st-wer">
@@ -259,7 +315,7 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
           {suche && <div className="wk-gruppe">{treffer.length} Treffer</div>}
           <WikiListe cards={treffer} href={href} aktivId={karte?.id} />
         </nav>
-        <main className={'wiki-inhalt' + (aufTisch ? ' st-tisch-inhalt' : aufBogen ? ' st-bogen-inhalt' : '')}>
+        <main className={'wiki-inhalt' + (aufTisch || aufQuests ? ' st-tisch-inhalt' : aufBogen ? ' st-bogen-inhalt' : '')}>
           {fehler && <p className="wk-leer">{fehler}</p>}
           {!fehler && alle === null && <p className="wk-leer">Lade …</p>}
           {aufTisch &&
@@ -296,7 +352,7 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
                           spielerId={spieler ? zugang.id : undefined}
                           onZug={
                             spieler && gezeigt!.id === tisch.id
-                              ? (z) => void api.figurZiehen(welt, { dok: tisch.id, ...z }).catch(() => {})
+                              ? (z) => void api.figurZiehen(welt, { dok: tisch.id, ...z }).catch(fehlerMelden('Zug nicht übernommen'))
                               : undefined
                           }
                           welt={welt}
@@ -305,7 +361,7 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
                           resolve={resolve}
                           onSpeichern={nichts}
                           onLoeschen={nichts}
-                          onFehler={nichts}
+                          onFehler={fehlerMelden('Nicht möglich')}
                           onKarteOeffnen={karteOeffnen}
                         />
                       ) : (
@@ -319,7 +375,7 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
                           dokumente={doks}
                           onSpeichern={nichts}
                           onLoeschen={nichts}
-                          onFehler={nichts}
+                          onFehler={fehlerMelden('Nicht möglich')}
                           onKarteOeffnen={karteOeffnen}
                           onDokOeffnen={zielOeffnen}
                         />
@@ -408,6 +464,27 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
               )}
             </Suspense>
           )}
+          {alle && aufQuests && (
+            <Suspense fallback={<p className="wk-leer">Lade …</p>}>
+              <h1 className="st-quests-titel">🧭 Questboard</h1>
+              <QuestBrett
+                welt={welt}
+                cards={cards}
+                rolle={spieler ? 'spieler' : 'vorschau'}
+                link={(n) => {
+                  const c = resolve(n);
+                  return c ? (
+                    <a className="wk-chip wk-link" href={href(c)}>
+                      {typInfo(c.meta.typ).icon} {n}
+                    </a>
+                  ) : (
+                    <span className="wk-chip">{n}</span>
+                  );
+                }}
+                onOeffnen={(c) => (location.hash = href(c))}
+              />
+            </Suspense>
+          )}
           {alle && id && !sonder && !karte && <p className="wk-leer">Diesen Eintrag gibt es hier nicht.</p>}
           {karte && (
             <WikiKarte
@@ -425,10 +502,69 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
           {!aufTisch && <SrdFuss cards={cards} />}
         </main>
       </div>
+      {mobil && blatt === 'mehr' && (
+        <MobilBlatt titel="Mehr" onZu={() => setBlatt(null)}>
+          <div className="mobil-mehr-gitter">
+            {mehrLink(spielHref(welt), '🏠 Start', !id)}
+            {meinCharakter && mehrLink(href(meinCharakter), `${typInfo(meinCharakter.meta.typ).icon} Mein Charakter`, karte?.id === meinCharakter.id)}
+            <button type="button" className="mobil-mehr-knopf" onClick={() => setBlatt('musik')}>
+              🎵 Musik
+            </button>
+            <button type="button" className="mobil-mehr-knopf" onClick={() => setBlatt('gruppe')}>
+              💰 Gruppe
+            </button>
+            {questsDa && mehrLink(spielHref(welt, QUESTS_ID), '🧭 Quests', aufQuests)}
+            {rueckblicke.length > 0 && mehrLink(spielHref(welt, BUCH_ID), '📖 Rückblicke', aufBuch)}
+            {mehrLink(spielHref(welt, WISSEN_ID), '🧠 Was wir wissen', aufWissen)}
+          </div>
+          <input
+            className="mobil-mehr-suche"
+            type="search"
+            placeholder="Einträge suchen …"
+            value={suche}
+            onChange={(e) => setSuche(e.target.value)}
+            enterKeyHint="search"
+          />
+          <nav className="mobil-mehr-liste" onClick={(e) => (e.target as Element).closest('a') && setBlatt(null)}>
+            {suche && <div className="wk-gruppe">{treffer.length} Treffer</div>}
+            <WikiListe cards={treffer} href={href} aktivId={karte?.id} />
+          </nav>
+          {spieler && (
+            <p className="mobil-mehr-wer">
+              👤 {zugang.name}
+              <button className="st-knopf" onClick={abmelden}>
+                Abmelden
+              </button>
+            </p>
+          )}
+        </MobilBlatt>
+      )}
+      {mobil && <MobilReiter eintraege={reiter} />}
       <Suspense fallback={null}>
-        <Wuerfel welt={welt} dm={!spieler} spielerId={spieler ? zugang.id : undefined} />
-        <Musik key={welt} welt={welt} steuern={false} />
+        <Wuerfel
+          welt={welt}
+          dm={!spieler}
+          spielerId={spieler ? zugang.id : undefined}
+          {...(mobil
+            ? {
+                blatt: blatt === 'wuerfeln' || blatt === 'protokoll' ? blatt : null,
+                onBlatt: setBlatt,
+                onUngelesen: setNeueWuerfe,
+              }
+            : {})}
+        />
+        <Musik key={welt} welt={welt} steuern={false} {...(mobil ? { blatt: blatt === 'musik', onBlatt: (o: boolean) => setBlatt(o ? 'musik' : null) } : {})} />
+        <GruppeKnopf
+          key={'gk' + welt}
+          {...(mobil ? { blatt: blatt === 'gruppe', onBlatt: (o: boolean) => setBlatt(o ? 'gruppe' : null) } : {})}
+          welt={welt}
+          onKarteOeffnen={(n) => {
+            const c = resolve(n);
+            if (c) location.hash = href(c);
+          }}
+        />
       </Suspense>
     </div>
+    </KartenKontext.Provider>
   );
 }
