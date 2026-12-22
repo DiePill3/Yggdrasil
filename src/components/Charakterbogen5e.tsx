@@ -273,11 +273,11 @@ export default function Charakterbogen5e(p: Props) {
                     <div className="fe-tp-feld">
                       Aktuelle TP
                       <span className="fe-tp-steuer">
-                        <button className="mini" onClick={() => set('tpAktuell', Math.max(0, b.tpAktuell - 1))}>
+                        <button className="mini" title="1 TP weniger" aria-label="1 TP weniger" onClick={() => set('tpAktuell', Math.max(0, b.tpAktuell - 1))}>
                           −
                         </button>
                         <Zahl wert={b.tpAktuell} onAendern={(n) => set('tpAktuell', n ?? 0)} />
-                        <button className="mini" onClick={() => set('tpAktuell', Math.min(b.tpMax, b.tpAktuell + 1))}>
+                        <button className="mini" title="1 TP mehr" aria-label="1 TP mehr" onClick={() => set('tpAktuell', Math.min(b.tpMax, b.tpAktuell + 1))}>
                           +
                         </button>
                       </span>

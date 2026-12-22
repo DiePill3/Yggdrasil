@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { Vorlage } from '../vorlagen';
 import { EIGENSCHAFT_ARTEN, typInfo } from '../types';
+import { useDialog } from './Dialog';
 
 interface Props {
   vorlagen: Vorlage[];
@@ -10,6 +11,7 @@ interface Props {
 }
 
 export default function VorlagenDialog({ vorlagen, onAnwenden, onLoeschen, onSchliessen }: Props) {
+  const dialogRef = useDialog(onSchliessen);
   const [suche, setSuche] = useState('');
   const [auswahl, setAuswahl] = useState<Vorlage | null>(null);
 
@@ -44,11 +46,11 @@ export default function VorlagenDialog({ vorlagen, onAnwenden, onLoeschen, onSch
 
   return (
     <div className="dialog-hintergrund" onClick={onSchliessen}>
-      <div className="dialog breit" onClick={(e) => e.stopPropagation()}>
+      <div ref={dialogRef} className="dialog breit" onClick={(e) => e.stopPropagation()}>
         <div className="dialog-kopf">
           <h2>Vorlagen</h2>
           <input autoFocus type="search" placeholder="Vorlage suchen …" value={suche} onChange={(e) => setSuche(e.target.value)} />
-          <button onClick={onSchliessen}>✕</button>
+          <button onClick={onSchliessen} title="Schließen (Esc)" aria-label="Schließen">✕</button>
         </div>
         <div className="dialog-teilung">
           <div className="dialog-liste">

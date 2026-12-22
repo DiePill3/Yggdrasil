@@ -29,15 +29,15 @@
 
 .gk-mauer-panel { width: 272px; overflow-x: hidden; }
 .gk-mauer-arten { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; }
-.gk-mauer-arten button { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 5px 2px; font-size: .68em; line-height: 1.1; border: 1px solid transparent; background: none; border-radius: 6px; }
+.gk-mauer-arten button { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 5px 2px; font-size: .68em; line-height: 1.1; border: 1px solid transparent; background: none; border-radius: var(--radius); }
 .gk-mauer-arten button:hover { background: var(--akzent-hell); }
 .gk-mauer-arten button.aktiv { border-color: var(--akzent); background: var(--akzent-hell); font-weight: 600; }
-.gk-mauer-muster { display: block; width: 26px; height: 7px; border-radius: 4px; }
+.gk-mauer-muster { display: block; width: 26px; height: 7px; border-radius: var(--radius-s); }
 .gk-muster-mauer { background: #8f8577; outline: 2px solid #2e261f; }
 .gk-muster-tuer { background: #a8743d; outline: 2px solid #2e261f; }
 .gk-muster-fenster { background: #a9d4ea; outline: 2px solid #2e261f; }
 .gk-muster-unsichtbar { height: 0; border-top: 3px dashed #b0369c; border-radius: 0; }
 .gk-muster-niedrig { background: repeating-linear-gradient(90deg, #b9a98e 0 6px, #2e261f 6px 8px); }
-.gk-mauer-formen button, .gk-tuer-knoepfe button, .gk-mauer-seg button { flex: 1; padding: 3px 4px; font-size: .82em; }
-.gk-mauer-formen button.aktiv, .gk-tuer-knoepfe button.aktiv { background: var(--akzent); color: var(--bg); border-color: var(--akzent); }
+.gk-mauer-formen button, .gk-tuer-knoepfe button, .gk-mauer-seg button { flex: 1; padding: 3px 4px; font-size: var(--schrift-s); }
+.gk-mauer-formen button.aktiv, .gk-tuer-knoepfe button.aktiv { background: var(--akzent); color: var(--auf-akzent); border-color: var(--akzent); }
 .gk-mauer-auswahl { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--rand); padding-top: 6px; }

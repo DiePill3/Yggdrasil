@@ -8,6 +8,7 @@ import type { BaumDaten, Blatt, Kante, Knoten, KnotenArt } from '../baum';
 import { KNOTEN_GROESSE, STRICH, anordnen, baumDaten, freiePosition, knotenName, neueId } from '../baum';
 import BaumEinrichten from './BaumEinrichten';
 import { useAutoSpeichern } from './useAutoSpeichern';
+import { useDialog } from './Dialog';
 
 interface Props {
   welt: string;
@@ -660,6 +661,7 @@ function PersonenWahl({
   onWaehlen: (w: { karte?: string; name?: string }) => void;
   onSchliessen: () => void;
 }) {
+  const dialogRef = useDialog(onSchliessen);
   const [suche, setSuche] = useState('');
   const [alle, setAlle] = useState(false);
   const [frei, setFrei] = useState('');
@@ -673,7 +675,7 @@ function PersonenWahl({
 
   return (
     <div className="dialog-hintergrund" onClick={onSchliessen}>
-      <div className="dialog" onClick={(e) => e.stopPropagation()}>
+      <div ref={dialogRef} className="dialog" onClick={(e) => e.stopPropagation()}>
         <div className="dialog-kopf">
           <h2>Personen hinzufügen</h2>
           <button onClick={onSchliessen}>Fertig</button>

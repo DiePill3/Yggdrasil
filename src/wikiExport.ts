@@ -6,6 +6,7 @@ import { buildBacklinks, buildIndex } from './links';
 import { exportDatei, wikiDokumente, wikiKarten, wikiName } from './wiki';
 import { api } from './api';
 import { SRD_QUELLE, nutztSrd } from './bibliothek/quelle';
+import gestaltungCss from './styles/gestaltung.css?raw';
 import wikiCss from './styles/wiki.css?raw';
 import bloeckeCss from './styles/bloecke.css?raw';
 import fuenfeCss from './styles/fuenfe.css?raw';
@@ -61,7 +62,7 @@ export async function wikiExportieren(welt: string, alle: Card[]): Promise<{ ord
       bilder.add(decodeURIComponent(datei));
       return `${vor}bilder/${datei}`;
     });
-  const dateien: Record<string, string> = { 'wiki.css': wikiCss + '\n' + bloeckeCss + '\n' + fuenfeCss + '\n' + sitzungenCss + '\n' + questsCss + '\n.blk-zt-knopf { display: none; }' };
+  const dateien: Record<string, string> = { 'wiki.css': gestaltungCss + '\n' + wikiCss + '\n' + bloeckeCss + '\n' + fuenfeCss + '\n' + sitzungenCss + '\n' + questsCss + '\n.blk-zt-knopf { display: none; }' };
   // Rückblicke gespielter Sitzungen als eine Seite (P7)
   const rueckblicke = sitzungen(cards).filter(gespielt);
   const mitRb = rueckblicke.length > 0;

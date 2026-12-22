@@ -3,29 +3,29 @@
 
 /* ---------- Sitzungsübersicht der Spielleitung ---------- */
 .sz { max-width: 980px; margin: 0 auto; padding: 20px 24px 60px; }
-.sz-kopf { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.sz-kopf { display: flex; align-items: center; gap: var(--abstand-3); flex-wrap: wrap; margin-bottom: 18px; }
 .sz-kopf h1 { margin: 0; font-family: Georgia, 'Times New Roman', serif; font-weight: 600; }
-.sz-kopf-rechts { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.sz-kopf-rechts { margin-left: auto; display: flex; gap: var(--abstand-2); flex-wrap: wrap; align-items: center; }
 .sz a.knopf {
-  background: var(--panel); border: 1px solid var(--rand); border-radius: 6px; padding: 4px 10px;
+  background: var(--panel); border: 1px solid var(--rand); border-radius: var(--radius); padding: 4px 10px;
   color: var(--text); text-decoration: none;
 }
 .sz a.knopf:hover { border-color: var(--akzent); }
-.sz-leise { color: var(--leise); font-size: 0.9em; }
-.sz-leer { text-align: center; padding: 40px 20px; border: 1px dashed var(--rand); border-radius: 12px; }
+.sz-leise { color: var(--leise); font-size: var(--schrift-l); }
+.sz-leer { text-align: center; padding: 40px 20px; border: 1px dashed var(--rand); border-radius: var(--radius-xl); }
 
 .sz-achse { list-style: none; margin: 0; padding: 0 0 0 8px; position: relative; }
 .sz-achse::before {
   content: ''; position: absolute; left: 26px; top: 12px; bottom: 12px; width: 2px; background: var(--rand);
 }
-.sz-eintrag { display: flex; gap: 16px; margin-bottom: 14px; position: relative; }
+.sz-eintrag { display: flex; gap: var(--abstand-4); margin-bottom: 14px; position: relative; }
 .sz-marke {
   flex: 0 0 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; z-index: 1;
   font-weight: 700; background: var(--panel); border: 2px solid var(--akzent); color: var(--akzent);
 }
 .sz-geplant .sz-marke { border-style: dashed; color: var(--leise); border-color: var(--leise); }
 .sz-karte {
-  flex: 1; min-width: 0; background: var(--panel); border: 1px solid var(--rand); border-radius: 10px; padding: 10px 14px;
+  flex: 1; min-width: 0; background: var(--panel); border: 1px solid var(--rand); border-radius: var(--radius-l); padding: 10px 14px;
 }
 .sz-geplant .sz-karte { border-style: dashed; }
 .sz-zeile { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -33,22 +33,22 @@
   border: none; background: none; padding: 0; font-weight: 600; font-size: 1.08em; color: var(--text); text-align: left;
 }
 .sz-titel:hover { color: var(--akzent); text-decoration: underline; }
-.sz-status { font-size: 0.78em; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--rand); }
+.sz-status { font-size: 0.78em; padding: 1px 8px; border-radius: var(--radius-rund); border: 1px solid var(--rand); }
 .sz-status-gespielt { background: var(--akzent-hell); border-color: transparent; color: var(--akzent); }
 .sz-status-geplant { border-style: dashed; color: var(--leise); }
 .sz-status-alt { color: var(--leise); }
 .sz-aktionen { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
-.sz-aktionen button { font-size: 0.88em; }
+.sz-aktionen button { font-size: var(--schrift-m); }
 .sz-wer { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 4px; }
 .sz-rueckblick { margin: 8px 0 0; line-height: 1.5; }
 .sz-schreiben { margin-top: 8px; }
 .sz-schreiben textarea {
-  width: 100%; resize: vertical; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--rand);
+  width: 100%; resize: vertical; padding: 8px 10px; border-radius: var(--radius-m); border: 1px solid var(--rand);
   background: var(--bg); line-height: 1.5;
 }
-.sz-knoepfe { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+.sz-knoepfe { display: flex; gap: var(--abstand-2); align-items: center; flex-wrap: wrap; margin-top: 6px; }
 .sz-freigabe { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
-.sz-chip { border-radius: 999px; font-size: 0.85em; padding: 1px 10px; }
+.sz-chip { border-radius: var(--radius-rund); font-size: var(--schrift-m); padding: 1px 10px; }
 .sz-chip.sz-auto { border-style: dashed; }
 .sz-chip.sz-verborgen { opacity: 0.65; }
 .sz-chip.sz-fehlt { color: var(--fehlt); }
@@ -64,10 +64,10 @@
   flex: 0 0 auto; min-width: 44px; height: 44px; padding: 0 6px; border-radius: 50%; display: grid; place-items: center;
   font-size: 1.3em; font-weight: 700; color: var(--w-akzent); border: 2px solid var(--w-akzent);
 }
-.rb-daten { display: flex; gap: 14px; flex-wrap: wrap; color: var(--w-leise); font-size: 0.9em; font-family: system-ui, sans-serif; }
+.rb-daten { display: flex; gap: 14px; flex-wrap: wrap; color: var(--w-leise); font-size: var(--schrift-l); font-family: system-ui, sans-serif; }
 .rb-wer { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 10px 0 14px; font-family: system-ui, sans-serif; }
 .rb-wer > div { display: contents; }
-.rb-wer dt { color: var(--w-leise); font-size: 0.9em; padding-top: 3px; }
+.rb-wer dt { color: var(--w-leise); font-size: var(--schrift-l); padding-top: 3px; }
 .rb-wer dd { margin: 0; }
 .rb-abschnitt h3 { margin: 14px 0 4px; font-size: 1.1em; }
 .rb-abschnitt .wk-text p:first-child::first-letter { font-size: 1.6em; font-weight: 600; color: var(--w-akzent); }
@@ -85,12 +85,12 @@
 .rb-folge { max-width: 760px; }
 .rb-folge > h1 { font-family: Georgia, 'Times New Roman', serif; }
 .rb-folge-seite {
-  margin: 28px 0; padding: 22px 26px; background: var(--w-panel); border: 1px solid var(--w-rand); border-radius: 10px;
+  margin: 28px 0; padding: 22px 26px; background: var(--w-panel); border: 1px solid var(--w-rand); border-radius: var(--radius-l);
   scroll-margin-top: 70px;
 }
 
 /* ---------- Buch am Spieltisch ---------- */
-.rb-buch-rahmen { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 8px 0 20px; }
+.rb-buch-rahmen { display: flex; flex-direction: column; align-items: center; gap: var(--abstand-3); padding: 8px 0 20px; }
 .rb-buch {
   width: 100%; max-width: 1180px; perspective: 1800px; touch-action: pan-y; user-select: text;
 }
@@ -116,12 +116,12 @@
 .rb-blatt-leer { cursor: default; }
 .rb-blatt-inhalt { flex: 1; overflow-y: auto; padding: 34px 40px 18px; cursor: auto; }
 .rb-blatt-inhalt::-webkit-scrollbar { width: 8px; }
-.rb-blatt-inhalt::-webkit-scrollbar-thumb { background: #dccdb1; border-radius: 4px; }
-.rb-seitenzahl { text-align: center; font-family: Georgia, serif; font-size: 0.85em; color: #9a8a72; padding: 4px 0 10px; }
+.rb-blatt-inhalt::-webkit-scrollbar-thumb { background: #dccdb1; border-radius: var(--radius-s); }
+.rb-seitenzahl { text-align: center; font-family: Georgia, serif; font-size: var(--schrift-m); color: #9a8a72; padding: 4px 0 10px; }
 .rb-titelblatt { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-family: Georgia, serif; }
 .rb-titelblatt h1 { font-size: 2.6em; margin: 6px 0; letter-spacing: 0.04em; }
 .rb-zier { font-size: 2.4em; color: #8a4b2a; }
-.rb-tipp { margin-top: 30px; font-size: 0.85em; font-family: system-ui, sans-serif; }
+.rb-tipp { margin-top: 30px; font-size: var(--schrift-m); font-family: system-ui, sans-serif; }
 .rb-leiste { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: center; }
 .rb-leiste button:disabled { opacity: 0.45; cursor: default; }
 
@@ -142,11 +142,11 @@
 .gw-kopf { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .gw-kopf h1 { margin: 0; font-family: Georgia, 'Times New Roman', serif; }
 .gw-suche {
-  margin-left: auto; min-width: 220px; padding: 6px 10px; border-radius: 8px;
+  margin-left: auto; min-width: 220px; padding: 6px 10px; border-radius: var(--radius-m);
   border: 1px solid var(--w-rand); background: var(--w-panel); color: var(--w-text); font: inherit;
 }
-.gw-gruppe { margin: 18px 0; padding: 12px 16px; background: var(--w-panel); border: 1px solid var(--w-rand); border-radius: 10px; }
+.gw-gruppe { margin: 18px 0; padding: 12px 16px; background: var(--w-panel); border: 1px solid var(--w-rand); border-radius: var(--radius-l); }
 .gw-gruppe h2 { margin: 0 0 8px; font-size: 1.1em; font-family: Georgia, 'Times New Roman', serif; }
 .gw-gruppe h2 a { color: var(--w-text); text-decoration: none; }
 .gw-gruppe h2 a:hover { color: var(--w-akzent); }
-.gw-datum { font-size: 0.85em; font-family: system-ui, sans-serif; }
+.gw-datum { font-size: var(--schrift-m); font-family: system-ui, sans-serif; }

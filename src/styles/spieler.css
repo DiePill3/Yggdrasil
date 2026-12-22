@@ -4,16 +4,15 @@
 .spieler-zeile { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .spieler-zeile input { flex: 1 1 140px; min-width: 0; }
 .spieler-zeile select { flex: 1 1 180px; min-width: 0; }
-.spieler-link { display: flex; gap: 8px; align-items: center; margin: 4px 0 8px; }
-.spieler-link input { flex: 1; min-width: 0; font-family: ui-monospace, Consolas, monospace; font-size: 0.85em; }
+.spieler-link { display: flex; gap: var(--abstand-2); align-items: center; margin: 4px 0 8px; }
+.spieler-link input { flex: 1; min-width: 0; font-family: ui-monospace, Consolas, monospace; font-size: var(--schrift-m); }
 .spieler-neu { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--rand); }
 .spieler-fuss { margin-top: 14px; align-items: center; }
 .spieler-warnung {
-  padding: 6px 10px; border-radius: 8px; background: var(--akzent-hell); color: var(--text, inherit); font-size: 0.9em;
+  padding: 6px 10px; border-radius: var(--radius-m); background: var(--akzent-hell); color: var(--text, inherit); font-size: var(--schrift-l);
 }
 /* P18: Gültigkeit/Sperre der Einladungslinks, Einladungsadresse von außen */
-.spieler-gueltig { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 0.85em; color: var(--leise); margin: 2px 0 0 2px; }
+.spieler-gueltig { display: flex; gap: var(--abstand-2); align-items: center; flex-wrap: wrap; font-size: var(--schrift-m); color: var(--leise); margin: 2px 0 0 2px; }
 .spieler-gueltig select { font-size: 0.95em; padding: 1px 4px; }
 .spieler-abgelaufen { color: #b3261e; }
-.spieler-basis { padding: 6px 10px; border-radius: 8px; border: 1px solid var(--rand); font-size: 0.9em; }
-.link-knopf { border: none; background: none; padding: 0; color: var(--akzent); text-decoration: underline; cursor: pointer; font: inherit; }
+.spieler-basis { padding: 6px 10px; border-radius: var(--radius-m); border: 1px solid var(--rand); font-size: var(--schrift-l); }

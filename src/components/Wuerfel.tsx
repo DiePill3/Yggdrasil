@@ -349,7 +349,7 @@ export default function Wuerfel({
           </ol>
           {dm && (
             <div className="wf-fuss">
-              <label className="wk-leise" title="Wurfkarten: Spieler dürfen Schaden und Heilung auch auf Gegner anwenden">
+              <label className="wkt-leise" title="Wurfkarten: Spieler dürfen Schaden und Heilung auch auf Gegner anwenden">
                 <input
                   type="checkbox"
                   checked={spielerGegner}

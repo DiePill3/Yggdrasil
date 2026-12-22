@@ -2,58 +2,58 @@
 .mu { position: fixed; right: 80px; bottom: 18px; z-index: 59; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; pointer-events: none; }
 .mu > * { pointer-events: auto; }
 
-.mu-knopfzeile { display: flex; align-items: center; gap: 8px; }
+.mu-knopfzeile { display: flex; align-items: center; gap: var(--abstand-2); }
 .mu-knopf {
   width: 52px; height: 52px; border-radius: 50%; font-size: 1.5em; line-height: 1;
-  border: 1px solid var(--rand); background: var(--panel); box-shadow: 0 4px 16px rgba(0,0,0,.18); cursor: pointer;
+  border: 1px solid var(--rand); background: var(--panel); box-shadow: var(--schatten-3); cursor: pointer;
 }
 .mu-knopf:hover, .mu-knopf.aktiv { border-color: var(--akzent); }
 .mu-knopf.laeuft { box-shadow: 0 0 0 3px var(--akzent-hell), 0 4px 16px rgba(0,0,0,.18); }
-.mu-tonan { border-radius: 20px; padding: 8px 14px; font-weight: 600; box-shadow: 0 4px 16px rgba(0,0,0,.18); animation: mu-puls 1.6s ease-in-out infinite; }
+.mu-tonan { border-radius: 20px; padding: 8px 14px; font-weight: 600; box-shadow: var(--schatten-3); animation: mu-puls 1.6s ease-in-out infinite; }
 @keyframes mu-puls { 50% { transform: scale(1.05); } }
 
 .mu-feld {
   width: min(380px, calc(100vw - 100px)); max-height: min(620px, calc(100vh - 110px)); overflow-y: auto;
-  display: flex; flex-direction: column; gap: 8px; padding: 10px 12px;
-  background: var(--panel); border: 1px solid var(--rand); border-radius: 12px; box-shadow: 0 10px 34px rgba(0,0,0,.22);
+  display: flex; flex-direction: column; gap: var(--abstand-2); padding: 10px 12px;
+  background: var(--panel); border: 1px solid var(--rand); border-radius: var(--radius-xl); box-shadow: 0 10px 34px rgba(0,0,0,.22);
 }
-.mu-kopfzeile { display: flex; align-items: center; gap: 8px; }
+.mu-kopfzeile { display: flex; align-items: center; gap: var(--abstand-2); }
 .mu-kopfzeile b { flex: 1; }
 .mu-zu { border: none; background: none; padding: 2px 6px; color: var(--leise); }
-.mu-leise { color: var(--leise); font-size: .85em; }
-.mu-fehler { margin: 0; font-size: .85em; color: var(--fehlt); }
+.mu-leise { color: var(--leise); font-size: var(--schrift-m); }
+.mu-fehler { margin: 0; font-size: var(--schrift-m); color: var(--fehlt); }
 
-.mu-jetzt { display: flex; flex-direction: column; gap: 4px; }
+.mu-jetzt { display: flex; flex-direction: column; gap: var(--abstand-1); }
 .mu-titel { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mu-zeitzeile { display: flex; align-items: center; gap: 8px; font-size: .82em; font-variant-numeric: tabular-nums; color: var(--leise); }
+.mu-zeitzeile { display: flex; align-items: center; gap: var(--abstand-2); font-size: var(--schrift-s); font-variant-numeric: tabular-nums; color: var(--leise); }
 .mu-zeitzeile input, .mu-zeitzeile progress { flex: 1; min-width: 0; }
 
-.mu-lokal, .mu-gesamt { display: flex; align-items: center; gap: 8px; font-size: .88em; }
-.mu-lokal label { flex: 1; display: flex; align-items: center; gap: 8px; color: var(--leise); }
+.mu-lokal, .mu-gesamt { display: flex; align-items: center; gap: var(--abstand-2); font-size: var(--schrift-m); }
+.mu-lokal label { flex: 1; display: flex; align-items: center; gap: var(--abstand-2); color: var(--leise); }
 .mu-lokal input, .mu-gesamt input { flex: 1; min-width: 0; }
 .mu-gesamt { color: var(--leise); }
 .mu-gesamt span { width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; }
 
-.mu-steuer { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; border-top: 1px solid var(--rand); padding-top: 8px; }
+.mu-steuer { display: flex; align-items: center; gap: var(--abstand-1); flex-wrap: wrap; border-top: 1px solid var(--rand); padding-top: 8px; }
 .mu-steuer button { min-width: 34px; padding: 4px 6px; }
 .mu-steuer button.aktiv { background: var(--akzent-hell); border-color: var(--akzent); }
 .mu-gross { font-size: 1.15em; }
 .mu-trenner { flex: 1; }
-.mu-blende { display: flex; align-items: center; gap: 3px; font-size: .9em; }
+.mu-blende { display: flex; align-items: center; gap: 3px; font-size: var(--schrift-l); }
 .mu-blende select { padding: 2px 4px; }
 
-.mu-listenwahl { display: flex; gap: 4px; border-top: 1px solid var(--rand); padding-top: 8px; }
+.mu-listenwahl { display: flex; gap: var(--abstand-1); border-top: 1px solid var(--rand); padding-top: 8px; }
 .mu-listenwahl select { flex: 1; min-width: 0; }
 .mu-listenwahl button { padding: 4px 8px; }
 
 .mu-liste, .mu-dateien ul { list-style: none; margin: 0; padding: 0; }
-.mu-liste li, .mu-dateien li { display: flex; align-items: center; gap: 4px; padding: 3px 2px; border-bottom: 1px solid var(--rand); font-size: .9em; }
+.mu-liste li, .mu-dateien li { display: flex; align-items: center; gap: var(--abstand-1); padding: 3px 2px; border-bottom: 1px solid var(--rand); font-size: var(--schrift-l); }
 .mu-liste li.aktiv { background: var(--akzent-hell); }
 .mu-liste li button, .mu-dateien li button { border: none; background: none; padding: 2px 5px; }
 .mu-liste li button:disabled { opacity: .3; }
 .mu-liste li.mu-leer { color: var(--leise); border: none; }
 .mu-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mu-dateien summary { cursor: pointer; font-size: .9em; color: var(--leise); margin-bottom: 6px; }
+.mu-dateien summary { cursor: pointer; font-size: var(--schrift-l); color: var(--leise); margin-bottom: 6px; }
 .mu-dateien ul { margin-top: 6px; max-height: 200px; overflow-y: auto; }
 
 @media (max-width: 520px) {

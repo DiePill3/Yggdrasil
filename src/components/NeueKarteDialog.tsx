@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { DokArt, Typ } from '../types';
 import { DOK_ARTEN, TYPEN } from '../types';
+import { useDialog } from './Dialog';
 
 interface Props {
   onWaehlen: (typ: Typ, untertyp?: string) => void;
@@ -9,6 +10,7 @@ interface Props {
 }
 
 export default function NeueKarteDialog({ onWaehlen, onWerkzeug, onSchliessen }: Props) {
+  const dialogRef = useDialog(onSchliessen);
   const [suche, setSuche] = useState('');
   const [offen, setOffen] = useState<Typ | null>(null);
   const q = suche.toLowerCase();
@@ -19,10 +21,10 @@ export default function NeueKarteDialog({ onWaehlen, onWerkzeug, onSchliessen }:
 
   return (
     <div className="dialog-hintergrund" onClick={onSchliessen}>
-      <div className="dialog" onClick={(e) => e.stopPropagation()}>
+      <div ref={dialogRef} className="dialog" onClick={(e) => e.stopPropagation()}>
         <div className="dialog-kopf">
           <h2>Neue Karte</h2>
-          <button onClick={onSchliessen}>✕</button>
+          <button onClick={onSchliessen} title="Schließen (Esc)" aria-label="Schließen">✕</button>
         </div>
         <input
           autoFocus

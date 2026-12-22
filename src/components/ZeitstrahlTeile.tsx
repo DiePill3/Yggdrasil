@@ -14,6 +14,7 @@ import {
   zeitalterVon,
 } from '../zeitstrahl';
 import { neueId } from '../baum';
+import { useDialog } from './Dialog';
 
 // ---------------------------------------------------------------- Zahlenfeld
 
@@ -152,6 +153,7 @@ export function ZeitstrahlEinstellungen({
   onFertig: (w: EinstellungsWerte) => void;
   onSchliessen: () => void;
 }) {
+  const dialogRef = useDialog(onSchliessen);
   const [w, setW] = useState<EinstellungsWerte>(() => structuredClone(start));
   const [reiter, setReiter] = useState<Reiter>('allgemein');
   const k = w.kalender;
@@ -163,7 +165,7 @@ export function ZeitstrahlEinstellungen({
 
   return (
     <div className="dialog-hintergrund" onClick={onSchliessen}>
-      <div className="dialog breit zs-einstellungen" onClick={(e) => e.stopPropagation()}>
+      <div ref={dialogRef} className="dialog breit zs-einstellungen" onClick={(e) => e.stopPropagation()}>
         <div className="dialog-kopf">
           <h2>Zeitstrahl einrichten</h2>
           <button onClick={onSchliessen}>Abbrechen</button>
@@ -457,12 +459,13 @@ export function KartenUebernehmen({
   onUebernehmen: (liste: ReturnType<typeof kartenVorschlaege>) => void;
   onSchliessen: () => void;
 }) {
+  const dialogRef = useDialog(onSchliessen);
   const [suche, setSuche] = useState('');
   const q = suche.toLowerCase();
   const vorschlaege = kartenVorschlaege(kalender, cards, vorhanden).filter((v) => !q || v.card.meta.titel.toLowerCase().includes(q));
   return (
     <div className="dialog-hintergrund" onClick={onSchliessen}>
-      <div className="dialog" onClick={(e) => e.stopPropagation()}>
+      <div ref={dialogRef} className="dialog" onClick={(e) => e.stopPropagation()}>
         <div className="dialog-kopf">
           <h2>Aus Karten übernehmen</h2>
           <button onClick={onSchliessen}>Fertig</button>

@@ -26,9 +26,9 @@ function ZielWahl(p: { welt: string; dok?: string; gewaehlt: string[]; onAendern
       aktiv = false;
     };
   }, [p.welt, p.dok]);
-  if (!liste) return <p className="wk-leise">Ziele werden geladen …</p>;
-  if (!liste.dok) return <p className="wk-leise">Keine Gefechtskarte auf dem Spieltisch – ohne Ziele würfeln.</p>;
-  if (!liste.ziele.length) return <p className="wk-leise">Auf „{liste.titel}“ gibt es keine Figuren oder Gegner.</p>;
+  if (!liste) return <p className="wkt-leise">Ziele werden geladen …</p>;
+  if (!liste.dok) return <p className="wkt-leise">Keine Gefechtskarte auf dem Spieltisch – ohne Ziele würfeln.</p>;
+  if (!liste.ziele.length) return <p className="wkt-leise">Auf „{liste.titel}“ gibt es keine Figuren oder Gegner.</p>;
   const umschalten = (id: string) =>
     p.onAendern(p.gewaehlt.includes(id) ? p.gewaehlt.filter((x) => x !== id) : [...p.gewaehlt, id], liste.dok ?? undefined);
   return (
@@ -79,7 +79,7 @@ export function WurfkarteDialog(p: { welt: string; dm: boolean; vorlage: Wurfkar
         </button>
       </div>
       {mitGrad && (
-        <label className="wk-zeile">
+        <label className="wkt-zeile">
           Zauberplatz
           <select value={grad} onChange={(e) => setGrad(Number(e.target.value))}>
             {Array.from({ length: 10 - (v.grundgrad ?? 1) }, (_, i) => (v.grundgrad ?? 1) + i).map((g) => (
@@ -102,7 +102,7 @@ export function WurfkarteDialog(p: { welt: string; dm: boolean; vorlage: Wurfkar
       )}
       <ZielWahl welt={p.welt} dok={dok} gewaehlt={ziele} onAendern={(ids, d) => (setZiele(ids), setDok(d))} />
       {p.dm && (
-        <label className="wk-zeile wk-leise">
+        <label className="wkt-zeile wkt-leise">
           <input type="checkbox" checked={verdeckt} onChange={(e) => setVerdeckt(e.target.checked)} /> 🔒 verdeckt würfeln
         </label>
       )}
@@ -163,7 +163,7 @@ export function WurfkarteAnzeige(p: {
             </span>
           )}
           {z.abwehr && p.dm && (
-            <span className="wk-leise" title="aus dem Wertblock">
+            <span className="wkt-leise" title="aus dem Wertblock">
               {[
                 ...z.abwehr.resistenz.map((a) => `Res. ${artName(a)}`),
                 ...z.abwehr.anfaellig.map((a) => `Anf. ${artName(a)}`),
@@ -178,12 +178,12 @@ export function WurfkarteAnzeige(p: {
           </button>
         )}
         {rettungFehlt && !darfRettung({ dm: p.dm, spielerId: p.spielerId }, z) && (
-          <span className="wk-leise">{z.art === 'gegner' ? 'Spielleitung würfelt den Rettungswurf' : 'Spieler würfelt den Rettungswurf'}</span>
+          <span className="wkt-leise">{z.art === 'gegner' ? 'Spielleitung würfelt den Rettungswurf' : 'Spieler würfelt den Rettungswurf'}</span>
         )}
         {z.angewendet ? (
           <div className="wk-angewendet">
             {z.angewendet.modus === 'heilung' ? `+${z.angewendet.menge} TP geheilt` : z.angewendet.menge > 0 ? `−${z.angewendet.menge} TP` : 'kein Schaden'}
-            <span className="wk-leise">
+            <span className="wkt-leise">
               {' '}
               ({MODUS_TEXT[z.angewendet.modus]}
               {z.angewendet.teile
@@ -224,12 +224,12 @@ export function WurfkarteAnzeige(p: {
   return (
     <div className="wk-karte">
       {k.angriff && (
-        <div className="wk-zeile">
+        <div className="wkt-zeile">
           <span className="wk-was">Angriff</span>
           <span>
             [{k.angriff.wurf}
             {k.angriff.verworfen !== undefined && <s> {k.angriff.verworfen}</s>}] {bonusText(k.angriff.bonus)}
-            {k.angriff.art !== 'normal' && <span className="wk-leise"> ({ART_NAME[k.angriff.art]})</span>}
+            {k.angriff.art !== 'normal' && <span className="wkt-leise"> ({ART_NAME[k.angriff.art]})</span>}
           </span>
           <strong className="wk-summe">{k.angriff.summe}</strong>
           {k.angriff.krit === 'erfolg' && <span className="wk-marke gut">Kritischer Treffer!</span>}
@@ -237,7 +237,7 @@ export function WurfkarteAnzeige(p: {
         </div>
       )}
       {k.rettung && (
-        <div className="wk-zeile">
+        <div className="wkt-zeile">
           <span className="wk-was">Rettungswurf</span>
           <span>
             {attrName(k.rettung.attr)} gegen SG <strong>{k.rettung.sg}</strong>
@@ -246,33 +246,33 @@ export function WurfkarteAnzeige(p: {
         </div>
       )}
       {k.schaden.map((s, i) => (
-        <div key={i} className="wk-zeile">
+        <div key={i} className="wkt-zeile">
           <span className="wk-was">{i ? '' : k.kritisch ? 'Schaden (krit.)' : 'Schaden'}</span>
           <span>
-            {s.ausdruck} <span className="wk-leise">{s.einzeln}</span>
+            {s.ausdruck} <span className="wkt-leise">{s.einzeln}</span>
           </span>
           <strong className="wk-summe">{s.summe}</strong>
           <span>{artName(s.art)}</span>
         </div>
       ))}
       {k.schaden.length > 1 && (
-        <div className="wk-zeile">
+        <div className="wkt-zeile">
           <span className="wk-was">gesamt</span>
           <span />
           <strong className="wk-summe">{gesamt}</strong>
         </div>
       )}
       {k.heilung && (
-        <div className="wk-zeile">
+        <div className="wkt-zeile">
           <span className="wk-was">Heilung</span>
           <span>
-            {k.heilung.ausdruck} <span className="wk-leise">{k.heilung.einzeln}</span>
+            {k.heilung.ausdruck} <span className="wkt-leise">{k.heilung.einzeln}</span>
           </span>
           <strong className="wk-summe">{k.heilung.summe}</strong>
         </div>
       )}
       {(k.hinweis || k.zieleMax) && (
-        <p className="wk-leise wk-hinweis">
+        <p className="wkt-leise wk-hinweis">
           {k.zieleMax ? `Ziele laut Zauber: ${k.zieleMax}. ` : ''}
           {k.hinweis}
         </p>

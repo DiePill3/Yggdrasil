@@ -5,6 +5,7 @@ import { DOK_ARTEN } from '../types';
 import { api, internetApi } from '../api';
 import { einladungsLink, spielHref } from '../spiel';
 import '../styles/spieler.css';
+import { useDialog } from './Dialog';
 
 // Assistent „Übers Internet spielen“ (P18) – nur nachladen, wenn ihn jemand öffnet
 const InternetAssistent = lazy(() => import('./InternetAssistent'));
@@ -35,6 +36,7 @@ async function inZwischenablage(text: string) {
 }
 
 export default function SpielerDialog({ welt, daten, onSchliessen, onFehler }: Props) {
+  const dialogRef = useDialog(onSchliessen);
   const [liste, setListe] = useState<Spieler[] | null>(null);
   const [namen, setNamen] = useState<Record<string, string>>({});
   const [neu, setNeu] = useState('');
@@ -63,11 +65,6 @@ export default function SpielerDialog({ welt, daten, onSchliessen, onFehler }: P
     );
   }, [welt, assistent]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => {
-    const taste = (e: KeyboardEvent) => e.key === 'Escape' && onSchliessen();
-    window.addEventListener('keydown', taste);
-    return () => window.removeEventListener('keydown', taste);
-  }, [onSchliessen]);
 
   const charaktere = daten.cards
     .filter((c) => c.meta.typ === 'charakter' || liste?.some((s) => s.charakter === c.id))
@@ -135,7 +132,7 @@ export default function SpielerDialog({ welt, daten, onSchliessen, onFehler }: P
 
   return (
     <div className="dialog-hintergrund" onClick={onSchliessen}>
-      <div className="dialog spieler-dialog" onClick={(e) => e.stopPropagation()}>
+      <div ref={dialogRef} className="dialog spieler-dialog" onClick={(e) => e.stopPropagation()}>
         <div className="dialog-kopf">
           <h2>Spieler</h2>
           <button onClick={onSchliessen} title="Schließen">

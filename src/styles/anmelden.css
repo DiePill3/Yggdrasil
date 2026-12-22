@@ -13,15 +13,15 @@
   max-width: 340px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--abstand-3);
   padding: 24px;
   background: var(--panel);
   border: 1px solid var(--rand);
-  border-radius: 10px;
+  border-radius: var(--radius-l);
 }
 .anmelden h1 { margin: 0; font-size: 1.5em; text-align: center; }
 .anmelden-hinweis { margin: 0; color: var(--leise); text-align: center; }
-.anmelden label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; }
+.anmelden label { display: flex; flex-direction: column; gap: var(--abstand-1); font-weight: 600; }
 .anmelden input { font-weight: 400; }
 .anmelden-fehler { margin: 0; color: var(--fehlt); }
 .anmelden button { padding: 7px 10px; }

@@ -1,18 +1,18 @@
 /* Versionsverlauf (P11) */
 .vl-dialog { min-height: 60vh; }
-.vl-hilfe { margin: 0 0 10px; font-size: .9em; }
-.vl-liste .dialog-eintrag { display: flex; flex-direction: column; gap: 1px; border-radius: 6px; }
+.vl-hilfe { margin: 0 0 10px; font-size: var(--schrift-l); }
+.vl-liste .dialog-eintrag { display: flex; flex-direction: column; gap: 1px; border-radius: var(--radius); }
 .vl-liste .dialog-eintrag.aktiv { background: var(--akzent-hell); }
 .vl-liste small { color: var(--leise); }
 .vl-zeit { font-variant-numeric: tabular-nums; }
-.vl-vergleich { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.vl-vergleich { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--abstand-2); }
 .vl-wahl { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .vl-wahl label { display: flex; gap: 6px; align-items: center; }
-.vl-alles { margin-left: auto; color: var(--leise); font-size: .9em; }
-.vl-zahl { font-size: .9em; }
+.vl-alles { margin-left: auto; color: var(--leise); font-size: var(--schrift-l); }
+.vl-zahl { font-size: var(--schrift-l); }
 .vl-zahl .vl-weg { color: #b3412e; font-weight: 600; }
 .vl-zahl .vl-neu { color: #3f8f4f; font-weight: 600; }
-.vl-diff { flex: 1; overflow: auto; max-height: 52vh; border: 1px solid var(--rand); border-radius: 8px; font: 12.5px/1.45 ui-monospace, Consolas, monospace; }
+.vl-diff { flex: 1; overflow: auto; max-height: 52vh; border: 1px solid var(--rand); border-radius: var(--radius-m); font: 12.5px/1.45 ui-monospace, Consolas, monospace; }
 .vl-diff > p { margin: 10px; font-family: inherit; }
 .vl-zeile { display: grid; grid-template-columns: 3.2em 3.2em 1.4em 1fr; }
 .vl-zeile.vl-weg { background: color-mix(in srgb, #d9534f 16%, transparent); }

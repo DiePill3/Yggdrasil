@@ -11,6 +11,7 @@ import type { GruppeStand, Muenzen } from '../gruppe.mjs';
 import { istLeer, kpText, leereMuenzen, muenzText } from '../gruppe.mjs';
 import { MuenzEingabe } from './GruppeTeile';
 import '../styles/gruppe.css';
+import { useDialog } from './Dialog';
 
 type Zeile =
   | { schluessel: string; art: 'bib'; eintrag: BibGegenstand; variante: string; menge: number }
@@ -30,6 +31,7 @@ let zaehler = 0;
 const neu = () => 'z' + ++zaehler;
 
 export default function BeuteDialog(p: Props) {
+  const dialogRef = useDialog(p.onSchliessen);
   const [katalog, setKatalog] = useState<BibGegenstand[] | null>(null);
   const [suche, setSuche] = useState('');
   const [zeilen, setZeilen] = useState<Zeile[]>([]);
@@ -81,7 +83,7 @@ export default function BeuteDialog(p: Props) {
 
   return createPortal(
     <div className="dialog-hintergrund" onClick={p.onSchliessen}>
-      <div className="dialog breit gk-beute" onClick={(e) => e.stopPropagation()}>
+      <div ref={dialogRef} className="dialog breit gk-beute" onClick={(e) => e.stopPropagation()}>
         <div className="dialog-kopf">
           <h2>💰 Beute in die Gruppe legen</h2>
           <button onClick={p.onSchliessen} title="Schließen">

@@ -45,6 +45,7 @@ import { BrueckenSvg } from './Bruecken';
 import { elternKette, hineinzoomenSetzen, hineinzoomenStil, masseOhneUebergang, zielKarten } from '../verschachtelt';
 import { geheimPruefer, ohneNurDm, schwaerzen } from '../sichtbarkeit.mjs';
 import '../styles/kartenmaler.css';
+import { useDialog } from './Dialog';
 
 /** 3D-Ansicht (N8) mit three.js – eigener Chunk, erst beim Umschalten geladen */
 const Kartenmaler3D = lazy(() => import('./Kartenmaler3D'));
@@ -1299,6 +1300,7 @@ function EinstellungenDialog(p: {
   onLandmasse: () => void;
   onLeeren: () => void;
 }) {
+  const dialogRef = useDialog(p.onSchliessen);
   const [vorgabe, setVorgabe] = useState<Vorgabe>(p.daten.vorgabe);
   const [b, setB] = useState(p.daten.breite);
   const [h, setH] = useState(p.daten.hoehe);
@@ -1315,10 +1317,10 @@ function EinstellungenDialog(p: {
   const kleiner = b < p.daten.breite || h < p.daten.hoehe;
   return (
     <div className="dialog-hintergrund" onClick={p.onSchliessen}>
-      <div className="dialog km-dialog" onClick={(e) => e.stopPropagation()}>
+      <div ref={dialogRef} className="dialog km-dialog" onClick={(e) => e.stopPropagation()}>
         <div className="dialog-kopf">
           <h2>Größe &amp; Maßstab</h2>
-          <button onClick={p.onSchliessen}>✕</button>
+          <button onClick={p.onSchliessen} title="Schließen (Esc)" aria-label="Schließen">✕</button>
         </div>
         <div className="km-vorgaben">
           {(Object.keys(VORGABEN) as Vorgabe[]).map((v) => (

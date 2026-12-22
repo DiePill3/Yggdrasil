@@ -323,11 +323,6 @@ try {
 internetEinrichten({ port: PORT, host: HOST, dev: DEV });
 
 let vite = null;
-if (DEV) {
-  const { createServer } = await import('vite');
-  // allowedHosts: Adressen von Cloudflare-Schnelltunnel und Tailscale (P18) zusätzlich zu localhost/IP
-  vite = await createServer({ root: ROOT, server: { middlewareMode: true, allowedHosts: ['.trycloudflare.com', '.ts.net'] }, appType: 'spa' });
-}
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
@@ -350,6 +345,17 @@ const server = http.createServer(async (req, res) => {
     send(res, status, { fehler: err.message || 'Unbekannter Fehler' });
   }
 });
+
+if (DEV) {
+  const { createServer } = await import('vite');
+  // allowedHosts: Adressen von Cloudflare-Schnelltunnel und Tailscale (P18) zusätzlich zu localhost/IP.
+  // Hot-Reload über denselben Port wie die Seite (kein eigener Port 24678, der mit anderen Vite-Prozessen kollidiert).
+  vite = await createServer({
+    root: ROOT,
+    server: { middlewareMode: true, hmr: { server }, allowedHosts: ['.trycloudflare.com', '.ts.net'] },
+    appType: 'spa',
+  });
+}
 
 server.listen(PORT, HOST, () => {
   const adresse = HOST === '127.0.0.1' || HOST === '::1' ? 'localhost' : HOST.includes(':') ? `[${HOST}]` : HOST;

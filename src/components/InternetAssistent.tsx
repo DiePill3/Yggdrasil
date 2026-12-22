@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { internetApi } from '../api';
 import type { InternetStand, InternetTest } from '../api';
 import '../styles/internet.css';
+import { useDialog } from './Dialog';
 
 const SEITE_CLOUDFLARED = 'https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/';
 const SEITE_TAILSCALE = 'https://tailscale.com/download';
@@ -60,6 +61,7 @@ function Werkzeugzeile({ name, w, seite }: { name: string; w: { da: boolean; ver
 }
 
 export default function InternetAssistent({ welt, onSchliessen }: { welt?: string; onSchliessen: () => void }) {
+  const dialogRef = useDialog(onSchliessen);
   const [stand, setStand] = useState<InternetStand | null>(null);
   const [schritt, setSchritt] = useState<Schritt>('weg');
   const [laeuft, setLaeuft] = useState('');
@@ -101,11 +103,6 @@ export default function InternetAssistent({ welt, onSchliessen }: { welt?: strin
     });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => {
-    const taste = (e: KeyboardEvent) => e.key === 'Escape' && onSchliessen();
-    window.addEventListener('keydown', taste);
-    return () => window.removeEventListener('keydown', taste);
-  }, [onSchliessen]);
 
   // Tunnel startet noch (Adresse fehlt): nachfragen
   const wartet = !!stand?.tunnel.laeuft && !stand.tunnel.adresse;
@@ -122,7 +119,7 @@ export default function InternetAssistent({ welt, onSchliessen }: { welt?: strin
   if (!stand)
     return (
       <div className="dialog-hintergrund" onClick={onSchliessen}>
-        <div className="dialog in-dialog" onClick={(e) => e.stopPropagation()}>
+        <div ref={dialogRef} className="dialog in-dialog" onClick={(e) => e.stopPropagation()}>
           <p className="leise">{fehler || 'Lade …'}</p>
         </div>
       </div>
@@ -169,7 +166,7 @@ export default function InternetAssistent({ welt, onSchliessen }: { welt?: strin
 
   return (
     <div className="dialog-hintergrund" onClick={onSchliessen}>
-      <div className="dialog in-dialog" onClick={(ev) => ev.stopPropagation()} role="dialog" aria-label="Übers Internet spielen">
+      <div ref={dialogRef} className="dialog in-dialog" onClick={(ev) => ev.stopPropagation()} role="dialog" aria-label="Übers Internet spielen">
         <div className="dialog-kopf">
           <h2>🌐 Übers Internet spielen</h2>
           <button onClick={onSchliessen} title="Schließen">

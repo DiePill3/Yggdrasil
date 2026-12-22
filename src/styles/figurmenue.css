@@ -1,20 +1,20 @@
 /* Figuren-Schnellmenü (P3) – Rechtsklick auf eine Figur der Gefechtskarte */
 .fm-menue { width: 324px; padding: 6px; }
 .fm-menue .fm-zeile { display: flex; align-items: center; gap: 6px; padding: 3px 6px; }
-.fm-menue .fm-titel { font-size: .8em; color: var(--leise); text-transform: uppercase; letter-spacing: .04em; min-width: 3.2em; }
+.fm-menue .fm-titel { font-size: var(--schrift-s); color: var(--leise); text-transform: uppercase; letter-spacing: .04em; min-width: 3.2em; }
 .fm-menue .fm-abschnitt { padding: 6px 6px 2px; }
-.fm-menue .fm-leise { color: var(--leise); font-size: .85em; }
-.fm-tp-balken { flex: 1; height: 6px; border-radius: 3px; background: var(--rand); overflow: hidden; display: block; }
+.fm-menue .fm-leise { color: var(--leise); font-size: var(--schrift-m); }
+.fm-tp-balken { flex: 1; height: 6px; border-radius: var(--radius-s); background: var(--rand); overflow: hidden; display: block; }
 .fm-tp-balken > i { display: block; height: 100%; background: #3f9a3a; }
 .fm-tp-balken > i.fm-mittel { background: #d08a1c; }
 .fm-tp-balken > i.fm-null { background: #b23a2e; }
-.fm-tp-zahl { font-weight: 700; font-size: .9em; white-space: nowrap; }
+.fm-tp-zahl { font-weight: 700; font-size: var(--schrift-l); white-space: nowrap; }
 .fm-tp-eingabe input { flex: 1; min-width: 0; }
 .fm-menue .fm-tp-eingabe button, .fm-menue button.fm-klein, .fm-menue button.fm-h {
-  width: auto; padding: 2px 8px; border: 1px solid var(--rand); border-radius: 5px; background: var(--panel); justify-content: center;
+  width: auto; padding: 2px 8px; border: 1px solid var(--rand); border-radius: var(--radius); background: var(--panel); justify-content: center;
 }
 .fm-zustaende { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; padding: 0 2px; }
-.fm-menue button.fm-z { padding: 2px 6px; gap: 6px; font-size: .85em; border-radius: 5px; opacity: .62; }
+.fm-menue button.fm-z { padding: 2px 6px; gap: 6px; font-size: var(--schrift-m); border-radius: var(--radius); opacity: .62; }
 .fm-menue button.fm-z:disabled { opacity: .35; }
 .fm-menue button.fm-z.an { opacity: 1; background: var(--akzent-hell); font-weight: 700; }
 .fm-menue button.fm-z.an:disabled { opacity: 1; }
@@ -22,5 +22,5 @@
 .fm-wert { min-width: 1.4em; text-align: center; }
 .fm-hoehe { width: 64px; }
 .fm-haltung { flex-wrap: nowrap; }
-.fm-menue button.fm-h { flex: 1; border-width: 2px; font-size: .8em; padding: 1px 2px; }
+.fm-menue button.fm-h { flex: 1; border-width: 2px; font-size: var(--schrift-s); padding: 1px 2px; }
 .fm-menue button.fm-h.an { background: var(--akzent-hell); font-weight: 700; }

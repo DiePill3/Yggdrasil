@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { Card } from '../types';
 import type { EigenerTyp } from '../eigeneTypen';
 import '../styles/wiki-extras.css';
+import { useDialog } from './Dialog';
 
 interface Props {
   typen: EigenerTyp[];
@@ -19,6 +20,7 @@ interface Zeile {
 }
 
 export default function TypenDialog({ typen, cards, onSpeichern, onSchliessen }: Props) {
+  const dialogRef = useDialog(onSchliessen);
   const [zeilen, setZeilen] = useState<Zeile[]>(() =>
     typen.map((t) => ({ id: t.id, label: t.label, icon: t.icon, untertypen: t.untertypen.join(', ') })),
   );
@@ -48,7 +50,7 @@ export default function TypenDialog({ typen, cards, onSpeichern, onSchliessen }:
 
   return (
     <div className="dialog-hintergrund" onClick={onSchliessen}>
-      <div className="dialog typen-dialog" onClick={(e) => e.stopPropagation()}>
+      <div ref={dialogRef} className="dialog typen-dialog" onClick={(e) => e.stopPropagation()}>
         <div className="dialog-kopf">
           <h2>Eigene Kartentypen</h2>
           <button onClick={onSchliessen} title="Schließen">

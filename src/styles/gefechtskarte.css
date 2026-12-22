@@ -14,14 +14,14 @@
 .gk-messung text { fill: #1b3c57; stroke: #fffdf6; paint-order: stroke; font-family: Georgia, serif; font-weight: 700; }
 .gk-export { position: absolute; left: -100000px; top: 0; width: 10px; height: 10px; }
 
-.gk-palette { position: absolute; top: 12px; left: 12px; width: 212px; max-height: calc(100% - 70px); overflow: auto; background: var(--panel); border: 1px solid var(--rand); border-radius: 10px; padding: 6px; box-shadow: 0 2px 10px #0003; display: flex; flex-direction: column; gap: 4px; }
-.gk-palette h4 { margin: 4px 2px 2px; font-size: .78em; color: var(--leise); text-transform: uppercase; letter-spacing: .04em; }
+.gk-palette { position: absolute; top: 12px; left: 12px; width: 212px; max-height: calc(100% - 70px); overflow: auto; background: var(--panel); border: 1px solid var(--rand); border-radius: var(--radius-l); padding: 6px; box-shadow: var(--schatten-2); display: flex; flex-direction: column; gap: var(--abstand-1); }
+.gk-palette h4 { margin: 4px 2px 2px; font-size: var(--schrift-xs); color: var(--leise); text-transform: uppercase; letter-spacing: .04em; }
 .gk-werkzeuge { display: flex; align-items: center; gap: 3px; padding-bottom: 5px; border-bottom: 1px solid var(--rand); }
 .gk-werkzeuge button { width: 34px; height: 32px; padding: 0; }
-.gk-werkzeuge button.aktiv, .gk-lese-leiste button.aktiv { background: var(--akzent); color: var(--bg); border-color: var(--akzent); }
-.gk-einrasten { display: flex; align-items: center; gap: 3px; font-size: .8em; margin-left: auto; white-space: nowrap; cursor: pointer; }
+.gk-werkzeuge button.aktiv, .gk-lese-leiste button.aktiv { background: var(--akzent); color: var(--auf-akzent); border-color: var(--akzent); }
+.gk-einrasten { display: flex; align-items: center; gap: 3px; font-size: var(--schrift-s); margin-left: auto; white-space: nowrap; cursor: pointer; }
 .gk-kacheln { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
-.gk-kacheln button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 2px; background: none; border: 1px solid transparent; border-radius: 6px; font-size: .7em; line-height: 1.15; min-width: 0; }
+.gk-kacheln button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 2px; background: none; border: 1px solid transparent; border-radius: var(--radius); font-size: .7em; line-height: 1.15; min-width: 0; }
 .gk-kacheln button:hover { background: var(--akzent-hell); }
 .gk-kacheln button.aktiv { border-color: var(--akzent); background: var(--akzent-hell); font-weight: 600; }
 .gk-kacheln img { width: 44px; height: 32px; object-fit: contain; pointer-events: none; }
@@ -30,19 +30,19 @@
 .gk-hochladen { border: 1px dashed var(--rand) !important; }
 .gk-eigen { position: relative; display: flex; }
 .gk-eigen > button:first-child { flex: 1; }
-.gk-eigen-weg { position: absolute; top: 0; right: 0; width: 18px; height: 18px; padding: 0 !important; font-size: .9em !important; border-radius: 50% !important; opacity: 0; }
+.gk-eigen-weg { position: absolute; top: 0; right: 0; width: 18px; height: 18px; padding: 0 !important; font-size: var(--schrift-l) !important; border-radius: 50% !important; opacity: 0; }
 .gk-eigen:hover .gk-eigen-weg { opacity: 1; background: var(--panel) !important; }
 
-.gk-hinweis { display: flex; align-items: center; gap: 8px; max-width: calc(100% - 520px); min-width: 260px; text-align: center; justify-content: center; flex-wrap: wrap; left: calc(50% + 50px); }
+.gk-hinweis { display: flex; align-items: center; gap: var(--abstand-2); max-width: calc(100% - 520px); min-width: 260px; text-align: center; justify-content: center; flex-wrap: wrap; left: calc(50% + 50px); }
 .gk-farben { display: flex; flex-wrap: wrap; gap: 5px; }
 .gk-farben button { width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 2px solid var(--panel); box-shadow: 0 0 0 1px #0003; }
 .gk-farben button.aktiv { outline: 2px solid var(--akzent); outline-offset: 1px; }
 .gk-farben-klein button { width: 16px; height: 16px; }
 
-.gk-panel { position: absolute; top: 12px; right: 12px; width: 250px; max-height: calc(100% - 80px); overflow: auto; background: var(--panel); border: 1px solid var(--rand); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 2px 10px #0003; }
+.gk-panel { position: absolute; top: 12px; right: 12px; width: 250px; max-height: calc(100% - 80px); overflow: auto; background: var(--panel); border: 1px solid var(--rand); border-radius: var(--radius-l); padding: 12px; display: flex; flex-direction: column; gap: var(--abstand-2); box-shadow: var(--schatten-2); }
 .gk-panel h3 { margin: 0; font-size: 1.05em; }
-.gk-panel h4 { margin: 4px 0 0; font-size: .9em; color: var(--leise); }
-.gk-panel label { display: flex; flex-direction: column; gap: 3px; font-size: .85em; color: var(--leise); }
+.gk-panel h4 { margin: 4px 0 0; font-size: var(--schrift-l); color: var(--leise); }
+.gk-panel label { display: flex; flex-direction: column; gap: 3px; font-size: var(--schrift-m); color: var(--leise); }
 .gk-panel label.mini-check { flex-direction: row; align-items: center; gap: 5px; }
 .gk-panel input, .gk-panel select { color: var(--text); }
 .gk-panel-kopf { display: flex; justify-content: space-between; align-items: center; }
@@ -50,20 +50,20 @@
 .gk-zeile { display: flex; align-items: center; gap: 6px; }
 .gk-zeile label { flex: 1; min-width: 0; }
 .gk-zeile label input { width: 100%; box-sizing: border-box; }
-.gk-feld-titel { flex: 1; font-size: .85em; color: var(--leise); }
-.gk-wert { min-width: 46px; text-align: center; font-size: .9em; }
-.gk-klein { font-size: .78em; margin: 0; }
+.gk-feld-titel { flex: 1; font-size: var(--schrift-m); color: var(--leise); }
+.gk-wert { min-width: 46px; text-align: center; font-size: var(--schrift-l); }
+.gk-klein { font-size: var(--schrift-xs); margin: 0; }
 .gk-ebenen { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
-.gk-ebenen li { display: flex; align-items: center; gap: 4px; }
-.gk-ebenen li button { padding: 1px 5px; font-size: .8em; background: none; border-color: transparent; }
+.gk-ebenen li { display: flex; align-items: center; gap: var(--abstand-1); }
+.gk-ebenen li button { padding: 1px 5px; font-size: var(--schrift-s); background: none; border-color: transparent; }
 .gk-ebenen li button.aktiv { color: var(--akzent); }
-.gk-ebenen-name { flex: 1; font-size: .9em; }
+.gk-ebenen-name { flex: 1; font-size: var(--schrift-l); }
 
-.gk-info { position: absolute; left: 236px; bottom: 12px; background: var(--panel); border: 1px solid var(--rand); border-radius: 8px; padding: 5px 10px; font-size: .8em; color: var(--leise); box-shadow: 0 2px 10px #0002; pointer-events: none; max-width: calc(100% - 420px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gk-info { position: absolute; left: 236px; bottom: 12px; background: var(--panel); border: 1px solid var(--rand); border-radius: var(--radius-m); padding: 5px 10px; font-size: var(--schrift-s); color: var(--leise); box-shadow: var(--schatten-2); pointer-events: none; max-width: calc(100% - 420px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gk-lesen .gk-info { left: 12px; max-width: calc(100% - 200px); }
-.gk-zoom { position: absolute; right: 12px; bottom: 12px; display: flex; gap: 4px; align-items: center; background: var(--panel); border: 1px solid var(--rand); border-radius: 8px; padding: 4px; box-shadow: 0 2px 10px #0002; }
-.gk-zoom span { font-size: .8em; color: var(--leise); min-width: 42px; text-align: center; }
-.gk-lese-leiste { position: absolute; top: 12px; left: 12px; display: flex; flex-direction: column; gap: 3px; background: var(--panel); border: 1px solid var(--rand); border-radius: 10px; padding: 5px; box-shadow: 0 2px 10px #0003; }
+.gk-zoom { position: absolute; right: 12px; bottom: 12px; display: flex; gap: var(--abstand-1); align-items: center; background: var(--panel); border: 1px solid var(--rand); border-radius: var(--radius-m); padding: 4px; box-shadow: var(--schatten-2); }
+.gk-zoom span { font-size: var(--schrift-s); color: var(--leise); min-width: 42px; text-align: center; }
+.gk-lese-leiste { position: absolute; top: 12px; left: 12px; display: flex; flex-direction: column; gap: 3px; background: var(--panel); border: 1px solid var(--rand); border-radius: var(--radius-l); padding: 5px; box-shadow: var(--schatten-2); }
 .gk-lese-leiste button { width: 36px; height: 34px; padding: 0; }
 
 @media (max-width: 760px) {

@@ -161,7 +161,7 @@ export default function Gruppenkasse(p: Props) {
           {fehler} <button className="gk-mini" onClick={() => setFehler('')}>✕</button>
         </p>
       )}
-      {!dm && stand.recht === 'ansehen' && <p className="gk-hinweis">Die Spielleitung erlaubt euch hier nur das Ansehen.</p>}
+      {!dm && stand.recht === 'ansehen' && <p className="gk-kasse-hinweis">Die Spielleitung erlaubt euch hier nur das Ansehen.</p>}
       {p.kompakt ? (
         <>
           <div className="gk-reiter" role="tablist">
@@ -252,7 +252,7 @@ function Kasse({ stand, kann, tun, laeuft }: Ctx) {
       {kann('buchen') && (
         <div className="gk-buchen">
           <MuenzEingabe wert={betrag} onAendern={setBetrag} />
-          <div className="gk-zeile">
+          <div className="gk-kasse-zeile">
             <input placeholder="Wofür? (z. B. Belohnung, Zimmer im Gasthaus)" value={text} onChange={(e) => setText(e.target.value)} />
             <button disabled={laeuft || istLeer(betrag)} onClick={() => void buchen('einnahme')} title="Betrag in die Kasse">
               ➕ Einnahme
@@ -266,7 +266,7 @@ function Kasse({ stand, kann, tun, laeuft }: Ctx) {
       {kann('umrechnen') && (
         <details className="gk-umrechnen">
           <summary>⇄ Umrechnen</summary>
-          <div className="gk-zeile">
+          <div className="gk-kasse-zeile">
             <input className="gk-zahl" type="number" min={1} placeholder="Anzahl" value={anzahl} onChange={(e) => setAnzahl(e.target.value)} />
             <select value={von} onChange={(e) => setVon(e.target.value as Muenze)}>
               {MUENZEN.map((k) => (
@@ -358,7 +358,7 @@ function Figuren({ stand, kann, tun, laeuft, onKarteOeffnen }: Ctx) {
       </ul>
       {kann('aufteilen') && (
         <div className="gk-aufteilen">
-          <div className="gk-zeile">
+          <div className="gk-kasse-zeile">
             <select value={teilArt} onChange={(e) => setTeilArt(e.target.value as 'gm' | 'alle')}>
               <option value="gm">Gold</option>
               <option value="alle">alle Münzen</option>
@@ -382,7 +382,7 @@ function Figuren({ stand, kann, tun, laeuft, onKarteOeffnen }: Ctx) {
       )}
       {aktiv && (
         <div className="gk-geld">
-          <div className="gk-zeile">
+          <div className="gk-kasse-zeile">
             <select value={aktiv.id} onChange={(e) => setFigur(e.target.value)} aria-label="Figur">
               {fuerGeld.map((f) => (
                 <option key={f.id} value={f.id}>
@@ -393,7 +393,7 @@ function Figuren({ stand, kann, tun, laeuft, onKarteOeffnen }: Ctx) {
             <span className="gk-leise">Bogen ↔ Kasse</span>
           </div>
           <MuenzEingabe wert={betrag} onAendern={setBetrag} />
-          <div className="gk-zeile">
+          <div className="gk-kasse-zeile">
             {kann('einzahlen', { eigen: aktiv.eigen }) && (
               <button
                 disabled={laeuft || istLeer(betrag)}
@@ -432,7 +432,7 @@ function Inventar(ctx: Ctx) {
       titel="🎒 Gruppeninventar"
       rechts={
         kann('beute') && (
-          <button className="gk-klein" onClick={ctx.beuteOeffnen} title="Mehrere Gegenstände aus der Bibliothek und Münzen auf einmal">
+          <button className="gk-kasse-klein" onClick={ctx.beuteOeffnen} title="Mehrere Gegenstände aus der Bibliothek und Münzen auf einmal">
             📚 Beute / Bibliothek
           </button>
         )
@@ -481,7 +481,7 @@ function Inventar(ctx: Ctx) {
       )}
       {kann('hinzu') && (
         <form
-          className="gk-zeile gk-neu"
+          className="gk-kasse-zeile gk-neu"
           onSubmit={async (ev) => {
             ev.preventDefault();
             const ok = await tun({
@@ -682,7 +682,7 @@ function Verlauf({ stand }: Ctx) {
         ))}
       </ol>
       {liste.length > zeigen.length && (
-        <button className="gk-klein" onClick={() => setAlle(true)}>
+        <button className="gk-kasse-klein" onClick={() => setAlle(true)}>
           Alle {liste.length} Einträge zeigen
         </button>
       )}
@@ -737,7 +737,7 @@ function Einstellungen({ stand, tun, laeuft }: Ctx) {
           {!boegen.length && <li className="gk-leise">Noch keine 5e-Bögen in dieser Welt.</li>}
         </ul>
         {d.mitglieder.length > 0 && (
-          <button className="gk-klein" disabled={laeuft} onClick={() => void tun({ op: 'einstellung', mitglieder: [] })}>
+          <button className="gk-kasse-klein" disabled={laeuft} onClick={() => void tun({ op: 'einstellung', mitglieder: [] })}>
             Zurück zur Vorgabe
           </button>
         )}

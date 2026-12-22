@@ -30,8 +30,8 @@
 .mobil-reiter-icon { position: relative; font-size: 1.55em; line-height: 1; padding: 3px 14px; border-radius: 14px; }
 .mobil-reiter-name { white-space: nowrap; }
 .mobil-reiter-zahl {
-  position: absolute; top: -4px; right: 2px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px;
-  background: var(--w-akzent, var(--akzent)); color: #fff; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center;
+  position: absolute; top: -4px; right: 2px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: var(--radius-l);
+  background: var(--w-akzent, var(--akzent)); color: var(--auf-akzent); font-size: 11px; font-weight: 700; line-height: 18px; text-align: center;
 }
 /* Tastatur offen (iOS): Reiter weg, damit das Eingabefeld Platz hat */
 .mobil-tastatur-offen .mobil-reiter { display: none; }
@@ -51,21 +51,21 @@
 .mobil-tastatur-offen .mobil-blatt { bottom: var(--mobil-tastatur); }
 .mobil-blatt input, .mobil-blatt select, .mobil-blatt textarea { font-size: 16px; } /* iOS zoomt sonst beim Fokus */
 .mobil-blatt-kopf, .mobil-blatt .wf-kopfzeile, .mobil-blatt .mu-kopfzeile {
-  display: flex; align-items: center; gap: 8px; position: sticky; top: calc(-10px - env(safe-area-inset-top, 0px));
+  display: flex; align-items: center; gap: var(--abstand-2); position: sticky; top: calc(-10px - env(safe-area-inset-top, 0px));
   margin: calc(-10px - env(safe-area-inset-top, 0px)) -14px 0; padding: calc(6px + env(safe-area-inset-top, 0px)) 14px 6px;
   background: var(--panel); border-bottom: 1px solid var(--rand); z-index: 2; font-size: 1.1em;
 }
 .mobil-blatt-kopf b { flex: 1; }
 .mobil-zu, .mobil-blatt .wf-kopfzeile .mini, .mobil-blatt .mu-zu, .mobil-blatt .gk-zu {
-  min-width: 44px; min-height: 44px; font-size: 1.1em; border-radius: 10px;
+  min-width: 44px; min-height: 44px; font-size: 1.1em; border-radius: var(--radius-l);
 }
-.mobil-blatt-rumpf { display: flex; flex-direction: column; gap: 12px; }
+.mobil-blatt-rumpf { display: flex; flex-direction: column; gap: var(--abstand-3); }
 .mobil-blatt-eigen { background: var(--w-panel, var(--panel)); color: var(--w-text, var(--text)); }
 
 /* Würfeln: große Knöpfe; Protokoll: nur die Liste */
 .wf.wf-im-blatt { left: 10px; right: 10px; bottom: calc(var(--mobil-reiter-h) + var(--mobil-unten) + 10px); align-items: center; }
-.wf-blatt-wuerfeln .wf-knoepfe { grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.wf-blatt-wuerfeln .wf-w { min-height: 56px; font-size: 1.25em; border-radius: 12px; }
+.wf-blatt-wuerfeln .wf-knoepfe { grid-template-columns: repeat(4, 1fr); gap: var(--abstand-2); }
+.wf-blatt-wuerfeln .wf-w { min-height: 56px; font-size: 1.25em; border-radius: var(--radius-xl); }
 .wf-blatt-wuerfeln .wf-w100 { grid-column: span 2; }
 .mobil-blatt .wf-art button { min-height: 44px; font-size: 1em; }
 .mobil-blatt .wf-eingabe input, .mobil-blatt .wf-eingabe button { min-height: 48px; }
@@ -93,16 +93,16 @@
 .mobil-blatt.gk-feld-schwebe .gk-zu { position: sticky; top: 0; align-self: flex-end; z-index: 2; }
 
 /* „Mehr“ */
-.mobil-mehr-gitter { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.mobil-mehr-gitter { display: grid; grid-template-columns: 1fr 1fr; gap: var(--abstand-2); }
 .mobil-mehr-knopf {
-  display: flex; align-items: center; gap: 6px; min-height: 52px; padding: 8px 12px; border-radius: 12px;
+  display: flex; align-items: center; gap: 6px; min-height: 52px; padding: 8px 12px; border-radius: var(--radius-xl);
   border: 1px solid var(--w-rand, var(--rand)); background: var(--w-bg, var(--bg)); color: var(--w-text, var(--text));
   font: inherit; text-decoration: none; text-align: left;
 }
 .wiki a.mobil-mehr-knopf { color: var(--w-text); }
 .mobil-mehr-knopf.aktiv, .wiki a.mobil-mehr-knopf.aktiv { border-color: var(--w-akzent); color: var(--w-akzent); }
 .mobil-mehr-suche {
-  width: 100%; min-height: 48px; padding: 8px 12px; border-radius: 10px;
+  width: 100%; min-height: 48px; padding: 8px 12px; border-radius: var(--radius-l);
   border: 1px solid var(--w-rand); background: var(--w-bg); color: var(--w-text);
 }
 .mobil-mehr-liste .wk-nav-liste a { padding: 11px 10px; white-space: normal; }
@@ -112,12 +112,12 @@
 .st-mobil { overflow-x: clip; min-height: 100dvh; }
 .st-mobil .wiki-kopf {
   padding: calc(6px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) 6px calc(12px + env(safe-area-inset-left, 0px));
-  gap: 8px; flex-wrap: nowrap; min-height: 48px;
+  gap: var(--abstand-2); flex-wrap: nowrap; min-height: 48px;
 }
 .st-mobil .wiki-kopf .wiki-name { font-size: 1.1em; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.st-mobil .wiki-kopf .wiki-marke { margin-left: auto; white-space: nowrap; font-size: .78em; }
+.st-mobil .wiki-kopf .wiki-marke { margin-left: auto; white-space: nowrap; font-size: var(--schrift-xs); }
 .st-mobil .wiki-kopf .st-knopf, .st-mobil .wiki-kopf input[type='search'], .st-mobil .wiki-kopf .st-wer { display: none; }
-.st-mobil .st-hinweis { padding: 4px 12px; font-size: .75em; }
+.st-mobil .st-hinweis { padding: 4px 12px; font-size: var(--schrift-xs); }
 .st-mobil .wiki-nav { display: none; }
 .st-mobil .wiki-inhalt { padding: 14px calc(14px + env(safe-area-inset-right, 0px)) calc(var(--mobil-reiter-h) + var(--mobil-unten) + 24px) calc(14px + env(safe-area-inset-left, 0px)); }
 .st-mobil .wiki-inhalt.st-tisch-inhalt { padding: 6px 6px calc(var(--mobil-reiter-h) + var(--mobil-unten) + 6px); }
@@ -219,5 +219,5 @@ body:has(.wf-knopf) .werkzeug-rumpf .gk-info { bottom: 12px; max-width: calc(100
 
 /* Hinweise der Kartenwerkzeuge (Lineal, Zielmodus …) am Handy über der Zoomleiste statt über den Leisten oben */
 @media (max-width: 800px), (max-height: 500px) and (max-width: 1000px) {
-  .gk-lesen .gk-hinweis { top: auto; bottom: 80px; left: 12px; right: 12px; transform: none; max-width: none; min-width: 0; font-size: .82em; color: var(--bg); font-style: normal; }
+  .gk-lesen .gk-hinweis { top: auto; bottom: 80px; left: 12px; right: 12px; transform: none; max-width: none; min-width: 0; font-size: var(--schrift-s); color: var(--bg); font-style: normal; }
 }

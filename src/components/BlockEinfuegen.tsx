@@ -8,6 +8,7 @@ import { dokBlock, eingebetteteDoks, HINWEIS_STILE, hinweisBlock, medienBlock, s
 import { alsDataUrl, api } from '../api';
 import '../styles/arbeitsflaeche.css';
 import '../styles/bloecke.css';
+import { DialogKasten } from './Dialog';
 
 interface Props {
   welt: string;
@@ -79,19 +80,16 @@ export default function BlockEinfuegen(p: Props) {
 
   const hintergrund = (inhalt: ReactElement) => (
     <div className="dialog-hintergrund" onMouseDown={(e) => e.target === e.currentTarget && schliessen()}>
-      <div
+      <DialogKasten
         className="dialog"
+        onSchliessen={schliessen}
         onKeyDown={(e) => {
-          if (e.key === 'Escape') {
-            e.stopPropagation();
-            schliessen();
-          }
           // Der Dialog steht im Formular des Editors: Enter darf die Karte nicht speichern
           if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'INPUT') e.preventDefault();
         }}
       >
         {inhalt}
-      </div>
+      </DialogKasten>
     </div>
   );
 
