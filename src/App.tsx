@@ -1218,14 +1218,14 @@ export default function App() {
             ☰
           </button>
         )}
-        <span className="logo">📖 Yggdrasil</span>
+        <span className="logo">📖<span className="logo-text"> Yggdrasil</span></span>
         <select value={welt} onChange={(e) => wechsleWelt(e.target.value)} aria-label="Welt wählen">
           {welten.length === 0 && <option value="">– keine Welt –</option>}
           {welten.map((w) => (
             <option key={w}>{w}</option>
           ))}
         </select>
-        <button onClick={weltAnlegen}>+ Welt</button>
+        <button onClick={weltAnlegen} title="Neue Welt anlegen">+<span className="kopf-text"> Welt</span></button>
         <input
           className="suche"
           type="search"

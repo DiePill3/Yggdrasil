@@ -121,7 +121,7 @@
 /* ---------- Wertblock ---------- */
 .fe-umschalter { display: inline-flex; border: 1px solid var(--rand); border-radius: var(--radius-m); overflow: hidden; }
 .fe-umschalter button { border: none; border-radius: 0; white-space: nowrap; }
-.fe-umschalter button.aktiv { background: var(--akzent); color: var(--auf-akzent); }
+.fe-umschalter button.aktiv, .werkzeug-kopf .fe-umschalter button.aktiv { background: var(--akzent); color: var(--auf-akzent); }
 
 .fe-wb-ansicht { max-width: 760px; margin: 0 auto; }
 .fe-wb-karte { color: var(--leise); font-size: var(--schrift-l); }

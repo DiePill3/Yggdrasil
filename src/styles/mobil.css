@@ -221,3 +221,12 @@ body:has(.wf-knopf) .werkzeug-rumpf .gk-info { bottom: 12px; max-width: calc(100
 @media (max-width: 800px), (max-height: 500px) and (max-width: 1000px) {
   .gk-lesen .gk-hinweis { top: auto; bottom: 80px; left: 12px; right: 12px; transform: none; max-width: none; min-width: 0; font-size: var(--schrift-s); color: var(--bg); font-style: normal; }
 }
+
+/* P20: Kopfzeile der Arbeitsfläche am Handy in drei statt vier Zeilen (Symbole mit Tooltip, Suche unten) */
+@media (max-width: 760px) {
+  .kopf { gap: var(--abstand-1) var(--abstand-2); padding: var(--abstand-2) var(--abstand-3); }
+  .kopf .logo-text { display: none; }
+  .kopf .logo { margin-right: 0; }
+  .kopf select { max-width: 118px; }
+  .kopf > button, .kopf .wiki-knoepfe button { padding: 4px 8px; }
+}
