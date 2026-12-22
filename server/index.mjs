@@ -45,6 +45,7 @@ import { zufallRoute } from './zufall.mjs';
 import { wurfkartenRoute } from './wurfkarten.mjs';
 import { gruppeRoute, gruppeVorSpeichern } from './gruppe.mjs';
 import { questsRoute, questNotizenUmziehen } from './quests.mjs';
+import { zeigenRoute } from './zeigen.mjs';
 import { fuerSpielerVerborgen } from '../src/sichtbarkeit.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -132,6 +133,7 @@ async function handleApi(req, res, url) {
   if (world && sub === 'ereignisse') return ereignisseRoute(req, res, world, wer, () => sitzung(req)); // Live-Abgleich (P1)
   if (world && sub === 'ton') return tonRoute(req, res, world, wer, { send, readBody }); // Ton teilen (P14), prüft die Rolle selbst
   if (world && sub === 'gruppe') return gruppeRoute(req, res, world, wer, { send, readBody }, url); // Gruppenkasse (P16), prüft die Rechte selbst
+  if (world && sub === 'zeigen') return zeigenRoute(req, res, world, wer, { send, readBody }); // Ping und Herholen (P5), prüft die Rolle selbst
   if (world && sub === 'quests') return questsRoute(req, res, world, wer, { send, readBody }); // Questboard (P17), prüft die Rolle selbst
   if (wer.rolle === 'spieler') return spielerAnfrage(req, res, { world, sub, datei }, wer, { send, sendeMedium, readBody });
 

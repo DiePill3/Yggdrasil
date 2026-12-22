@@ -11,6 +11,7 @@ import type { Card, Dokument } from '../types';
 import type { Resolve } from '../links';
 import { alsDataUrl, api } from '../api';
 import { useLive, useLiveAbfrage } from '../live';
+import { useZeigen } from './Zeigen';
 import { geheimPruefer, ohneNurDm, schwaerzen } from '../sichtbarkeit.mjs';
 import { abstand, FT_PRO_FELD, hexGleich, hexPfad, hexZuPixel, hexZuVersatz, imRaster, naechsteKante, pixelZuHex } from '../hex';
 import type { Hex, Punkt } from '../hex';
@@ -1288,6 +1289,16 @@ export default function Gefechtskarte(p: Props) {
   const palettenArt = setzArt ? (stempelArt(setzArt) ?? null) : null;
   const istGegner = (art: string) => stempelArt(art)?.gruppe === 'gegner';
   const feldInfo = mausImRaster && mausFeld ? hexZuVersatz(mausFeld) : null;
+  // Zeigen und Herholen (P5): langer Klick/Alt+Klick = Ping, Spielleitung holt alle her
+  const zg = useZeigen({
+    welt: p.welt,
+    dok: p.dokument.id,
+    sicht,
+    setSicht,
+    flaeche,
+    darfLang: !zm.aktiv && (werkzeug === 'hand' || werkzeug === 'auswahl'),
+    dm: !p.nurLesen,
+  });
 
   return (
     <div className={'werkzeug' + (p.nurLesen ? ' gk-lesen' : '')}>
@@ -1339,6 +1350,7 @@ export default function Gefechtskarte(p: Props) {
             </button>
           )}
           <ZeigenKnopf welt={p.welt} dokument={p.dokument} onFehler={p.onFehler} />
+          {zg.knopf}
           <button className="gefahr" onClick={p.onLoeschen} title="Gefechtskarte in den Papierkorb">
             🗑️
           </button>
@@ -1350,6 +1362,7 @@ export default function Gefechtskarte(p: Props) {
         <svg
           ref={flaeche}
           className={'gk-flaeche gk-w-' + (zm.aktiv ? 'zielen' : werkzeug) + (alt ? ' gk-frei' : '')}
+          {...zg.handler}
           onPointerDown={runter}
           onPointerMove={bewegen}
           onPointerUp={loslassen}
@@ -1438,6 +1451,7 @@ export default function Gefechtskarte(p: Props) {
             {lineal && <MessungSvg punkte={linealWeg} inv={inv} />}
             {geist}
           </g>
+          {zg.ebene}
         </svg>
         {/* Nur für den PNG-Export: sauber ohne Auswahl, Hover und Messung */}
         {exportDaten && (

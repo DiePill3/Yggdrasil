@@ -109,6 +109,36 @@ export function messungMelden(req, world, eingabe, { wer, spieler }) {
   for (const k of w.kunden) if (k.rolle === 'dm' || dok === w.tisch) schreiben(k, daten);
 }
 
+// ---------- Zeigen und Herholen (P5, server/zeigen.mjs) ----------
+
+/** Darf ein Spieler dieses Dokument sehen? (wie `sichtbar` oben; ohne verbundene Spieler frisch geladen) */
+export async function spielerSiehtDok(world, dok) {
+  const w = welten.get(world);
+  if (w?.sichtbar) return w.sichtbar.has('d:' + dok);
+  const welt = await loadWorld(world);
+  return welt.dokumente.some((d) => d.id === dok && d.verborgen !== true);
+}
+
+/**
+ * Ping oder Herholen live verteilen (nicht gespeichert, ohne Beobachter): an die Spielleitung (außer `nurSpieler`)
+ * und an Spieler nur, wenn sie das Dokument sehen dürfen. Gibt die Zahl der erreichten Tabs zurück.
+ */
+export function zeigenSenden(req, world, daten, { nurSpieler = false } = {}) {
+  const w = welten.get(world);
+  if (!w) return 0;
+  const quelle = quelleVon(req);
+  const nachricht = { ...daten, ...(quelle ? { quelle } : {}) };
+  const spielerDarf = !!w.sichtbar && w.sichtbar.has('d:' + daten.dok);
+  let n = 0;
+  for (const k of w.kunden) {
+    if (quelle && k.tab === quelle) continue;
+    if (k.rolle === 'dm' ? nurSpieler : !spielerDarf) continue;
+    schreiben(k, nachricht);
+    n++;
+  }
+  return n;
+}
+
 // ---------- Gezielt (Ton teilen, P14) ----------
 
 /** Live-Verbindung eines Tabs (Kennung aus ?tab= beim Verbinden) oder undefined */

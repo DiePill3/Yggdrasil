@@ -34,6 +34,7 @@ import { PinGrafik } from './KartenstilSvg';
 import { statusText, useAutoSpeichern } from './useAutoSpeichern';
 import { useSchmal } from './useSchmal';
 import ZeigenKnopf from './ZeigenKnopf';
+import { useZeigen } from './Zeigen';
 import { Brotkrumen, ZielWahl } from './Verschachtelt';
 import { BrueckenSvg } from './Bruecken';
 import { elternKette, hineinzoomenSetzen, hineinzoomenStil, masseOhneUebergang, zielKarten } from '../verschachtelt';
@@ -727,6 +728,17 @@ export default function Kartenmaler(p: Props) {
   const masstabKm = schoeneLaenge(120 / pxProKm);
   const pinselKm = r1(pinsel * daten.kmProZelle);
   const malWerkzeug = werkzeug === 'pinsel' || werkzeug === 'radierer' || werkzeug === 'fuellen';
+  // Zeigen und Herholen (P5): langer Klick/Alt+Klick = Ping, Spielleitung holt alle her (nicht in 3D)
+  const zg = useZeigen({
+    welt: p.welt,
+    dok: p.dokument.id,
+    sicht,
+    setSicht,
+    flaeche: rumpf,
+    darfLang: !dreiD && (werkzeug === 'hand' || werkzeug === 'auswahl'),
+    dm: !p.nurLesen,
+    aus: dreiD,
+  });
 
   return (
     <div className={'werkzeug' + uebergang.className + (p.nurLesen ? ' km-lesen' : '')} style={uebergang.style}>
@@ -753,6 +765,7 @@ export default function Kartenmaler(p: Props) {
           </button>
         )}
         <ZeigenKnopf welt={p.welt} dokument={p.dokument} />
+        {!dreiD && zg.knopf}
         <button className="gefahr" onClick={p.onLoeschen} title="Karte in den Papierkorb">
           🗑️
         </button>
@@ -763,6 +776,7 @@ export default function Kartenmaler(p: Props) {
       <div
         ref={rumpf}
         className={'werkzeug-rumpf km-flaeche km-w-' + werkzeug}
+        {...zg.handler}
         onPointerDown={runter}
         onPointerMove={bewegen}
         onPointerUp={loslassen}
@@ -1004,6 +1018,7 @@ export default function Kartenmaler(p: Props) {
             ⤢
           </button>
         </div>
+        {!dreiD && <svg className="zg-svg">{zg.ebene}</svg>}
         {werkzeug === 'region' && (
           <div className="km-tipp">
             {entwurf ? 'Weitere Punkte setzen · Doppelklick, Enter oder Klick auf den Startpunkt schließt · Esc bricht ab' : 'Eckpunkte der Region nacheinander anklicken'}

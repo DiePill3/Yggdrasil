@@ -26,7 +26,8 @@
     "pruefen:zielen": "node scripts/zielen-pruefen.mjs",
     "pruefen:gruppe": "node scripts/gruppe-pruefen.mjs",
     "pruefen:quests": "node scripts/quests-pruefen.mjs",
-    "pruefen:zugang": "node scripts/zugang-pruefen.mjs"
+    "pruefen:zugang": "node scripts/zugang-pruefen.mjs",
+    "pruefen:zeigen": "node scripts/zeigen-pruefen.mjs"
   },
   "dependencies": {
     "dompurify": "^3.5.1",

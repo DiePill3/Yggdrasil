@@ -11,7 +11,8 @@ import { buildBacklinks, buildIndex } from '../links';
 import { typenAnwenden } from '../eigeneTypen';
 import { wikiDokumente, wikiKarten, wikiName, wikiTrifft } from '../wiki';
 import { besitzVon, spielHref } from '../spiel';
-import { useLiveAbfrage } from '../live';
+import { useLive, useLiveAbfrage } from '../live';
+import { herholenVormerken } from './Zeigen';
 import { gespielt, sitzungen } from '../sitzungen';
 import { zielUmleitungSetzen, zielVormerken } from '../zielmodus';
 import DokVorschau from './DokVorschau';
@@ -197,6 +198,18 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
   // Hineingehen aus dem Editor: den Übergang zeichnet das Werkzeug selbst (vk-hinein)
   const zielOeffnen = (id: string) => setInnen((alt) => [...alt, { id, x: 0, y: 0 }]);
   const aufBogen = id === BOGEN_ID;
+  // „Alle hierher“ (P5): Spieler springen auf die Karte der Spielleitung, falls sie sie sehen dürfen (der Server
+  // schickt es nur dann). Ist die Karte schon offen, richtet sie den Ausschnitt selbst aus (Zeigen.tsx).
+  useLive(welt, (e) => {
+    if (!spieler || e.art !== 'herholen' || !e.dok || !tisch) return;
+    if (aufTisch && gezeigt?.id === e.dok) return;
+    const ziel = e.dok === tisch.id ? null : doks.find((d) => d.id === e.dok);
+    if (ziel === undefined) return;
+    if (ziel && !['kartenmaler', 'bildkarte', 'gefechtskarte'].includes(ziel.art)) return;
+    herholenVormerken(e);
+    setInnen(ziel ? [{ id: ziel.id, x: 0, y: 0 }] : []);
+    if (!aufTisch) location.hash = spielHref(welt, TISCH_ID);
+  });
   const aufBuch = id === BUCH_ID;
   const aufWissen = id === WISSEN_ID;
   const aufQuests = id === QUESTS_ID;

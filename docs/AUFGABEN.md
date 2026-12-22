@@ -16,9 +16,8 @@ Stand: [STAND.md](STAND.md) · Erledigtes: [TECHNIK.md](TECHNIK.md) · Funktions
 
 ## P – Ausbau nach Vergleich mit Foundry VTT und vvd (Stand 2026-12-14)
 Nur Funktionsidee übernehmen, Aussehen und Texte eigen. Reihenfolge = Nutzen für eine kleine 5e-Runde. Größe S/M/L.
-Paare, die sich keine Dateien teilen: P5 · P12 · P19 · P22 vor P21 (beide Gefechtskarte) · P20 zuletzt und allein. P5, P12, P21, P22 arbeiten alle an der Gefechtskarte – nacheinander.
+Paare, die sich keine Dateien teilen: P12 · P19 · P22 vor P21 (beide Gefechtskarte) · P20 zuletzt und allein. P12, P21, P22 arbeiten alle an der Gefechtskarte – nacheinander.
 
-- **P5 Zeigen und Herholen (S, nach P1).** Langer Klick = Ping für alle; DM „Alle hierher“ zieht alle Ansichten auf eine Stelle.
 - **P12 Dächer und Stockwerke (L).** Dachkacheln, die bei Figuren darunter ausblenden; mehrere Ebenen/Stockwerke je Gefechtskarte mit Treppen; Sicht je Stockwerk.
 - **P19 Mobilansicht (M–L).** Spieltisch und Spieleransicht auf Handy und Tablet: eigene Anordnung unter ~800 px (Reiter unten: Karte · Bogen · Würfeln · Protokoll · Musik), Gefechtskarte mit Touch (Ziehen, Zwei-Finger-Zoom, langer Druck = Schnellmenü/Ping), große Tippflächen, Bogen einspaltig, Würfeln mit großen Knöpfen, Dialoge als Vollbild. DM-Werkzeuge auf dem Tablet mindestens lesbar. Test mit Viewport-Emulation und Touch.
 - **P20 Qualität und Oberfläche (M, laufend).** Durchgang durch alle Ansichten: einheitliche Abstände, Schriftgrößen, Farben und Symbole (gemeinsame CSS-Variablen), Hell/Dunkel sauber, Tastaturbedienung und Fokus, Ladezustände und verständliche Fehlermeldungen statt stiller Fehler, leere Zustände mit Hilfe, Tooltips. Technisch: große Komponenten aufteilen, doppelten Code zusammenführen, Konsolenwarnungen beseitigen, Ladezeit/Bundle prüfen (Codesplitting z. B. für 3D und Bibliothek), Prüfskripte in einem `npm run pruefen` bündeln. Ergebnis: Liste der Funde mit Vorher/Nachher-Screenshots.
