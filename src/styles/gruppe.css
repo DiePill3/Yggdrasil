@@ -1,0 +1,122 @@
+/* Gruppenkasse und Gruppeninventar (P16) */
+.gk { container-type: inline-size; display: flex; flex-direction: column; gap: 10px; padding: 12px 16px; overflow: auto; height: 100%; box-sizing: border-box; }
+.gk.kompakt { padding: 0; overflow: visible; height: auto; gap: 8px; }
+.gk-leer { align-items: flex-start; color: var(--leise); }
+.gk-kopf { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.gk-kopf .gefahr { margin-left: auto; }
+.gk-titel { font-family: Georgia, serif; font-size: 1.15em; }
+.gk-recht { font-size: .82em; }
+.gk.kompakt .gk-kopf { padding-right: 28px; }
+.gk-marke { font-size: .72em; padding: 1px 6px; border-radius: 8px; background: var(--akzent-hell); color: var(--akzent); }
+.gk-leise { color: var(--leise); font-size: .86em; }
+.gk-fehler { margin: 0; padding: 6px 10px; border-radius: 8px; color: var(--fehlt); background: color-mix(in srgb, var(--fehlt) 10%, transparent); }
+.gk-hinweis { margin: 0; color: var(--leise); font-style: italic; }
+
+.gk-spalten { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(380px, 1.6fr); gap: 14px; align-items: start; }
+@container (max-width: 860px) { .gk-spalten { grid-template-columns: 1fr; } }
+.gk-spalte { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+
+.gk-kasten { border: 1px solid var(--rand); border-radius: 10px; padding: 10px 12px; background: var(--panel); display: flex; flex-direction: column; gap: 8px; }
+.gk.kompakt .gk-kasten { padding: 8px 10px; }
+.gk-kasten h3 { margin: 0; font-size: .98em; display: flex; align-items: center; gap: 8px; }
+.gk-kasten h3 > span:first-child { flex: 1; }
+.gk-gesamt { font-weight: normal; color: var(--leise); font-size: .9em; }
+
+/* Münzen */
+.gk-muenze { font-weight: 600; font-size: .9em; }
+.m-kp { color: #a0602e; } .m-sp { color: #7f8a92; } .m-ep { color: #6f8f5a; } .m-gm { color: #b8860b; } .m-pm { color: #6c7ab8; }
+.gk-kasse { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.gk-stapel { display: flex; flex-direction: column; align-items: center; padding: 6px 2px; border-radius: 8px; border: 1px solid var(--rand);
+  background: color-mix(in srgb, currentColor 8%, var(--panel)); }
+.gk-stapel b { font-size: 1.25em; color: var(--text); font-variant-numeric: tabular-nums; }
+.gk-stapel span { font-size: .78em; font-weight: 600; }
+.gk-muenzeingabe { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.gk-muenzeingabe label { display: flex; flex-direction: column; gap: 1px; font-size: .78em; }
+.gk-muenzeingabe input { width: 100%; box-sizing: border-box; padding: 3px 4px; font-variant-numeric: tabular-nums; }
+.gk-plaketten { display: inline-flex; gap: 6px; flex-wrap: wrap; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.gk-plaketten.plus { color: #2f8f46; } .gk-plaketten.minus { color: var(--fehlt); }
+
+.gk-zeile { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.gk-zeile > input:not(.gk-zahl) { flex: 1 1 140px; min-width: 0; }
+.gk-zahl { width: 58px; box-sizing: border-box; font-variant-numeric: tabular-nums; }
+.gk-buchen, .gk-geld, .gk-aufteilen { display: flex; flex-direction: column; gap: 6px; border-top: 1px dashed var(--rand); padding-top: 8px; }
+.gk-umrechnen summary { cursor: pointer; color: var(--leise); }
+.gk-umrechnen[open] { display: flex; flex-direction: column; gap: 6px; }
+.gk-umrechnen p { margin: 0; }
+.gk-mini { border: none; background: none; padding: 2px 5px; cursor: pointer; }
+.gk-mini:hover { background: var(--akzent-hell); border-radius: 6px; }
+.gk-klein { font-size: .82em; padding: 2px 8px; font-weight: normal; }
+.gk-link { border: none; background: none; padding: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.gk-link:not(:disabled):hover { color: var(--akzent); text-decoration: underline; }
+.gk-link:disabled { cursor: default; color: inherit; opacity: 1; }
+.gk-feld { display: flex; flex-direction: column; gap: 4px; font-size: .9em; }
+
+/* Figuren */
+.gk-figuren { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.gk-figuren li { display: flex; align-items: center; gap: 6px; }
+.gk-figuren li.eigen .gk-link { font-weight: 600; }
+.gk-rechts { margin-left: auto; }
+.gk-mitglieder { list-style: none; margin: 0; padding: 0; columns: 2; }
+
+/* Inventar */
+.gk-tabelle-rahmen { overflow-x: auto; }
+.gk-tabelle { border-collapse: collapse; width: 100%; font-size: .9em; }
+.gk-tabelle th { text-align: left; color: var(--leise); font-weight: 600; font-size: .85em; padding: 2px 4px; border-bottom: 1px solid var(--rand); }
+.gk-tabelle td { padding: 2px 4px; border-bottom: 1px solid color-mix(in srgb, var(--rand) 60%, transparent); vertical-align: middle; }
+.gk-tabelle td input { width: 100%; min-width: 60px; box-sizing: border-box; padding: 2px 4px; border-color: transparent; background: transparent; }
+.gk-tabelle td input:hover, .gk-tabelle td input:focus { border-color: var(--rand); background: var(--bg); }
+.gk-tabelle td input.gk-zahl { width: 56px; min-width: 0; text-align: right; }
+.gk-tabelle td span.gk-zahl { display: inline-block; width: 56px; text-align: right; }
+.gk-tabelle tfoot td { font-weight: 600; border-bottom: none; padding-top: 6px; }
+.gk-quelle { margin-left: 4px; font-size: .8em; }
+.gk-knoepfe { white-space: nowrap; text-align: right; }
+.gk-geben td { background: var(--akzent-hell); }
+.gk-geben td > * { margin-right: 6px; }
+.gk-neu { border-top: 1px dashed var(--rand); padding-top: 8px; }
+.gk-besitz summary { cursor: pointer; color: var(--leise); }
+.gk-besitz-figur ul { margin: 2px 0 6px; padding-left: 18px; }
+.gk-besitz-figur li { display: flex; gap: 6px; align-items: center; }
+
+/* Verlauf */
+.gk-verlauf ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; max-height: 360px; overflow-y: auto; }
+.gk.kompakt .gk-verlauf ol { max-height: none; }
+.gk-verlauf li { display: flex; gap: 8px; align-items: baseline; }
+.gk-v-art { width: 1.4em; text-align: center; flex: none; }
+.gk-v-text { flex: 1; min-width: 0; }
+.gk-v-text small { display: block; color: var(--leise); font-size: .78em; }
+
+/* Reiter im kompakten Feld */
+.gk-reiter { display: flex; gap: 4px; flex-wrap: wrap; }
+.gk-reiter button { font-size: .86em; padding: 3px 8px; border-radius: 14px; }
+.gk-reiter button.aktiv { background: var(--akzent-hell); border-color: var(--akzent); }
+
+/* 💰-Knopf unten rechts, links neben 🎵 und 🎲 */
+.gk-schwebe { position: fixed; right: 142px; bottom: 18px; z-index: 58; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; pointer-events: none; }
+.gk-schwebe > * { pointer-events: auto; }
+.gk-knopf { width: 52px; height: 52px; border-radius: 50%; font-size: 1.5em; line-height: 1; border: 1px solid var(--rand); background: var(--panel);
+  box-shadow: 0 4px 16px rgba(0,0,0,.18); cursor: pointer; }
+.gk-knopf:hover, .gk-knopf.aktiv { border-color: var(--akzent); }
+.gk-feld-schwebe { position: relative; width: min(560px, calc(100vw - 170px)); max-height: min(680px, calc(100vh - 110px)); overflow-y: auto; padding: 10px 12px;
+  background: var(--panel); border: 1px solid var(--rand); border-radius: 12px; box-shadow: 0 10px 34px rgba(0,0,0,.22); }
+.gk-zu { position: absolute; right: 8px; top: 8px; border: none; background: none; padding: 2px 6px; color: var(--leise); z-index: 1; }
+@media (max-width: 640px) { .gk-schwebe { right: 18px; bottom: 80px; } .gk-feld-schwebe { width: calc(100vw - 36px); } }
+
+/* Beute-Dialog */
+.gk-beute { width: min(900px, 96vw); max-height: 90vh; display: flex; flex-direction: column; }
+.gk-beute-rumpf { display: grid; grid-template-columns: 1fr 1.2fr; gap: 16px; overflow-y: auto; min-height: 0; }
+@media (max-width: 700px) { .gk-beute-rumpf { grid-template-columns: 1fr; } }
+.gk-beute-rumpf section { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.gk-beute-rumpf h3 { margin: 4px 0 0; font-size: 1em; }
+.gk-treffer { list-style: none; margin: 0; padding: 0; max-height: 320px; overflow-y: auto; }
+.gk-treffer button { display: block; width: 100%; text-align: left; border: none; background: none; padding: 3px 6px; border-radius: 6px; cursor: pointer; }
+.gk-treffer button:hover { background: var(--akzent-hell); }
+.gk-beute-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.gk-beute-liste li { display: flex; gap: 6px; align-items: center; }
+.gk-beute-liste .gk-name, .gk-beute-liste select, .gk-beute-liste input:not(.gk-zahl) { flex: 1; min-width: 0; }
+.gk-beute-fuss { display: flex; gap: 8px; align-items: center; justify-content: flex-end; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--rand); }
+.gk-beute-fuss .gk-leise { margin-right: auto; }
+/* Im schmalen Feld am Spieltisch: Notiz-Spalte weg, Felder schmaler – keine Querlaufleiste */
+.gk.kompakt .gk-tabelle th:nth-child(7), .gk.kompakt .gk-tabelle td:nth-child(7) { display: none; }
+.gk.kompakt .gk-tabelle td input { min-width: 0; }
+.gk.kompakt .gk-tabelle td input.gk-zahl, .gk.kompakt .gk-tabelle td span.gk-zahl { width: 44px; }
+.gk.kompakt .gk-geben td { display: table-cell; }

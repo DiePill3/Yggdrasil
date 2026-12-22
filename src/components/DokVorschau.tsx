@@ -22,6 +22,7 @@ import { WertblockAnsicht } from './Wertblock5e';
 import { tabelleBereiche, tabellenDaten, wegText } from '../zufall.mjs';
 import type { TabellenErgebnis } from '../zufall.mjs';
 import { tabelleAnfordern } from '../wuerfel';
+import { MUENZEN, MUENZ_NAME, gewichtText, gruppeDaten, kpText, muenzText, summen, wertKp } from '../gruppe.mjs';
 
 export interface VorschauProps {
   dok: Dokument;
@@ -663,6 +664,57 @@ function ZufallstabellenVorschau({ dok, name }: VorschauProps) {
   );
 }
 
+// ---------------------------------------------------------------- Gruppenkasse (P16)
+
+/** Kasse, Inventar mit Summen und die letzten Buchungen; bearbeitet wird im Werkzeug bzw. über den 💰-Knopf */
+function GruppenkassenVorschau({ dok }: VorschauProps) {
+  const d = gruppeDaten(dok.daten);
+  const s = summen(d.inventar);
+  const zeigen = d.inventar.slice(0, 15);
+  return (
+    <div className="blk-zt blk-gk">
+      <div className="blk-zt-kopf">
+        <b>🪙 {[...MUENZEN].reverse().map((k) => `${d.kasse[k].toLocaleString('de-DE')} ${MUENZ_NAME[k]}`).join(' · ')}</b>
+        <span className="blk-leise">≈ {kpText(wertKp(d.kasse))}</span>
+      </div>
+      {d.inventar.length ? (
+        <table className="blk-zt-liste">
+          <tbody>
+            {zeigen.map((e) => (
+              <tr key={e.id}>
+                <td>{e.menge}×</td>
+                <td>
+                  {e.name}
+                  {(e.traeger || e.lagerort) && <span className="blk-leise"> · {[e.traeger, e.lagerort].filter(Boolean).join(', ')}</span>}
+                </td>
+                <td className="blk-leise">{e.wert === null ? '' : kpText(e.wert * e.menge)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : (
+        <div className="blk-leise">Das Gruppeninventar ist leer.</div>
+      )}
+      {d.inventar.length > zeigen.length && <div className="blk-leise">+ {d.inventar.length - zeigen.length} weitere</div>}
+      {d.inventar.length > 0 && (
+        <div className="blk-leise">
+          Summe: {s.stueck} Stück · {gewichtText(s.gewicht)} · ≈ {kpText(s.wert)}
+        </div>
+      )}
+      {d.verlauf.length > 0 && (
+        <div className="blk-leise">
+          Zuletzt:{' '}
+          {d.verlauf
+            .slice(-3)
+            .reverse()
+            .map((v) => `${v.text}${v.betrag ? ` (${v.vorzeichen === -1 ? '−' : '+'}${muenzText(v.betrag)})` : ''} – ${v.wer}`)
+            .join(' · ')}
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ----------------------------------------------------------------
 
 const VORSCHAUEN: Record<Dokument['art'], (p: VorschauProps) => ReactNode | null> = {
@@ -676,6 +728,7 @@ const VORSCHAUEN: Record<Dokument['art'], (p: VorschauProps) => ReactNode | null
   charakterbogen5e: CharakterbogenVorschau,
   wertblock5e: WertblockVorschau,
   zufallstabelle: ZufallstabellenVorschau,
+  gruppenkasse: GruppenkassenVorschau,
 };
 
 /** Grafische Werkzeuge bekommen eine feste Höhe, Text-Werkzeuge wachsen mit dem Inhalt. */

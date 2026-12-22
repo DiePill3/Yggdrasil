@@ -7,6 +7,7 @@ import type { Vorlage } from './vorlagen';
 import type { EigenerTyp } from './eigeneTypen';
 import { TAB_ID } from './live';
 import type { VerlaufArt, VersionInfo } from './versionen';
+import type { GruppeAktion, GruppeStand } from './gruppe.mjs';
 
 function call<T>(method: string, url: string, body?: unknown): Promise<T> {
   return mitAnmeldung<T>(() =>
@@ -162,6 +163,9 @@ export const api = {
     call<{ dok: string | null; titel?: string; ziele: ZielKandidat[] }>('GET', `${w(welt)}/wurfkarten/ziele${dok ? '?dok=' + encodeURIComponent(dok) : ''}`),
   wurfkartenEinstellung: (welt: string) => call<{ spielerGegner: boolean }>('GET', `${w(welt)}/wurfkarten/einstellung`),
   wurfkartenEinstellen: (welt: string, e: { spielerGegner: boolean }) => call<{ spielerGegner: boolean }>('PUT', `${w(welt)}/wurfkarten/einstellung`, e),
+  // Gruppenkasse (P16): Stand lesen und Aktionen; der Server prüft die Rechte und schreibt Kasse, Bögen und Karten
+  gruppe: (welt: string, dok?: string) => call<GruppeStand>('GET', `${w(welt)}/gruppe${dok ? '?dok=' + encodeURIComponent(dok) : ''}`),
+  gruppeAktion: (welt: string, aktion: GruppeAktion & { dok?: string }) => call<GruppeStand>('POST', `${w(welt)}/gruppe`, aktion),
   // Musik (P9): Spieler lesen nur den Stand und den laufenden Titel; Hochladen und Steuern nur die Spielleitung
   musik: (welt: string) => call<MusikStand>('GET', `${w(welt)}/musik`),
   musikListen: (welt: string, listen: MusikListe[]) => call<MusikStand>('PUT', `${w(welt)}/musik`, { listen }),

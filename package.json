@@ -23,7 +23,8 @@
     "pruefen:zufall": "node scripts/zufall-pruefen.mjs",
     "pruefen:ton": "node scripts/ton-pruefen.mjs",
     "pruefen:wurfkarten": "node scripts/wurfkarten-pruefen.mjs",
-    "pruefen:zielen": "node scripts/zielen-pruefen.mjs"
+    "pruefen:zielen": "node scripts/zielen-pruefen.mjs",
+    "pruefen:gruppe": "node scripts/gruppe-pruefen.mjs"
   },
   "dependencies": {
     "dompurify": "^3.5.1",

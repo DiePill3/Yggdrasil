@@ -19,7 +19,8 @@ const DATEN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src
 const EINSTELLUNG = '.bibliothek.json';
 
 let katalog = null; // Map id -> Eintrag
-async function gegenstaende() {
+/** Katalog aller Standard-Gegenstände (Map id → Eintrag), auch für die Gruppenkasse (P16) */
+export async function gegenstaende() {
   if (katalog) return katalog;
   const map = new Map();
   for (const datei of (await fs.readdir(DATEN)).filter((d) => d.endsWith('.json')).sort()) {
@@ -70,7 +71,7 @@ export function besitzerName(welt, charakter) {
  * Legt die Karte an oder erhöht bei gleichem Gegenstand und Besitzer die Anzahl.
  * `wunsch` = { id, variante?, basis?, anzahl?, besitzer? }; `besitzer` ist hier schon geprüft.
  */
-async function anlegen(req, world, welt, wunsch, besitzer) {
+export async function gegenstandAnlegen(req, world, welt, wunsch, besitzer) {
   const katalog = await gegenstaende();
   const eintrag = katalog.get(String(wunsch?.id ?? ''));
   if (!eintrag) throw new HttpError(404, 'Diesen Gegenstand gibt es in der Bibliothek nicht');
@@ -118,7 +119,7 @@ export async function bibliothekRoute(req, res, world, { send, readBody, spieler
     besitzer = besitzerName(welt, s.charakter);
     if (!besitzer) throw new HttpError(400, `${s.name} ist noch kein Charakter oder Bogen zugeordnet`);
   }
-  return send(res, 201, await anlegen(req, world, welt, wunsch, besitzer));
+  return send(res, 201, await gegenstandAnlegen(req, world, welt, wunsch, besitzer));
 }
 
 /** Spieler: Gegenstand für die eigene Figur. Ein abweichender Besitzer wird abgelehnt. */
@@ -134,5 +135,5 @@ export async function spielerBibliothek(req, res, world, spieler, { send, readBo
   const eintrag = (await gegenstaende()).get(String(wunsch?.id ?? ''));
   if (eintrag && (await bibEinstellung(world)).nurGewoehnlich && !istGewoehnlich(eintrag, String(wunsch.variante ?? '')))
     throw new HttpError(403, 'Die Spielleitung erlaubt Spielern nur gewöhnliche Gegenstände');
-  return send(res, 201, await anlegen(req, world, welt, wunsch, besitzer));
+  return send(res, 201, await gegenstandAnlegen(req, world, welt, wunsch, besitzer));
 }

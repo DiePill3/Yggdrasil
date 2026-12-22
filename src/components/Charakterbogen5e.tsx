@@ -61,6 +61,15 @@ export default function Charakterbogen5e(p: Props) {
     tpAussen.current = neu;
     setB((x) => (x.tpAktuell === n.tpAktuell && x.tpTemp === n.tpTemp ? x : { ...x, tpAktuell: n.tpAktuell, tpTemp: n.tpTemp }));
   }, [p.dokument.daten]);
+  // Ebenso Münzen aus der Gruppenkasse (P16: einzahlen, auszahlen, aufteilen)
+  const muenzenAussen = useRef(JSON.stringify(b.muenzen));
+  useEffect(() => {
+    const n = charakterbogen(p.dokument.daten).muenzen;
+    const neu = JSON.stringify(n);
+    if (neu === muenzenAussen.current) return;
+    muenzenAussen.current = neu;
+    setB((x) => (JSON.stringify(x.muenzen) === neu ? x : { ...x, muenzen: n }));
+  }, [p.dokument.daten]);
 
   const set = <K extends keyof Charakterbogen>(k: K, v: Charakterbogen[K]) => setB((x) => ({ ...x, [k]: v }));
   const setAttr = (a: Attr, v: number) => setB((x) => ({ ...x, attribute: { ...x.attribute, [a]: v } }));

@@ -42,6 +42,7 @@ import { tonRoute } from './ton.mjs';
 import { versionenRoute } from './versionen.mjs';
 import { zufallRoute } from './zufall.mjs';
 import { wurfkartenRoute } from './wurfkarten.mjs';
+import { gruppeRoute, gruppeVorSpeichern } from './gruppe.mjs';
 import { fuerSpielerVerborgen } from '../src/sichtbarkeit.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -120,6 +121,7 @@ async function handleApi(req, res, url) {
   if (resource !== 'welten') throw new HttpError(404, 'Unbekannter Pfad');
   if (world && sub === 'ereignisse') return ereignisseRoute(req, res, world, wer, () => sitzung(req)); // Live-Abgleich (P1)
   if (world && sub === 'ton') return tonRoute(req, res, world, wer, { send, readBody }); // Ton teilen (P14), prüft die Rolle selbst
+  if (world && sub === 'gruppe') return gruppeRoute(req, res, world, wer, { send, readBody }, url); // Gruppenkasse (P16), prüft die Rechte selbst
   if (wer.rolle === 'spieler') return spielerAnfrage(req, res, { world, sub, datei }, wer, { send, sendeMedium, readBody });
 
   if (!world) {
@@ -152,7 +154,8 @@ async function handleApi(req, res, url) {
     if (req.method === 'PUT') {
       const { dokument } = await readBody(req);
       // Gefechtskarte (N10): inzwischen von Spielern gezogene Figuren und erkundete Felder nicht überschreiben
-      const gespeichert = await saveDokument(world, await gefechtVorSpeichern(world, dokument || {}));
+      // Gruppenkasse (P16): Inhalt ändert nur …/gruppe
+      const gespeichert = await saveDokument(world, await gruppeVorSpeichern(world, await gefechtVorSpeichern(world, dokument || {})));
       await spielerUmziehen(world, dokument?.id, gespeichert.id);
       await aenderungMelden(req, world, { art: 'dokument', alt: dokument?.id, neu: gespeichert.id, verborgen: gespeichert.verborgen === true, typ: gespeichert.art });
       return send(res, 200, gespeichert);

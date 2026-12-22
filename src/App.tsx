@@ -57,6 +57,8 @@ const Kartenmaler = lazy(() => import('./components/Kartenmaler'));
 const Gefechtskarte = lazy(() => import('./components/Gefechtskarte'));
 const Wuerfel = lazy(() => import('./components/Wuerfel'));
 const Zufallstabelle = lazy(() => import('./components/Zufallstabelle'));
+const Gruppenkasse = lazy(() => import('./components/Gruppenkasse'));
+const GruppeKnopf = lazy(() => import('./components/GruppeKnopf'));
 const Musik = lazy(() => import('./components/Musik'));
 const Sitzungsuebersicht = lazy(() => import('./components/Sitzungsuebersicht'));
 const Verlauf = lazy(() => import('./components/Verlauf'));
@@ -399,6 +401,7 @@ export default function App() {
     if (art === 'charakterbogen5e' || art === 'wertblock5e') void dok5eAnlegen(art, neueKarte?.ordner ?? '');
     if (art === 'kartenmaler') void kartenmalerAnlegen(neueKarte?.ordner ?? '');
     if (art === 'gefechtskarte') void gefechtskarteAnlegen(neueKarte?.ordner ?? '');
+    if (art === 'gruppenkasse') void gruppenkasseAnlegen();
     setNeueKarte(null);
   };
 
@@ -440,6 +443,17 @@ export default function App() {
       const d = await api.dokumentSpeichern(welt, { art: 'gefechtskarte', titel: 'Neue Gefechtskarte', ordner, daten: {} });
       await ladeWelt(welt);
       setAnsicht({ art: 'dok', id: d.id, schluessel: d.id });
+    } catch (e) {
+      melde(e);
+    }
+  };
+
+  /** Gruppenkasse (P16): legt der Server an (Inhalt ändert nur …/gruppe) */
+  const gruppenkasseAnlegen = async () => {
+    try {
+      const s = await api.gruppeAktion(welt, { op: 'anlegen', titel: daten.dokumente.some((d) => d.art === 'gruppenkasse') ? 'Weitere Gruppenkasse' : 'Gruppenkasse' });
+      await ladeWelt(welt);
+      if (s.dok) setAnsicht({ art: 'dok', id: s.dok.id, schluessel: s.dok.id });
     } catch (e) {
       melde(e);
     }
@@ -1034,6 +1048,17 @@ export default function App() {
             onLoeschen={() => loeschen([{ art: 'dok', id: dok.id }])}
           />
         )}
+        {a.art === 'dok' && dok?.art === 'gruppenkasse' && (
+          <div className="werkzeug">
+            <Gruppenkasse
+              key={a.schluessel}
+              welt={welt}
+              dokId={dok.id}
+              onKarteOeffnen={(name) => oeffneName(name)}
+              onLoeschen={() => loeschen([{ art: 'dok', id: dok.id }])}
+            />
+          </div>
+        )}
         {a.art === 'dok' && dok?.art === 'charakterbogen5e' && (
           <Charakterbogen5e
             key={a.schluessel}
@@ -1316,6 +1341,7 @@ export default function App() {
         <Suspense fallback={null}>
           <Wuerfel welt={welt} dm />
           <Musik key={welt} welt={welt} steuern />
+          <GruppeKnopf key={'gk' + welt} welt={welt} onKarteOeffnen={(name) => oeffneName(name)} />
         </Suspense>
       )}
       {rueckgaengig && (
