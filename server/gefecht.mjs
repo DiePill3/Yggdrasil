@@ -11,6 +11,13 @@
 import { HttpError, loadWorld, saveDokument, tischLesen } from './store.mjs';
 import { HALTUNGEN, MAX_ERSCHOEPFUNG, HOEHE_GRENZE, ZUSTAND_IDS, dingIds, markeAendern, markenMischen } from '../src/marken.mjs';
 import { flaechenMischen, spielerFlaecheAnwenden } from '../src/flaechen.mjs';
+import { erreichbar, mauernMischen, sperrStrecken, spielerTuerAnwenden } from '../src/mauern.ts';
+import { WandIndex } from '../src/sicht.ts';
+import { hexSchluessel, imRaster, kartenLayout, pixelZuHex } from '../src/hex.ts';
+import { stempelArt } from '../src/stempel.ts';
+import { ohneNurDm } from '../src/sichtbarkeit.mjs';
+
+const LAYOUT = kartenLayout(30); // wie src/gefechtskarte.ts (HEX_GROESSE)
 
 const FELD = /^-?\d{1,4},-?\d{1,4}$/;
 const MAX_ERKUNDET = 20000;
@@ -38,7 +45,8 @@ export function gefechtMischen(alt, neu) {
   const gleicherStand = (Number(alt.erkundetStand) || 0) === (Number(neu.erkundetStand) || 0);
   return { ...neu, figuren, ...(gleicherStand ? { erkundet: vereinigen(alt.erkundet, neu.erkundet) } : {}), ...kampfMischen(alt.kampf, neu.kampf),
     ...(istObjekt(alt.marken) || istObjekt(neu.marken) ? { marken: markenMischen(alt.marken, neu.marken, dingIds(neu)) } : {}),
-    ...(Array.isArray(alt.flaechen) || Array.isArray(neu.flaechen) ? flaechenMischen(alt, neu) : {}) };
+    ...(Array.isArray(alt.flaechen) || Array.isArray(neu.flaechen) ? flaechenMischen(alt, neu) : {}),
+    ...(Array.isArray(neu.mauern) ? { mauern: mauernMischen(alt.mauern, neu.mauern) } : {}) };
 }
 
 /** Kampfleiste: je Teilnehmer, den es in beiden Ständen gibt, gewinnen Initiative/TP mit dem neueren `t`. */
@@ -146,6 +154,43 @@ export async function spielerFlaeche(world, spieler, eingabe) {
   return { ok: true };
 }
 
+/**
+ * Spieler öffnet/schließt eine Tür (P22): { dok, id, zustand: 'offen' | 'zu' }. Nur angrenzend mit eigener Figur, nie verschlossene
+ * und keine „nur DM“-Türen; Regeln in `spielerTuerAnwenden` (src/mauern.ts).
+ */
+export async function spielerTuer(world, spieler, eingabe) {
+  const t = await tischLesen(world);
+  if (!eingabe || typeof eingabe.dok !== 'string' || eingabe.dok !== t.gezeigt) throw new HttpError(403, 'Diese Karte liegt nicht auf dem Spieltisch');
+  const dok = (await loadWorld(world)).dokumente.find((d) => d.id === eingabe.dok);
+  if (!dok || dok.verborgen || dok.art !== 'gefechtskarte' || !istObjekt(dok.daten)) throw new HttpError(404, 'Gefechtskarte nicht gefunden');
+  const e = spielerTuerAnwenden(dok.daten, spieler.id, eingabe, Date.now());
+  if ('fehler' in e) throw new HttpError(e.status, e.fehler);
+  await saveDokument(world, { ...dok, daten: { ...dok.daten, mauern: e.mauern } });
+  return { ok: true };
+}
+
+/** Was Spieler von den Sperren wissen: ohne „nur DM“ (auch bei Karten ohne Ebenen) */
+export function fuerSpielerSperren(daten) {
+  const d = ohneNurDm(daten);
+  return { ...d, mauern: (Array.isArray(d.mauern) ? d.mauern : []).filter((m) => m?.nurDm !== true) };
+}
+
+/**
+ * Darf eine Figur von (x0, y0) nach (x, y)? (P22) Ziel muss über Nachbarfelder ohne Sperrsegment erreichbar sein –
+ * mit dem, was Spieler von der Karte wissen (ohne „nur DM“). Ziele außerhalb des Rasters prüft nur die gerade Linie.
+ */
+export function zugErlaubt(daten, von, nach) {
+  const sicht = fuerSpielerSperren(daten);
+  const idx = new WandIndex(sperrStrecken(sicht, stempelArt).bewegung);
+  if (!idx.waende.length) return true;
+  const raster = { breite: Number(daten.breite) || 24, hoehe: Number(daten.hoehe) || 16 };
+  const a = pixelZuHex(von, LAYOUT);
+  const b = pixelZuHex(nach, LAYOUT);
+  if (hexSchluessel(a) === hexSchluessel(b)) return true;
+  if (!imRaster(a, raster.breite, raster.hoehe) || !imRaster(b, raster.breite, raster.hoehe)) return idx.frei(von, nach);
+  return erreichbar(a, idx, LAYOUT, raster).has(hexSchluessel(b));
+}
+
 /** Beim Speichern durch die Spielleitung (PUT dokumente): Stand auf dem Server einbeziehen. */
 export async function gefechtVorSpeichern(world, dokument) {
   if (dokument?.art !== 'gefechtskarte' || !dokument.id) return dokument;
@@ -170,6 +215,7 @@ export async function spielerZug(world, spieler, eingabe) {
     if (!f) throw new HttpError(404, 'Figur nicht gefunden');
     if (f.spieler !== spieler.id) throw new HttpError(403, 'Du darfst nur deine eigene Figur ziehen');
     if (!Number.isFinite(x) || !Number.isFinite(y)) throw new HttpError(400, 'Ungültige Position');
+    if (Number.isFinite(f.x) && Number.isFinite(f.y) && !zugErlaubt(daten, { x: f.x, y: f.y }, { x, y })) throw new HttpError(409, 'Eine Mauer versperrt den Weg');
     const runden = (v) => Math.round(Math.min(1e5, Math.max(-1e5, v)) * 10) / 10;
     daten.figuren = figuren.map((g) => (g === f ? { ...g, x: runden(x), y: runden(y), t: Date.now() } : g));
   }

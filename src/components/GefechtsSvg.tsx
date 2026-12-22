@@ -1,5 +1,5 @@
 // Gefechtskarte (N7) als reines SVG – gemeinsam für Editor, PNG-Export und Vorschau (Wiki, Export, Spieltisch).
-// Dazu Figuren, Lichtquellen und Nebel der Sicht (N10).
+// Dazu Figuren, Lichtquellen und Nebel der Sicht (N10) sowie frei gezeichnete Mauern (P22).
 import { useId, useMemo } from 'react';
 import { hexPfad, hexSchluessel, rasterFelder } from '../hex';
 import { EIGEN, FELD_PX, LAYOUT, grundGroesse, kartenPixel, zeichenFolge } from '../gefechtskarte';
@@ -8,6 +8,7 @@ import { TINTE, stempelArt } from '../stempel';
 import { lichtArt } from '../sicht';
 import type { Helligkeit } from '../sicht';
 import { MarkenEbene } from './FigurMarken';
+import { MauernSvg } from './GefechtsMauern';
 
 /** Umrisse aller Felder einer Karte als ein Pfad */
 export function rasterPfad(breite: number, hoehe: number): string {
@@ -90,6 +91,7 @@ export function GefechtsSvgInhalt({ d, bildUrl, pfad, nebel }: { d: GefechtsDate
         .map((s) => (
           <StempelSvg key={s.id} s={s} eigene={d.eigene} bildUrl={bildUrl} />
         ))}
+      <MauernSvg mauern={d.mauern} dm={!nebel} />
       {!verdeckt && d.figuren.map((f) => <FigurSvg key={f.id} f={f} bildUrl={bildUrl} />)}
       {!verdeckt && <MarkenEbene d={d} figuren={d.figuren} stempel={zeichenFolge(d)} />}
       {verdeckt && <NebelSvg breite={d.breite} hoehe={d.hoehe} sicht={KEINE_SICHT} erkundet={erkundet} />}

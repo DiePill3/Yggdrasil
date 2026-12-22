@@ -120,14 +120,102 @@ export function schneidet(p: Punkt, q: Punkt, w: Strecke): boolean {
   return t > 1e-9 && t < 1 - 1e-9 && u >= -1e-9 && u <= 1 + 1e-9;
 }
 
-export const freieSicht = (p: Punkt, q: Punkt, waende: Strecke[]) => !waende.some((w) => schneidet(p, q, w));
-
-/** Mitte frei sichtbar – oder wenigstens ein Punkt auf halbem Weg zu einer Ecke (um Ecken lugen, durch Türspalte) */
-function feldSichtbar(p: Punkt, h: Hex, k: SichtKarte): boolean {
-  const m = hexZuPixel(h, k.layout);
-  if (freieSicht(p, m, k.waende)) return true;
-  return ecken(h, k.layout).some((e) => freieSicht(p, { x: (m.x + e.x) / 2, y: (m.y + e.y) / 2 }, k.waende));
+/**
+ * Räumliches Raster über den Wänden (P22): Ein Strahl prüft nur die Wände in den Rasterzellen, durch die er läuft
+ * (Zellen nach Amanatides/Woo abgelaufen). So bleiben auch ~500 frei gezeichnete Segmente flüssig.
+ */
+export class WandIndex {
+  readonly waende: Strecke[];
+  private zelle: number;
+  private zellen = new Map<number, number[]>();
+  private marke: Uint32Array;
+  private runde = 0;
+  constructor(waende: Strecke[], zelle = 64) {
+    this.waende = waende;
+    this.zelle = zelle;
+    this.marke = new Uint32Array(waende.length);
+    if (waende.length <= 12) return; // wenige Wände: einfach alle prüfen
+    waende.forEach((w, i) => {
+      const x0 = Math.floor(Math.min(w.a.x, w.b.x) / zelle);
+      const x1 = Math.floor(Math.max(w.a.x, w.b.x) / zelle);
+      const y0 = Math.floor(Math.min(w.a.y, w.b.y) / zelle);
+      const y1 = Math.floor(Math.max(w.a.y, w.b.y) / zelle);
+      for (let x = x0; x <= x1; x++)
+        for (let y = y0; y <= y1; y++) {
+          const s = WandIndex.schluessel(x, y);
+          const l = this.zellen.get(s);
+          if (l) l.push(i);
+          else this.zellen.set(s, [i]);
+        }
+    });
+  }
+  private static schluessel = (x: number, y: number) => (x + 32768) * 65536 + (y + 32768);
+  /** Kreuzt die Strecke p → q keine der Wände? */
+  frei(p: Punkt, q: Punkt): boolean {
+    if (this.waende.length <= 12) return !this.waende.some((w) => schneidet(p, q, w));
+    if (++this.runde >= 0xffffffff) {
+      this.marke.fill(0);
+      this.runde = 1;
+    }
+    const z = this.zelle;
+    let x = Math.floor(p.x / z);
+    let y = Math.floor(p.y / z);
+    const xe = Math.floor(q.x / z);
+    const ye = Math.floor(q.y / z);
+    const dx = q.x - p.x;
+    const dy = q.y - p.y;
+    const sx = dx > 0 ? 1 : -1;
+    const sy = dy > 0 ? 1 : -1;
+    const tdx = dx !== 0 ? Math.abs(z / dx) : Infinity;
+    const tdy = dy !== 0 ? Math.abs(z / dy) : Infinity;
+    let tx = dx !== 0 ? ((dx > 0 ? (x + 1) * z - p.x : p.x - x * z) / Math.abs(dx)) : Infinity;
+    let ty = dy !== 0 ? ((dy > 0 ? (y + 1) * z - p.y : p.y - y * z) / Math.abs(dy)) : Infinity;
+    for (let n = 0; n < 100000; n++) {
+      // Nachbarzellen mitprüfen, wenn der Strahl genau auf einer Zellgrenze läuft, deckt die Zellenliste über die Hülle ab
+      const l = this.zellen.get(WandIndex.schluessel(x, y));
+      if (l)
+        for (const i of l) {
+          if (this.marke[i] === this.runde) continue;
+          this.marke[i] = this.runde;
+          if (schneidet(p, q, this.waende[i])) return false;
+        }
+      if (x === xe && y === ye) break;
+      if (tx < ty) {
+        tx += tdx;
+        x += sx;
+      } else {
+        ty += tdy;
+        y += sy;
+      }
+      if (Math.min(tx, ty) > 1 + 1e-9 && !(x === xe && y === ye)) {
+        // über das Ziel hinaus (Rundung): Zielzelle noch prüfen
+        x = xe;
+        y = ye;
+      }
+    }
+    return true;
+  }
 }
+
+const INDEX_CACHE = new WeakMap<Strecke[], WandIndex>();
+/** Index zu einer Wandliste (je Liste nur einmal gebaut) */
+export function wandIndex(waende: Strecke[] | WandIndex): WandIndex {
+  if (waende instanceof WandIndex) return waende;
+  let i = INDEX_CACHE.get(waende);
+  if (!i) INDEX_CACHE.set(waende, (i = new WandIndex(waende)));
+  return i;
+}
+
+export const freieSicht = (p: Punkt, q: Punkt, waende: Strecke[] | WandIndex) => wandIndex(waende).frei(p, q);
+
+/** Sichtlinie zu einem Feld: Mitte frei – oder wenigstens ein Punkt auf halbem Weg zu einer Ecke (um Ecken lugen, durch Türspalte) */
+export function feldFrei(p: Punkt, h: Hex, l: HexLayout, waende: Strecke[] | WandIndex): boolean {
+  const idx = wandIndex(waende);
+  const m = hexZuPixel(h, l);
+  if (idx.frei(p, m)) return true;
+  return ecken(h, l).some((e) => idx.frei(p, { x: (m.x + e.x) / 2, y: (m.y + e.y) / 2 }));
+}
+const feldSichtbar = (p: Punkt, h: Hex, k: SichtKarte) => feldFrei(p, h, k.layout, k.waende);
 
 // ---------- Licht ----------
 
@@ -137,6 +225,7 @@ const GRUND: Record<Grundlicht, Helligkeit> = { hell: 2, daemmrig: 1, dunkel: 0 
 export function beleuchtung(k: SichtKarte): Map<string, Helligkeit> {
   const aus = new Map<string, Helligkeit>();
   const grund = GRUND[k.grundlicht] ?? 0;
+  const idx = wandIndex(k.waende);
   const quellen = k.lichter
     .filter((l) => l.hell > 0 || l.daemmrig > 0)
     .map((l) => ({ p: { x: l.x, y: l.y }, feld: pixelZuHex(l, k.layout), hell: l.hell, weit: Math.max(l.hell, l.daemmrig) }));
@@ -147,7 +236,7 @@ export function beleuchtung(k: SichtKarte): Map<string, Helligkeit> {
       for (const q of quellen) {
         const d = abstandFt(q.feld, h);
         const stufe: Helligkeit = d <= q.hell ? 2 : d <= q.weit ? 1 : 0;
-        if (stufe <= wert || !freieSicht(q.p, m, k.waende)) continue;
+        if (stufe <= wert || !freieSicht(q.p, m, idx)) continue;
         wert = stufe;
         if (wert === 2) break;
       }

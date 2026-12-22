@@ -142,6 +142,8 @@ export const api = {
   // Zauberflächen (P4): Spieler setzen/ändern eigene Flächen oder entfernen sie (Server prüft)
   flaecheAktion: (welt: string, aktion: { dok: string; flaeche: Flaeche } | { dok: string; loeschen: string }) =>
     call<{ ok: true }>('PUT', `${w(welt)}/flaechen`, aktion),
+  // Mauern (P22): Spieler öffnet/schließt eine Tür neben der eigenen Figur
+  tuerAktion: (welt: string, aktion: { dok: string; id: string; zustand: 'offen' | 'zu' }) => call<{ ok: true }>('PUT', `${w(welt)}/tuer`, aktion),
   // Lineal (P4): laufende Messung live zeigen (punkte = null: beendet); Spielleitung und Spieler
   messung: (welt: string, m: { dok: string; punkte: [number, number][] | null; figur?: string }) => call<{ ok: true }>('PUT', `${w(welt)}/messung`, m),
   // Zeigen und Herholen (P5): Ping an einer Stelle bzw. (nur Spielleitung) alle Spieleransichten herholen; nur live

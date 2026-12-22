@@ -13,8 +13,8 @@
 //     (n − 1) · 2,5 + 2,5 ft Abstand), zu den getroffenen Feldern der Fläche gehört (P4-Regel, src/messen.ts).
 //     Kegel, Linie und „Selbst“-Würfel gehen vom Wirker aus und treffen ihn nicht; Ausstrahlungen umgeben ihn.
 //   – Punkt einer Fläche (Kugel, Würfel, Zylinder): Abstand vom Wirker höchstens die Reichweite des Zaubers.
-import { FT_PRO_FELD, abstand, hexZuPixel, hexSchluessel, pixelZuHex, pxProFt, umkreis } from './hex.ts';
-import type { HexLayout, Punkt } from './hex.ts';
+import { FT_PRO_FELD, abstand, hexAusSchluessel, hexZuPixel, hexSchluessel, pixelZuHex, pxProFt, umkreis } from './hex.ts';
+import type { Hex, HexLayout, Punkt } from './hex.ts';
 import { getroffeneFelder } from './messen.ts';
 import type { FlaechenMass } from './messen.ts';
 import type { FlaechenForm } from './flaechen.mjs';
@@ -277,13 +277,33 @@ export function koerperFelder(d: ZielDing, l: HexLayout): string[] {
 }
 
 /** Getroffene Figuren einer Fläche (IDs in der Reihenfolge von `dinge`); `ohne` = Wirker bei Kegel/Linie/Würfel */
-export function flaechenZiele(mass: FlaechenMass, ursprung: Punkt, dinge: ZielDing[], l: HexLayout, raster?: { breite: number; hoehe: number }, ohne?: string): string[] {
-  const felder = new Set(getroffeneFelder(mass, ursprung, l, raster).map(hexSchluessel));
+export function flaechenZiele(
+  mass: FlaechenMass,
+  ursprung: Punkt,
+  dinge: ZielDing[],
+  l: HexLayout,
+  raster?: { breite: number; hoehe: number },
+  ohne?: string,
+  frei?: (von: Punkt, h: Hex) => boolean,
+): string[] {
+  const felder = new Set(getroffeneFelder(mass, ursprung, l, raster, frei).map(hexSchluessel));
   return dinge.filter((d) => d.id !== ohne && koerperFelder(d, l).some((k) => felder.has(k))).map((d) => d.id);
 }
 
 /** Schließt die Fläche den Wirker aus? (Kegel, Linie und Würfel vom Wirker aus, Ausstrahlung „um“ ihn) */
 export const ohneWirker = (f: ZielFlaeche) => f.ursprung !== 'punkt';
+
+/** Sichtprüfung (P22): `frei(von, feld)` = Sichtlinie; `flaechen` = Mauern schirmen auch Flächen ab */
+export interface ZielSicht {
+  frei: (von: Punkt, h: Hex) => boolean;
+  flaechen?: boolean;
+}
+
+/** Sieht der Wirker das Ziel? Mindestens ein Feld seines Körpers mit Sichtlinie von der Mitte des Wirkers (volle Deckung sperrt) */
+export function zielSichtbar(wirker: ZielDing, ziel: ZielDing, l: HexLayout, sicht?: ZielSicht): boolean {
+  if (!sicht || wirker.id === ziel.id) return true;
+  return koerperFelder(ziel, l).some((k) => sicht.frei(wirker, hexAusSchluessel(k)));
+}
 
 /** Feldmitte zu einem Bildpunkt */
 export const feldMitte = (p: Punkt, l: HexLayout): Punkt => hexZuPixel(pixelZuHex(p, l), l);
@@ -309,13 +329,14 @@ export function zieleNachpruefen(
   angabe: ZielAngabe,
   l: HexLayout,
   raster?: { breite: number; hoehe: number },
+  sicht?: ZielSicht,
 ): { ziele: string[]; abgelehnt: string[] } {
   const wirker = dinge.find((d) => d.id === angabe.wirker);
   if (!wirker) return { ziele, abgelehnt: [] };
   const ok = new Set<string>();
   if (plan.art === 'selbst') ok.add(wirker.id);
   else if (plan.art === 'einzel') {
-    for (const d of dinge) if (reichweitePruefen(plan, zielAbstand(wirker, d, l)).ok) ok.add(d.id);
+    for (const d of dinge) if (reichweitePruefen(plan, zielAbstand(wirker, d, l)).ok && zielSichtbar(wirker, d, l, sicht)) ok.add(d.id);
   } else if (plan.flaeche) {
     const f = plan.flaeche;
     const a = angabe.flaeche;
@@ -324,7 +345,7 @@ export function zieleNachpruefen(
       const imBereich = f.ursprung !== 'punkt' || plan.reichweite === null || punktAbstand(wirker, punkt, l) <= plan.reichweite;
       if (imBereich) {
         const { mass, ursprung } = planFlaeche(f, wirker, punkt, a.winkel, l);
-        for (const id of flaechenZiele(mass, ursprung, dinge, l, raster, ohneWirker(f) ? wirker.id : undefined)) ok.add(id);
+        for (const id of flaechenZiele(mass, ursprung, dinge, l, raster, ohneWirker(f) ? wirker.id : undefined, sicht?.flaechen ? sicht.frei : undefined)) ok.add(id);
       }
     } else {
       const weit = (f.ursprung === 'punkt' ? (plan.reichweite ?? Infinity) : 0) + f.groesse * (f.form === 'kugel' ? 2 : 1.5);

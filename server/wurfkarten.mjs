@@ -35,6 +35,10 @@ import {
 } from '../src/wurfkarte.mjs';
 import { angriffPlan, kartenDinge, zauberPlan, zieleNachpruefen } from '../src/zielen.ts';
 import { kartenLayout } from '../src/hex.ts';
+import { sichtlinie, sperrStrecken } from '../src/mauern.ts';
+import { fuerSpielerSperren } from './gefecht.mjs';
+import { WandIndex } from '../src/sicht.ts';
+import { stempelArt } from '../src/stempel.ts';
 
 const zufall = () => crypto.randomInt(0, 2 ** 32) / 2 ** 32;
 const istObjekt = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -199,7 +203,10 @@ export function spielerZielePruefen({ daten, plan, spielerId, bogenId, ziele, wi
   if (!eigen) return ziele;
   const raster = Number.isFinite(daten?.breite) && Number.isFinite(daten?.hoehe) ? { breite: daten.breite, hoehe: daten.hoehe } : undefined;
   const angabe = { wirker: eigen.id, ...(istObjekt(flaeche) ? { flaeche: { x: Number(flaeche.x), y: Number(flaeche.y), winkel: Number(flaeche.winkel) || 0 } } : {}) };
-  return zieleNachpruefen(plan, kartenDinge(daten), ziele, angabe, LAYOUT, raster).ziele;
+  // Mauern (P22): Ziele hinter voller Deckung fallen weg, Flächen nur mit Sichtlinie, wenn die Karte das so einstellt
+  const idx = new WandIndex(sperrStrecken(fuerSpielerSperren(daten), stempelArt).sicht);
+  const sicht = idx.waende.length ? { frei: (von, h) => sichtlinie(von, h, LAYOUT, idx), flaechen: daten?.mauernFlaechen === true } : undefined;
+  return zieleNachpruefen(plan, kartenDinge(daten), ziele, angabe, LAYOUT, raster, sicht).ziele;
 }
 
 const leer = () => {

@@ -60,13 +60,20 @@ export function reichweite(f: FlaechenMass): number {
  * Getroffene Felder einer Fläche mit Ursprung `ursprung` (Bildpunkte). Mit `raster` nur Felder auf der Karte.
  * Reihenfolge: wie `umkreis` (spaltenweise), ohne Doppelte.
  */
-export function getroffeneFelder(f: FlaechenMass, ursprung: Punkt, l: HexLayout, raster?: { breite: number; hoehe: number }): Hex[] {
+export function getroffeneFelder(
+  f: FlaechenMass,
+  ursprung: Punkt,
+  l: HexLayout,
+  raster?: { breite: number; hoehe: number },
+  /** Mauern schirmen ab (P22): nur Felder mit Sichtlinie vom Ursprung */
+  frei?: (von: Punkt, h: Hex) => boolean,
+): Hex[] {
   const k = pxProFt(l);
   const n = Math.ceil(reichweite(f) / FT_PRO_FELD) + 2;
   return umkreis(pixelZuHex(ursprung, l), n).filter((h) => {
     if (raster && !imRaster(h, raster.breite, raster.hoehe)) return false;
     const m = hexZuPixel(h, l);
-    return imBereich(f, (m.x - ursprung.x) / k, (m.y - ursprung.y) / k);
+    return imBereich(f, (m.x - ursprung.x) / k, (m.y - ursprung.y) / k) && (!frei || frei(ursprung, h));
   });
 }
 

@@ -7,7 +7,7 @@ import { HttpError, worldDir, exists, loadWorld, listTypes, mediumInfo, tischLes
 import { wuerfeRoute } from './wuerfe.mjs';
 import { zufallRoute } from './zufall.mjs';
 import { wurfkartenRoute } from './wurfkarten.mjs';
-import { spielerFlaeche, spielerKampf, spielerMarken, spielerZug } from './gefecht.mjs';
+import { spielerFlaeche, spielerKampf, spielerMarken, spielerTuer, spielerZug } from './gefecht.mjs';
 import { spielerBibliothek } from './bibliothek.mjs';
 import { spielerMusik } from './musik.mjs';
 import { namensIndex, sichtbareWelt } from '../src/sichtbarkeit.mjs';
@@ -240,6 +240,14 @@ export async function spielerAnfrage(req, res, { world, sub, datei }, sitzung, {
     // Zauberflächen (P4): eigene Flächen setzen, ändern, entfernen
     const eingabe = await readBody(req);
     const ergebnis = await spielerFlaeche(world, sitzung.spieler, eingabe);
+    zwischen.delete(world);
+    figurMelden(req, world, eingabe.dok);
+    return send(res, 200, ergebnis);
+  }
+  if (req.method === 'PUT' && sub === 'tuer') {
+    // Mauern (P22): Tür neben der eigenen Figur öffnen oder schließen
+    const eingabe = await readBody(req);
+    const ergebnis = await spielerTuer(world, sitzung.spieler, eingabe);
     zwischen.delete(world);
     figurMelden(req, world, eingabe.dok);
     return send(res, 200, ergebnis);

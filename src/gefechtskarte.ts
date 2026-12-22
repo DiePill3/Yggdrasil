@@ -1,11 +1,11 @@
 // Datenmodell der Gefechtskarte (N7): Hexfeld-Raster (ein Feld = 5 ft) mit Stempeln auf Ebenen.
 // Sicht der Spielfiguren (N10): Figuren, Lichtquellen, Grundhelligkeit, Sicht an/aus und erkundete Felder;
-// die Berechnung steht in sicht.ts, Wände/Türen kommen aus den Stempeln (`stempelArt(art).blockiert`).
+// die Berechnung steht in sicht.ts, Wände/Türen kommen aus den Stempeln (`stempelArt(art).blockiert`) und den Mauern (P22, mauern.ts).
 // Zauberflächen (P4): `flaechen`/`flaechenWeg`, Regeln in flaechen.mjs, Felder in messen.ts.
 import { kartenLayout, kartenMasse } from './hex';
 import type { HexLayout } from './hex';
 import { stempelArt } from './stempel';
-import { bogenSicht, lichtArt, waendeAusStempeln } from './sicht';
+import { bogenSicht, lichtArt } from './sicht';
 import type { Auge, Grundlicht, Lichtquelle, SichtKarte } from './sicht';
 import { kampfDaten, kampfMischen } from './kampf';
 import type { KampfDaten } from './kampf';
@@ -13,6 +13,9 @@ import { dingIds, markenDaten, markenMischen } from './marken.mjs';
 import type { Marken } from './marken.mjs';
 import { flaechenDaten, flaechenMischen, wegDaten } from './flaechen.mjs';
 import type { Flaeche, FlaechenWeg } from './flaechen.mjs';
+import { mauernDaten, mauernMischen, sperrStrecken } from './mauern';
+import type { GkMauer } from './mauern';
+import type { Strecke } from './sicht';
 
 /** Mitte → Ecke eines Feldes in Bildpunkten bei Zoom 1 (Feldbreite ≈ 52 px = 5 ft) */
 export const HEX_GROESSE = 30;
@@ -88,6 +91,10 @@ export interface GefechtsDaten {
   flaechen: Flaeche[];
   /** Entfernte Flächen { id: Zeitpunkt } – damit das Zusammenführen sie nicht zurückbringt */
   flaechenWeg: FlaechenWeg;
+  /** Frei gezeichnete Mauern, Türen, Fenster (P22); alte Wand-/Türstempel wirken daneben weiter */
+  mauern: GkMauer[];
+  /** Mauern schirmen Zauberflächen ab: Felder ohne Sichtlinie vom Ursprung zählen nicht (P22) */
+  mauernFlaechen: boolean;
 }
 
 /** Spielfigur (N10): Position in Bildpunkten (Feldmitte), Größe in Feldern */
@@ -170,6 +177,8 @@ export function neueGefechtskarte(): GefechtsDaten {
     marken: {},
     flaechen: [],
     flaechenWeg: {},
+    mauern: [],
+    mauernFlaechen: false,
   };
 }
 
@@ -265,8 +274,13 @@ export function gefechtsDaten(roh: unknown): GefechtsDaten {
     marken: markenDaten(d.marken, dingIds({ figuren, stempel })),
     flaechen: flaechenDaten(d.flaechen),
     flaechenWeg: wegDaten(d.flaechenWeg),
+    mauern: mauernDaten(d.mauern),
+    mauernFlaechen: d.mauernFlaechen === true,
   };
 }
+
+/** Sperrsegmente (P22): alte Wand-/Türstempel und Mauern – für Sicht/Licht und für Bewegung */
+export const sperren = (d: Pick<GefechtsDaten, 'stempel' | 'mauern'>): { sicht: Strecke[]; bewegung: Strecke[] } => sperrStrecken(d, stempelArt, FELD_PX);
 
 /** Größe der Karte in Bildpunkten bei Zoom 1 */
 export const kartenPixel = (d: { breite: number; hoehe: number }) => kartenMasse(d.breite, d.hoehe, HEX_GROESSE);
@@ -323,7 +337,7 @@ export function sichtKarte(d: GefechtsDaten, bogenDaten: (id: string) => unknown
     hoehe: d.hoehe,
     layout: LAYOUT,
     grundlicht: d.grundlicht,
-    waende: waendeAusStempeln(d.stempel, stempelArt, FELD_PX),
+    waende: sperren(d).sicht,
     lichter,
   };
 }
@@ -369,5 +383,12 @@ export function vomServerMischen(lokal: GefechtsDaten, server: GefechtsDaten): G
     ({ flaechen, flaechenWeg } = fm);
     geaendert = true;
   }
-  return geaendert ? { ...lokal, figuren, erkundet, marken, flaechen, flaechenWeg, ...(kampf ? { kampf } : {}) } : null;
+  // Mauern (P22): Türen, die Spieler geöffnet oder geschlossen haben (neueres `t`)
+  let mauern = lokal.mauern;
+  const mm = mauernMischen(server.mauern, lokal.mauern);
+  if (JSON.stringify(mm) !== JSON.stringify(lokal.mauern)) {
+    mauern = mm;
+    geaendert = true;
+  }
+  return geaendert ? { ...lokal, figuren, erkundet, marken, flaechen, flaechenWeg, mauern, ...(kampf ? { kampf } : {}) } : null;
 }

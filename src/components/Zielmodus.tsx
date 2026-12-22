@@ -27,7 +27,8 @@ import {
   zauberPlan,
   zielAbstand,
 } from '../zielen';
-import type { ZielDing, ZielFilter, ZielHaltung, ZielPlan } from '../zielen';
+import type { ZielDing, ZielFilter, ZielHaltung, ZielPlan, ZielSicht } from '../zielen';
+import { zielSichtbar } from '../zielen';
 import { planLaden, zielEmpfaengerAnmelden, zielVorgemerkt } from '../zielmodus';
 import type { GeladenerPlan, ZielAnfrage } from '../zielmodus';
 import { wurfkarteMitZielen } from '../wurfkarten';
@@ -79,6 +80,8 @@ export interface ZielmodusOptionen {
   /** Fläche nach dem Wurf liegen lassen */
   onFlaeche: (f: Flaeche) => void;
   onStart: () => void;
+  /** Mauern (P22): Sichtlinie für Einzelziele, bei `flaechen` auch für Flächen */
+  sicht?: ZielSicht;
 }
 
 export interface Zielmodus {
@@ -203,11 +206,12 @@ export function useZielmodus(o: ZielmodusOptionen): Zielmodus {
       }
       if (plan.art === 'einzel' && wirker && ft !== null) {
         const u = reichweitePruefen(plan, ft);
-        m.set(d.id, u.ok ? { ft, ok: true, nachteil: u.nachteil, haltung, name } : { ft, ok: false, grund: u.grund, nachteil: false, haltung, name });
+        if (u.ok && !zielSichtbar(wirker, d, LAYOUT, o.sicht)) m.set(d.id, { ft, ok: false, grund: 'hinter einer Mauer', nachteil: false, haltung, name });
+        else m.set(d.id, u.ok ? { ft, ok: true, nachteil: u.nachteil, haltung, name } : { ft, ok: false, grund: u.grund, nachteil: false, haltung, name });
       } else m.set(d.id, { ft, ok: true, nachteil: false, haltung, name });
     }
     return m;
-  }, [z, plan, dinge, kandidaten, wirker, o.daten.marken]);
+  }, [z, plan, dinge, kandidaten, wirker, o.daten.marken, o.sicht]);
 
   // Fläche: festgelegt oder Vorschau am Zeiger
   const flaeche = useMemo(() => {
@@ -226,9 +230,10 @@ export function useZielmodus(o: ZielmodusOptionen): Zielmodus {
     if (f.ursprung !== 'punkt' && !wirker) return null;
     const imBereich = f.ursprung !== 'punkt' || !wirker || plan.reichweite === null || punktAbstand(wirker, punkt, LAYOUT) <= plan.reichweite;
     const { mass, ursprung } = planFlaeche(f, wirker, punkt, winkel, LAYOUT);
-    const getroffen = imBereich ? flaechenZiele(mass, ursprung, dinge, LAYOUT, raster, ohneWirker(f) ? wirker?.id : undefined) : [];
-    return { f, mass, ursprung, punkt, winkel, imBereich, getroffen, felder: getroffeneFelder(mass, ursprung, LAYOUT, raster) };
-  }, [z, plan, wirker, dinge, o.maus, o.alt, o.daten.breite, o.daten.hoehe]);
+    const frei = o.sicht?.flaechen ? o.sicht.frei : undefined;
+    const getroffen = imBereich ? flaechenZiele(mass, ursprung, dinge, LAYOUT, raster, ohneWirker(f) ? wirker?.id : undefined, frei) : [];
+    return { f, mass, ursprung, punkt, winkel, imBereich, getroffen, felder: getroffeneFelder(mass, ursprung, LAYOUT, raster, frei) };
+  }, [z, plan, wirker, dinge, o.maus, o.alt, o.daten.breite, o.daten.hoehe, o.sicht]);
 
   /** Ziele der Fläche: getroffen und (Filter und Kampf) – abweichend umgeschaltete */
   const flaechenAuswahl = useMemo(() => {
