@@ -168,7 +168,8 @@ export function useZeigen({
   const handler = {
     onPointerDownCapture: (e: ReactPointerEvent) => {
       abbrechen();
-      if (aus || !darfLang || e.button !== 0 || e.ctrlKey || e.metaKey) return;
+      // Finger: den langen Druck wertet die Karte selbst aus (KartenTouch, P19: Figur = Schnellmenü, frei = Ping)
+      if (aus || !darfLang || e.button !== 0 || e.ctrlKey || e.metaKey || e.pointerType === 'touch') return;
       // Bedienelemente auf der Fläche (Leisten, Pfeile) nicht
       if ((e.target as Element).closest?.('button, input, select, textarea, .zg-pfeil')) return;
       const d = { id: e.pointerId, cx: e.clientX, cy: e.clientY, alt: e.altKey, uhr: 0, fertig: false };
@@ -263,5 +264,9 @@ export function useZeigen({
     </button>
   ) : null;
 
-  return { handler, ebene, knopf, herholen, pings };
+  /** Ping an einer Bildschirmstelle (langer Fingerdruck, P19) */
+  const ping = (cx: number, cy: number) => {
+    if (!aus) ausloesen(cx, cy, false);
+  };
+  return { handler, ebene, knopf, herholen, pings, ping };
 }

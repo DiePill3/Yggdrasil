@@ -22,6 +22,9 @@ import ZoomFlaeche from './ZoomFlaeche';
 import { Brotkrumen } from './Verschachtelt';
 import { KartenKontext } from '../kartenKontext';
 import { istQuest } from '../quests.mjs';
+import { useMobil, useTastaturAbstand } from '../mobil';
+import { MobilBlatt, MobilReiter } from './MobilLeiste';
+import type { MobilBlattArt } from './MobilLeiste';
 import '../styles/wiki.css';
 import '../styles/bloecke.css';
 import '../styles/spieltisch.css';
@@ -224,6 +227,29 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
     (zugang.charakter ? cards.find((c) => c.id === zugang.charakter) : undefined) ?? (bogenKarte ? resolve(bogenKarte) : undefined);
   const besitz = useMemo(() => (meinCharakter ? besitzVon(meinCharakter, cards, resolve) : []), [meinCharakter, cards, resolve]);
 
+  // Mobilansicht (P19): Reiter unten, Würfeln/Protokoll/Musik/Gruppe/Mehr als Blatt darüber
+  const mobil = useMobil();
+  const [blatt, setBlatt] = useState<MobilBlattArt>(null);
+  const [neueWuerfe, setNeueWuerfe] = useState(0);
+  useEffect(() => setBlatt(null), [id]);
+  useEffect(() => {
+    if (!mobil) setBlatt(null);
+  }, [mobil]);
+  useTastaturAbstand(mobil);
+  const blattUm = (b: MobilBlattArt) => setBlatt((alt) => (alt === b ? null : b));
+  const reiter = [
+    { id: 'karte', icon: '🗺️', name: 'Karte', href: spielHref(welt, TISCH_ID), aktiv: aufTisch && !blatt, onTippen: () => setBlatt(null) },
+    { id: 'bogen', icon: '🧙', name: 'Bogen', href: spielHref(welt, BOGEN_ID), aktiv: aufBogen && !blatt, onTippen: () => setBlatt(null) },
+    { id: 'wuerfeln', icon: '🎲', name: 'Würfeln', aktiv: blatt === 'wuerfeln', onTippen: () => blattUm('wuerfeln') },
+    { id: 'protokoll', icon: '📜', name: 'Protokoll', aktiv: blatt === 'protokoll', zahl: neueWuerfe, onTippen: () => blattUm('protokoll') },
+    { id: 'mehr', icon: '☰', name: 'Mehr', aktiv: blatt === 'mehr' || blatt === 'musik' || blatt === 'gruppe', onTippen: () => blattUm('mehr') },
+  ];
+  const mehrLink = (h: string, text: string, aktiv = false) => (
+    <a className={'mobil-mehr-knopf' + (aktiv ? ' aktiv' : '')} href={h} onClick={() => setBlatt(null)}>
+      {text}
+    </a>
+  );
+
   async function abmelden() {
     try {
       await api.abmelden();
@@ -234,7 +260,7 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
 
   return (
     <KartenKontext.Provider value={cards}>
-    <div className="wiki spieltisch">
+    <div className={'wiki spieltisch' + (mobil ? ' st-mobil' : '')}>
       <header className="wiki-kopf">
         <a className="wiki-name" href={spielHref(welt)}>
           🎲 {welt}
@@ -475,11 +501,61 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
           {!aufTisch && <SrdFuss cards={cards} />}
         </main>
       </div>
+      {mobil && blatt === 'mehr' && (
+        <MobilBlatt titel="Mehr" onZu={() => setBlatt(null)}>
+          <div className="mobil-mehr-gitter">
+            {mehrLink(spielHref(welt), '🏠 Start', !id)}
+            {meinCharakter && mehrLink(href(meinCharakter), `${typInfo(meinCharakter.meta.typ).icon} Mein Charakter`, karte?.id === meinCharakter.id)}
+            <button type="button" className="mobil-mehr-knopf" onClick={() => setBlatt('musik')}>
+              🎵 Musik
+            </button>
+            <button type="button" className="mobil-mehr-knopf" onClick={() => setBlatt('gruppe')}>
+              💰 Gruppe
+            </button>
+            {questsDa && mehrLink(spielHref(welt, QUESTS_ID), '📌 Quests', aufQuests)}
+            {rueckblicke.length > 0 && mehrLink(spielHref(welt, BUCH_ID), '📖 Rückblicke', aufBuch)}
+            {mehrLink(spielHref(welt, WISSEN_ID), '🧠 Was wir wissen', aufWissen)}
+          </div>
+          <input
+            className="mobil-mehr-suche"
+            type="search"
+            placeholder="Einträge suchen …"
+            value={suche}
+            onChange={(e) => setSuche(e.target.value)}
+            enterKeyHint="search"
+          />
+          <nav className="mobil-mehr-liste" onClick={(e) => (e.target as Element).closest('a') && setBlatt(null)}>
+            {suche && <div className="wk-gruppe">{treffer.length} Treffer</div>}
+            <WikiListe cards={treffer} href={href} aktivId={karte?.id} />
+          </nav>
+          {spieler && (
+            <p className="mobil-mehr-wer">
+              👤 {zugang.name}
+              <button className="st-knopf" onClick={abmelden}>
+                Abmelden
+              </button>
+            </p>
+          )}
+        </MobilBlatt>
+      )}
+      {mobil && <MobilReiter eintraege={reiter} />}
       <Suspense fallback={null}>
-        <Wuerfel welt={welt} dm={!spieler} spielerId={spieler ? zugang.id : undefined} />
-        <Musik key={welt} welt={welt} steuern={false} />
+        <Wuerfel
+          welt={welt}
+          dm={!spieler}
+          spielerId={spieler ? zugang.id : undefined}
+          {...(mobil
+            ? {
+                blatt: blatt === 'wuerfeln' || blatt === 'protokoll' ? blatt : null,
+                onBlatt: setBlatt,
+                onUngelesen: setNeueWuerfe,
+              }
+            : {})}
+        />
+        <Musik key={welt} welt={welt} steuern={false} {...(mobil ? { blatt: blatt === 'musik', onBlatt: (o: boolean) => setBlatt(o ? 'musik' : null) } : {})} />
         <GruppeKnopf
           key={'gk' + welt}
+          {...(mobil ? { blatt: blatt === 'gruppe', onBlatt: (o: boolean) => setBlatt(o ? 'gruppe' : null) } : {})}
           welt={welt}
           onKarteOeffnen={(n) => {
             const c = resolve(n);

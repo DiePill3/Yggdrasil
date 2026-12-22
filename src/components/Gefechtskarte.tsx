@@ -13,6 +13,8 @@ import type { Resolve } from '../links';
 import { alsDataUrl, api } from '../api';
 import { useLive, useLiveAbfrage } from '../live';
 import { useZeigen } from './Zeigen';
+import { handlerVerbinden, useKartenTouch } from './KartenTouch';
+import { useGrob } from '../mobil';
 import { geheimPruefer, ohneNurDm, schwaerzen } from '../sichtbarkeit.mjs';
 import { abstand, FT_PRO_FELD, hexGleich, hexPfad, hexZuPixel, hexZuVersatz, imRaster, naechsteKante, pixelZuHex } from '../hex';
 import type { Hex, Punkt } from '../hex';
@@ -1299,15 +1301,19 @@ export default function Gefechtskarte(p: Props) {
    * Spieler am Spieltisch nur auf ihrer eigenen Figur (der Server prüft das noch einmal).
    */
   const kontextMenue = (e: RMouseEvent<SVGSVGElement>) => {
-    const el = document.elementFromPoint(e.clientX, e.clientY);
+    if (menueOeffnen(e.clientX, e.clientY)) e.preventDefault();
+  };
+  /** Schnellmenü an einer Bildschirmstelle öffnen (Rechtsklick, langer Fingerdruck P19); false = keine Figur dort */
+  const menueOeffnen = (cx: number, cy: number): boolean => {
+    const el = document.elementFromPoint(cx, cy);
     const figurId = el?.closest('[data-figur]')?.getAttribute('data-figur');
     const stempelId = el?.closest('[data-stempel]')?.getAttribute('data-stempel');
     const s = stempelId ? daten.stempel.find((x) => x.id === stempelId) : undefined;
     const ziel = figurId ? { id: figurId, art: 'figur' as const } : s && istGegnerMarker(s.art) ? { id: s.id, art: 'gegner' as const } : null;
-    if (!ziel) return;
-    if (p.nurLesen && !(spielerModus && p.onZug && ziel.art === 'figur' && daten.figuren.find((f) => f.id === ziel.id)?.spieler === p.spielerId)) return;
-    e.preventDefault();
-    setMenue({ x: e.clientX, y: e.clientY, ...ziel });
+    if (!ziel) return false;
+    if (p.nurLesen && !(spielerModus && p.onZug && ziel.art === 'figur' && daten.figuren.find((f) => f.id === ziel.id)?.spieler === p.spielerId)) return false;
+    setMenue({ x: cx, y: cy, ...ziel });
+    return true;
   };
   /** Marken einer Figur ändern: Spielleitung mit Rückgängig-Schritt, Spieler über den Server (eigene Figur) */
   const markenAendern = (id: string, a: MarkenAenderung) => {
@@ -1522,6 +1528,48 @@ export default function Gefechtskarte(p: Props) {
     darfLang: !zm.aktiv && (werkzeug === 'hand' || werkzeug === 'auswahl'),
     dm: !p.nurLesen,
   });
+  const grob = useGrob();
+  // Touch (P19): zwei Finger zoomen, langer Druck = Schnellmenü (Figur) bzw. Ping (frei), Doppeltipp = Tür oder Zoom
+  const touch = useKartenTouch({
+    flaeche,
+    setSicht,
+    abbrechen: () => {
+      const z = zug.current;
+      zielKlick.current = null;
+      // Schon bewegte Figur, Licht, Stempel oder Fläche: dort ablegen, wo sie gerade ist
+      if (z && (z.art === 'schieben' || z.art === 'flaecheSchieben') && z.bewegt) return loslassen();
+      zug.current = null;
+      start.current = null;
+      if (z?.art === 'flaeche') setFlaechenGeist(null);
+      if (z?.art === 'messen') setLineal((l) => (l && l.modus === 'ziehen' && l.punkte.length === 1 ? null : l));
+      // Mal-/Zeichenwerkzeuge (Mauer, Boden, Dach) schließen ihren Strich ab
+      if (!mw.loslassen() && !bw.loslassen()) sw.loslassen();
+    },
+    langDruck: (cx, cy) => {
+      const el = document.elementFromPoint(cx, cy);
+      if (zm.aktiv) return zm.rechtsklick(el?.closest('[data-figur]')?.getAttribute('data-figur') ?? el?.closest('[data-stempel]')?.getAttribute('data-stempel') ?? null);
+      if (werkzeug === 'messen' && linealRef.current) return wegpunktSetzen();
+      if (werkzeug !== 'hand' && werkzeug !== 'auswahl') return;
+      if (!menueOeffnen(cx, cy)) zg.ping(cx, cy);
+    },
+    doppelTipp: (cx, cy) => {
+      const el = document.elementFromPoint(cx, cy);
+      if (!p.nurLesen) {
+        if (mw.doppelklick({ clientX: cx, clientY: cy } as RMouseEvent<SVGSVGElement>, weltPunkt(cx, cy))) return true;
+        const sid = el?.closest('[data-stempel]')?.getAttribute('data-stempel');
+        const s = sid ? daten.stempel.find((x) => x.id === sid) : undefined;
+        if (s && stempelArt(s.art)?.gruppe === 'tuer') {
+          stempelAendern(s.id, { offen: s.offen ? undefined : true });
+          return true;
+        }
+      }
+      if (zm.aktiv || (werkzeug !== 'hand' && werkzeug !== 'auswahl')) return false;
+      if (el?.closest('[data-figur], [data-stempel], [data-licht], [data-flaeche], [data-mauer]')) return false;
+      if (sicht.k >= 3) einpassen();
+      else zoom(2, cx, cy);
+      return true;
+    },
+  });
 
   return (
     <div className={'werkzeug' + (p.nurLesen ? ' gk-lesen' : '')}>
@@ -1585,13 +1633,13 @@ export default function Gefechtskarte(p: Props) {
         <svg
           ref={flaeche}
           className={'gk-flaeche gk-w-' + (zm.aktiv ? 'zielen' : werkzeug) + (alt ? ' gk-frei' : '')}
-          {...zg.handler}
+          {...handlerVerbinden(zg.handler, touch.handler)}
           onPointerDown={runter}
           onPointerMove={bewegen}
           onPointerUp={loslassen}
           onPointerCancel={loslassen}
           onPointerLeave={() => setMaus(null)}
-          onDoubleClick={doppelklick}
+          onDoubleClick={(e) => !touch.kuerzlich() && doppelklick(e)}
           onDragOver={(e) => {
             if (p.nurLesen || !e.dataTransfer.types.includes(MONSTER_ZIEHEN)) return;
             e.preventDefault();
@@ -1835,11 +1883,17 @@ export default function Gefechtskarte(p: Props) {
         />
         {werkzeug === 'messen' && (
           <div className="baum-hinweis gk-hinweis">
-            {!lineal
-              ? 'Ziehen misst die Strecke · einfacher Klick startet eine Messung mit Wegpunkten'
-              : lineal.modus === 'ziehen'
-                ? 'Leertaste oder Rechtsklick: Wegpunkt · Loslassen beendet · Esc bricht ab'
-                : 'Klick: Wegpunkt · Klick aufs letzte Feld oder Enter beendet · Esc bricht ab'}
+            {grob
+              ? !lineal
+                ? 'Tippen startet eine Messung mit Wegpunkten · Ziehen misst die Strecke'
+                : lineal.modus === 'ziehen'
+                  ? 'Langer Druck: Wegpunkt · Loslassen beendet'
+                  : 'Tippen: Wegpunkt · letztes Feld noch einmal tippen beendet'
+              : !lineal
+                ? 'Ziehen misst die Strecke · einfacher Klick startet eine Messung mit Wegpunkten'
+                : lineal.modus === 'ziehen'
+                  ? 'Leertaste oder Rechtsklick: Wegpunkt · Loslassen beendet · Esc bricht ab'
+                  : 'Klick: Wegpunkt · Klick aufs letzte Feld oder Enter beendet · Esc bricht ab'}
             {kannFigurZiehen && (
               <label className="gk-lineal-option" title={p.nurLesen ? 'Messung an deiner Figur beginnen: sie läuft den Weg danach ab' : 'Messung an einer Figur beginnen: sie läuft den Weg danach ab'}>
                 <input type="checkbox" checked={linealFigur} onChange={(e) => setLinealFigur(e.target.checked)} /> Figur entlang des Wegs ziehen

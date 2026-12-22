@@ -29,6 +29,7 @@ import { heute, sitzungen, tagVon } from '../sitzungen';
 import { zerlege } from '../abschnitte';
 import { istGmAbschnitt } from '../sichtbarkeit.mjs';
 import QuestTeil, { Fortschritt, STATUS_ICON } from './QuestTeil';
+import { useGrob } from '../mobil';
 import { statusText, useAutoSpeichern } from './useAutoSpeichern';
 import '../styles/quests.css';
 
@@ -291,6 +292,8 @@ function Detail({
 
 export function Brett(p: BrettProps) {
   const dm = p.rolle === 'dm';
+  // Finger (P19): Ziehen per HTML5-DnD geht auf Touch nicht – Status unter jedem Zettel wählen
+  const grob = useGrob();
   const [filter, setFilter] = useState(p.einstellung?.filter ?? { ort: '', auftraggeber: '', sitzung: '' });
   const [sortierung, setSortierung] = useState<Sortierung>(p.einstellung?.sortierung ?? 'prioritaet');
   const [suche, setSuche] = useState('');
@@ -444,7 +447,8 @@ export function Brett(p: BrettProps) {
                 <span className="qb-anzahl">{spalten[s].length}</span>
               </h3>
               <div className="qb-zettel-liste">
-                {spalten[s].map((c) => (
+                {spalten[s].map((c) => {
+                  const zettel = (
                   <Zettel
                     key={c.id}
                     c={c}
@@ -456,8 +460,27 @@ export function Brett(p: BrettProps) {
                     ziehbar={dm}
                     onWaehlen={() => setGewaehlt(c.id === gewaehlt ? null : c.id)}
                   />
-                ))}
-                {!spalten[s].length && <p className="qb-leer">{dm && anzahl ? 'Zettel hierher ziehen' : '–'}</p>}
+                  );
+                  if (!dm || !grob) return zettel;
+                  return (
+                    <div key={c.id} className="qb-zettel-touch">
+                      {zettel}
+                      <select
+                        className="qb-status-wahl"
+                        value={s}
+                        aria-label={`Status von „${c.meta.titel}“`}
+                        onChange={(e) => ablegen(c.id, e.target.value as QuestStatus)}
+                      >
+                        {QUEST_STATUS.map((x) => (
+                          <option key={x} value={x}>
+                            {STATUS_ICON[x]} {x}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  );
+                })}
+                {!spalten[s].length && <p className="qb-leer">{dm && anzahl ? (grob ? 'Status am Zettel wählen' : 'Zettel hierher ziehen') : '–'}</p>}
               </div>
             </section>
           ))}

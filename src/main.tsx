@@ -6,6 +6,8 @@ import { api, ABGEMELDET, wiederAngemeldet } from './api';
 import type { Zugang } from './api';
 import { spielAdresse, spielHref } from './spiel';
 import './styles.css';
+// Mobilansicht (P19): sichere Ränder, Blätter, Tippflächen – für Spieltisch und Arbeitsfläche
+import './styles/mobil.css';
 
 // Der Lesemodus wird nur nachgeladen, wenn jemand #/wiki/… öffnet.
 const Wiki = lazy(() => import('./components/Wiki'));

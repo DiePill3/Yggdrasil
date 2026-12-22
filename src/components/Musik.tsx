@@ -18,9 +18,26 @@ const WIEDERHOLEN: { wert: Wiederholen; text: string; titel: string }[] = [
   { wert: 'titel', text: '🔂', titel: 'Titel wiederholen' },
 ];
 
-export default function Musik({ welt, steuern }: { welt: string; steuern: boolean }) {
+export default function Musik({
+  welt,
+  steuern,
+  blatt,
+  onBlatt,
+}: {
+  welt: string;
+  steuern: boolean;
+  /** Mobilansicht (P19): gesetzt = gesteuert vom Spieltisch (Blatt über den Reitern), ohne schwebenden 🎵-Knopf */
+  blatt?: boolean;
+  onBlatt?: (offen: boolean) => void;
+}) {
   const [stand, setStand] = useState<MusikStand | null>(null);
-  const [offen, setOffen] = useState(false);
+  const [offenIntern, setOffenIntern] = useState(false);
+  const blattModus = blatt !== undefined;
+  const offen = blattModus ? !!blatt : offenIntern;
+  const setOffen = (v: boolean | ((o: boolean) => boolean)) => {
+    if (!blattModus) return setOffenIntern(v);
+    onBlatt?.(typeof v === 'function' ? v(offen) : v);
+  };
   const [, setNeu] = useState(0);
   const [lokal, setLokalState] = useState(() => ({ lautstaerke: 0.8, stumm: false }));
   const [fehler, setFehler] = useState('');
@@ -212,9 +229,9 @@ export default function Musik({ welt, steuern }: { welt: string; steuern: boolea
   const imLaufenden = (i: number) => !!liste && w?.liste === liste.id && w.index === i && !!w.datei;
 
   return (
-    <div className="mu">
+    <div className={'mu' + (blattModus ? ' mu-im-blatt' : '')}>
       {offen && (
-        <section className="mu-feld" aria-label="Musik">
+        <section className={'mu-feld' + (blattModus ? ' mobil-blatt' : '')} aria-label="Musik">
           <header className="mu-kopfzeile">
             <b>🎵 Musik</b>
             <button className="mu-zu" onClick={() => setOffen(false)} title="Schließen (Esc)">
@@ -448,14 +465,14 @@ export default function Musik({ welt, steuern }: { welt: string; steuern: boolea
             🔈 Ton an
           </button>
         )}
-        <button
+        {!blattModus && <button
           className={`mu-knopf${offen ? ' aktiv' : ''}${laeuft || tonLaeuft ? ' laeuft' : ''}`}
           onClick={() => setOffen((o) => !o)}
           title={tonLaeuft ? 'Musik: die Spielleitung teilt Ton' : stand?.titel ? `Musik: ${stand.titel.name}${laeuft ? '' : ' (Pause)'}` : 'Musik'}
           aria-expanded={offen}
         >
           {lokal.stumm ? '🔇' : '🎵'}
-        </button>
+        </button>}
       </div>
     </div>
   );

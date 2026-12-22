@@ -24,6 +24,7 @@ Lokales Worldbuilding-Werkzeug mit offenem Quellcode (Vorbild: vvd.world), Lizen
 - `src/wurfkarte.mjs` (+ `.d.mts`) – 5e-Regeln der Wurfkarten (Angriff, Krit, Rettungswurf, Schaden mit Resistenzen, Rechte) für Browser und Server; Prüffälle `npm run pruefen:wurfkarten`.
 - `src/bloecke.ts` + `components/Bloecke.tsx`, `DokVorschau.tsx`, `BlockEinfuegen.tsx` – Blöcke im Kartentext
   (`{{dok:…}}`, `{{medien:…}}`, `:::notiz … :::`). Neues Werkzeug → auch eine Vorschau in `DokVorschau.tsx` ergänzen.
+- `src/mobil.ts`, `components/MobilLeiste.tsx`, `components/KartenTouch.ts`, `styles/mobil.css` – Mobilansicht (P19): Reiter am Spieltisch, Touch-Gesten der Gefechtskarte, Tippflächen.
 - `docs/BAUPLAN.md` – Funktionsliste mit Status und Reihenfolge der Ausbaustufen.
 - `docs/STAND.md` – was fertig ist und wie es gebaut ist (Aufbau, Adressen, API, Zugang/Rollen, Datenablage).
 - `docs/AUFGABEN.md` – nur offene Aufgaben (L, M, N) mit Arbeitsregeln; Erledigtes wandert nach `docs/TECHNIK.md`.
