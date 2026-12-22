@@ -122,7 +122,7 @@ export const api = {
     call<Card | Dokument>('POST', `${w(welt)}/versionen`, { art, id, version }),
   // Spieler (nur Spielleitung)
   spieler: (welt: string) => call<Spieler[]>('GET', `${w(welt)}/spieler`),
-  spielerSpeichern: (welt: string, spieler: Partial<Spieler> & { name: string; neuerSchluessel?: boolean }) =>
+  spielerSpeichern: (welt: string, spieler: Partial<Spieler> & { name: string; neuerSchluessel?: boolean; linkTage?: number | null }) =>
     call<Spieler>('PUT', `${w(welt)}/spieler`, { spieler }),
   spielerLoeschen: (welt: string, id: string) => call<{ ok: true }>('DELETE', `${w(welt)}/spieler?id=${encodeURIComponent(id)}`),
   // Spieltisch: gezeigte Karte (DM schreibt, Spieler lesen – für Spieler gefiltert wie die Welt)
@@ -305,7 +305,40 @@ export type BibWunsch = { id: string; variante?: string; basis?: string; anzahl?
 // ---------- Ton teilen (P14, server/ton.mjs) ----------
 
 /** `hoeren`: dieser Browser ist Spieler und hört zu · `hier`: dieser Tab teilt gerade */
-export type TonStand = { aktiv: boolean; id?: string; seit?: number; hoeren: boolean; hier: boolean };
+// ---------- Übers Internet spielen (P18, server/internet.mjs) ----------
+
+export type Werkzeug = { da: boolean; pfad?: string; version?: string };
+export interface InternetStand {
+  werkzeuge: {
+    cloudflared: Werkzeug;
+    tailscale: Werkzeug & { status?: { laeuft: boolean; zustand: string; ips: string[]; dns: string; name: string } };
+  };
+  tunnel: { laeuft: boolean; adresse?: string; seit?: number; fehler?: string; ausgabe?: string[] };
+  einstellungen: { weg: '' | 'cloudflare' | 'tailscale'; basis: string; ice: RTCIceServer[] };
+  schutz: { passwort: boolean; quelle: string | null; aenderbar: boolean; min: number };
+  port: number;
+  host: string;
+  /** Server lauscht nur auf diesem Rechner (127.0.0.1) */
+  lokal: boolean;
+  dev: boolean;
+  /** Adresse, mit der Einladungslinks beginnen (leer = die eigene) */
+  einladungsBasis: string;
+}
+export type InternetTest = { ok: boolean; ms?: number; https?: boolean; aussen?: boolean; fehler?: string };
+export type InternetAktion =
+  | { aktion: 'passwort'; passwort: string; alt?: string }
+  | { aktion: 'starten' | 'stoppen' | 'alleAbmelden' }
+  | { aktion: 'testen'; adresse: string }
+  | { aktion: 'einstellungen'; weg?: InternetStand['einstellungen']['weg']; basis?: string; ice?: RTCIceServer[] };
+
+export const internetApi = {
+  stand: (neu = false) => call<InternetStand>('GET', `/api/internet${neu ? '?neu=1' : ''}`),
+  aktion: <T = InternetStand>(a: InternetAktion) => call<T>('POST', '/api/internet', a),
+  dateien: (welt: string) =>
+    call<{ bilder: { datei: string; groesse: number }[]; anzahl?: number; videos: number; gesamt: number }>('GET', `/api/internet/dateien?welt=${encodeURIComponent(welt)}`),
+};
+
+export type TonStand = { aktiv: boolean; id?: string; seit?: number; hoeren: boolean; hier: boolean; ice?: RTCIceServer[] };
 export type TonAktion =
   | { aktion: 'start' | 'stopp' }
   | { aktion: 'bereit'; id: string }

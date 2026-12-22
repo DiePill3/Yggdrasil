@@ -32,7 +32,7 @@ import { neueSitzungsKarte } from './sitzungen';
 import { neueQuestKarte } from './questKarte';
 import { KartenKontext } from './kartenKontext';
 import { NameLink } from './components/CardView';
-import { SpielerKnopf } from './components/SpielerDialog';
+import { SpielerKnopf, InternetKnopf } from './components/SpielerDialog';
 import { BibliothekKnopf } from './components/BibliothekKnopf';
 import { neuerZeitstrahl, zeitBezuegeFuerKarte, zeitstrahlDaten } from './zeitstrahl';
 import type { Ansicht, Arbeit, Seite, Ziel } from './arbeitsflaeche';
@@ -1264,6 +1264,7 @@ export default function App() {
         )}
         <WikiKnoepfe welt={welt} cards={daten.cards} typen={eigeneTypen} onTypenGeaendert={() => ladeWelt(welt)} onFehler={melde} />
         <SpielerKnopf welt={welt} daten={daten} onFehler={melde} />
+        <InternetKnopf welt={welt} />
         <BibliothekKnopf welt={welt} boegen={daten.dokumente} onAngelegt={() => ladeWelt(welt)} />
         <AbmeldenKnopf onFehler={melde} />
       </header>

@@ -62,6 +62,6 @@ export function besitzVonNamen(namen: string[], cards: Card[], resolve: Resolve)
     .sort((a, b) => a.meta.titel.localeCompare(b.meta.titel, 'de'));
 }
 
-/** Vollständiger Einladungslink für einen Spieler. */
-export const einladungsLink = (welt: string, schluessel: string) =>
-  `${location.origin}${location.pathname}${spielHref(welt)}?s=${encodeURIComponent(schluessel)}`;
+/** Vollständiger Einladungslink für einen Spieler; `basis` = Adresse von außen (Tunnel/Tailscale, P18), sonst die eigene. */
+export const einladungsLink = (welt: string, schluessel: string, basis = '') =>
+  `${basis || location.origin}${location.pathname}${spielHref(welt)}?s=${encodeURIComponent(schluessel)}`;

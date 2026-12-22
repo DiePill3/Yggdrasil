@@ -11,3 +11,9 @@
 .spieler-warnung {
   padding: 6px 10px; border-radius: 8px; background: var(--akzent-hell); color: var(--text, inherit); font-size: 0.9em;
 }
+/* P18: Gültigkeit/Sperre der Einladungslinks, Einladungsadresse von außen */
+.spieler-gueltig { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 0.85em; color: var(--leise); margin: 2px 0 0 2px; }
+.spieler-gueltig select { font-size: 0.95em; padding: 1px 4px; }
+.spieler-abgelaufen { color: #b3261e; }
+.spieler-basis { padding: 6px 10px; border-radius: 8px; border: 1px solid var(--rand); font-size: 0.9em; }
+.link-knopf { border: none; background: none; padding: 0; color: var(--akzent); text-decoration: underline; cursor: pointer; font: inherit; }

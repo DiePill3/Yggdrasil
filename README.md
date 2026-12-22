@@ -50,7 +50,8 @@ Für eine kleine Runde kann Yggdrasil auf einem eigenen Server oder NAS laufen. 
    ```
 
    oder beim Start über die Umgebungsvariable `YGGDRASIL_PASSWORT` übergeben (die Variable gewinnt über die Datei).
-   Ein neues Passwort gilt nach einem Neustart und meldet alle angemeldeten Browser ab.
+   Ein neues Passwort gilt nach einem Neustart und meldet die Spielleitung in allen Browsern ab (Spieler bleiben angemeldet).
+   Anmeldungen überstehen einen Neustart des Servers.
 2. **Host freigeben.** `YGGDRASIL_HOST=0.0.0.0` lauscht auf allen Netzwerkschnittstellen (`::` für IPv6).
    Ohne Passwort startet der Server dann nicht.
 
@@ -80,6 +81,13 @@ yggdrasil.example.org {
 Hinter einem Proxy sieht der Server alle Anfragen von der Adresse des Proxys; die Sperre nach Fehlversuchen gilt dann
 für alle gemeinsam. Für Uploads (Video/Ton bis 200 MB) muss der Proxy entsprechend große Anfragen zulassen.
 
+**Übers Internet spielen (ohne Router-Freigabe).** Der Assistent „🌐 Internet“ in der Kopfzeile richtet einen von zwei Wegen ein:
+einen **Cloudflare-Tunnel** (Spieler brauchen nur den Link, Yggdrasil ist dann öffentlich erreichbar) oder **Tailscale**
+(jeder Spieler installiert die App, nichts ist öffentlich). Er erkennt, ob `cloudflared` bzw. Tailscale installiert ist
+(lädt selbst nichts herunter), setzt das Pflicht-Passwort, startet/stoppt den Tunnel, testet die Erreichbarkeit und
+stellt die Adresse ein, mit der die Einladungslinks beginnen. Dazu: Links mit Ablauf und Sperre, eigener TURN-Server für
+„Ton teilen“, Hinweise zur Bandbreite. Ausführliche Anleitung: [docs/INTERNET.md](docs/INTERNET.md).
+
 **Spieler einladen.** „🎲 Spieler“ in der Kopfzeile legt Spieler an. Jeder bekommt einen eigenen Einladungslink
 (`#/spiel/<Welt>?s=<Schlüssel>`); wer ihn öffnet, ist als dieser Spieler angemeldet (Cookie wie oben, 30 Tage) und
 landet am **Spieltisch** der Welt – kein Passwort nötig. Spieler können nur lesen (außer ihrem eigenen Charakterbogen) und sehen nur ihre Welt, ohne
@@ -87,7 +95,7 @@ verborgene Karten, GM-Abschnitte, verborgene Dokumente und Bilder, die nichts Si
 im Wiki, nur vom Server erzwungen). Im Dialog lässt sich jedem Spieler sein Charakter zuordnen – eine Karte („Mein Charakter“
 am Spieltisch) oder ein 5e-Charakterbogen („🧙 Mein Bogen“, den der Spieler selbst pflegt; Titel und Verknüpfung bleiben
 bei der Spielleitung). Bei einer Karte gilt der Bogen, dessen Feld „Karte“ auf sie zeigt. Karten mit der Eigenschaft
-„Besitzer“ = eigener Charakter (z. B. nach der Vorlage „Gegenstand“) erscheinen dort als „Gegenstände im Besitz“. „↻“ erzeugt einen neuen Link und meldet den Spieler ab, „✕“ entfernt ihn. „Spieltisch-Vorschau“ zeigt der
+„Besitzer“ = eigener Charakter (z. B. nach der Vorlage „Gegenstand“) erscheinen dort als „Gegenstände im Besitz“. „↻“ erzeugt einen neuen Link und meldet den Spieler ab, „✕“ entfernt ihn. „Link gültig“ begrenzt, wie lange sich mit dem Link noch neu anmelden lässt; „🚫 Sperren“ meldet sofort ab. „Spieltisch-Vorschau“ zeigt der
 Spielleitung, was Spieler sehen. Ohne Passwort ist jeder, der keinen Einladungslink geöffnet hat, Spielleitung –
 Einladungen sind also erst mit Passwort im Netz sinnvoll.
 

@@ -89,6 +89,10 @@ export interface Spieler {
   schluessel: string;
   /** Karten- oder Dok-ID des eigenen Charakters */
   charakter?: string;
+  /** P18: bis wann (ms) sich mit dem Einladungslink neu anmelden lässt; fehlt = unbegrenzt */
+  linkBis?: number;
+  /** P18: Link gesperrt – Anmeldung abgelehnt, laufende Sitzung beendet */
+  gesperrt?: boolean;
 }
 
 export interface Welt {

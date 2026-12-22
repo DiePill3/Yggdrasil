@@ -1,0 +1,35 @@
+/* Assistent „Übers Internet spielen“ (P18, InternetAssistent.tsx) */
+.in-dialog { width: min(820px, 96vw); max-height: 92vh; overflow: auto; }
+.in-dialog section { margin-top: 8px; }
+.in-dialog h3 { margin: 14px 0 6px; font-size: 1em; }
+.in-schritte { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 8px; }
+.in-schritte button { font-size: 0.9em; }
+.in-status { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.9em; padding: 6px 10px; border-radius: 8px; background: var(--akzent-hell); }
+.in-live { color: #c0392b; font-weight: 600; }
+.in-ok { color: #2e7d32; }
+.in-fehlt { color: #b3261e; }
+@media (prefers-color-scheme: dark) {
+  .in-ok { color: #81c784; }
+  .in-fehlt, .in-live { color: #ef9a9a; }
+}
+.in-warnung { padding: 6px 10px; border-radius: 8px; border: 1px solid var(--akzent); font-size: 0.9em; }
+.in-wege { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; margin: 8px 0; }
+.in-weg { border: 1px solid var(--rand); border-radius: 10px; padding: 8px 12px 12px; }
+.in-weg.gewaehlt { border-color: var(--akzent); box-shadow: 0 0 0 1px var(--akzent) inset; }
+.in-weg h3 { margin-top: 4px; }
+.in-weg ul { margin: 4px 0; padding-left: 1.3em; font-size: 0.9em; }
+.in-plus li::marker { content: '＋ '; color: #2e7d32; }
+.in-minus li::marker { content: '－ '; color: #b3261e; }
+.in-weg p { font-size: 0.9em; margin: 6px 0; }
+.in-liste { font-size: 0.92em; padding-left: 1.3em; }
+.in-liste li { margin: 3px 0; }
+.in-pw, .in-basis, .in-ice, .in-kopier { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; }
+.in-pw input, .in-basis input, .in-basis select { flex: 1 1 200px; min-width: 0; }
+.in-ice input { flex: 1 1 140px; min-width: 0; }
+.in-ice input:first-child { flex: 2 1 220px; }
+.in-kopier input { flex: 1 1 260px; min-width: 0; font-family: ui-monospace, Consolas, monospace; font-size: 0.88em; }
+.in-ausgabe pre { max-height: 180px; overflow: auto; font-size: 0.78em; background: var(--panel); border: 1px solid var(--rand); border-radius: 6px; padding: 6px; white-space: pre-wrap; }
+.in-dateien { font-size: 0.88em; padding-left: 1.3em; max-height: 200px; overflow: auto; }
+.in-dateien span:first-child { font-family: ui-monospace, Consolas, monospace; }
+.in-fuss { margin-top: 14px; }
+.in-dialog code { font-size: 0.9em; }

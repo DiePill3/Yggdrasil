@@ -52,6 +52,7 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | Zauber und Angriffe zielen: Zielmodus auf der Gefechtskarte mit Fläche, Reichweite und Zielanzahl aus den Daten | P15 | ✅ |
 | Gruppenkasse und Gruppeninventar: Münzen, Buchungen, Aufteilen, Gegenstände geben/zurück, Beute | P16 | ✅ |
 | Questboard: Aufträge als Anschlagbrett, Ziele/Spuren einzeln freigeben, Notiz und Stern der Spieler | P17 | ✅ |
+| Übers Internet spielen: Cloudflare-Tunnel oder Tailscale, Schutz beim öffentlichen Betrieb, TURN für Ton | P18 | ✅ |
 
 ## 2. Aufbau
 
@@ -67,7 +68,8 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | `server/index.mjs` | HTTP-Server, Routen, Zugriffsprüfung je Anfrage, Auslieferung von Medien mit Range-Anfragen |
 | `server/store.mjs` | Dateispeicher: Welten, Karten (`normalizeMeta` stellt alte Karten um), Dokumente, Medien, Vorlagen, Typen, Export |
 | `server/arbeitsflaeche.mjs` | Papierkorb (verschieben, auflisten, wiederherstellen, endgültig löschen), Ordner umbenennen/löschen |
-| `server/zugang.mjs` | Passwort, Anmelde-Cookie, Fehlversuch-Sperre, `sitzung(req)`; als Skript: `npm run passwort` |
+| `server/zugang.mjs` | Passwort, Anmelde-Cookie (dauerhafter Schlüssel), Bremse/Sperre gegen Raten, Host-/Origin-Prüfung (`anfragePruefen`), `sitzung(req)`; als Skript: `npm run passwort` |
+| `server/internet.mjs`, `components/InternetAssistent.tsx`, `styles/internet.css` | Übers Internet spielen (P18): cloudflared/Tailscale erkennen, Schnellen Tunnel starten/stoppen, Verbindungstest, Einstellungen `.internet.json` (Weg, Einladungsadresse, STUN/TURN), große Bilder; Assistent 🌐 Internet. Anleitung `docs/INTERNET.md`, Prüffälle `npm run pruefen:zugang` |
 | `server/spieler.mjs` | Spieler je Welt, Einladungsschlüssel, Server-Filter `weltFuerSpieler` (Regeln aus `src/sichtbarkeit.mjs`) |
 | `src/main.tsx` | Einstieg: prüft den Zugang, meldet per Einladungslink an, wählt Arbeitsfläche, Wiki oder Spieltisch |
 | `src/App.tsx` | Arbeitsfläche: Zustand, Ansichten, Adresse, Tabs, geteilte Ansicht, Tastenkürzel |
@@ -136,6 +138,8 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 | Route | Methoden | Zweck |
 |---|---|---|
 | `/api/zugang` | GET, POST, DELETE | Stand abfragen, anmelden (Passwort oder `{welt, schluessel}`), abmelden |
+| `/api/internet` | GET, POST | nur Spielleitung (P18): GET `[?neu=1]` Stand `{werkzeuge, tunnel, einstellungen, schutz, port, host, lokal, dev, einladungsBasis}`; GET `/dateien?welt=` große Bilder; POST `{aktion: passwort {passwort, alt?} \| starten \| stoppen \| testen {adresse} \| einstellungen {weg?, basis?, ice?} \| alleAbmelden}` |
+| `/api/internet/echo/<n>` | GET | offen: Verbindungstest, antwortet nur auf einen gerade erzeugten Zufallswert |
 | `/api/welten` | GET, POST | Welten auflisten, anlegen |
 | `/api/welten/:w` | GET | ganze Welt laden (für Spieler gefiltert) |
 | `…/cards` | PUT, DELETE `?id=` | Karte speichern, in den Papierkorb |
@@ -146,7 +150,7 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 | `…/versionen` | GET `?art=karte\|dokument&id=` (+ `&version=` oder `&aktuell=1`), POST `{art, id, version}` | Versionsverlauf (P11, nur Spielleitung, Spieler 403): Liste neueste zuerst, Rohtext einer Fassung bzw. der jetzigen Datei, Fassung wiederherstellen (legt selbst eine Version an, meldet `karte`/`dokument` wie PUT) |
 | `…/vorlagen` | GET, PUT, DELETE `?id=` | eigene Kartenvorlagen |
 | `…/typen` | GET, PUT | eigene Kartentypen |
-| `…/spieler` | GET, PUT, DELETE `?id=` | Spieler verwalten (nur Spielleitung; `neuerSchluessel: true` macht den alten Link ungültig) |
+| `…/spieler` | GET, PUT, DELETE `?id=` | Spieler verwalten (nur Spielleitung; `neuerSchluessel: true` macht den alten Link ungültig, `linkTage` setzt den Ablauf, `gesperrt` sperrt/gibt frei) |
 | `…/tisch` | GET, PUT | gezeigte Karte: Spielleitung setzt sie, Spieler bekommen das gefilterte Dokument oder `gezeigt: null` |
 | `…/figur` | PUT | nur Spieler (N10): eigene Figur auf der gezeigten Gefechtskarte ziehen `{dok, figur: {id, x, y}}` und/oder erkundete Felder melden `{dok, erkundet}` |
 | `…/marken` | PUT | nur Spieler (P3): Zustände, Erschöpfung, Höhe, Haltung der eigenen Figur auf der gezeigten Gefechtskarte `{dok, id, zustaende?, erschoepfung?, hoehe?, haltung?}`, `null` entfernt |
@@ -172,8 +176,12 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
   (`YGGDRASIL_HOST`) ohne Passwort startet nicht.
 - **Passwort** aus `YGGDRASIL_PASSWORT` oder `<Daten>/.zugang.json` (scrypt-Hash, `npm run passwort -- <Passwort>`).
   Sobald es gesetzt ist, gilt der Schutz immer, auch lokal hinter einem Reverse-Proxy.
-- **Cookie** `wb_zugang`: Inhalt plus HMAC, Schlüssel aus dem Passwort (ein neues Passwort meldet alle ab), 30 Tage,
-  HttpOnly, SameSite=Lax, `Secure` bei `X-Forwarded-Proto: https`. Nach zehn Fehlversuchen je Adresse folgt eine 15-Minuten-Sperre.
+- **Cookie** `wb_zugang`: Inhalt plus HMAC mit dauerhaftem Schlüssel `geheim` aus `.zugang.json` (Anmeldungen überstehen
+  Neustarts; „Alle Geräte abmelden“ würfelt ihn neu), 30 Tage, HttpOnly, SameSite=Lax, `Secure` bei HTTPS (`X-Forwarded-Proto`
+  nur vom eigenen Rechner). DM-Cookies tragen einen Fingerabdruck des Passworts (neues Passwort meldet die Spielleitung ab).
+  Bremse: jede falsche Anmeldung antwortet später, nach zehn Fehlversuchen je Adresse (hinter dem Tunnel die weitergereichte) 15 Minuten Sperre.
+- **Übers Internet (P18):** Assistent 🌐 Internet (`docs/INTERNET.md`). Ohne Passwort nur direkte Anfragen mit Host
+  localhost/127.0.0.1; ändernde Anfragen nur mit passendem `Origin`. Einladungslinks mit Ablauf (`linkBis`) und Sperre (`gesperrt`).
 - **Spieler** stehen je Welt in `.spieler.json` (`{id, name, schluessel, charakter?}`). Der Einladungslink meldet
   an; das Cookie enthält einen Fingerabdruck des Schlüssels, sodass ein neuer Link oder das Entfernen sofort abmeldet.
 - **Server-Filter** `weltFuerSpieler`: keine verborgenen Karten, keine GM-Abschnitte, keine verborgenen Dokumente,
@@ -216,7 +224,8 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 
 ```
 <Daten>/                       Standard welten/, sonst YGGDRASIL_DATA (per .gitignore ausgeschlossen)
-  .zugang.json                 Passwort-Hash (optional)
+  .zugang.json                 Passwort-Hash (optional) und Signierschlüssel der Anmelde-Cookies
+  .internet.json               Übers Internet spielen (P18): Weg, Einladungsadresse, STUN/TURN-Server
   .export/<Welt>/              statischer Wiki-Export
   <Welt>/
     <ordner>/<slug>.md         Karte: YAML-Frontmatter + Markdown, Blöcke als eigene Zeilen
@@ -229,7 +238,7 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
     .musik.json                Wiedergabelisten, Wiedergabe-Stand, Anzeigenamen der Tondateien
     .vorlagen/<name>.json      eigene Kartenvorlagen
     .typen.json                eigene Kartentypen
-    .spieler.json              eingeladene Spieler
+    .spieler.json              eingeladene Spieler (mit Link-Ablauf `linkBis` und Sperre `gesperrt`, P18)
     .tisch.json                gerade gezeigte Karte am Spieltisch
     .bibliothek.json           Bibliothek-Einstellung (nurGewoehnlich)
     .wurfkarten.json           Wurfkarten-Einstellung (spielerGegner: Spieler wenden Schaden auf Gegner an)
@@ -283,6 +292,7 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 - **P6 · Wurfkarten:** 🎲 an jedem Angriff und jedem Bibliotheks-Zauber im 5e-Bogen (auch am Spieltisch) und an Wertblock-Aktionen mit Angriff oder Rettungswurf. Der Dialog fragt Zaubergrad (Hochstufen aus den P8-Daten, Zaubertricks nach Stufe), Vorteil/Nachteil, Ziele (Teilnehmer der Kampfleiste bzw. Figuren und Gegner der Karte; die auf der Gefechtskarte gewählte Figur ist vorausgewählt) und – nur Spielleitung – verdeckt. Die Karte im Wurfprotokoll zeigt Angriff (natürliche 20 = kritisch, doppelte Schadenswürfel) bzw. SG mit Attribut, Schaden je Art oder Heilung, je Ziel Treffer/verfehlt gegen die RK, einen Knopf „Rettungswurf“ (Gegner würfelt die Spielleitung mit dem Bonus aus dem Wertblock, eigene Figuren die Spieler), geschafft/misslungen und den passenden Modus (halb, wo der Zauber es sagt). „💥 Schaden anwenden“ (voll/halb/doppelt/kein) bzw. „💚 Heilung anwenden“ rechnet Resistenz, Anfälligkeit und Immunität aus dem Wertblock ein, trifft zuerst temporäre TP, ändert Bogen und Kampfleiste live für alle, nennt bei Konzentration den SG und lässt sich zurücknehmen. Schaden auf Gegner wenden Spieler nur an, wenn die Spielleitung es in der Würfelleiste erlaubt. Prüffälle: `npm run pruefen:wurfkarten`.
 - **P15 · Zielen:** Ist eine Gefechtskarte offen (Spielleitung: in der Arbeitsfläche; Spieler: die gezeigte Karte mit eigener Figur, der Spieltisch springt dorthin), startet 🎲 an Zauber oder Angriff den Zielmodus statt des Dialogs. Links oben erscheint ein Feld mit Wirker, Zaubergrad, Filter, gewählten Zielen, Vorteil/Nachteil, „Fläche danach liegen lassen“ und (Spielleitung) verdeckt; Enter würfelt, Esc bricht ab. Flächenzauber zeigen die P4-Fläche in der Größe aus den Zauberdaten: Kegel und Linie hängen am Wirker und drehen mit der Maus (30°-Schritte, Alt frei), Kugel/Würfel/Zylinder folgen dem Zeiger und lassen sich nur innerhalb der Reichweite festklicken, Ausstrahlungen liegen um den Wirker. Getroffene Figuren werden live markiert und als Ziele übernommen, Klick wählt ab oder wieder zu. Einzelziele: wählbar ist nur, wer in Reichweite liegt (Berührung/Nahkampf angrenzend, Langwaffe 10 ft, Fernkampf bis zur langen Reichweite mit Nachteil-Vorschlag), der Rest ist ausgegraut; Darüberfahren zeigt Abstand in ft, Haltung und Grund. Die Haltung aus P3 färbt die Ringe; Heilzauber filtern auf Verbündete. Zielanzahl aus den Daten und dem Grad (Magisches Geschoss 3, je Grad darüber eins mehr; Rechtsklick nimmt eins zurück), jedes Geschoss bzw. jeder Strahl wird als eigene Wurfkarte gewürfelt. Selbst-Zauber würfeln sofort ohne Zielwahl. Ohne offene Gefechtskarte bleibt der P6-Dialog. Prüffälle: `npm run pruefen:zielen`.
 - **P16 · Gruppenkasse:** Werkzeug „💰 Gruppenkasse“ (eine je Welt genügt, weitere möglich, oben wählbar) und 💰-Knopf neben 🎵/🎲 – bei der Spielleitung und am Spieltisch, dort als Feld mit Reitern Kasse · Inventar · Verlauf. Kasse mit KP/SP/EP/GM/PM und Gesamtwert, Einnahme/Ausgabe mit „wofür“ (fehlt eine Sorte, wird gewechselt), Umrechnen zu 5e-Kursen und „alles in Gold“, Gold oder alle Münzen gleichmäßig auf angehakte Figuren (Rest bleibt in der Kasse), Ein- und Auszahlen zwischen Bogen und Kasse. Inventar mit Menge, Gewicht, Wert, Träger, Lagerort, Notiz und Summen; „🤝“ gibt an eine Figur (Gegenstand-Karte mit Besitzer, Bibliothek wie P13 mit Hochzählen), „↩ Gruppe“ nimmt zurück. „Beute in die Gruppe legen“ (Inventar und Kampfleiste, auch gleich nach „Kampf beenden“): mehrere Bibliotheks-Gegenstände, freie Gegenstände und Münzen in einem Schritt. Spieler: nur ansehen / buchen / alles (Einstellung der Spielleitung, Server prüft); Verlauf mit Namen; live für alle; Block `{{dok:…}}` mit Vorschau. Prüffälle: `npm run pruefen:gruppe`.
+- **P18 · Übers Internet spielen:** Assistent „🌐 Internet“ (Kopfzeile, auch im Spieler-Dialog) mit Weg Cloudflare-Tunnel (nur Link nötig, öffentlich) oder Tailscale (App bei jedem Spieler, nicht öffentlich): erkennt die Programme nur (Installationsseite verlinkt), setzt das Pflicht-Passwort, startet/stoppt den Schnellen Tunnel und liest die https-Adresse, zeigt Tailnet-Name/IP und den Befehl für `tailscale serve`, testet die Erreichbarkeit, legt die Einladungsadresse für die Links fest. Schutz: Einladungslinks mit Ablauf und Sperre, Bremse gegen Raten (auch hinter dem Tunnel je Besucher), sichere Cookies, Origin-/Host-Prüfung, Weiterleitungs-Köpfe nur vom eigenen Rechner, Größenlimits, Vite im Dev-Modus ohne Projektdateien. Anmeldungen überstehen Neustarts, „Alle Geräte abmelden“. Eigener STUN/TURN-Server für Ton teilen mit Hinweis bei gescheiterter Verbindung; Bandbreiten-Hinweise mit Liste großer Bilder. Prüffälle: `npm run pruefen:zugang`.
 - **P17 · Questboard:** Werkzeug „📌 Questboard“: Anschlagbrett aus Kork mit Zetteln in vier Spalten (Gerücht · Angenommen · Erledigt · Gescheitert). Quest = Karte Ereignis › Quest (Vorlage mit Auftraggeber, Ort, Belohnung, Status, Priorität, Angenommen/Erledigt in; Wahrheit und Enden als GM-Abschnitte), neu angelegt verborgen. Die Spielleitung zieht Zettel zwischen den Spalten (die laufende Sitzung wird eingetragen), filtert nach Ort, Auftraggeber, Sitzung, sucht und sortiert (Priorität, Titel, Fortschritt, Sterne); im Detail und in der Kartenansicht hakt sie Ziele ab, legt Ziele und Spuren (mit Kartenverweisen) an und gibt jedes einzeln oder alle frei. Spieler sehen am Spieltisch („📌 Quests“) nur Freigegebenes, setzen eine eigene Notiz und einen Stern (die Spielleitung sieht beides). Live für alle; als Block `{{dok:…}}` in Karten, im Wiki und Export; „Was die Gruppe weiß“ listet die Aufträge mit Fortschritt. Prüffälle: `npm run pruefen:quests`.
 
 ## 8. Bekannte Einschränkungen
@@ -291,6 +301,7 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 - `[[Links]]` auf verborgene Karten bleiben im Text für Spieler als Name stehen (wie im Wiki).
 - „Was die Gruppe weiß“ ordnet Karten nur über „Enthüllt“ oder den Freigabetag zu; Karten, die vor P7 freigegeben oder gleich sichtbar angelegt wurden, stehen unter „Schon vorher bekannt“.
 - Der Einladungslink lässt sich nur über HTTPS oder auf localhost in die Zwischenablage kopieren.
+- Übers Internet (P18): Der Schnelle Tunnel hat eine wechselnde Adresse (Links nach jedem Start neu verschicken); benannte Tunnel und `tailscale serve` richtet der Assistent nicht ein; der Verbindungstest läuft vom eigenen Rechner aus. Echte Tunnel wurden beim Bau nicht geöffnet (Test mit Ersatzprogramm).
 - Zufallstabellen (P10): Verweise auf verborgene Tabellen würfeln bei Spielern nicht weiter (der Name bleibt im Text stehen); im Wiki der Spielleitung und im Export würfelt der Block nicht (keine Würfelleiste).
 - Spoiler (P11) sind keine Geheimhaltung: Der Inhalt geht an Spieler raus und lässt sich aufdecken (Geheimes in GM-Abschnitte). Versionsverlauf: Speicherungen innerhalb von 5 Minuten ergeben eine Version (Zwischenstände dieser Spanne fehlen); legt man nach dem Löschen eine gleichnamige Karte an, erbt sie den Verlauf der gelöschten.
 - Wurfkarten (P6): Der Server liest den gespeicherten Bogen (ein gerade angelegter Angriff braucht erst das Autospeichern); Zauber ohne Bibliotheks-Eintrag haben keinen Würfelknopf; ohne Gefechtskarte ergeben mehrere Strahlen/Geschosse einen gemeinsamen Schadenswurf; Abwehr (Resistenz usw.) nur aus Wertblöcken; das Protokoll lebt im Arbeitsspeicher (nach Neustart weg).

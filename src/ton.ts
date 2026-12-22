@@ -7,8 +7,16 @@ import { api } from './api';
 import type { LiveEreignis } from './live';
 import type { LokalTon } from './musik';
 
-/** Keine fremden Server: nur Kandidaten im lokalen Netz */
-const RTC: RTCConfiguration = { iceServers: [] };
+/**
+ * Ohne Einstellung keine fremden Server: nur Kandidaten im lokalen Netz. Über das Internet (P18) trägt die Spielleitung
+ * eigene STUN/TURN-Server im Assistenten ein; der Server liefert sie mit GET …/ton aus (`iceSetzen`).
+ */
+let RTC: RTCConfiguration = { iceServers: [] };
+export function iceSetzen(liste: RTCIceServer[] | undefined) {
+  RTC = { iceServers: Array.isArray(liste) ? liste : [] };
+}
+/** Sind STUN/TURN-Server eingetragen? (Hinweis, wenn die direkte Verbindung scheitert) */
+export const mitIce = () => (RTC.iceServers?.length ?? 0) > 0;
 /** Höchste Bitrate je Spieler (Opus, Stereo) */
 const BITRATE = 160000;
 
@@ -35,7 +43,9 @@ export function opusMusik(sdp: string): string {
 function kandidatenAbwarten(pc: RTCPeerConnection): Promise<void> {
   if (pc.iceGatheringState === 'complete') return Promise.resolve();
   return new Promise((fertig) => {
-    const hoechstens = window.setTimeout(ende, 3000);
+    // Mit STUN/TURN (P18) kommen Kandidaten über das Netz nach – länger warten
+    const ice = mitIce();
+    const hoechstens = window.setTimeout(ende, ice ? 5000 : 3000);
     let ruhe = 0;
     function ende() {
       window.clearTimeout(hoechstens);
@@ -50,7 +60,7 @@ function kandidatenAbwarten(pc: RTCPeerConnection): Promise<void> {
     function kandidat(e: RTCPeerConnectionIceEvent) {
       if (!e.candidate) return ende();
       window.clearTimeout(ruhe);
-      ruhe = window.setTimeout(ende, 300);
+      ruhe = window.setTimeout(ende, ice ? 1000 : 300);
     }
     pc.addEventListener('icegatheringstatechange', pruefen);
     pc.addEventListener('icecandidate', kandidat);

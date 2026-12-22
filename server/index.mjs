@@ -31,7 +31,8 @@ import {
   tischSchreiben,
 } from './store.mjs';
 import { listePapierkorb, wiederherstellen, endgueltigLoeschen, ordnerUmbenennen, ordnerLoeschen } from './arbeitsflaeche.mjs';
-import { zugangLaden, zugangRoute, sitzung } from './zugang.mjs';
+import { zugangLaden, zugangRoute, sitzung, anfragePruefen } from './zugang.mjs';
+import { internetRoute, internetEcho, internetEinrichten, devPfadErlaubt } from './internet.mjs';
 import { spielerListe, spielerSpeichern, spielerLoeschen, spielerAnfrage, spielerUmziehen } from './spieler.mjs';
 import { wuerfeRoute } from './wuerfe.mjs';
 import { gefechtVorSpeichern } from './gefecht.mjs';
@@ -67,12 +68,14 @@ function send(res, status, data) {
   res.end(JSON.stringify(data));
 }
 
-async function readBody(req) {
+/** JSON-Körper lesen; `max` begrenzt die Größe (Standard 30 MB für Bilder als data-URL, Anmeldung nur 16 kB) */
+async function readBody(req, max = 30 * 1024 * 1024) {
+  if (Number(req.headers['content-length'] || 0) > max) throw new HttpError(413, 'Anfrage zu groß');
   const chunks = [];
   let size = 0;
   for await (const c of req) {
     size += c.length;
-    if (size > 30 * 1024 * 1024) throw new HttpError(413, 'Anfrage zu groß');
+    if (size > max) throw new HttpError(413, 'Anfrage zu groß');
     chunks.push(c);
   }
   const raw = Buffer.concat(chunks).toString('utf8');
@@ -117,8 +120,14 @@ async function handleApi(req, res, url) {
   const parts = url.pathname.split('/').filter(Boolean).map(decodeURIComponent); // ['api','welten',...]
   const [, resource, world, sub, datei] = parts;
   if (resource === 'zugang' && parts.length === 2) return zugangRoute(req, res, send, readBody);
+  if (resource === 'internet' && world === 'echo' && sub && req.method === 'GET') return internetEcho(req, res, sub, send); // Verbindungstest (P18)
   const wer = await sitzung(req);
   if (!wer) throw new HttpError(401, 'Bitte anmelden');
+  if (resource === 'internet') {
+    // Übers Internet spielen (P18): Assistent nur für die Spielleitung
+    if (wer.rolle !== 'dm') throw new HttpError(403, 'Nur die Spielleitung darf das');
+    return internetRoute(req, res, url, { send, readBody });
+  }
   if (resource !== 'welten') throw new HttpError(404, 'Unbekannter Pfad');
   if (world && sub === 'ereignisse') return ereignisseRoute(req, res, world, wer, () => sitzung(req)); // Live-Abgleich (P1)
   if (world && sub === 'ton') return tonRoute(req, res, world, wer, { send, readBody }); // Ton teilen (P14), prüft die Rolle selbst
@@ -309,17 +318,29 @@ try {
   process.exit(1);
 }
 
+internetEinrichten({ port: PORT, host: HOST, dev: DEV });
+
 let vite = null;
 if (DEV) {
   const { createServer } = await import('vite');
-  vite = await createServer({ root: ROOT, server: { middlewareMode: true }, appType: 'spa' });
+  // allowedHosts: Adressen von Cloudflare-Schnelltunnel und Tailscale (P18) zusätzlich zu localhost/IP
+  vite = await createServer({ root: ROOT, server: { middlewareMode: true, allowedHosts: ['.trycloudflare.com', '.ts.net'] }, appType: 'spa' });
 }
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
+  // Grundschutz für den Betrieb im Netz/Internet (P18): kein Einbetten in fremde Seiten, kein MIME-Raten
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('Referrer-Policy', 'same-origin');
   try {
+    anfragePruefen(req); // ohne Passwort nur lokal; ändernde Anfragen nur von der eigenen Seite
     if (url.pathname.startsWith('/api/')) return await handleApi(req, res, url);
-    if (vite) return vite.middlewares(req, res);
+    if (vite) {
+      // Vite liefert sonst jede Datei im Projektordner aus (auch welten/)
+      if (!devPfadErlaubt(url.pathname)) throw new HttpError(404, 'Nicht gefunden');
+      return vite.middlewares(req, res);
+    }
     return await serveStatic(req, res, url);
   } catch (err) {
     const status = err instanceof HttpError ? err.status : 500;

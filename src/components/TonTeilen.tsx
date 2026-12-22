@@ -6,7 +6,7 @@ import { api } from '../api';
 import type { TonStand } from '../api';
 import { useLive, useLiveAbfrage } from '../live';
 import { lokalLaden } from '../musik';
-import { TonEmpfaenger, TonSender, probeTon, tabTonHolen } from '../ton';
+import { TonEmpfaenger, TonSender, iceSetzen, mitIce, probeTon, tabTonHolen } from '../ton';
 import type { HoererZustand } from '../ton';
 
 export type Ton = ReturnType<typeof useTon>;
@@ -35,6 +35,7 @@ export function useTon(welt: string) {
     welt,
     async () => {
       const s = await api.ton(welt);
+      iceSetzen(s.ice); // STUN/TURN aus „Übers Internet spielen“ (P18)
       setStand(s);
       if (s.hoeren) empfaenger.setFreigabe(s.aktiv && s.id ? s.id : null);
       else if (sender.aktiv && (!s.aktiv || s.id !== sender.id)) sender.lokalBeenden(); // anderer Tab hat übernommen oder beendet
@@ -52,6 +53,19 @@ export function useTon(welt: string) {
 }
 
 const ZUSTAND: Record<HoererZustand, string> = { verbindet: 'verbindet …', verbunden: 'hört zu', getrennt: 'getrennt' };
+
+/** Hinweis, wenn die direkte Verbindung scheitert (P18): über das Internet braucht es meist einen TURN-Server */
+function TurnHinweis({ dm }: { dm: boolean }) {
+  return (
+    <p className="mu-leise ton-text ton-turn">
+      {mitIce()
+        ? 'Die Verbindung kommt nicht zustande – Adresse und Zugangsdaten des TURN-Servers prüfen (🌐 Internet › Ton über das Internet).'
+        : dm
+          ? 'Keine direkte Verbindung. Sitzt der Spieler in einem anderen Netz, braucht Ton teilen meist einen eigenen TURN-Server: 🌐 Internet › Ton über das Internet.'
+          : 'Keine direkte Verbindung zur Spielleitung. Über das Internet braucht es meist einen TURN-Server – die Spielleitung kann ihn unter „Übers Internet spielen“ eintragen.'}
+    </p>
+  );
+}
 
 /** Abschnitt im 🎵-Feld. `steuern`: Spielleitung (teilen, beenden); sonst Anzeige für Spieler mit Pegel. */
 export function TonFeld({ welt, ton, steuern, musikPausieren }: { welt: string; ton: Ton; steuern: boolean; musikPausieren: () => Promise<boolean> }) {
@@ -114,6 +128,7 @@ export function TonFeld({ welt, ton, steuern, musikPausieren }: { welt: string; 
         <div className="ton-pegel" title="Pegel des empfangenen Tons" aria-label="Empfangspegel">
           <span style={{ width: `${Math.round(Math.min(1, pegel * 1.6) * 100)}%` }} />
         </div>
+        {z === 'getrennt' && <TurnHinweis dm={false} />}
       </div>
     );
   }
@@ -142,6 +157,7 @@ export function TonFeld({ welt, ton, steuern, musikPausieren }: { welt: string; 
             ))}
             {!hoerer.length && <li className="mu-leise">Noch kein Spieler verbunden – wer den Spieltisch öffnet, wird automatisch verbunden.</li>}
           </ul>
+          {hoerer.some((h) => h.zustand === 'getrennt') && <TurnHinweis dm />}
           <button onClick={() => void beenden()}>⏹ Freigabe beenden</button>
         </>
       ) : (
@@ -171,7 +187,7 @@ export function TonFeld({ welt, ton, steuern, musikPausieren }: { welt: string; 
               <li>Die Freigabe muss in jeder Sitzung (nach jedem Neuladen) neu bestätigt werden.</li>
               <li>Teilen geht nur, wenn Yggdrasil über localhost (am Server-Rechner) oder HTTPS geöffnet ist.</li>
               <li>Spieler hören mit kurzer Verzögerung; Lautstärke und Stumm regelt jeder selbst.</li>
-              <li>Der Ton geht direkt von Browser zu Browser im eigenen Netz, ohne fremde Server. Aus anderen Netzen (über das Internet) klappt die Verbindung meist nicht.</li>
+              <li>Der Ton geht direkt von Browser zu Browser im eigenen Netz, ohne fremde Server. Aus anderen Netzen (über das Internet) klappt die Verbindung meist nur mit einem eigenen TURN-Server (🌐 Internet › Ton über das Internet).</li>
               <li>Nichts wird aufgenommen, heruntergeladen oder gespeichert.</li>
               <li>Läuft eine Wiedergabeliste, wird sie beim Teilen pausiert.</li>
             </ul>

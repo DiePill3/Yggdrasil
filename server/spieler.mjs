@@ -17,7 +17,7 @@ const DATEI = '.spieler.json';
 
 // ---------- Spielerliste ----------
 
-/** [{ id, name, schluessel, charakter? }] – fehlt die Datei, gibt es keine Spieler. */
+/** [{ id, name, schluessel, charakter?, linkBis?, gesperrt? }] – fehlt die Datei, gibt es keine Spieler. */
 export async function spielerListe(world) {
   try {
     const j = JSON.parse(await fs.readFile(path.join(worldDir(world), DATEI), 'utf8'));
@@ -32,10 +32,14 @@ async function schreiben(world, liste) {
 }
 
 const neuerSchluessel = () => crypto.randomBytes(24).toString('base64url');
+/** Längste wählbare Gültigkeit eines Einladungslinks (P18) */
+const LINK_TAGE_MAX = 365;
 
 /**
  * Legt einen Spieler an (ohne id) oder ändert Name/Charakter. `neuerSchluessel: true` macht den alten
- * Einladungslink ungültig und meldet den Spieler ab.
+ * Einladungslink ungültig und meldet den Spieler ab. P18: `linkTage` (Zahl oder null = unbegrenzt) setzt, wie lange
+ * sich mit dem Link noch anmelden lässt (`linkBis`); `gesperrt: true` sperrt den Link und meldet sofort ab,
+ * `false` gibt ihn wieder frei. Ein neuer Link hebt die Sperre auf.
  */
 export async function spielerSpeichern(world, eingabe) {
   const root = worldDir(world);
@@ -56,7 +60,18 @@ export async function spielerSpeichern(world, eingabe) {
   s.name = name;
   if (charakter) s.charakter = charakter;
   else delete s.charakter;
-  if (eingabe.neuerSchluessel) s.schluessel = neuerSchluessel();
+  if (eingabe.neuerSchluessel) {
+    s.schluessel = neuerSchluessel();
+    delete s.gesperrt;
+  }
+  if (eingabe.linkTage !== undefined) {
+    const tage = Number(eingabe.linkTage);
+    if (eingabe.linkTage === null || !tage) delete s.linkBis;
+    else if (!Number.isFinite(tage) || tage < 0 || tage > LINK_TAGE_MAX) throw new HttpError(400, 'Ungültige Gültigkeit');
+    else s.linkBis = Date.now() + Math.round(tage * 24 * 60 * 60 * 1000);
+  }
+  if (eingabe.gesperrt === true) s.gesperrt = true;
+  else if (eingabe.gesperrt === false) delete s.gesperrt;
   await schreiben(world, liste);
   return s;
 }
@@ -81,16 +96,23 @@ const gleich = (a, b) => {
   return crypto.timingSafeEqual(x, y);
 };
 
-/** Spieler zum Schlüssel aus dem Einladungslink, sonst null. */
+/**
+ * Spieler zum Schlüssel aus dem Einladungslink: { spieler } oder { grund: 'ungueltig' | 'abgelaufen' | 'gesperrt' }.
+ * Abgelaufen heißt nur: mit dem Link meldet sich niemand mehr neu an – wer schon angemeldet ist, bleibt es (Sperren meldet ab).
+ */
 export async function spielerZumSchluessel(world, schluessel) {
-  if (typeof schluessel !== 'string' || !schluessel) return null;
+  if (typeof schluessel !== 'string' || !schluessel || typeof world !== 'string') return { grund: 'ungueltig' };
   let liste;
   try {
     liste = await spielerListe(world);
   } catch {
-    return null; // ungültiger Weltname
+    return { grund: 'ungueltig' }; // ungültiger Weltname
   }
-  return liste.find((s) => gleich(s.schluessel, schluessel)) ?? null;
+  const s = liste.find((x) => gleich(x.schluessel, schluessel));
+  if (!s) return { grund: 'ungueltig' };
+  if (s.gesperrt) return { grund: 'gesperrt' };
+  if (typeof s.linkBis === 'number' && s.linkBis < Date.now()) return { grund: 'abgelaufen' };
+  return { spieler: s };
 }
 
 /** Kurzer Fingerabdruck des Schlüssels fürs Cookie: ein neuer Schlüssel macht alte Cookies ungültig. */

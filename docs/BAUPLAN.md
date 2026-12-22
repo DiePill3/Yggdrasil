@@ -84,7 +84,8 @@ Offene Pakete: `AUFGABEN.md`, Technik des Erledigten: `TECHNIK.md`.
 
 | Funktion | Yggdrasil |
 |---|---|
-| Im Netz erreichbar, DM-Anmeldung | ✅ `YGGDRASIL_HOST`, Passwort + Cookie (N1); abgelehnte Anfragen laufen nach Neuanmeldung weiter (L9) |
+| Im Netz erreichbar, DM-Anmeldung | ✅ `YGGDRASIL_HOST`, Passwort + Cookie (N1); abgelehnte Anfragen laufen nach Neuanmeldung weiter (L9); Anmeldungen überstehen Neustarts (P18) |
+| Übers Internet spielen ohne Router-Freigabe | ✅ P18 (Assistent 🌐 Internet: Cloudflare-Schnelltunnel starten/stoppen oder Tailscale/`tailscale serve`, Programme nur erkennen, Verbindungstest, Einladungsadresse; Pflicht-Passwort, Links mit Ablauf/Sperre, Bremse gegen Raten, Origin-/Host-Prüfung, sichere Cookies; eigener STUN/TURN für Ton teilen; Bandbreiten-Hinweise; Anleitung `docs/INTERNET.md`, Prüffälle `npm run pruefen:zugang`) |
 | Spieler mit Einladungslink, Spieler sehen nur Freigegebenes | ✅ `.spieler.json`, Server-Filter, Spieltisch (N2); Regeln für Wiki und Server in einer Datei `src/sichtbarkeit.mjs` (L8) |
 | DM zeigt den Spielern eine Karte (Bildkarte/Kartenmaler) | ✅ `.tisch.json`, „Den Spielern zeigen“ (N3.a–c), Spieltisch erfährt es sofort über den Live-Abgleich (P1) |
 | Ebenen bzw. einzelne Pins „nur DM“ | ✅ `nurDm` an Ebenen und Einträgen, Server- und Wiki-Filter (N3.d) |
@@ -120,5 +121,5 @@ Offene Pakete: `AUFGABEN.md`, Technik des Erledigten: `TECHNIK.md`.
 8. **Blöcke in Karten** (Werkzeuge in eine Karte einbetten). ✅
 9. **Kartenmaler** (2D-Gelände). ✅
 10. **Wiki-Ansicht**. ✅
-11. **Spieltisch** – N1 → N2 → N3 → N4 → N5 ✅, danach Sicht der Spielfiguren (N10 ✅). N11 (Editor-Darstellung am Spieltisch) ✅. Live-Abgleich (P1) ✅. Standard-Gegenstände (P13) ✅. Sitzungszentrale (P7) ✅. Kampfverwaltung (P2) ✅. Figuren-Schnellmenü (P3) ✅. Musik (P9) ✅. Versionsverlauf und Spoiler (P11) ✅. Zufallstabellen (P10) ✅. Lineal und Zauberflächen (P4) ✅. Bestiarium und Zauber (P8) ✅. Ton teilen (P14) ✅. Wurfkarten (P6) ✅. Zielen (P15) ✅. Gruppenkasse (P16) ✅. Questboard (P17) ✅.
+11. **Spieltisch** – N1 → N2 → N3 → N4 → N5 ✅, danach Sicht der Spielfiguren (N10 ✅). N11 (Editor-Darstellung am Spieltisch) ✅. Live-Abgleich (P1) ✅. Standard-Gegenstände (P13) ✅. Sitzungszentrale (P7) ✅. Kampfverwaltung (P2) ✅. Figuren-Schnellmenü (P3) ✅. Musik (P9) ✅. Versionsverlauf und Spoiler (P11) ✅. Zufallstabellen (P10) ✅. Lineal und Zauberflächen (P4) ✅. Bestiarium und Zauber (P8) ✅. Ton teilen (P14) ✅. Wurfkarten (P6) ✅. Zielen (P15) ✅. Gruppenkasse (P16) ✅. Questboard (P17) ✅. Übers Internet spielen (P18) ✅.
 12. **Karten-Ausbau** – verschachtelte Karten (N6 ✅), Stempel (N7 ✅), 3D-Ansicht (N8 ✅), Brücken (N9), schönere Darstellung mit Ortsgrafiken (N12 ✅); unabhängig von 11.
