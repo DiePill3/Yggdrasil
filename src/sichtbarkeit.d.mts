@@ -19,6 +19,7 @@ export function gmListe(meta: Meta | undefined): string[];
 export function istGmAbschnitt(meta: Meta, titel: string): boolean;
 export function oeffentlicheAbschnitte(card: Card): Abschnitt[];
 export function geheimPruefer(cards: Card[]): (name: string) => boolean;
+export function questFuerSpieler(meta: Meta, geheim?: (name: string) => boolean): Meta;
 export function sichtbareKarten(cards: Card[]): Card[];
 
 export function ohneNurDm<T>(daten: T): T;

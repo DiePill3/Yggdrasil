@@ -80,9 +80,27 @@ export function geheimPruefer(cards) {
   return (name) => fuerSpielerVerborgen(alle(name)?.meta);
 }
 
+// ---------- Quests (P17) ----------
+
 /**
- * Alle Karten, wie Mitspieler sie sehen: ohne verborgene Karten und geplante Sitzungen, ohne GM-Abschnitte, ohne GM-Liste und Hinweise
- * und ohne Verweise (Eigenschaften, Beziehungen, Verknüpfungen) auf verborgene Karten.
+ * Quest für Mitspieler: nur freigegebene Ziele (`frei`) und Spuren, Verweise der Spuren ohne verborgene Karten.
+ * Ob die Quest selbst sichtbar ist, entscheidet wie bei jeder Karte `fuerSpielerVerborgen`. Mehrfach anwendbar.
+ */
+export function questFuerSpieler(meta, geheim = () => false) {
+  if (!meta || typeof meta !== 'object' || (!('ziele' in meta) && !('spuren' in meta))) return meta;
+  const frei = (x) => !!x && typeof x === 'object' && x.frei === true;
+  const out = { ...meta };
+  if ('ziele' in out) out.ziele = Array.isArray(out.ziele) ? out.ziele.filter(frei) : [];
+  if ('spuren' in out)
+    out.spuren = Array.isArray(out.spuren)
+      ? out.spuren.filter(frei).map((s) => (Array.isArray(s.karten) ? { ...s, karten: s.karten.filter((k) => !geheim(k)) } : s))
+      : [];
+  return out;
+}
+
+/**
+ * Alle Karten, wie Mitspieler sie sehen: ohne verborgene Karten und geplante Sitzungen, ohne GM-Abschnitte, ohne GM-Liste und Hinweise,
+ * bei Quests nur mit freigegebenen Zielen und Spuren (P17), und ohne Verweise (Eigenschaften, Beziehungen, Verknüpfungen) auf verborgene Karten.
  */
 export function sichtbareKarten(cards) {
   const geheim = geheimPruefer(cards);
@@ -90,7 +108,8 @@ export function sichtbareKarten(cards) {
   return cards
     .filter((c) => !fuerSpielerVerborgen(c.meta))
     .map((c) => {
-      const { gm: _gm, hinweise: _hinweise, ...meta } = c.meta;
+      const { gm: _gm, hinweise: _hinweise, ...ohneGm } = c.meta;
+      const meta = questFuerSpieler(ohneGm, geheim); // Quests (P17): nur freigegebene Ziele und Spuren
       if (Array.isArray(meta.eigenschaften))
         meta.eigenschaften = meta.eigenschaften.map((e) => (e?.art === 'verweis' && Array.isArray(e.wert) ? { ...e, wert: ohneGeheim(e.wert) } : e));
       if (Array.isArray(meta.beziehungen)) meta.beziehungen = meta.beziehungen.filter((b) => !geheim(b?.zu));

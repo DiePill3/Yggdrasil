@@ -14,6 +14,9 @@ import { istGeplanteSitzung } from '../sichtbarkeit.mjs';
 import '../styles/wiki-extras.css';
 import type { ZeitBezug } from '../zeitstrahl';
 import { ZeitstrahlBezuege } from './ZeitstrahlTeile';
+import { istQuest } from '../quests.mjs';
+import type { QuestAenderung } from '../quests.mjs';
+import QuestTeil from './QuestTeil';
 
 // Vorschauen der Werkzeuge erst laden, wenn eine Karte wirklich einen Block enthält
 const DokVorschau = lazy(() => import('./DokVorschau'));
@@ -41,6 +44,8 @@ interface Props {
   dokumente?: Dokument[];
   /** Öffnet den Versionsverlauf (P11) */
   onVerlauf?: () => void;
+  /** Questboard (P17): Ziele und Spuren der Quest ändern (abhaken, freigeben, anlegen) */
+  onQuestAendern?: (a: QuestAenderung) => Promise<void>;
 }
 
 export function NameLink({ name, resolve, onLink }: { name: string; resolve: Resolve; onLink: (n: string) => void }) {
@@ -175,6 +180,15 @@ export default function CardView(p: Props) {
         </div>
         {meta.bild && <img className="titelbild" src={api.bildUrl(p.welt, meta.bild)} alt="" />}
       </div>
+
+      {istQuest(meta) && (
+        <QuestTeil
+          meta={meta}
+          link={(n) => <NameLink name={n} resolve={resolve} onLink={p.onLink} />}
+          aendern={p.onQuestAendern}
+          kopf
+        />
+      )}
 
       <div className="abschnitte" onClick={klickImText}>
         {zeilen(abschnitte, meta.halb).map((zeile, i) => (

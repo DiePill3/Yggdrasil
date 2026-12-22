@@ -19,6 +19,8 @@ import WikiKarte from './WikiKarte';
 import { SrdFuss, WikiListe, WikiStart } from './Wiki';
 import ZoomFlaeche from './ZoomFlaeche';
 import { Brotkrumen } from './Verschachtelt';
+import { KartenKontext } from '../kartenKontext';
+import { istQuest } from '../quests.mjs';
 import '../styles/wiki.css';
 import '../styles/bloecke.css';
 import '../styles/spieltisch.css';
@@ -35,6 +37,8 @@ const Gefechtskarte = lazy(() => import('./Gefechtskarte'));
 // Sitzungszentrale (P7): Rückblick-Buch und „Was die Gruppe weiß“
 const Rueckblickbuch = lazy(() => import('./Rueckblicke'));
 const GruppenWissen = lazy(() => import('./GruppenWissen'));
+// Questboard (P17): Brett mit den freigegebenen Quests, Spieler setzen Notiz und Stern
+const QuestBrett = lazy(() => import('./Questboard').then((m) => ({ default: m.Brett })));
 const nichts = async () => {};
 
 /** Adresse der gezeigten Karte: #/spiel/<Welt>/~karte (Karten-IDs beginnen nie mit „~“) */
@@ -44,6 +48,8 @@ const BOGEN_ID = '~bogen';
 /** Rückblick-Buch (P7): #/spiel/<Welt>/~buch, „Was die Gruppe weiß“: ~wissen */
 const BUCH_ID = '~buch';
 const WISSEN_ID = '~wissen';
+/** Questboard (P17): #/spiel/<Welt>/~quests */
+const QUESTS_ID = '~quests';
 
 const anzahlVon = (c: Card) => Number((c.meta.eigenschaften ?? []).find((e) => e.name === 'Anzahl')?.wert) || 1;
 
@@ -193,7 +199,9 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
   const aufBogen = id === BOGEN_ID;
   const aufBuch = id === BUCH_ID;
   const aufWissen = id === WISSEN_ID;
-  const sonder = aufTisch || aufBogen || aufBuch || aufWissen;
+  const aufQuests = id === QUESTS_ID;
+  const sonder = aufTisch || aufBogen || aufBuch || aufWissen || aufQuests;
+  const questsDa = cards.some((c) => istQuest(c.meta));
   const karte = id && !sonder ? cards.find((c) => c.id === id) : undefined;
   const rueckblicke = useMemo(() => sitzungen(cards).filter(gespielt), [cards]);
   const treffer = suche ? cards.filter((c) => wikiTrifft(c, suche)) : cards;
@@ -212,6 +220,7 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
   }
 
   return (
+    <KartenKontext.Provider value={cards}>
     <div className="wiki spieltisch">
       <header className="wiki-kopf">
         <a className="wiki-name" href={spielHref(welt)}>
@@ -241,6 +250,11 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
         <a className={`st-knopf${aufWissen ? ' aktiv' : ''}`} href={spielHref(welt, WISSEN_ID)} title="Freigegebene Karten nach Sitzung">
           🧠 Was wir wissen
         </a>
+        {questsDa && (
+          <a className={`st-knopf${aufQuests ? ' aktiv' : ''}`} href={spielHref(welt, QUESTS_ID)} title="Aufträge der Gruppe als Brett">
+            📌 Quests
+          </a>
+        )}
         <input type="search" placeholder="Suchen …" value={suche} onChange={(e) => setSuche(e.target.value)} />
         {spieler && (
           <span className="st-wer">
@@ -261,7 +275,7 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
           {suche && <div className="wk-gruppe">{treffer.length} Treffer</div>}
           <WikiListe cards={treffer} href={href} aktivId={karte?.id} />
         </nav>
-        <main className={'wiki-inhalt' + (aufTisch ? ' st-tisch-inhalt' : aufBogen ? ' st-bogen-inhalt' : '')}>
+        <main className={'wiki-inhalt' + (aufTisch || aufQuests ? ' st-tisch-inhalt' : aufBogen ? ' st-bogen-inhalt' : '')}>
           {fehler && <p className="wk-leer">{fehler}</p>}
           {!fehler && alle === null && <p className="wk-leer">Lade …</p>}
           {aufTisch &&
@@ -410,6 +424,27 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
               )}
             </Suspense>
           )}
+          {alle && aufQuests && (
+            <Suspense fallback={<p className="wk-leer">Lade …</p>}>
+              <h1 className="st-quests-titel">📌 Questboard</h1>
+              <QuestBrett
+                welt={welt}
+                cards={cards}
+                rolle={spieler ? 'spieler' : 'vorschau'}
+                link={(n) => {
+                  const c = resolve(n);
+                  return c ? (
+                    <a className="wk-chip wk-link" href={href(c)}>
+                      {typInfo(c.meta.typ).icon} {n}
+                    </a>
+                  ) : (
+                    <span className="wk-chip">{n}</span>
+                  );
+                }}
+                onOeffnen={(c) => (location.hash = href(c))}
+              />
+            </Suspense>
+          )}
           {alle && id && !sonder && !karte && <p className="wk-leer">Diesen Eintrag gibt es hier nicht.</p>}
           {karte && (
             <WikiKarte
@@ -440,5 +475,6 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
         />
       </Suspense>
     </div>
+    </KartenKontext.Provider>
   );
 }

@@ -29,6 +29,9 @@ import { dokIdsErsetzen } from './bloecke';
 import AbmeldenKnopf from './components/AbmeldenKnopf';
 import { useLiveAbfrage } from './live';
 import { neueSitzungsKarte } from './sitzungen';
+import { neueQuestKarte } from './questKarte';
+import { KartenKontext } from './kartenKontext';
+import { NameLink } from './components/CardView';
 import { SpielerKnopf } from './components/SpielerDialog';
 import { BibliothekKnopf } from './components/BibliothekKnopf';
 import { neuerZeitstrahl, zeitBezuegeFuerKarte, zeitstrahlDaten } from './zeitstrahl';
@@ -62,6 +65,7 @@ const GruppeKnopf = lazy(() => import('./components/GruppeKnopf'));
 const Musik = lazy(() => import('./components/Musik'));
 const Sitzungsuebersicht = lazy(() => import('./components/Sitzungsuebersicht'));
 const Verlauf = lazy(() => import('./components/Verlauf'));
+const Questboard = lazy(() => import('./components/Questboard'));
 
 const Laedt = () => (
   <div className="leer">
@@ -363,7 +367,9 @@ export default function App() {
       card:
         typ === 'ereignis' && untertyp === 'Sitzung'
           ? neueSitzungsKarte(daten.cards, neueKarte?.ordner || undefined)
-          : { ordner: neueKarte?.ordner ?? '', meta: { titel: '', typ, untertyp }, text: '' },
+          : typ === 'ereignis' && untertyp === 'Quest'
+            ? neueQuestKarte(daten.cards, neueKarte?.ordner || undefined) // Questboard (P17)
+            : { ordner: neueKarte?.ordner ?? '', meta: { titel: '', typ, untertyp }, text: '' },
     });
     setNeueKarte(null);
   };
@@ -397,7 +403,7 @@ export default function App() {
     if (art === 'beziehungsbaum') setBaumNeu({ ordner: neueKarte?.ordner ?? '' });
     if (art === 'zeitstrahl') void zeitstrahlAnlegen(neueKarte?.ordner ?? '');
     if (art === 'bildkarte') void bildkarteAnlegen(neueKarte?.ordner ?? '');
-    if (art === 'leinwand' || art === 'notizen' || art === 'zufallstabelle') void leeresDokAnlegen(art, neueKarte?.ordner ?? '');
+    if (art === 'leinwand' || art === 'notizen' || art === 'zufallstabelle' || art === 'questboard') void leeresDokAnlegen(art, neueKarte?.ordner ?? '');
     if (art === 'charakterbogen5e' || art === 'wertblock5e') void dok5eAnlegen(art, neueKarte?.ordner ?? '');
     if (art === 'kartenmaler') void kartenmalerAnlegen(neueKarte?.ordner ?? '');
     if (art === 'gefechtskarte') void gefechtskarteAnlegen(neueKarte?.ordner ?? '');
@@ -459,11 +465,17 @@ export default function App() {
     }
   };
 
-  const leeresDokAnlegen = async (art: 'leinwand' | 'notizen' | 'zufallstabelle', ordner: string) => {
+  const leeresDokAnlegen = async (art: 'leinwand' | 'notizen' | 'zufallstabelle' | 'questboard', ordner: string) => {
     try {
-      const titel = art === 'leinwand' ? 'Neue Leinwand' : art === 'zufallstabelle' ? 'Neue Zufallstabelle' : 'Notizen';
+      const titel = art === 'leinwand' ? 'Neue Leinwand' : art === 'zufallstabelle' ? 'Neue Zufallstabelle' : art === 'questboard' ? 'Questboard' : 'Notizen';
       const daten =
-        art === 'leinwand' ? { objekte: [] } : art === 'zufallstabelle' ? { formel: '', bereiche: false, eintraege: [] } : { zettel: [], ansicht: 'raster' };
+        art === 'leinwand'
+          ? { objekte: [] }
+          : art === 'zufallstabelle'
+            ? { formel: '', bereiche: false, eintraege: [] }
+            : art === 'questboard'
+              ? {}
+              : { zettel: [], ansicht: 'raster' };
       const d = await api.dokumentSpeichern(welt, { art, titel, ordner, daten });
       await ladeWelt(welt);
       setAnsicht({ art: 'dok', id: d.id, schluessel: d.id });
@@ -953,6 +965,10 @@ export default function App() {
             onSichtbarkeit={() => merkerSetzen([{ art: 'karte', id: card.id }], 'verborgen', !card.meta.verborgen)}
             onGmUmschalten={(titel) => gmUmschalten(card, titel)}
             onVerlauf={() => setVerlauf({ art: 'karte', id: card.id, titel: card.meta.titel })}
+            onQuestAendern={async (a) => {
+              await api.questAendern(welt, card.id, a); // Questboard (P17): Ziele/Spuren abhaken und freigeben
+              await ladeWelt(welt);
+            }}
             baumBezuege={baumBezuegeFuer(card)}
             zeitBezuege={zeitBezuegeFuer(card)}
             onDokOeffnen={(id) => setAnsicht({ art: 'dok', id, schluessel: id })}
@@ -1117,6 +1133,20 @@ export default function App() {
             }}
           />
         )}
+        {a.art === 'dok' && dok?.art === 'questboard' && (
+          <Questboard
+            key={a.schluessel}
+            welt={welt}
+            dokument={dok}
+            cards={daten.cards}
+            link={(n) => <NameLink name={n} resolve={resolve} onLink={(x) => oeffneName(x)} />}
+            onSpeichern={dokSpeichern}
+            onLoeschen={() => loeschen([{ art: 'dok', id: dok.id }])}
+            onOeffnen={(c) => setAnsicht({ art: 'card', id: c.id })}
+            onGeaendert={() => void ladeWelt(welt)}
+            onNeueQuest={() => setAnsicht({ art: 'bearbeiten', card: neueQuestKarte(daten.cards) })}
+          />
+        )}
         {a.art === 'sitzungen' && (
           <Sitzungsuebersicht
             welt={welt}
@@ -1174,6 +1204,7 @@ export default function App() {
       : undefined;
 
   return (
+    <KartenKontext.Provider value={daten.cards}>
     <div className="app">
       <header className="kopf">
         {welt && (
@@ -1357,5 +1388,6 @@ export default function App() {
         </div>
       )}
     </div>
+    </KartenKontext.Provider>
   );
 }

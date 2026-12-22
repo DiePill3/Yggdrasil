@@ -1,5 +1,5 @@
 /* Wurfkarten (P6): Wurf-Dialog und Karte im Wurfprotokoll (Wurfkarte.tsx) */
-.wf-leiste:has(.wk-karte, .wk-dialog) { width: min(420px, calc(100vw - 36px)); max-height: min(680px, calc(100vh - 110px)); }
+.wf-leiste:has(div.wk-karte, .wk-dialog) { width: min(420px, calc(100vw - 36px)); max-height: min(680px, calc(100vh - 110px)); }
 .wf-fuss { display: flex; align-items: center; gap: 8px; justify-content: space-between; font-size: .82em; }
 
 .wk-leise { color: var(--leise); font-size: .88em; }
@@ -15,8 +15,9 @@
 .wk-zielwahl legend { font-size: .82em; color: var(--leise); padding: 0 4px; }
 .wk-zielwahl label { display: flex; align-items: center; gap: 4px; font-size: .9em; white-space: nowrap; }
 
-.wk-karte { margin-top: 4px; padding: 6px 8px; border-left: 3px solid var(--akzent); background: color-mix(in srgb, var(--akzent-hell) 45%, transparent); border-radius: 0 8px 8px 0; display: flex; flex-direction: column; gap: 3px; font-size: .92em; }
-.wk-karte .wk-zeile { display: grid; grid-template-columns: 6.5em 1fr auto auto; align-items: baseline; gap: 6px; }
+/* div: <article class="wk-karte"> ist die Wiki-Karte (gleicher Name) – nicht mit umgestalten */
+div.wk-karte { margin-top: 4px; padding: 6px 8px; border-left: 3px solid var(--akzent); background: color-mix(in srgb, var(--akzent-hell) 45%, transparent); border-radius: 0 8px 8px 0; display: flex; flex-direction: column; gap: 3px; font-size: .92em; }
+div.wk-karte .wk-zeile { display: grid; grid-template-columns: 6.5em 1fr auto auto; align-items: baseline; gap: 6px; }
 .wk-was { color: var(--leise); font-size: .88em; }
 .wk-summe { font-size: 1.15em; font-variant-numeric: tabular-nums; }
 .wk-hinweis { margin: 2px 0 0; }

@@ -43,6 +43,7 @@ import { versionenRoute } from './versionen.mjs';
 import { zufallRoute } from './zufall.mjs';
 import { wurfkartenRoute } from './wurfkarten.mjs';
 import { gruppeRoute, gruppeVorSpeichern } from './gruppe.mjs';
+import { questsRoute, questNotizenUmziehen } from './quests.mjs';
 import { fuerSpielerVerborgen } from '../src/sichtbarkeit.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -122,6 +123,7 @@ async function handleApi(req, res, url) {
   if (world && sub === 'ereignisse') return ereignisseRoute(req, res, world, wer, () => sitzung(req)); // Live-Abgleich (P1)
   if (world && sub === 'ton') return tonRoute(req, res, world, wer, { send, readBody }); // Ton teilen (P14), prüft die Rolle selbst
   if (world && sub === 'gruppe') return gruppeRoute(req, res, world, wer, { send, readBody }, url); // Gruppenkasse (P16), prüft die Rechte selbst
+  if (world && sub === 'quests') return questsRoute(req, res, world, wer, { send, readBody }); // Questboard (P17), prüft die Rolle selbst
   if (wer.rolle === 'spieler') return spielerAnfrage(req, res, { world, sub, datei }, wer, { send, sendeMedium, readBody });
 
   if (!world) {
@@ -142,6 +144,7 @@ async function handleApi(req, res, url) {
       const { card } = await readBody(req);
       const gespeichert = await saveCard(world, card || {});
       await spielerUmziehen(world, card?.id, gespeichert.id); // Zuordnung „Charakter“ zieht beim Umbenennen mit
+      await questNotizenUmziehen(world, card?.id, gespeichert.id); // Notizen der Spieler an Quests (P17)
       await aenderungMelden(req, world, { art: 'karte', alt: card?.id, neu: gespeichert.id, verborgen: fuerSpielerVerborgen(gespeichert.meta) });
       return send(res, 200, gespeichert);
     }
