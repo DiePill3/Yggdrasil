@@ -12,6 +12,7 @@
     "import": "node scripts/import-markdown.mjs",
     "import:obsidian": "node scripts/import-obsidian.mjs",
     "passwort": "node server/zugang.mjs",
+    "pruefen": "node scripts/pruefen.mjs",
     "pruefen:hex": "node scripts/hex-pruefen.mjs",
     "pruefen:sicht": "node scripts/sicht-pruefen.mjs",
     "pruefen:mauern": "node scripts/mauern-pruefen.mjs",
