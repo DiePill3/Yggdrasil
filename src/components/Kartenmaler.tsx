@@ -28,6 +28,11 @@ import {
 } from '../kartenmaler';
 import type { GelaendeBild } from '../kartenstil';
 import { STIL_FARBE, gelaendeBild, gelaendeFormen, gelaendeMalen } from '../kartenstil';
+import { gemessen, useGrafikStufe } from '../grafik';
+import { GrafikWahl } from './GrafikWahl';
+
+/** Schrift der Ortsnamen ab Stufe mittel: Buchschriften, die unter Windows/macOS/Linux meist vorhanden sind */
+const KARTEN_SCHRIFT = '"Palatino Linotype", "Book Antiqua", Palatino, "URW Palladio L", Georgia, serif';
 import { ORT_ARTEN, ORT_NAMEN, ortRadius, pinArt } from '../ortsgrafiken';
 import type { PinArt } from '../ortsgrafiken';
 import { PinGrafik } from './KartenstilSvg';
@@ -189,9 +194,14 @@ export default function Kartenmaler(p: Props) {
   // ---------- Gelände: Raster → geglättete Formen → Leinwand in Bildschirmauflösung (N12) ----------
   /** Geglättete Formen des aktuellen Rasters; null = neu berechnen */
   const formen = useRef<GelaendeBild | null>(null);
+  /** Zusätze (P21) des Standes vor dem letzten Pinselstrich, bis sie neu berechnet sind */
+  const zusatzAlt = useRef<{ b: number; h: number; zusatz: NonNullable<GelaendeBild['zusatz']> } | null>(null);
+  const zusatzUhr = useRef(0);
   const [flaeche, setFlaeche] = useState({ w: 0, h: 0 });
-  const zeichenStand = useRef({ sicht, flaeche, gelaende: daten.gelaendeSichtbar });
-  zeichenStand.current = { sicht, flaeche, gelaende: daten.gelaendeSichtbar };
+  const stufe = useGrafikStufe();
+  const pergament = !daten.pergamentAus;
+  const zeichenStand = useRef({ sicht, flaeche, gelaende: daten.gelaendeSichtbar, stufe, pergament });
+  zeichenStand.current = { sicht, flaeche, gelaende: daten.gelaendeSichtbar, stufe, pergament };
   useLayoutEffect(() => {
     const st = rasterStand.current;
     if (st && st.text === daten.gelaende && st.b === B && st.h === H) return;
@@ -211,7 +221,7 @@ export default function Kartenmaler(p: Props) {
   /** Sichtbaren Ausschnitt neu zeichnen: Zoom × devicePixelRatio */
   const zeichnen = useCallback(() => {
     const c = leinwand.current;
-    const { sicht: s, flaeche: f, gelaende } = zeichenStand.current;
+    const { sicht: s, flaeche: f, gelaende, stufe: st, pergament: pg } = zeichenStand.current;
     if (!c || !f.w || !f.h) return;
     const dpr = window.devicePixelRatio || 1;
     const w = Math.round(f.w * dpr);
@@ -220,14 +230,29 @@ export default function Kartenmaler(p: Props) {
     if (c.height !== h) c.height = h;
     const ctx = c.getContext('2d');
     if (!ctx) return;
-    if (!formen.current || formen.current.b * formen.current.h !== raster.current.length)
+    if (!formen.current || formen.current.b * formen.current.h !== raster.current.length) {
       formen.current = gelaendeBild(gelaendeFormen(raster.current, rasterStand.current?.b ?? B, rasterStand.current?.h ?? H));
-    gelaendeMalen(ctx, formen.current, { k: s.k * dpr, dx: s.x * dpr, dy: s.y * dpr, w, h, gelaende, dpr });
+      // Beim Malen Relief/Wassertiefe vom vorigen Stand weiterverwenden (spart 20–40 ms je Bild), kurz danach neu
+      const alt = zusatzAlt.current;
+      if (alt && alt.b === formen.current.b && alt.h === formen.current.h) {
+        formen.current.zusatz = alt.zusatz;
+        window.clearTimeout(zusatzUhr.current);
+        zusatzUhr.current = window.setTimeout(() => {
+          if (formen.current) formen.current.zusatz = undefined;
+          zusatzAlt.current = null;
+          zeichnen();
+        }, 350);
+      }
+      zusatzAlt.current = null;
+    }
+    const bild = formen.current;
+    gemessen('kartenmaler', () => gelaendeMalen(ctx, bild, { k: s.k * dpr, dx: s.x * dpr, dy: s.y * dpr, w, h, gelaende, dpr, stufe: st, pergament: pg }));
   }, [B, H]);
-  useLayoutEffect(zeichnen, [zeichnen, sicht, flaeche, daten.gelaendeSichtbar, daten.gelaende]);
+  useLayoutEffect(zeichnen, [zeichnen, sicht, flaeche, daten.gelaendeSichtbar, daten.gelaende, stufe, pergament]);
   /** Beim Malen: Formen neu und höchstens einmal je Bild zeichnen */
   const bildAnfrage = useRef(0);
   const neuZeichnen = () => {
+    if (formen.current?.zusatz) zusatzAlt.current = { b: formen.current.b, h: formen.current.h, zusatz: formen.current.zusatz };
     formen.current = null;
     if (bildAnfrage.current) return;
     bildAnfrage.current = requestAnimationFrame(() => {
@@ -235,7 +260,7 @@ export default function Kartenmaler(p: Props) {
       zeichnen();
     });
   };
-  useEffect(() => () => cancelAnimationFrame(bildAnfrage.current), []);
+  useEffect(() => () => (cancelAnimationFrame(bildAnfrage.current), window.clearTimeout(zusatzUhr.current)), []);
 
   const rasterUebernehmen = () => {
     const text = kodieren(raster.current);
@@ -510,7 +535,7 @@ export default function Kartenmaler(p: Props) {
     c.height = Math.round(Hh * f);
     const ctx = c.getContext('2d')!;
     const bild = formen.current ?? gelaendeBild(gelaendeFormen(raster.current, B, H));
-    gelaendeMalen(ctx, bild, { k: f, dx: 0, dy: 0, w: c.width, h: c.height, gelaende: daten.gelaendeSichtbar, dpr: f });
+    gelaendeMalen(ctx, bild, { k: f, dx: 0, dy: 0, w: c.width, h: c.height, gelaende: daten.gelaendeSichtbar, dpr: f, stufe, pergament });
     // Synchron in Exportgröße (Ortsgrafiken wie bei Zoom 1) und für Spieler mit gefilterten Daten zeichnen,
     // kopieren und zurückschalten – vor dem nächsten Bild
     flushSync(() => {
@@ -599,7 +624,11 @@ export default function Kartenmaler(p: Props) {
   /** Ortsgrafiken wachsen mit dem Zoom, aber gebremst (Wurzel); im PNG Grundgröße */
   const pinFaktor = exportModus ? 1 : Math.max(0.45, Math.min(2.5, 1 / Math.sqrt(sicht.k)));
   const istGewaehlt = (art: ObjArt, id: string) => auswahl?.art === art && auswahl.id === id;
-  const halo = { stroke: '#fbf4e2', strokeWidth: 3, paintOrder: 'stroke' as const, strokeLinejoin: 'round' as const };
+  // Ab Stufe mittel (P21): Buchschrift und weicherer, etwas breiterer Halo
+  const halo = stufe === 'niedrig'
+    ? { stroke: '#fbf4e2', strokeWidth: 3, paintOrder: 'stroke' as const, strokeLinejoin: 'round' as const }
+    : { stroke: '#fbf4e2', strokeOpacity: 0.88, strokeWidth: 3.6, paintOrder: 'stroke' as const, strokeLinejoin: 'round' as const };
+  const schrift = stufe === 'niedrig' ? 'Georgia, serif' : KARTEN_SCHRIFT;
 
   // „Nur DM“ (N3.d) halb durchsichtig: die Ebene als Ganzes oder einzelne Einträge
   const dmDeckkraft = (o: { nurDm?: boolean }) => (o.nurDm ? 0.55 : undefined);
@@ -627,7 +656,7 @@ export default function Kartenmaler(p: Props) {
                   y={m.y * Z}
                   textAnchor="middle"
                   dominantBaseline="middle"
-                  fontFamily="Georgia, serif"
+                  fontFamily={schrift}
                   fontSize={gr}
                   letterSpacing={gr * 0.18}
                   fill={r.farbe}
@@ -661,7 +690,7 @@ export default function Kartenmaler(p: Props) {
                 strokeLinejoin="round"
               />
               {l.name && (
-                <text fontFamily="Georgia, serif" fontStyle="italic" fontSize={11} fill={fluss ? '#24507d' : '#5b3a1e'} dy={-bw - 2} {...halo}>
+                <text fontFamily={schrift} fontStyle="italic" fontSize={11} fill={fluss ? '#24507d' : '#5b3a1e'} dy={-bw - 2} {...halo}>
                   <textPath href={'#km-l-' + l.id} startOffset="50%" textAnchor="middle">
                     {l.name}
                   </textPath>
@@ -683,7 +712,7 @@ export default function Kartenmaler(p: Props) {
             y={t.y * Z}
             textAnchor="middle"
             dominantBaseline="middle"
-            fontFamily="Georgia, serif"
+            fontFamily={schrift}
             fontStyle="italic"
             fontSize={t.groesse * Z}
             fill="#2b2620"
@@ -986,6 +1015,15 @@ export default function Kartenmaler(p: Props) {
                 />{' '}
                 Brücken &amp; Fähren zeigen
               </label>
+              <label className="mini-check" title="Pergamentkörnung und vergilbte Ränder; aus = schlichtes Papier">
+                <input
+                  type="checkbox"
+                  checked={!daten.pergamentAus}
+                  onChange={(e) => (merken(), setDaten((d) => ({ ...d, pergamentAus: e.target.checked ? undefined : true })))}
+                />{' '}
+                Pergamentgrund
+              </label>
+              <GrafikWahl />
               <p className="leise km-hinweis">
                 {aktiveEbene ? 'Neue Einträge landen in der markierten Ebene (nochmal klicken: automatisch).' : 'Flüsse und Wege, Regionen sowie Orte landen automatisch in ihrer Ebene – Klick auf eine Ebene legt sie fest.'} Mit ↖ Auswählen lassen sich Einträge verschieben und bearbeiten.
               </p>

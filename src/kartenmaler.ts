@@ -111,6 +111,8 @@ export interface KarteDaten {
   beschriftungen: Beschriftung[];
   /** Brücken und Fähren nicht zeichnen (N9.d); die Brücken selbst werden nie gespeichert */
   brueckenAus?: boolean;
+  /** Schlichter Papiergrund statt Pergamentkörnung und vergilbter Ränder (P21) */
+  pergamentAus?: boolean;
 }
 
 export const VORGABEN: Record<Vorgabe, { label: string; breite: number; hoehe: number; kmProZelle: number }> = {

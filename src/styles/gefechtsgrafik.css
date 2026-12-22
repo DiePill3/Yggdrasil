@@ -1,0 +1,19 @@
+/* Kartengrafik (P21): Werkzeug „Boden malen“, Auswahl der Grafikstufe */
+.gk-boden-panel { width: 272px; overflow-x: hidden; }
+.gk-boden-arten { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; }
+.gk-boden-arten button { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 5px 2px; font-size: .7em; line-height: 1.1; border: 1px solid transparent; background: none; border-radius: 6px; }
+.gk-boden-arten button:hover { background: var(--akzent-hell); }
+.gk-boden-arten button.aktiv { border-color: var(--akzent); background: var(--akzent-hell); font-weight: 600; }
+.gk-boden-probe { display: block; width: 40px; height: 40px; border-radius: 6px; border: 1px solid #2e261f55; object-fit: cover; }
+.gk-boden-radierer { display: flex; align-items: center; justify-content: center; font-size: 18px; background: repeating-conic-gradient(#ddd 0 25%, #fff 0 50%) 0 0 / 12px 12px; color: #2e261f; }
+.gk-boden-pinselwahl button { flex: 1; padding: 3px 4px; font-size: .82em; }
+.gk-boden-pinselwahl button.aktiv { background: var(--akzent); color: var(--bg); border-color: var(--akzent); }
+.gk-boden-pinsel { fill: #c0741c22; stroke: #c0741c; }
+.gk-w-boden { cursor: cell; }
+.gk-boeden-grund { display: flex; flex-wrap: wrap; gap: 4px; }
+.gk-boeden-grund button { padding: 0; border: 2px solid transparent; border-radius: 7px; background: none; line-height: 0; }
+.gk-boeden-grund button.aktiv { border-color: var(--akzent); }
+.gk-boeden-grund .gk-boden-probe { width: 30px; height: 30px; }
+
+.grafik-wahl { display: flex; align-items: center; gap: 6px; font-size: .85em; }
+.grafik-wahl select { flex: 1; min-width: 0; }

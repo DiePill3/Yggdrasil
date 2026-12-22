@@ -9,6 +9,9 @@ import { lichtArt } from '../sicht';
 import type { Helligkeit } from '../sicht';
 import { MarkenEbene } from './FigurMarken';
 import { MauernSvg } from './GefechtsMauern';
+import { BodenSvg, GkGrafik, GkGrafikDefs, SchattenSvg, fein, rasterDeckkraft, useGkGrafik } from './GefechtsGrafik';
+import { useGrafikStufe } from '../grafik';
+import type { GrafikStufe } from '../grafik';
 
 /** Umrisse aller Felder einer Karte als ein Pfad */
 export function rasterPfad(breite: number, hoehe: number): string {
@@ -17,13 +20,13 @@ export function rasterPfad(breite: number, hoehe: number): string {
     .join('');
 }
 
-export function RasterSvg({ breite, hoehe, pfad }: { breite: number; hoehe: number; pfad?: string }) {
+export function RasterSvg({ breite, hoehe, pfad, deckkraft = 0.28 }: { breite: number; hoehe: number; pfad?: string; deckkraft?: number }) {
   return (
     <path
       d={pfad ?? rasterPfad(breite, hoehe)}
       fill="none"
       stroke={TINTE}
-      strokeOpacity={0.28}
+      strokeOpacity={deckkraft}
       strokeWidth={1}
       strokeLinejoin="round"
       pointerEvents="none"
@@ -42,9 +45,13 @@ export function StempelSvg({ s, eigene, bildUrl }: { s: GkStempel; eigene: GkEig
   const gegner = art?.gruppe === 'gegner';
   const innen = gegner && !!s.name && s.name.length <= 3;
   const schrift = Math.max(9, Math.min(b, h) * FELD_PX * s.skala * (innen ? 0.42 : 0.22));
+  const g = useGkGrafik();
+  // P21: Gegner mit weichem Schatten, Möbel (nur „hoch“) mit Schlagschatten
+  const moebel = g.stufe === 'hoch' && fein(g) && !!art && ['tisch', 'stuhl', 'kiste', 'fass'].includes(art.gruppe);
   return (
     <>
-      <g transform={`translate(${r1(s.x)},${r1(s.y)}) rotate(${s.drehung}) scale(${r3(k)})`}>
+      {gegner && <SchattenSvg r={(Math.min(b, h) * FELD_PX * s.skala) / 2} x={r1(s.x)} y={r1(s.y)} />}
+      <g transform={`translate(${r1(s.x)},${r1(s.y)}) rotate(${s.drehung}) scale(${r3(k)})`} filter={moebel ? `url(#${g.id}-moebel)` : undefined}>
         {art ? (
           <g dangerouslySetInnerHTML={{ __html: art.svg({ farbe: s.farbe, offen: s.offen, beschriftet: innen }) }} />
         ) : eigen ? (
@@ -78,14 +85,31 @@ export function StempelSvg({ s, eigene, bildUrl }: { s: GkStempel; eigene: GkEig
  * Ganze Karte: Boden, Raster, sichtbare Stempel und Figuren (für Vorschau und PNG ohne Editor-Zubehör).
  * `nebel`: bei eingeschalteter Sicht (N10) nur das Erkundete grau, ohne Figuren und Gegner – so sehen es Spieler.
  */
-export function GefechtsSvgInhalt({ d, bildUrl, pfad, nebel }: { d: GefechtsDaten; bildUrl: (datei: string) => string; pfad?: string; nebel?: boolean }) {
-  const { b, h } = kartenPixel(d);
+export function GefechtsSvgInhalt({
+  d,
+  bildUrl,
+  pfad,
+  nebel,
+  stufe: vorgabe,
+}: {
+  d: GefechtsDaten;
+  bildUrl: (datei: string) => string;
+  pfad?: string;
+  nebel?: boolean;
+  /** Grafikstufe (P21); fehlt = Einstellung dieses Geräts */
+  stufe?: GrafikStufe;
+}) {
   const verdeckt = !!nebel && d.sicht;
   const erkundet = useMemo(() => new Set(d.erkundet), [d.erkundet]);
+  const geraet = useGrafikStufe();
+  const stufe = vorgabe ?? geraet;
+  const id = 'gkg' + useId().replace(/[^\w-]/g, '');
+  const grafik = useMemo(() => ({ stufe, id }), [stufe, id]);
   return (
-    <>
-      <rect width={r1(b)} height={r1(h)} fill={d.boden} />
-      {d.raster && <RasterSvg breite={d.breite} hoehe={d.hoehe} pfad={pfad} />}
+    <GkGrafik.Provider value={grafik}>
+      <GkGrafikDefs d={d} />
+      <BodenSvg d={d} />
+      {d.raster && <RasterSvg breite={d.breite} hoehe={d.hoehe} pfad={pfad} deckkraft={rasterDeckkraft(d, stufe)} />}
       {zeichenFolge(d)
         .filter((s) => !verdeckt || stempelArt(s.art)?.gruppe !== 'gegner')
         .map((s) => (
@@ -95,7 +119,7 @@ export function GefechtsSvgInhalt({ d, bildUrl, pfad, nebel }: { d: GefechtsDate
       {!verdeckt && d.figuren.map((f) => <FigurSvg key={f.id} f={f} bildUrl={bildUrl} />)}
       {!verdeckt && <MarkenEbene d={d} figuren={d.figuren} stempel={zeichenFolge(d)} />}
       {verdeckt && <NebelSvg breite={d.breite} hoehe={d.hoehe} sicht={KEINE_SICHT} erkundet={erkundet} />}
-    </>
+    </GkGrafik.Provider>
   );
 }
 
@@ -118,6 +142,7 @@ export function FigurSvg({ f, bildUrl, markiert, eigen }: { f: GkFigur; bildUrl:
   const schrift = Math.max(10, r * 0.62);
   return (
     <g transform={`translate(${r1(f.x)},${r1(f.y)})`} className={'gk-figur' + (eigen ? ' gk-figur-eigen' : '')} data-figur={f.id}>
+      <SchattenSvg r={r} />
       {(markiert || eigen) && <circle r={r1(r + 5)} className={markiert ? 'gk-figur-ring' : 'gk-figur-ring-eigen'} />}
       <circle r={r1(r)} fill={f.farbe} stroke={TINTE} strokeWidth={2.6} />
       {f.bild ? (

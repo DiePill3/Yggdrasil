@@ -16,6 +16,8 @@ import type { Flaeche, FlaechenWeg } from './flaechen.mjs';
 import { mauernDaten, mauernMischen, sperrStrecken } from './mauern';
 import type { GkMauer } from './mauern';
 import type { Strecke } from './sicht';
+import { BODEN_ARTEN, bodenKachelnDaten } from './bodenkacheln';
+import type { BodenArt } from './bodenkacheln';
 
 /** Mitte → Ecke eines Feldes in Bildpunkten bei Zoom 1 (Feldbreite ≈ 52 px = 5 ft) */
 export const HEX_GROESSE = 30;
@@ -95,6 +97,10 @@ export interface GefechtsDaten {
   mauern: GkMauer[];
   /** Mauern schirmen Zauberflächen ab: Felder ohne Sichtlinie vom Ursprung zählen nicht (P22) */
   mauernFlaechen: boolean;
+  /** Gemalte Bodenfelder { "q,r": Bodenart } über dem Grundboden (P21) */
+  bodenKacheln: Record<string, BodenArt>;
+  /** Deckkraft des Hexrasters 0,04–0,6; fehlt = nach Grafikstufe (P21) */
+  rasterDeckkraft?: number;
 }
 
 /** Spielfigur (N10): Position in Bildpunkten (Feldmitte), Größe in Feldern */
@@ -141,15 +147,8 @@ export const FIGUR_GROESSEN: { felder: number; name: string }[] = [
 ];
 export const FIGUR_FARBEN = ['#2f6f9e', '#3f7a3a', '#c07a1c', '#7a3fa0', '#b23a2e', '#1f8a8a', '#8a6a1f', '#4b4b4b'];
 
-export const BOEDEN: { name: string; farbe: string }[] = [
-  { name: 'Pergament', farbe: '#efe6d2' },
-  { name: 'Steinboden', farbe: '#cfc8bb' },
-  { name: 'Holzdielen', farbe: '#d9bf95' },
-  { name: 'Erde', farbe: '#c7ad86' },
-  { name: 'Gras', farbe: '#b9c99a' },
-  { name: 'Höhle', farbe: '#9d958a' },
-  { name: 'Sand', farbe: '#e6d3a3' },
-];
+/** Grundböden (P21: aus den Bodenarten, mit Textur ab Grafikstufe mittel; alte Farben bleiben gleich) */
+export const BOEDEN: { name: string; farbe: string }[] = BODEN_ARTEN.map((b) => ({ name: b.name, farbe: b.farbe }));
 
 export const STANDARD_EBENEN: GkEbene[] = [
   { id: 'boden', name: 'Boden', sichtbar: true },
@@ -179,6 +178,7 @@ export function neueGefechtskarte(): GefechtsDaten {
     flaechenWeg: {},
     mauern: [],
     mauernFlaechen: false,
+    bodenKacheln: {},
   };
 }
 
@@ -276,6 +276,8 @@ export function gefechtsDaten(roh: unknown): GefechtsDaten {
     flaechenWeg: wegDaten(d.flaechenWeg),
     mauern: mauernDaten(d.mauern),
     mauernFlaechen: d.mauernFlaechen === true,
+    bodenKacheln: bodenKachelnDaten(d.bodenKacheln),
+    rasterDeckkraft: typeof d.rasterDeckkraft === 'number' && Number.isFinite(d.rasterDeckkraft) ? Math.min(0.6, Math.max(0.04, d.rasterDeckkraft)) : undefined,
   };
 }
 

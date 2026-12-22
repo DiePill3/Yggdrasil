@@ -5,7 +5,7 @@
 // Lineal und Zauberflächen (P4): Messen mit Wegpunkten (live für alle), Figur entlang des Wegs, Flächen in ft (GefechtsMessen.tsx).
 // Zielmodus (P15): 🎲 an Zauber/Angriff zielt hier – Fläche bzw. Einzelziele in Reichweite (Zielmodus.tsx).
 // Mauern frei setzen (P22): Werkzeug „Mauern“ (W), Türen schalten, Figuren und Lineal halten an Mauern (GefechtsMauern.tsx, mauern.ts).
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ChangeEvent, MouseEvent as RMouseEvent, PointerEvent as RPointerEvent } from 'react';
 import { flushSync } from 'react-dom';
 import type { Card, Dokument } from '../types';
@@ -37,6 +37,10 @@ import type { GefechtsDaten, GkFigur, GkLicht, GkStempel } from '../gefechtskart
 import { GEGNER_FARBEN, GRUPPEN, STEMPEL, stempelArt, stempelBildUrl } from '../stempel';
 import { LICHT_ARTEN, beleuchtung, erkundetErgaenzen, feldVon, lichtArt, sichtFelder } from '../sicht';
 import { FigurSvg, GefechtsSvgInhalt, LichtSvg, NebelSvg, RasterSvg, StempelSvg, rasterPfad } from './GefechtsSvg';
+import { BodenProbe, BodenSvg, GkGrafik, GkGrafikDefs, rasterDeckkraft, useBodenWerkzeug } from './GefechtsGrafik';
+import { BODEN_ARTEN } from '../bodenkacheln';
+import { useGrafikStufe } from '../grafik';
+import { GrafikWahl } from './GrafikWahl';
 import { FigurPanel, LichtPanel, SichtPanel } from './GefechtsSichtPanels';
 import type { SpielerEintrag } from './GefechtsSichtPanels';
 import { statusText, useAutoSpeichern } from './useAutoSpeichern';
@@ -99,7 +103,7 @@ interface Props {
   onDokAnlegen?: (d: Partial<Dokument>) => Promise<Dokument>;
 }
 
-type Werkzeug = 'auswahl' | 'hand' | 'messen' | 'setzen' | 'flaeche' | 'mauer';
+type Werkzeug = 'auswahl' | 'hand' | 'messen' | 'setzen' | 'flaeche' | 'mauer' | 'boden';
 type Sicht = { x: number; y: number; k: number };
 type Ding = 'stempel' | 'figur' | 'licht';
 type Zug =
@@ -467,7 +471,8 @@ export default function Gefechtskarte(p: Props) {
     if (w !== 'setzen') setSetzArt(null);
     if (w !== 'messen') setLineal(null);
     if (w !== 'mauer') mw.abbrechen();
-    else {
+    // Mauern und Boden malen (P21) haben ein eigenes Panel
+    if (w === 'mauer' || w === 'boden') {
       setAuswahl(null);
       setEinstellungen(false);
       setSichtPanel(false);
@@ -683,7 +688,7 @@ export default function Gefechtskarte(p: Props) {
         skalieren(-1);
       } else if (e.key === 'Escape') {
         if (flaecheId) setFlaecheId(null);
-        else if (werkzeug === 'setzen' || werkzeug === 'messen' || werkzeug === 'flaeche' || werkzeug === 'mauer') werkzeugWaehlen('auswahl');
+        else if (werkzeug === 'setzen' || werkzeug === 'messen' || werkzeug === 'flaeche' || werkzeug === 'mauer' || werkzeug === 'boden') werkzeugWaehlen('auswahl');
         else setAuswahl(null);
       } else if (e.key === 'f' || e.key === 'F') {
         werkzeugWaehlen('flaeche');
@@ -695,6 +700,8 @@ export default function Gefechtskarte(p: Props) {
         werkzeugWaehlen('auswahl');
       } else if (e.key === 'w' || e.key === 'W') {
         werkzeugWaehlen('mauer');
+      } else if (e.key === 'b' || e.key === 'B') {
+        werkzeugWaehlen(werkzeug === 'boden' ? 'auswahl' : 'boden');
       }
     };
     window.addEventListener('keydown', taste);
@@ -735,6 +742,8 @@ export default function Gefechtskarte(p: Props) {
     }
     // Mauern (P22): Zeichenwerkzeug der Spielleitung; Spieler merken sich einen Klick auf eine Tür
     if (mw.runter(e, pt)) return;
+    // Boden malen (P21)
+    if (bw.runter(e, pt)) return;
     // Spieltisch: Spieler ziehen nur ihre eigene Figur (der Server prüft das noch einmal)
     if (p.nurLesen) {
       if (e.button === 0 && werkzeug !== 'messen' && werkzeug !== 'flaeche' && figur && p.spielerId && figur.spieler === p.spielerId && p.onZug) {
@@ -813,6 +822,7 @@ export default function Gefechtskarte(p: Props) {
     const weg = !!s0 && Math.hypot(e.clientX - s0.x, e.clientY - s0.y) >= KLICK_TOLERANZ;
     if (weg) zielKlick.current = null;
     if (mw.bewegen(e, pt, weg)) return;
+    if (bw.bewegen(pt)) return;
     const z = zug.current;
     if (!z) return;
     if (z.art === 'pan') {
@@ -863,6 +873,7 @@ export default function Gefechtskarte(p: Props) {
     const zk = zielKlick.current;
     zielKlick.current = null;
     if (mw.loslassen()) return;
+    if (bw.loslassen()) return;
     if (zk && zm.aktiv) {
       zm.klick(zk.pt, zk.ding);
       return;
@@ -1296,6 +1307,20 @@ export default function Gefechtskarte(p: Props) {
     onSchliessen: () => werkzeugWaehlen('auswahl'),
   });
 
+  // ---------- Kartengrafik (P21) ----------
+  const stufe = useGrafikStufe();
+  const grafikId = 'gkg' + useId().replace(/[^\w-]/g, '');
+  const grafik = useMemo(() => ({ stufe, id: grafikId }), [stufe, grafikId]);
+  const bw = useBodenWerkzeug({
+    daten,
+    aktiv: !p.nurLesen && werkzeug === 'boden',
+    setDaten,
+    merken,
+    maus,
+    inv,
+    onSchliessen: () => werkzeugWaehlen('auswahl'),
+  });
+
   const geist = (() => {
     if (werkzeug !== 'setzen' || !setzArt || !maus) return null;
     if (setzArt === FIGUR || setzArt.startsWith(LICHT)) {
@@ -1469,10 +1494,13 @@ export default function Gefechtskarte(p: Props) {
             } else kontextMenue(e);
           }}
         >
+          <GkGrafik.Provider value={grafik}>
+          <GkGrafikDefs d={daten} />
           <g transform={`translate(${sicht.x},${sicht.y}) scale(${sicht.k})`}>
-            <rect className="gk-papier" width={masse.b} height={masse.h} fill={daten.boden} />
-            {daten.raster && <RasterSvg breite={daten.breite} hoehe={daten.hoehe} pfad={pfad} />}
-            {mausFeld && mausImRaster && werkzeug !== 'hand' && werkzeug !== 'mauer' && !p.nurLesen && (
+            <BodenSvg d={daten} />
+            {daten.raster && <RasterSvg breite={daten.breite} hoehe={daten.hoehe} pfad={pfad} deckkraft={rasterDeckkraft(daten, stufe)} />}
+            {bw.vorschau}
+            {mausFeld && mausImRaster && werkzeug !== 'hand' && werkzeug !== 'mauer' && werkzeug !== 'boden' && !p.nurLesen && (
               <path className="gk-feld-hover" d={hexPfad(mausFeld, LAYOUT)} strokeWidth={2 * inv} pointerEvents="none" />
             )}
             {sichtbareStempel.map((s) => (
@@ -1523,6 +1551,7 @@ export default function Gefechtskarte(p: Props) {
             {mw.svg}
             {mw.griffe}
           </g>
+          </GkGrafik.Provider>
           {zg.ebene}
         </svg>
         {/* Nur für den PNG-Export: sauber ohne Auswahl, Hover und Messung */}
@@ -1549,6 +1578,9 @@ export default function Gefechtskarte(p: Props) {
               </button>
               <button className={werkzeug === 'mauer' ? 'aktiv' : ''} onClick={() => werkzeugWaehlen(werkzeug === 'mauer' ? 'auswahl' : 'mauer')} title="Mauern, Türen und Fenster frei zeichnen (W)">
                 🧱
+              </button>
+              <button className={werkzeug === 'boden' ? 'aktiv' : ''} onClick={() => werkzeugWaehlen(werkzeug === 'boden' ? 'auswahl' : 'boden')} title="Boden malen: Steinplatten, Holz, Gras, Erde, Wasser, Sand … (B)">
+                🎨
               </button>
               <label className="gk-einrasten" title="Stempel rasten auf Feldmitten bzw. Wände und Türen auf Feldkanten ein. Alt gedrückt halten = frei setzen.">
                 <input type="checkbox" checked={einrasten} onChange={(e) => setEinrasten(e.target.checked)} /> Einrasten
@@ -1627,6 +1659,7 @@ export default function Gefechtskarte(p: Props) {
         {zm.panel}
         {mw.hinweis}
         {mw.panel}
+        {bw.panel}
         {werkzeug === 'messen' && (
           <div className="baum-hinweis gk-hinweis">
             {!lineal
@@ -1691,7 +1724,7 @@ export default function Gefechtskarte(p: Props) {
           spielerId={p.spielerId}
           offen={kampfOffen}
           setOffen={setKampfOffen}
-          neben={flaechenSichtbar || (!p.nurLesen && (werkzeug === 'mauer' || einstellungen || sichtPanel || !!gewaehlteFigur || !!gewaehltesLicht || !!gewaehlt))}
+          neben={flaechenSichtbar || (!p.nurLesen && (werkzeug === 'mauer' || werkzeug === 'boden' || einstellungen || sichtPanel || !!gewaehlteFigur || !!gewaehltesLicht || !!gewaehlt))}
           zentrieren={zentrieren}
           setZentrieren={setZentrieren}
           kampfAendern={p.nurLesen ? undefined : kampfAendern}
@@ -1772,16 +1805,38 @@ export default function Gefechtskarte(p: Props) {
               ≈ {Math.round((masse.b / FELD_PX) * FT_PRO_FELD)} × {Math.round((masse.h / FELD_PX) * FT_PRO_FELD)} ft
             </p>
             <label>
-              Boden
-              <span className="gk-farben">
-                {BOEDEN.map((b) => (
-                  <button key={b.farbe} style={{ background: b.farbe }} className={daten.boden === b.farbe ? 'aktiv' : ''} onClick={() => aendern((d) => ({ ...d, boden: b.farbe }))} title={b.name} />
-                ))}
+              Grundboden
+              <span className={stufe === 'niedrig' ? 'gk-farben' : 'gk-boeden-grund'}>
+                {stufe === 'niedrig'
+                  ? BOEDEN.map((b) => (
+                      <button key={b.farbe} style={{ background: b.farbe }} className={daten.boden === b.farbe ? 'aktiv' : ''} onClick={() => aendern((d) => ({ ...d, boden: b.farbe }))} title={b.name} />
+                    ))
+                  : BODEN_ARTEN.map((b) => (
+                      <button key={b.id} className={daten.boden === b.farbe ? 'aktiv' : ''} onClick={() => aendern((d) => ({ ...d, boden: b.farbe }))} title={b.name}>
+                        <BodenProbe art={b.id} />
+                      </button>
+                    ))}
               </span>
             </label>
+            <p className="leise gk-klein">Einzelne Felder bemalt das Werkzeug 🎨 (B).</p>
             <label className="mini-check">
               <input type="checkbox" checked={daten.raster} onChange={(e) => aendern((d) => ({ ...d, raster: e.target.checked }))} /> Hexfeld-Raster zeigen
             </label>
+            {daten.raster && (
+              <label title="Wie deutlich das Hexraster zu sehen ist">
+                Raster-Deckkraft
+                <input
+                  type="range"
+                  min={0.04}
+                  max={0.6}
+                  step={0.02}
+                  value={rasterDeckkraft(daten, stufe)}
+                  onChange={(e) => setDaten((d) => ({ ...d, rasterDeckkraft: Number(e.target.value) }))}
+                  onPointerDown={merken}
+                />
+              </label>
+            )}
+            <GrafikWahl />
             <h4>Ebenen</h4>
             <ul className="gk-ebenen">
               {daten.ebenen.map((eb) => (

@@ -27,14 +27,145 @@ import {
 } from '../mauern';
 import type { GkMauer, MauerArt, TuerZustand } from '../mauern';
 import { stempelArt } from '../stempel';
+import { fein, useGkGrafik } from './GefechtsGrafik';
 import '../styles/mauern.css';
 
 const pfad = (m: Pick<GkMauer, 'punkte' | 'zu'>) =>
   'M' + m.punkte.map((p) => `${p.x},${p.y}`).join('L') + (m.zu && m.punkte.length >= 3 ? 'Z' : '');
 const BREITE = FELD_PX * 0.16;
 
+/** Segment in eigenen Koordinaten: x längs (−L/2 … L/2), y quer; `f(L)` zeichnet */
+function AmSegment({ a, b, f }: { a: Punkt; b: Punkt; f: (L: number) => ReactNode }) {
+  const L = Math.hypot(b.x - a.x, b.y - a.y);
+  const w = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
+  return <g transform={`translate(${r1((a.x + b.x) / 2)},${r1((a.y + b.y) / 2)}) rotate(${r1(w)})`}>{f(L)}</g>;
+}
+const TINTE = '#2e261f';
+const SCHATTEN = 'translate(2.5,3.5)';
+
+/** Mauer mit Tiefe (P21, ab Stufe mittel): Schlagschatten, Bruchstein, Lichtkante; Türen und Fenster als Symbole */
+function MauerFeinSvg({ m, dm, id }: { m: GkMauer; dm: boolean; id: string }) {
+  const d = pfad(m);
+  const z = tuerZustand(m);
+  const segs = segmente(m);
+  const pfosten = (L: number, hoch: number) => (
+    <>
+      <rect x={-L / 2 - 1} y={-hoch / 2} width={BREITE * 0.9} height={hoch} rx={1.5} style={{ fill: `url(#${id}-mauer)`, stroke: TINTE, strokeWidth: 1.6 }} />
+      <rect x={L / 2 + 1 - BREITE * 0.9} y={-hoch / 2} width={BREITE * 0.9} height={hoch} rx={1.5} style={{ fill: `url(#${id}-mauer)`, stroke: TINTE, strokeWidth: 1.6 }} />
+    </>
+  );
+  switch (m.art) {
+    case 'tuer':
+      return (
+        <g className={'gk-mauer gk-mauer-tuer gk-tuer-' + z}>
+          {segs.map((s, i) => (
+            <AmSegment
+              key={i}
+              a={s.a}
+              b={s.b}
+              f={(L) => {
+                const p = BREITE * 0.9;
+                const blatt = L - 2 * p + 2;
+                const dick = BREITE * 0.85;
+                const holz = z === 'verschlossen' ? '#7c4f22' : '#a8743d';
+                const tuerblatt = (
+                  <>
+                    <rect x={0} y={-dick / 2} width={blatt} height={dick} rx={1.2} style={{ fill: holz, stroke: TINTE, strokeWidth: 1.6 }} />
+                    <path d={`M2,${r1(-dick * 0.15)}H${r1(blatt - 2)}M2,${r1(dick * 0.15)}H${r1(blatt - 2)}`} style={{ stroke: '#5a3a1c', strokeWidth: 0.7, opacity: 0.8 }} />
+                  </>
+                );
+                return (
+                  <>
+                    <rect x={-L / 2} y={-BREITE * 0.7} width={L} height={BREITE * 1.4} transform={SCHATTEN} style={{ fill: '#000', opacity: z === 'offen' ? 0.12 : 0.25 }} />
+                    {z === 'offen' ? (
+                      <>
+                        {/* Schwenkbogen und aufgeschwungenes Türblatt an der linken Angel */}
+                        <path d={`M${r1(L / 2 - p)},0A${r1(blatt)} ${r1(blatt)} 0 0 0 ${r1(-L / 2 + p)},${r1(-blatt)}`} style={{ stroke: TINTE, strokeWidth: 1, strokeDasharray: '3 3', opacity: 0.7 }} />
+                        <g transform={`translate(${r1(-L / 2 + p)},0) rotate(-90)`}>{tuerblatt}</g>
+                      </>
+                    ) : (
+                      <g transform={`translate(${r1(-L / 2 + p - 1)},0)`}>
+                        {tuerblatt}
+                        <circle cx={r1(blatt - 5)} cy={0} r={1.8} style={{ fill: '#d9b45a', stroke: TINTE, strokeWidth: 0.8 }} />
+                      </g>
+                    )}
+                    {pfosten(L, BREITE * 1.7)}
+                  </>
+                );
+              }}
+            />
+          ))}
+          {z === 'verschlossen' && segs[0] && (
+            <g transform={`translate(${(segs[0].a.x + segs[0].b.x) / 2},${(segs[0].a.y + segs[0].b.y) / 2})`} className="gk-tuer-schloss">
+              <circle r={BREITE * 0.75} />
+              <rect x={-BREITE * 0.3} y={-BREITE * 0.15} width={BREITE * 0.6} height={BREITE * 0.5} rx={1} />
+            </g>
+          )}
+        </g>
+      );
+    case 'fenster':
+      return (
+        <g className="gk-mauer gk-mauer-fenster">
+          {segs.map((s, i) => (
+            <AmSegment
+              key={i}
+              a={s.a}
+              b={s.b}
+              f={(L) => {
+                const p = BREITE * 0.9;
+                const dick = BREITE * 0.95;
+                const innen = L - 2 * p;
+                const sprossen = Math.max(1, Math.round(innen / (FELD_PX * 0.55)));
+                return (
+                  <>
+                    <rect x={-L / 2} y={-BREITE * 0.6} width={L} height={BREITE * 1.2} transform={SCHATTEN} style={{ fill: '#000', opacity: 0.16 }} />
+                    <rect x={-L / 2 + p - 1} y={-dick / 2} width={innen + 2} height={dick} style={{ fill: '#cfe8f3', stroke: TINTE, strokeWidth: 1.6 }} />
+                    {Array.from({ length: sprossen - 1 }, (_, k) => {
+                      const x = -innen / 2 + ((k + 1) * innen) / sprossen;
+                      return <path key={k} d={`M${r1(x)},${r1(-dick / 2)}V${r1(dick / 2)}`} style={{ stroke: TINTE, strokeWidth: 1.4 }} />;
+                    })}
+                    <path d={`M${r1(-innen / 2 + 2)},0H${r1(innen / 2 - 2)}`} style={{ stroke: TINTE, strokeWidth: 0.8, opacity: 0.7 }} />
+                    <path d={`M${r1(-innen / 2 + 3)},${r1(dick * 0.3)}l${r1(dick * 0.5)},${r1(-dick * 0.6)}`} style={{ stroke: '#ffffff', strokeWidth: 1.2, opacity: 0.8 }} />
+                    {pfosten(L, BREITE * 1.6)}
+                  </>
+                );
+              }}
+            />
+          ))}
+        </g>
+      );
+    case 'unsichtbar':
+      return dm ? (
+        <g className="gk-mauer gk-mauer-unsichtbar">
+          <path d={d} strokeWidth={BREITE * 0.4} strokeDasharray={`${BREITE * 0.6} ${BREITE * 0.5}`} />
+        </g>
+      ) : null;
+    case 'niedrig':
+      return (
+        <g className="gk-mauer gk-mauer-niedrig">
+          <path d={d} transform="translate(1.5,2)" style={{ stroke: '#000', opacity: 0.18 }} strokeWidth={BREITE * 0.8} />
+          <path className="gk-mauer-rand" d={d} strokeWidth={BREITE * 0.75} />
+          <path d={d} style={{ stroke: `url(#${id}-mauer)` }} strokeWidth={BREITE * 0.5} />
+          <path className="gk-niedrig-kern" d={d} strokeWidth={BREITE * 0.2} strokeDasharray={`${BREITE * 0.7} ${BREITE * 0.35}`} style={{ opacity: 0.6 }} />
+        </g>
+      );
+    default:
+      return (
+        <g className="gk-mauer gk-mauer-voll">
+          <path d={d} transform={SCHATTEN} style={{ stroke: '#000', opacity: 0.28 }} strokeWidth={BREITE * 1.6 + 2} />
+          <path className="gk-mauer-rand" d={d} strokeWidth={BREITE * 1.6} />
+          <path d={d} style={{ stroke: `url(#${id}-mauer)` }} strokeWidth={BREITE * 1.25} />
+          <path d={d} transform="translate(-1,-1.4)" style={{ stroke: '#ffffff', opacity: 0.25 }} strokeWidth={BREITE * 0.2} />
+        </g>
+      );
+  }
+}
+const r1 = (v: number) => Math.round(v * 10) / 10;
+
 /** Eine Mauer als SVG (Breiten in Kartenpunkten, damit sie mit der Karte skalieren) */
 function MauerSvg({ m, dm }: { m: GkMauer; dm: boolean }) {
+  const g = useGkGrafik();
+  if (fein(g)) return <MauerFeinSvg m={m} dm={dm} id={g.id} />;
   const d = pfad(m);
   const z = tuerZustand(m);
   switch (m.art) {

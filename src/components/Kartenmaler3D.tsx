@@ -8,6 +8,10 @@ import type { KarteDaten, Pin } from '../kartenmaler';
 import { GELAENDE, MEER, ZELLE, dekodieren, glatterPfad, linienBreite, schwerpunkt } from '../kartenmaler';
 import { ORT_GROESSE, ortMalen, pinArt } from '../ortsgrafiken';
 import { hoeheBei, hoehenfeld } from '../hoehenfeld';
+import { gemessen, useGrafikStufe, zeichenZeiten } from '../grafik';
+import type { GrafikStufe } from '../grafik';
+import { GrafikWahl } from './GrafikWahl';
+import { baeumeUndFelsen, koernungZeichnen, tageslicht, wasserFlaeche } from './kartenmaler3dSzene';
 import '../styles/kartenmaler3d.css';
 
 interface Props {
@@ -53,6 +57,13 @@ interface Welt {
   gehen: null | { yaw: number; pitch: number; zurueck: { pos: THREE.Vector3; ziel: THREE.Vector3 } };
   tasten: Set<string>;
   start: { pos: THREE.Vector3; ziel: THREE.Vector3 } | null;
+  // P21: Licht nach Tageszeit, Wasser, Bäume/Felsen, sanfte Kamerafahrt
+  hemi: THREE.HemisphereLight;
+  sonne: THREE.DirectionalLight;
+  stufe: GrafikStufe;
+  wasser: ReturnType<typeof wasserFlaeche> | null;
+  deko: ReturnType<typeof baeumeUndFelsen> | null;
+  flug: { vonPos: THREE.Vector3; vonZiel: THREE.Vector3; nachPos: THREE.Vector3; nachZiel: THREE.Vector3; t0: number } | null;
 }
 
 const hash = (x: number, y: number) => {
@@ -68,7 +79,7 @@ const mischen = (a: number[], b: number[], t: number) => a.map((v, i) => v + (b[
 const klemmen = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 
 /** Geländetextur: Farben je Zelle weich vergrößert, darauf Regionen, Flüsse und Wege */
-function texturMalen(d: KarteDaten, raster: Uint8Array, feld: Float32Array) {
+function texturMalen(d: KarteDaten, raster: Uint8Array, feld: Float32Array, fein = false) {
   const { breite: B, hoehe: H } = d;
   const S = Math.max(4, Math.min(16, Math.floor(4096 / Math.max(B, H))));
   const klein = document.createElement('canvas');
@@ -105,6 +116,8 @@ function texturMalen(d: KarteDaten, raster: Uint8Array, feld: Float32Array) {
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(klein, 0, 0, B * S, H * S);
+  // P21: feine Körnung, damit Flächen aus der Nähe nicht glatt wirken
+  if (fein) koernungZeichnen(ctx, B * S, H * S, S);
 
   const sichtbar = new Set(d.ebenen.filter((e) => e.sichtbar).map((e) => e.id));
   const dm = new Set(d.ebenen.filter((e) => e.nurDm).map((e) => e.id));
@@ -147,6 +160,8 @@ function texturMalen(d: KarteDaten, raster: Uint8Array, feld: Float32Array) {
   ctx.setLineDash([]);
   return c;
 }
+
+const uhrzeit = (h: number) => `${Math.floor(h) % 24}:${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
 
 /** Leinwand für ein Schild; `R` = Auflösung je Bildschirmpunkt */
 function leinwand(w: number, h: number, R: number) {
@@ -320,6 +335,57 @@ export default function Kartenmaler3D(p: Props) {
   const [u, setU] = useState(UEBERHOEHUNG);
   const [gehen, setGehen] = useState(false);
   const [zeigerHand, setZeigerHand] = useState(false);
+  const stufe = useGrafikStufe();
+  /** Tageszeit (Stunden) und Dunst 0–1 – nur ab Grafikstufe mittel */
+  const [stunde, setStunde] = useState(10);
+  const [dunst, setDunst] = useState(0.3);
+  const lichtStand = useRef({ stunde, dunst });
+  lichtStand.current = { stunde, dunst };
+
+  /** Licht, Himmel und Nebel setzen (niedrig: wie vor P21) */
+  const lichtAnwenden = (w: Welt) => {
+    const D = Math.max(w.b, w.h);
+    if (w.stufe === 'niedrig') {
+      w.hemi.color.set('#eef4ff');
+      w.hemi.groundColor.set('#5d5140');
+      w.hemi.intensity = 1.4;
+      w.sonne.color.set('#fff6e6');
+      w.sonne.intensity = 2.2;
+      w.sonne.position.set(-1, 1.6, -0.8);
+      w.sonne.castShadow = false;
+      (w.szene.background as THREE.Color).set(HIMMEL);
+      w.szene.fog = new THREE.Fog(HIMMEL, D * 1.4, D * 5);
+    } else {
+      const { stunde: h, dunst: n } = lichtStand.current;
+      const l = tageslicht(h);
+      w.hemi.color.copy(l.hemiOben);
+      w.hemi.groundColor.copy(l.hemiUnten);
+      w.hemi.intensity = l.hemiStaerke;
+      w.sonne.color.copy(l.sonne);
+      w.sonne.intensity = l.sonnenStaerke;
+      w.sonne.position.copy(l.richtung).multiplyScalar(D * 1.5);
+      w.sonne.castShadow = true;
+      const k = w.sonne.shadow.camera;
+      k.left = k.bottom = -D * 0.78;
+      k.right = k.top = D * 0.78;
+      k.near = 0.1;
+      k.far = D * 4;
+      k.updateProjectionMatrix();
+      const groesse = w.stufe === 'hoch' ? 4096 : 2048;
+      if (w.sonne.shadow.mapSize.x !== groesse) {
+        w.sonne.shadow.mapSize.set(groesse, groesse);
+        w.sonne.shadow.map?.dispose();
+        w.sonne.shadow.map = null;
+      }
+      w.sonne.shadow.bias = -0.0006;
+      w.sonne.shadow.normalBias = 0.02;
+      (w.szene.background as THREE.Color).copy(l.himmel);
+      // Dunst: Nebel rückt mit zunehmendem Dunst näher
+      const dunstFarbe = l.himmel.clone().lerp(new THREE.Color('#d9dde2'), 0.25 * n);
+      w.szene.fog = new THREE.Fog(dunstFarbe, D * (1.5 - n * 1.25), D * (5 - n * 3.9));
+    }
+    w.bedarf = true;
+  };
 
   /** Höhen (Überhöhung) auf Gelände, Rand und Schilder anwenden */
   const hoehenAnwenden = (w: Welt) => {
@@ -336,6 +402,7 @@ export default function Kartenmaler3D(p: Props) {
       w.rand.geometry = randGeometrie(feld, B, H, U);
     }
     for (const s of w.schilder) s.sprite.position.set(s.x - B / 2, Math.max(0, hoeheBei(feld, B, H, s.x, s.y)) * U + s.ueber, s.y - H / 2);
+    w.deko?.setzen(feld, U);
     w.bedarf = true;
   };
 
@@ -347,16 +414,21 @@ export default function Kartenmaler3D(p: Props) {
     w.bedarf = true;
   };
 
-  const ansichtStart = (w: Welt) => {
+  const ansichtStart = (w: Welt, sanft = false) => {
     const D = Math.max(w.b, w.h);
     w.start = { pos: new THREE.Vector3(0, D * 0.62, D * 0.72), ziel: new THREE.Vector3(0, 0, 0) };
-    w.kamera.position.copy(w.start.pos);
-    w.steuerung.target.copy(w.start.ziel);
+    // P21: Zurücksetzen als kurze Kamerafahrt (ab Stufe mittel)
+    if (sanft && w.stufe !== 'niedrig') {
+      w.flug = { vonPos: w.kamera.position.clone(), vonZiel: w.steuerung.target.clone(), nachPos: w.start.pos.clone(), nachZiel: w.start.ziel.clone(), t0: performance.now() };
+    } else {
+      w.kamera.position.copy(w.start.pos);
+      w.steuerung.target.copy(w.start.ziel);
+    }
     w.steuerung.minDistance = 2;
     w.steuerung.maxDistance = D * 3;
     w.kamera.far = D * 12;
     w.kamera.updateProjectionMatrix();
-    w.szene.fog = new THREE.Fog(HIMMEL, D * 1.4, D * 5);
+    lichtAnwenden(w);
     w.steuerung.update();
     w.bedarf = true;
   };
@@ -376,13 +448,20 @@ export default function Kartenmaler3D(p: Props) {
     const szene = new THREE.Scene();
     szene.background = new THREE.Color(HIMMEL);
     const kamera = new THREE.PerspectiveCamera(45, 1, 0.02, 2000);
-    szene.add(new THREE.HemisphereLight('#eef4ff', '#5d5140', 1.4));
+    const hemi = new THREE.HemisphereLight('#eef4ff', '#5d5140', 1.4);
+    szene.add(hemi);
     const sonne = new THREE.DirectionalLight('#fff6e6', 2.2);
     sonne.position.set(-1, 1.6, -0.8);
     szene.add(sonne);
+    szene.add(sonne.target);
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     const steuerung = new OrbitControls(kamera, renderer.domElement);
     steuerung.enableDamping = true;
-    steuerung.dampingFactor = 0.12;
+    // P21: weicher nachlaufen, zum Mauszeiger hin zoomen
+    steuerung.dampingFactor = 0.07;
+    steuerung.rotateSpeed = 0.7;
+    steuerung.zoomSpeed = 0.9;
+    steuerung.zoomToCursor = true;
     steuerung.screenSpacePanning = false;
     steuerung.maxPolarAngle = Math.PI * 0.48;
     const w: Welt = {
@@ -403,6 +482,12 @@ export default function Kartenmaler3D(p: Props) {
       gehen: null,
       tasten: new Set(),
       start: null,
+      hemi,
+      sonne,
+      stufe: 'niedrig',
+      wasser: null,
+      deko: null,
+      flug: null,
     };
     welt.current = w;
     steuerung.addEventListener('change', () => (w.bedarf = true));
@@ -436,11 +521,27 @@ export default function Kartenmaler3D(p: Props) {
     window.addEventListener('blur', weg);
 
     let letzte = performance.now();
+    let gemalt = 0;
     let raf = 0;
     const schleife = (t: number) => {
       raf = requestAnimationFrame(schleife);
       const dt = Math.min(0.1, (t - letzte) / 1000);
       letzte = t;
+      // Wasser bewegt sich (höchstens ~30 Bilder je Sekunde, nur wenn die Ansicht zu sehen ist)
+      if (w.wasser && t - gemalt > 33 && !document.hidden) {
+        w.wasser.bewegen(t / 1000);
+        w.bedarf = true;
+      }
+      // Sanfte Kamerafahrt (Zurücksetzen)
+      if (w.flug) {
+        const f = w.flug;
+        const u = Math.min(1, (t - f.t0) / 650);
+        const e = u * u * (3 - 2 * u);
+        kamera.position.lerpVectors(f.vonPos, f.nachPos, e);
+        steuerung.target.lerpVectors(f.vonZiel, f.nachZiel, e);
+        if (u >= 1) w.flug = null;
+        w.bedarf = true;
+      }
       const g = w.gehen;
       if (g) {
         const has = (...k: string[]) => k.some((x) => w.tasten.has(x));
@@ -461,7 +562,8 @@ export default function Kartenmaler3D(p: Props) {
       }
       if (steuerung.update() || w.bedarf) {
         w.bedarf = false;
-        renderer.render(szene, kamera);
+        gemalt = t;
+        gemessen('3d-bild', () => renderer.render(szene, kamera));
       }
     };
     raf = requestAnimationFrame(schleife);
@@ -495,10 +597,14 @@ export default function Kartenmaler3D(p: Props) {
     const w = welt.current;
     if (!w) return;
     const d = p.daten;
+    const t0 = performance.now();
     const { breite: B, hoehe: H } = d;
     const raster = dekodieren(d.gelaende, B * H);
     const feld = hoehenfeld(raster, B, H);
     const neuesFormat = w.b !== B || w.h !== H || !w.start;
+    const fein = stufe !== 'niedrig';
+    w.stufe = stufe;
+    w.renderer.shadowMap.enabled = fein;
     if (w.inhalt) {
       w.szene.remove(w.inhalt);
       freigeben(w.inhalt);
@@ -533,22 +639,33 @@ export default function Kartenmaler3D(p: Props) {
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     geo.setIndex(index);
-    const tex = new THREE.CanvasTexture(texturMalen(d, raster, feld));
+    const tex = new THREE.CanvasTexture(texturMalen(d, raster, feld, fein));
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = w.renderer.capabilities.getMaxAnisotropy();
-    w.boden = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map: tex }));
+    w.boden = new THREE.Mesh(geo, fein ? new THREE.MeshStandardMaterial({ map: tex, roughness: 0.93, metalness: 0 }) : new THREE.MeshLambertMaterial({ map: tex }));
+    w.boden.receiveShadow = fein;
+    w.boden.castShadow = fein;
     inhalt.add(w.boden);
     w.rand = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshLambertMaterial({ color: '#6e5c46', side: THREE.DoubleSide }));
     inhalt.add(w.rand);
 
-    // Wasserspiegel
-    const wasser = new THREE.Mesh(
-      new THREE.PlaneGeometry(B, H),
-      new THREE.MeshLambertMaterial({ color: '#3f6f9c', transparent: true, opacity: 0.55, depthWrite: false }),
-    );
-    wasser.rotation.x = -Math.PI / 2;
-    wasser.renderOrder = 1;
-    inhalt.add(wasser);
+    // Wasserspiegel (ab Stufe mittel mit wandernden Wellen und Glanz)
+    w.wasser = null;
+    if (fein) {
+      w.wasser = wasserFlaeche(B, H);
+      inhalt.add(w.wasser.mesh);
+    } else {
+      const wasser = new THREE.Mesh(
+        new THREE.PlaneGeometry(B, H),
+        new THREE.MeshLambertMaterial({ color: '#3f6f9c', transparent: true, opacity: 0.55, depthWrite: false }),
+      );
+      wasser.rotation.x = -Math.PI / 2;
+      wasser.renderOrder = 1;
+      inhalt.add(wasser);
+    }
+    // Bäume und Felsen als instanzierte Modelle
+    w.deko = fein ? baeumeUndFelsen(raster, B, H, stufe) : null;
+    if (w.deko) inhalt.add(w.deko.gruppe);
 
     // Schilder: Regionsnamen, Beschriftungen, Pins (in Ebenen-Reihenfolge, nur sichtbare Ebenen)
     const ebenen = d.ebenen.filter((e) => e.sichtbar);
@@ -585,7 +702,15 @@ export default function Kartenmaler3D(p: Props) {
     hoehenAnwenden(w);
     schilderSkalieren(w);
     if (neuesFormat) ansichtStart(w);
-  }, [p.daten]);
+    else lichtAnwenden(w);
+    zeichenZeiten['3d-aufbau'] = Math.round((performance.now() - t0) * 10) / 10;
+  }, [p.daten, stufe]);
+
+  // Tageszeit und Dunst
+  useEffect(() => {
+    const w = welt.current;
+    if (w) lichtAnwenden(w);
+  }, [stunde, dunst]);
 
   // Überhöhung
   useEffect(() => {
@@ -693,6 +818,20 @@ export default function Kartenmaler3D(p: Props) {
           <input type="range" min={0.5} max={6} step={0.25} value={u} onChange={(e) => setU(Number(e.target.value))} />
           <span>×{u.toLocaleString('de-DE')}</span>
         </label>
+        {stufe !== 'niedrig' && (
+          <>
+            <label title="Tageszeit: Sonnenstand, Licht und Schatten">
+              {stunde < 6 || stunde >= 20 ? '🌙' : '☀️'}
+              <input type="range" min={0} max={24} step={0.25} value={stunde} onChange={(e) => setStunde(Number(e.target.value))} />
+              <span>{uhrzeit(stunde)}</span>
+            </label>
+            <label title="Dunst: wie weit man sieht">
+              Dunst
+              <input type="range" min={0} max={1} step={0.05} value={dunst} onChange={(e) => setDunst(Number(e.target.value))} />
+            </label>
+          </>
+        )}
+        <GrafikWahl kurz />
         <button className={gehen ? 'aktiv' : ''} onClick={() => (gehen ? gehenEnde() : gehenStart())} title="Ich-Perspektive: über das Gelände gehen (Start in der Bildmitte)">
           🚶
         </button>
@@ -701,7 +840,7 @@ export default function Kartenmaler3D(p: Props) {
             const w = welt.current;
             if (!w) return;
             if (w.gehen) gehenEnde();
-            ansichtStart(w);
+            ansichtStart(w, true);
           }}
           title="Ansicht zurücksetzen"
           disabled={!!fehler}
