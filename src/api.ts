@@ -7,6 +7,7 @@ import type { Vorlage } from './vorlagen';
 import type { EigenerTyp } from './eigeneTypen';
 import { TAB_ID } from './live';
 import type { VerlaufArt, VersionInfo } from './versionen';
+import type { NotizEintrag, QuestAenderung } from './quests.mjs';
 
 function call<T>(method: string, url: string, body?: unknown): Promise<T> {
   return mitAnmeldung<T>(() =>
@@ -156,6 +157,15 @@ export const api = {
     call<{ ergebnisse: TabellenErgebnis[]; wuerfe: ProtokollWurf[] }>('POST', `${w(welt)}/zufall`, wunsch),
   // Wurfkarten (P6): der Server würfelt Angriffe/Zauber, Rettungswürfe und wendet Schaden an
   wurfkarte: (welt: string, wunsch: WurfkartenWunsch) => call<ProtokollWurf>('POST', `${w(welt)}/wurfkarten`, wunsch),
+  // Questboard (P17): Spielleitung ändert Quests (Status, Ziele, Spuren …); Spieler setzen eigene Notiz und Stern
+  questAendern: (welt: string, id: string, aenderung: QuestAenderung) => call<Card>('POST', `${w(welt)}/quests`, { id, aenderung }),
+  questNotizen: (welt: string) =>
+    call<{ notizen?: Record<string, NotizEintrag>; alle?: Record<string, Record<string, NotizEintrag>>; spieler?: { id: string; name: string }[] }>(
+      'GET',
+      `${w(welt)}/quests`,
+    ),
+  questNotiz: (welt: string, e: { quest: string; notiz?: string; stern?: boolean }) =>
+    call<{ notizen: Record<string, NotizEintrag> }>('POST', `${w(welt)}/quests`, e),
   wurfkartenAktion: (welt: string, id: string, a: WurfkartenAktion) =>
     call<ProtokollWurf>('POST', `${w(welt)}/wurfkarten/${encodeURIComponent(id)}`, a),
   wurfkartenZiele: (welt: string, dok?: string) =>

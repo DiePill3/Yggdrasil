@@ -8,6 +8,8 @@ import { wikiTrifft } from '../wiki';
 import type { Sitzung } from '../sitzungen';
 import { freigabenZuordnen, gespielt, istSitzung, sitzungen } from '../sitzungen';
 import { sitzungsName } from './Rueckblicke';
+import { QUEST_STATUS, istQuest, questStatus } from '../quests.mjs';
+import { Fortschritt, STATUS_ICON } from './QuestTeil';
 
 export default function GruppenWissen({ cards, resolve, href }: { cards: Card[]; resolve: Resolve; href: (c: Card) => string }) {
   const [suche, setSuche] = useState('');
@@ -26,6 +28,8 @@ export default function GruppenWissen({ cards, resolve, href }: { cards: Card[];
   }
   gruppen.push({ s: null, karten: ohne });
   const sichtbar = gruppen.filter((g) => g.karten.length || (!suche.trim() && g.s));
+  // Questboard (P17): Aufträge nach Stand, mit Fortschritt der freigegebenen Ziele
+  const quests = treffer.filter((c) => istQuest(c.meta));
 
   return (
     <div className="gw">
@@ -42,6 +46,28 @@ export default function GruppenWissen({ cards, resolve, href }: { cards: Card[];
       <p className="wk-leise">
         {treffer.length} {treffer.length === 1 ? 'Eintrag' : 'Einträge'}, geordnet nach der Sitzung, in der sie bekannt wurden.
       </p>
+      {quests.length > 0 && (
+        <section className="gw-gruppe gw-quests">
+          <h2>📌 Aufträge</h2>
+          {QUEST_STATUS.map((s) => {
+            const liste = quests.filter((c) => questStatus(c.meta) === s);
+            if (!liste.length) return null;
+            return (
+              <div key={s} className="wk-chips" title={s}>
+                <span className={'qb-status qb-status-' + s}>
+                  {STATUS_ICON[s]} {s}
+                </span>
+                {liste.map((c) => (
+                  <a key={c.id} className="wk-chip wk-link" href={href(c)}>
+                    {c.meta.titel}
+                    <Fortschritt meta={c.meta} />
+                  </a>
+                ))}
+              </div>
+            );
+          })}
+        </section>
+      )}
       {sichtbar.length === 0 && <p className="wk-leer">Nichts gefunden.</p>}
       {sichtbar.map((g) => (
         <section key={g.s?.card.id ?? '~ohne'} className="gw-gruppe">

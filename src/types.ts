@@ -51,7 +51,7 @@ export interface Card {
   text: string;
 }
 
-export type DokArt = 'beziehungsbaum' | 'zeitstrahl' | 'bildkarte' | 'leinwand' | 'notizen' | 'charakterbogen5e' | 'wertblock5e' | 'kartenmaler' | 'gefechtskarte' | 'zufallstabelle';
+export type DokArt = 'beziehungsbaum' | 'zeitstrahl' | 'bildkarte' | 'leinwand' | 'notizen' | 'charakterbogen5e' | 'wertblock5e' | 'kartenmaler' | 'gefechtskarte' | 'zufallstabelle' | 'questboard';
 
 /** Ein Werkzeug-Dokument (Beziehungsbaum, später Zeitstrahl, Landkarte, Leinwand …) */
 export interface Dokument {
@@ -77,6 +77,7 @@ export const DOK_ARTEN: Record<DokArt, { label: string; icon: string }> = {
   kartenmaler: { label: 'Kartenmaler', icon: '🖌️' },
   gefechtskarte: { label: 'Gefechtskarte', icon: '⚔️' },
   zufallstabelle: { label: 'Zufallstabelle', icon: '📜' },
+  questboard: { label: 'Questboard', icon: '📌' },
 };
 
 /** Eingeladener Spieler einer Welt (Datei .spieler.json, nur die Spielleitung sieht die Liste) */
@@ -108,7 +109,7 @@ export const TYPEN: Record<Typ, TypInfo> = {
     untertypen: ['Held', 'Bösewicht', 'Magier', 'Gottheit', 'Titan', 'Bürger', 'Rebell', 'Amtsträger', 'Überlebender', 'Jäger', 'Heiler'],
   },
   oekologie: { label: 'Ökologie', icon: '🌿', untertypen: ['Pflanze', 'Tier', 'Biom', 'Pilz', 'Mineral'] },
-  ereignis: { label: 'Ereignis', icon: '📅', untertypen: ['Schlacht', 'Fest', 'Katastrophe', 'Entdeckung', 'Vertrag', 'Sitzung'] },
+  ereignis: { label: 'Ereignis', icon: '📅', untertypen: ['Schlacht', 'Fest', 'Katastrophe', 'Entdeckung', 'Vertrag', 'Sitzung', 'Quest'] },
   fraktion: {
     label: 'Fraktion',
     icon: '🛡️',

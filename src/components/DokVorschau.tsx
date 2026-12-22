@@ -22,6 +22,11 @@ import { WertblockAnsicht } from './Wertblock5e';
 import { tabelleBereiche, tabellenDaten, wegText } from '../zufall.mjs';
 import type { TabellenErgebnis } from '../zufall.mjs';
 import { tabelleAnfordern } from '../wuerfel';
+import { useContext } from 'react';
+import { KartenKontext } from '../kartenKontext';
+import { QUEST_FELDER, questboardDaten, questsFuerBrett, questText, questVerweise } from '../quests.mjs';
+import { istVerborgen } from '../sichtbarkeit.mjs';
+import { Fortschritt, STATUS_ICON } from './QuestTeil';
 
 export interface VorschauProps {
   dok: Dokument;
@@ -663,6 +668,62 @@ function ZufallstabellenVorschau({ dok, name }: VorschauProps) {
   );
 }
 
+// ---------------------------------------------------------------- Questboard (P17)
+
+/**
+ * Brett mit den Quests der Welt (Karten aus `KartenKontext`: Arbeitsfläche alle, Wiki/Spieltisch/Export gefiltert),
+ * mit den Filtern und Spalten, die im Werkzeug gespeichert sind. Reines HTML, auch im Export.
+ */
+function QuestboardVorschau({ dok, name }: VorschauProps) {
+  const karten = useContext(KartenKontext);
+  const d = questboardDaten(dok.daten);
+  const spalten = questsFuerBrett(karten, d.filter, d.sortierung === 'stern' ? 'prioritaet' : d.sortierung);
+  const anzeigen = (n: string) => (name ? name(n) : n);
+  const MAX = 6;
+  if (!d.spalten.some((s) => spalten[s].length)) return <Leer>Keine Quests auf diesem Brett.</Leer>;
+  return (
+    <div className="blk-qb">
+      <div className="qb-brett" style={{ gridTemplateColumns: `repeat(${d.spalten.length}, minmax(140px, 1fr))` }}>
+        {d.spalten.map((s) => (
+          <section key={s} className={'qb-spalte qb-spalte-' + s}>
+            <h3 className="qb-spalte-kopf">
+              <span>
+                {STATUS_ICON[s]} {s}
+              </span>
+              <span className="qb-anzahl">{spalten[s].length}</span>
+            </h3>
+            <div className="qb-zettel-liste">
+              {spalten[s].slice(0, MAX).map((c) => {
+                const wer = questVerweise(c.meta, QUEST_FELDER.auftraggeber).map(anzeigen).filter(Boolean);
+                const ort = questVerweise(c.meta, QUEST_FELDER.ort).map(anzeigen).filter(Boolean);
+                const lohn = questText(c.meta, QUEST_FELDER.belohnung);
+                return (
+                  <div key={c.id} className={'qb-zettel' + (istVerborgen(c.meta) ? ' qb-verborgen' : '')}>
+                    <span className="qb-nadel" />
+                    <span className="qb-zettel-titel">{c.meta.titel}</span>
+                    {(wer.length > 0 || ort.length > 0) && (
+                      <span className="qb-zettel-zeile">
+                        {wer.length > 0 && <span>👤 {wer.join(', ')}</span>}
+                        {ort.length > 0 && <span>📍 {ort.join(', ')}</span>}
+                      </span>
+                    )}
+                    {lohn && <span className="qb-zettel-zeile qb-lohn">💰 {lohn}</span>}
+                    <span className="qb-zettel-fuss">
+                      <Fortschritt meta={c.meta} />
+                      {istVerborgen(c.meta) && <span className="qb-marke">🔒 verborgen</span>}
+                    </span>
+                  </div>
+                );
+              })}
+              {spalten[s].length > MAX && <div className="qb-mehr">+ {spalten[s].length - MAX} weitere</div>}
+            </div>
+          </section>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 // ----------------------------------------------------------------
 
 const VORSCHAUEN: Record<Dokument['art'], (p: VorschauProps) => ReactNode | null> = {
@@ -676,6 +737,7 @@ const VORSCHAUEN: Record<Dokument['art'], (p: VorschauProps) => ReactNode | null
   charakterbogen5e: CharakterbogenVorschau,
   wertblock5e: WertblockVorschau,
   zufallstabelle: ZufallstabellenVorschau,
+  questboard: QuestboardVorschau,
 };
 
 /** Grafische Werkzeuge bekommen eine feste Höhe, Text-Werkzeuge wachsen mit dem Inhalt. */

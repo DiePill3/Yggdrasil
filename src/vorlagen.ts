@@ -282,18 +282,23 @@ export const EINGEBAUTE_VORLAGEN: Vorlage[] = [
     id: 'quest',
     name: 'Quest',
     typ: 'ereignis',
+    untertyp: 'Quest',
+    beschreibung:
+      'Auftrag für das Questboard: Ziele zum Abhaken und Spuren gibst du einzeln frei (in der Kartenansicht). Die Wahrheit und die Enden bleiben bei dir.',
     eigenschaften: [
       v('Auftraggeber', 'verweis', { verweisTyp: 'charakter' }),
       v('Ort', 'verweis', { verweisTyp: 'ort' }),
       v('Belohnung'),
-      v('Stand', 'auswahl', { optionen: ['Offen', 'Angenommen', 'Erledigt', 'Gescheitert'] }),
+      v('Status', 'auswahl', { optionen: ['Gerücht', 'Angenommen', 'Erledigt', 'Gescheitert'] }),
+      v('Priorität', 'auswahl', { optionen: ['Hoch', 'Normal', 'Niedrig'] }),
+      v('Angenommen in', 'verweis', { verweisTyp: 'ereignis' }),
+      v('Erledigt in', 'verweis', { verweisTyp: 'ereignis' }),
     ],
     abschnitte: [
       a('Auftrag', 'Was die Gruppe tun soll – so, wie es ihr gesagt wird.'),
-      a('Die Wahrheit', 'Was wirklich dahintersteckt.'),
-      a('Hindernisse', '- \n- ', true),
-      a('Hinweise', '- \n- ', true),
-      a('Mögliche Enden', 'Was bei Erfolg, Scheitern oder Verrat passiert.'),
+      a('Die Wahrheit', 'Was wirklich dahintersteckt.', false, true),
+      a('Hindernisse', '- \n- ', true, true),
+      a('Mögliche Enden', 'Was bei Erfolg, Scheitern oder Verrat passiert.', false, true),
     ],
   },
   {

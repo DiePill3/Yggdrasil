@@ -13,6 +13,7 @@ import { SRD_QUELLE, nutztSrd } from '../bibliothek/quelle';
 import { gespielt, sitzungen } from '../sitzungen';
 import { RueckblickFolge } from './Rueckblicke';
 import GruppenWissen from './GruppenWissen';
+import { KartenKontext } from '../kartenKontext';
 import '../styles/wiki.css';
 
 /** Wiki-Seiten der Sitzungszentrale (P7): Rückblicke als Seitenfolge und „Was die Gruppe weiß“ */
@@ -123,6 +124,7 @@ export default function Wiki({ welt, id }: { welt: string; id: string }) {
   const treffer = suche ? cards.filter((c) => wikiTrifft(c, suche)) : cards;
 
   return (
+    <KartenKontext.Provider value={cards}>
     <div className="wiki">
       <header className="wiki-kopf">
         <a className="wiki-name" href={`#/wiki/${encodeURIComponent(welt)}`}>
@@ -171,6 +173,7 @@ export default function Wiki({ welt, id }: { welt: string; id: string }) {
         </main>
       </div>
     </div>
+    </KartenKontext.Provider>
   );
 }
 
