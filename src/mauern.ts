@@ -27,6 +27,8 @@ export interface GkMauer {
   /** Nur Türen; fehlt = zu */
   tuer?: TuerZustand;
   nurDm?: boolean;
+  /** Ebene (P12); fehlt = erste */
+  stock?: string;
   /** Zeitpunkt der letzten Türschaltung (ms): beim Zusammenführen gewinnt die neuere */
   t?: number;
 }
@@ -92,6 +94,7 @@ export function mauernDaten(roh: unknown): GkMauer[] {
       ...(zu ? { zu: true } : {}),
       ...(art === 'tuer' && (o.tuer === 'offen' || o.tuer === 'verschlossen') ? { tuer: o.tuer } : {}),
       ...(o.nurDm === true ? { nurDm: true } : {}),
+      ...(typeof o.stock === 'string' && o.stock ? { stock: o.stock } : {}),
       ...(typeof o.t === 'number' && Number.isFinite(o.t) ? { t: o.t } : {}),
     });
   }

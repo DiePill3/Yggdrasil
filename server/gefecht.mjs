@@ -16,10 +16,12 @@ import { WandIndex } from '../src/sicht.ts';
 import { hexSchluessel, imRaster, kartenLayout, pixelZuHex } from '../src/hex.ts';
 import { stempelArt } from '../src/stempel.ts';
 import { ohneNurDm } from '../src/sichtbarkeit.mjs';
+import { ERKUNDET, aufStock, stockListe, stockVon, treppenDaten, treppenZugErlaubt } from '../src/stockwerke.ts';
 
 const LAYOUT = kartenLayout(30); // wie src/gefechtskarte.ts (HEX_GROESSE)
 
-const FELD = /^-?\d{1,4},-?\d{1,4}$/;
+// Stockwerke (P12): Felder der Grundebene „q,r“, sonst „<stock>|q,r“
+const FELD = ERKUNDET;
 const MAX_ERKUNDET = 20000;
 const istObjekt = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 
@@ -39,7 +41,10 @@ export function gefechtMischen(alt, neu) {
   const figuren = Array.isArray(neu.figuren)
     ? neu.figuren.map((f) => {
         const a = istObjekt(f) ? altFiguren.get(f.id) : undefined;
-        return a && (Number(a.t) || 0) > (Number(f.t) || 0) ? { ...f, x: a.x, y: a.y, t: a.t } : f;
+        if (!a || (Number(a.t) || 0) <= (Number(f.t) || 0)) return f;
+        // Position und Stockwerk (P12) kommen zusammen mit derselben Bewegung
+        const { stock: _s, ...rest } = f;
+        return { ...rest, x: a.x, y: a.y, t: a.t, ...(typeof a.stock === 'string' ? { stock: a.stock } : {}) };
       })
     : neu.figuren;
   const gleicherStand = (Number(alt.erkundetStand) || 0) === (Number(neu.erkundetStand) || 0);
@@ -163,7 +168,12 @@ export async function spielerTuer(world, spieler, eingabe) {
   if (!eingabe || typeof eingabe.dok !== 'string' || eingabe.dok !== t.gezeigt) throw new HttpError(403, 'Diese Karte liegt nicht auf dem Spieltisch');
   const dok = (await loadWorld(world)).dokumente.find((d) => d.id === eingabe.dok);
   if (!dok || dok.verborgen || dok.art !== 'gefechtskarte' || !istObjekt(dok.daten)) throw new HttpError(404, 'Gefechtskarte nicht gefunden');
-  const e = spielerTuerAnwenden(dok.daten, spieler.id, eingabe, Date.now());
+  // Stockwerke (P12): nur Figuren auf der Ebene der Tür zählen als angrenzend
+  const liste = stockListe(dok.daten);
+  const tuer = (Array.isArray(dok.daten.mauern) ? dok.daten.mauern : []).find((m) => istObjekt(m) && m.id === eingabe.id);
+  const ebene = stockVon(tuer, liste);
+  const figuren = (Array.isArray(dok.daten.figuren) ? dok.daten.figuren : []).filter((f) => stockVon(f, liste) === ebene);
+  const e = spielerTuerAnwenden({ ...dok.daten, figuren }, spieler.id, eingabe, Date.now());
   if ('fehler' in e) throw new HttpError(e.status, e.fehler);
   await saveDokument(world, { ...dok, daten: { ...dok.daten, mauern: e.mauern } });
   return { ok: true };
@@ -176,7 +186,7 @@ export function fuerSpielerSperren(daten) {
 }
 
 /**
- * Darf eine Figur von (x0, y0) nach (x, y)? (P22) Ziel muss über Nachbarfelder ohne Sperrsegment erreichbar sein –
+ * Darf eine Figur von (x0, y0) nach (x, y)? (P22) `daten` = die Ebene der Figur (P12: `aufStock`). Ziel muss über Nachbarfelder ohne Sperrsegment erreichbar sein –
  * mit dem, was Spieler von der Karte wissen (ohne „nur DM“). Ziele außerhalb des Rasters prüft nur die gerade Linie.
  */
 export function zugErlaubt(daten, von, nach) {
@@ -199,7 +209,8 @@ export async function gefechtVorSpeichern(world, dokument) {
 }
 
 /**
- * Spieler zieht eine Figur und/oder meldet erkundete Felder: { dok, figur?: { id, x, y }, erkundet?: [„q,r“] }.
+ * Spieler zieht eine Figur und/oder meldet erkundete Felder: { dok, figur?: { id, x, y, stock? }, erkundet?: [„q,r“ | „<stock>|q,r“] }.
+ * Mit `stock` (P12) wechselt die Figur über eine Treppe auf eine andere Ebene.
  * Nur auf der gerade gezeigten, nicht verborgenen Gefechtskarte und nur die eigene Figur (Zuordnung `spieler`).
  */
 export async function spielerZug(world, spieler, eingabe) {
@@ -209,15 +220,28 @@ export async function spielerZug(world, spieler, eingabe) {
   if (!dok || dok.verborgen || dok.art !== 'gefechtskarte' || !istObjekt(dok.daten)) throw new HttpError(404, 'Gefechtskarte nicht gefunden');
   const daten = { ...dok.daten };
   if (eingabe.figur) {
-    const { id, x, y } = eingabe.figur;
+    const { id, x, y, stock } = eingabe.figur;
     const figuren = Array.isArray(daten.figuren) ? daten.figuren : [];
     const f = figuren.find((g) => istObjekt(g) && g.id === id);
     if (!f) throw new HttpError(404, 'Figur nicht gefunden');
     if (f.spieler !== spieler.id) throw new HttpError(403, 'Du darfst nur deine eigene Figur ziehen');
     if (!Number.isFinite(x) || !Number.isFinite(y)) throw new HttpError(400, 'Ungültige Position');
-    if (Number.isFinite(f.x) && Number.isFinite(f.y) && !zugErlaubt(daten, { x: f.x, y: f.y }, { x, y })) throw new HttpError(409, 'Eine Mauer versperrt den Weg');
+    // Stockwerke (P12): auf der eigenen Ebene gelten deren Mauern; eine andere Ebene nur über eine Treppe
+    const liste = stockListe(daten);
+    const von = stockVon(f, liste);
+    const nach = stock === undefined ? von : stock;
+    if (typeof nach !== 'string' || !liste.some((s) => s.id === nach)) throw new HttpError(400, 'Unbekanntes Stockwerk');
+    if (nach !== von) {
+      const treppen = treppenDaten(daten.treppen, liste).filter((t) => t.nurDm !== true);
+      if (!Number.isFinite(f.x) || !Number.isFinite(f.y) || !treppenZugErlaubt(treppen, { stock: von, x: f.x, y: f.y }, { stock: nach, x, y }, LAYOUT))
+        throw new HttpError(409, 'Hier führt keine Treppe dorthin');
+    } else if (Number.isFinite(f.x) && Number.isFinite(f.y) && !zugErlaubt(aufStock(daten, von), { x: f.x, y: f.y }, { x, y })) throw new HttpError(409, 'Eine Mauer versperrt den Weg');
     const runden = (v) => Math.round(Math.min(1e5, Math.max(-1e5, v)) * 10) / 10;
-    daten.figuren = figuren.map((g) => (g === f ? { ...g, x: runden(x), y: runden(y), t: Date.now() } : g));
+    daten.figuren = figuren.map((g) => {
+      if (g !== f) return g;
+      const { stock: _s, ...rest } = g;
+      return { ...rest, x: runden(x), y: runden(y), t: Date.now(), ...(nach !== liste[0].id || typeof g.stock === 'string' ? { stock: nach } : {}) };
+    });
   }
   if (Array.isArray(eingabe.erkundet) && daten.sicht === true) daten.erkundet = vereinigen(daten.erkundet, eingabe.erkundet);
   await saveDokument(world, { ...dok, daten });

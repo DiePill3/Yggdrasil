@@ -94,7 +94,8 @@ export function BodenSvg({ d }: { d: GefechtsDaten }) {
   const rau = g.stufe === 'hoch' && fein(g);
   return (
     <g className="gk-boden" pointerEvents="none">
-      <rect className="gk-papier" width={r1(b)} height={r1(h)} fill={fuellung(g, grund, d.boden)} />
+      {/* Obere Ebenen (P12) ohne Grundboden: darunter scheint die Ebene darunter durch */}
+      {d.boden && <rect className="gk-papier" width={r1(b)} height={r1(h)} fill={fuellung(g, grund, d.boden)} />}
       {pfade.length > 0 && (
         // Der weiche Saum darf nicht über den Kartenrand hinausragen (sonst lugt er unter dem Nebel hervor)
         <g clipPath={`url(#${g.id}-rand)`}>

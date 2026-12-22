@@ -13,12 +13,15 @@
 //     (n − 1) · 2,5 + 2,5 ft Abstand), zu den getroffenen Feldern der Fläche gehört (P4-Regel, src/messen.ts).
 //     Kegel, Linie und „Selbst“-Würfel gehen vom Wirker aus und treffen ihn nicht; Ausstrahlungen umgeben ihn.
 //   – Punkt einer Fläche (Kugel, Würfel, Zylinder): Abstand vom Wirker höchstens die Reichweite des Zaubers.
+//   – Höhe (P12): `z` = Höhe der Ebene + Flughöhe (P3) in ft. Ein Höhenunterschied zählt wie auf dem Raster
+//     (5e-Grundregel, „Diagonale = 5 ft“): Abstand = größerer Wert aus waagerechtem Abstand und Höhenunterschied.
 import { FT_PRO_FELD, abstand, hexAusSchluessel, hexZuPixel, hexSchluessel, pixelZuHex, pxProFt, umkreis } from './hex.ts';
 import type { Hex, HexLayout, Punkt } from './hex.ts';
 import { getroffeneFelder } from './messen.ts';
 import type { FlaechenMass } from './messen.ts';
 import type { FlaechenForm } from './flaechen.mjs';
 import type { BibZauber } from './bibliothek/typen';
+import { stockHoehe, stockListe, stockVon } from './stockwerke.ts';
 
 export type ZielFilter = 'alle' | 'gegner' | 'verbuendete';
 export type ZielHaltung = 'freundlich' | 'neutral' | 'feindlich';
@@ -199,6 +202,10 @@ export interface ZielDing {
   x: number;
   y: number;
   n: number;
+  /** Höhe über dem Grundboden in ft (Ebene + Flughöhe, P12); fehlt = 0 */
+  z?: number;
+  /** Stockwerk (P12) */
+  stock?: string;
 }
 
 /** Grundgröße der Gegner-Marker in Feldern (wie src/stempel.ts) */
@@ -218,7 +225,8 @@ export const koerperRadius = (n: number) => (Math.max(1, n) - 1) * (FT_PRO_FELD 
 /** Abstand zweier Figuren in ft (Rand zu Rand, auf 5 ft aufgerundet, mindestens 5 ft; dieselbe Figur 0) */
 export function zielAbstand(a: ZielDing, b: ZielDing, l: HexLayout): number {
   if (a.id === b.id) return 0;
-  const d = abstand(pixelZuHex(a, l), pixelZuHex(b, l)) * FT_PRO_FELD - koerperRadius(a.n) - koerperRadius(b.n);
+  const flach = abstand(pixelZuHex(a, l), pixelZuHex(b, l)) * FT_PRO_FELD - koerperRadius(a.n) - koerperRadius(b.n);
+  const d = Math.max(flach, Math.abs((a.z ?? 0) - (b.z ?? 0)));
   return Math.max(FT_PRO_FELD, Math.ceil(d / FT_PRO_FELD - 1e-9) * FT_PRO_FELD);
 }
 
@@ -357,10 +365,19 @@ export function zieleNachpruefen(
 
 /** Figuren und Gegner-Marker einer Gefechtskarte (Rohdaten) als Dinge mit Größe */
 export function kartenDinge(daten: unknown): ZielDing[] {
-  const d = (daten && typeof daten === 'object' ? daten : {}) as { figuren?: unknown; stempel?: unknown };
+  const d = (daten && typeof daten === 'object' ? daten : {}) as { figuren?: unknown; stempel?: unknown; marken?: unknown };
+  const ebenen = stockListe(d);
+  const marken = (d.marken && typeof d.marken === 'object' ? d.marken : {}) as Record<string, { hoehe?: unknown } | undefined>;
   const liste = (v: unknown) => (Array.isArray(v) ? v : []).filter((x): x is Record<string, unknown> => !!x && typeof x === 'object');
   const ding = (x: Record<string, unknown>, n: number): ZielDing | null =>
-    typeof x.id === 'string' && typeof x.x === 'number' && typeof x.y === 'number' ? { id: x.id, x: x.x, y: x.y, n } : null;
+    typeof x.id === 'string' && typeof x.x === 'number' && typeof x.y === 'number'
+      ? (() => {
+          const stock = stockVon(x, ebenen);
+          const flug = marken[x.id as string]?.hoehe;
+          const z = stockHoehe(ebenen, stock) + (typeof flug === 'number' && Number.isFinite(flug) ? flug : 0);
+          return { id: x.id as string, x: x.x as number, y: x.y as number, n, stock, ...(z ? { z } : {}) };
+        })()
+      : null;
   return [
     ...liste(d.figuren).map((f) => ding(f, dingGroesse({ groesse: typeof f.groesse === 'number' ? f.groesse : 1 }))),
     ...liste(d.stempel)

@@ -15,6 +15,7 @@
     "pruefen:hex": "node scripts/hex-pruefen.mjs",
     "pruefen:sicht": "node scripts/sicht-pruefen.mjs",
     "pruefen:mauern": "node scripts/mauern-pruefen.mjs",
+    "pruefen:ebenen": "node scripts/ebenen-pruefen.mjs",
     "pruefen:hoehe": "node scripts/hoehenfeld-pruefen.mjs",
     "pruefen:bibliothek": "node scripts/bibliothek-pruefen.mjs",
     "pruefen:kampf": "node scripts/kampf-pruefen.mjs",

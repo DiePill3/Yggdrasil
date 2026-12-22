@@ -73,12 +73,16 @@ import { erreichbar, sichtlinie, wegKuerzen } from '../mauern';
 import { WandIndex } from '../sicht';
 import type { ZielSicht } from '../zielen';
 import { hexSchluessel } from '../hex';
+import { aufEbene, aufStock, dachGesehen, dachOffen, erkundetSchluessel, stockDarunter, stockFolge, stockVon, verdeckteFelder, vonStock } from '../stockwerke';
+import type { GkDach, TreppenEnde } from '../stockwerke';
+import { DachSvg, StockUmschalter, TreppenSvg, treppenZiele, useStockWerkzeug } from './GefechtsStockwerke';
 import '../styles/gefechtskarte.css';
 import '../styles/sicht.css';
 
 /** Zug eines Spielers (N10): eigene Figur bewegt und/oder neu erkundete Felder */
 export interface GefechtsZug {
-  figur?: { id: string; x: number; y: number };
+  /** `stock` (P12): über eine Treppe auf eine andere Ebene */
+  figur?: { id: string; x: number; y: number; stock?: string };
   erkundet?: string[];
 }
 
@@ -103,7 +107,7 @@ interface Props {
   onDokAnlegen?: (d: Partial<Dokument>) => Promise<Dokument>;
 }
 
-type Werkzeug = 'auswahl' | 'hand' | 'messen' | 'setzen' | 'flaeche' | 'mauer' | 'boden';
+type Werkzeug = 'auswahl' | 'hand' | 'messen' | 'setzen' | 'flaeche' | 'mauer' | 'boden' | 'dach' | 'treppe';
 type Sicht = { x: number; y: number; k: number };
 type Ding = 'stempel' | 'figur' | 'licht';
 type Zug =
@@ -151,7 +155,35 @@ function mitNeuenMarken(d: GefechtsDaten, aktuell: GefechtsDaten): GefechtsDaten
 }
 
 export default function Gefechtskarte(p: Props) {
-  const [daten, setDaten] = useState<GefechtsDaten>(() => gefechtsDaten(p.dokument.daten));
+  // Stockwerke (P12): `ganz` = alle Ebenen (gespeichert), `daten` = Ansicht der gezeigten Ebene. Alle Werkzeuge
+  // arbeiten auf der Ansicht; `setDaten` schreibt sie zurück (stockwerke.ts: aufStock/vonStock).
+  const [ganz, setGanz] = useState<GefechtsDaten>(() => gefechtsDaten(p.dokument.daten));
+  const [stockWahl, setStockWahl] = useState('');
+  const ersteStock = ganz.stockwerke[0].id;
+  /** Spieler: Ebenen mit eigener Figur (in Reihenfolge der Figuren) */
+  const eigeneStocks = useMemo(
+    () => (p.nurLesen && p.spielerId ? [...new Set(ganz.figuren.filter((f) => f.spieler === p.spielerId).map((f) => stockVon(f, ganz.stockwerke)))] : null),
+    [p.nurLesen, p.spielerId, ganz.figuren, ganz.stockwerke],
+  );
+  const stock = eigeneStocks
+    ? eigeneStocks.includes(stockWahl)
+      ? stockWahl
+      : (eigeneStocks[0] ?? ersteStock)
+    : ganz.stockwerke.some((s) => s.id === stockWahl)
+      ? stockWahl
+      : ersteStock;
+  const stockRef = useRef(stock);
+  stockRef.current = stock;
+  const daten = useMemo(() => aufStock(ganz, stock), [ganz, stock]);
+  const setDaten = useCallback((x: GefechtsDaten | ((d: GefechtsDaten) => GefechtsDaten)) => {
+    setGanz((g) => {
+      const s = stockRef.current;
+      const n = typeof x === 'function' ? x(aufStock(g, s)) : x;
+      // Eine Ansicht gehört zu ihrer Ebene (auch wenn inzwischen umgeschaltet wurde); ganze Daten ersetzen alles
+      if (typeof n.stockAnsicht !== 'string') return n;
+      return vonStock(g, n, n.stockAnsicht);
+    });
+  }, []);
   const [titel, setTitel] = useState(p.dokument.titel);
   const [sicht, setSicht] = useState<Sicht>({ x: 0, y: 0, k: 1 });
   const [werkzeug, setWerkzeug] = useState<Werkzeug>(p.nurLesen ? 'hand' : 'auswahl');
@@ -181,6 +213,8 @@ export default function Gefechtskarte(p: Props) {
     winkel: 30,
   });
   const [einstellungen, setEinstellungen] = useState(false);
+  /** Panel „Stockwerke“ (P12) */
+  const [stockPanel, setStockPanel] = useState(false);
   const [laedt, setLaedt] = useState(false);
   const [exportDaten, setExportDaten] = useState<{ d: GefechtsDaten; nebel: boolean } | null>(null);
   const [sichtPanel, setSichtPanel] = useState(false);
@@ -205,19 +239,22 @@ export default function Gefechtskarte(p: Props) {
   useEffect(() => () => window.clearTimeout(laufUhr.current), []);
 
   // ---------- Speichern, Lesemodus ----------
-  const status = useAutoSpeichern(p.dokument, titel, daten, p.onSpeichern, p.nurLesen);
+  const status = useAutoSpeichern(p.dokument, titel, ganz, p.onSpeichern, p.nurLesen);
   useEffect(() => {
     // Während ein Spieler seine Figur zieht, nicht vom Abfrage-Takt zurücksetzen lassen
-    if (p.nurLesen && zug.current?.art !== 'schieben' && zug.current?.art !== 'flaecheSchieben' && !laeuft.current) setDaten(gefechtsDaten(p.dokument.daten));
+    if (p.nurLesen && zug.current?.art !== 'schieben' && zug.current?.art !== 'flaecheSchieben' && !laeuft.current) setGanz(gefechtsDaten(p.dokument.daten));
   }, [p.nurLesen, p.dokument.daten]);
 
   // ---------- Rückgängig ----------
   const datenRef = useRef(daten);
   datenRef.current = daten;
+  const ganzRef = useRef(ganz);
+  ganzRef.current = ganz;
+  // Rückgängig über die ganzen Daten (auch über einen Ebenenwechsel hinweg)
   const zurueck = useRef<GefechtsDaten[]>([]);
   const vor = useRef<GefechtsDaten[]>([]);
   const merken = useCallback(() => {
-    zurueck.current.push(datenRef.current);
+    zurueck.current.push(ganzRef.current);
     if (zurueck.current.length > 60) zurueck.current.shift();
     vor.current = [];
   }, []);
@@ -227,19 +264,27 @@ export default function Gefechtskarte(p: Props) {
       merken();
       setDaten(f(datenRef.current));
     },
+    [merken, setDaten],
+  );
+  /** Änderung der ganzen Daten (alle Ebenen) mit Rückgängig-Schritt */
+  const aendernGanz = useCallback(
+    (f: (d: GefechtsDaten) => GefechtsDaten) => {
+      merken();
+      setGanz(f(ganzRef.current));
+    },
     [merken],
   );
   const rueckgaengig = useCallback(() => {
     const d = zurueck.current.pop();
     if (!d) return;
-    vor.current.push(datenRef.current);
-    setDaten(mitNeuenMarken(d, datenRef.current));
+    vor.current.push(ganzRef.current);
+    setGanz(mitNeuenMarken(d, ganzRef.current));
   }, []);
   const wiederholen = useCallback(() => {
     const d = vor.current.pop();
     if (!d) return;
-    zurueck.current.push(datenRef.current);
-    setDaten(mitNeuenMarken(d, datenRef.current));
+    zurueck.current.push(ganzRef.current);
+    setGanz(mitNeuenMarken(d, ganzRef.current));
   }, []);
 
   // ---------- Ansicht ----------
@@ -471,8 +516,11 @@ export default function Gefechtskarte(p: Props) {
     if (w !== 'setzen') setSetzArt(null);
     if (w !== 'messen') setLineal(null);
     if (w !== 'mauer') mw.abbrechen();
+    // Dächer und Treppen (P12) liegen im Panel „Stockwerke“
+    if (w === 'dach' || w === 'treppe') setStockPanel(true);
+    if (w === 'flaeche' || w === 'mauer' || w === 'boden') setStockPanel(false);
     // Mauern und Boden malen (P21) haben ein eigenes Panel
-    if (w === 'mauer' || w === 'boden') {
+    if (w === 'mauer' || w === 'boden' || w === 'dach' || w === 'treppe') {
       setAuswahl(null);
       setEinstellungen(false);
       setSichtPanel(false);
@@ -653,6 +701,13 @@ export default function Gefechtskarte(p: Props) {
       }
       if (zm.taste(e)) return;
       if (linealTaste(e)) return;
+      // Stockwerke (P12): Bild↑/Bild↓ wechselt die Ebene
+      if ((e.key === 'PageUp' || e.key === 'PageDown') && !e.ctrlKey && !e.metaKey) {
+        e.preventDefault();
+        stockSchritt(e.key === 'PageUp' ? 1 : -1);
+        return;
+      }
+      if (sw.taste(e)) return;
       if (p.nurLesen) {
         if (e.key === 'Escape') setFlaecheId(null);
         return;
@@ -688,7 +743,7 @@ export default function Gefechtskarte(p: Props) {
         skalieren(-1);
       } else if (e.key === 'Escape') {
         if (flaecheId) setFlaecheId(null);
-        else if (werkzeug === 'setzen' || werkzeug === 'messen' || werkzeug === 'flaeche' || werkzeug === 'mauer' || werkzeug === 'boden') werkzeugWaehlen('auswahl');
+        else if (werkzeug === 'setzen' || werkzeug === 'messen' || werkzeug === 'flaeche' || werkzeug === 'mauer' || werkzeug === 'boden' || werkzeug === 'dach' || werkzeug === 'treppe') werkzeugWaehlen('auswahl');
         else setAuswahl(null);
       } else if (e.key === 'f' || e.key === 'F') {
         werkzeugWaehlen('flaeche');
@@ -744,6 +799,8 @@ export default function Gefechtskarte(p: Props) {
     if (mw.runter(e, pt)) return;
     // Boden malen (P21)
     if (bw.runter(e, pt)) return;
+    // Dächer malen, Treppen setzen (P12)
+    if (sw.runter(e, pt)) return;
     // Spieltisch: Spieler ziehen nur ihre eigene Figur (der Server prüft das noch einmal)
     if (p.nurLesen) {
       if (e.button === 0 && werkzeug !== 'messen' && werkzeug !== 'flaeche' && figur && p.spielerId && figur.spieler === p.spielerId && p.onZug) {
@@ -823,6 +880,7 @@ export default function Gefechtskarte(p: Props) {
     if (weg) zielKlick.current = null;
     if (mw.bewegen(e, pt, weg)) return;
     if (bw.bewegen(pt)) return;
+    if (sw.bewegen(pt)) return;
     const z = zug.current;
     if (!z) return;
     if (z.art === 'pan') {
@@ -874,6 +932,7 @@ export default function Gefechtskarte(p: Props) {
     zielKlick.current = null;
     if (mw.loslassen()) return;
     if (bw.loslassen()) return;
+    if (sw.loslassen()) return;
     if (zk && zm.aktiv) {
       zm.klick(zk.pt, zk.ding);
       return;
@@ -948,9 +1007,10 @@ export default function Gefechtskarte(p: Props) {
     }
   };
   const eigenesEntfernen = (id: string) => {
-    const benutzt = daten.stempel.filter((s) => s.art === EIGEN + id).length;
+    const benutzt = ganz.stempel.filter((s) => s.art === EIGEN + id).length;
     if (benutzt && !confirm(`Dieser Stempel liegt ${benutzt}× auf der Karte. Vorlage und alle gesetzten Stempel entfernen?`)) return;
-    aendern((d) => ({ ...d, eigene: d.eigene.filter((x) => x.id !== id), stempel: d.stempel.filter((s) => s.art !== EIGEN + id) }));
+    // Alle Ebenen (P12)
+    aendernGanz((d) => ({ ...d, eigene: d.eigene.filter((x) => x.id !== id), stempel: d.stempel.filter((s) => s.art !== EIGEN + id) }));
     if (setzArt === EIGEN + id) werkzeugWaehlen('auswahl');
   };
 
@@ -1068,15 +1128,34 @@ export default function Gefechtskarte(p: Props) {
     if (!neu.length) return;
     const uhr = setTimeout(() => {
       neu.forEach((s) => gemeldet.current.felder.add(s));
-      p.onZug?.({ erkundet: neu });
+      // Stockwerke (P12): Felder anderer Ebenen als „<stock>|q,r“
+      p.onZug?.({ erkundet: neu.map((k) => erkundetSchluessel(stock, ersteStock, k)) });
     }, 400);
     return () => clearTimeout(uhr);
-  }, [spielerModus, blick, daten.erkundet, daten.erkundetStand]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [spielerModus, blick, daten.erkundet, daten.erkundetStand, stock]); // eslint-disable-line react-hooks/exhaustive-deps
   const erkundet = useMemo(() => (blick ? new Set([...daten.erkundet, ...blick.keys()]) : null), [blick, daten.erkundet]);
   const siehtFeld = (pt: Punkt) => !blick || blick.has(feldVon(pt, LAYOUT));
-  const sichtbareFiguren = daten.figuren.filter((f) => !blick || siehtFeld(f) || blickIds?.includes(f.id) || (!!p.spielerId && f.spieler === p.spielerId));
-  const sichtbareLichter = daten.lichter.filter((l) => (p.nurLesen ? l.an : true) && siehtFeld(l));
-  const sichtbareStempel = folge.filter((s) => !blick || !istGegnerMarker(s.art) || siehtFeld(s));
+  // ---------- Dächer (P12) ----------
+  // Spielleitung (ohne „Ansicht wie“): halbtransparent. Sonst deckend, bis eine eigene (bzw. betrachtete) Figur darunter steht;
+  // was unter einem geschlossenen Dach liegt (fremde Figuren, Gegner, Lichter), bleibt verborgen.
+  const dachDm = !p.nurLesen && !blickIds;
+  const dachAugen = p.nurLesen
+    ? p.spielerId
+      ? daten.figuren.filter((f) => f.spieler === p.spielerId)
+      : daten.figuren
+    : blickIds
+      ? daten.figuren.filter((f) => blickIds.includes(f.id))
+      : daten.figuren;
+  const offeneDaecher = new Set(daten.daecher.filter((d) => dachOffen(d, dachAugen, LAYOUT)).map((d) => d.id));
+  const unterDach = dachDm ? null : verdeckteFelder(daten.daecher, (d: GkDach) => offeneDaecher.has(d.id));
+  const frei = (pt: Punkt) => !unterDach?.size || !unterDach.has(feldVon(pt, LAYOUT));
+  /** Geschlossene Dächer, die man von außen sieht, liegen über dem Nebel (die Hauswände sperren sonst den Blick aufs Dach) */
+  const dachUeberNebel = !dachDm && erkundet ? daten.daecher.filter((d) => !offeneDaecher.has(d.id) && dachGesehen(d, erkundet)) : [];
+  const sichtbareFiguren = daten.figuren.filter(
+    (f) => (!!p.spielerId && f.spieler === p.spielerId) || blickIds?.includes(f.id) || ((!blick || siehtFeld(f)) && frei(f)),
+  );
+  const sichtbareLichter = daten.lichter.filter((l) => (p.nurLesen ? l.an : true) && siehtFeld(l) && frei(l));
+  const sichtbareStempel = folge.filter((s) => !istGegnerMarker(s.art) || ((!blick || siehtFeld(s)) && frei(s)));
 
   // ---------- Zielmodus (P15) ----------
   const zm = useZielmodus({
@@ -1109,14 +1188,14 @@ export default function Gefechtskarte(p: Props) {
     if (!p.nurLesen) api.spieler(p.welt).then((l) => setSpielerListe(l.map((s) => ({ id: s.id, name: s.name }))), () => {});
   }, [p.nurLesen, p.welt]);
   // Live-Abgleich (P1): bei jedem Spielerzug auf dieser Karte, ohne Verbindung alle 3 s
-  const mitSpielerFiguren = !p.nurLesen && daten.figuren.some((f) => f.spieler);
+  const mitSpielerFiguren = !p.nurLesen && ganz.figuren.some((f) => f.spieler);
   useLiveAbfrage(
     p.welt,
     async () => {
       const t = await api.tisch(p.welt);
       if (t.dokument && t.dokument.id === p.dokument.id) {
         const server = gefechtsDaten(t.dokument.daten);
-        setDaten((d) => {
+        setGanz((d) => {
           const neu = vomServerMischen(d, server);
           // Kampfleiste (P2): würfeln Spieler vor dem Start selbst, gleich neu sortieren
           if (!neu?.kampf || neu.kampf === d.kampf || neu.kampf.runde > 0) return neu ?? d;
@@ -1136,17 +1215,19 @@ export default function Gefechtskarte(p: Props) {
   }, [kampfDa]);
   const kampfAendern = useCallback(
     (f: KampfAenderung) =>
-      aendern((d) => {
+      // Ganze Daten: Teilnehmer auf allen Ebenen (P12)
+      aendernGanz((d) => {
         const kampf = f(d.kampf, d);
         return kampf === d.kampf ? d : { ...d, kampf };
       }),
-    [aendern],
+    [aendernGanz],
   );
   // Spielleitung: Namen für Spieler mitführen und TP von Figuren mit 5e-Bogen aus dem Bogen spiegeln
   // (nur wenn sich der Bogen geändert hat – sonst würde ein gerade hier gesetzter Wert zurückspringen)
   const bogenGesehen = useRef(new Map<string, string>());
   useEffect(() => {
-    const d = datenRef.current;
+    // Ganze Daten: Teilnehmer können auf allen Ebenen stehen (P12)
+    const d = ganzRef.current;
     if (p.nurLesen || !d.kampf) return;
     {
       let geaendert = false;
@@ -1173,9 +1254,9 @@ export default function Gefechtskarte(p: Props) {
       });
       // Kein Rückgängig-Schritt; hat sich der Kampf inzwischen geändert, läuft der Abgleich danach erneut
       const kampf = d.kampf;
-      if (geaendert) setDaten((cur) => (cur.kampf === kampf ? { ...cur, kampf: { ...kampf, teilnehmer } } : cur));
+      if (geaendert) setGanz((cur) => (cur.kampf === kampf ? { ...cur, kampf: { ...kampf, teilnehmer } } : cur));
     }
-  }, [p.nurLesen, daten.kampf, daten.figuren, daten.stempel, doks]);
+  }, [p.nurLesen, ganz.kampf, ganz.figuren, ganz.stempel, doks]);
   const bogenTp = (bogenId: string, tp: number) => {
     const bogen = doks.find((x) => x.id === bogenId && x.art === 'charakterbogen5e');
     if (!bogen) return;
@@ -1252,11 +1333,34 @@ export default function Gefechtskarte(p: Props) {
     const bogen = t.art === 'figur' ? daten.figuren.find((f) => f.id === id)?.bogen : undefined;
     if (bogen) bogenTp(bogen, a.tp);
   };
+  /** Stockwerke (P12): Figur bzw. Gegner auf ein Feld einer anderen Ebene stellen (Treppe; Spielleitung auch frei) */
+  const treppeNehmen = (m: { id: string; art: KampfTeilnehmer['art'] }, nach: TreppenEnde) => {
+    const t = Date.now();
+    const setze = <X extends { x: number; y: number; stock?: string }>(x: X, mitT: boolean): X =>
+      aufEbene({ ...x, x: nach.x, y: nach.y, ...(mitT ? { t } : {}) }, nach.stock, ganzRef.current.stockwerke);
+    const f = (g: GefechtsDaten): GefechtsDaten =>
+      m.art === 'figur' ? { ...g, figuren: g.figuren.map((x) => (x.id === m.id ? setze(x, true) : x)) } : { ...g, stempel: g.stempel.map((x) => (x.id === m.id ? setze(x, false) : x)) };
+    if (!p.nurLesen) {
+      aendernGanz(f);
+      setStockWahl(nach.stock);
+      setAuswahl(m.id);
+      return;
+    }
+    if (!spielerModus || !p.onZug || m.art !== 'figur') return;
+    setGanz(f);
+    setStockWahl(nach.stock);
+    p.onZug({ figur: { id: m.id, x: nach.x, y: nach.y, stock: nach.stock } });
+  };
   const menuePunkte = (m: NonNullable<typeof menue>): MenuePunkt[] => {
-    if (p.nurLesen) return [];
+    const punkte: MenuePunkt[] = [];
+    const ding = m.art === 'figur' ? daten.figuren.find((f) => f.id === m.id) : daten.stempel.find((s) => s.id === m.id);
+    if (ding) for (const z of treppenZiele(ganz, stock, ding)) punkte.push({ label: z.text, icon: z.hoch ? '⬆' : '⬇', onClick: () => treppeNehmen(m, z.nach) });
+    if (p.nurLesen) return punkte;
+    if (ding && ganz.stockwerke.length > 1)
+      for (const s of [...stockFolge(ganz.stockwerke)].reverse())
+        if (s.id !== stock) punkte.push({ label: `Auf „${s.name}“ stellen (gleiches Feld)`, icon: '🏢', onClick: () => treppeNehmen(m, { stock: s.id, x: ding.x, y: ding.y }) });
     const t = daten.kampf?.teilnehmer.find((x) => x.id === m.id);
     const offeneGegner = daten.stempel.filter((x) => istGegnerMarker(x.art) && !daten.kampf?.teilnehmer.some((y) => y.id === x.id));
-    const punkte: MenuePunkt[] = [];
     if (!t)
       punkte.push({
         label: 'In den Kampf',
@@ -1320,6 +1424,33 @@ export default function Gefechtskarte(p: Props) {
     inv,
     onSchliessen: () => werkzeugWaehlen('auswahl'),
   });
+
+  // ---------- Stockwerke und Dächer (P12) ----------
+  const sw = useStockWerkzeug({
+    daten,
+    ganz,
+    stock,
+    setStock: setStockWahl,
+    werkzeug: !p.nurLesen && (werkzeug === 'dach' || werkzeug === 'treppe') ? werkzeug : null,
+    setWerkzeug: (w) => werkzeugWaehlen(w ?? 'auswahl'),
+    offen: !p.nurLesen && stockPanel && !einstellungen && !sichtPanel && !gewaehlteFigur && !gewaehltesLicht && !gewaehlt && werkzeug !== 'mauer' && werkzeug !== 'boden',
+    setOffen: setStockPanel,
+    setDaten,
+    aendernGanz,
+    merken,
+    maus,
+    inv,
+  });
+  /** Wählbare Ebenen: Spieler nur mit eigener Figur */
+  const stockErlaubt = eigeneStocks ? new Set(eigeneStocks.length ? eigeneStocks : [ersteStock]) : undefined;
+  const stockSchritt = (richtung: 1 | -1) => {
+    const folge = stockFolge(ganz.stockwerke).filter((s) => !stockErlaubt || stockErlaubt.has(s.id));
+    const i = folge.findIndex((s) => s.id === stock);
+    const n = folge[i + richtung];
+    if (n) setStockWahl(n.id);
+  };
+  const darunter = stockDarunter(ganz.stockwerke, stock);
+  const unten = darunter && !daten.boden && (ganz.durchscheinen === 'alle' || (ganz.durchscheinen === 'dm' && !p.spielerId)) ? aufStock(ganz, darunter.id) : null;
 
   const geist = (() => {
     if (werkzeug !== 'setzen' || !setzArt || !maus) return null;
@@ -1496,11 +1627,26 @@ export default function Gefechtskarte(p: Props) {
         >
           <GkGrafik.Provider value={grafik}>
           <GkGrafikDefs d={daten} />
+          {unten && <GkGrafikDefs d={unten} />}
           <g transform={`translate(${sicht.x},${sicht.y}) scale(${sicht.k})`}>
+            {/* Stockwerke (P12): die Ebene darunter blass, wo diese Ebene keinen Grundboden hat */}
+            {unten && (
+              <g className="gk-unten" opacity={0.38}>
+                <BodenSvg d={unten} />
+                {zeichenFolge(unten)
+                  .filter((s) => !istGegnerMarker(s.art))
+                  .map((s) => (
+                    <StempelSvg key={s.id} s={s} eigene={daten.eigene} bildUrl={bildUrl} />
+                  ))}
+                <MauernSvg mauern={unten.mauern} dm={!p.nurLesen} />
+                {/* Dächer unten: für Spieler geschlossen, damit nichts darunter durchscheint */}
+                <DachSvg daecher={unten.daecher} dm={!p.spielerId} />
+              </g>
+            )}
             <BodenSvg d={daten} />
             {daten.raster && <RasterSvg breite={daten.breite} hoehe={daten.hoehe} pfad={pfad} deckkraft={rasterDeckkraft(daten, stufe)} />}
             {bw.vorschau}
-            {mausFeld && mausImRaster && werkzeug !== 'hand' && werkzeug !== 'mauer' && werkzeug !== 'boden' && !p.nurLesen && (
+            {mausFeld && mausImRaster && werkzeug !== 'hand' && werkzeug !== 'mauer' && werkzeug !== 'boden' && werkzeug !== 'dach' && werkzeug !== 'treppe' && !p.nurLesen && (
               <path className="gk-feld-hover" d={hexPfad(mausFeld, LAYOUT)} strokeWidth={2 * inv} pointerEvents="none" />
             )}
             {sichtbareStempel.map((s) => (
@@ -1509,6 +1655,7 @@ export default function Gefechtskarte(p: Props) {
               </g>
             ))}
             <MauernSvg mauern={daten.mauern} dm={!p.nurLesen} inv={inv} treffer={!p.nurLesen && werkzeug === 'mauer' ? 'alle' : 'tueren'} />
+            <TreppenSvg treppen={daten.treppen} stock={stock} stockwerke={ganz.stockwerke} markiert={sw.markierteTreppe} />
             {sichtbareLichter.map((l) => (
               <LichtSvg key={l.id} l={l} markiert={!p.nurLesen && l.id === auswahl} />
             ))}
@@ -1524,7 +1671,10 @@ export default function Gefechtskarte(p: Props) {
               />
             ))}
             {flaechenVorschau}
+            <DachSvg daecher={daten.daecher} dm={dachDm} offen={offeneDaecher} inv={inv} markiert={sw.markiertesDach} />
+            {sw.vorschau}
             {blick && erkundet && <NebelSvg breite={daten.breite} hoehe={daten.hoehe} sicht={blick} erkundet={erkundet} />}
+            {dachUeberNebel.length > 0 && <DachSvg daecher={dachUeberNebel} dm={false} />}
             {sichtbareFiguren.map((f) => (
               <FigurSvg
                 key={f.id}
@@ -1660,6 +1810,29 @@ export default function Gefechtskarte(p: Props) {
         {mw.hinweis}
         {mw.panel}
         {bw.panel}
+        {sw.hinweis}
+        {sw.panel}
+        <StockUmschalter
+          stockwerke={ganz.stockwerke}
+          aktiv={stock}
+          erlaubt={stockErlaubt}
+          onWahl={setStockWahl}
+          onPanel={
+            p.nurLesen
+              ? undefined
+              : () => {
+                  const auf = !stockPanel;
+                  setStockPanel(auf);
+                  if (auf) {
+                    setEinstellungen(false);
+                    setSichtPanel(false);
+                    setAuswahl(null);
+                    setFlaechenOffen(false);
+                    if (werkzeug === 'mauer' || werkzeug === 'boden' || werkzeug === 'flaeche') werkzeugWaehlen('auswahl');
+                  } else if (werkzeug === 'dach' || werkzeug === 'treppe') werkzeugWaehlen('auswahl');
+                }
+          }
+        />
         {werkzeug === 'messen' && (
           <div className="baum-hinweis gk-hinweis">
             {!lineal
@@ -1718,13 +1891,13 @@ export default function Gefechtskarte(p: Props) {
 
         <Kampfleiste
           welt={p.welt}
-          daten={daten}
+          daten={ganz}
           dokumente={doks}
           dm={!p.nurLesen}
           spielerId={p.spielerId}
           offen={kampfOffen}
           setOffen={setKampfOffen}
-          neben={flaechenSichtbar || (!p.nurLesen && (werkzeug === 'mauer' || werkzeug === 'boden' || einstellungen || sichtPanel || !!gewaehlteFigur || !!gewaehltesLicht || !!gewaehlt))}
+          neben={flaechenSichtbar || (!p.nurLesen && (werkzeug === 'mauer' || werkzeug === 'boden' || stockPanel || einstellungen || sichtPanel || !!gewaehlteFigur || !!gewaehltesLicht || !!gewaehlt))}
           zentrieren={zentrieren}
           setZentrieren={setZentrieren}
           kampfAendern={p.nurLesen ? undefined : kampfAendern}
@@ -1732,6 +1905,15 @@ export default function Gefechtskarte(p: Props) {
           onBogenTp={bogenTp}
           onSpielerAktion={spielerModus && p.onZug ? spielerAktion : undefined}
           onZeigen={(id) => {
+            // Stockwerke (P12): Teilnehmer auf einer anderen Ebene – dorthin wechseln (Spieler nur mit eigener Figur dort)
+            const ding = ganz.figuren.find((x) => x.id === id) ?? ganz.stempel.find((x) => x.id === id);
+            const ebene = ding ? stockVon(ding, ganz.stockwerke) : stock;
+            if (ding && ebene !== stock && (!stockErlaubt || stockErlaubt.has(ebene))) {
+              setStockWahl(ebene);
+              zentrierenAuf(ding);
+              if (!p.nurLesen) setAuswahl(id);
+              return;
+            }
             const lage = teilnehmerLage(id);
             if (lage) zentrierenAuf(lage);
             if (!p.nurLesen) setAuswahl(id);

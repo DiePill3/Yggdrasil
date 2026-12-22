@@ -176,13 +176,18 @@ export function useZielmodus(o: ZielmodusOptionen): Zielmodus {
     [geladen, z?.grad], // eslint-disable-line react-hooks/exhaustive-deps
   );
 
-  // Dinge der Karte (sichtbar in dieser Ansicht) und mögliche Ziele (Kampfleiste bzw. alle)
+  // Dinge der Karte (sichtbar in dieser Ansicht, also derselben Ebene) und mögliche Ziele (Kampfleiste bzw. alle).
+  // Höhe (P12): Flughöhe aus dem Schnellmenü (P3) zählt beim Abstand mit
+  const flug = (id: string) => {
+    const h = o.daten.marken[id]?.hoehe;
+    return typeof h === 'number' && Number.isFinite(h) ? h : 0;
+  };
   const dinge = useMemo<(ZielDing & { art: 'figur' | 'gegner'; name: string })[]>(
     () => [
-      ...o.figuren.map((f) => ({ id: f.id, x: f.x, y: f.y, n: dingGroesse(f), art: 'figur' as const, name: f.name })),
-      ...o.stempel.filter((s) => o.istGegner(s.art)).map((s) => ({ id: s.id, x: s.x, y: s.y, n: dingGroesse(s), art: 'gegner' as const, name: s.name ?? 'Gegner' })),
+      ...o.figuren.map((f) => ({ id: f.id, x: f.x, y: f.y, n: dingGroesse(f), z: flug(f.id), art: 'figur' as const, name: f.name })),
+      ...o.stempel.filter((s) => o.istGegner(s.art)).map((s) => ({ id: s.id, x: s.x, y: s.y, n: dingGroesse(s), z: flug(s.id), art: 'gegner' as const, name: s.name ?? 'Gegner' })),
     ],
-    [o.figuren, o.stempel], // eslint-disable-line react-hooks/exhaustive-deps
+    [o.figuren, o.stempel, o.daten.marken], // eslint-disable-line react-hooks/exhaustive-deps
   );
   const kandidaten = useMemo(() => new Map<string, ZielKandidat>(zielKandidaten(o.daten).map((k) => [k.id, k])), [o.daten]);
   const wirker = z?.wirker ? (dinge.find((d) => d.id === z.wirker) ?? null) : null;

@@ -12,6 +12,8 @@ import { MauernSvg } from './GefechtsMauern';
 import { BodenSvg, GkGrafik, GkGrafikDefs, SchattenSvg, fein, rasterDeckkraft, useGkGrafik } from './GefechtsGrafik';
 import { useGrafikStufe } from '../grafik';
 import type { GrafikStufe } from '../grafik';
+import { aufStock, dachOffen } from '../stockwerke';
+import { DachSvg, TreppenSvg } from './GefechtsStockwerke';
 
 /** Umrisse aller Felder einer Karte als ein Pfad */
 export function rasterPfad(breite: number, hoehe: number): string {
@@ -86,7 +88,7 @@ export function StempelSvg({ s, eigene, bildUrl }: { s: GkStempel; eigene: GkEig
  * `nebel`: bei eingeschalteter Sicht (N10) nur das Erkundete grau, ohne Figuren und Gegner – so sehen es Spieler.
  */
 export function GefechtsSvgInhalt({
-  d,
+  d: ganz,
   bildUrl,
   pfad,
   nebel,
@@ -99,7 +101,10 @@ export function GefechtsSvgInhalt({
   /** Grafikstufe (P21); fehlt = Einstellung dieses Geräts */
   stufe?: GrafikStufe;
 }) {
+  // Stockwerke (P12): eine Ansicht zeigt ihre Ebene, sonst die erste
+  const d = aufStock(ganz);
   const verdeckt = !!nebel && d.sicht;
+  const offen = useMemo(() => new Set(d.daecher.filter((x) => !nebel && dachOffen(x, d.figuren, LAYOUT)).map((x) => x.id)), [d.daecher, d.figuren, nebel]);
   const erkundet = useMemo(() => new Set(d.erkundet), [d.erkundet]);
   const geraet = useGrafikStufe();
   const stufe = vorgabe ?? geraet;
@@ -116,6 +121,8 @@ export function GefechtsSvgInhalt({
           <StempelSvg key={s.id} s={s} eigene={d.eigene} bildUrl={bildUrl} />
         ))}
       <MauernSvg mauern={d.mauern} dm={!nebel} />
+      <TreppenSvg treppen={d.treppen} stock={d.stockAnsicht ?? d.stockwerke[0].id} stockwerke={d.stockwerke} />
+      <DachSvg daecher={d.daecher} dm={!nebel} offen={offen} />
       {!verdeckt && d.figuren.map((f) => <FigurSvg key={f.id} f={f} bildUrl={bildUrl} />)}
       {!verdeckt && <MarkenEbene d={d} figuren={d.figuren} stempel={zeichenFolge(d)} />}
       {verdeckt && <NebelSvg breite={d.breite} hoehe={d.hoehe} sicht={KEINE_SICHT} erkundet={erkundet} />}

@@ -38,6 +38,7 @@ import { kartenLayout } from '../src/hex.ts';
 import { sichtlinie, sperrStrecken } from '../src/mauern.ts';
 import { fuerSpielerSperren } from './gefecht.mjs';
 import { WandIndex } from '../src/sicht.ts';
+import { aufStock, stockListe, stockVon } from '../src/stockwerke.ts';
 import { stempelArt } from '../src/stempel.ts';
 
 const zufall = () => crypto.randomInt(0, 2 ** 32) / 2 ** 32;
@@ -204,9 +205,12 @@ export function spielerZielePruefen({ daten, plan, spielerId, bogenId, ziele, wi
   const raster = Number.isFinite(daten?.breite) && Number.isFinite(daten?.hoehe) ? { breite: daten.breite, hoehe: daten.hoehe } : undefined;
   const angabe = { wirker: eigen.id, ...(istObjekt(flaeche) ? { flaeche: { x: Number(flaeche.x), y: Number(flaeche.y), winkel: Number(flaeche.winkel) || 0 } } : {}) };
   // Mauern (P22): Ziele hinter voller Deckung fallen weg, Flächen nur mit Sichtlinie, wenn die Karte das so einstellt
-  const idx = new WandIndex(sperrStrecken(fuerSpielerSperren(daten), stempelArt).sicht);
+  // Stockwerke (P12): Mauern der Ebene des Wirkers; durch Decken und Böden hindurch gibt es keine Sichtlinie
+  const ebene = stockVon(eigen, stockListe(daten));
+  const idx = new WandIndex(sperrStrecken(fuerSpielerSperren(aufStock(daten, ebene)), stempelArt).sicht);
   const sicht = idx.waende.length ? { frei: (von, h) => sichtlinie(von, h, LAYOUT, idx), flaechen: daten?.mauernFlaechen === true } : undefined;
-  return zieleNachpruefen(plan, kartenDinge(daten), ziele, angabe, LAYOUT, raster, sicht).ziele;
+  const dinge = kartenDinge(daten).filter((d) => d.stock === ebene);
+  return zieleNachpruefen(plan, dinge, ziele, angabe, LAYOUT, raster, sicht).ziele;
 }
 
 const leer = () => {
