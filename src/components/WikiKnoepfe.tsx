@@ -1,9 +1,9 @@
 // Knöpfe in der Kopfzeile: Wiki öffnen, Wiki exportieren, eigene Typen verwalten.
-import { useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import type { Card } from '../types';
 import type { EigenerTyp } from '../eigeneTypen';
 import { api } from '../api';
-import TypenDialog from './TypenDialog';
+const TypenDialog = lazy(() => import('./TypenDialog'));
 import '../styles/wiki-extras.css';
 
 interface Props {
@@ -45,6 +45,7 @@ export default function WikiKnoepfe({ welt, cards, typen, onTypenGeaendert, onFe
         🏷️<span className="wiki-knopf-text"> Typen</span>
       </button>
       {dialog && (
+        <Suspense fallback={null}>
         <TypenDialog
           typen={typen}
           cards={cards}
@@ -59,6 +60,7 @@ export default function WikiKnoepfe({ welt, cards, typen, onTypenGeaendert, onFe
             }
           }}
         />
+        </Suspense>
       )}
     </>
   );

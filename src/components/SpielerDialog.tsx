@@ -283,34 +283,3 @@ export default function SpielerDialog({ welt, daten, onSchliessen, onFehler }: P
     </div>
   );
 }
-
-/** Knopf „Internet“ für die Kopfzeile der Arbeitsfläche (P18). */
-export function InternetKnopf({ welt }: { welt: string }) {
-  const [offen, setOffen] = useState(false);
-  return (
-    <>
-      <button onClick={() => setOffen(true)} title="Übers Internet spielen: Cloudflare-Tunnel oder Tailscale einrichten">
-        🌐<span className="wiki-knopf-text"> Internet</span>
-      </button>
-      {offen && (
-        <Suspense fallback={null}>
-          <InternetAssistent welt={welt || undefined} onSchliessen={() => setOffen(false)} />
-        </Suspense>
-      )}
-    </>
-  );
-}
-
-/** Knopf „Spieler“ für die Kopfzeile der Arbeitsfläche. */
-export function SpielerKnopf({ welt, daten, onFehler }: { welt: string; daten: Welt; onFehler: (e: unknown) => void }) {
-  const [offen, setOffen] = useState(false);
-  if (!welt) return null;
-  return (
-    <>
-      <button onClick={() => setOffen(true)} title="Spieler einladen und verwalten">
-        🎲<span className="wiki-knopf-text"> Spieler</span>
-      </button>
-      {offen && <SpielerDialog welt={welt} daten={daten} onSchliessen={() => setOffen(false)} onFehler={onFehler} />}
-    </>
-  );
-}

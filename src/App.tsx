@@ -7,10 +7,9 @@ import type { Vorlage } from './vorlagen';
 import { EINGEBAUTE_VORLAGEN, alsVorlage } from './vorlagen';
 import Sidebar from './components/Sidebar';
 import CardView from './components/CardView';
-import CardEditor from './components/CardEditor';
+// Karten-Editor (mit Blöcke-Einfügen) erst beim Bearbeiten laden (P20)
+const CardEditor = lazy(() => import('./components/CardEditor'));
 import NeueKarteDialog from './components/NeueKarteDialog';
-import VorlagenDialog from './components/VorlagenDialog';
-import BaumEinrichten from './components/BaumEinrichten';
 import KontextMenue from './components/KontextMenue';
 import type { MenuePunkt } from './components/KontextMenue';
 import OrdnerWaehlen from './components/OrdnerWaehlen';
@@ -20,7 +19,6 @@ import TabLeiste from './components/TabLeiste';
 import { baumDaten, bezuegeFuerKarte, neuerBaum } from './baum';
 import { zieleErsetzen } from './verschachtelt';
 import { bildkartenDaten, bildkartenFokusSetzen, bildkartenFuerKarte, neueBildkarte } from './bildkarte';
-import { neueMalkarte } from './kartenmaler';
 import WikiKnoepfe from './components/WikiKnoepfe';
 import type { EigenerTyp } from './eigeneTypen';
 import { typenAnwenden } from './eigeneTypen';
@@ -32,7 +30,7 @@ import { neueSitzungsKarte } from './sitzungen';
 import { neueQuestKarte } from './questKarte';
 import { KartenKontext } from './kartenKontext';
 import { NameLink } from './components/CardView';
-import { SpielerKnopf, InternetKnopf } from './components/SpielerDialog';
+import { SpielerKnopf, InternetKnopf } from './components/SpielerKnoepfe';
 import { BibliothekKnopf } from './components/BibliothekKnopf';
 import { neuerZeitstrahl, zeitBezuegeFuerKarte, zeitstrahlDaten } from './zeitstrahl';
 import type { Ansicht, Arbeit, Seite, Ziel } from './arbeitsflaeche';
@@ -66,6 +64,9 @@ const Musik = lazy(() => import('./components/Musik'));
 const Sitzungsuebersicht = lazy(() => import('./components/Sitzungsuebersicht'));
 const Verlauf = lazy(() => import('./components/Verlauf'));
 const Questboard = lazy(() => import('./components/Questboard'));
+// Selten gebrauchte Dialoge erst beim Öffnen laden (P20: kleinerer Start-Chunk)
+const VorlagenDialog = lazy(() => import('./components/VorlagenDialog'));
+const BaumEinrichten = lazy(() => import('./components/BaumEinrichten'));
 
 const Laedt = () => (
   <div className="leer">
@@ -435,7 +436,7 @@ export default function App() {
 
   const kartenmalerAnlegen = async (ordner: string) => {
     try {
-      const d = await api.dokumentSpeichern(welt, { art: 'kartenmaler', titel: 'Neue Landkarte', ordner, daten: neueMalkarte('land') });
+      const d = await api.dokumentSpeichern(welt, { art: 'kartenmaler', titel: 'Neue Landkarte', ordner, daten: (await import('./kartenmaler')).neueMalkarte('land') });
       await ladeWelt(welt);
       setAnsicht({ art: 'dok', id: d.id, schluessel: d.id });
     } catch (e) {
@@ -1334,8 +1335,13 @@ export default function App() {
       {neueKarte && (
         <NeueKarteDialog onWaehlen={neueCardAnlegen} onWerkzeug={werkzeugAnlegen} onSchliessen={() => setNeueKarte(null)} />
       )}
-      {baumNeu && <BaumEinrichten onFertig={baumAnlegen} onSchliessen={() => setBaumNeu(null)} />}
+      {baumNeu && (
+        <Suspense fallback={null}>
+          <BaumEinrichten onFertig={baumAnlegen} onSchliessen={() => setBaumNeu(null)} />
+        </Suspense>
+      )}
       {vorlagenFuer && (
+        <Suspense fallback={null}>
         <VorlagenDialog
           vorlagen={alleVorlagen}
           onAnwenden={(v) => {
@@ -1345,6 +1351,7 @@ export default function App() {
           onLoeschen={vorlageLoeschen}
           onSchliessen={() => setVorlagenFuer(null)}
         />
+        </Suspense>
       )}
       {verlauf && (
         <Suspense fallback={null}>

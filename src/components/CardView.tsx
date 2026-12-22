@@ -13,10 +13,11 @@ import { istGmAbschnitt, istVerborgen } from '../wiki';
 import { istGeplanteSitzung } from '../sichtbarkeit.mjs';
 import '../styles/wiki-extras.css';
 import type { ZeitBezug } from '../zeitstrahl';
-import { ZeitstrahlBezuege } from './ZeitstrahlTeile';
+import { ZeitstrahlBezuege } from './ZeitstrahlBezuege';
 import { istQuest } from '../quests.mjs';
 import type { QuestAenderung } from '../quests.mjs';
-import QuestTeil from './QuestTeil';
+// Quest-Kopf (P17) nur nachladen, wenn eine Quest-Karte offen ist
+const QuestTeil = lazy(() => import('./QuestTeil'));
 
 // Vorschauen der Werkzeuge erst laden, wenn eine Karte wirklich einen Block enthält
 const DokVorschau = lazy(() => import('./DokVorschau'));
@@ -182,12 +183,14 @@ export default function CardView(p: Props) {
       </div>
 
       {istQuest(meta) && (
-        <QuestTeil
-          meta={meta}
-          link={(n) => <NameLink name={n} resolve={resolve} onLink={p.onLink} />}
-          aendern={p.onQuestAendern}
-          kopf
-        />
+        <Suspense fallback={null}>
+          <QuestTeil
+            meta={meta}
+            link={(n) => <NameLink name={n} resolve={resolve} onLink={p.onLink} />}
+            aendern={p.onQuestAendern}
+            kopf
+          />
+        </Suspense>
       )}
 
       <div className="abschnitte" onClick={klickImText}>

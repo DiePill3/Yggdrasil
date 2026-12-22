@@ -3,7 +3,7 @@ import { useState } from 'react';
 import type { InputHTMLAttributes, ReactNode } from 'react';
 import type { Card } from '../types';
 import { typInfo } from '../types';
-import type { Band, Datum, Genauigkeit, Kalender, Mond, Spur, ZeitBezug, Zeitalter } from '../zeitstrahl';
+import type { Band, Datum, Genauigkeit, Kalender, Mond, Spur, Zeitalter } from '../zeitstrahl';
 import {
   FARBEN,
   KALENDER_VORLAGEN,
@@ -496,32 +496,5 @@ export function KartenUebernehmen({
   );
 }
 
-// ---------------------------------------------------------------- Abschnitt auf Karten
-
-export function ZeitstrahlBezuege({
-  bezuege,
-  onDokOeffnen,
-}: {
-  bezuege: ZeitBezug[];
-  onDokOeffnen?: (id: string) => void;
-}) {
-  if (!bezuege.length) return null;
-  return (
-    <section>
-      <h3>Im Zeitstrahl</h3>
-      <ul className="beziehungen">
-        {bezuege.map((b, i) => (
-          <li key={i}>
-            <span className="art" style={{ color: b.farbe }}>
-              ◆
-            </span>{' '}
-            <b>{b.zeit}</b> · {b.eintrag}{' '}
-            <button className="link-knopf leise" onClick={() => onDokOeffnen?.(b.dokId)}>
-              ⏳ {b.dokTitel}
-            </button>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
+// Abschnitt „Im Zeitstrahl“ auf Karten: components/ZeitstrahlBezuege.tsx (eigene Datei, damit dieser Teil nicht im Start-Chunk liegt)
+export { ZeitstrahlBezuege } from './ZeitstrahlBezuege';
