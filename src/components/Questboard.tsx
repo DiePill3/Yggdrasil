@@ -537,7 +537,7 @@ export default function Questboard(p: WerkzeugProps) {
   return (
     <div className="werkzeug qb-werkzeug">
       <div className="werkzeug-kopf">
-        <span className="typ-badge">📌 Questboard</span>
+        <span className="typ-badge">🧭 Questboard</span>
         <input className="werkzeug-titel" value={titel} onChange={(e) => setTitel(e.target.value)} aria-label="Titel" />
         <span className={'speicher-status ' + status}>{statusText(status)}</span>
         <span className="qb-spaltenwahl" title="Welche Spalten das Brett (und der Block in Karten) zeigt">

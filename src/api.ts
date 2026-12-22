@@ -156,13 +156,13 @@ export const api = {
   bibAnlegen: (welt: string, wunsch: BibWunsch) => call<{ card: Card; neu: boolean }>('POST', `${w(welt)}/bibliothek`, wunsch),
   // Wurfprotokoll (N5.d): alle lesen und würfeln, nur die Spielleitung leert es
   wuerfe: (welt: string) => call<ProtokollWurf[]>('GET', `${w(welt)}/wuerfe`),
-  wurfMelden: (welt: string, wurf: WurfMeldung) => call<ProtokollWurf>('POST', `${w(welt)}/wuerfe`, wurf),
+  wurfMelden: (welt: string, wurf: WurfMeldung) => call<ProtokollWurf>('POST', `${w(welt)}/wuerfe`, wurf).then(eigenerWurf),
   wuerfeLeeren: (welt: string) => call<{ ok: true }>('DELETE', `${w(welt)}/wuerfe`),
   // Zufallstabellen (P10): der Server würfelt (Spieler nur auf freigegebenen Tabellen) und trägt ins Protokoll ein
   tabelleWuerfeln: (welt: string, wunsch: TabellenWunsch) =>
-    call<{ ergebnisse: TabellenErgebnis[]; wuerfe: ProtokollWurf[] }>('POST', `${w(welt)}/zufall`, wunsch),
+    call<{ ergebnisse: TabellenErgebnis[]; wuerfe: ProtokollWurf[] }>('POST', `${w(welt)}/zufall`, wunsch).then((r) => (r.wuerfe.forEach(eigenerWurf), r)),
   // Wurfkarten (P6): der Server würfelt Angriffe/Zauber, Rettungswürfe und wendet Schaden an
-  wurfkarte: (welt: string, wunsch: WurfkartenWunsch) => call<ProtokollWurf>('POST', `${w(welt)}/wurfkarten`, wunsch),
+  wurfkarte: (welt: string, wunsch: WurfkartenWunsch) => call<ProtokollWurf>('POST', `${w(welt)}/wurfkarten`, wunsch).then(eigenerWurf),
   // Questboard (P17): Spielleitung ändert Quests (Status, Ziele, Spuren …); Spieler setzen eigene Notiz und Stern
   questAendern: (welt: string, id: string, aenderung: QuestAenderung) => call<Card>('POST', `${w(welt)}/quests`, { id, aenderung }),
   questNotizen: (welt: string) =>
@@ -267,6 +267,13 @@ export interface TabellenWunsch {
 }
 
 /** Eintrag im gemeinsamen Wurfprotokoll (Name und Zeit setzt der Server) */
+/** Würfe dieses Tabs (P20): zählen im Protokoll nicht als ungelesen */
+export const eigeneWuerfe = new Set<string>();
+function eigenerWurf<T extends { id: string }>(w: T): T {
+  eigeneWuerfe.add(w.id);
+  return w;
+}
+
 export interface ProtokollWurf extends WurfMeldung {
   id: string;
   zeit: number;

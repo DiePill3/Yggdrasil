@@ -30,7 +30,8 @@
     "pruefen:gruppe": "node scripts/gruppe-pruefen.mjs",
     "pruefen:quests": "node scripts/quests-pruefen.mjs",
     "pruefen:zugang": "node scripts/zugang-pruefen.mjs",
-    "pruefen:zeigen": "node scripts/zeigen-pruefen.mjs"
+    "pruefen:zeigen": "node scripts/zeigen-pruefen.mjs",
+    "pruefen:wuerfe": "node scripts/wuerfe-pruefen.mjs"
   },
   "dependencies": {
     "dompurify": "^3.5.1",

@@ -48,7 +48,7 @@ export default function GruppenWissen({ cards, resolve, href }: { cards: Card[];
       </p>
       {quests.length > 0 && (
         <section className="gw-gruppe gw-quests">
-          <h2>📌 Aufträge</h2>
+          <h2>🧭 Aufträge</h2>
           {QUEST_STATUS.map((s) => {
             const liste = quests.filter((c) => questStatus(c.meta) === s);
             if (!liste.length) return null;

@@ -28,6 +28,7 @@ import type { MobilBlattArt } from './MobilLeiste';
 import '../styles/wiki.css';
 import '../styles/bloecke.css';
 import '../styles/spieltisch.css';
+import { fehlerMelden } from '../meldungen';
 
 const Charakterbogen5e = lazy(() => import('./Charakterbogen5e'));
 const Wuerfel = lazy(() => import('./Wuerfel'));
@@ -128,7 +129,7 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
         setAlle(d.cards);
         setDokumente((d.dokumente ?? []).filter((x) => !x.verborgen));
       })
-      .catch(() => {});
+      .catch(fehlerMelden('Die Welt konnte nicht geladen werden'));
   }, [welt, stand]);
 
   // Gezeigte Karte (N3.b/c): neu holen bei Ereignissen des Live-Abgleichs (P1), ohne Verbindung alle 3 s.
@@ -291,7 +292,7 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
         </a>
         {questsDa && (
           <a className={`st-knopf${aufQuests ? ' aktiv' : ''}`} href={spielHref(welt, QUESTS_ID)} title="Aufträge der Gruppe als Brett">
-            📌 Quests
+            🧭 Quests
           </a>
         )}
         <input type="search" placeholder="Suchen …" value={suche} onChange={(e) => setSuche(e.target.value)} />
@@ -351,7 +352,7 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
                           spielerId={spieler ? zugang.id : undefined}
                           onZug={
                             spieler && gezeigt!.id === tisch.id
-                              ? (z) => void api.figurZiehen(welt, { dok: tisch.id, ...z }).catch(() => {})
+                              ? (z) => void api.figurZiehen(welt, { dok: tisch.id, ...z }).catch(fehlerMelden('Zug nicht übernommen'))
                               : undefined
                           }
                           welt={welt}
@@ -360,7 +361,7 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
                           resolve={resolve}
                           onSpeichern={nichts}
                           onLoeschen={nichts}
-                          onFehler={nichts}
+                          onFehler={fehlerMelden('Nicht möglich')}
                           onKarteOeffnen={karteOeffnen}
                         />
                       ) : (
@@ -374,7 +375,7 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
                           dokumente={doks}
                           onSpeichern={nichts}
                           onLoeschen={nichts}
-                          onFehler={nichts}
+                          onFehler={fehlerMelden('Nicht möglich')}
                           onKarteOeffnen={karteOeffnen}
                           onDokOeffnen={zielOeffnen}
                         />
@@ -465,7 +466,7 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
           )}
           {alle && aufQuests && (
             <Suspense fallback={<p className="wk-leer">Lade …</p>}>
-              <h1 className="st-quests-titel">📌 Questboard</h1>
+              <h1 className="st-quests-titel">🧭 Questboard</h1>
               <QuestBrett
                 welt={welt}
                 cards={cards}
@@ -512,7 +513,7 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
             <button type="button" className="mobil-mehr-knopf" onClick={() => setBlatt('gruppe')}>
               💰 Gruppe
             </button>
-            {questsDa && mehrLink(spielHref(welt, QUESTS_ID), '📌 Quests', aufQuests)}
+            {questsDa && mehrLink(spielHref(welt, QUESTS_ID), '🧭 Quests', aufQuests)}
             {rueckblicke.length > 0 && mehrLink(spielHref(welt, BUCH_ID), '📖 Rückblicke', aufBuch)}
             {mehrLink(spielHref(welt, WISSEN_ID), '🧠 Was wir wissen', aufWissen)}
           </div>

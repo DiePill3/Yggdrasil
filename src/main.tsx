@@ -1,6 +1,7 @@
 import { StrictMode, Suspense, lazy, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
+import Meldungen from './components/Meldungen';
 import { wikiAdresse } from './wiki';
 import { api, ABGEMELDET, wiederAngemeldet } from './api';
 import type { Zugang } from './api';
@@ -127,6 +128,7 @@ function Wurzel() {
   return (
     <>
       {(stand === 'frei' || warFrei) && zugang && <Inhalt zugang={zugang} />}
+      <Meldungen />
       {stand === 'anmelden' && (
         <Suspense fallback={null}>
           <Anmelden

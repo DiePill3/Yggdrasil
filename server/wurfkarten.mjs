@@ -12,7 +12,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { HttpError, exists, loadWorld, saveDokument, tischLesen, worldDir } from './store.mjs';
-import { wurfEintragen, wurfFinden, wurfGeaendert, fuerSpieler } from './wuerfe.mjs';
+import { wurfEintragen, wurfFinden, wurfGeaendert, fuerSpieler, laden as wuerfeLaden } from './wuerfe.mjs';
 import { aenderungMelden, figurMelden } from './ereignisse.mjs';
 import { bogenFuerSpieler } from './spieler.mjs'; // Kreis-Import ist hier unkritisch: nur zur Laufzeit benutzt
 import { kampfFuerSpieler, ohneNurDm } from '../src/sichtbarkeit.mjs';
@@ -426,8 +426,9 @@ export async function wurfkartenRoute(req, res, world, sitzung, { send, readBody
     const wurf = await karteErzeugen(req, world, sitzung, body);
     return send(res, 201, dm ? wurf : fuerSpieler(wurf));
   }
+  await wuerfeLaden(world);
   const wurf = wurfFinden(world, teil);
-  if (!wurf?.karte || (!dm && wurf.verdeckt)) throw new HttpError(404, 'Wurfkarte nicht gefunden (nach einem Neustart ist das Protokoll leer)');
+  if (!wurf?.karte || (!dm && wurf.verdeckt)) throw new HttpError(404, 'Wurfkarte nicht gefunden (das Protokoll hält die letzten 100 Würfe)');
   if (body.aktion === 'ziele') await zieleSetzen(world, sitzung, wurf, body.ziele);
   else {
     const ziel = wurf.karte.ziele.find((z) => z.id === body.ziel && (dm || !z.verborgen));

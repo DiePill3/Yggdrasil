@@ -71,14 +71,14 @@ export const DOK_ARTEN: Record<DokArt, { label: string; icon: string }> = {
   zeitstrahl: { label: 'Zeitstrahl', icon: '⏳' },
   bildkarte: { label: 'Bildkarte', icon: '🗺️' },
   leinwand: { label: 'Leinwand', icon: '🎨' },
-  notizen: { label: 'Notizen', icon: '📌' },
+  notizen: { label: 'Notizen', icon: '🗒️' },
   charakterbogen5e: { label: '5e Charakterbogen', icon: '🧙' },
   wertblock5e: { label: '5e Wertblock', icon: '🐉' },
   kartenmaler: { label: 'Kartenmaler', icon: '🖌️' },
   gefechtskarte: { label: 'Gefechtskarte', icon: '⚔️' },
   zufallstabelle: { label: 'Zufallstabelle', icon: '📜' },
   gruppenkasse: { label: 'Gruppenkasse', icon: '💰' },
-  questboard: { label: 'Questboard', icon: '📌' },
+  questboard: { label: 'Questboard', icon: '🧭' },
 };
 
 /** Eingeladener Spieler einer Welt (Datei .spieler.json, nur die Spielleitung sieht die Liste) */

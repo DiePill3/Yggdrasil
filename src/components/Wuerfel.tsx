@@ -2,7 +2,7 @@
 // Vorteil/Nachteil und das gemeinsame Wurfprotokoll der Welt. Am Spieltisch und auf der Arbeitsfläche der Spielleitung.
 // Andere Komponenten (5e-Bogen) fordern Würfe per `wurfAnfordern` an (Event, siehe src/wuerfel.ts).
 import { useEffect, useRef, useState } from 'react';
-import { api } from '../api';
+import { api, eigeneWuerfe } from '../api';
 import { useLiveAbfrage } from '../live';
 import type { ProtokollWurf, WurfMeldung } from '../api';
 import type { Wurfart, WurfAnfrage, TabellenAnfrage } from '../wuerfel';
@@ -226,7 +226,7 @@ export default function Wuerfel({
 
   const bis = liste.findIndex((w) => w.id === gesehenBis);
   const ungelesen =
-    offen || gesehenBis === undefined ? 0 : (bis < 0 ? liste : liste.slice(0, bis)).filter((w) => !w.id.startsWith('lokal-')).length;
+    offen || gesehenBis === undefined ? 0 : (bis < 0 ? liste : liste.slice(0, bis)).filter((w) => !w.id.startsWith('lokal-') && !eigeneWuerfe.has(w.id)).length;
 
   useEffect(() => onUngelesen?.(ungelesen), [ungelesen, onUngelesen]);
   useEffect(() => {

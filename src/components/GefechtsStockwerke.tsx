@@ -205,7 +205,7 @@ interface Optionen {
   /** Änderung der Ansicht (ohne Rückgängig-Schritt) */
   setDaten: Dispatch<SetStateAction<GefechtsDaten>>;
   /** Änderung der ganzen Daten mit Rückgängig-Schritt */
-  aendernGanz: (f: (d: GefechtsDaten) => GefechtsDaten) => void;
+  aendernGanz: (f: (d: GefechtsDaten) => GefechtsDaten, gruppe?: string) => void;
   merken: () => void;
   maus: Punkt | null;
   inv: number;
@@ -371,7 +371,8 @@ export function useStockWerkzeug(o: Optionen) {
     ) : null;
 
   // ---------- Panel ----------
-  const stockAendern = (id: string, a: Partial<GkStock>) => o.aendernGanz((g) => ({ ...g, stockwerke: g.stockwerke.map((s) => (s.id === id ? { ...s, ...a } : s)) }));
+  const stockAendern = (id: string, a: Partial<GkStock>, gruppe?: string) =>
+    o.aendernGanz((g) => ({ ...g, stockwerke: g.stockwerke.map((s) => (s.id === id ? { ...s, ...a } : s)) }), gruppe);
   const stockDazu = (oben: boolean) => {
     const hoehen = liste.map((s) => s.hoehe);
     const hoehe = oben ? Math.max(...hoehen) + 10 : Math.min(...hoehen) - 10;
@@ -421,7 +422,7 @@ export function useStockWerkzeug(o: Optionen) {
               <button className="gk-stock-wahl" onClick={() => o.setStock(s.id)} title="Diese Ebene zeigen">
                 {s.id === o.stock ? '◉' : '○'}
               </button>
-              <input value={s.name} onChange={(e) => stockAendern(s.id, { name: e.target.value.slice(0, 40) })} aria-label="Name der Ebene" />
+              <input value={s.name} onChange={(e) => stockAendern(s.id, { name: e.target.value.slice(0, 40) }, 'name:' + s.id)} aria-label="Name der Ebene" />
               <label className="gk-stock-hoehe" title="Höhe des Bodens dieser Ebene in ft">
                 <input type="number" step={5} value={s.hoehe} onChange={(e) => stockAendern(s.id, { hoehe: Math.round(+e.target.value || 0) })} />
                 ft

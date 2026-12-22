@@ -80,6 +80,7 @@ import type { GkDach, TreppenEnde } from '../stockwerke';
 import { DachSvg, StockUmschalter, TreppenSvg, treppenZiele, useStockWerkzeug } from './GefechtsStockwerke';
 import '../styles/gefechtskarte.css';
 import '../styles/sicht.css';
+import { fehlerMelden } from '../meldungen';
 
 /** Zug eines Spielers (N10): eigene Figur bewegt und/oder neu erkundete Felder */
 export interface GefechtsZug {
@@ -255,7 +256,13 @@ export default function Gefechtskarte(p: Props) {
   // Rückgängig über die ganzen Daten (auch über einen Ebenenwechsel hinweg)
   const zurueck = useRef<GefechtsDaten[]>([]);
   const vor = useRef<GefechtsDaten[]>([]);
-  const merken = useCallback(() => {
+  // Gleichartige Änderungen kurz hintereinander (z. B. Tippen im Namensfeld) ergeben einen Schritt (P20)
+  const letzteGruppe = useRef<{ gruppe: string; zeit: number } | null>(null);
+  const merken = useCallback((gruppe?: string) => {
+    const jetzt = Date.now();
+    const l = letzteGruppe.current;
+    letzteGruppe.current = gruppe ? { gruppe, zeit: jetzt } : null;
+    if (gruppe && l && l.gruppe === gruppe && jetzt - l.zeit < 2000) return;
     zurueck.current.push(ganzRef.current);
     if (zurueck.current.length > 60) zurueck.current.shift();
     vor.current = [];
@@ -268,10 +275,10 @@ export default function Gefechtskarte(p: Props) {
     },
     [merken, setDaten],
   );
-  /** Änderung der ganzen Daten (alle Ebenen) mit Rückgängig-Schritt */
+  /** Änderung der ganzen Daten (alle Ebenen) mit Rückgängig-Schritt; gleiche `gruppe` kurz hintereinander = ein Schritt */
   const aendernGanz = useCallback(
-    (f: (d: GefechtsDaten) => GefechtsDaten) => {
-      merken();
+    (f: (d: GefechtsDaten) => GefechtsDaten, gruppe?: string) => {
+      merken(gruppe);
       setGanz(f(ganzRef.current));
     },
     [merken],
@@ -1264,7 +1271,7 @@ export default function Gefechtskarte(p: Props) {
     if (!bogen) return;
     const daten = bogen.daten && typeof bogen.daten === 'object' ? (bogen.daten as Record<string, unknown>) : {};
     bogenGesehen.current.set(bogenId, `${tp}/${charakterbogen(daten).tpMax}`);
-    p.onSpeichern({ ...bogen, daten: { ...daten, tpAktuell: tp } }).catch(() => {});
+    p.onSpeichern({ ...bogen, daten: { ...daten, tpAktuell: tp } }).catch(fehlerMelden('TP im Charakterbogen nicht gespeichert'));
   };
   // Spieler: eigene Initiative/TP – sofort anzeigen, der Server prüft und verteilt
   const spielerAktion = (a: { id: string; ini?: number; tp?: number }) => {
@@ -2068,7 +2075,7 @@ export default function Gefechtskarte(p: Props) {
                   step={0.02}
                   value={rasterDeckkraft(daten, stufe)}
                   onChange={(e) => setDaten((d) => ({ ...d, rasterDeckkraft: Number(e.target.value) }))}
-                  onPointerDown={merken}
+                  onPointerDown={() => merken()}
                 />
               </label>
             )}

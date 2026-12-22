@@ -1250,7 +1250,7 @@ export default function App() {
             onClick={() => setAnsicht(ansicht.art === 'graph' ? { art: 'leer' } : { art: 'graph', fokus: aktiveCard?.id })}
             title="Welt-Graph: alle Karten und ihre Verbindungen"
           >
-            🕸️ Graph
+            🕸️<span className="kopf-text"> Graph</span>
           </button>
         )}
         {welt && (
@@ -1259,7 +1259,7 @@ export default function App() {
             onClick={() => setAnsicht(ansicht.art === 'sitzungen' ? { art: 'leer' } : { art: 'sitzungen' })}
             title="Sitzungen planen, als gespielt markieren, Rückblicke schreiben"
           >
-            📅 Sitzungen
+            📅<span className="kopf-text"> Sitzungen</span>
           </button>
         )}
         <WikiKnoepfe welt={welt} cards={daten.cards} typen={eigeneTypen} onTypenGeaendert={() => ladeWelt(welt)} onFehler={melde} />

@@ -13,6 +13,7 @@ import type { GefechtsDaten } from '../gefechtskarte';
 import { stempelArt } from '../stempel';
 import { w20Mit, wurfAnfordern, wuerfeln, wurfText } from '../wuerfel';
 import '../styles/kampf.css';
+import { fehlerMelden } from '../meldungen';
 
 // Beute in die Gruppenkasse (P16), erst beim Öffnen geladen
 const BeuteDialog = lazy(() => import('./BeuteDialog'));
@@ -76,7 +77,7 @@ function iniWurf(welt: string, name: string, bonus: number, verdeckt: boolean): 
   const e = wuerfeln(ausdruck, 'normal')!;
   void api
     .wurfMelden(welt, { ausdruck: e.ausdruck, titel, einzeln: wurfText(e), art: e.art, summe: e.summe, ...(e.krit ? { krit: e.krit } : {}), ...(verdeckt ? { verdeckt } : {}) })
-    .catch(() => {});
+    .catch(fehlerMelden('Initiativewurf nicht ins Protokoll übernommen'));
   return e.summe;
 }
 

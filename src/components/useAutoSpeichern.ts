@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Dokument } from '../types';
+import { fehlerMelden } from '../meldungen';
 
 export type SpeicherStatus = 'gespeichert' | 'ungespeichert' | 'speichert';
 
@@ -27,7 +28,7 @@ export function useAutoSpeichern(
 
   useEffect(
     () => () => {
-      if (offen.current) speichernRef.current(offen.current).catch(() => {});
+      if (offen.current) speichernRef.current(offen.current).catch(fehlerMelden('Letzte Änderung nicht gespeichert'));
     },
     [],
   );

@@ -119,8 +119,11 @@
 /* Mittlere Breiten: Kopfzeile bricht um statt die Seite seitlich rollen zu lassen */
 .kopf { flex-wrap: wrap; row-gap: 6px; }
 .kopf .suche { min-width: 140px; }
-@media (max-width: 1000px) {
-  .kopf .zaehler { display: none; }
+/* P20: bis 1200 px nur Symbole (Tooltips nennen die Funktion), damit die Kopfzeile bei 1024 px einzeilig bleibt */
+@media (max-width: 1200px) {
+  .kopf .zaehler, .kopf .kopf-text { display: none; }
+  .kopf select { max-width: 130px; }
+  .kopf .suche { min-width: 110px; }
 }
 
 /* Schmale Fenster: Seitenleiste schwebt über dem Inhalt */

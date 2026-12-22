@@ -7,6 +7,7 @@ import { KarteVerknuepfung, UebungsKnopf, WerkzeugKopf, Zahl, useAutoSpeichern }
 import { artAusKlick, w20Mit, wurfAmAnfang, wurfAnfordern } from '../wuerfel';
 import { besitzVonNamen } from '../spiel';
 import { zielen } from '../zielmodus';
+import { ladeZauber } from '../bibliothek';
 
 const BibliothekDialog = lazy(() => import('./BibliothekDialog'));
 import { bogenZauber } from '../bibliothek/bestiarium';
@@ -438,9 +439,18 @@ export default function Charakterbogen5e(p: Props) {
                           key={z.id}
                           z={z}
                           onAendern={(t) => listeAendern('zauber', z.id, t)}
-                          onWurfkarte={() =>
-                            zielen({ vorlage: { quelle: { art: 'bogen', dok: p.dokument.id, zauber: z.id }, name: z.name.trim() || 'Zauber', grundgrad: z.grad } })
-                          }
+                          onWurfkarte={async () => {
+                            // Vorteil/Nachteil nur bei Zaubern mit Angriffswurf anbieten (P20; Rettungswurf-Zauber ohne)
+                            const bib = z.bibliothek ? (await ladeZauber().catch(() => [])).find((x) => x.id === z.bibliothek) : undefined;
+                            zielen({
+                              vorlage: {
+                                quelle: { art: 'bogen', dok: p.dokument.id, zauber: z.id },
+                                name: z.name.trim() || 'Zauber',
+                                grundgrad: z.grad,
+                                ...(bib ? { angriff: !!bib.angriff } : {}),
+                              },
+                            });
+                          }}
                         />
                       ))}
                     </div>
