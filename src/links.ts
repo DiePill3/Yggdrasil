@@ -3,7 +3,7 @@ import DOMPurify from 'dompurify';
 import type { Card } from './types';
 import { namensIndex } from './sichtbarkeit.mjs';
 
-const WIKILINK = /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g;
+import { wikilinkNamen, wikilinksErsetzen } from './wikilinks';
 
 /** Index aus Titeln und Aliasen, um Namen auf Cards aufzulösen (dieselbe Regel nutzt der Server: sichtbarkeit.mjs). */
 export const buildIndex = (cards: Card[]) => namensIndex(cards);
@@ -18,7 +18,7 @@ export function outgoing(card: Card): string[] {
   for (const e of card.meta.eigenschaften ?? []) {
     if (e.art === 'verweis' && Array.isArray(e.wert)) for (const n of e.wert) if (n) names.add(n);
   }
-  for (const m of card.text.matchAll(WIKILINK)) names.add(m[1].trim());
+  for (const n of wikilinkNamen(card.text)) names.add(n);
   return [...names];
 }
 
@@ -42,7 +42,7 @@ const esc = (s: string) =>
 
 /** Markdown in sicheres HTML; [[Name]] wird zu einem klickbaren Link. */
 export function renderMarkdown(text: string, resolve: Resolve) {
-  const pre = text.replace(WIKILINK, (_m, name: string, label?: string) => {
+  const pre = wikilinksErsetzen(text, (name, label) => {
     const cls = resolve(name) ? 'wikilink' : 'wikilink fehlt';
     return `<a href="#" class="${cls}" data-link="${esc(name.trim())}">${esc((label ?? name).trim())}</a>`;
   });

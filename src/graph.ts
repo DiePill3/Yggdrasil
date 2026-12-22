@@ -2,6 +2,7 @@
 import type { Card, Dokument, Typ } from './types';
 import type { Resolve } from './links';
 import { baumDaten } from './baum';
+import { wikilinkNamen } from './wikilinks';
 
 /** Woher eine Verbindung stammt */
 export type KantenQuelle = 'link' | 'verweis' | 'baum';
@@ -42,7 +43,6 @@ export interface Netz {
   nachbarn: Map<string, Set<string>>;
 }
 
-const WIKILINK = /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g;
 
 /** Sammelt alle Verbindungen zwischen Karten (ungerichtet, zusammengefasst je Kartenpaar). */
 export function baueNetz(cards: Card[], dokumente: Dokument[], resolve: Resolve): Netz {
@@ -68,7 +68,7 @@ export function baueNetz(cards: Card[], dokumente: Dokument[], resolve: Resolve)
   };
 
   for (const c of cards) {
-    for (const m of c.text.matchAll(WIKILINK)) hinzu(c.id, m[1].trim(), 'link');
+    for (const n of wikilinkNamen(c.text)) hinzu(c.id, n, 'link');
     for (const v of c.meta.verknuepfungen ?? []) hinzu(c.id, v, 'link');
     for (const b of c.meta.beziehungen ?? []) hinzu(c.id, b?.zu, 'verweis', b?.art);
     for (const e of c.meta.eigenschaften ?? []) {

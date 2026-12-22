@@ -6,6 +6,7 @@ import type { Card, Dokument } from './types';
 import type { Resolve } from './links';
 import { buildIndex } from './links';
 import { geheimPruefer, sichtbaresDokument, sichtbareKarten } from './sichtbarkeit.mjs';
+import { wikilinksErsetzen } from './wikilinks';
 
 export { gmListe, istGmAbschnitt, istVerborgen } from './sichtbarkeit.mjs';
 
@@ -41,14 +42,13 @@ export function wikiDokumente(dokumente: Dokument[], alle: Card[]): Dokument[] {
   return dokumente.map((d) => sichtbaresDokument(d, geheim));
 }
 
-const WIKILINK =/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g;
 
 const esc = (s: string) =>
   s.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]!);
 
 /** Markdown in sicheres HTML; [[Name]] wird zu einem echten Link (oder zu Text, wenn die Karte nicht im Wiki ist). */
 export function wikiMarkdown(text: string, resolve: Resolve, href: (c: Card) => string) {
-  const pre = text.replace(WIKILINK, (_m, name: string, label?: string) => {
+  const pre = wikilinksErsetzen(text, (name, label) => {
     const ziel = resolve(name);
     const anzeige = esc((label ?? name).trim());
     return ziel ? `<a href="${esc(href(ziel))}" class="wikilink">${anzeige}</a>` : `<span class="wikilink-text">${anzeige}</span>`;
