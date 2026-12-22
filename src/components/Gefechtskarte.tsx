@@ -24,12 +24,10 @@ import {
   FELD_PX,
   FIGUR_FARBEN,
   LAYOUT,
-  augeVon,
   gefechtsDaten,
   grundGroesse,
   kartenPixel,
   neueId,
-  sichtKarte,
   sperren,
   stempelName,
   vomServerMischen,
@@ -37,7 +35,7 @@ import {
 } from '../gefechtskarte';
 import type { GefechtsDaten, GkFigur, GkLicht, GkStempel } from '../gefechtskarte';
 import { GEGNER_FARBEN, GRUPPEN, STEMPEL, stempelArt, stempelBildUrl } from '../stempel';
-import { LICHT_ARTEN, beleuchtung, erkundetErgaenzen, feldVon, lichtArt, sichtFelder } from '../sicht';
+import { LICHT_ARTEN, lichtArt } from '../sicht';
 import { FigurSvg, GefechtsSvgInhalt, LichtSvg, NebelSvg, RasterSvg, StempelSvg, rasterPfad } from './GefechtsSvg';
 import { BodenProbe, BodenSvg, GkGrafik, GkGrafikDefs, rasterDeckkraft, useBodenWerkzeug } from './GefechtsGrafik';
 import { BODEN_ARTEN } from '../bodenkacheln';
@@ -75,12 +73,14 @@ import { erreichbar, sichtlinie, wegKuerzen } from '../mauern';
 import { WandIndex } from '../sicht';
 import type { ZielSicht } from '../zielen';
 import { hexSchluessel } from '../hex';
-import { aufEbene, aufStock, dachGesehen, dachOffen, erkundetSchluessel, stockDarunter, stockFolge, stockVon, verdeckteFelder, vonStock } from '../stockwerke';
-import type { GkDach, TreppenEnde } from '../stockwerke';
+import { aufEbene, aufStock, stockDarunter, stockFolge, stockVon, vonStock } from '../stockwerke';
+import type { TreppenEnde } from '../stockwerke';
 import { DachSvg, StockUmschalter, TreppenSvg, treppenZiele, useStockWerkzeug } from './GefechtsStockwerke';
 import '../styles/gefechtskarte.css';
 import '../styles/sicht.css';
 import { fehlerMelden } from '../meldungen';
+import { useGefechtsSicht } from './useGefechtsSicht';
+import { gefechtskartePng } from './gefechtsPng';
 
 /** Zug eines Spielers (N10): eigene Figur bewegt und/oder neu erkundete Felder */
 export interface GefechtsZug {
@@ -136,16 +136,6 @@ function bildGroesse(url: string): Promise<{ b: number; h: number }> {
     img.onload = () => ok({ b: img.naturalWidth, h: img.naturalHeight });
     img.onerror = () => fehler(new Error('Bild konnte nicht gelesen werden'));
     img.src = url;
-  });
-}
-
-async function alsDataUrlVon(url: string): Promise<string> {
-  const blob = await (await fetch(url)).blob();
-  return new Promise((ok, fehler) => {
-    const r = new FileReader();
-    r.onload = () => ok(String(r.result));
-    r.onerror = () => fehler(r.error);
-    r.readAsDataURL(blob);
   });
 }
 
@@ -1030,141 +1020,38 @@ export default function Gefechtskarte(p: Props) {
 
   const pngExport = async (spieler = false) => {
     const d = spieler ? fuerSpieler(daten) : daten;
-    // Hochgeladene Stempel als data:-URL, sonst fehlen sie im Bild
-    const urls = new Map<string, string>();
-    try {
-      const dateien = new Set([...d.eigene.map((e) => e.bild), ...d.figuren.flatMap((f) => (f.bild ? [f.bild] : []))]);
-      for (const b of dateien) urls.set(b, await alsDataUrlVon(api.bildUrl(p.welt, b)));
-    } catch (err) {
-      p.onFehler(err);
-    }
-    flushSync(() => setExportDaten({ d, nebel: spieler }));
-    const kopie = exportSvg.current!.cloneNode(true) as SVGSVGElement;
-    flushSync(() => setExportDaten(null));
-    kopie.querySelectorAll('image').forEach((img) => {
-      const datei = [...urls.keys()].find((b) => img.getAttribute('href') === api.bildUrl(p.welt, b));
-      if (datei && urls.has(datei)) img.setAttribute('href', urls.get(datei)!);
+    await gefechtskartePng({
+      d,
+      welt: p.welt,
+      dateiname: `${titel.trim() || 'Gefechtskarte'}${spieler ? ' (Spieler)' : ''}.png`,
+      // Die Export-SVG wird kurz mit den gewünschten Daten gezeichnet und kopiert
+      svgFuer: (x) => {
+        flushSync(() => setExportDaten({ d: x, nebel: spieler }));
+        const kopie = exportSvg.current!.cloneNode(true) as SVGSVGElement;
+        flushSync(() => setExportDaten(null));
+        return kopie;
+      },
+      onFehler: p.onFehler,
     });
-    const faktor = 2;
-    const { b, h } = kartenPixel(d);
-    kopie.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-    kopie.setAttribute('width', String(Math.round(b * faktor)));
-    kopie.setAttribute('height', String(Math.round(h * faktor)));
-    kopie.removeAttribute('class');
-    kopie.removeAttribute('style');
-    const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(kopie)], { type: 'image/svg+xml' }));
-    const c = document.createElement('canvas');
-    c.width = Math.round(b * faktor);
-    c.height = Math.round(h * faktor);
-    const ctx = c.getContext('2d')!;
-    try {
-      const bild = new Image();
-      await new Promise((ok, fehler) => {
-        bild.onload = ok;
-        bild.onerror = fehler;
-        bild.src = url;
-      });
-      ctx.drawImage(bild, 0, 0);
-    } catch (err) {
-      return p.onFehler(err);
-    } finally {
-      URL.revokeObjectURL(url);
-    }
-    // Maßstab unten links: 4 Felder = 20 ft
-    const lang = 4 * FELD_PX * faktor;
-    ctx.fillStyle = '#fffdf9dd';
-    ctx.fillRect(12, c.height - 46, lang + 20, 36);
-    ctx.fillStyle = '#2e261f';
-    ctx.fillRect(22, c.height - 20, lang, 5);
-    ctx.font = `${12 * faktor * 0.75}px Georgia, serif`;
-    ctx.fillText(`${4 * FT_PRO_FELD} ft (1 Feld = ${FT_PRO_FELD} ft)`, 22, c.height - 26);
-    const blob: Blob | null = await new Promise((ok) => c.toBlob(ok, 'image/png'));
-    if (!blob) return;
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `${titel.trim() || 'Gefechtskarte'}${spieler ? ' (Spieler)' : ''}.png`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   };
 
   // ---------- Darstellung ----------
   const bildUrl = useCallback((datei: string) => api.bildUrl(p.welt, datei), [p.welt]);
   const pfad = useMemo(() => rasterPfad(daten.breite, daten.hoehe), [daten.breite, daten.hoehe]);
   const folge = useMemo(() => zeichenFolge(daten), [daten]);
-  // ---------- Sicht (N10) ----------
-  const bogenDaten = useCallback((id: string) => p.dokumente?.find((x) => x.id === id && x.art === 'charakterbogen5e')?.daten, [p.dokumente]);
-  const spielerModus = !!p.nurLesen && !!p.spielerId;
-  /** Wessen Sicht gilt: Spieler = eigene Figuren (ohne eigene: alle), Vorschau = alle, Editor = „Ansicht wie“ */
-  const blickIds = useMemo(() => {
-    if (!daten.sicht) return null;
-    if (p.nurLesen) {
-      const eigene = p.spielerId ? daten.figuren.filter((f) => f.spieler === p.spielerId) : [];
-      return (eigene.length ? eigene : daten.figuren).map((f) => f.id);
-    }
-    if (!ansichtWie) return null;
-    return ansichtWie === '*' ? daten.figuren.map((f) => f.id) : daten.figuren.some((f) => f.id === ansichtWie) ? [ansichtWie] : null;
-  }, [daten.sicht, daten.figuren, p.nurLesen, p.spielerId, ansichtWie]);
-  const sichtEingabe = useMemo(
-    () => (daten.sicht ? sichtKarte(daten, bogenDaten) : null),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [daten.sicht, daten.stempel, daten.mauern, daten.lichter, daten.figuren, daten.grundlicht, daten.breite, daten.hoehe, bogenDaten],
-  );
-  const licht = useMemo(() => (sichtEingabe ? beleuchtung(sichtEingabe) : null), [sichtEingabe]);
-  const blick = useMemo(() => {
-    if (!sichtEingabe || !licht || !blickIds) return null;
-    const augen = daten.figuren.filter((f) => blickIds.includes(f.id)).map((f) => augeVon(f, bogenDaten));
-    return sichtFelder(sichtEingabe, augen, licht);
-  }, [sichtEingabe, licht, blickIds, daten.figuren, bogenDaten]);
-  // Editor: was alle Figuren sehen, gilt als erkundet (ohne Rückgängig-Schritt, wird mitgespeichert)
-  const partyBlick = useMemo(
-    () => (!p.nurLesen && sichtEingabe && licht && daten.figuren.length ? sichtFelder(sichtEingabe, daten.figuren.map((f) => augeVon(f, bogenDaten)), licht) : null),
-    [p.nurLesen, sichtEingabe, licht, daten.figuren, bogenDaten],
-  );
-  useEffect(() => {
-    if (!partyBlick) return;
-    setDaten((d) => {
-      const neu = erkundetErgaenzen(d.erkundet, partyBlick.keys());
-      return neu ? { ...d, erkundet: neu } : d;
-    });
-  }, [partyBlick]);
-  // Spieltisch: neu Gesehenes an den Server melden (kurz gesammelt)
-  const gemeldet = useRef({ stand: -1, felder: new Set<string>() });
-  useEffect(() => {
-    if (!spielerModus || !blick || !p.onZug) return;
-    if (gemeldet.current.stand !== daten.erkundetStand) gemeldet.current = { stand: daten.erkundetStand, felder: new Set() };
-    const bekannt = new Set(daten.erkundet);
-    const neu = [...blick.keys()].filter((s) => !bekannt.has(s) && !gemeldet.current.felder.has(s));
-    if (!neu.length) return;
-    const uhr = setTimeout(() => {
-      neu.forEach((s) => gemeldet.current.felder.add(s));
-      // Stockwerke (P12): Felder anderer Ebenen als „<stock>|q,r“
-      p.onZug?.({ erkundet: neu.map((k) => erkundetSchluessel(stock, ersteStock, k)) });
-    }, 400);
-    return () => clearTimeout(uhr);
-  }, [spielerModus, blick, daten.erkundet, daten.erkundetStand, stock]); // eslint-disable-line react-hooks/exhaustive-deps
-  const erkundet = useMemo(() => (blick ? new Set([...daten.erkundet, ...blick.keys()]) : null), [blick, daten.erkundet]);
-  const siehtFeld = (pt: Punkt) => !blick || blick.has(feldVon(pt, LAYOUT));
-  // ---------- Dächer (P12) ----------
-  // Spielleitung (ohne „Ansicht wie“): halbtransparent. Sonst deckend, bis eine eigene (bzw. betrachtete) Figur darunter steht;
-  // was unter einem geschlossenen Dach liegt (fremde Figuren, Gegner, Lichter), bleibt verborgen.
-  const dachDm = !p.nurLesen && !blickIds;
-  const dachAugen = p.nurLesen
-    ? p.spielerId
-      ? daten.figuren.filter((f) => f.spieler === p.spielerId)
-      : daten.figuren
-    : blickIds
-      ? daten.figuren.filter((f) => blickIds.includes(f.id))
-      : daten.figuren;
-  const offeneDaecher = new Set(daten.daecher.filter((d) => dachOffen(d, dachAugen, LAYOUT)).map((d) => d.id));
-  const unterDach = dachDm ? null : verdeckteFelder(daten.daecher, (d: GkDach) => offeneDaecher.has(d.id));
-  const frei = (pt: Punkt) => !unterDach?.size || !unterDach.has(feldVon(pt, LAYOUT));
-  /** Geschlossene Dächer, die man von außen sieht, liegen über dem Nebel (die Hauswände sperren sonst den Blick aufs Dach) */
-  const dachUeberNebel = !dachDm && erkundet ? daten.daecher.filter((d) => !offeneDaecher.has(d.id) && dachGesehen(d, erkundet)) : [];
-  const sichtbareFiguren = daten.figuren.filter(
-    (f) => (!!p.spielerId && f.spieler === p.spielerId) || blickIds?.includes(f.id) || ((!blick || siehtFeld(f)) && frei(f)),
-  );
-  const sichtbareLichter = daten.lichter.filter((l) => (p.nurLesen ? l.an : true) && siehtFeld(l) && frei(l));
-  const sichtbareStempel = folge.filter((s) => !istGegnerMarker(s.art) || ((!blick || siehtFeld(s)) && frei(s)));
+  // ---------- Sicht (N10) und Dächer (P12): components/useGefechtsSicht.ts ----------
+  const {
+    bogenDaten,
+    spielerModus,
+    blick,
+    erkundet,
+    dachDm,
+    offeneDaecher,
+    dachUeberNebel,
+    sichtbareFiguren,
+    sichtbareLichter,
+    sichtbareStempel,
+  } = useGefechtsSicht({ daten, setDaten, folge, ansichtWie, stock, ersteStock, nurLesen: p.nurLesen, spielerId: p.spielerId, dokumente: p.dokumente, onZug: p.onZug });
 
   // ---------- Zielmodus (P15) ----------
   const zm = useZielmodus({
