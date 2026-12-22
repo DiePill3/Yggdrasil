@@ -144,6 +144,9 @@ export const api = {
     call<{ ok: true }>('PUT', `${w(welt)}/flaechen`, aktion),
   // Lineal (P4): laufende Messung live zeigen (punkte = null: beendet); Spielleitung und Spieler
   messung: (welt: string, m: { dok: string; punkte: [number, number][] | null; figur?: string }) => call<{ ok: true }>('PUT', `${w(welt)}/messung`, m),
+  // Zeigen und Herholen (P5): Ping an einer Stelle bzw. (nur Spielleitung) alle Spieleransichten herholen; nur live
+  zeigen: (welt: string, z: { art: 'ping' | 'herholen'; dok: string; x: number; y: number; k?: number }) =>
+    call<{ ok: true; wer: string; farbe: string; erreicht: number }>('POST', `${w(welt)}/zeigen`, z),
   // Bibliothek (P13): Standard-Gegenstand als Karte anlegen; gleicher Gegenstand beim selben Besitzer erhöht die Anzahl.
   // Spieler: immer für die eigene Figur. Spielleitung: `spieler` (ID) oder `besitzer` (Kartenname), ohne = freie Karte.
   bibEinstellung: (welt: string) => call<BibEinstellung>('GET', `${w(welt)}/bibliothek`),
