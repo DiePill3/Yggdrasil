@@ -278,7 +278,7 @@ export default function App() {
   // Taste E öffnet die angezeigte Karte zum Bearbeiten, N legt eine neue an, Esc hebt die Auswahl auf
   useEffect(() => {
     const taste = (e: KeyboardEvent) => {
-      const ziel = e.target as HTMLElement;
+      const ziel = e.target instanceof Element ? e.target : document.body;
       if (ziel.closest('input, textarea, select, [contenteditable]') || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === 'e' && aktiveCard) {
         e.preventDefault();
@@ -875,7 +875,7 @@ export default function App() {
   // F2 benennt um, Entf löscht – bezogen auf Auswahl oder geöffnetes Element in der Seitenleiste
   useEffect(() => {
     const taste = (e: KeyboardEvent) => {
-      const ziel = e.target as HTMLElement;
+      const ziel = e.target instanceof Element ? e.target : document.body;
       if (ziel.closest('input, textarea, select, [contenteditable]') || !ziel.closest('.seite')) return;
       const gewaehlt = [...auswahl].map(zielAusSchluessel);
       if (e.key === 'Delete' && gewaehlt.length) {

@@ -6,6 +6,7 @@ Lokales Worldbuilding-Werkzeug mit offenem Quellcode (Vorbild: vvd.world), Lizen
 - Node liegt unter `C:\Program Files\nodejs` – in Bash vorher `export PATH="/c/Program Files/nodejs:$PATH"`.
 - `npm run dev` – Server + Vite-Middleware auf http://127.0.0.1:5178 (Server-Änderungen brauchen Neustart, Frontend lädt heiß nach).
 - `npx tsc --noEmit -p .` – Typprüfung · `npm run build` – Typprüfung + Build nach `dist/`.
+- `npm run pruefen` – alle Prüfskripte (`pruefen:*`) mit Gesamtergebnis; einzelne: `npm run pruefen -- sicht links`.
 - `npm run import -- <datei.md> <Welt> [--ersetzen]` – Markdown-Import.
 - `npm run import:obsidian -- <vault-ordner> <Welt> [--ersetzen]` – Obsidian-Import.
 
@@ -25,7 +26,10 @@ Lokales Worldbuilding-Werkzeug mit offenem Quellcode (Vorbild: vvd.world), Lizen
 - `src/bloecke.ts` + `components/Bloecke.tsx`, `DokVorschau.tsx`, `BlockEinfuegen.tsx` – Blöcke im Kartentext
   (`{{dok:…}}`, `{{medien:…}}`, `:::notiz … :::`). Neues Werkzeug → auch eine Vorschau in `DokVorschau.tsx` ergänzen.
 - `src/mobil.ts`, `components/MobilLeiste.tsx`, `components/KartenTouch.ts`, `styles/mobil.css` – Mobilansicht (P19): Reiter am Spieltisch, Touch-Gesten der Gefechtskarte, Tippflächen.
+- `src/styles/gestaltung.css` – gemeinsame Gestaltungswerte (Farben hell/dunkel, `--auf-akzent`, Abstände, Schriftgrößen, Radien, Schatten) – neue Stile nutzen diese.
+- `components/Dialog.tsx` – `useDialog` für jeden Dialog (Esc, Fokusfang); `src/meldungen.ts` – `melden`/`fehlerMelden` statt stiller `.catch`.
 - `docs/BAUPLAN.md` – Funktionsliste mit Status und Reihenfolge der Ausbaustufen.
+- `docs/QUALITAET.md` – Fundliste des Qualitätsdurchgangs (P20).
 - `docs/STAND.md` – was fertig ist und wie es gebaut ist (Aufbau, Adressen, API, Zugang/Rollen, Datenablage).
 - `docs/AUFGABEN.md` – nur offene Aufgaben (L, M, N) mit Arbeitsregeln; Erledigtes wandert nach `docs/TECHNIK.md`.
 

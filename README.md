@@ -18,6 +18,7 @@ Dann im Browser <http://localhost:5178> öffnen. Der Server lauscht standardmä�
 |---|---|
 | `npm run dev` | Entwicklungsmodus: Server mit Vite-Middleware, das Frontend lädt bei Änderungen neu (Server-Änderungen brauchen einen Neustart) |
 | `npm run build` | Typprüfung und Build nach `dist/` |
+| `npm run pruefen` | Alle Prüfskripte nacheinander mit Gesamtergebnis (einzelne: `npm run pruefen -- sicht links`) |
 | `npm start` | Für den Alltag: liefert den fertigen Build aus `dist/` aus (vorher einmal `npm run build`) |
 | `npm run import -- <datei.md> <Welt> [--ersetzen]` | Markdown-Import, siehe unten |
 | `npm run import:obsidian -- <Vault-Ordner> <Welt> [--ersetzen]` | Obsidian-Import, siehe unten |
@@ -122,7 +123,7 @@ w4 bis w100, ein Feld für Ausdrücke wie `1w20+5`, `2W6+3`, `d8` oder `1w20+2 v
 für W20-Würfe. Im 5e-Charakterbogen würfelt ein Klick auf Attributsmodifikator, Rettungswurf, Fertigkeit, Initiative,
 Angriffsbonus oder Schaden mit dem passenden Modifikator (Umschalt = Vorteil, Strg = Nachteil). Alle Würfe landen in
 einem gemeinsamen Protokoll, das alle am Tisch sehen; die Spielleitung kann verdeckt würfeln und das Protokoll leeren.
-Das Protokoll lebt nur, solange der Server läuft.
+Das Protokoll liegt je Welt in `.wuerfe.json` und übersteht einen Neustart des Servers.
 
 **Musik.** Der 🎵-Knopf neben dem 🎲 öffnet die Musik. Die Spielleitung lädt eigene Tondateien hoch (MP3, OGG, WAV, M4A,
 bis 100 MB je Datei), stellt Wiedergabelisten zusammen und spielt sie für alle ab – mit Pause, Weiter, Zurück,
