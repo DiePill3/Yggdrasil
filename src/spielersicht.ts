@@ -188,9 +188,9 @@ export function mauerBekannt(m: GkMauer, kennt: Kennt): GkMauer[] {
 // ---------- Filter ----------
 
 /** Platzhalter für Ebenen ohne eigene Figur */
-export const EBENE_OBEN: GkStock = { id: 'weiter-oben', name: 'nach oben', hoehe: 10000 };
-export const EBENE_UNTEN: GkStock = { id: 'weiter-unten', name: 'nach unten', hoehe: -10000 };
-const EBENE_ANDERE: GkStock = { id: 'andere-ebene', name: 'Andere Ebene', hoehe: -10000 };
+export const EBENE_OBEN: GkStock = { id: 'weiter-oben', name: 'andere Ebene', hoehe: 10000 };
+export const EBENE_UNTEN: GkStock = { id: 'weiter-unten', name: 'andere Ebene', hoehe: -10000 };
+const EBENE_ANDERE: GkStock = { id: 'andere-ebene', name: 'andere Ebene', hoehe: -10000 };
 
 export interface FilterOptionen {
   /** Für wen: Spieler-ID; fehlt = Sicht der Gruppe (Vorschau, Wiki, Export) */

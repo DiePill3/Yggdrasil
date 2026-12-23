@@ -302,7 +302,7 @@ try {
   const liveEnde = live.text().then(() => true, () => false);
   const grossesDok = (n) => ({ dokument: { titel: 'Speicherprobe', id: 'speicherprobe', ordner: '', art: 'leinwand', daten: { n, fuellung: String(n % 10).repeat(4_000_000) } } });
   await json('PUT', `/welten/${W}/dokumente`, grossesDok(0), kEnde);
-  await json('POST', `/welten/${W}/wuerfe`, { name: 'x', ausdruck: '1w20', text: '1w20', summe: 7, wuerfel: [7] }, kEnde);
+  const gewuerfelt = await (await json('POST', `/welten/${W}/wuerfe`, { ausdruck: '1w20' }, kEnde)).json(); // würfelt der Server (P24)
   // Anfrage halb senden, Signal schicken, dann den Rest: muss noch vollständig gespeichert werden
   const koerper = JSON.stringify(grossesDok(1));
   const haelfte = Math.floor(koerper.length / 2);
@@ -327,7 +327,7 @@ try {
   const dokDatei = path.join(daten, W, 'speicherprobe.wb.json');
   ok(JSON.parse(await fs.readFile(dokDatei, 'utf8')).daten.n === 1, 'das zuletzt gesendete Dokument liegt vollständig auf der Platte');
   const wuerfe = await fs.readFile(path.join(daten, W, '.wuerfe.json'), 'utf8').then(JSON.parse, () => []);
-  ok(wuerfe.some((w) => w.summe === 7), 'verzögert gespeicherte Würfe gehen beim Beenden nicht verloren');
+  ok(!!gewuerfelt.id && wuerfe.some((w) => w.id === gewuerfelt.id && w.summe === gewuerfelt.summe), 'verzögert gespeicherte Würfe gehen beim Beenden nicht verloren');
 
   // Harter Abbruch (Stromausfall, kill -9) mitten in vielen Speicherungen: nie eine halbe Datei
   let heil = 0;

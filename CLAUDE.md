@@ -22,6 +22,7 @@ Lokales Worldbuilding-Werkzeug mit offenem Quellcode (Vorbild: vvd.world), Lizen
 - `src/baum.ts` – Datenmodell Beziehungsbaum, Vorlagen, Auto-Anordnen, `bezuegeFuerKarte`.
 - `src/vorlagen.ts`, `src/abschnitte.ts`, `src/links.ts` – Kartenvorlagen, `## `-Abschnitte, `[[Wikilinks]]`.
 - `src/sicht.ts` – Sicht der Spielfiguren auf der Gefechtskarte (Licht, Dunkelsicht, Wände); Prüffälle `npm run pruefen:sicht`.
+- `src/spielersicht.ts` + `server/kartensicht.mjs` – was Spieler von einer Gefechtskarte bekommen (P24, Positivliste). Neue Kartendaten dort eintragen, sonst erreichen sie Spieler nicht; Prüffälle `npm run pruefen:serverfilter`.
 - `src/sichtbarkeit.mjs` (+ `.d.mts`) – Sichtbarkeitsregeln (verborgen, GM-Abschnitte, „nur DM“, Schwärzen) für Browser und Server; nur hier ändern.
 - `src/wurfkarte.mjs` (+ `.d.mts`) – 5e-Regeln der Wurfkarten (Angriff, Krit, Rettungswurf, Schaden mit Resistenzen, Rechte) für Browser und Server; Prüffälle `npm run pruefen:wurfkarten`.
 - `src/bloecke.ts` + `components/Bloecke.tsx`, `DokVorschau.tsx`, `BlockEinfuegen.tsx` – Blöcke im Kartentext

@@ -122,14 +122,15 @@ Fackel 20/40 ft, Laterne 30/60 ft, Zauber „Licht“ 20/40 ft, an/aus) und unte
 sehen Spieler am Spieltisch nur, was ihre Figur sieht; Wände und geschlossene Türen versperren die Sicht (Doppelklick auf eine
 Tür öffnet/schließt sie), Unbekanntes ist schwarz, schon Erkundetes grau – dort erscheinen keine Figuren und Gegner. Spieler
 ziehen ihre eigene Figur selbst. „Ansicht wie“ zeigt der Spielleitung die Karte mit den Augen einer Figur.
-**Hinweis:** Verdeckt wird vorerst nur im Browser. Wer die Entwicklerwerkzeuge des Browsers öffnet, sieht die ganze Karte
-mit allen Figuren und Gegnern.
+Verdeckt wird auf dem Server: Spieler bekommen nur, was ihre Figuren sehen oder schon erkundet haben – auch in den
+Entwicklerwerkzeugen des Browsers steht nicht mehr. Ausnahme: Hintergrundbilder von Bildkarten und im Kartenmaler sind ganze Dateien.
+Was darauf verborgen bleiben soll, gehört nicht ins Bild.
 
 **Würfeln.** Der 🎲-Knopf unten rechts (am Spieltisch und auf der Arbeitsfläche) öffnet die Würfelleiste: Knöpfe für
 w4 bis w100, ein Feld für Ausdrücke wie `1w20+5`, `2W6+3`, `d8` oder `1w20+2 vorteil` und eine Wahl Nachteil/Normal/Vorteil
 für W20-Würfe. Im 5e-Charakterbogen würfelt ein Klick auf Attributsmodifikator, Rettungswurf, Fertigkeit, Initiative,
 Angriffsbonus oder Schaden mit dem passenden Modifikator (Umschalt = Vorteil, Strg = Nachteil). Alle Würfe landen in
-einem gemeinsamen Protokoll, das alle am Tisch sehen; die Spielleitung kann verdeckt würfeln und das Protokoll leeren.
+einem gemeinsamen Protokoll, das alle am Tisch sehen; die Würfel fallen auf dem Server, Ergebnisse lassen sich im Browser nicht fälschen; die Spielleitung kann verdeckt würfeln und das Protokoll leeren.
 Das Protokoll liegt je Welt in `.wuerfe.json` und übersteht einen Neustart des Servers.
 
 **Musik.** Der 🎵-Knopf neben dem 🎲 öffnet die Musik. Die Spielleitung lädt eigene Tondateien hoch (MP3, OGG, WAV, M4A,
