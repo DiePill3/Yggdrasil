@@ -2,9 +2,74 @@
 // hier liegt nur, was der Server dazu braucht: Zwischenspeicher je Kartenstand, die Welt je Spieler und das
 // Wachsen der erkundeten Felder.
 import crypto from 'node:crypto';
-import { loadWorld } from './store.mjs';
+import { performance } from 'node:perf_hooks';
+import { HttpError } from './basis.mjs';
+import { kontenAktiv } from './konten.mjs';
+import { jetzt } from './uhr.mjs';
+import { loadWorld, medienNamen, weltDerDokumente } from './store.mjs';
 import { sichtbareWelt } from '../src/sichtbarkeit.mjs';
 import { kartenStand, karteFuerSpieler, neuErkundet } from '../src/spielersicht.ts';
+
+// ---------- Aufwand (P28) ----------
+// Die Sicht rechnet im Hauptfaden: Eine übertrieben große Karte hielte sonst den Server für alle an.
+
+const liste = (x) => (Array.isArray(x) ? x : []);
+const wert = (x, sonst) => (Number.isFinite(x) ? x : sonst);
+/** Grenzen weit über dem, was sich noch flüssig zeichnen lässt */
+const MAX_STRECKEN = 20_000;
+const MAX_LAENGE = 20_000_000; // Bildpunkte aller Mauern zusammen
+const MAX_FELDPRUEFUNGEN = 1_000_000; // im schlechtesten Fall wenige Sekunden
+const MAX_STUECKE = 200_000;
+
+/** Lässt sich die Sicht dieser Karte in vertretbarer Zeit berechnen? */
+export function karteZuGross(daten) {
+  if (!istKarte(daten)) return false;
+  const begrenzt = (v) => Math.min(120, Math.max(2, wert(v, 120)));
+  const felder = begrenzt(daten.breite) * begrenzt(daten.hoehe);
+  let strecken = 0;
+  let laenge = 0;
+  for (const m of liste(daten.mauern)) {
+    const p = liste(m?.punkte);
+    strecken += p.length;
+    if (strecken > MAX_STRECKEN) return true;
+    for (let i = 0; i < p.length; i++) {
+      const b = p[(i + 1) % p.length];
+      laenge += Math.min(3e5, Math.abs(wert(p[i]?.x, 0) - wert(b?.x, 0)) + Math.abs(wert(p[i]?.y, 0) - wert(b?.y, 0)));
+    }
+  }
+  if (laenge > MAX_LAENGE) return true;
+  // Nur Figuren von Spielern haben einen Blick; gehört keine einem Spieler, zählen alle (gruppe() in spielersicht.ts)
+  const figuren = liste(daten.figuren);
+  let pruefungen = daten.sicht === true ? (figuren.filter((f) => f?.spieler).length || figuren.length) * felder : 0;
+  if (daten.sicht === true) for (const l of liste(daten.lichter)) pruefungen += Math.min(felder, 4 * (Math.max(wert(l?.hell, 20), wert(l?.daemmrig, 40)) / 5 + 1) ** 2) + felder / 50;
+  let stuecke = liste(daten.treppen).length + liste(daten.flaechen).length;
+  for (const s of liste(daten.stempel)) stuecke += Math.min(100, 1 + Math.max(0, wert(s?.skala, 1)) ** 2);
+  for (const d of liste(daten.daecher)) stuecke += liste(d?.felder).length;
+  return pruefungen > MAX_FELDPRUEFUNGEN || figuren.length > 5000 || stuecke > MAX_STUECKE || liste(daten.erkundet).length > MAX_STUECKE;
+}
+
+/** Rechenzeit je Welt: [Vorrat, Nachschub je Sekunde] in ms. Ein Spielabend braucht einen Bruchteil davon. */
+const RECHENZEIT = [30_000, 250];
+const konten = new Map();
+function rechenkonto(world) {
+  const k = konten.get(world) ?? { rest: RECHENZEIT[0], zeit: jetzt() };
+  k.rest = Math.min(RECHENZEIT[0], k.rest + ((jetzt() - k.zeit) / 1000) * RECHENZEIT[1]);
+  k.zeit = jetzt();
+  konten.delete(world);
+  konten.set(world, k);
+  if (konten.size > 2000) konten.delete(konten.keys().next().value);
+  return k;
+}
+const erschoepft = (dokumente) => kontenAktiv() && rechenkonto(weltDerDokumente(dokumente)).rest <= 0;
+function gerechnet(dokumente, fn) {
+  if (erschoepft(dokumente)) throw new HttpError(429, 'Die Gefechtskarte dieser Welt ist zu aufwendig. Bitte einen Moment warten.', { 'Retry-After': '10' });
+  const start = performance.now();
+  try {
+    return fn();
+  } finally {
+    if (kontenAktiv()) rechenkonto(weltDerDokumente(dokumente)).rest -= performance.now() - start;
+  }
+}
 
 // ---------- Kartenstände ----------
 
@@ -26,7 +91,8 @@ function eintrag(daten, dokumente) {
   const kennung = h.digest('base64');
   e = staende.get(kennung);
   if (e) staende.delete(kennung);
-  else e = { stand: kartenStand(daten, bogen), sichten: new Map() };
+  // Zu große Karten (vor P28 gespeichert) bekommen Spieler leer statt gar keine Welt
+  else e = { stand: kartenStand(karteZuGross(daten) ? {} : daten, bogen), sichten: new Map() };
   staende.set(kennung, e);
   if (staende.size > MAX_STAENDE) staende.delete(staende.keys().next().value);
   eintraege.set(daten, e);
@@ -39,23 +105,26 @@ const istKarte = (daten) => !!daten && typeof daten === 'object' && !Array.isArr
 export function karteFuer(dok, dokumente, spielerId = '') {
   const e = eintrag(istKarte(dok.daten) ? dok.daten : {}, dokumente);
   let s = e.sichten.get(spielerId);
-  if (!s) e.sichten.set(spielerId, (s = karteFuerSpieler(e.stand, spielerId ? { spielerId } : {})));
+  if (!s) e.sichten.set(spielerId, (s = gerechnet(dokumente, () => karteFuerSpieler(e.stand, spielerId ? { spielerId } : {}))));
   return s;
 }
 
 /** Erkundete Felder um alles ergänzen, was die Figuren gerade sehen; unverändert, wenn nichts dazukommt */
 export function mitErkundet(daten, dokumente) {
-  if (!istKarte(daten) || daten.sicht !== true) return daten;
-  return dazu(daten, neuErkundet(eintrag(daten, dokumente).stand));
+  // Ohne Rechenzeit wächst nur das Erkundete später nach; gespeichert wird trotzdem
+  if (!istKarte(daten) || daten.sicht !== true || erschoepft(dokumente)) return daten;
+  return gerechnet(dokumente, () => dazu(daten, neuErkundet(eintrag(daten, dokumente).stand)));
 }
 
 const dazu = (daten, neu) => (neu.length ? { ...daten, erkundet: [...(Array.isArray(daten.erkundet) ? daten.erkundet : []), ...neu] } : daten);
 
 /** Dasselbe für die Figur `id` an mehreren Stellen unterwegs; `mitLage(daten, stelle)` setzt sie dorthin (nicht gemerkt) */
 export function unterwegsErkundet(daten, dokumente, id, stellen, mitLage) {
-  if (!istKarte(daten) || daten.sicht !== true) return daten;
-  for (const s of stellen) daten = dazu(daten, neuErkundet(kartenStand(mitLage(daten, s), bogenAus(dokumente)), id));
-  return daten;
+  if (!istKarte(daten) || daten.sicht !== true || karteZuGross(daten) || erschoepft(dokumente)) return daten;
+  return gerechnet(dokumente, () => {
+    for (const s of stellen) daten = dazu(daten, neuErkundet(kartenStand(mitLage(daten, s), bogenAus(dokumente)), id));
+    return daten;
+  });
 }
 
 // ---------- Welt je Spieler ----------
@@ -72,7 +141,21 @@ export function weltFuerSpieler(welt, spielerId) {
 }
 
 const HALTBAR_MS = 3000;
-/** Welt → { bis, welt: Promise der ungefilterten Welt, je: Spieler-ID → { welt, json() } } */
+/**
+ * Bild- und Tondateien, die ein Spieler abrufen darf: genannt in etwas, das nur die Spielleitung schreibt. In seinen Bogen oder
+ * eine Fläche könnte er sonst selbst den Namen einer Datei setzen, die er nicht sehen soll (P28).
+ */
+function freieDateien({ cards, dokumente }) {
+  const namen = medienNamen(JSON.stringify(cards));
+  for (const d of dokumente) {
+    if (d.art === 'charakterbogen5e' || d.art === 'gruppenkasse') continue;
+    const { flaechen: _f, marken: _m, kampf: _k, ...daten } = istKarte(d.daten) ? d.daten : {};
+    medienNamen(JSON.stringify(d.art === 'gefechtskarte' ? daten : (d.daten ?? null)), namen);
+  }
+  return namen;
+}
+
+/** Welt → { bis, welt: Promise der ungefilterten Welt, je: Spieler-ID → { welt, bilder() } } */
 const zwischen = new Map();
 
 /** Nach jeder Änderung: ein noch laufendes Laden wird damit nicht mehr benutzt, weil sein Eintrag weg ist */
@@ -93,9 +176,9 @@ export async function gefilterteWelt(world, spielerId) {
   const roh = await g.welt;
   let s = g.je.get(spielerId);
   if (!s) {
-    let json;
+    let namen;
     const welt = weltFuerSpieler(roh, spielerId);
-    g.je.set(spielerId, (s = { welt, json: () => (json ??= JSON.stringify(welt)) }));
+    g.je.set(spielerId, (s = { welt, bilder: () => (namen ??= freieDateien(welt)) }));
   }
   return s;
 }

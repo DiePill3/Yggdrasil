@@ -5,10 +5,10 @@
 // ereignisse.mjs), nie an alle. Gegenstück im Browser: src/ton.ts, components/TonTeilen.tsx.
 import crypto from 'node:crypto';
 import { HttpError } from './store.mjs';
-import { anAlle, anTab, tabKunde, beiTrennung } from './ereignisse.mjs';
+import { anAlle, anTab, gleichePerson, tabKunde, beiTrennung } from './ereignisse.mjs';
 import { iceServer } from './internet.mjs';
 
-/** Welt → { id, tab, seit } der laufenden Freigabe */
+/** Welt → { id, tab, seit, wer } der laufenden Freigabe; `wer` = Anmeldung der teilenden Spielleitung */
 const freigaben = new Map();
 /** Welt → Uhr, die eine Freigabe beendet, wenn der teilende Tab weg bleibt */
 const nachlauf = new Map();
@@ -35,17 +35,18 @@ function beenden(world) {
 beiTrennung((world, kunde) => {
   const f = freigaben.get(world);
   if (!f || !kunde.tab) return;
-  if (kunde.tab === f.tab) {
+  const teilt = (k) => gleichePerson(k, f.wer);
+  if (kunde.tab === f.tab && teilt(kunde)) {
     clearTimeout(nachlauf.get(world));
     nachlauf.set(
       world,
       setTimeout(() => {
         nachlauf.delete(world);
-        if (freigaben.get(world) === f && !tabKunde(world, f.tab)) beenden(world);
+        if (freigaben.get(world) === f && !tabKunde(world, f.tab, teilt)) beenden(world);
       }, NACHLAUF_MS).unref(),
     );
   } else if (kunde.rolle === 'spieler' && !tabKunde(world, kunde.tab)) {
-    anTab(world, f.tab, { art: 'tonsignal', typ: 'weg', von: kunde.tab, id: f.id });
+    anTab(world, f.tab, { art: 'tonsignal', typ: 'weg', von: kunde.tab, id: f.id }, teilt);
   }
 });
 
@@ -70,17 +71,17 @@ export async function tonRoute(req, res, world, wer, { send, readBody }) {
   if (req.method === 'GET') return send(res, 200, { ...oeffentlich(f), hoeren: wer.rolle === 'spieler', hier: !!f && !!tab && f.tab === tab, ice: await iceServer() });
   if (req.method !== 'POST') throw new HttpError(405, 'Methode nicht erlaubt');
   const eingabe = await readBody(req);
-  const ich = tab ? tabKunde(world, tab) : undefined;
-  // Absender muss mit genau dieser Rolle (und als Spieler mit derselben Person) live verbunden sein
-  const echt = !!ich && ich.rolle === wer.rolle && (wer.rolle !== 'spieler' || ich.spielerId === wer.spieler?.id);
-  if (!echt) throw new HttpError(409, 'Keine Live-Verbindung – Seite neu laden');
+  // Absender muss mit diesem Tab selbst live verbunden sein
+  if (!tabKunde(world, tab, (k) => gleichePerson(k, wer))) throw new HttpError(409, 'Keine Live-Verbindung – Seite neu laden');
   const dm = wer.rolle === 'dm';
+  const teilt = (k) => gleichePerson(k, f.wer);
+  const spieler = (k) => k.rolle === 'spieler';
 
   switch (eingabe?.aktion) {
     case 'start': {
       if (!dm) throw new HttpError(403, 'Nur die Spielleitung teilt Ton');
       if (f) anAlle(world, { art: 'ton', aktiv: false }); // eine alte Freigabe (anderer Tab) endet
-      const neu = { id: crypto.randomBytes(6).toString('hex'), tab, seit: Date.now() };
+      const neu = { id: crypto.randomBytes(6).toString('hex'), tab, seit: Date.now(), wer };
       freigaben.set(world, neu);
       clearTimeout(nachlauf.get(world));
       nachlauf.delete(world);
@@ -95,20 +96,20 @@ export async function tonRoute(req, res, world, wer, { send, readBody }) {
       // Spieler möchte hören (beim Laden, nach Abbruch): die teilende Spielleitung schickt daraufhin ein Angebot
       if (dm) throw new HttpError(403, 'Nur Spieler hören zu');
       if (!f || eingabe.id !== f.id) throw new HttpError(409, 'Diese Freigabe ist beendet');
-      anTab(world, f.tab, { art: 'tonsignal', typ: 'bereit', von: tab, name: wer.spieler?.name ?? 'Spieler', id: f.id });
+      anTab(world, f.tab, { art: 'tonsignal', typ: 'bereit', von: tab, name: wer.spieler?.name ?? 'Spieler', id: f.id }, teilt);
       return send(res, 200, { ok: true });
     case 'signal': {
       if (!f || eingabe.id !== f.id) throw new HttpError(409, 'Diese Freigabe ist beendet');
       const an = typeof eingabe.an === 'string' ? eingabe.an : '';
       const daten = signalDaten(eingabe.daten);
       if (dm) {
-        if (tab !== f.tab) throw new HttpError(403, 'Nur der teilende Tab verbindet');
+        if (tab !== f.tab || !teilt(wer)) throw new HttpError(403, 'Nur der teilende Tab verbindet');
         if (daten.typ !== 'angebot') throw new HttpError(400, 'Ungültige Nachricht');
-        if (tabKunde(world, an)?.rolle !== 'spieler') throw new HttpError(404, 'Dieser Spieler ist nicht verbunden');
+        if (!tabKunde(world, an, spieler)) throw new HttpError(404, 'Dieser Spieler ist nicht verbunden');
       } else {
         if (an !== f.tab || daten.typ !== 'antwort') throw new HttpError(403, 'Nur an die Spielleitung');
       }
-      anTab(world, an, { art: 'tonsignal', ...daten, von: tab, id: f.id });
+      anTab(world, an, { art: 'tonsignal', ...daten, von: tab, id: f.id }, dm ? spieler : teilt);
       return send(res, 200, { ok: true });
     }
     default:

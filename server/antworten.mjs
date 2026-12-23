@@ -1,8 +1,10 @@
-// Gemeinsame Helfer der Routen: JSON senden, Anfragekörper lesen, Mediendateien ausliefern.
+// Gemeinsame Helfer der Routen: JSON senden, Mediendateien ausliefern. Anfragekörper liest rumpf.mjs.
 import { createReadStream } from 'node:fs';
 import { HttpError } from './basis.mjs';
 import { schreibFehler } from './dateien.mjs';
 import { protokollFehler } from './protokoll.mjs';
+
+export { readBody, RUMPF } from './rumpf.mjs';
 
 /** So lange nimmt der Server den Rest eines abgelehnten Uploads noch an */
 const REST_MS = 20_000;
@@ -14,8 +16,8 @@ export function send(res, status, data) {
 }
 
 /**
- * Fehler als JSON { fehler } samt zusätzlichen Kopfzeilen (Retry-After, P27). Fehler des Dateisystems enthalten Pfade des
- * Servers: Die Einzelheiten stehen dann nur im Protokoll.
+ * Fehler als JSON { fehler } samt zusätzlichen Kopfzeilen (Retry-After, P27). Nur ein `HttpError` ist für
+ * Besucher geschrieben. Alles andere nennt Pfade oder Innereien des Servers: Die Einzelheiten stehen dann nur im Protokoll.
  */
 export function fehlerSenden(req, res, err) {
   if (err instanceof URIError) err = new HttpError(400, 'Ungültige Adresse'); // kaputte %-Kodierung
@@ -24,7 +26,7 @@ export function fehlerSenden(req, res, err) {
   if (status === 500 && !abgebrochen) protokollFehler(`Fehler bei ${req.method} ${String(req.url).split('?')[0].slice(0, 300)}`, err);
   if (res.headersSent) return void res.destroy();
   for (const [k, v] of Object.entries(err.kopf ?? {})) res.setHeader(k, v);
-  const text = err.syscall ? schreibFehler(err) || 'Interner Fehler – Einzelheiten stehen im Protokoll des Servers.' : err.message;
+  const text = err instanceof HttpError ? err.message : (err.syscall && schreibFehler(err)) || 'Interner Fehler – Einzelheiten stehen im Protokoll des Servers.';
   if (req.complete || req.destroyed) return send(res, status, { fehler: text || 'Unbekannter Fehler' });
   // Upload abgelehnt, während der Browser noch sendet (P27): Antwort sofort, Verbindung erst danach zu. Sonst käme beim
   // Besucher statt der Meldung nur „Verbindung getrennt“ an.
@@ -36,25 +38,6 @@ export function fehlerSenden(req, res, err) {
   req.once('end', () => res.end());
   req.once('error', () => res.destroy());
   req.resume();
-}
-
-/** JSON-Körper lesen; `max` begrenzt die Größe (Standard 30 MB für Bilder als data-URL, Anmeldung nur 16 kB) */
-export async function readBody(req, max = 30 * 1024 * 1024) {
-  if (Number(req.headers['content-length'] || 0) > max) throw new HttpError(413, 'Anfrage zu groß');
-  const chunks = [];
-  let size = 0;
-  for await (const c of req) {
-    size += c.length;
-    if (size > max) throw new HttpError(413, 'Anfrage zu groß');
-    chunks.push(c);
-  }
-  const raw = Buffer.concat(chunks).toString('utf8');
-  if (!raw) return {};
-  try {
-    return JSON.parse(raw);
-  } catch {
-    throw new HttpError(400, 'Ungültiges JSON');
-  }
 }
 
 /** Liefert eine Datei aus .bilder aus; Range-Anfragen (Spulen in Video/Ton) bekommen 206 mit dem Ausschnitt. */

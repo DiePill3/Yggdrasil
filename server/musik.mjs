@@ -9,6 +9,7 @@ import { schreibeDatei } from './dateien.mjs';
 import { stromSpeichern } from './verbrauch.mjs';
 import { HttpError, worldDir, exists, cleanRel, slugify, zeitStempel } from './store.mjs';
 import { musikMelden } from './ereignisse.mjs';
+import { RUMPF } from './rumpf.mjs';
 
 const ORDNER = '.audio';
 const DATEI = '.musik.json';
@@ -281,7 +282,7 @@ export async function musikRoute(req, res, world, { sub, datei, url }, { send, s
     if (req.method === 'GET') return send(res, 200, fuerDm(await lesen(world)));
     if (req.method === 'PUT') {
       // Listen speichern (Reihenfolge, Namen, Titel); die Wiedergabe ändert sich dabei nur über nachziehen
-      const { listen } = await readBody(req);
+      const { listen } = await readBody(req, RUMPF.text);
       const m = await nacheinander(world, async () => {
         const alt = await lesen(world);
         const m = bereinigen({ listen, wiedergabe: alt.wiedergabe, namen: alt.namen });

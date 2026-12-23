@@ -130,7 +130,7 @@ export async function einrichtenRoute({ req, res }) {
   if (kontenAktiv()) throw new HttpError(409, 'Benutzerkonten sind schon eingeschaltet.');
   const e = await readBody(req, KLEIN);
   if (schutzAktiv()) {
-    const r = await mitBremse(req, async () => ({ raten: !passwortPruefen(e.alt) }), { ziel: 'dm', geraet: sitzungsZaehler(req) });
+    const r = await mitBremse(req, async () => ({ raten: !(await passwortPruefen(e.alt)) }), { ziel: 'dm', geraet: sitzungsZaehler(req) });
     if (r.raten) throw new HttpError(403, 'Das bisherige Passwort stimmt nicht.');
   }
   if (typeof e.passwort !== 'string') throw new HttpError(400, 'Das neue Passwort fehlt.');

@@ -21,6 +21,7 @@ import { wuerfeSichern } from './wuerfe.mjs';
 import { alleTrennen } from './ereignisse.mjs';
 import { fehlerSenden } from './antworten.mjs';
 import { handleApi } from './routen.mjs';
+import { kopfzeilen } from './kopfzeilen.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DEV = process.argv.includes('--dev');
@@ -41,7 +42,7 @@ const MIME = {
 async function serveStatic(req, res, url) {
   const dist = path.join(ROOT, 'dist');
   let file = path.resolve(dist, '.' + decodeURIComponent(url.pathname));
-  if (!file.startsWith(dist)) file = path.join(dist, 'index.html');
+  if (!file.startsWith(dist + path.sep)) file = path.join(dist, 'index.html');
   try {
     const stat = await fs.stat(file);
     if (stat.isDirectory()) file = path.join(file, 'index.html');
@@ -50,7 +51,9 @@ async function serveStatic(req, res, url) {
   }
   try {
     const data = await fs.readFile(file);
-    res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' });
+    // Dateien in assets/ tragen eine Prüfsumme im Namen; die Seite selbst fragt immer nach, sonst liefe nach einem Update die alte
+    const fest = file.startsWith(path.join(dist, 'assets') + path.sep);
+    res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream', 'Cache-Control': fest ? 'public, max-age=31536000, immutable' : 'no-cache' });
     res.end(data);
   } catch {
     res.writeHead(503, { 'Content-Type': 'text/plain; charset=utf-8' });
@@ -81,10 +84,7 @@ internetEinrichten({ port: PORT, host: HOST, dev: DEV });
 let vite = null;
 
 async function anfrage(req, res) {
-  // Grundschutz für den Betrieb im Netz/Internet (P18): kein Einbetten in fremde Seiten, kein MIME-Raten
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
-  res.setHeader('Referrer-Policy', 'same-origin');
+  kopfzeilen(req, res, { api: /^\/+api\//i.test(req.url), dev: DEV });
   try {
     const url = URL.parse(req.url, 'http://localhost');
     if (!url) throw new HttpError(400, 'Ungültige Adresse'); // z. B. „//“
@@ -108,6 +108,9 @@ beendenEinrichten(server, anfrage);
 // sonst schließt der Server eine Verbindung, die der Proxy gerade wiederverwenden will (gelegentliche 502)
 server.requestTimeout = 60 * 60_000;
 server.keepAliveTimeout = 95_000;
+// Kopfzeilen müssen schnell kommen, und mehr Verbindungen als eine volle Runde samt Vorrat hält niemand offen (P28)
+server.headersTimeout = 20_000;
+server.maxConnections = 5000;
 beimBeenden(alleTrennen, 'anfang');
 beimBeenden(sicherungBeenden, 'anfang');
 beimBeenden(wuerfeSichern);

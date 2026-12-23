@@ -42,7 +42,11 @@ async function sichtbarLaden(world, w) {
   w.tisch = t.gezeigt && w.sichtbar.has('d:' + t.gezeigt) ? t.gezeigt : null;
 }
 
+/** So viel darf sich für einen Browser aufstauen, der nicht mehr liest; danach ist er getrennt und verbindet sich neu */
+const RUECKSTAU_MAX = 2 * 1024 * 1024;
+
 function schreiben(k, daten) {
+  if (k.res.writableLength > RUECKSTAU_MAX) return void k.res.destroy();
   try {
     k.res.write(`data: ${JSON.stringify(daten)}\n\n`);
   } catch {
@@ -174,18 +178,22 @@ export function zeigenSenden(req, world, daten, { nurSpieler = false } = {}) {
 
 // ---------- Gezielt (Ton teilen, P14) ----------
 
-/** Live-Verbindung eines Tabs (Kennung aus ?tab= beim Verbinden) oder undefined */
-export function tabKunde(world, tab) {
+/** Gleiche Person hinter zwei Verbindungen oder Anmeldungen? Die Kennung eines Tabs kennt jeder in der Welt, sie beweist nichts (P28). */
+const personVon = (x) => `${x.rolle}:${x.spielerId ?? x.spieler?.id ?? ''}:${x.kontoId ?? x.konto?.id ?? ''}`;
+export const gleichePerson = (a, b) => personVon(a) === personVon(b);
+
+/** Live-Verbindung eines Tabs (Kennung aus ?tab= beim Verbinden), für die `passt` gilt, oder undefined */
+export function tabKunde(world, tab, passt = () => true) {
   const w = welten.get(world);
   if (!w || !tab) return undefined;
-  for (const k of w.kunden) if (k.tab === tab) return k;
+  for (const k of w.kunden) if (k.tab === tab && passt(k)) return k;
   return undefined;
 }
 
-/** Nachricht nur an einen Tab (Signalisierung), ohne Beobachter */
-export function anTab(world, tab, daten) {
+/** Nachricht nur an einen Tab dieser Person (Signalisierung), ohne Beobachter */
+export function anTab(world, tab, daten, passt) {
   const w = welten.get(world);
-  if (w && tab) for (const k of w.kunden) if (k.tab === tab) schreiben(k, daten);
+  if (w && tab) for (const k of w.kunden) if (k.tab === tab && passt(k)) schreiben(k, daten);
 }
 
 /** Gleiche schlanke Nachricht an alle Tabs der Welt, ohne Beobachter (ändert keine Inhalte) */
@@ -244,6 +252,7 @@ export async function ereignisseRoute(req, res, world, wer, pruefen) {
   // Kennung des Tabs (src/live.ts hängt ?tab= an), damit gezielte Nachrichten (P14) genau diesen Tab erreichen
   const tab = new URL(req.url, 'http://x').searchParams.get('tab') ?? '';
   const kunde = { res, rolle: wer.rolle, spielerId: wer.spieler?.id, kontoId: wer.konto?.id, pruefen, tab: /^[\w-]{1,40}$/.test(tab) ? tab : '' };
+  if (kunde.tab && tabKunde(world, kunde.tab, (k) => !gleichePerson(k, kunde))) kunde.tab = ''; // gehört schon jemand anderem
   if (kunde.rolle === 'spieler' && !mitSpielern(w)) await sichtbarLaden(world, w);
   req.socket.setTimeout(0);
   req.socket.setNoDelay(true);

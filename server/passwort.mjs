@@ -16,7 +16,7 @@ const WARTEND_MAX = 40;
 let laufend = 0;
 const warteschlange = [];
 /** `vorrang` (P27): bekannte Geräte warten nicht hinter einer Flut fremder Versuche */
-async function mitPlatz(fn, vorrang = false) {
+export async function mitPlatz(fn, vorrang = false) {
   if (laufend >= GLEICHZEITIG) {
     if (warteschlange.length >= (vorrang ? 2 : 1) * WARTEND_MAX) throw new HttpError(503, 'Gerade sind zu viele Anmeldungen unterwegs. Bitte gleich noch einmal versuchen.', { 'Retry-After': '5' });
     await new Promise((weiter) => (vorrang ? warteschlange.unshift(weiter) : warteschlange.push(weiter))); // der Platz wird direkt weitergereicht

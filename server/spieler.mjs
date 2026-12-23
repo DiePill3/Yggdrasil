@@ -4,7 +4,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { schreibeDatei } from './dateien.mjs';
-import { HttpError, worldDir, exists, loadWorld, listTypes, mediumInfo, tischLesen, saveDokument } from './store.mjs';
+import { HttpError, worldDir, exists, loadWorld, listTypes, mediumInfo, tischLesen, saveDokument, weltDa } from './store.mjs';
 import { wuerfeRoute, wurfEintragen } from './wuerfe.mjs';
 import { zufallRoute } from './zufall.mjs';
 import { wurfkartenRoute } from './wurfkarten.mjs';
@@ -32,7 +32,7 @@ export async function spielerListe(world) {
 }
 
 async function schreiben(world, liste) {
-  await schreibeDatei(path.join(worldDir(world), DATEI), JSON.stringify(liste, null, 2) + '\n');
+  await schreibeDatei(path.join(worldDir(world), DATEI), JSON.stringify(liste, null, 2) + '\n', { modus: 0o600 }); // enthält die Einladungsschlüssel
 }
 
 const ketten = new Map(); // Welt → letzter Schreibvorgang
@@ -120,14 +120,8 @@ const gleich = (a, b) => {
  * Abgelaufen heißt nur: mit dem Link meldet sich niemand mehr neu an – wer schon angemeldet ist, bleibt es (Sperren meldet ab).
  */
 export async function spielerZumSchluessel(world, schluessel) {
-  if (typeof schluessel !== 'string' || !schluessel || typeof world !== 'string') return { grund: 'ungueltig' };
-  let liste;
-  try {
-    liste = await spielerListe(world);
-  } catch {
-    return { grund: 'ungueltig' }; // ungültiger Weltname
-  }
-  const s = liste.find((x) => gleich(x.schluessel, schluessel));
+  if (typeof schluessel !== 'string' || !schluessel || !(await weltDa(world))) return { grund: 'ungueltig' };
+  const s = (await spielerListe(world)).find((x) => gleich(x.schluessel, schluessel));
   if (!s) return { grund: 'ungueltig' };
   if (s.gesperrt) return { grund: 'gesperrt' };
   if (typeof s.linkBis === 'number' && s.linkBis < Date.now()) return { grund: 'abgelaufen' };
@@ -199,7 +193,7 @@ export async function spielerAnfrage(req, res, { world, sub, datei }, sitzung, {
   if (sub === 'zufall') return zufallRoute(req, res, world, sitzung, (await gefilterteWelt(world, ich)).welt, { send, readBody });
   if (sub === 'wurfkarten') return wurfkartenRoute(req, res, world, sitzung, { send, readBody }, datei); // Wurfkarten (P6)
   if (req.method === 'PUT' && sub === 'dokumente') {
-    const { dokument } = await readBody(req);
+    const { dokument } = await readBody(req, 2 * 1024 * 1024);
     const bogen = await bogenSpeichern(world, sitzung.spieler, dokument);
     await aenderungMelden(req, world, { art: 'dokument', alt: bogen.id, neu: bogen.id, verborgen: bogen.verborgen === true, typ: bogen.art });
     return send(res, 200, bogen);
@@ -257,9 +251,7 @@ export async function spielerAnfrage(req, res, { world, sub, datei }, sitzung, {
   }
   if (sub === 'musik' || sub === 'audio') return spielerMusik(req, res, world, { sub, datei }, { send, sendeMedium }); // Musik (P9): nur hören
   if (lesen && sub === 'bilder' && datei) {
-    // Ganzer Dateiname, nicht nur ein Teil davon („karte.png“ steckt auch in „1702-karte.png“)
-    const genau = new RegExp(`(^|[^\\w.-])${datei.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^\\w.-])`);
-    if (!genau.test((await gefilterteWelt(world, ich)).json())) throw new HttpError(404, 'Datei nicht gefunden');
+    if (!(await gefilterteWelt(world, ich)).bilder().has(datei)) throw new HttpError(404, 'Datei nicht gefunden');
     return sendeMedium(req, res, await mediumInfo(world, datei));
   }
   throw new HttpError(403, 'Nur die Spielleitung darf das');

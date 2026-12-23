@@ -2,8 +2,7 @@
 // Homebrew-Kopie als Karte und – aus dem 5e-Bogen heraus – Zauber in den Bogen übernehmen.
 // Läuft im Rahmen von BibliothekDialog.tsx (Portal, Kopf mit Reitern, Quellenangabe).
 import { useEffect, useMemo, useState } from 'react';
-import { marked } from 'marked';
-import DOMPurify from 'dompurify';
+import { sicheresHtml } from '../sicheresHtml';
 import { api } from '../api';
 import { wertblock } from '../dnd5e';
 import type { BibMonster, BibZauber, Groesse, KreaturTyp, Schule, ZauberKlasse } from '../bibliothek';
@@ -11,7 +10,6 @@ import { GROESSEN, KREATURTYPEN, SCHULEN, ZAUBER_KLASSEN, bibTrifft, ladeMonster
 import { ORDNER_BESTIARIUM, ORDNER_ZAUBER, hgWert, monsterKarte, wertblockAusMonster, zauberKarte, zauberKurz, zauberWerte } from '../bibliothek/bestiarium';
 import { WertblockAnsicht } from './Wertblock5e';
 
-const html = (md: string) => DOMPurify.sanitize(marked.parse(md, { async: false }) as string);
 const fehlerText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 /** HG-Stufen für die Filter */
@@ -280,7 +278,7 @@ export function ZauberBereich(p: {
                     ))}
                 </tbody>
               </table>
-              <div className="bib-text" dangerouslySetInnerHTML={{ __html: html(z.text) }} />
+              <div className="bib-text" dangerouslySetInnerHTML={{ __html: sicheresHtml(z.text) }} />
             </>
           )}
         </div>

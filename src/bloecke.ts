@@ -27,9 +27,10 @@ export type Teil =
   | { art: 'hinweis'; stil: HinweisStil; titel: string; text: string }
   | { art: 'spoiler'; titel: string; text: string };
 
-const DOK = /^\s*\{\{dok:([^}|]+?)\s*\}\}\s*$/;
-const MEDIEN = /^\s*\{\{medien:([^}|]+?)\s*(?:\|([^}]*))?\}\}\s*$/;
-const HINWEIS_AUF = /^\s*:::(notiz|tipp|warnung|zitat|spoiler)\b[ \t]*(.*?)\s*$/;
+// Ohne „+?)\s*“: Bei vielen Leerzeichen dauerte das quadratisch lange (P28); getrimmt wird danach
+const DOK = /^\s*\{\{dok:([^}|]+)\}\}\s*$/;
+const MEDIEN = /^\s*\{\{medien:([^}|]+)(?:\|([^}]*))?\}\}\s*$/;
+const HINWEIS_AUF = /^\s*:::(notiz|tipp|warnung|zitat|spoiler)\b(.*)$/;
 const HINWEIS_ZU = /^\s*:::\s*$/;
 const ZAUN = /^\s*(```|~~~)/;
 
@@ -71,7 +72,7 @@ export function zerlegeBloecke(md: string): Teil[] {
       out.push({ art: 'medien', quelle: m[1].trim(), text: (m[2] ?? '').trim() });
     } else if (!imCode && (m = zeile.match(HINWEIS_AUF))) {
       textAbschliessen();
-      hinweis = { stil: m[1] as HinweisStil | 'spoiler', titel: m[2], zeilen: [] };
+      hinweis = { stil: m[1] as HinweisStil | 'spoiler', titel: m[2].trim(), zeilen: [] };
     } else text.push(zeile);
   }
   // nicht geschlossener Hinweis: bis zum Ende
@@ -96,7 +97,7 @@ export function eingebetteteDoks(md: string): string[] {
 
 /** Ersetzt Dokument-IDs in allen {{dok:…}}-Blöcken (nach Umbenennen oder Verschieben). */
 export function dokIdsErsetzen(md: string, f: (id: string) => string): string {
-  return md.replace(/\{\{dok:([^}|]+?)\s*\}\}/g, (ganz, id: string) => {
+  return md.replace(/\{\{dok:([^}|]+)\}\}/g, (ganz, id: string) => {
     const neu = f(id.trim());
     return neu === id.trim() ? ganz : dokBlock(neu);
   });

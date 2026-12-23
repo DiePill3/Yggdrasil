@@ -16,7 +16,7 @@ import { jetzt } from './uhr.mjs';
 import { gemerkt, merken, merkliste, sperreFuer, sperrenFuer } from './merkliste.mjs';
 import { SPERRGRUND_MAX, STELLUNGNAHMEN_MAX, STELLUNGNAHME_MAX } from '../src/rechtliches.mjs';
 import { wuerfeSichern } from './wuerfe.mjs';
-import { DATA_DIR, HttpError, createWorld, exists, listWorlds, slugify, worldDir } from './store.mjs';
+import { DATA_DIR, HttpError, createWorld, exists, listWorlds, slugify, weltDa, worldDir } from './store.mjs';
 import {
   KONTEN_DATEI,
   alleKonten,
@@ -93,14 +93,10 @@ async function sperrePruefen(world, a) {
 }
 async function rechtFinden(wer, world) {
   const unbekannt = () => new HttpError(404, 'Welt nicht gefunden');
-  let ordner;
-  try {
-    ordner = worldDir(world);
-  } catch {
-    throw unbekannt(); // ungültiger Name
-  }
-  if (wer?.rolle === 'spieler' && wer.welt === world && (await exists(ordner))) return wer;
-  if (wer?.rolle === 'dm' && !kontenAktiv() && (await exists(ordner))) return { rolle: 'dm', recht: 'alle' };
+  // Nur die genaue Schreibweise des Ordners: Sperren, Warteschlangen und Live-Verbindungen hängen am Namen (P28)
+  if (!(await weltDa(world))) throw unbekannt();
+  if (wer?.rolle === 'spieler' && wer.welt === world) return wer;
+  if (wer?.rolle === 'dm' && !kontenAktiv()) return { rolle: 'dm', recht: 'alle' };
   if (wer?.rolle === 'konto') {
     const recht = rechtAn(await weltAngaben(world), wer.konto.id);
     if (recht) return { rolle: 'dm', recht, konto: wer.konto };
@@ -248,7 +244,7 @@ export function mitleitungAnnehmen(konto, world, schluessel, annehmen) {
   nurMitKonten();
   return geordnet(async () => {
     const weg = () => new HttpError(404, 'Diese Einladung gilt nicht mehr. Bitte um eine neue.');
-    if (typeof world !== 'string' || typeof schluessel !== 'string' || !(await exists(await ordnerOderNichts(world)))) throw weg();
+    if (typeof schluessel !== 'string' || !(await weltDa(world))) throw weg();
     const a = await weltAngaben(world);
     const e = a.einladungen.find((x) => x.hash === schluesselHash(schluessel));
     if (!e || !a.besitzer) throw weg();
@@ -260,13 +256,6 @@ export function mitleitungAnnehmen(konto, world, schluessel, annehmen) {
     await angabenSchreiben(world, a);
     return antwort;
   });
-}
-async function ordnerOderNichts(world) {
-  try {
-    return worldDir(world);
-  } catch {
-    return path.join(DATA_DIR, '.gibt-es-nicht');
-  }
 }
 
 // ---------- Welt löschen und zurückholen (P27) ----------
@@ -734,7 +723,7 @@ export function loeschlisteAnwenden() {
       }
     }
     for (const id of await listWorlds()) {
-      const e = l.welten[id];
+      const e = Object.hasOwn(l.welten, id) ? l.welten[id] : null; // eine übernommene Welt kann auch „constructor“ heißen
       const a = await weltAngaben(id);
       if (e && !e.weg) {
         const von = worldDir(id);

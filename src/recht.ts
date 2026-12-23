@@ -1,8 +1,7 @@
 // Rechtstexte, Meldungen und Weltsperren im Browser (P29): Adressen der offenen Seiten und Aufrufe des Servers.
 // Alles davon gibt es nur mit Benutzerkonten.
 import { useEffect, useState } from 'react';
-import DOMPurify from 'dompurify';
-import { marked } from 'marked';
+import { sicheresHtml } from './sicheresHtml';
 import { WELT_GESPERRT, call } from './api';
 import { SEITEN } from './rechtliches.mjs';
 import type { MeldeEntscheidung, MeldeGrund, MeldeStatus, Seite } from './rechtliches.mjs';
@@ -15,7 +14,7 @@ export function seiteAusAdresse(hash = location.hash): OffeneSeite | null {
 }
 export const seiteHref = (s: OffeneSeite) => `#/${s}`;
 
-export const markdownHtml = (md: string) => DOMPurify.sanitize(marked.parse(md, { async: false }) as string);
+export const markdownHtml = sicheresHtml;
 
 export type SeiteText = { seite: Seite; name: string; text: string | null; stand?: number; fassung?: number };
 export type Fassungen = { regeln: number | null; datenschutz: number | null };

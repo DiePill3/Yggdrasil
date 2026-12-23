@@ -18,10 +18,10 @@ export function zerlege(md) {
   const out = [];
   let cur = { titel: '', text: '' };
   for (const zeile of String(md || '').split(/\r?\n/)) {
-    const h = zeile.match(/^##\s+(.+?)\s*$/);
-    if (h) {
+    // Ohne „(.+?)\s*$“: Das bräuchte bei vielen Leerzeichen quadratisch lange (P28)
+    if (/^##\s+\S/.test(zeile)) {
       if (cur.titel || cur.text.trim()) out.push(cur);
-      cur = { titel: h[1], text: '' };
+      cur = { titel: zeile.slice(2).trim(), text: '' };
     } else cur.text += zeile + '\n';
   }
   if (cur.titel || cur.text.trim()) out.push(cur);

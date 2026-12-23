@@ -11,6 +11,7 @@ import { buchhalterSetzen, ersetzen, zwischenDatei } from './dateien.mjs';
 import { alleKonten, grenzenVon, kontenAktiv, kontoMitId, reserveBytes } from './konten.mjs';
 import { DATA_DIR, HttpError } from './basis.mjs';
 import { worldDir } from './store.mjs';
+import { nochErlaubt, stuecke } from './rumpf.mjs';
 import { jetzt } from './uhr.mjs';
 
 const MB = 1024 * 1024;
@@ -303,8 +304,8 @@ export async function stromSpeichern(world, ordner, datei, strom, { max, jedesSt
   try {
     await fs.mkdir(ordner, { recursive: true });
     fh = await fs.open(tmp, 'wx');
-    // Strom beim Ablehnen nicht zerstören: Sonst ist die Verbindung weg, bevor der Grund beim Browser ankommt
-    for await (const c of strom.iterator ? strom.iterator({ destroyOnReturn: false }) : strom) {
+    const seit = Date.now();
+    for await (const c of stuecke(strom)) {
       groesse += c.length;
       if (groesse > hoechstens) throw zuGross();
       await platz?.mindestens(groesse <= laenge ? 0 : belegung(Math.ceil(groesse / SCHRITT) * SCHRITT));
@@ -313,6 +314,7 @@ export async function stromSpeichern(world, ordner, datei, strom, { max, jedesSt
     }
     if (!groesse) throw new HttpError(400, 'Leere Datei');
     amEnde?.(groesse);
+    await nochErlaubt(strom, seit);
     await fh.close();
     fh = null;
     await ersetzen(tmp, ziel);

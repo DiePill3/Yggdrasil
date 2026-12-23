@@ -13,7 +13,7 @@ import { jsonDatei } from './ablage.mjs';
 import { send, readBody, sendeMedium } from './antworten.mjs';
 import { weltAngaben, weltZugriff } from './besitz.mjs';
 import { kontenAktiv, kontoMitId, textMehrzeilig, textSauber } from './konten.mjs';
-import { HttpError, exists, loadWorld, mediumInfo, worldDir } from './store.mjs';
+import { HttpError, loadWorld, medienNamen, mediumInfo, weltDa } from './store.mjs';
 import { jetzt } from './uhr.mjs';
 import { vorgang } from './vorgaenge.mjs';
 import { adresseBremsen, sitzung } from './zugang.mjs';
@@ -116,19 +116,12 @@ async function liste() {
     const id = m.ort.welt;
     if (id && !welten.has(id)) {
       // Nur Name und Besitzer, wie sie Admins auch in der Weltliste sehen
-      const a = (await exists(await ordner(id))) ? await weltAngaben(id) : null;
+      const a = (await weltDa(id)) ? await weltAngaben(id) : null;
       welten.set(id, a ? { name: a.name, besitzer: kontoMitId(a.besitzer)?.anzeige ?? null } : null);
     }
     aus.push({ ...m, von: { rolle: m.von.rolle, ...(m.von.konto ? { name: kontoMitId(m.von.konto)?.anzeige ?? null } : {}) }, welt: welten.get(id) ?? null, ...(m.kontakt ? { kontaktBis: kontaktBis(m) } : {}), eingesehen: m.eingesehen.map((x) => ({ am: x.am, wer: kontoMitId(x.wer)?.anzeige ?? 'gelöschtes Konto' })) });
   }
   return { meldungen: aus };
-}
-async function ordner(welt) {
-  try {
-    return worldDir(welt);
-  } catch {
-    return '\0'; // ungültiger Name: gibt es nicht
-  }
 }
 
 const finden = (j, nummer) => {
@@ -139,24 +132,12 @@ const finden = (j, nummer) => {
 
 /** Der eine gemeldete Eintrag → { art, id, titel, … } oder null, wenn es ihn nicht (mehr) gibt */
 async function eintragLaden({ welt, art, id }) {
-  if (!welt || !id || !(await exists(await ordner(welt)))) return null;
+  if (!id || !(await weltDa(welt))) return null;
   const { cards, dokumente } = await loadWorld(welt);
   const karte = art !== 'dokument' && cards.find((c) => c.id === id);
   if (karte) return { art: 'karte', eintrag: karte };
   const dok = art !== 'karte' && dokumente.find((d) => d.id === id);
   return dok ? { art: 'dokument', eintrag: dok } : null;
-}
-
-const DATEINAME = /[\p{L}\p{N}_.%-]+\.(?:png|jpe?g|webp|gif|mp4|webm|ogv|mov|mp3|og[ga]|wav|m4a|flac)/giu;
-function medienNamen(eintrag) {
-  const aus = new Set();
-  for (const [n] of JSON.stringify(eintrag).matchAll(DATEINAME))
-    try {
-      aus.add(decodeURIComponent(n));
-    } catch {
-      aus.add(n);
-    }
-  return aus;
 }
 
 /** Alle lesbaren Texte eines Werkzeug-Dokuments mit ihrer Stelle */
@@ -185,7 +166,7 @@ async function einsehen(nummer, wer) {
   await ablage.aendern((j) => void finden(j, nummer).eingesehen.push({ am: jetzt(), wer: wer.konto.id }));
   await vorgang('meldung-eingesehen', { wer: wer.konto.id, welt: m.ort.welt, text: nummer });
   const bilder = [];
-  for (const datei of medienNamen(da.eintrag)) {
+  for (const datei of medienNamen(JSON.stringify(da.eintrag))) {
     const info = await mediumInfo(m.ort.welt, datei).catch(() => null);
     if (info) bilder.push({ datei, art: info.mime.split('/')[0] });
   }
@@ -243,7 +224,7 @@ export async function meldungBild({ req, res, wer, param }) {
   const m = finden(await ablage.lesen(), param.nummer);
   if (!m.eingesehen.some((x) => x.wer === wer.konto.id && jetzt() - x.am < EINSICHT_MS)) throw new HttpError(403, 'Erst den gemeldeten Eintrag öffnen.');
   const da = await eintragLaden(m.ort);
-  if (!da || !medienNamen(da.eintrag).has(param.datei)) throw new HttpError(404, 'Datei nicht gefunden');
+  if (!da || !medienNamen(JSON.stringify(da.eintrag)).has(param.datei)) throw new HttpError(404, 'Datei nicht gefunden');
   return sendeMedium(req, res, await mediumInfo(m.ort.welt, param.datei));
 }
 

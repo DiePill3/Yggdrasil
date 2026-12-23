@@ -77,7 +77,7 @@ import { wurfkartenRoute } from './wurfkarten.mjs';
 import { gruppeRoute, gruppeVorSpeichern } from './gruppe.mjs';
 import { questsRoute, questNotizenUmziehen } from './quests.mjs';
 import { zeigenRoute } from './zeigen.mjs';
-import { send, readBody, sendeMedium } from './antworten.mjs';
+import { RUMPF, send, readBody, sendeMedium } from './antworten.mjs';
 import { dateienUnter, zipAntwort } from './zip.mjs';
 import { weltDateien } from './kontorouten.mjs';
 import { mitSchreibschutz } from './schreibsperre.mjs';
@@ -90,7 +90,7 @@ const h = { send, readBody, sendeMedium, spielerListe };
 // ---------- Spielleitung: Karten, Dokumente, Dateien ----------
 
 async function karteSpeichern({ req, res, welt }) {
-  const { card } = await readBody(req);
+  const { card } = await readBody(req, RUMPF.text);
   const gespeichert = await saveCard(welt, card || {});
   await spielerUmziehen(welt, card?.id, gespeichert.id); // Zuordnung „Charakter“ zieht beim Umbenennen mit
   await questNotizenUmziehen(welt, card?.id, gespeichert.id); // Notizen der Spieler an Quests (P17)
@@ -99,7 +99,7 @@ async function karteSpeichern({ req, res, welt }) {
 }
 
 async function dokumentSpeichern({ req, res, welt }) {
-  const { dokument } = await readBody(req);
+  const { dokument } = await readBody(req, RUMPF.bild); // große Gefechtskarten und Leinwände
   // Gefechtskarte (N10): inzwischen von Spielern gezogene Figuren und erkundete Felder nicht überschreiben
   // Gruppenkasse (P16): Inhalt ändert nur …/gruppe
   const gespeichert = await nacheinander(welt, async () => saveDokument(welt, await gruppeVorSpeichern(welt, await gefechtVorSpeichern(welt, dokument || {}))));
@@ -113,7 +113,7 @@ async function bildHochladen({ req, res, url, welt }) {
   if (url.searchParams.has('name')) {
     return send(res, 201, { datei: await saveMedium(welt, url.searchParams.get('name'), req) });
   }
-  const { name, daten } = await readBody(req);
+  const { name, daten } = await readBody(req, RUMPF.bild);
   return send(res, 201, { datei: await saveImage(welt, name, daten) });
 }
 
@@ -353,7 +353,7 @@ export const ROUTEN = [
     },
   }],
   ['GET', '/welten/:welt/vorlagen', { dm: async ({ res, welt }) => send(res, 200, await listTemplates(welt)) }],
-  ['PUT', '/welten/:welt/vorlagen', { dm: async ({ req, res, welt }) => send(res, 200, await saveTemplate(welt, (await readBody(req)).vorlage)) }],
+  ['PUT', '/welten/:welt/vorlagen', { dm: async ({ req, res, welt }) => send(res, 200, await saveTemplate(welt, (await readBody(req, RUMPF.text)).vorlage)) }],
   ['DELETE', '/welten/:welt/vorlagen', {
     dm: async ({ res, url, welt }) => {
       await deleteTemplate(welt, url.searchParams.get('id'));
@@ -363,7 +363,7 @@ export const ROUTEN = [
   ['GET', '/welten/:welt/typen', { dm: async ({ res, welt }) => send(res, 200, await listTypes(welt)), spieler }],
   ['PUT', '/welten/:welt/typen', {
     dm: async ({ req, res, welt }) => {
-      const ergebnis = await saveTypes(welt, (await readBody(req)).typen);
+      const ergebnis = await saveTypes(welt, (await readBody(req, RUMPF.text)).typen);
       await weltMelden(req, welt);
       return send(res, 200, ergebnis);
     },
@@ -408,7 +408,7 @@ export const ROUTEN = [
   }, ZIP],
   ['POST', '/welten/:welt/export', {
     dm: async ({ req, res, welt }) => {
-      const { dateien, bilder } = await readBody(req);
+      const { dateien, bilder } = await readBody(req, RUMPF.bild);
       const ordner = await exportWiki(welt, dateien, bilder);
       return send(res, 200, kontenAktiv() ? { ordner: '' } : { ordner }); // Pfade des Servers gehen fremde Konten nichts an
     },
@@ -482,6 +482,12 @@ export async function handleApi(req, res, url) {
   }
 
   const wer = await sitzung(req);
+  // Nach einer langsamen Übertragung (rumpf.mjs): dieselbe Person mit denselben Rechten?
+  req.nachpruefen = async () => {
+    const jetzt = await sitzung(req);
+    if (!jetzt || jetzt.rolle !== wer.rolle || jetzt.konto?.id !== wer.konto?.id || jetzt.spieler?.id !== wer.spieler?.id || !!jetzt.konto?.admin !== !!wer.konto?.admin) throw nichtAngemeldet();
+    if (k.welt !== undefined && (await weltZugriff(jetzt, k.welt, { trotzSperre: route?.trotzSperre })).recht !== k.wer.recht) throw new HttpError(403, 'Deine Rechte an dieser Welt haben sich geändert.');
+  };
   if (!wer) {
     adresseBremsen(req, 'gast');
     throw nichtAngemeldet();

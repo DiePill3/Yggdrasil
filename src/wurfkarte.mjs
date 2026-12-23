@@ -65,7 +65,7 @@ const AUSDRUCK = String.raw`\d*[wWdD]\d+(?:\s*[+\-−]\s*\d+(?![\dwWdD]))*|\d+`;
  * „21 (6W6) Giftschaden“. → [{ wuerfel: „2W6+6“, art?: „hieb“ }]
  */
 export function schadenAusText(text) {
-  const s = String(text ?? '').replace(/−/g, '-');
+  const s = String(text ?? '').slice(0, 2000).replace(/−/g, '-'); // längere Angaben sind kein Schaden, das Suchen würde nur langsam (P28)
   const teile = [];
   if (/\(\s*\d*[wWdD]\d+/.test(s)) {
     for (const m of s.matchAll(/\d+\s*\(([^)]*)\)\s*([^\s+,.;()]*)/g)) {

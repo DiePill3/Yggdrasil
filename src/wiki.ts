@@ -1,7 +1,6 @@
 // Wiki-Ansicht (Lesemodus für Mitspieler). Was sichtbar ist, regelt sichtbarkeit.mjs – dieselbe Datei nutzt der
 // Server für eingeladene Spieler (server/spieler.mjs), damit Wiki, Export, Spieltisch und Server nie auseinanderlaufen.
-import { marked } from 'marked';
-import DOMPurify from 'dompurify';
+import { sicheresHtml } from './sicheresHtml';
 import type { Card } from './types';
 import type { Resolve } from './links';
 import { buildIndex } from './links';
@@ -43,7 +42,7 @@ export function wikiMarkdown(text: string, resolve: Resolve, href: (c: Card) => 
     const anzeige = esc((label ?? name).trim());
     return ziel ? `<a href="${esc(href(ziel))}" class="wikilink">${anzeige}</a>` : `<span class="wikilink-text">${anzeige}</span>`;
   });
-  return DOMPurify.sanitize(marked.parse(pre, { async: false }) as string);
+  return sicheresHtml(pre);
 }
 
 /** Dateiname einer Karte im statischen Export. */

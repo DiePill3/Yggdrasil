@@ -16,6 +16,7 @@ import { besucherAdresse, istLoopback, proxyKopf, vomProxy } from './proxy.mjs';
 import { protokoll } from './protokoll.mjs';
 import { fileURLToPath } from 'node:url';
 import { DATA_DIR, HttpError } from './store.mjs';
+import { mitPlatz } from './passwort.mjs';
 import { spielerListe, spielerZumSchluessel, fingerabdruck } from './spieler.mjs';
 import { KONTEN_DATEI, anmeldungMerken, kontenAktiv, kontenAuffrischen, kontoAnmelden, kontoMitId, kontoMitName, kontoZurSitzung, nameNormal, registrierungGilt, zustimmungOffen } from './konten.mjs';
 import { adressNetz, adresseGekuerzt, bremsen, versuch } from './bremse.mjs';
@@ -42,9 +43,12 @@ let passwort = null; // { art: 'klartext' | 'scrypt', wert, salz?, hash? }
 let passwortQuelle = null;
 let schluessel = null;
 
-function hashText(pw) {
+/** Außerhalb des Hauptfadens und mit begrenzter Zahl zugleich (passwort.mjs), sonst stünde bei vielen Versuchen der ganze Server still */
+const rechnen = (pw, salz, laenge) => mitPlatz(() => new Promise((ok, nein) => crypto.scrypt(pw, salz, laenge, (err, hash) => (err ? nein(err) : ok(hash)))));
+
+async function hashText(pw) {
   const salz = crypto.randomBytes(16);
-  const hash = crypto.scryptSync(pw, salz, 32);
+  const hash = await rechnen(pw, salz, 32);
   return `scrypt$${salz.toString('base64url')}$${hash.toString('base64url')}`;
 }
 
@@ -127,7 +131,7 @@ export async function passwortSetzen(neu) {
   if (typeof neu !== 'string' || neu.length < PASSWORT_MIN) throw new HttpError(400, `Das Passwort braucht mindestens ${PASSWORT_MIN} Zeichen.`);
   if (neu.length > 200) throw new HttpError(400, 'Das Passwort ist zu lang.');
   const json = await dateiLesen();
-  json.passwort = hashText(neu);
+  json.passwort = await hashText(neu);
   await dateiSchreiben(json);
   passwort = lesePasswort(json.passwort);
   passwortQuelle = DATEI;
@@ -144,11 +148,11 @@ export async function alleAbmelden() {
 /** Stimmt das Passwort der Spielleitung? (Assistent: Passwort ändern) */
 export const passwortPruefen = (eingabe) => passwortStimmt(eingabe);
 
-function passwortStimmt(eingabe) {
-  if (typeof eingabe !== 'string' || !passwort) return false;
+async function passwortStimmt(eingabe) {
+  if (typeof eingabe !== 'string' || eingabe.length > 200 || !passwort) return false;
   if (passwort.art === 'scrypt') {
-    const hash = crypto.scryptSync(eingabe, passwort.salz, passwort.hash.length);
-    return crypto.timingSafeEqual(hash, passwort.hash);
+    const soll = passwort; // kann sich während des Rechnens ändern
+    return crypto.timingSafeEqual(await rechnen(eingabe, soll.salz, soll.hash.length), soll.hash);
   }
   const a = crypto.createHash('sha256').update(eingabe).digest();
   const b = crypto.createHash('sha256').update(passwort.wert).digest();
@@ -278,7 +282,8 @@ export function anfragePruefen(req) {
       ok = false; // „null“ (Sandbox, Datei) oder Unsinn
     }
     if (!ok) throw new HttpError(403, 'Anfrage von einer fremden Seite abgelehnt.');
-  } else if (req.headers['sec-fetch-site'] === 'cross-site') {
+  } else if (['cross-site', 'same-site'].includes(req.headers['sec-fetch-site'])) {
+    // „same-site“ ist eine andere Unterdomain: auf dem NAS oft ein ganz anderes Programm (P28)
     throw new HttpError(403, 'Anfrage von einer fremden Seite abgelehnt.');
   }
 }
@@ -410,7 +415,7 @@ export async function zugangRoute(req, res, send, readBody) {
         req,
         async () => {
           if (kontenAktiv()) return kontoAnmelden(body.name, body.passwort, !!geraet);
-          if (!passwort || passwortStimmt(body.passwort)) return { dm: true };
+          if (!passwort || (await passwortStimmt(body.passwort))) return { dm: true };
           return { fehler: 'Passwort falsch', raten: true };
         },
         { ziel, geraet },
@@ -450,7 +455,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     process.exit(1);
   }
   const json = await dateiLesen().catch(() => ({}));
-  json.passwort = hashText(neu);
+  json.passwort = await hashText(neu);
   await dateiSchreiben(json);
   console.log(`Passwort gespeichert in ${DATEI} (als scrypt-Hash). Server neu starten, damit es gilt.`);
 }

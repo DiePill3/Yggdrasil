@@ -43,7 +43,8 @@
     "pruefen:zeigen": "node scripts/zeigen-pruefen.mjs",
     "pruefen:serverfilter": "node scripts/serverfilter-pruefen.mjs",
     "pruefen:wuerfe": "node scripts/wuerfe-pruefen.mjs",
-    "pruefen:links": "node scripts/links-pruefen.mjs"
+    "pruefen:links": "node scripts/links-pruefen.mjs",
+    "pruefen:sicherheit": "node scripts/sicherheit-pruefen.mjs"
   },
   "dependencies": {
     "dompurify": "^3.5.1",

@@ -1,14 +1,13 @@
 // Speicher einer Welt (P27): Aufteilung und Medienliste zum Aufräumen (GET …/speicher), Bilder und Videos löschen, Verlauf leeren.
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { BILD_MIME, MEDIEN_MIME, TRASH, mediumInfo, worldDir } from './store.mjs';
+import { BILD_MIME, MEDIEN_MIME, TRASH, medienNamen, mediumInfo, worldDir } from './store.mjs';
 import { kontoMitId, grenzenVon, kontenAktiv } from './konten.mjs';
 import { VERSIONEN } from './versionen.mjs';
 import { aufbewahrung } from './sicherung.mjs';
 import { kontoVerbrauch, ordnerGroesse } from './verbrauch.mjs';
 
 const MEDIEN = new Set([...Object.keys(BILD_MIME), ...Object.keys(MEDIEN_MIME)]);
-const DATEINAME = /[\p{L}\p{N}_.%-]+\.(?:png|jpe?g|webp|gif|mp4|webm|ogv|mov|mp3|og[ga]|wav|m4a|flac)/giu;
 
 /** Alle Mediennamen, die in Texten unter `ordner` vorkommen */
 async function namenSammeln(ordner, menge, ohne = []) {
@@ -16,15 +15,7 @@ async function namenSammeln(ordner, menge, ohne = []) {
     if (ohne.includes(e.name)) continue;
     const p = path.join(ordner, e.name);
     if (e.isDirectory()) await namenSammeln(p, menge);
-    else if (e.isFile() && /\.(md|json)$/.test(e.name))
-      for (const [n] of (await fs.readFile(p, 'utf8').catch(() => '')).matchAll(DATEINAME)) {
-        menge.add(n);
-        try {
-          menge.add(decodeURIComponent(n));
-        } catch {
-          /* kein kodierter Name */
-        }
-      }
+    else if (e.isFile() && /\.(md|json)$/.test(e.name)) medienNamen(await fs.readFile(p, 'utf8').catch(() => ''), menge);
   }
   return menge;
 }

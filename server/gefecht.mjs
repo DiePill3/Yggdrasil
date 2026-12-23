@@ -11,7 +11,7 @@
 // Zauberflächen (P4): Spieler setzen/entfernen eigene Flächen (`spielerFlaeche`); beim Speichern gewinnt je Fläche
 // das neuere `t`, Entferntes bleibt über `flaechenWeg` weg (`flaechenMischen` in src/flaechen.mjs, auch im Browser).
 import { HttpError, loadWorld, saveDokument, tischLesen } from './store.mjs';
-import { karteFuer, mitErkundet, unterwegsErkundet } from './kartensicht.mjs';
+import { karteFuer, karteZuGross, mitErkundet, unterwegsErkundet } from './kartensicht.mjs';
 import { wurfAuswerten } from './wuerfe.mjs';
 import { bogenWerte, charakterbogen } from '../src/dnd5e.ts';
 import { w20Mit } from '../src/wuerfel.ts';
@@ -233,7 +233,9 @@ export const zugErlaubt = (daten, von, nach) => zugWeg(daten, von, nach) !== nul
 
 /** Beim Speichern durch die Spielleitung (PUT dokumente): Stand auf dem Server einbeziehen. */
 export async function gefechtVorSpeichern(world, dokument) {
-  if (dokument?.art !== 'gefechtskarte' || !dokument.id || !istObjekt(dokument.daten)) return dokument;
+  if (dokument?.art !== 'gefechtskarte' || !istObjekt(dokument.daten)) return dokument;
+  if (karteZuGross(dokument.daten)) throw new HttpError(413, 'Diese Gefechtskarte hat zu viele Mauern, Figuren, Lichter oder Stempel. Teile sie auf mehrere Karten auf.');
+  if (!dokument.id) return dokument;
   const { dokumente } = await loadWorld(world);
   const alt = dokumente.find((d) => d.id === dokument.id);
   // Nur für die Anzeige berechnete Felder gehören nicht in die Datei

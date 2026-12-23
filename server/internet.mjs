@@ -11,7 +11,7 @@ import { schreibeDatei } from './dateien.mjs';
 import { DATA_DIR, HttpError, worldDir } from './store.mjs';
 import { weltZugriff } from './besitz.mjs';
 import { verbindungenPruefen } from './ereignisse.mjs';
-import { alleAbmelden, dmCookieAusstellen, kontoCookieAusstellen, passwortSetzen, passwortPruefen, schutzAktiv, schutzStand, sicher, vonAussen, vertrauteHostsSetzen } from './zugang.mjs';
+import { alleAbmelden, dmCookieAusstellen, kontoCookieAusstellen, mitBremse, passwortSetzen, passwortPruefen, schutzAktiv, schutzStand, sicher, sitzungsZaehler, vonAussen, vertrauteHostsSetzen } from './zugang.mjs';
 
 const DATEI = path.join(DATA_DIR, '.internet.json');
 const WEGE = ['cloudflare', 'tailscale', ''];
@@ -377,7 +377,7 @@ export async function internetRoute(req, res, url, wer, { send, readBody }) {
   switch (eingabe?.aktion) {
     case 'passwort':
       // Ein bestehendes Passwort ändert nur, wer es kennt
-      if (schutzAktiv() && !passwortPruefen(eingabe.alt)) throw new HttpError(403, 'Das bisherige Passwort stimmt nicht.');
+      if (schutzAktiv() && (await mitBremse(req, async () => ({ raten: !(await passwortPruefen(eingabe.alt)) }), { ziel: 'dm', geraet: sitzungsZaehler(req) })).raten) throw new HttpError(403, 'Das bisherige Passwort stimmt nicht.');
       await passwortSetzen(eingabe.passwort);
       dmCookieAusstellen(req, res); // dieser Tab bleibt angemeldet
       return send(res, 200, await stand(false));

@@ -180,7 +180,7 @@ export function tabellePruefen(roh) {
 
 // ---------------------------------------------------------------- Würfeln
 
-const WIKILINK = /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g;
+const WIKILINK = /\[\[([^\]|]{1,300})(?:\|([^\]]{1,300}))?\]\]/g;
 // Würfelausdruck im Fließtext: „2W6“, „1w4+1“, „W%“; nicht mitten in Wörtern
 const TEXT_WURF = /(?<![\p{L}\p{N}_])(\d*[wWdD](?:\d+|%)(?:\s*[+\-−]\s*\d+(?![\p{L}\p{N}_]|[wWdD]))*)(?![\p{L}\p{N}_])/gu;
 

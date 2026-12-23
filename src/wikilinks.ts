@@ -1,7 +1,7 @@
 // [[Wikilinks]] finden und ersetzen – aber nicht in Code (P20): Codeblöcke (``` bzw. ~~~) und `Inline-Code` bleiben
 // wörtlich stehen. Ohne Abhängigkeiten, damit Browser und Prüfskript (scripts/links-pruefen.mjs) es laden können.
 
-export const WIKILINK = /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g;
+export const WIKILINK = /\[\[([^\]|]{1,300})(?:\|([^\]]{1,300}))?\]\]/g;
 
 /** Code-Stellen: Zaun-Blöcke (auch ungeschlossen bis zum Textende) und Inline-Code in einer Zeile */
 const CODE = /(^|\n)(```|~~~)[^\n]*\n[\s\S]*?(?:\n\2[^\n]*(?=\n|$)|$)|`[^`\n]+`/g;
