@@ -13,6 +13,8 @@
 **/.internet.json
 **/.konten.json
 **/.welt.json
+**/.sicherung*
+**/yggdrasil-sicherung
 **/.env*
 **/*.log
 **/.DS_Store

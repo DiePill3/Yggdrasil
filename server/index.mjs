@@ -12,8 +12,9 @@ import { protokoll, protokollFehler } from './protokoll.mjs';
 import { beendenEinrichten, beimBeenden } from './beenden.mjs';
 import { zugangLaden, anfragePruefen } from './zugang.mjs';
 import { alleKonten, kontenAktiv, kontenAuffrischen, kontenLaden } from './konten.mjs';
-import { geloeschteAufraeumen } from './besitz.mjs';
+import { austauschAufraeumen, geloeschteAufraeumen } from './besitz.mjs';
 import { internetEinrichten, devPfadErlaubt } from './internet.mjs';
+import { sicherungBeenden, sicherungEinrichten } from './sicherung.mjs';
 import { wuerfeSichern } from './wuerfe.mjs';
 import { alleTrennen } from './ereignisse.mjs';
 import { send } from './antworten.mjs';
@@ -61,6 +62,7 @@ try {
   const { anzahl } = proxyEinrichten();
   const pflicht = process.env.YGGDRASIL_CONTAINER === '1' ? 'Yggdrasil läuft im Container' : anzahl ? 'YGGDRASIL_PROXY ist gesetzt' : '';
   await datenordnerPruefen(DATA_DIR);
+  await austauschAufraeumen();
   await kontenLaden();
   zugang = await zugangLaden(HOST, pflicht);
 } catch (err) {
@@ -108,6 +110,7 @@ beendenEinrichten(server, anfrage);
 server.requestTimeout = 60 * 60_000;
 server.keepAliveTimeout = 95_000;
 beimBeenden(alleTrennen, 'anfang');
+beimBeenden(sicherungBeenden, 'anfang');
 beimBeenden(wuerfeSichern);
 beimBeenden(alleGeschrieben);
 
@@ -136,5 +139,6 @@ server.listen(PORT, HOST, () => {
   else console.log(zugang.schutz ? `Zugang mit Passwort (${zugang.quelle})` : 'Ohne Passwort – nur von diesem Rechner erreichbar');
   if (zugang.kurz) console.warn('Das Passwort ist kürzer als 8 Zeichen – für den Betrieb im Internet ein langes wählen.');
   void geloeschteAufraeumen();
+  void sicherungEinrichten().catch((err) => protokollFehler('Sicherung nicht eingerichtet', err));
   resteAufraeumen(DATA_DIR).then((n) => n && protokoll(`${n} Zwischendatei(en) eines Abbruchs entfernt`));
 });

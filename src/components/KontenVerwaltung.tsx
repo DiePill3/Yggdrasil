@@ -5,6 +5,7 @@ import { datum, datumZeit, groesse, kontoApi, kontoLinkAdresse } from '../konten
 import type { Registrierung, Verwaltung, VerwaltungAktion, VerwaltungKonto } from '../konten';
 import { meinKonto } from '../ich';
 import { LinkZeigen } from './KontoTeile';
+import SicherungKnopf from './SicherungKnopf';
 
 const ARTEN: { id: Registrierung; text: string }[] = [
   { id: 'aus', text: 'Aus: niemand kann ein Konto anlegen' },
@@ -61,6 +62,9 @@ export default function KontenVerwaltung() {
           {fehler}
         </p>
       )}
+      <div className="knoepfe">
+        <SicherungKnopf immer />
+      </div>
       <h3>Registrierung</h3>
       <select value={v.registrierung} disabled={laeuft} aria-label="Registrierung" onChange={(e) => void los({ aktion: 'registrierung', art: e.target.value as Registrierung })}>
         {ARTEN.map((a) => (

@@ -393,6 +393,10 @@ try {
     'POST /konto/mitleitung': 'ka',
     'GET /verwaltung': 'a',
     'POST /verwaltung': 'a',
+    'GET /sicherung': 'a',
+    'POST /sicherung': 'a',
+    'GET /konto/sicherungen': 'ka',
+    'POST /konto/sicherungen': 'ka',
     'GET /welten': 'ksa',
     'POST /welten': 'ka',
   };

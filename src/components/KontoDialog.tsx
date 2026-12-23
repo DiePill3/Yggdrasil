@@ -6,6 +6,7 @@ import type { KontoStand } from '../konten';
 import { meinKonto } from '../ich';
 import { useDialog } from './Dialog';
 import KontenVerwaltung from './KontenVerwaltung';
+import EigeneSicherungen from './EigeneSicherungen';
 import { LEER, PasswortFelder, passwortOk } from './KontoTeile';
 import '../styles/konten.css';
 
@@ -159,6 +160,9 @@ function MeinKonto() {
           Konto löschen …
         </button>
       </div>
+
+      <h3>Welt aus einer Sicherung zurückholen</h3>
+      <EigeneSicherungen />
     </>
   );
 }
@@ -191,7 +195,8 @@ function KontoLoeschen({ k, onZurueck }: { k: KontoStand; onZurueck: () => void 
       <h3>Konto „{k.name}“ löschen</h3>
       <p className="ko-warnung">
         Das lässt sich nicht rückgängig machen. Gelöschte Welten sind sofort weg, auch für ihre Spieler, und landen nicht im Papierkorb. Lade
-        vorher deine Daten herunter, wenn du sie behalten willst.
+        vorher deine Daten herunter, wenn du sie behalten willst. In den Sicherungen des Servers bleiben Konto und Welten, bis die alten Stände
+        nach dem Plan des Admins gelöscht werden.
       </p>
       {k.eigene.length > 0 && (
         <ul className="ko-liste">

@@ -227,6 +227,85 @@ async function ordnerOderNichts(world) {
   }
 }
 
+// ---------- Wiederherstellen aus einer Sicherung (P26) ----------
+
+/**
+ * Macht aus einem fertig ausgelesenen Ordner eine neue Welt neben den vorhandenen → { id, name }. Mit Konten gehört sie `besitzer`,
+ * ohne Mitspielleitungen und Einladungen; sonst heißt der Ordner wie die Welt.
+ */
+export const weltEinhaengen = (ordner, { name, besitzer }) =>
+  geordnet(async () => {
+    const datei = path.join(ordner, DATEI);
+    if (!kontenAktiv()) {
+      await fs.rm(datei, { force: true });
+      let id = name;
+      for (let n = 2; await exists(worldDir(id)); n++) id = `${name} ${n}`;
+      await ersetzen(ordner, worldDir(id));
+      return { id, name: id };
+    }
+    if (!kontoMitId(besitzer)) throw new HttpError(409, 'Das Konto, dem diese Welt gehört hat, gibt es nicht mehr.');
+    const basis = textSauber(name, 74);
+    const vergeben = new Set((await eigeneWelten(besitzer)).map((w) => w.name.toLowerCase()));
+    let frei = basis;
+    for (let n = 2; vergeben.has(frei.toLowerCase()); n++) frei = `${basis} ${n}`;
+    const id = `${slugify(frei).slice(0, 60)}-${crypto.randomBytes(5).toString('hex')}`;
+    await schreibeDatei(datei, JSON.stringify({ name: frei, besitzer, mitleitung: [], einladungen: [] }, null, 2) + '\n', { modus: 0o600 });
+    await ersetzen(ordner, worldDir(id));
+    return { id, name: frei };
+  });
+
+/**
+ * Tauscht den Inhalt einer Welt gegen `ordner` aus. Name, Besitzer, Mitspielleitungen und Einladungen bleiben die jetzigen. Bricht es
+ * zwischen den beiden Umbenennungen ab, legt `austauschAufraeumen` beim nächsten Start den alten Stand zurück.
+ */
+export const weltAustauschen = (world, ordner, darfNoch) =>
+  geordnet(async () => {
+    const ziel = worldDir(world);
+    if (!(await exists(ziel)) || !(await darfNoch(await weltAngaben(world)))) throw new HttpError(409, 'Die Welt hat inzwischen gewechselt oder ist weg. Bitte neu versuchen.');
+    const jetzt = await fs.readFile(path.join(ziel, DATEI)).catch(() => null);
+    if (jetzt) await schreibeDatei(path.join(ordner, DATEI), jetzt, { modus: 0o600 });
+    else await fs.rm(path.join(ordner, DATEI), { force: true });
+    const weg = path.join(DATA_DIR, `.ersetzt-${neueKennung(6)}`);
+    await schreibeDatei(`${weg}.json`, JSON.stringify({ welt: world }), { modus: 0o600 });
+    try {
+      await ersetzen(ziel, weg);
+      try {
+        await ersetzen(ordner, ziel);
+      } catch (err) {
+        await ersetzen(weg, ziel);
+        throw err;
+      }
+    } catch (err) {
+      await fs.rm(`${weg}.json`, { force: true }).catch(() => {});
+      throw err;
+    }
+    await fs.rm(weg, { recursive: true, force: true, maxRetries: 5 }).catch(() => {});
+    await fs.rm(`${weg}.json`, { force: true }).catch(() => {});
+  });
+
+/** Beim Start, vor der ersten Anfrage: einen abgebrochenen Austausch zurücknehmen oder zu Ende bringen, Reste wegräumen */
+export async function austauschAufraeumen() {
+  for (const n of await fs.readdir(DATA_DIR).catch(() => [])) {
+    const p = path.join(DATA_DIR, n);
+    if (/^\.wiederherstellung-[\w-]+$/.test(n)) {
+      const st = await fs.stat(p).catch(() => null);
+      if (st && Date.now() - st.mtimeMs > 3600_000) await fs.rm(p, { recursive: true, force: true }).catch(() => {}); // jüngere kann `npm run sicherung` gerade benutzen
+      continue;
+    }
+    if (!/^\.ersetzt-[\w-]+\.json$/.test(n)) continue;
+    const alt = p.slice(0, -5);
+    const welt = await fs.readFile(p, 'utf8').then((t) => JSON.parse(t).welt, () => null);
+    if (welt && (await exists(alt))) {
+      if (await exists(worldDir(welt))) await fs.rm(alt, { recursive: true, force: true }).catch(() => {});
+      else {
+        await ersetzen(alt, worldDir(welt));
+        protokoll(`Abgebrochenes Wiederherstellen von ${welt} zurückgenommen, der bisherige Stand ist wieder da`);
+      }
+    }
+    if (!(await exists(alt))) await fs.rm(p, { force: true }).catch(() => {});
+  }
+}
+
 // ---------- Konto löschen ----------
 
 /** Löscht eine Welt endgültig: erst umbenennen (sofort weg, auch bei Abbruch), dann den Inhalt entfernen. */

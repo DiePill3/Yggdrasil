@@ -68,6 +68,8 @@ import { questsRoute, questNotizenUmziehen } from './quests.mjs';
 import { zeigenRoute } from './zeigen.mjs';
 import { send, readBody, sendeMedium } from './antworten.mjs';
 import { dateienUnter, zipAntwort } from './zip.mjs';
+import { mitSchreibschutz } from './schreibsperre.mjs';
+import { eigeneSicherungen, eigeneWiederherstellen, sicherungAktion, sicherungLesen } from './sicherung.mjs';
 import { fuerSpielerVerborgen } from '../src/sichtbarkeit.mjs';
 
 const h = { send, readBody, sendeMedium, spielerListe };
@@ -172,6 +174,11 @@ export const ROUTEN = [
   ['POST', '/konto/mitleitung', { konto: mitleitungRoute }],
   ['GET', '/verwaltung', { admin: verwaltungLesen }],
   ['POST', '/verwaltung', { admin: verwaltungAktion }],
+  // Automatische Sicherung (P26): Betreiber alles, Konten nur eigene Welten
+  ['GET', '/sicherung', { betreiber: sicherungLesen }],
+  ['POST', '/sicherung', { betreiber: sicherungAktion }],
+  ['GET', '/konto/sicherungen', { konto: eigeneSicherungen }],
+  ['POST', '/konto/sicherungen', { konto: eigeneWiederherstellen }],
 
   ['GET', '/welten', { angemeldet: async ({ res, wer }) => send(res, 200, await weltenFuer(wer)) }],
   ['POST', '/welten', {
@@ -414,7 +421,9 @@ export async function handleApi(req, res, url) {
     if (!route) throw new HttpError(405, 'Methode nicht erlaubt');
     const fn = k.wer.rolle === 'spieler' ? route.zugriff.spieler : (route.zugriff.dm ?? (['besitzer', 'alle'].includes(k.wer.recht) ? route.zugriff.besitzer : undefined));
     if (!fn) throw new HttpError(403, k.wer.rolle === 'spieler' ? 'Nur die Spielleitung darf das' : route.zugriff.besitzer ? 'Nur der Besitzer der Welt darf das' : 'Nur Spieler dürfen das');
-    return fn(k);
+    if (['GET', 'HEAD'].includes(req.method)) return fn(k);
+    // Hochladen als Rohdaten (?name=) dauert lange und zählt nicht als „speichert gerade“
+    return mitSchreibschutz(k.welt, () => fn(k), { zaehlen: !url.searchParams.has('name') });
   }
 
   if (!route) throw new HttpError(pfadDa ? 405 : 404, pfadDa ? 'Methode nicht erlaubt' : 'Unbekannter Pfad');

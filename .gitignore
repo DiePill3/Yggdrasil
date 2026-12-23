@@ -22,6 +22,10 @@ welten/
 .konten.json
 .welt.json
 .sicherung/
+.sicherungsstand.json
+/sicherung/
+/sicherung2/
+yggdrasil-sicherung/
 /daten/
 
 # Einstellungen und Token für Docker
