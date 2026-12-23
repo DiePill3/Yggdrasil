@@ -31,6 +31,14 @@ const bei = (k, l = pins, allein) => pinsBuendeln(l, buendelAbstand(k, Z), allei
 const groessen = (b) => b.map((g) => g.pins.length).join();
 ok(groessen(bei(0.5)) === '3,1,2', 'weit draußen: drei nahe Pins werden eine 3, zwei gleiche eine 2, der ferne bleibt allein');
 ok(bei(0.5)[0].pins.length === 3 && nah(bei(0.5)[0].x, 31 / 3), 'das Bündel steht in der Mitte seiner Pins');
+const eng = [[20, 20], [21, 20.5], [20.5, 21], [21, 21]].map(([x, y], i) => ({ id: 'e' + i, x, y }));
+ok(
+  [0.3, 1, 2, 3, 4, 5, 6, 7].every((k) => {
+    const g = bei(k, eng);
+    return g.every((x, i) => g.every((y, j) => i === j || Math.hypot(x.x - y.x, x.y - y.y) > buendelAbstand(k, Z)));
+  }),
+  'keine Zahl überdeckt einen einzelnen Pin daneben',
+);
 ok(bei(MAX_ZOOM).every((g) => g.pins.length === 1), 'ganz nah: jeder Pin einzeln, auch auf derselben Stelle');
 for (const k of [0.1, 0.3, 1, 3, 7]) if (bei(k).reduce((s, g) => s + g.pins.length, 0) !== pins.length) ok(false, `bei Zoom ${k} geht ein Pin verloren`);
 let vorher = 0;

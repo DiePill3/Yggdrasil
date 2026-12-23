@@ -46,6 +46,7 @@ import { elternKette, hineinzoomenSetzen, hineinzoomenStil, masseOhneUebergang, 
 import { geheimPruefer, ohneNurDm, schwaerzen } from '../sichtbarkeit.mjs';
 import '../styles/kartenmaler.css';
 import { useDialog } from './Dialog';
+import { useGrob } from '../mobil';
 import { MAX_ZOOM, buendelAbstand, pinFaktorBei, pinsBuendeln, zoomZumAufloesen } from '../pinbuendel';
 import type { Buendel } from '../pinbuendel';
 import { useReise } from './Reise';
@@ -177,6 +178,7 @@ export default function Kartenmaler(p: Props) {
   >(null);
 
   /** Klick ohne Ziehen: öffnet beim Loslassen ein Pin-Bündel bzw. setzt einen Reisepunkt (P31) */
+  const grob = useGrob();
   const klick = useRef<{ x: number; y: number; buendel?: Buendel<Pin> } | null>(null);
   const buendelZeit = useRef(0);
 
@@ -815,7 +817,9 @@ export default function Kartenmaler(p: Props) {
   const buendelZeichnen = (b: Buendel<Pin>) => {
     const dm = b.pins.filter((pi) => pi.nurDm || dmEbenen.has(pi.ebene)).length;
     const namen = b.pins.slice(0, 12).map((pi) => pi.name || 'ohne Namen');
-    const r = 15 * pinFaktor;
+    // Anders als die Orte wird die Zahl auf weit herausgezoomten Karten nicht unlesbar klein
+    const f = Math.max(pinFaktor, 0.75 / sicht.k);
+    const r = 15 * f;
     const text = `${b.pins.length} Orte: ${namen.join(', ')}${b.pins.length > 12 ? ' …' : ''}${dm ? ` (${dm} nur für die Spielleitung)` : ''}`;
     const klickbar = werkzeug === 'hand' || werkzeug === 'auswahl';
     return (
@@ -837,9 +841,10 @@ export default function Kartenmaler(p: Props) {
         }}
       >
         <title>{text}</title>
-        <circle className="km-buendel-ring" r={r + 4 * pinFaktor} strokeWidth={3 * pinFaktor} />
-        <circle r={r} strokeWidth={2 * pinFaktor} />
-        <text textAnchor="middle" dominantBaseline="central" fontSize={(b.pins.length > 99 ? 11 : 14) * pinFaktor}>
+        {grob && <circle className="km-buendel-griff" r={22 / sicht.k} />}
+        <circle className="km-buendel-ring" r={r + 4 * f} strokeWidth={3 * f} />
+        <circle r={r} strokeWidth={2 * f} />
+        <text textAnchor="middle" dominantBaseline="central" fontSize={(b.pins.length > 99 ? 11 : 14) * f}>
           {b.pins.length}
         </text>
       </g>
