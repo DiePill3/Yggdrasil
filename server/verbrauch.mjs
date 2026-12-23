@@ -27,7 +27,7 @@ const SCHRITT = MB;
 const BLOCK = 4096;
 
 /** Belegter Platz: in ganzen Blöcken wie auf dem Datenträger, sonst wären Millionen winziger Dateien fast umsonst */
-const belegung = (bytes) => Math.ceil(bytes / BLOCK) * BLOCK;
+export const belegung = (bytes) => Math.ceil(bytes / BLOCK) * BLOCK;
 /** Spielraum für Änderungen an Vorhandenem, damit ein Spielabend nicht mitten im Zug an der Grenze hängen bleibt */
 export const spielraum = (grenze) => Math.min(5 * MB, Math.floor(grenze / 20));
 
@@ -342,10 +342,11 @@ export async function ordnerBuchen(world, fn) {
 // ---------- Welten: Zahl und Besitzwechsel ----------
 
 /** Wirft, wenn das Konto keine weitere Welt haben darf. Nur innerhalb von `geordnet` (konten.mjs) aufrufen. */
-export async function weltFrei(kontoId) {
+export async function weltFrei(kontoId, { fremd = false } = {}) {
   await bestand(true);
   const max = grenzenVon(kontoMitId(kontoId)).welten;
   const n = eigene(kontoId).filter(([, e]) => !e.korb).length;
+  if (max !== null && n >= max && fremd) throw new HttpError(409, `Das Konto ${kontoMitId(kontoId).anzeige} hat schon so viele Welten, wie es haben darf (${max}). Bitte erst eine Welt löschen oder die Grenze anheben.`);
   if (max !== null && n >= max) throw new HttpError(409, `Du hast schon ${n} ${n === 1 ? 'Welt' : 'Welten'}, mehr sind für dein Konto nicht vorgesehen. Lösche eine Welt oder frag einen Admin.`);
 }
 
@@ -369,6 +370,31 @@ export async function umbuchen(wechsel) {
   const vorher = wechsel.map((w) => [w.dir, eintrag(w.dir).besitzer]);
   for (const w of wechsel) besitzMerken(w.dir, w.an);
   return () => vorher.forEach(([dir, b]) => besitzMerken(dir, b));
+}
+
+/**
+ * Bucht eine Welt aus einer Sicherung (P26): `dir` belegt gleich `bytes` und gehört `kontoId`. Wirft 413, wenn das Konto dafür zu
+ * voll ist; ein kleinerer Stand als der jetzige passt immer. `nurPruefen`: nichts buchen. → Rückruf, der die Buchung zurücknimmt
+ */
+export async function weltBuchen(dir, kontoId, bytes, { nurPruefen = false } = {}) {
+  if (!kontenAktiv()) return () => {};
+  await bestand();
+  const konto = kontoMitId(kontoId);
+  const grenze = konto ? grenzenVon(konto).speicher : null;
+  while (eigene(kontoId).some(([, e]) => !bereit(e))) await vorbereiten(eigene(kontoId));
+  const da = welten.get(dir);
+  const bisher = da?.besitzer === kontoId ? da.summe : 0;
+  if (grenze !== null && bytes > bisher && summeVon(eigene(kontoId)) - bisher + bytes > grenze)
+    throw new HttpError(413, `Dafür ist im Konto ${konto.anzeige} nicht genug Speicherplatz frei: Der Stand braucht ${groesseText(bytes)}, die Grenze liegt bei ${groesseText(grenze)}.`);
+  if (nurPruefen) return () => {};
+  const alt = da && { besitzer: da.besitzer, summe: da.summe };
+  besitzMerken(dir, kontoId);
+  Object.assign(welten.get(dir), { summe: bytes, gemessen: jetzt(), veraltet: false });
+  return () => {
+    if (!alt) return void welten.delete(dir);
+    besitzMerken(dir, alt.besitzer);
+    Object.assign(welten.get(dir), { summe: alt.summe, veraltet: true });
+  };
 }
 
 /** Für die Verwaltung: Verbrauch aller Konten auf einmal → Map Konto → { belegt, welten, korb } */

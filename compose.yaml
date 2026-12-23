@@ -17,9 +17,15 @@ services:
       # Nur diese Adressen dürfen sagen, wer der Besucher ist: das NAS selbst (Gateway) und cloudflared
       YGGDRASIL_PROXY: ${YGGDRASIL_PROXY:-172.28.78.1,172.28.78.10}
       YGGDRASIL_PROXY_CLOUDFLARE: ${YGGDRASIL_PROXY_CLOUDFLARE:-}
+      # Tägliche Sicherung; Uhrzeit und Aufbewahrung stellt der Admin in Yggdrasil ein („aus“ schaltet sie ab)
+      YGGDRASIL_SICHERUNG: ${YGGDRASIL_SICHERUNG:-/sicherung}
+      # Zweites Ziel, z. B. ein anderes NAS: diese Zeile und das Volume darunter einkommentieren (docs/NAS.md)
+      # YGGDRASIL_SICHERUNG2: /sicherung2
       TZ: ${TZ:-Europe/Berlin}
     volumes:
       - ${YGGDRASIL_ORDNER:-./daten}:/daten
+      - ${YGGDRASIL_SICHERUNG_ORDNER:-./sicherung}:/sicherung
+      # - ${YGGDRASIL_SICHERUNG2_ORDNER:?fehlt in .env}:/sicherung2
     ports:
       - "127.0.0.1:${YGGDRASIL_PORT:-5178}:5178"
     networks:

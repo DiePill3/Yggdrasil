@@ -1,0 +1,15 @@
+/* Automatische Sicherung (P26): Verwaltung und „Welt zurückholen“; Grundformen aus konten.css */
+ul.si-warnungen { margin: var(--abstand-3) 0; padding-left: var(--abstand-5); }
+.si-auftrag { display: flex; flex-direction: column; gap: var(--abstand-1); margin: var(--abstand-3) 0; }
+.si-auftrag progress { width: 100%; accent-color: var(--akzent); }
+.si-zurueck { margin: var(--abstand-2) 0; }
+.ko-form.si-zurueck label select { font-weight: 400; max-width: 100%; }
+.si-weise { width: 100%; margin: 0; padding: 0; border: 0; }
+.si-weise legend { padding: 0; font-weight: 600; }
+.ko-form .si-weise label { flex-direction: row; align-items: flex-start; gap: var(--abstand-2); margin-top: var(--abstand-2); font-weight: 400; }
+.ko-form .si-weise input, .ko-form .si-haken input { width: auto; min-height: 0; margin-top: 0.25em; flex: none; }
+.si-weise small { display: block; }
+.ko-form label.si-haken { flex-direction: row; align-items: flex-start; }
+.si-zahlen { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: var(--abstand-3); width: 100%; }
+.si-zahlen input { min-width: 0; }
+.si-warnt { border-color: var(--warnung); color: var(--warnung); }

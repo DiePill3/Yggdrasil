@@ -26,6 +26,7 @@ import { typenAnwenden } from './eigeneTypen';
 import { gmListe, istGmAbschnitt } from './wiki';
 import { dokIdsErsetzen } from './bloecke';
 import KontoKnopf, { WeltKnopf } from './components/KontoKnopf';
+import SicherungKnopf from './components/SicherungKnopf';
 import { kontoLinkAusAdresse } from './konten';
 import { istBetreiber, meinKonto, weltName } from './ich';
 import { useLiveAbfrage } from './live';
@@ -1284,6 +1285,7 @@ export default function App() {
         <WikiKnoepfe welt={welt} cards={daten.cards} typen={eigeneTypen} onTypenGeaendert={() => ladeWelt(welt)} onFehler={melde} />
         <SpielerKnopf welt={welt} daten={daten} onFehler={melde} />
         {istBetreiber() && <InternetKnopf welt={welt} />}
+        {istBetreiber() && <SicherungKnopf />}
         <BibliothekKnopf welt={welt} boegen={daten.dokumente} onAngelegt={() => ladeWelt(welt)} />
         <KontoKnopf onFehler={melde} />
       </header>

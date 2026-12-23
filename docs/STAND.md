@@ -61,6 +61,7 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | Mobilansicht: Spieltisch auf Handy und Tablet mit Reitern unten, Gefechtskarte mit Touch-Gesten, DM-Arbeitsfläche auf dem Tablet | P19 | ✅ |
 | Qualität und Oberfläche: gemeinsame Gestaltungswerte, Kontrast hell/dunkel, Esc und Fokus in allen Dialogen, Meldungen statt stiller Fehler, kleineres Startbündel, `npm run pruefen` | P20 | ✅ |
 | Betrieb auf dem NAS: Docker-Image und Compose, vertrauenswürdige Proxys, sauberes Beenden, Anleitung `docs/NAS.md` | P25 | ✅ (Image-Bau am echten Gerät noch ungeprüft) |
+| Automatische Sicherung: täglich, zweites Ziel, Prüfung, Warnung, Wiederherstellen je Welt, Ernstfall per Befehl | P26 | ✅ (Netzlaufwerk und Docker noch ungeprüft) |
 
 ## 2. Aufbau
 
@@ -83,6 +84,8 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | `server/proxy.mjs` | Vertrauenswürdige Proxys (P25): `YGGDRASIL_PROXY`, Adresse des Besuchers aus `X-Forwarded-For` von rechts |
 | `server/dateien.mjs` | Schreiben über Zwischendatei und Umbenennen (`schreibeDatei`), Prüfung des Datenordners (P25) – neue Speicherstellen nutzen diese Funktion |
 | `server/beenden.mjs`, `server/protokoll.mjs` | Sauberes Beenden bei SIGTERM/SIGINT; Protokoll mit geschwärzten Geheimnissen (P25) |
+| `server/{sicherung,sicherungslauf,sicherungsspeicher,sicherung-befehl,schreibsperre}.mjs` | Automatische Sicherung (P26): Ziele, Zeitplan, Routen · ein Lauf und Auslesen · Ablage je Ziel · `npm run sicherung` · Zähler laufender Speichervorgänge |
+| `src/sicherung.ts`, `components/{SicherungKnopf,SicherungVerwaltung,EigeneSicherungen,SicherungTeile}.tsx`, `styles/sicherung.css` | Oberfläche der Sicherung: Betreiber-Dialog, eigene Welten zurückholen (Kontoseite und ⚙️ der Welt) |
 | `Dockerfile`, `compose.yaml`, `.env.beispiel`, `.dockerignore` | Betrieb auf dem NAS (P25), Anleitung `docs/NAS.md` |
 | `server/internet.mjs`, `components/InternetAssistent.tsx`, `styles/internet.css` | Übers Internet spielen (P18): cloudflared/Tailscale erkennen, Schnellen Tunnel starten/stoppen, Verbindungstest, Einstellungen `.internet.json` (Weg, Einladungsadresse, STUN/TURN), große Bilder; Assistent 🌐 Internet. Anleitung `docs/INTERNET.md`, Prüffälle `npm run pruefen:zugang` |
 | `server/spieler.mjs` | Spieler je Welt, Einladungsschlüssel, Server-Filter `weltFuerSpieler` (Regeln aus `src/sichtbarkeit.mjs`) |
@@ -173,6 +176,8 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 | `/api/konto/einrichten` | POST | nur Betreiber (P23): Konten einschalten |
 | `/api/konto` | GET, POST | eigenes Konto; `{aktion: anzeige \| passwort \| alleAbmelden \| loeschen}`; `/daten` GET: ZIP; `/mitleitung` POST: Einladung annehmen |
 | `/api/verwaltung` | GET, POST | nur Admins: Konten, Welten (Name, Größe, Besitzer), Einladungen; `{aktion: registrierung \| einladen \| widerrufen \| sperren \| entsperren \| freigeben \| admin \| zuruecksetzen \| loeschen \| zuordnen}` |
+| `/api/sicherung` | GET, POST | nur Betreiber (P26): Ziele, Stände, Einstellungen, Warnungen, laufender Auftrag; sichern, prüfen, Ziel einrichten, Einstellungen, Welt zurückholen. Langes läuft als Auftrag im Hintergrund (202) |
+| `/api/konto/sicherungen` | GET, POST | eigenes Konto (P26): nur eigene Welten und deren Stände; zurückholen als neue Welt oder ersetzen |
 | `/api/internet` | GET, POST | nur Spielleitung, mit Konten nur Admins (P18): GET `[?neu=1]` Stand `{werkzeuge, tunnel, einstellungen, schutz, port, host, lokal, dev, einladungsBasis}`; GET `/dateien?welt=` große Bilder; POST `{aktion: passwort {passwort, alt?} \| starten \| stoppen \| testen {adresse} \| einstellungen {weg?, basis?, ice?} \| alleAbmelden}` |
 | `/api/internet/echo/<n>` | GET | offen: Verbindungstest, antwortet nur auf einen gerade erzeugten Zufallswert |
 | `/api/welten` | GET, POST | eigene und geteilte Welten `[{id, name, recht, …}]`, anlegen |
@@ -226,6 +231,8 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 - **Benutzerkonten (P23):** aktiv, sobald `.konten.json` existiert; dann gilt das gemeinsame Passwort nicht mehr. Jede Welt hat einen Besitzer und
   beliebig viele Mitspielleitungen (`.welt.json`). Vor jeder Welt-Route steht dieselbe Prüfung: nicht angemeldet 401, kein Recht an der Welt 404
   (wie nicht vorhanden), falsche Rolle 403. Sperre, Passwortwechsel und Entzug beenden auch offene Live-Verbindungen. Einzelheiten in `TECHNIK.md`.
+- **Sicherung (P26):** Zielordner stehen nur in der Umgebung (`YGGDRASIL_SICHERUNG`, `YGGDRASIL_SICHERUNG2`). Besitzer holen nur eigene Welten zurück. Admins
+  sehen Namen und Größen, eine zurückgeholte Welt geht an ihren Besitzer. Ein Stand ist unverschlüsselt und enthält auch Passwort-Hashes.
 - **Spieler** stehen je Welt in `.spieler.json` (`{id, name, schluessel, charakter?}`). Der Einladungslink meldet
   an; das Cookie enthält einen Fingerabdruck des Schlüssels, sodass ein neuer Link oder das Entfernen sofort abmeldet.
 - **Server-Filter** `weltFuerSpieler`: keine verborgenen Karten, keine GM-Abschnitte, keine verborgenen Dokumente,
@@ -287,6 +294,8 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
   .zugang.json                 Passwort-Hash (optional) und Signierschlüssel der Anmelde-Cookies
   .konten.json                 Benutzerkonten (P23): Passwort-Hashes, Einladungen, Einstellung der Registrierung
   .sicherung/konten-<Zeit>/    Kopie der Verwaltungsdateien vor dem Einschalten der Konten
+  .sicherung/yggdrasil-sicherung/  Sicherungen (P26), solange YGGDRASIL_SICHERUNG nichts anderes sagt
+  .sicherungsstand.json        Einstellungen und Ergebnisse der Sicherung (P26)
   .internet.json               Übers Internet spielen (P18): Weg, Einladungsadresse, STUN/TURN-Server
   .export/<Welt>/              statischer Wiki-Export
   <Welt>/
@@ -367,9 +376,11 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 - **P25 · Betrieb auf dem NAS:** Docker-Image (Node 26, ohne Root, nur Loopback-Port), Compose-Datei mit optionalem festem Cloudflare-Tunnel, einstellbare vertrauenswürdige Proxys, Healthcheck, sauberes Beenden, Schreiben ohne halbe Dateien, verständliche Fehler bei fehlenden Rechten, Protokoll ohne Geheimnisse; Anleitung `docs/NAS.md`.
 - **P24 · Verborgenes auf dem Server filtern:** gemeinsame Sichtberechnung für Server und Browser, Karte und Live-Ereignisse je Spieler gefiltert, Erkundetes und alle Würfe auf dem Server, neutrale Fehlermeldungen; „PNG für Spieler“ nutzt denselben Filter. Prüffälle: `npm run pruefen:serverfilter`.
 - **P23 · Benutzerkonten und Besitz an Welten:** freiwillig einschaltbar; Anmeldung mit Name und Passwort, Kontoseite 👤, Verwaltung für Admins, ⚙️ je Welt (umbenennen, Mitspielleitung, übergeben), Weltauswahl nach „Meine Welten“ und „Mit mir geteilt“, Einladungs- und Passwort-Links, Umstellung alter Datenordner, `npm run konten`. Prüffälle: `npm run pruefen:konten`.
+- **P26 · Automatische Sicherung:** jede Nacht (Uhrzeit wählbar, verpasste Termine werden nachgeholt) alle Welten samt Medien, Konten und Zugang in bis zu zwei Ziele; Unverändertes belegt nur einmal Platz; Aufbewahrung 7 Tage, 4 Wochen, 6 Monate; jeder Stand wird mit Prüfsummen nachgelesen; Warnknopf bei Fehlschlag, alter Sicherung oder wenig Platz. Zurückholen je Welt als Kopie oder als Ersatz, der ganze Ordner mit `npm run sicherung -- alles`. Prüffälle: `npm run pruefen:sicherung`.
 
 ## 8. Bekannte Einschränkungen
 
+- Sicherung (P26): nicht an einem echten Netzlaufwerk, unter Linux oder in Docker geprüft. Sicherungen sind nicht verschlüsselt und Warnungen erscheinen nur in der App. Ist beim Ersetzen ein Browser noch in der Welt offen, kann er alte Fassungen darüber speichern. Gelöschtes bleibt bis zum Ablauf der Stände erhalten.
 - Betrieb auf dem NAS (P25): Bau des Images, `compose.yaml`, NAS-Oberflächen und fester Tunnel sind nicht am echten Gerät geprüft (kein Docker auf dem Entwicklungsrechner). Die Obergrenze von 100 Fehlversuchen „von außen“ gilt hinter dem Proxy für alle zusammen und kann die Anmeldung 15 Minuten sperren (P27).
 - Benutzerkonten (P23): Ein Browser hat nur eine Anmeldung – öffnet eine Spielleitung einen Spieler-Einladungslink, ist sie danach dieser Spieler. Eine einzelne Welt löschen geht nur mit dem ganzen Konto. Wird ein Konto gesperrt, spielen Spieler und Mitspielleitungen seiner Welten weiter (Welt sperren: P29). Keine Grenzen für Speicherplatz (P27). Größen in der Verwaltung sind bis zu 60 s alt. Zurück zum gemeinsamen Passwort geht es nur von Hand.
 - Gruppenkasse (P16): Mitglieder sind 5e-Bögen (ohne Bogen keine Münzen und kein „Geben“); das Freitext-Inventar im Bogen kennt die Gruppenkasse nicht; „zurück in die Gruppe“ einer Bibliothekskarte nimmt Name, Gewicht und Wert aus der Bibliothek; die Verknüpfung Zeile ↔ Karte hängt an der Karten-ID (Umbenennen der Karte löst sie, die Zeile bleibt).

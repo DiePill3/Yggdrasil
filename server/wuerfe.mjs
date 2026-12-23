@@ -62,6 +62,12 @@ function merken(world) {
   );
 }
 
+/** Die Welt wurde durch einen Stand aus der Sicherung ersetzt (P26): Ihre Würfe stehen jetzt in der neuen Datei. */
+export function wuerfeVergessen(world) {
+  clearTimeout(schreibUhr.get(world));
+  for (const m of [schreibUhr, protokolle, geladen]) m.delete(world);
+}
+
 /** Für Prüfskripte und das Beenden (P25): ausstehendes Schreiben noch anstoßen lassen */
 export async function wuerfeSichern() {
   await new Promise((r) => setTimeout(r, 350));

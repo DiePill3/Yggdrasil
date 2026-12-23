@@ -7,6 +7,7 @@ import { weltName } from '../ich';
 import { useDialog } from './Dialog';
 import { LinkZeigen } from './KontoTeile';
 import { WeltLoeschen, WeltSpeicher } from './WeltSpeicher';
+import EigeneSicherungen from './EigeneSicherungen';
 import '../styles/konten.css';
 
 export default function WeltDialog({ welt, onSchliessen, onGeaendert }: { welt: string; onSchliessen: () => void; onGeaendert: () => Promise<void> }) {
@@ -137,6 +138,8 @@ export default function WeltDialog({ welt, onSchliessen, onGeaendert }: { welt: 
                     Schick diesen Link der Person. Sie braucht ein eigenes Konto. Er gilt bis {datumZeit(link.bis)}.
                   </LinkZeigen>
                 )}
+                <h3>Aus einer Sicherung zurückholen</h3>
+                <EigeneSicherungen nur={welt} />
               </>
             ) : (
               <button

@@ -149,6 +149,10 @@ const VORGAENGE: Record<string, (n: { wer: string; wen: string; welt: string; te
   'welt-geloescht': (n) => `${n.wer} hat eine Welt gelöscht (lässt sich zurückholen)`,
   'welt-zurueck': (n) => `${n.wer} hat die Welt „${n.welt}“ zurückgeholt`,
   'welt-endgueltig': (n) => `${n.wer} hat eine gelöschte Welt endgültig entfernt`,
+  'welt-aus-sicherung': (n) => `${n.wer} hat für ${n.wen} die Welt „${n.welt}“ aus einer Sicherung geholt`,
+  'welt-ersetzt': (n) => `${n.wer} hat die Welt „${n.welt}“ durch einen Stand aus der Sicherung ersetzt`,
+  'sicherung-eingestellt': (n) => `${n.wer} hat den Zeitplan der Sicherung geändert`,
+  'sicherung-ziel': (n) => `${n.wer} hat das Sicherungsziel ${n.text} eingerichtet`,
   'welt-abgelaufen': (n) => `Gelöschte Welt von ${n.wen} nach Ablauf der Frist entfernt`,
 };
 

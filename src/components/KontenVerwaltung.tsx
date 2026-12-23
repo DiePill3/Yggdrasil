@@ -7,6 +7,7 @@ import { meinKonto } from '../ich';
 import { LinkZeigen } from './KontoTeile';
 import { SpeicherBalken } from './WeltSpeicher';
 import { GrenzenFelder, Protokoll, Vorgaben } from './VerwaltungTeile';
+import SicherungKnopf from './SicherungKnopf';
 
 const ARTEN: { id: Registrierung; text: string }[] = [
   { id: 'aus', text: 'Aus: niemand kann ein Konto anlegen' },
@@ -14,7 +15,7 @@ const ARTEN: { id: Registrierung; text: string }[] = [
   { id: 'offen', text: 'Offen: jeder, nach Freigabe durch einen Admin' },
 ];
 
-const BEREICHE = { konten: 'Konten', einladungen: 'Einladungen', grenzen: 'Grenzen', welten: 'Welten', protokoll: 'Protokoll' };
+const BEREICHE = { konten: 'Konten', einladungen: 'Einladungen', grenzen: 'Grenzen', welten: 'Welten', sicherung: 'Sicherung', protokoll: 'Protokoll' };
 type Bereich = keyof typeof BEREICHE;
 
 export default function KontenVerwaltung() {
@@ -231,6 +232,14 @@ export default function KontenVerwaltung() {
         </>
       )}
 
+      {bereich === 'sicherung' && (
+        <>
+          <p className="leise">Automatische Sicherung aller Welten: Stand, Zeitplan, Welt zurückholen.</p>
+          <div className="knoepfe">
+            <SicherungKnopf immer />
+          </div>
+        </>
+      )}
       {bereich === 'grenzen' && <Vorgaben v={v} laeuft={laeuft} los={los} />}
       {bereich === 'protokoll' && <Protokoll v={v} laeuft={laeuft} los={los} />}
 

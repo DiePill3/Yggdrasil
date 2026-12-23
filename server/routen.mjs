@@ -75,6 +75,8 @@ import { zeigenRoute } from './zeigen.mjs';
 import { send, readBody, sendeMedium } from './antworten.mjs';
 import { dateienUnter, zipAntwort } from './zip.mjs';
 import { weltDateien } from './kontorouten.mjs';
+import { mitSchreibschutz } from './schreibsperre.mjs';
+import { eigeneSicherungen, eigeneWiederherstellen, sicherungAktion, sicherungLesen } from './sicherung.mjs';
 import { fuerSpielerVerborgen } from '../src/sichtbarkeit.mjs';
 
 const h = { send, readBody, sendeMedium, spielerListe };
@@ -183,6 +185,11 @@ export const ROUTEN = [
   ['GET', '/verwaltung', { admin: verwaltungLesen }],
   ['POST', '/verwaltung', { admin: verwaltungAktion }],
   ['GET', '/verwaltung/protokoll', { admin: protokollRoute }],
+  // Automatische Sicherung (P26): Betreiber alles, Konten nur eigene Welten
+  ['GET', '/sicherung', { betreiber: sicherungLesen }],
+  ['POST', '/sicherung', { betreiber: sicherungAktion }],
+  ['GET', '/konto/sicherungen', { konto: eigeneSicherungen }],
+  ['POST', '/konto/sicherungen', { konto: eigeneWiederherstellen }, { eimer: 'zip' }],
 
   ['GET', '/welten', { angemeldet: async ({ res, wer }) => send(res, 200, await weltenFuer(wer)) }],
   ['POST', '/welten', {
@@ -473,9 +480,11 @@ export async function handleApi(req, res, url) {
     if (!fn) throw new HttpError(403, k.wer.rolle === 'spieler' ? 'Nur die Spielleitung darf das' : route.zugriff.besitzer ? 'Nur der Besitzer der Welt darf das' : 'Nur Spieler dürfen das');
     bremseAnwenden(k, k.wer, route.bremse);
     if (['GET', 'HEAD'].includes(req.method)) return fn(k);
-    if (req.method === 'DELETE' && teile.length === 2) return fn(k); // die Welt selbst: wartet auf alle anderen
+    // Hochladen als Rohdaten (?name=) dauert lange und zählt für die Sicherung nicht als „speichert gerade“
+    const schreiben = () => mitSchreibschutz(k.welt, () => fn(k), { zaehlen: !url.searchParams.has('name') });
+    if (req.method === 'DELETE' && teile.length === 2) return schreiben(); // die Welt selbst: wartet auf alle anderen (weltInKorb)
     try {
-      return await weltArbeit(k.welt, () => fn(k));
+      return await weltArbeit(k.welt, schreiben);
     } finally {
       if (req.method === 'DELETE') verbrauchVeraltet(k.welt);
     }

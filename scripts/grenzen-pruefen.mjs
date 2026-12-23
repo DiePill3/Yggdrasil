@@ -23,6 +23,7 @@ const { bestand, kontoVerbrauch, ordnerGroesse, plattenmesserSetzen } = await la
 const { pflege } = await lade('pflege');
 const { vorgaengeLesen } = await lade('vorgaenge');
 const { alleTrennen } = await lade('ereignisse');
+const { weltAustauschen, weltEinhaengen } = await lade('besitz');
 
 const KB = 1024;
 const MB = 1024 * KB;
@@ -391,6 +392,34 @@ try {
   await warte(50);
   ok((await vorgaengeLesen()).eintraege.length === 0 && (await fs.readFile(path.join(daten, '.protokoll.jsonl'), 'utf8')) === '', 'Nach der Aufbewahrungsdauer gelöscht');
   ok((await ruf(anna.cookie, 'POST', '/konto', { aktion: 'loeschen', passwort: anna.passwort, welten: { [w1]: ben.id } })).status === 200 && (await kontoVerbrauch(ben.id)).belegt > 500 * KB, 'Konto löschen übergibt die Welt samt Verbrauch');
+
+  // ---------- 10. Zurückholen aus einer Sicherung (P26) ----------
+  const ausgelesen = async (bytes) => {
+    const ordner = path.join(daten, `.wiederherstellung-${crypto.randomBytes(4).toString('hex')}`);
+    await fs.mkdir(path.join(ordner, '.bilder'), { recursive: true });
+    await fs.writeFile(path.join(ordner, '.bilder', 'alt.mp4'), zufall(bytes));
+    return ordner;
+  };
+  const status = (p) => p.then(() => 200, (err) => err.status ?? String(err));
+  const grenzeFuerBen = (g) => verwalten('grenzen', { id: ben.id, grenzen: g });
+  const stimmt = async () => {
+    const orte = [];
+    for (const n of await fs.readdir(daten)) if (!n.startsWith('.') && JSON.parse(await fs.readFile(path.join(daten, n, '.welt.json'), 'utf8').catch(() => '{}')).besitzer === ben.id) orte.push(path.join(daten, n));
+    for (const n of await fs.readdir(path.join(daten, '.weltpapierkorb')).catch(() => [])) if (JSON.parse(await fs.readFile(path.join(daten, '.weltpapierkorb', n, '.welt.json'), 'utf8')).besitzer === ben.id) orte.push(path.join(daten, '.weltpapierkorb', n));
+    const echt = (await Promise.all(orte.map(ordnerGroesse))).reduce((a, b) => a + b, 0);
+    return Math.abs((await kontoVerbrauch(ben.id)).belegt - echt) <= 4 * KB;
+  };
+  const vorher = await kontoVerbrauch(ben.id);
+  await grenzeFuerBen({ welten: vorher.welten, speicher: vorher.belegt + 2 * MB });
+  ok((await status(weltEinhaengen(await ausgelesen(KB), { name: 'Alt', besitzer: ben.id }))) === 409, 'Sicherung als neue Welt: Zahl der Welten gilt');
+  await grenzeFuerBen({ welten: vorher.welten + 5, speicher: vorher.belegt + 2 * MB });
+  const zwei = [await ausgelesen(1.4 * MB), await ausgelesen(1.4 * MB)];
+  const beide = await Promise.all(zwei.map((o) => status(weltEinhaengen(o, { name: 'Alt', besitzer: ben.id }))));
+  ok(beide.sort().join() === '200,413', 'Zwei zugleich, Platz für eine: genau eine kommt zurück', beide.join());
+  ok((await kontoVerbrauch(ben.id)).welten === vorher.welten + 1 && (await stimmt()), 'Verbrauch stimmt danach mit dem Ordner überein');
+  ok((await status(weltAustauschen(w1, await ausgelesen(3 * MB), () => true))) === 413 && (await stimmt()), 'Ersetzen durch einen größeren Stand über der Grenze: abgelehnt, alte Welt bleibt');
+  await grenzeFuerBen({ speicher: 100 * KB });
+  ok((await status(weltAustauschen(w1, await ausgelesen(20 * KB), () => true))) === 200 && (await stimmt()), 'Ein kleinerer Stand passt immer, auch über der Grenze');
 } catch (err) {
   fehler++;
   console.error(err);
