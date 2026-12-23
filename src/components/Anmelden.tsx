@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../api';
 import type { Zugang } from '../api';
 import { PasswortLink } from './KontoLinks';
+import RechtLinks from './RechtLinks';
 import '../styles/anmelden.css';
 
 const OHNE_EINLADUNG = { art: 'registrieren', schluessel: '' } as const;
@@ -97,6 +98,7 @@ export default function Anmelden({
             Neues Konto anlegen
           </button>
         )}
+        <RechtLinks konten={mitKonten} />
       </form>
     </div>
   );

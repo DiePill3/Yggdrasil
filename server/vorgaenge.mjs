@@ -15,7 +15,7 @@ const MAX = 5000;
 const TAG = 864e5;
 
 /** Vorgänge, die mit Angriffen oder dem Zugang zu tun haben (Filter in der Verwaltung) */
-const SICHERHEIT = new Set(['raten-adresse', 'raten-viele', 'raten-konto', 'konto-neu', 'konto-gesperrt', 'konto-entsperrt', 'admin-an', 'admin-aus', 'ruecksetzlink', 'passwort-zurueckgesetzt', 'registrierung', 'konten-an']);
+const SICHERHEIT = new Set(['raten-adresse', 'raten-viele', 'raten-konto', 'konto-neu', 'konto-gesperrt', 'konto-entsperrt', 'admin-an', 'admin-aus', 'ruecksetzlink', 'passwort-zurueckgesetzt', 'registrierung', 'konten-an', 'welt-gesperrt', 'welt-entsperrt', 'welten-gesperrt', 'welten-entsperrt', 'loeschliste', 'loeschliste-admin', 'meldung-eingesehen']);
 
 let liste = null;
 let kette = Promise.resolve();

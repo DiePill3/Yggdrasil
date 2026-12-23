@@ -37,6 +37,13 @@ export function call<T>(method: string, url: string, body?: unknown, { geduld = 
 /** Event, wenn der Server eine Anfrage mangels Anmeldung ablehnt (main.tsx zeigt dann die Anmeldung). */
 export const ABGEMELDET = 'yggdrasil:abgemeldet';
 
+/** Event mit der Kennung einer Welt, die der Betreiber gesperrt hat (P29); hört: useGesperrt in recht.ts */
+export const WELT_GESPERRT = 'yggdrasil:gesperrt';
+function gesperrtMelden(url: string) {
+  const welt = /^\/api\/welten\/([^/]+)/.exec(new URL(url).pathname)?.[1];
+  if (welt) window.dispatchEvent(new CustomEvent(WELT_GESPERRT, { detail: decodeURIComponent(welt) }));
+}
+
 /** Offen, solange die Anmeldeseite wartet; `wiederAngemeldet` erfüllt es. */
 let anmeldungAbwarten: Promise<void> | null = null;
 let anmeldungFertig: (() => void) | null = null;
@@ -71,6 +78,7 @@ async function mitAnmeldung<T>(senden: () => Promise<Response>, geduld = true): 
       await new Promise((r) => setTimeout(r, pause * 1000 + Math.random() * 500));
       continue;
     }
+    if (res.status === 423) gesperrtMelden(res.url);
     if (res.status !== 401 || anmelden) throw new ApiFehler((data as { fehler?: string }).fehler || `Fehler ${res.status}`, res.status);
     if (!anmeldungAbwarten) {
       anmeldungAbwarten = new Promise<void>((ok) => (anmeldungFertig = ok));
@@ -86,7 +94,14 @@ export type Zugang = {
   konten?: boolean;
   registrierung?: 'aus' | 'einladung' | 'offen';
   /** Nur mit Benutzerkonto angemeldet */
-  konto?: { id: string; name: string; anzeige: string; admin: boolean };
+  konto?: {
+    id: string;
+    name: string;
+    anzeige: string;
+    admin: boolean;
+    /** Neue Fassungen, denen noch zugestimmt werden soll (P29) */
+    zustimmen?: { regeln?: number; datenschutz?: number };
+  };
   angemeldet: boolean;
   rolle: 'dm' | 'spieler' | null;
   /** Nur bei Spielern: ihre Welt, ihr Name und ihr Charakter (Karten- oder Dok-ID) */
@@ -98,7 +113,7 @@ export type Zugang = {
 };
 
 /** Eintrag der Weltliste: `id` = Kennung (Ordner, Adresse), `besitzer` = Anzeigename bei geteilten Welten */
-export type WeltInfo = { id: string; name: string; recht: 'besitzer' | 'mitleitung' | 'alle' | 'spieler'; besitzer?: string };
+export type WeltInfo = { id: string; name: string; recht: 'besitzer' | 'mitleitung' | 'alle' | 'spieler'; besitzer?: string; gesperrt?: true };
 
 const w = (welt: string) => `/api/welten/${encodeURIComponent(welt)}`;
 

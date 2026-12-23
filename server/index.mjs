@@ -12,10 +12,11 @@ import { protokollFehler } from './protokoll.mjs';
 import { beendenEinrichten, beimBeenden } from './beenden.mjs';
 import { zugangLaden, anfragePruefen } from './zugang.mjs';
 import { alleKonten, kontenAktiv, kontenAuffrischen, kontenLaden } from './konten.mjs';
-import { austauschAufraeumen } from './besitz.mjs';
+import { austauschAufraeumen, loeschlisteAnwenden } from './besitz.mjs';
+import { rechtlichesLaden } from './rechtliches.mjs';
 import { pflegeStarten } from './pflege.mjs';
 import { internetEinrichten, devPfadErlaubt } from './internet.mjs';
-import { sicherungBeenden, sicherungEinrichten } from './sicherung.mjs';
+import { loeschlisteHolen, sicherungBeenden, sicherungEinrichten } from './sicherung.mjs';
 import { wuerfeSichern } from './wuerfe.mjs';
 import { alleTrennen } from './ereignisse.mjs';
 import { fehlerSenden } from './antworten.mjs';
@@ -52,7 +53,7 @@ async function serveStatic(req, res, url) {
     res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' });
     res.end(data);
   } catch {
-    res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.writeHead(503, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Oberfläche nicht gebaut. Bitte zuerst "npm run build" ausführen.');
   }
 }
@@ -65,6 +66,10 @@ try {
   await datenordnerPruefen(DATA_DIR);
   await austauschAufraeumen();
   await kontenLaden();
+  // Gelöschtes und Gesperrtes bleibt es auch nach dem Zurückholen einer alten Sicherung (P29)
+  await rechtlichesLaden();
+  await loeschlisteHolen();
+  await loeschlisteAnwenden();
   zugang = await zugangLaden(HOST, pflicht);
 } catch (err) {
   console.error(err.message);

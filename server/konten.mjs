@@ -4,6 +4,7 @@
 //
 // Konto: { id, name, anzeige, passwort|null, admin, sitzung, erstellt, gesperrt?, wartet?, ruecksetzen?: { hash, bis } }
 // Dazu (P27): `zuletzt` (Tag der letzten Anmeldung) und `grenzen` mit Ausnahmen von den Standardgrenzen.
+// Dazu (P29): `zustimmung: { regeln, datenschutz, am }` mit den Fassungen, die der Person vorlagen.
 // `sitzung` steht in jedem Anmelde-Cookie; ein neuer Wert meldet alle Geräte des Kontos ab.
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
@@ -11,6 +12,9 @@ import path from 'node:path';
 import { schreibeDatei } from './dateien.mjs';
 import { protokollFehler } from './protokoll.mjs';
 import { DATA_DIR, HttpError } from './basis.mjs';
+import { merken } from './merkliste.mjs';
+import { fassungen, registrierungFehlt } from './rechtliches.mjs';
+import { jetzt } from './uhr.mjs';
 import { passwortHashen, passwortVergleichen, passwortZulaessig } from './passwort.mjs';
 
 export const KONTEN_DATEI = path.join(DATA_DIR, '.konten.json');
@@ -192,7 +196,19 @@ export const textSauber = (roh, max) =>
     .trim()
     .slice(0, max);
 
-function neuesKonto({ name, anzeige, hash, admin = false, wartet = false }) {
+/** Wie `textSauber`, behält aber Absätze (höchstens zwei Umbrüche hintereinander) */
+export const textMehrzeilig = (roh, max) =>
+  (typeof roh === 'string' ? roh : '')
+    .slice(0, max * 4)
+    .normalize('NFC')
+    .split(/\r\n?|\n/)
+    .map((z) => z.replace(/\t/g, ' ').replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, '').trimEnd())
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+    .slice(0, max);
+
+function neuesKonto({ name, anzeige, hash, admin = false, wartet = false, zustimmung }) {
   return {
     id: neueKennung(),
     name,
@@ -202,6 +218,7 @@ function neuesKonto({ name, anzeige, hash, admin = false, wartet = false }) {
     sitzung: neueKennung(12),
     erstellt: Date.now(),
     ...(wartet ? { wartet: true } : {}),
+    ...(zustimmung ? { zustimmung } : {}),
   };
 }
 
@@ -260,12 +277,38 @@ export function linkStand(art, schluessel) {
   return { ok: (stand?.einladungen ?? []).some((e) => linkPasst(e, schluessel)) };
 }
 
+// ---------- Rechtstexte und Zustimmung (P29) ----------
+
+export const REGISTRIERUNG_ZU = 'Die Registrierung ist noch nicht möglich: Der Betreiber muss erst Impressum, Datenschutz und Nutzungsregeln fertigstellen. Deine Einladung bleibt bis zu ihrem Ablauf gültig.';
+/** Was gerade für neue Konten gilt: 'aus', solange eine der drei Seiten fehlt */
+export const registrierungGilt = async () => ((await registrierungFehlt()).length ? 'aus' : registrierungArt());
+
+/** Stimmen die genannten Fassungen mit den heutigen überein? → Zustimmung zum Speichern; wirft sonst */
+async function zustimmungPruefen(e) {
+  const heute = await fassungen();
+  if (!Number.isInteger(e?.regeln) || !Number.isInteger(e?.datenschutz)) throw new HttpError(400, 'Bitte den Nutzungsregeln zustimmen und die Datenschutzhinweise zur Kenntnis nehmen.');
+  if (e.regeln !== heute.regeln || e.datenschutz !== heute.datenschutz) throw new HttpError(412, 'Die Nutzungsregeln oder Datenschutzhinweise wurden gerade geändert. Bitte lies die neue Fassung und bestätige noch einmal.');
+  return { ...heute, am: jetzt() };
+}
+export async function zustimmen(id, e) {
+  const zustimmung = await zustimmungPruefen(e);
+  return kontoAendern(id, (k) => void (k.zustimmung = zustimmung));
+}
+/** Neue Fassungen, die dieses Konto noch nicht bestätigt hat: { regeln?, datenschutz? } oder null */
+export async function zustimmungOffen(konto) {
+  const heute = await fassungen();
+  const offen = Object.fromEntries(Object.entries(heute).filter(([s, f]) => f !== null && konto.zustimmung?.[s] !== f));
+  return heute.regeln !== null && heute.datenschutz !== null && Object.keys(offen).length ? offen : null;
+}
+
 /** Registrieren mit Einladung oder (bei offener Registrierung) mit späterer Freigabe → Konto */
-export async function registrieren({ name, anzeige, passwort, einladung }) {
+export async function registrieren({ name, anzeige, passwort, einladung, zustimmung: bestaetigt }) {
   const zu = () => new HttpError(403, 'Die Registrierung ist geschlossen.');
   const ungueltig = () => new HttpError(403, 'Diese Einladung gilt nicht mehr. Bitte einen Admin um eine neue.');
   if (registrierungArt() === 'aus') throw zu();
   if (einladung !== undefined ? !linkStand('registrieren', einladung).ok : registrierungArt() !== 'offen') throw einladung !== undefined ? ungueltig() : zu();
+  if ((await registrierungFehlt()).length) throw new HttpError(503, REGISTRIERUNG_ZU);
+  const zustimmung = await zustimmungPruefen(bestaetigt);
   const n = namePruefen(name);
   passwortZulaessig(passwort, n);
   const hash = await passwortHashen(passwort);
@@ -278,7 +321,7 @@ export async function registrieren({ name, anzeige, passwort, einladung }) {
     } else if (neu.registrierung !== 'offen') throw zu();
     else if (neu.konten.filter((k) => k.wartet).length >= WARTEND_MAX) throw new HttpError(503, 'Gerade warten zu viele Registrierungen auf Freigabe. Bitte später versuchen.');
     if (neu.konten.some((k) => k.name === n)) throw new HttpError(409, 'Dieser Anmeldename ist nicht verfügbar.');
-    const k = neuesKonto({ name: n, anzeige, hash, wartet: einladung === undefined });
+    const k = neuesKonto({ name: n, anzeige, hash, wartet: einladung === undefined, zustimmung });
     neu.konten.push(k);
     return k;
   });
@@ -332,9 +375,11 @@ export function registrierungSetzen(art) {
   return aendern((neu) => void (neu.registrierung = art));
 }
 
-export function einladungNeu({ tage, notiz }) {
+export async function einladungNeu({ tage, notiz }) {
   const t = Number(tage ?? 7);
   if (!Number.isFinite(t) || t <= 0 || t > EINLADUNG_TAGE_MAX) throw new HttpError(400, `Eine Einladung gilt 1 bis ${EINLADUNG_TAGE_MAX} Tage.`);
+  const fehlt = await registrierungFehlt();
+  if (fehlt.length) throw new HttpError(409, `Einladen geht erst, wenn die Rechtstexte fertig sind. ${fehlt.join(' ')}`);
   const schluessel = neuerSchluessel();
   return aendern((neu) => {
     if (neu.einladungen.length >= 200) throw new HttpError(409, 'Zu viele offene Einladungen. Erst alte widerrufen.');
@@ -351,15 +396,22 @@ export const einladungWiderrufen = (id) =>
     neu.einladungen.splice(i, 1);
   });
 
-export const kontoSperren = (id, gesperrt) =>
-  kontoAendern(id, (k, neu) => {
-    if (gesperrt) {
-      letzterAdminSchutz(neu, id);
-      k.gesperrt = true;
-      k.sitzung = neueKennung(12); // auch nach dem Entsperren neu anmelden
-      delete k.ruecksetzen;
-    } else delete k.gesperrt;
-  });
+/** Sperrt oder entsperrt in `neu` (standAendern) */
+export function kontoSperreSetzen(neu, k, gesperrt) {
+  if (gesperrt) {
+    letzterAdminSchutz(neu, k.id);
+    k.gesperrt = true;
+    k.sitzung = neueKennung(12); // auch nach dem Entsperren neu anmelden
+    delete k.ruecksetzen;
+  } else delete k.gesperrt;
+}
+/** Die Merkliste hält die Sperre fest, damit eine zurückgeholte alte Sicherung sie nicht aufhebt (P29) */
+export async function kontoSperren(id, gesperrt) {
+  if (!gesperrt && kontoMitId(id)) await merken((setzen) => setzen('kontosperren', id, null));
+  const k = await kontoAendern(id, (x, neu) => kontoSperreSetzen(neu, x, gesperrt));
+  if (gesperrt) await merken((setzen) => setzen('kontosperren', id, { an: true }));
+  return k;
+}
 
 export const kontoFreigeben = (id) => kontoAendern(id, (k) => void delete k.wartet);
 

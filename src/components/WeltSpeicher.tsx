@@ -4,6 +4,7 @@ import { api } from '../api';
 import { datum, groesse, kontoApi } from '../konten';
 import type { Medium, WeltSpeicher as Stand } from '../konten';
 import { weltName } from '../ich';
+import { aufbewahrungText } from '../rechtliches.mjs';
 
 export function SpeicherBalken({ belegt, grenze, hinweis = true }: { belegt: number; grenze: number | null; hinweis?: boolean }) {
   if (grenze === null) return <p>{groesse(belegt)} belegt, ohne Grenze</p>;
@@ -160,6 +161,10 @@ export function WeltLoeschen({ welt, onGeloescht }: { welt: string; onGeloescht:
   const [name, setName] = useState('');
   const [fehler, setFehler] = useState('');
   const [laeuft, setLaeuft] = useState(false);
+  const [sicherungen, setSicherungen] = useState('');
+  useEffect(() => {
+    if (offen) kontoApi.speicher(welt).then((s) => setSicherungen(aufbewahrungText(s.aufbewahrung)), () => setSicherungen(aufbewahrungText(null)));
+  }, [offen, welt]);
   const soll = weltName(welt);
   if (!offen)
     return (
@@ -187,6 +192,7 @@ export function WeltLoeschen({ welt, onGeloescht }: { welt: string; onGeloescht:
         Die Welt verschwindet sofort für dich, die Mitspielleitungen und alle Spieler. 30 Tage lang kannst du sie unter 👤 „Mein Konto“ zurückholen, danach ist sie endgültig weg. Bis dahin
         belegt sie weiter Speicherplatz.
       </p>
+      {sicherungen && <p className="ko-warnung">{sicherungen}</p>}
       <a className="knopf-link" href={kontoApi.weltDatenUrl(welt)} download>
         ⇩ Vorher als ZIP herunterladen
       </a>

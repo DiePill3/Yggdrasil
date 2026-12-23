@@ -1,5 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { api } from './api';
+import { ApiFehler, api } from './api';
 import type { WeltInfo } from './api';
 import { buildBacklinks, buildIndex } from './links';
 import type { Card, DokArt, Dokument, Meta, Typ, Welt } from './types';
@@ -9,6 +9,7 @@ import { EINGEBAUTE_VORLAGEN, alsVorlage } from './vorlagen';
 import Sidebar from './components/Sidebar';
 import CardView from './components/CardView';
 // Karten-Editor (mit Blöcke-Einfügen) erst beim Bearbeiten laden (P20)
+const WeltGesperrt = lazy(() => import('./components/WeltGesperrt'));
 const CardEditor = lazy(() => import('./components/CardEditor'));
 import NeueKarteDialog from './components/NeueKarteDialog';
 import KontextMenue from './components/KontextMenue';
@@ -26,6 +27,7 @@ import { typenAnwenden } from './eigeneTypen';
 import { gmListe, istGmAbschnitt } from './wiki';
 import { dokIdsErsetzen } from './bloecke';
 import KontoKnopf, { WeltKnopf } from './components/KontoKnopf';
+import { useGesperrt } from './recht';
 import SicherungKnopf from './components/SicherungKnopf';
 import { kontoLinkAusAdresse } from './konten';
 import { istBetreiber, meinKonto, weltName } from './ich';
@@ -171,7 +173,7 @@ export default function App() {
         setEigeneVorlagen(v.map((x) => ({ ...x, eigene: true })));
         setFehler('');
       } catch (e) {
-        melde(e);
+        if (!(e instanceof ApiFehler && e.status === 423)) melde(e);
       }
     },
     [melde],
@@ -190,7 +192,9 @@ export default function App() {
   }, [wechsleWelt, melde]);
 
   // Live-Abgleich (P1): Änderungen aus anderen Tabs (Karten, Dokumente, Spieler-Bögen, Ordner) neu laden
-  useLiveAbfrage(welt, () => ladeWelt(welt), (e) => e.art === 'karte' || e.art === 'dokument' || e.art === 'welt', { nurLive: true });
+  const gesperrt = useGesperrt(welt); // vom Betreiber gesperrt (P29): Kopfzeile bleibt, alles zur Welt verschwindet
+  const offeneWelt = gesperrt ? '' : welt;
+  useLiveAbfrage(offeneWelt, () => ladeWelt(welt), (e) => e.art === 'karte' || e.art === 'dokument' || e.art === 'welt', { nurLive: true });
 
   useEffect(() => {
     if (welt) speichereArbeit(welt, arbeit);
@@ -1218,7 +1222,7 @@ export default function App() {
     <KartenKontext.Provider value={daten.cards}>
     <div className="app">
       <header className="kopf">
-        {welt && (
+        {offeneWelt && (
           <button
             className="seite-knopf"
             onClick={() => setSeiteOffen((o) => !o)}
@@ -1237,6 +1241,7 @@ export default function App() {
               <option key={w.id} value={w.id}>
                 {w.name}
                 {w.besitzer ? ` (${w.besitzer})` : ''}
+                {w.gesperrt ? ' – gesperrt' : ''}
               </option>
             ));
             if (!meinKonto()) return optionen;
@@ -1244,7 +1249,15 @@ export default function App() {
           })}
         </select>
         <button onClick={weltAnlegen} title="Neue Welt anlegen">+<span className="kopf-text"> Welt</span></button>
-        <WeltKnopf welt={welt} onGeaendert={weltenNeu} />
+        <WeltKnopf
+          welt={offeneWelt}
+          eintrag={
+            aktiveCard
+              ? { welt, art: 'karte', id: aktiveCard.id, titel: aktiveCard.meta.titel }
+              : aktivesDok && { welt, art: 'dokument', id: aktivesDok.id, titel: aktivesDok.titel }
+          }
+          onGeaendert={weltenNeu}
+        />
         <input
           className="suche"
           type="search"
@@ -1264,7 +1277,7 @@ export default function App() {
           ))}
         </select>
         <span className="zaehler">{daten.cards.length} Karten</span>
-        {welt && (
+        {offeneWelt && (
           <button
             className={ansicht.art === 'graph' ? 'primaer' : ''}
             onClick={() => setAnsicht(ansicht.art === 'graph' ? { art: 'leer' } : { art: 'graph', fokus: aktiveCard?.id })}
@@ -1273,7 +1286,7 @@ export default function App() {
             🕸️<span className="kopf-text"> Graph</span>
           </button>
         )}
-        {welt && (
+        {offeneWelt && (
           <button
             className={ansicht.art === 'sitzungen' ? 'primaer' : ''}
             onClick={() => setAnsicht(ansicht.art === 'sitzungen' ? { art: 'leer' } : { art: 'sitzungen' })}
@@ -1282,11 +1295,11 @@ export default function App() {
             📅<span className="kopf-text"> Sitzungen</span>
           </button>
         )}
-        <WikiKnoepfe welt={welt} cards={daten.cards} typen={eigeneTypen} onTypenGeaendert={() => ladeWelt(welt)} onFehler={melde} />
-        <SpielerKnopf welt={welt} daten={daten} onFehler={melde} />
-        {istBetreiber() && <InternetKnopf welt={welt} />}
+        <WikiKnoepfe welt={offeneWelt} cards={daten.cards} typen={eigeneTypen} onTypenGeaendert={() => ladeWelt(welt)} onFehler={melde} />
+        <SpielerKnopf welt={offeneWelt} daten={daten} onFehler={melde} />
+        {istBetreiber() && <InternetKnopf welt={offeneWelt} />}
         {istBetreiber() && <SicherungKnopf />}
-        <BibliothekKnopf welt={welt} boegen={daten.dokumente} onAngelegt={() => ladeWelt(welt)} />
+        <BibliothekKnopf welt={offeneWelt} boegen={daten.dokumente} onAngelegt={() => ladeWelt(welt)} />
         <KontoKnopf onFehler={melde} />
       </header>
 
@@ -1297,7 +1310,7 @@ export default function App() {
       )}
 
       <div className={seiteOffen ? 'rumpf' : 'rumpf seite-zu'}>
-        {welt ? (
+        {offeneWelt ? (
           <Sidebar
             daten={daten}
             suche={suche}
@@ -1326,7 +1339,11 @@ export default function App() {
           />
         ) : null}
 
-        {!welt ? (
+        {gesperrt ? (
+          <Suspense fallback={null}>
+            <WeltGesperrt key={welt} welt={welt} besitzer={welten.find((w) => w.id === welt)?.recht === 'besitzer'} />
+          </Suspense>
+        ) : !welt ? (
           <main className="inhalt">
             <div className="leer">
               <h2>Willkommen bei Yggdrasil</h2>
@@ -1377,7 +1394,7 @@ export default function App() {
         <Suspense fallback={null}>
           <Verlauf
             key={verlauf.art + verlauf.id}
-            welt={welt}
+            welt={offeneWelt}
             {...verlauf}
             onSchliessen={() => setVerlauf(null)}
             onWiederhergestellt={(neu) => nachWiederherstellen(verlauf, neu)}
@@ -1396,11 +1413,11 @@ export default function App() {
           onSchliessen={() => setVerschieben(null)}
         />
       )}
-      {welt && (
+      {offeneWelt && (
         <Suspense fallback={null}>
-          <Wuerfel welt={welt} dm />
-          <Musik key={welt} welt={welt} steuern />
-          <GruppeKnopf key={'gk' + welt} welt={welt} onKarteOeffnen={(name) => oeffneName(name)} />
+          <Wuerfel welt={offeneWelt} dm />
+          <Musik key={welt} welt={offeneWelt} steuern />
+          <GruppeKnopf key={'gk' + welt} welt={offeneWelt} onKarteOeffnen={(name) => oeffneName(name)} />
         </Suspense>
       )}
       {rueckgaengig && (

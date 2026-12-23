@@ -237,7 +237,7 @@ const mb = (n) => `${Math.ceil(n / 1024 / 1024).toLocaleString('de-DE')} MB`;
 // ---------- Auslesen ----------
 
 /** Dateien mit Geheimnissen: nur für den Besitzer des Servers lesbar */
-const GEHEIM = /^(\.konten\.json|\.zugang\.json|\.internet\.json|\.sicherungsstand\.json|\.welt\.json|\.spieler\.json)$/;
+const GEHEIM = /^(\.konten\.json|\.zugang\.json|\.internet\.json|\.sicherungsstand\.json|\.welt\.json|\.spieler\.json|\.merkliste\.json|\.meldungen\.json|\.rechtliches\.json)$/;
 
 /** Prüft vorab alle Inhalte der Einträge → Pfade, die fehlen oder beschädigt sind */
 export async function schaeden(speicher, eintraege, { melde = () => {}, signal } = {}) {

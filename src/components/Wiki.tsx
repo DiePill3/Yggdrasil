@@ -16,6 +16,9 @@ import { gespielt, sitzungen } from '../sitzungen';
 import { RueckblickFolge } from './Rueckblicke';
 import GruppenWissen from './GruppenWissen';
 import { KartenKontext } from '../kartenKontext';
+import { useGesperrt } from '../recht';
+import RechtLinks from './RechtLinks';
+import WeltGesperrt from './WeltGesperrt';
 import '../styles/wiki.css';
 
 /** Wiki-Seiten der Sitzungszentrale (P7): Rückblicke als Seitenfolge und „Was die Gruppe weiß“ */
@@ -92,7 +95,11 @@ export function WikiStart({ welt, cards, href }: { welt: string; cards: Card[]; 
   );
 }
 
-export default function Wiki({ welt, id }: { welt: string; id: string }) {
+export default function Wiki(p: { welt: string; id: string }) {
+  return useGesperrt(p.welt) ? <WeltGesperrt welt={p.welt} /> : <Lesemodus {...p} />;
+}
+
+function Lesemodus({ welt, id }: { welt: string; id: string }) {
   const [alle, setAlle] = useState<Card[] | null>(null);
   const [dokumente, setDokumente] = useState<Dokument[]>([]);
   const [fehler, setFehler] = useState('');
@@ -141,6 +148,7 @@ export default function Wiki({ welt, id }: { welt: string; id: string }) {
         <nav className="wiki-nav">
           {suche && <div className="wk-gruppe">{treffer.length} Treffer</div>}
           <WikiListe cards={treffer} href={href} aktivId={karte?.id} />
+          <RechtLinks ziel={karte ? { welt, art: 'karte', id: karte.id, titel: karte.meta.titel } : { welt, titel: weltName(welt) }} />
         </nav>
         <main className="wiki-inhalt">
           {fehler && <p className="wk-leer">{fehler}</p>}

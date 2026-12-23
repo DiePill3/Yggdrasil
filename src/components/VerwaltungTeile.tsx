@@ -1,6 +1,8 @@
 // Teile der Admin-Seite (P27): Eingabe der Grenzen, Datenträger und Vorgaben, Protokoll.
 import { useCallback, useEffect, useState } from 'react';
 import { datumZeit, groesse, kontoApi } from '../konten';
+import { SEITEN_NAMEN } from '../rechtliches.mjs';
+import type { Seite } from '../rechtliches.mjs';
 import type { Grenzen, Verwaltung, VerwaltungAktion, Vorgang } from '../konten';
 
 const MB = 1024 * 1024;
@@ -153,6 +155,20 @@ const VORGAENGE: Record<string, (n: { wer: string; wen: string; welt: string; te
   'welt-ersetzt': (n) => `${n.wer} hat die Welt „${n.welt}“ durch einen Stand aus der Sicherung ersetzt`,
   'sicherung-eingestellt': (n) => `${n.wer} hat den Zeitplan der Sicherung geändert`,
   'sicherung-ziel': (n) => `${n.wer} hat das Sicherungsziel ${n.text} eingerichtet`,
+  rechtstext: (n) => `${n.wer} hat eine Seite veröffentlicht (${n.text.replace(/^(\w+) (\d+)$/, (_, s: string, f: string) => `${SEITEN_NAMEN[s as Seite] ?? s}, Fassung ${f}`)})`,
+  'meldung-neu': (n) => `Neue Meldung ${n.text}`,
+  'meldung-eingesehen': (n) => `${n.wer} hat den gemeldeten Eintrag zu ${n.text} in der Welt „${n.welt}“ geöffnet`,
+  'meldung-bearbeitet': (n) => `${n.wer} hat die Meldung ${n.text} bearbeitet`,
+  'meldung-erledigt': (n) => `${n.wer} hat die Meldung ${n.text} abgeschlossen`,
+  'meldung-kontakt-weg': (n) => `${n.wer} hat die Kontaktangabe der Meldung ${n.text} gelöscht`,
+  'meldung-geloescht': (n) => `${n.wer} hat die Meldung ${n.text} gelöscht`,
+  stellungnahme: (n) => `${n.wer} hat zur Sperre der Welt „${n.welt}“ Stellung genommen`,
+  'welt-gesperrt': (n) => `${n.wer} hat die Welt „${n.welt}“ gesperrt${n.text && ` (Meldung ${n.text})`}`,
+  'welt-entsperrt': (n) => `${n.wer} hat die Welt „${n.welt}“ entsperrt`,
+  'welten-gesperrt': (n) => `${n.wer} hat Welten von ${n.wen} mit dem Konto gesperrt (${n.text})`,
+  'welten-entsperrt': (n) => `${n.wer} hat Welten von ${n.wen} mit dem Konto entsperrt (${n.text})`,
+  loeschliste: (n) => `Nach dem Zurückholen einer Sicherung wurde die Löschliste angewendet (${n.text})`,
+  'loeschliste-admin': () => 'Ein Konto auf der Löschliste blieb bestehen, weil es der letzte Admin ist',
   'welt-abgelaufen': (n) => `Gelöschte Welt von ${n.wen} nach Ablauf der Frist entfernt`,
 };
 

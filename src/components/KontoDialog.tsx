@@ -8,6 +8,8 @@ import { useDialog } from './Dialog';
 import KontenVerwaltung from './KontenVerwaltung';
 import EigeneSicherungen from './EigeneSicherungen';
 import { LEER, PasswortFelder, passwortOk } from './KontoTeile';
+import RechtLinks from './RechtLinks';
+import { aufbewahrungText } from '../rechtliches.mjs';
 import { SpeicherBalken } from './WeltSpeicher';
 import '../styles/konten.css';
 
@@ -112,12 +114,12 @@ function MeinKonto() {
                   <b>{w.name}</b>
                   <small className="leise">
                     {groesse(w.groesse)}
-                    {w.bis && ` · zurückholen bis ${datum(w.bis)}`}
+                    {w.gesperrt ? ' · vom Betreiber gesperrt' : w.bis && ` · zurückholen bis ${datum(w.bis)}`}
                   </small>
                 </span>
                 <button
                   className="primaer"
-                  disabled={laeuft}
+                  disabled={laeuft || w.gesperrt}
                   onClick={() =>
                     void los(async () => {
                       const { id } = await kontoApi.geloeschteWelt('zurueckholen', w.id);
@@ -130,9 +132,9 @@ function MeinKonto() {
                 </button>
                 <button
                   className="gefahr"
-                  disabled={laeuft}
+                  disabled={laeuft || w.gesperrt}
                   onClick={() =>
-                    confirm(`„${w.name}“ jetzt endgültig löschen? Das lässt sich nicht rückgängig machen.`) &&
+                    confirm(`„${w.name}“ jetzt endgültig löschen? Das lässt sich nicht rückgängig machen. ${aufbewahrungText(k.aufbewahrung)}`) &&
                     void los(async () => {
                       await kontoApi.geloeschteWelt('endgueltig', w.id);
                       setK(await kontoApi.stand());
@@ -218,12 +220,16 @@ function MeinKonto() {
 
       <h3>Welt aus einer Sicherung zurückholen</h3>
       <EigeneSicherungen />
+
+      <h3>Rechtliches</h3>
+      <p className="leise">{k.zustimmung ? `Den Nutzungsregeln (Fassung ${k.zustimmung.regeln}) hast du am ${datum(k.zustimmung.am)} zugestimmt.` : 'Den Nutzungsregeln hast du noch nicht zugestimmt.'}</p>
+      <RechtLinks className="re-links-seite" />
     </>
   );
 }
 
 function KontoLoeschen({ k, onZurueck }: { k: KontoStand; onZurueck: () => void }) {
-  const [wahl, setWahl] = useState<Record<string, string>>(() => Object.fromEntries(k.eigene.filter((w) => !w.mitleitung.length).map((w) => [w.id, 'loeschen'])));
+  const [wahl, setWahl] = useState<Record<string, string>>(() => Object.fromEntries(k.eigene.filter((w) => !w.mitleitung.length || w.gesperrt).map((w) => [w.id, 'loeschen'])));
   const [passwort, setPasswort] = useState('');
   const [fehler, setFehler] = useState('');
   const [laeuft, setLaeuft] = useState(false);
@@ -250,15 +256,16 @@ function KontoLoeschen({ k, onZurueck }: { k: KontoStand; onZurueck: () => void 
       <h3>Konto „{k.name}“ löschen</h3>
       <p className="ko-warnung">
         Das lässt sich nicht rückgängig machen. Gelöschte Welten sind sofort weg, auch für ihre Spieler, und lassen sich nicht zurückholen{k.geloeschte.length > 0 && ', ebenso die Welten, die schon gelöscht bereitliegen'}. Lade
-        vorher deine Daten herunter, wenn du sie behalten willst. In den Sicherungen des Servers bleiben Konto und Welten, bis die alten Stände
-          nach dem Plan des Admins gelöscht werden.
+        vorher deine Daten herunter, wenn du sie behalten willst.
+      </p>
+      <p className="ko-warnung">{aufbewahrungText(k.aufbewahrung)} Eine Löschliste sorgt dafür, dass dein Konto nach dem Zurückholen einer alten Sicherung wieder gelöscht wird.
       </p>
       {k.eigene.length > 0 && (
         <ul className="ko-liste">
           {k.eigene.map((w) => (
             <li key={w.id}>
               <b>{w.name}</b>
-              {w.mitleitung.length ? (
+              {w.mitleitung.length && !w.gesperrt ? (
                 <select value={wahl[w.id] ?? ''} aria-label={`Was geschieht mit „${w.name}“?`} onChange={(e) => setWahl({ ...wahl, [w.id]: e.target.value })}>
                   <option value="" disabled>
                     Bitte wählen …
@@ -271,7 +278,7 @@ function KontoLoeschen({ k, onZurueck }: { k: KontoStand; onZurueck: () => void 
                   <option value="loeschen">löschen</option>
                 </select>
               ) : (
-                <span>wird gelöscht</span>
+                <span>wird gelöscht{w.gesperrt && ' (gesperrt, lässt sich nicht übergeben)'}</span>
               )}
             </li>
           ))}

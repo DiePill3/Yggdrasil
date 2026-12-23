@@ -17,14 +17,15 @@ import { protokoll } from './protokoll.mjs';
 import { fileURLToPath } from 'node:url';
 import { DATA_DIR, HttpError } from './store.mjs';
 import { spielerListe, spielerZumSchluessel, fingerabdruck } from './spieler.mjs';
-import { KONTEN_DATEI, anmeldungMerken, kontenAktiv, kontenAuffrischen, kontoAnmelden, kontoMitId, kontoMitName, kontoZurSitzung, nameNormal, registrierungArt } from './konten.mjs';
+import { KONTEN_DATEI, anmeldungMerken, kontenAktiv, kontenAuffrischen, kontoAnmelden, kontoMitId, kontoMitName, kontoZurSitzung, nameNormal, registrierungGilt, zustimmungOffen } from './konten.mjs';
 import { adressNetz, adresseGekuerzt, bremsen, versuch } from './bremse.mjs';
 import { vorgang } from './vorgaenge.mjs';
 import { jetzt } from './uhr.mjs';
 
 const DATEI = path.join(DATA_DIR, '.zugang.json');
 const COOKIE = 'wb_zugang';
-const LAUFZEIT_MS = 30 * 24 * 60 * 60 * 1000; // 30 Tage
+export const COOKIE_TAGE = 30;
+const LAUFZEIT_MS = COOKIE_TAGE * 24 * 60 * 60 * 1000;
 const LOKAL = new Set(['127.0.0.1', 'localhost', '::1']);
 /** Kürzestes Passwort, das der Assistent annimmt */
 export const PASSWORT_MIN = 8;
@@ -34,7 +35,8 @@ const BREMSE_MS = Number(process.env.YGGDRASIL_BREMSE_MS ?? 400);
 
 /** Gerätekennung (P27): Dieser Browser hat sich hier schon einmal angemeldet. Sie öffnet nichts, zählt Fehlversuche aber für sich. */
 const GERAET = 'wb_geraet';
-const GERAET_MS = 180 * 24 * 60 * 60 * 1000;
+export const GERAET_TAGE = 180;
+const GERAET_MS = GERAET_TAGE * 24 * 60 * 60 * 1000;
 
 let passwort = null; // { art: 'klartext' | 'scrypt', wert, salz?, hash? }
 let passwortQuelle = null;
@@ -209,13 +211,14 @@ export async function sitzung(req) {
 }
 
 /** Stand für GET/POST /api/zugang (ohne den Schlüssel des Spielers). */
-export function zugangStand(s) {
-  const allgemein = { schutz: schutzAktiv(), konten: kontenAktiv(), ...(kontenAktiv() ? { registrierung: registrierungArt() } : {}) };
+export async function zugangStand(s) {
+  const allgemein = { schutz: schutzAktiv(), konten: kontenAktiv(), ...(kontenAktiv() ? { registrierung: await registrierungGilt() } : {}) };
   if (!s) return { ...allgemein, angemeldet: false, rolle: null };
   if (s.rolle === 'dm') return { ...allgemein, angemeldet: true, rolle: 'dm' };
   if (s.rolle === 'konto') {
     const { id, name, anzeige, admin } = s.konto;
-    return { ...allgemein, angemeldet: true, rolle: 'dm', konto: { id, name, anzeige, admin: !!admin } };
+    const neu = await zustimmungOffen(s.konto); // neue Fassung der Regeln (P29): fragt die Oberfläche, ohne etwas zu sperren
+    return { ...allgemein, angemeldet: true, rolle: 'dm', konto: { id, name, anzeige, admin: !!admin, ...(neu ? { zustimmen: neu } : {}) } };
   }
   const { id, name, charakter } = s.spieler;
   return { ...allgemein, angemeldet: true, rolle: 'spieler', welt: s.welt, id, name, ...(charakter ? { charakter } : {}) };
@@ -385,7 +388,7 @@ export async function zugangRoute(req, res, send, readBody) {
   if (req.method === 'GET') {
     const s = await sitzung(req);
     if (s?.konto) anmeldungMerken(s.konto);
-    return send(res, 200, zugangStand(s));
+    return send(res, 200, await zugangStand(s));
   }
   if (req.method === 'POST') {
     const body = await readBody(req, 16 * 1024);
@@ -416,21 +419,21 @@ export async function zugangRoute(req, res, send, readBody) {
     if (r.fehler) throw new HttpError(r.status ?? 401, r.fehler);
     if (r.spieler) {
       cookieAusstellen(req, res, { r: 'spieler', w: body.welt, s: r.spieler.id, k: fingerabdruck(r.spieler.schluessel) });
-      return send(res, 200, zugangStand({ rolle: 'spieler', welt: body.welt, spieler: r.spieler }));
+      return send(res, 200, await zugangStand({ rolle: 'spieler', welt: body.welt, spieler: r.spieler }));
     }
     if (r.konto) {
       kontoCookieAusstellen(req, res, r.konto);
-      return send(res, 200, zugangStand({ rolle: 'konto', konto: r.konto }));
+      return send(res, 200, await zugangStand({ rolle: 'konto', konto: r.konto }));
     }
     if (passwort) {
       dmCookieAusstellen(req, res);
       geraetMerken(req, res, 'dm');
     }
-    return send(res, 200, zugangStand({ rolle: 'dm' }));
+    return send(res, 200, await zugangStand({ rolle: 'dm' }));
   }
   if (req.method === 'DELETE') {
     cookieLoeschen(req, res);
-    return send(res, 200, zugangStand(schutzAktiv() ? null : { rolle: 'dm' }));
+    return send(res, 200, await zugangStand(schutzAktiv() ? null : { rolle: 'dm' }));
   }
   throw new HttpError(405, 'Methode nicht erlaubt');
 }

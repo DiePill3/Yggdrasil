@@ -12,6 +12,7 @@
 //   dm         – Besitzer und Mitspielleitung der Welt
 //   besitzer   – nur der Besitzer
 //   spieler    – Spieler dieser Welt
+// Ein fünftes Feld `TROTZ_SPERRE` lässt den Besitzer auch in eine gesperrte Welt (P29); alle anderen Zeilen enden dort mit 423.
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {
@@ -53,7 +54,11 @@ import {
   linkRoute,
   mitleitungRoute,
   protokollRoute,
+  rechtlichesLesen,
+  rechtlichesRoute,
+  rechtlichesSpeichern,
   registrierenRoute,
+  sperreRoute,
   verwaltungAktion,
   verwaltungLesen,
   zuruecksetzenRoute,
@@ -77,6 +82,7 @@ import { dateienUnter, zipAntwort } from './zip.mjs';
 import { weltDateien } from './kontorouten.mjs';
 import { mitSchreibschutz } from './schreibsperre.mjs';
 import { eigeneSicherungen, eigeneWiederherstellen, sicherungAktion, sicherungLesen } from './sicherung.mjs';
+import { meldenRoute, meldungBild, meldungenAktion, meldungenLesen } from './meldungen.mjs';
 import { fuerSpielerVerborgen } from '../src/sichtbarkeit.mjs';
 
 const h = { send, readBody, sendeMedium, spielerListe };
@@ -164,7 +170,9 @@ const UPLOAD = { eimer: 'upload', platz: 'upload' };
 const ZIP = { eimer: 'zip', platz: 'zip' };
 const MEDIUM = { eimer: 'medien' };
 
-/** [Methode, Pfad, Zugriff, Bremse?] */
+const TROTZ_SPERRE = { trotzSperre: true };
+
+/** [Methode, Pfad, Zugriff, Bremse?, Sperre?] */
 export const ROUTEN = [
   ['GET', '/gesund', { offen: gesundheit }],
   ...['GET', 'POST', 'DELETE'].map((m) => [m, '/zugang', { offen: ({ req, res }) => zugangRoute(req, res, send, readBody) }]),
@@ -177,6 +185,10 @@ export const ROUTEN = [
   ['POST', '/konto/registrieren', { offen: registrierenRoute }],
   ['POST', '/konto/zuruecksetzen', { offen: zuruecksetzenRoute }],
   ['POST', '/konto/einrichten', { betreiber: einrichtenRoute }],
+  // Rechtliches und Melden (P29), ohne Anmeldung
+  ['GET', '/rechtliches', { offen: rechtlichesRoute }],
+  ['GET', '/rechtliches/:seite', { offen: rechtlichesRoute }],
+  ['POST', '/meldungen', { offen: meldenRoute }],
   ['GET', '/konto', { konto: kontoLesen }],
   ['POST', '/konto', { konto: kontoAktion }],
   ['GET', '/konto/daten', { konto: datenRoute }, ZIP],
@@ -185,6 +197,11 @@ export const ROUTEN = [
   ['GET', '/verwaltung', { admin: verwaltungLesen }],
   ['POST', '/verwaltung', { admin: verwaltungAktion }],
   ['GET', '/verwaltung/protokoll', { admin: protokollRoute }],
+  ['GET', '/verwaltung/rechtliches', { admin: rechtlichesLesen }],
+  ['POST', '/verwaltung/rechtliches', { admin: rechtlichesSpeichern }],
+  ['GET', '/verwaltung/meldungen', { admin: meldungenLesen }],
+  ['POST', '/verwaltung/meldungen', { admin: meldungenAktion }],
+  ['GET', '/verwaltung/meldungen/:nummer/bilder/:datei', { admin: meldungBild }],
   // Automatische Sicherung (P26): Betreiber alles, Konten nur eigene Welten
   ['GET', '/sicherung', { betreiber: sicherungLesen }],
   ['POST', '/sicherung', { betreiber: sicherungAktion }],
@@ -214,7 +231,9 @@ export const ROUTEN = [
   }],
   ['GET', '/welten/:welt/daten', { // eine Welt als ZIP (P27)
     besitzer: ({ res, welt }) => zipAntwort(res, `${welt}-${new Date().toISOString().slice(0, 10)}.zip`, weltDateien(welt)),
-  }, ZIP],
+  }, ZIP, TROTZ_SPERRE],
+  ['GET', '/welten/:welt/sperre', { besitzer: sperreRoute }, undefined, TROTZ_SPERRE], // Grund und Stellungnahme (P29)
+  ['POST', '/welten/:welt/sperre', { besitzer: sperreRoute }, { eimer: 'welt' }, TROTZ_SPERRE],
   ['GET', '/welten/:welt/speicher', { dm: async ({ res, welt, wer }) => send(res, 200, await weltSpeicher(welt, wer)) }, { eimer: 'speicher', platz: 'zip' }],
   // Mitspielleitung (P23)
   ['GET', '/welten/:welt/leitung', { dm: async ({ res, welt, wer }) => send(res, 200, await leitungStand(welt, wer)) }],
@@ -415,7 +434,7 @@ export function tabellePruefen(routen) {
 }
 tabellePruefen(ROUTEN);
 
-const TABELLE = ROUTEN.map(([methode, pfad, zugriff, bremse]) => ({ methode, teile: pfad.split('/').filter(Boolean), zugriff, bremse }));
+const TABELLE = ROUTEN.map(([methode, pfad, zugriff, bremse, sperre]) => ({ methode, teile: pfad.split('/').filter(Boolean), zugriff, bremse, trotzSperre: sperre?.trotzSperre === true }));
 
 function passt(teile, muster) {
   if (teile.length !== muster.length) return null;
@@ -474,7 +493,7 @@ export async function handleApi(req, res, url) {
     k.welt = teile[1];
     k.sub = teile[2];
     k.datei = param?.datei;
-    k.wer = await weltZugriff(wer, k.welt);
+    k.wer = await weltZugriff(wer, k.welt, { trotzSperre: route?.trotzSperre });
     if (!route) throw new HttpError(405, 'Methode nicht erlaubt');
     const fn = k.wer.rolle === 'spieler' ? route.zugriff.spieler : (route.zugriff.dm ?? (['besitzer', 'alle'].includes(k.wer.recht) ? route.zugriff.besitzer : undefined));
     if (!fn) throw new HttpError(403, k.wer.rolle === 'spieler' ? 'Nur die Spielleitung darf das' : route.zugriff.besitzer ? 'Nur der Besitzer der Welt darf das' : 'Nur Spieler dürfen das');

@@ -37,6 +37,7 @@
     "pruefen:zugang": "node scripts/zugang-pruefen.mjs",
     "pruefen:grenzen": "node scripts/grenzen-pruefen.mjs",
     "pruefen:konten": "node scripts/konten-pruefen.mjs",
+    "pruefen:rechtliches": "node scripts/rechtliches-pruefen.mjs",
     "pruefen:sicherung": "node scripts/sicherung-pruefen.mjs",
     "pruefen:docker": "node scripts/docker-pruefen.mjs",
     "pruefen:zeigen": "node scripts/zeigen-pruefen.mjs",

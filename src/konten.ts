@@ -1,6 +1,8 @@
 // Benutzerkonten im Browser (P23): Adressen der Links und Aufrufe von /api/konto, /api/verwaltung und …/leitung.
 import { call } from './api';
 import type { Zugang } from './api';
+import type { Stellungnahme } from './recht';
+import type { Aufbewahrung } from './rechtliches.mjs';
 
 export type KontoLink = { art: 'registrieren' | 'zuruecksetzen'; schluessel: string } | { art: 'mitleitung'; welt: string; schluessel: string };
 
@@ -27,10 +29,10 @@ export function kontoLinkAdresse(l: KontoLink, basis = '') {
 }
 
 export type Person = { id: string; anzeige: string };
-export type EigeneWelt = { id: string; name: string; mitleitung: Person[] };
+export type EigeneWelt = { id: string; name: string; mitleitung: Person[]; gesperrt?: true };
 /** Grenzen eines Kontos (P27): Bytes bzw. Anzahl, null = unbegrenzt */
 export type Grenzen = { speicher: number | null; welten: number | null; spieler: number | null; datei: number | null; dokument: number | null };
-export type GeloeschteWelt = { id: string; name: string; am: number | null; bis: number | null; groesse: number };
+export type GeloeschteWelt = { id: string; name: string; am: number | null; bis: number | null; groesse: number; gesperrt?: true };
 export type KontoStand = {
   id: string;
   name: string;
@@ -44,7 +46,12 @@ export type KontoStand = {
   geloeschte: GeloeschteWelt[];
   /** So viele Tage lässt sich eine gelöschte Welt zurückholen */
   frist: number;
+  /** Wie lange Gelöschtes noch in Sicherungen liegt (P29) */
+  aufbewahrung: Aufbewahrung;
+  zustimmung: Zustimmung | null;
 };
+/** Bestätigte Fassungen und wann (P29) */
+export type Zustimmung = { regeln: number; datenschutz: number; am: number };
 export type Medium = { datei: string; art: 'bild' | 'musik'; groesse: number; zeit: number; ort: 'welt' | 'papierkorb' | 'versionen' | null };
 export type WeltSpeicher = {
   gesamt: number;
@@ -52,6 +59,7 @@ export type WeltSpeicher = {
   medien: Medium[];
   /** Nur für den Besitzer: Verbrauch des ganzen Kontos */
   konto?: { belegt: number; grenze: number | null };
+  aufbewahrung?: Aufbewahrung;
 };
 export type NeuerLink = { id: string; bis: number; schluessel: string };
 export type Registrierung = 'aus' | 'einladung' | 'offen';
@@ -73,10 +81,27 @@ export type VerwaltungKonto = {
   grenzen: Grenzen;
   /** Abweichungen vom Standard */
   ausnahmen: Partial<Grenzen>;
+  zustimmung: (Zustimmung & { aktuell: boolean }) | null;
+  /** Laut Löschliste gelöscht, blieb aber als letzter Admin (P29) */
+  eigentlichGeloescht?: true;
+};
+export type VerwaltungWelt = {
+  id: string;
+  name: string;
+  groesse: number;
+  besitzer: string | null;
+  mitleitung: number;
+  /** Gesperrt und schon vom Besitzer gelöscht */
+  geloescht?: true;
+  sperre?: { am: number; grund: string; welt: string; mitKonto: boolean; stellungnahmen: Stellungnahme[] };
 };
 export type Vorgang = { zeit: number; art: string; wer?: string; wen?: string; welt?: string; text?: string };
 export type Verwaltung = {
   registrierung: Registrierung;
+  /** Was davon gerade gilt: ohne fertige Rechtstexte „aus“ (P29) */
+  registrierungGilt: Registrierung;
+  fehlt: string[];
+  offeneMeldungen: number;
   standard: Grenzen;
   /** So viel bleibt auf dem Datenträger frei (Bytes) */
   reserve: number;
@@ -84,12 +109,15 @@ export type Verwaltung = {
   platte: { frei: number; gesamt: number } | null;
   konten: VerwaltungKonto[];
   einladungen: { id: string; bis: number; erstellt: number; notiz: string }[];
-  welten: { id: string; name: string; groesse: number; besitzer: string | null; mitleitung: number }[];
+  welten: VerwaltungWelt[];
 };
 export type VerwaltungAktion =
   | { aktion: 'registrierung'; art: Registrierung }
   | { aktion: 'einladen'; tage: number; notiz?: string }
-  | { aktion: 'widerrufen' | 'sperren' | 'entsperren' | 'freigeben' | 'zuruecksetzen' | 'loeschen'; id: string }
+  | { aktion: 'widerrufen' | 'entsperren' | 'freigeben' | 'zuruecksetzen' | 'loeschen'; id: string }
+  | { aktion: 'sperren'; id: string; welten?: true; grund?: string }
+  | { aktion: 'weltSperren'; welt: string; grund: string; meldung?: string }
+  | { aktion: 'weltEntsperren'; welt: string }
   | { aktion: 'admin'; id: string; an: boolean }
   | { aktion: 'zuordnen'; welt: string; id: string }
   | { aktion: 'grenzen'; id: string; grenzen: Partial<Grenzen> }
@@ -107,8 +135,9 @@ export const kontoApi = {
   passwort: (alt: string, passwort: string) => call<{ ok: true }>('POST', '/api/konto', { aktion: 'passwort', alt, passwort }),
   alleAbmelden: () => call<{ ok: true }>('POST', '/api/konto', { aktion: 'alleAbmelden' }),
   loeschen: (passwort: string, welten: Record<string, string>) => call<{ ok: true }>('POST', '/api/konto', { aktion: 'loeschen', passwort, welten }),
-  link: (art: 'registrieren' | 'zuruecksetzen', schluessel: string) => call<{ ok: boolean; name?: string; min: number }>('POST', '/api/konto/link', { art, schluessel }),
-  registrieren: (e: { name: string; anzeige: string; passwort: string; einladung?: string }) => call<Zugang | { wartet: true }>('POST', '/api/konto/registrieren', e),
+  zustimmen: (f: { regeln?: number; datenschutz?: number }) => call<unknown>('POST', '/api/konto', { aktion: 'zustimmen', ...f }),
+  link: (art: 'registrieren' | 'zuruecksetzen', schluessel: string) => call<{ ok: boolean; name?: string; min: number; grund?: string }>('POST', '/api/konto/link', { art, schluessel }),
+  registrieren: (e: { name: string; anzeige: string; passwort: string; einladung?: string; zustimmung: { regeln: number; datenschutz: number } }) => call<Zugang | { wartet: true }>('POST', '/api/konto/registrieren', e),
   zuruecksetzen: (schluessel: string, passwort: string) => call<Zugang | { gesperrt: true }>('POST', '/api/konto/zuruecksetzen', { schluessel, passwort }),
   einrichten: (e: { alt?: string; name: string; anzeige: string; passwort: string }) => call<Zugang & { welten: number; sicherung: string }>('POST', '/api/konto/einrichten', e),
   mitleitung: (welt: string, schluessel: string, annehmen: boolean) =>

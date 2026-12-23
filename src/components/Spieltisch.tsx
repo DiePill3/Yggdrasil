@@ -31,7 +31,11 @@ import '../styles/wiki.css';
 import '../styles/bloecke.css';
 import '../styles/spieltisch.css';
 import { fehlerMelden } from '../meldungen';
+import { useGesperrt } from '../recht';
+import type { MeldeZiel } from '../recht';
+import RechtLinks from './RechtLinks';
 
+const WeltGesperrt = lazy(() => import('./WeltGesperrt'));
 const Charakterbogen5e = lazy(() => import('./Charakterbogen5e'));
 const Wuerfel = lazy(() => import('./Wuerfel'));
 const Musik = lazy(() => import('./Musik'));
@@ -79,7 +83,18 @@ function MeinBesitz({ karten, href }: { karten: Card[]; href: (c: Card) => strin
   );
 }
 
-export default function Spieltisch({ welt, id, zugang }: { welt: string; id: string; zugang: Zugang }) {
+/** Sperrt der Betreiber die Welt (P29), endet alles darunter samt Live-Verbindung, auch mitten im Spiel */
+export default function Spieltisch(p: { welt: string; id: string; zugang: Zugang }) {
+  return useGesperrt(p.welt) ? (
+    <Suspense fallback={null}>
+      <WeltGesperrt welt={p.welt} />
+    </Suspense>
+  ) : (
+    <Tisch {...p} />
+  );
+}
+
+function Tisch({ welt, id, zugang }: { welt: string; id: string; zugang: Zugang }) {
   const [alle, setAlle] = useState<Card[] | null>(null);
   const [dokumente, setDokumente] = useState<Dokument[]>([]);
   const [fehler, setFehler] = useState('');
@@ -259,6 +274,13 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
     </a>
   );
 
+  const meldeZiel: MeldeZiel =
+    aufTisch && gezeigt
+      ? { welt, art: 'dokument', id: gezeigt.id, titel: gezeigt.titel }
+      : karte
+        ? { welt, art: 'karte', id: karte.id, titel: karte.meta.titel }
+        : { welt, titel: weltName(welt) };
+
   async function abmelden() {
     try {
       await api.abmelden();
@@ -322,6 +344,7 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
         <nav className="wiki-nav">
           {suche && <div className="wk-gruppe">{treffer.length} Treffer</div>}
           <WikiListe cards={treffer} href={href} aktivId={karte?.id} />
+          <RechtLinks ziel={meldeZiel} />
         </nav>
         <main className={'wiki-inhalt' + (aufTisch || aufQuests ? ' st-tisch-inhalt' : aufBogen ? ' st-bogen-inhalt' : '')}>
           {fehler && <p className="wk-leer">{fehler}</p>}
@@ -546,6 +569,7 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
               </button>
             </p>
           )}
+          <RechtLinks ziel={meldeZiel} />
         </MobilBlatt>
       )}
       {mobil && <MobilReiter eintraege={reiter} />}

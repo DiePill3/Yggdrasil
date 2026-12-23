@@ -4,6 +4,8 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { kontenAktiv, kontenLaden } from './konten.mjs';
 import { auslesen, schaeden } from './sicherungslauf.mjs';
+import { merklisteGueltig, merklisteLeer, zusammenfuehren } from './merkliste.mjs';
+import { schreibeDatei } from './dateien.mjs';
 import { Speicher, SicherungsFehler, grundVon } from './sicherungsspeicher.mjs';
 import { auftragAbwarten, kontoMitNamen, sichern, sicherungBeenden, sicherungLaden, weltZurueckholen, zielFreigeben, zielListe, zielPruefen } from './sicherung.mjs';
 import { DATA_DIR } from './store.mjs';
@@ -15,9 +17,11 @@ const HILFE = `Aufruf:
   npm run sicherung -- einrichten <1|2>            leeres oder übernommenes Ziel bestätigen
   npm run sicherung -- welt <Stand> <Welt> [--konto=<Anmeldename>]
                                                    eine Welt als neue Welt daneben zurückholen (Kennung oder Name)
-  npm run sicherung -- alles <Stand|letzte> [--nach=<Ordner>] [--trotzdem]
+  npm run sicherung -- alles <Stand|letzte> [--nach=<Ordner>] [--trotzdem] [--mit-geloeschten]
                                                    den ganzen Datenordner in einen leeren Ordner zurückholen
-                                                   (ohne --nach: in den Datenordner, wenn er leer ist)
+                                                   (ohne --nach: in den Datenordner, wenn er leer ist);
+                                                   seither gelöschte Konten und Welten bleiben gelöscht,
+                                                   außer mit --mit-geloeschten
 Mit --ziel=<Ordner> nimmt „liste“ und „alles“ ein anderes Sicherungsziel, z. B. eine angesteckte Platte.
 Datenordner: ${DATA_DIR}`;
 
@@ -60,8 +64,38 @@ async function alles(name) {
     }
     await fs.mkdir(nach, { recursive: true });
     await auslesen(z.speicher, eintraege, nach, { auslassen: new Set(kaputt), melde, signal: abbruch.signal });
+    await loeschlisteMitnehmen(z, nach);
     console.log(`Fertig: ${s.dateien - kaputt.length} Dateien, jede mit ihrer Prüfsumme verglichen.${kaputt.length ? ` ${kaputt.length} fehlen.` : ''}`);
   }, { nurLesen: true });
+}
+
+/** Legt die Löschliste des Ziels neben den zurückgeholten Stand; angewendet wird sie beim nächsten Start (P29) */
+async function loeschlisteMitnehmen(z, nach) {
+  const datei = path.join(nach, '.merkliste.json');
+  const lesen = async () => {
+    const j = await fs.readFile(datei, 'utf8').then(JSON.parse, (err) => (err.code === 'ENOENT' ? merklisteLeer() : null));
+    return merklisteGueltig(j) ? j : merklisteLeer();
+  };
+  let dort;
+  try {
+    dort = await z.speicher.loeschlisteLesen(merklisteGueltig);
+  } catch (err) {
+    console.error(`ACHTUNG: ${grundVon(err)} Seither gelöschte Konten und Welten könnten wieder da sein. Bitte in der Verwaltung prüfen.`);
+    return;
+  }
+  const vorher = await lesen();
+  const alle = zusammenfuehren(vorher, dort ?? merklisteLeer());
+  const unveraendert = JSON.stringify(alle);
+  if (argumente.includes('--mit-geloeschten')) {
+    // Ausdrücklich gewollt: Einträge aufheben, sonst holte der Start sie vom Ziel zurück. Sperren bleiben.
+    for (const art of ['konten', 'welten']) for (const [id, e] of Object.entries(alle[art])) alle[art][id] = { weg: true, zeit: Math.max(Date.now(), e.zeit + 1) };
+    console.log('Gelöschte Konten und Welten kommen mit zurück (--mit-geloeschten).');
+  } else {
+    const n = (art) => Object.values(alle[art]).filter((e) => !e.weg).length;
+    if (n('konten') || n('welten')) console.log(`Löschliste übernommen (${n('konten')} Konten, ${n('welten')} Welten). Was davon in diesem Stand noch da ist, entfernt Yggdrasil beim nächsten Start.`);
+  }
+  if (!dort && JSON.stringify(alle) === unveraendert) return; // nichts dazugekommen: Der Stand bleibt, wie er war
+  await schreibeDatei(datei, JSON.stringify(alle, null, 2) + '\n', { modus: 0o600 });
 }
 
 try {

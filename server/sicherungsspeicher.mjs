@@ -4,6 +4,7 @@
 //   LIESMICH.txt                     Format und Wiederherstellen von Hand
 //   inhalt/ab/<sha256>               Inhalt jeder Datei genau einmal, unverändert, benannt nach seiner Prüfsumme
 //   staende/<Zeit>-<Zufall>/         ein Stand: stand.json (Angaben) und dateien.tsv (Prüfsumme, Größe, Zeit, Merkmal, Pfad)
+//   loeschliste.json                 was seither gelöscht oder gesperrt wurde (merkliste.mjs, P29); gilt für alle Stände
 //   sperre.json                      nur während eines Laufs
 //
 // Gleiche Inhalte belegen so nur einmal Platz, und jede Datei lässt sich mit `sha256sum` prüfen und mit `cp` zurückholen.
@@ -18,6 +19,7 @@ import { ersetzen, schreibeDatei } from './dateien.mjs';
 
 export const UNTERORDNER = 'yggdrasil-sicherung';
 const MARKE = 'yggdrasil-sicherung.json';
+const LOESCHLISTE = 'loeschliste.json';
 const ART = 'yggdrasil-sicherung';
 const STAND_RE = /^\d{4}-\d\d-\d\dT\d\d-\d\d-\d\dZ-[0-9a-f]{6}$/;
 const HASH_RE = /^[0-9a-f]{64}$/;
@@ -201,6 +203,22 @@ export class Speicher {
     if (haken.frei) return haken.frei(this.ordner);
     return fs.statfs(this.ordner).then((s) => (s.blocks ? s.bavail * s.bsize : null), () => null);
   }
+
+  // ---------- Löschliste (P29) ----------
+
+  /** Inhalt oder null, wenn es noch keine gibt; wirft, wenn sie unbrauchbar ist */
+  async loeschlisteLesen(gueltig) {
+    let j;
+    try {
+      j = await jsonLesen(path.join(this.wurzel, LOESCHLISTE));
+    } catch (err) {
+      if (fehlt(err)) return null;
+      if (!(err instanceof SyntaxError)) throw err;
+    }
+    if (!gueltig(j)) throw new SicherungsFehler('Die Löschliste am Sicherungsziel ist beschädigt.');
+    return j;
+  }
+  loeschlisteSchreiben = (text) => schreibeDatei(path.join(this.wurzel, LOESCHLISTE), text + '\n', { modus: 0o600 });
 
   // ---------- Sperre ----------
 
@@ -439,6 +457,10 @@ Aufbau
 Normaler Weg
   Eine Welt: in Yggdrasil unter "Sicherung". Alles: npm run sicherung -- alles letzte --nach=<leerer Ordner>
   (Anleitung für den Ernstfall: docs/NAS.md)
+
+Gelöschtes
+  loeschliste.json nennt Konten und Welten (nur ihre Kennungen), die seither gelöscht oder gesperrt wurden. Beim Zurückholen des
+  ganzen Datenordners von Hand gehört sie als .merkliste.json in den neuen Ordner, sonst ist Gelöschtes wieder da.
 
 Ohne Yggdrasil, nur mit einer Shell (in diesem Ordner ausführen, STAND und ZIEL anpassen)
 

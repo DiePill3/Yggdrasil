@@ -1,7 +1,7 @@
 # Yggdrasil auf dem NAS betreiben
 
-> **Noch keine Fremden einladen.** Benutzerkonten (P23), der Filter auf dem Server (P24) und Grenzen je Konto (P27) sind
-> fertig. Es fehlen noch die Sicherheitsprüfung und die rechtlichen Seiten: die Aufgaben **P28 und P29** in [AUFGABEN.md](AUFGABEN.md).
+> **Noch keine Fremden einladen.** Benutzerkonten (P23), der Filter auf dem Server (P24) , Grenzen je Konto (P27)
+> sowie rechtliche Seiten und Melden (P29) sind fertig. Es fehlt noch die Sicherheitsprüfung: die Aufgabe **P28** in [AUFGABEN.md](AUFGABEN.md).
 > Bis dahin nur Leute einladen, die du kennst. Ohne Benutzerkonten sieht und ändert jeder mit dem Passwort **alle** Welten.
 
 Stand der Prüfung: Server, Proxy-Auswertung und Inhalt des Images sind ohne Docker getestet. Auf dem Entwicklungsrechner gab es
@@ -246,6 +246,12 @@ Auf einem neuen NAS zuerst wie unter „Einrichten“ Projekt, `.env` und den Si
 4. `docker compose up -d`, anmelden, ein paar Welten öffnen. Unter „💾 Sicherung“ gegebenenfalls „Ziel einrichten“, damit die Stände weitergeführt werden.
 5. Alles, was nach dem Stand gespeichert wurde, fehlt. Den alten Ordner erst löschen, wenn alles stimmt.
 
+**Gelöschtes bleibt gelöscht:** Am Sicherungsziel liegt eine Löschliste (`loeschliste.json`, nur Kennungen gelöschter Konten und Welten sowie
+Sperren). `alles` übernimmt sie, und beim nächsten Start werden Konten und Welten, die nach dem Stand gelöscht wurden, wieder entfernt; das
+Verwaltungsprotokoll nennt es. Sollen sie ausnahmsweise mit zurück, `--mit-geloeschten` anhängen. Fehlt die Liste am Ziel, etwa weil es beim
+Löschen nicht erreichbar war, kennt Yggdrasil nur den Stand aus der Sicherung. Nach einer alten Sicherung gelten auch alte Passwörter,
+Einladungen, Meldungen und Rechtstexte wieder: nachsehen und gegebenenfalls „Alle Geräte abmelden“.
+
 Den Ernstfall einmal in Ruhe üben: `liste` und danach `alles letzte --nach=/tmp/probe` (bei großen Welten statt `/tmp` einen eingehängten Ordner nehmen).
 
 **Ganz ohne Yggdrasil:** `yggdrasil-sicherung/staende/<Stand>/dateien.tsv` nennt je Zeile Prüfsumme, Größe, Zeit und Pfad; der Inhalt liegt unter
@@ -263,6 +269,22 @@ Alles unter 👤 → „Verwaltung“, nur für Admins und nur mit Benutzerkonte
 - **Gelöschte Welten** kann der Besitzer 30 Tage lang zurückholen. Sie liegen so lange in `.weltpapierkorb` im Datenordner und zählen zu seinem Speicher.
 - **Fehlversuche und Bremse** zählen je Besucheradresse. Dafür muss `YGGDRASIL_PROXY` stimmen, sonst sehen alle Besucher aus wie einer.
 - **Protokoll:** Vorgänge der Verwaltung und Angriffe, 90 Tage lang (7 bis 365 einstellbar), Adressen gekürzt. Es liegt in `.protokoll.jsonl` und damit auch in der Sicherung.
+
+## Rechtliche Seiten, Meldungen, Sperren
+
+Nur mit Benutzerkonten, unter 👤 → „Verwaltung“.
+
+- **Rechtliches:** Impressum, Datenschutz und Nutzungsregeln selbst ausfüllen und veröffentlichen. Yggdrasil gibt nur eine Gliederung mit Fragen vor
+  und zeigt, welche Daten es tatsächlich speichert. **Das ist keine Rechtsberatung; die Texte vor dem Betrieb rechtlich prüfen lassen.**
+  Solange eine Seite fehlt oder Platzhalter enthält, kann sich niemand registrieren, auch nicht mit Einladung. Vorhandene Konten und
+  Einladungslinks für Spieler gehen weiter. Ein Tunnel oder Proxy eines Anbieters gehört in die Datenschutzhinweise.
+- **Neue Fassung:** Konten werden beim nächsten Öffnen um Zustimmung gebeten, nie am Spieltisch.
+- **Meldungen:** kommen über „Inhalt melden“, auch von Besuchern ohne Konto. Es gibt keine Benachrichtigung per Mail: **regelmäßig nachsehen.**
+  Einen gemeldeten Eintrag siehst du erst nach „Eintrag öffnen“, das wird protokolliert. Kontaktangaben löscht Yggdrasil 30 Tage nach
+  Abschluss, spätestens nach 180 Tagen; abgeschlossene Meldungen nach einem Jahr.
+- **Welt sperren:** Spieler und Mitspielleitungen sehen nur „nicht verfügbar“. Der Besitzer sieht deine Begründung, kann Stellung nehmen und die
+  Welt herunterladen. Wer dieselben Dateien von Hand in eine neue Welt lädt, wird davon nicht aufgehalten; dann das Konto sperren.
+- **Konto sperren:** Du wählst, ob seine Welten mitgesperrt werden. Ein gesperrtes Konto kann sich nicht anmelden und sieht den Grund daher nicht.
 
 ## Aktualisieren und zurückgehen
 
@@ -287,7 +309,7 @@ Für neue Sicherheitskorrekturen von Node und Linux gelegentlich `docker compose
 - **Stromausfall:** Yggdrasil schreibt erst eine Zwischendatei und benennt sie dann um. Eine halb geschriebene Karte entsteht so auch bei
   einem harten Abbruch des Programms nicht. Die letzten Sekunden können bei Stromausfall fehlen; dagegen helfen USV und Sicherung.
 - **Protokoll:** `docker compose logs` zeigt Start, Fehler und fehlgeschlagene Anmeldungen, höchstens 3 × 10 MB. Einladungsschlüssel, Cookies und
-  Passwörter werden geschwärzt. Die Adressen der Besucher bei Fehlversuchen sind personenbezogene Daten (Hinweis für P29).
+  Passwörter werden geschwärzt. Die Adressen der Besucher bei Fehlversuchen sind personenbezogene Daten und gehören in die Datenschutzhinweise.
 - **Zustand:** `/api/gesund` antwortet `{"ok":true}`, solange Yggdrasil läuft und im Datenordner schreiben darf.
 
 ## Ohne Docker

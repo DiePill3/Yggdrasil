@@ -5,6 +5,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { rechtstexteAusfuellen } from './rechtstexte-test.mjs';
 import { fileURLToPath } from 'node:url';
 
 const PORT = Number(process.env.PRUEF_PORT) || 5194;
@@ -413,10 +414,11 @@ try {
   await fertig(null, '/sicherung');
   const vorKonten = (await ruf(null, 'GET', '/sicherung')).d.staende[0].id;
   const admin = (await ruf(null, 'POST', '/konto/einrichten', { name: 'chefin', anzeige: 'Chefin', passwort: pw() })).cookie;
+  const zustimmung = await rechtstexteAusfuellen(ruf, admin);
   const konto = async (name) => {
     const { einladung } = (await ruf(admin, 'POST', '/verwaltung', { aktion: 'einladen', tage: 1 })).d;
     const passwort = pw();
-    const x = await ruf(null, 'POST', '/konto/registrieren', { name, anzeige: name.toUpperCase(), passwort, einladung: einladung.schluessel });
+    const x = await ruf(null, 'POST', '/konto/registrieren', { name, anzeige: name.toUpperCase(), passwort, zustimmung, einladung: einladung.schluessel });
     return { cookie: x.cookie, passwort, id: x.d.konto.id };
   };
   const [anna, ben] = [await konto('anna'), await konto('ben')];

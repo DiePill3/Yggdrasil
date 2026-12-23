@@ -9,6 +9,7 @@ import { spielAdresse, spielHref } from './spiel';
 import { kontoLinkAusAdresse } from './konten';
 import type { KontoLink } from './konten';
 import { personVon, zugangMerken } from './ich';
+import { seiteAusAdresse } from './recht';
 import './styles.css';
 // Mobilansicht (P19): sichere Ränder, Blätter, Tippflächen – für Spieltisch und Arbeitsfläche
 import './styles/mobil.css';
@@ -22,6 +23,10 @@ const Anmelden = lazy(() => import('./components/Anmelden'));
 // Links rund um Benutzerkonten (P23): Registrieren, Zurücksetzen, Mitspielleitung
 const PasswortLink = lazy(() => import('./components/KontoLinks').then((m) => ({ default: m.PasswortLink })));
 const MitleitungLink = lazy(() => import('./components/KontoLinks').then((m) => ({ default: m.MitleitungLink })));
+
+// Impressum, Datenschutz, Nutzungsregeln, Melden (P29): ohne Anmeldung lesbar
+const RechtSeite = lazy(() => import('./components/RechtSeite'));
+const ZustimmenLeiste = lazy(() => import('./components/ZustimmenLeiste'));
 
 /** Konto-Link beim Start: Der Schlüssel verschwindet sofort aus der Adresse und dem Verlauf. */
 const startLink: KontoLink | null = kontoLinkAusAdresse();
@@ -50,7 +55,7 @@ window.addEventListener('hashchange', () => {
 
 /** Aktuelle Adresse: Spieltisch, Wiki oder Arbeitsfläche. */
 function useAdresse() {
-  const lies = () => ({ spiel: spielAdresse(), wiki: wikiAdresse() });
+  const lies = () => ({ spiel: spielAdresse(), wiki: wikiAdresse(), seite: seiteAusAdresse() });
   const [adresse, setAdresse] = useState(lies);
   useEffect(() => {
     const neu = () => {
@@ -103,6 +108,8 @@ function Wurzel() {
   const [einladungFehler, setEinladungFehler] = useState('');
   const [warFrei, setWarFrei] = useState(false);
   const [link, setLink] = useState(startLink);
+  const [spaeter, setSpaeter] = useState(false);
+  const { seite, spiel } = useAdresse();
   useEffect(() => {
     startPruefung
       .then((r) => {
@@ -132,6 +139,12 @@ function Wurzel() {
         <p>Läuft der Yggdrasil-Server? Seite neu laden, sobald er wieder läuft.</p>
       </div>
     );
+  if (seite && zugang?.konten)
+    return (
+      <Suspense fallback={null}>
+        <RechtSeite seite={seite} />
+      </Suspense>
+    );
   if (stand === 'einladung')
     return (
       <div className="leer">
@@ -157,6 +170,12 @@ function Wurzel() {
     <>
       {(stand === 'frei' || warFrei) && zugang && !kontoNoetig && <Inhalt zugang={zugang} />}
       <Meldungen />
+      {/* Neue Regeln (P29): fragt am Rand, nie am Spieltisch */}
+      {stand === 'frei' && !kontoNoetig && !spiel && !spaeter && zugang?.konto?.zustimmen && (
+        <Suspense fallback={null}>
+          <ZustimmenLeiste neu={zugang.konto.zustimmen} onFertig={() => setSpaeter(true)} />
+        </Suspense>
+      )}
       {(stand === 'anmelden' || kontoNoetig) && (
         <Suspense fallback={null}>
           <Anmelden

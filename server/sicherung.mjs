@@ -7,7 +7,8 @@ import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { readBody, send } from './antworten.mjs';
-import { weltAngaben, weltAustauschen, weltEinhaengen } from './besitz.mjs';
+import { SPERRE_SICHERUNG, weltAngaben, weltAustauschen, weltEinhaengen } from './besitz.mjs';
+import { beiMerken, merkliste, merklisteGueltig, sperreFuer, uebernehmen, zusammenfuehren } from './merkliste.mjs';
 import { schreibeDatei } from './dateien.mjs';
 import { verbindungenPruefen, weltMelden } from './ereignisse.mjs';
 import { alleKonten, kontenAktiv, kontoMitId, neueKennung, reserveBytes } from './konten.mjs';
@@ -165,6 +166,7 @@ export async function sicherungBeenden() {
   clearInterval(takt);
   steuerung?.abort();
   await laufend;
+  await ablage; // Kopien der Löschliste (P29)
 }
 /** Für Prüfskripte und den Befehl */
 export const auftragAbwarten = async () => (await laufend, auftrag);
@@ -173,7 +175,7 @@ export const auftragAbwarten = async () => (await laufend, auftrag);
 
 const weltInfo = async (id) => {
   const a = await weltAngaben(id);
-  return { name: a.name, besitzer: a.besitzer };
+  return { name: a.name, besitzer: a.besitzer, ...(a.stamm ? { stamm: a.stamm } : {}) };
 };
 
 /** Lücken ohne Dateinamen aus Welten: Was andere in ihren Welten haben, geht Admins nichts an */
@@ -201,6 +203,7 @@ export async function sichern({ anlass, welt, auf = ziele, melde = () => {}, sig
     try {
       await zielVorbereiten(z);
       if (!welt) await merken((m) => void (m.ziele[ordner].versuch = haken.jetzt()));
+      await loeschlisteAblegen(z).catch((err) => protokollFehler(`Löschliste (${z.name}) nicht abgelegt: ${grundVon(err)}`));
       const s = await z.speicher.mitSperre(async () => {
         const stand = await standSichern(z.speicher, { id, zeit, anlass, welt, weltInfo, signal, melde: (m) => melde({ ...m, ziel: z.name }) });
         let aufraeumFehler;
@@ -273,6 +276,48 @@ export async function sicherungEinrichten() {
   await merkLesen();
   takt = setInterval(() => void zeitplanPruefen().catch((err) => protokollFehler('Zeitplan der Sicherung', err)), Number(process.env.YGGDRASIL_SICHERUNG_TAKT_MS) || 60_000);
   takt.unref();
+}
+
+// ---------- Löschliste am Ziel (P29) ----------
+
+/**
+ * Gleicht die Merkliste mit der Kopie am Ziel ab. Fremde oder nicht eingehängte Ziele bleiben unberührt. `nurHolen` schreibt nicht:
+ * Beim Start kommt so zurück, was nach dem zurückgeholten Stand gelöscht oder gesperrt wurde.
+ */
+async function loeschlisteAblegen(z, nurHolen = false) {
+  if (z.falsch) return;
+  if (!merk) await merkLesen();
+  const zu = await z.speicher.zustand();
+  if (zu.art !== 'ok' || zu.installation !== merk.installation) return;
+  const dort = await z.speicher.loeschlisteLesen(merklisteGueltig);
+  if (dort) await uebernehmen(dort);
+  if (nurHolen) return;
+  const alle = await merkliste();
+  if (!dort && !['konten', 'welten', 'kontosperren', 'sperren'].some((a) => Object.keys(alle[a]).length)) return;
+  const text = JSON.stringify(dort ? zusammenfuehren(alle, dort) : alle);
+  if (text !== JSON.stringify(dort)) await z.speicher.loeschlisteSchreiben(text);
+}
+let ablage = Promise.resolve();
+beiMerken(() => {
+  if (!kontenAktiv()) return;
+  ablage = ablage.then(async () => {
+    for (const z of ziele) await loeschlisteAblegen(z).catch((err) => protokollFehler(`Löschliste (${z.name}) nicht abgelegt: ${grundVon(err)}. Die nächste Sicherung holt es nach`));
+  });
+});
+/** Beim Start, vor loeschlisteAnwenden: Kopien der Ziele übernehmen. Ein Ziel, das nicht antwortet, hält den Start nicht auf. */
+export async function loeschlisteHolen() {
+  if (!kontenAktiv()) return;
+  await merkliste(); // unlesbar: Der Server startet nicht, sonst wären alle Sperren weg
+  for (const z of ziele) await loeschlisteAblegen(z, true).catch((err) => protokollFehler(`Löschliste (${z.name}) nicht gelesen: ${grundVon(err)}`));
+}
+/** Für Prüfskripte und den Befehl: alle Kopien sind abgelegt */
+export const loeschlisteFertig = () => ablage;
+
+/** Wie lange Gelöschtes nach den heutigen Einstellungen noch in Sicherungen liegt → { ziele, an, tage, wochen, monate, dauer, vorhanden } */
+export async function aufbewahrung() {
+  if (!merk) await merkLesen();
+  const { an, tage, wochen, monate } = merk.einstellungen;
+  return { ziele: ziele.length, an, tage, wochen, monate, dauer: Math.max(tage, wochen * 7, monate * 31), vorhanden: ziele.some((z) => !!merk.ziele[z.speicher.ordner]?.erfolg) };
 }
 
 // ---------- Warnungen ----------
@@ -382,6 +427,7 @@ export async function weltZurueckholen({ stand: standName, welt, weise, bestaeti
   const heute = await heutigeWelt(welt);
   const m = moeglich(w, heute);
   const besitzer = an ?? m.besitzer;
+  if (kontenAktiv() && (await sperreFuer({ id: welt, stamm: w.stamm ?? welt, besitzer: besitzer ?? w.besitzer }))) throw new HttpError(423, SPERRE_SICHERUNG);
   if (weise === 'neu' && kontenAktiv() && !besitzer) throw new HttpError(409, 'Das Konto, dem diese Welt gehört hat, gibt es nicht mehr. Nur auf dem Server lässt sie sich einem anderen Konto geben (docs/NAS.md).');
   if (weise === 'ersetzen') {
     if (!m.ersetzen) throw new HttpError(409, heute ? 'Diese Welt gehört heute jemand anderem. Der alte Stand lässt sich nur als eigene Welt zurückholen.' : 'Diese Welt gibt es nicht mehr. Bitte als neue Welt zurückholen.');
@@ -426,7 +472,7 @@ async function zurueckholen({ treffer, w, weise, besitzer, wer, melde, signal })
 
     if (weise === 'neu') {
       await spielerAnpassen(ordner, w.id, false);
-      const neu = await weltEinhaengen(ordner, { name: `${w.name} (Sicherung ${tag(treffer.stand.zeit)})`, besitzer });
+      const neu = await weltEinhaengen(ordner, { name: `${w.name} (Sicherung ${tag(treffer.stand.zeit)})`, besitzer, von: w.id });
       protokoll(`Welt ${w.id} aus Stand ${treffer.stand.id} als ${neu.id} wiederhergestellt`);
       void vorgang('welt-aus-sicherung', { wer, wen: besitzer, welt: neu.id });
       return { ergebnis: neu };

@@ -8,6 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
+import { rechtstexteAusfuellen } from './rechtstexte-test.mjs';
 
 const PORT = 5196;
 const wurzel = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -201,7 +202,8 @@ try {
   // ---------- 3. Registrierung ----------
   const verwalten = (aktion, mehr = {}) => ruf(admin, 'POST', '/verwaltung', { aktion, ...mehr });
   const konten = {};
-  const registrieren = (name, einladung, passwort = pw()) => ruf(null, 'POST', '/konto/registrieren', { name, anzeige: name.toUpperCase(), passwort, ...(einladung ? { einladung } : {}) }, neueAdresse()).then((x) => ({ ...x, passwort }));
+  const zustimmung = await rechtstexteAusfuellen(ruf, admin);
+  const registrieren = (name, einladung, passwort = pw()) => ruf(null, 'POST', '/konto/registrieren', { name, anzeige: name.toUpperCase(), passwort, zustimmung, ...(einladung ? { einladung } : {}) }, neueAdresse()).then((x) => ({ ...x, passwort }));
   const einladen = async () => (await verwalten('einladen', { tage: 7 })).d.einladung;
   ok((await registrieren('ohne')).status === 403, 'Standard „nur mit Einladung“: ohne Einladung → 403');
   ok((await registrieren('raten', 'x'.repeat(32))).status === 403, 'Erfundene Einladung → 403');
@@ -311,6 +313,8 @@ try {
     'DELETE /welten/:welt': { darf: 'b', body: { name: 'falscher Name' }, b: 400 },
     'GET /welten/:welt/daten': { darf: 'b' },
     'GET /welten/:welt/speicher': { darf: 'bm' },
+    'GET /welten/:welt/sperre': { darf: 'b' },
+    'POST /welten/:welt/sperre': { darf: 'b', body: { text: 'zzStellungnahme' }, b: 409 },
     'GET /welten/:welt/leitung': { darf: 'bm' },
     'POST /welten/:welt/leitung': { darf: 'b', body: { aktion: 'widerrufen', id: 'x' } },
     'DELETE /welten/:welt/leitung': { darf: 'bm', b: 409, zuletzt: true },
@@ -388,6 +392,9 @@ try {
     'POST /konto/link': 'oksa',
     'POST /konto/registrieren': 'oksa',
     'POST /konto/zuruecksetzen': 'oksa',
+    'GET /rechtliches': 'oksa',
+    'GET /rechtliches/:seite': 'oksa',
+    'POST /meldungen': 'oksa',
     'GET /internet': 'a',
     'GET /internet/dateien': 'a',
     'POST /internet': 'a',
@@ -400,6 +407,11 @@ try {
     'GET /verwaltung': 'a',
     'GET /verwaltung/protokoll': 'a',
     'POST /verwaltung': 'a',
+    'GET /verwaltung/rechtliches': 'a',
+    'POST /verwaltung/rechtliches': 'a',
+    'GET /verwaltung/meldungen': 'a',
+    'POST /verwaltung/meldungen': 'a',
+    'GET /verwaltung/meldungen/:nummer/bilder/:datei': 'a',
     'GET /sicherung': 'a',
     'POST /sicherung': 'a',
     'GET /konto/sicherungen': 'ka',
@@ -477,7 +489,7 @@ try {
     for (const [s, darf] of Object.entries(ALLGEMEIN)) {
       const [methode, muster] = s.split(' ');
       for (const [rolle, cookie] of Object.entries(rollen)) {
-        const x = await ruf(cookie, methode, muster.replace(':wert', 'abc'), methode === 'POST' ? {} : undefined, neueAdresse());
+        const x = await ruf(cookie, methode, muster.replace(/:\w+/g, 'abc'), methode === 'POST' ? {} : undefined, neueAdresse());
         const abgelehnt = [401, 403].includes(x.status) && /Bitte anmelden|dürfen das|darf das/.test(x.text);
         if (abgelehnt === darf.includes(rolle)) schlecht.push(`${s} als ${rolle}: ${x.status} ${x.text.slice(0, 80)}`);
       }

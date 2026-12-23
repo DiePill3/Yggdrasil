@@ -1,4 +1,5 @@
-// Besitz an Welten (P23). Je Welt liegt <Welt>/.welt.json: { name, besitzer, mitleitung: [Konto-IDs], einladungen: [{ id, hash, bis }] }.
+// Besitz an Welten (P23). Je Welt liegt <Welt>/.welt.json: { name, besitzer, mitleitung: [Konto-IDs], einladungen: [{ id, hash, bis }], stamm? }.
+// `stamm` (P29) ist die Kennung der Welt, aus der diese hervorging (Kopie aus einer Sicherung, zurückgeholt unter neuer Kennung).
 // `weltZugriff` ist die einzige Stelle, die entscheidet, wer an eine Welt darf; routen.mjs ruft sie vor jeder Welt-Route auf.
 // Ohne gültige Angaben hat niemand Zugriff. Fremde und nicht vorhandene Welten sehen von außen gleich aus (404).
 //
@@ -12,6 +13,8 @@ import { protokoll, protokollFehler } from './protokoll.mjs';
 import { WELTKORB, besitzMerken, bestand, ordnerGewechselt, ordnerGroesse, ordnerVerbrauch, umbuchen, verbrauchVeraltet, weltBuchen, weltFrei } from './verbrauch.mjs';
 import { vorgang } from './vorgaenge.mjs';
 import { jetzt } from './uhr.mjs';
+import { gemerkt, merken, merkliste, sperreFuer, sperrenFuer } from './merkliste.mjs';
+import { SPERRGRUND_MAX, STELLUNGNAHMEN_MAX, STELLUNGNAHME_MAX } from '../src/rechtliches.mjs';
 import { wuerfeSichern } from './wuerfe.mjs';
 import { DATA_DIR, HttpError, createWorld, exists, listWorlds, slugify, worldDir } from './store.mjs';
 import {
@@ -20,12 +23,14 @@ import {
   erstesKonto,
   erstesKontoSpeichern,
   geordnet,
+  kontoSperreSetzen,
   kontenAktiv,
   kontoMitId,
   letzterAdminSchutz,
   neueKennung,
   schluesselHash,
   standAendern,
+  textMehrzeilig,
   textSauber,
 } from './konten.mjs';
 
@@ -55,6 +60,7 @@ async function angabenLesen(ordner, world) {
     besitzer: typeof j?.besitzer === 'string' && j.besitzer ? j.besitzer : null,
     mitleitung: ids,
     einladungen: (Array.isArray(j?.einladungen) ? j.einladungen : []).filter((e) => e && typeof e.hash === 'string' && e.bis > Date.now()),
+    ...(typeof j?.stamm === 'string' && j.stamm ? { stamm: j.stamm } : {}),
   };
 }
 
@@ -70,8 +76,22 @@ function rechtAn(angaben, kontoId) {
  * Die zentrale Prüfung: `wer` aus der Anmeldung (sitzung) → wer er in dieser Welt ist:
  * { rolle: 'dm', recht: 'besitzer'|'mitleitung'|'alle', konto? } oder { rolle: 'spieler', … }. Alles andere: 404.
  * Admins haben hier keine Sonderrechte.
+ *
+ * Gesperrte Welten (P29) weist sie mit 423 ab; nur mit `trotzSperre` kommt der Besitzer durch (Grund, Stellungnahme, Download).
  */
-export async function weltZugriff(wer, world) {
+export async function weltZugriff(wer, world, { trotzSperre = false } = {}) {
+  const darf = await rechtFinden(wer, world);
+  if (kontenAktiv() && !(trotzSperre && darf.recht === 'besitzer')) await sperrePruefen(world);
+  return darf;
+}
+/** Neutral für alle: Den Grund erfährt nur der Besitzer über GET …/sperre */
+export const gesperrtFehler = () => new HttpError(423, 'Diese Welt ist zurzeit nicht verfügbar.');
+/** Sperre einer Welt oder null */
+export const weltSperre = async (world, a) => (kontenAktiv() ? sperreFuer({ ...(a ?? (await weltAngaben(world))), id: world }) : null);
+async function sperrePruefen(world, a) {
+  if (await weltSperre(world, a)) throw gesperrtFehler();
+}
+async function rechtFinden(wer, world) {
   const unbekannt = () => new HttpError(404, 'Welt nicht gefunden');
   let ordner;
   try {
@@ -88,7 +108,7 @@ export async function weltZugriff(wer, world) {
   throw unbekannt();
 }
 
-/** Welten, die `wer` öffnen darf: [{ id, name, recht, besitzer? (Anzeigename, bei geteilten) }] */
+/** Welten, die `wer` öffnen darf: [{ id, name, recht, besitzer? (Anzeigename, bei geteilten), gesperrt? (nur für den Besitzer) }] */
 export async function weltenFuer(wer) {
   const aus = [];
   if (wer.rolle === 'spieler') return [{ id: wer.welt, name: (await weltAngaben(wer.welt)).name, recht: 'spieler' }];
@@ -97,7 +117,7 @@ export async function weltenFuer(wer) {
     if (wer.rolle === 'dm' && !kontenAktiv()) aus.push({ id, name: a.name, recht: 'alle' });
     else if (wer.rolle === 'konto') {
       const recht = rechtAn(a, wer.konto.id);
-      if (recht) aus.push({ id, name: a.name, recht, ...(recht === 'mitleitung' ? { besitzer: kontoMitId(a.besitzer)?.anzeige ?? '' } : {}) });
+      if (recht) aus.push({ id, name: a.name, recht, ...(recht === 'mitleitung' ? { besitzer: kontoMitId(a.besitzer)?.anzeige ?? '' } : {}), ...(recht === 'besitzer' && (await weltSperre(id, a)) ? { gesperrt: true } : {}) });
     }
   }
   return aus.sort((a, b) => a.name.localeCompare(b.name, 'de') || a.id.localeCompare(b.id));
@@ -147,6 +167,7 @@ function angabenAendern(world, kontoId, fn, erlaubt = ['besitzer']) {
   return geordnet(async () => {
     const a = await weltAngaben(world);
     if (!erlaubt.includes(rechtAn(a, kontoId))) throw new HttpError(404, 'Welt nicht gefunden');
+    await sperrePruefen(world, a);
     const lauf = {}; // `zurueck`: macht eine Buchung rückgängig, wenn das Schreiben scheitert
     const ergebnis = await fn(a, lauf);
     try {
@@ -231,6 +252,7 @@ export function mitleitungAnnehmen(konto, world, schluessel, annehmen) {
     const a = await weltAngaben(world);
     const e = a.einladungen.find((x) => x.hash === schluesselHash(schluessel));
     if (!e || !a.besitzer) throw weg();
+    await sperrePruefen(world, a);
     const antwort = { id: world, name: a.name, von: kontoMitId(a.besitzer)?.anzeige ?? '', schon: !!rechtAn(a, konto.id) };
     if (!annehmen || antwort.schon) return antwort;
     a.einladungen = a.einladungen.filter((x) => x !== e); // einmalig
@@ -288,7 +310,18 @@ async function markeLesen(id) {
     return null;
   }
 }
-const markeSchreiben = (ordner) => schreibeDatei(path.join(ordner, MARKE), JSON.stringify({ am: jetzt(), bis: jetzt() + ZURUECKHOLEN_TAGE * 864e5 }) + '\n', { modus: 0o600 });
+/** Schreibt die Frist eines gelöschten Ordners → `bis` */
+async function markeSchreiben(ordner, bis = jetzt() + ZURUECKHOLEN_TAGE * 864e5) {
+  await schreibeDatei(path.join(ordner, MARKE), JSON.stringify({ am: jetzt(), bis }) + '\n', { modus: 0o600 });
+  return bis;
+}
+/** Kennung, unter der die Welt vor dem Löschen lief */
+const ohneZusatz = (id) => id.replace(/~\d+$/, '');
+/** Merkt eine Welt aus dem Papierkorb als endgültig gelöscht, außer unter ihrer Kennung läuft längst wieder eine */
+async function endgueltigMerken(id) {
+  const world = ohneZusatz(id);
+  if (!(await exists(worldDir(world)))) await merken((setzen) => setzen('welten', world, {}));
+}
 
 /** Gelöschte Welten eines Kontos: [{ id, name, am, bis, groesse }], neueste zuerst */
 export async function geloeschteWelten(kontoId) {
@@ -298,7 +331,7 @@ export async function geloeschteWelten(kontoId) {
     const a = await angabenLesen(ordner, id);
     if (a.besitzer !== kontoId) continue;
     const m = await markeLesen(id);
-    aus.push({ id, name: a.name, am: m?.am ?? null, bis: m?.bis ?? null, groesse: await ordnerVerbrauch(ordner) });
+    aus.push({ id, name: a.name, am: m?.am ?? null, bis: m?.bis ?? null, groesse: await ordnerVerbrauch(ordner), ...((await weltSperre(ohneZusatz(id), a)) ? { gesperrt: true } : {}) });
   }
   return aus.sort((a, b) => (b.am ?? 0) - (a.am ?? 0));
 }
@@ -310,10 +343,12 @@ export async function weltInKorb(world, konto, bestaetigung) {
     geordnet(async () => {
       const a = await weltAngaben(world);
       if (rechtAn(a, konto.id) !== 'besitzer') throw new HttpError(404, 'Welt nicht gefunden');
+      await sperrePruefen(world, a);
       if (textSauber(bestaetigung, 80) !== textSauber(a.name, 80)) throw new HttpError(400, 'Der eingetippte Name stimmt nicht mit dem Namen der Welt überein.');
       if ((await geloeschteWelten(konto.id)).length >= KORB_MAX) throw new HttpError(409, `Es liegen schon ${KORB_MAX} gelöschte Welten bereit. Lösche auf der Kontoseite erst eine davon endgültig.`);
       const von = worldDir(world);
-      await markeSchreiben(von);
+      const bis = await markeSchreiben(von);
+      await merken((setzen) => setzen('welten', world, { bis })); // auch nach dem Zurückholen einer alten Sicherung (P29)
       await fs.mkdir(WELTKORB, { recursive: true, mode: 0o700 });
       const da = new Set(await korbOrdner());
       let id = world;
@@ -322,11 +357,12 @@ export async function weltInKorb(world, konto, bestaetigung) {
         await ersetzen(von, path.join(WELTKORB, id));
       } catch (err) {
         await fs.rm(path.join(von, MARKE), { force: true }).catch(() => {});
+        await merken((setzen) => setzen('welten', world, null)).catch(() => {});
         throw err;
       }
       ordnerGewechselt(von, path.join(WELTKORB, id));
       await fs.rm(path.join(DATA_DIR, '.export', world), { recursive: true, force: true }).catch(() => {});
-      return { id, bis: (await markeLesen(id))?.bis ?? null };
+      return { id, bis };
     }),
   );
 }
@@ -339,7 +375,10 @@ export function korbAktion(konto, { aktion, id }) {
     if (!(await korbOrdner()).includes(id)) throw new HttpError(404, 'Diese Welt liegt nicht mehr bereit.');
     const a = await angabenLesen(ordner, id);
     if (a.besitzer !== konto.id) throw new HttpError(404, 'Diese Welt liegt nicht mehr bereit.');
+    const alt = ohneZusatz(id);
+    if (await weltSperre(alt, a)) throw new HttpError(423, 'Diese Welt ist vom Betreiber gesperrt. Sie lässt sich weder zurückholen noch löschen.');
     if (aktion === 'endgueltig') {
+      await endgueltigMerken(id);
       await endgueltigWeg(ordner);
       return { id, name: a.name };
     }
@@ -348,10 +387,10 @@ export function korbAktion(konto, { aktion, id }) {
     const namen = new Set((await eigeneWelten(konto.id)).map((w) => w.name.toLowerCase()));
     let name = a.name;
     for (let n = 2; namen.has(name.toLowerCase()); n++) name = `${a.name.slice(0, 74)} (${n})`;
-    const frei = id.replace(/~\d+$/, '');
-    const ziel = (await exists(worldDir(frei))) ? `${frei.slice(0, 60)}-${crypto.randomBytes(5).toString('hex')}` : frei;
+    const ziel = (await exists(worldDir(alt))) ? `${alt.slice(0, 60)}-${crypto.randomBytes(5).toString('hex')}` : alt;
     // Name schon vor dem Umzug: Danach ist die Welt sofort für alle da
-    if (name !== a.name) await schreibeDatei(path.join(ordner, DATEI), JSON.stringify({ ...a, name }, null, 2) + '\n', { modus: 0o600 });
+    if (name !== a.name || ziel !== alt) await schreibeDatei(path.join(ordner, DATEI), JSON.stringify({ ...a, name, ...(ziel !== alt ? { stamm: a.stamm ?? alt } : {}) }, null, 2) + '\n', { modus: 0o600 });
+    if (ziel === alt) await merken((setzen) => setzen('welten', alt, null));
     await ersetzen(ordner, worldDir(ziel));
     ordnerGewechselt(ordner, worldDir(ziel));
     await fs.rm(path.join(worldDir(ziel), MARKE), { force: true }).catch(() => {});
@@ -369,6 +408,7 @@ export async function korbAufraeumen() {
       if (!m && (await exists(ordner))) return void (await markeSchreiben(ordner));
       if (!m || m.bis > jetzt()) return;
       const { besitzer } = await angabenLesen(ordner, id);
+      await endgueltigMerken(id);
       await endgueltigWeg(ordner);
       void vorgang('welt-abgelaufen', { wen: besitzer ?? undefined, welt: id });
     }).catch((err) => protokollFehler(`Gelöschte Welt ${id} nicht aufgeräumt`, err));
@@ -376,11 +416,13 @@ export async function korbAufraeumen() {
 
 // ---------- Wiederherstellen aus einer Sicherung (P26) ----------
 
+export const SPERRE_SICHERUNG = 'Diese Welt ist gesperrt. Solange lässt sie sich nicht aus einer Sicherung zurückholen.';
+
 /**
  * Macht aus einem fertig ausgelesenen Ordner eine neue Welt neben den vorhandenen → { id, name }. Mit Konten gehört sie `besitzer`,
- * ohne Mitspielleitungen und Einladungen; sonst heißt der Ordner wie die Welt.
+ * ohne Mitspielleitungen und Einladungen; sonst heißt der Ordner wie die Welt. `von` = Kennung der Welt in der Sicherung.
  */
-export const weltEinhaengen = (ordner, { name, besitzer }) =>
+export const weltEinhaengen = (ordner, { name, besitzer, von }) =>
   geordnet(async () => {
     const datei = path.join(ordner, DATEI);
     if (!kontenAktiv()) {
@@ -391,13 +433,15 @@ export const weltEinhaengen = (ordner, { name, besitzer }) =>
       return { id, name: id };
     }
     if (!kontoMitId(besitzer)) throw new HttpError(409, 'Das Konto, dem diese Welt gehört hat, gibt es nicht mehr.');
+    const stamm = (await angabenLesen(ordner, von)).stamm ?? von;
+    if (await sperreFuer({ id: von, stamm, besitzer })) throw new HttpError(423, SPERRE_SICHERUNG);
     await weltFrei(besitzer, { fremd: true });
     const basis = textSauber(name, 74);
     const vergeben = new Set((await eigeneWelten(besitzer)).map((w) => w.name.toLowerCase()));
     let frei = basis;
     for (let n = 2; vergeben.has(frei.toLowerCase()); n++) frei = `${basis} ${n}`;
     const id = `${slugify(frei).slice(0, 60)}-${crypto.randomBytes(5).toString('hex')}`;
-    await schreibeDatei(datei, JSON.stringify({ name: frei, besitzer, mitleitung: [], einladungen: [] }, null, 2) + '\n', { modus: 0o600 });
+    await schreibeDatei(datei, JSON.stringify({ name: frei, besitzer, mitleitung: [], einladungen: [], stamm }, null, 2) + '\n', { modus: 0o600 });
     const zurueck = await weltBuchen(worldDir(id), besitzer, await ordnerGroesse(ordner));
     try {
       await ersetzen(ordner, worldDir(id));
@@ -417,6 +461,7 @@ export const weltAustauschen = (world, ordner, darfNoch) =>
     const ziel = worldDir(world);
     const angaben = await weltAngaben(world);
     if (!(await exists(ziel)) || !(await darfNoch(angaben))) throw new HttpError(409, 'Die Welt hat inzwischen gewechselt oder ist weg. Bitte neu versuchen.');
+    if (await weltSperre(world, angaben)) throw new HttpError(423, SPERRE_SICHERUNG);
     const heute = await fs.readFile(path.join(ziel, DATEI)).catch(() => null);
     if (heute) await schreibeDatei(path.join(ordner, DATEI), heute, { modus: 0o600 });
     else await fs.rm(path.join(ordner, DATEI), { force: true });
@@ -488,14 +533,15 @@ export async function eigeneWelten(kontoId) {
   const aus = [];
   for (const id of await listWorlds()) {
     const a = await weltAngaben(id);
-    if (a.besitzer === kontoId) aus.push({ id, name: a.name, mitleitung: a.mitleitung.filter(kontoMitId).map(kurz) });
+    if (a.besitzer === kontoId) aus.push({ id, name: a.name, mitleitung: a.mitleitung.filter(kontoMitId).map(kurz), ...((await weltSperre(id, a)) ? { gesperrt: true } : {}) });
   }
   return aus;
 }
 
 /**
  * Löscht ein Konto. `welten` sagt je eigener Welt, was geschieht: 'loeschen' oder die Konto-ID einer Mitspielleitung, die sie
- * übernimmt. Welten mit Mitspielleitung brauchen eine ausdrückliche Angabe (409), alle anderen werden mitgelöscht.
+ * übernimmt. Welten mit Mitspielleitung brauchen eine ausdrückliche Angabe (409), alle anderen werden mitgelöscht. Gesperrte Welten
+ * lassen sich nur mitlöschen, nicht übergeben (P29).
  */
 export async function kontoLoeschen(kontoId, welten = {}, { nurOhneWelten = false } = {}) {
   // Nur die Welten stilllegen, die verschwinden; die Entscheidung prüft `loeschen` unten noch einmal
@@ -512,6 +558,7 @@ async function loeschen(kontoId, welten, nurOhneWelten) {
     const wahl = Object.hasOwn(welten ?? {}, w.id) ? welten[w.id] : w.mitleitung.length ? undefined : 'loeschen';
     if (wahl === undefined) throw new HttpError(409, `Für „${w.name}“ fehlt die Entscheidung: übergeben oder löschen.`);
     if (wahl !== 'loeschen' && !w.mitleitung.some((m) => m.id === wahl)) throw new HttpError(400, `„${w.name}“ lässt sich nur an eine Mitspielleitung übergeben.`);
+    if (wahl !== 'loeschen' && w.gesperrt) throw new HttpError(423, `„${w.name}“ ist gesperrt und lässt sich nicht übergeben, nur mit dem Konto löschen.`);
     return { ...w, wahl };
   });
   // Erst übergeben (kann an den Grenzen der anderen scheitern), dann löschen
@@ -526,6 +573,14 @@ async function loeschen(kontoId, welten, nurOhneWelten) {
     await bestand(true); // zählt wieder, was wirklich in den Dateien steht
     throw err;
   }
+  // Ab hier gilt das Konto als gelöscht, auch wenn der Server jetzt abbricht (loeschlisteAnwenden beim nächsten Start)
+  await merken((setzen, l) => {
+    setzen('konten', kontoId, { uebergeben: Object.fromEntries(wechsel.map((w) => [w.id, w.wahl])) });
+    if (Object.hasOwn(l.kontosperren, kontoId)) setzen('kontosperren', kontoId, null);
+    for (const w of plan) if (w.wahl === 'loeschen') setzen('welten', w.id, {});
+    for (const w of korb) setzen('welten', ohneZusatz(w.id), {});
+    for (const [id, s] of Object.entries(l.sperren)) if (s.besitzer === kontoId) setzen('sperren', id, null); // Name, Grund und Stellungnahme gehören zum Konto
+  });
   for (const w of plan) if (w.wahl === 'loeschen') await weltLoeschen(w.id);
   for (const w of korb) await endgueltigWeg(path.join(WELTKORB, w.id));
   for (const id of await listWorlds()) {
@@ -542,7 +597,15 @@ export async function weltenVerwaltung() {
   const aus = [];
   for (const id of await listWorlds()) {
     const a = await weltAngaben(id);
-    aus.push({ id, name: a.name, groesse: await ordnerVerbrauch(worldDir(id)), besitzer: kontoMitId(a.besitzer) ? a.besitzer : null, mitleitung: a.mitleitung.filter(kontoMitId).length });
+    aus.push({ id, name: a.name, groesse: await ordnerVerbrauch(worldDir(id)), besitzer: kontoMitId(a.besitzer) ? a.besitzer : null, mitleitung: a.mitleitung.filter(kontoMitId).length, ...sperreKurz(await weltSperre(id, a)) });
+  }
+  // Gesperrte Welten aus dem Papierkorb, sonst ließe sich ihre Sperre nirgends aufheben
+  for (const id of await korbOrdner()) {
+    const world = ohneZusatz(id);
+    if (aus.some((w) => w.id === world)) continue;
+    const a = await angabenLesen(path.join(WELTKORB, id), world);
+    const s = await weltSperre(world, a);
+    if (s) aus.push({ id: world, name: a.name, groesse: await ordnerVerbrauch(path.join(WELTKORB, id)), besitzer: kontoMitId(a.besitzer) ? a.besitzer : null, mitleitung: 0, geloescht: true, ...sperreKurz(s) });
   }
   return aus.sort((a, b) => a.name.localeCompare(b.name, 'de'));
 }
@@ -554,12 +617,167 @@ export const weltZuordnen = (world, kontoId) =>
     if (!kontoMitId(kontoId)) throw new HttpError(404, 'Konto nicht gefunden');
     const a = await weltAngaben(world);
     if (kontoMitId(a.besitzer)) throw new HttpError(409, 'Diese Welt hat schon einen Besitzer.');
+    await merken((setzen, l) => (Object.hasOwn(l.welten, world) ? setzen('welten', world, null) : false)); // ein Admin will sie ausdrücklich haben
     const zurueck = await umbuchen([{ dir: worldDir(world), an: kontoId }]);
     await angabenSchreiben(world, { ...a, besitzer: kontoId, mitleitung: a.mitleitung.filter(kontoMitId), einladungen: [] }).catch((err) => {
       zurueck();
       throw err;
     });
   });
+
+// ---------- Welten sperren (P29) ----------
+
+/** Angaben zur Sperre für Admins */
+const sperreKurz = (s) => (s ? { sperre: { am: s.am, grund: s.grund, welt: s.id, mitKonto: !!s.mitKonto, stellungnahmen: s.stellungnahmen ?? [] } } : {});
+
+const grundPruefen = (roh) => {
+  const grund = textMehrzeilig(roh, SPERRGRUND_MAX);
+  if (grund.length < 5) throw new HttpError(400, 'Bitte einen Grund angeben. Der Besitzer bekommt ihn zu sehen.');
+  return grund;
+};
+/** Angaben einer laufenden oder gelöschten Welt → { ...Angaben, id } oder null */
+async function weltOderKorb(world) {
+  if ((await listWorlds()).includes(world)) return { ...(await weltAngaben(world)), id: world };
+  for (const id of await korbOrdner()) if (ohneZusatz(id) === world) return { ...(await angabenLesen(path.join(WELTKORB, id), world)), id: world };
+  return null;
+}
+const sperreNeu = (a, mehr) => ({ an: true, am: jetzt(), stamm: a.stamm ?? a.id, besitzer: a.besitzer, name: a.name, stellungnahmen: [], ...mehr });
+
+/** Admin sperrt eine Welt, auch eine gelöschte, die sich noch zurückholen ließe */
+export function weltSperren(world, roh, { meldung } = {}) {
+  nurMitKonten();
+  const grund = grundPruefen(roh);
+  return geordnet(async () => {
+    const a = await weltOderKorb(world);
+    if (!a) throw new HttpError(404, 'Welt nicht gefunden');
+    if (await sperreFuer(a)) throw new HttpError(409, 'Diese Welt ist schon gesperrt.');
+    await merken((setzen) => setzen('sperren', a.id, sperreNeu(a, { grund, ...(meldung ? { meldung } : {}) })));
+    return a.name;
+  });
+}
+/** Hebt alle Sperren auf, die für diese Welt gelten */
+export function weltEntsperren(world) {
+  nurMitKonten();
+  return geordnet(async () => {
+    const a = (await weltOderKorb(world)) ?? { id: world };
+    const da = await sperrenFuer(a);
+    if (!da.length) throw new HttpError(409, 'Diese Welt ist nicht gesperrt.');
+    await merken((setzen) => da.forEach((s) => setzen('sperren', s.id, null)));
+    return a.name ?? world;
+  });
+}
+/** Alle Welten eines Kontos mitsperren, auch die gelöschten → Anzahl */
+export function kontoWeltenSperren(kontoId, roh) {
+  const grund = grundPruefen(roh);
+  return geordnet(async () => {
+    const alle = [];
+    for (const w of [...(await eigeneWelten(kontoId)), ...(await geloeschteWelten(kontoId))]) {
+      const a = w.gesperrt ? null : await weltOderKorb(ohneZusatz(w.id));
+      if (a) alle.push(a);
+    }
+    if (alle.length) await merken((setzen) => alle.forEach((a) => setzen('sperren', a.id, sperreNeu(a, { grund, mitKonto: true }))));
+    return alle.length;
+  });
+}
+/** Gibt frei, was nur mit dem Konto gesperrt wurde; einzeln gesperrte Welten bleiben es → Anzahl */
+export const kontoWeltenEntsperren = (kontoId) =>
+  geordnet(async () => {
+    const ids = Object.entries((await merkliste()).sperren).filter(([, s]) => s.an && s.mitKonto && s.besitzer === kontoId).map(([id]) => id);
+    if (ids.length) await merken((setzen) => ids.forEach((id) => setzen('sperren', id, null)));
+    return ids.length;
+  });
+
+/** Was der Besitzer über die Sperre seiner Welt erfährt */
+export async function sperreFuerBesitzer(world) {
+  const a = await weltAngaben(world);
+  const s = await weltSperre(world, a);
+  return s ? { gesperrt: true, name: a.name, am: s.am, grund: s.grund, stellungnahmen: s.stellungnahmen ?? [], frei: STELLUNGNAHMEN_MAX - (s.stellungnahmen?.length ?? 0) } : { gesperrt: false, name: a.name };
+}
+export async function stellungNehmen(world, roh) {
+  const text = textMehrzeilig(roh, STELLUNGNAHME_MAX);
+  if (!text) throw new HttpError(400, 'Die Stellungnahme ist leer.');
+  const s = await weltSperre(world);
+  if (!s) throw new HttpError(409, 'Diese Welt ist nicht mehr gesperrt.');
+  await merken((setzen, l) => {
+    const e = l.sperren[s.id];
+    if (!e?.an) throw new HttpError(409, 'Diese Welt ist nicht mehr gesperrt.');
+    if ((e.stellungnahmen?.length ?? 0) >= STELLUNGNAHMEN_MAX) throw new HttpError(409, 'Mehr Stellungnahmen sind nicht vorgesehen. Bitte den Betreiber direkt anschreiben, siehe Impressum.');
+    setzen('sperren', s.id, { ...e, stellungnahmen: [...(e.stellungnahmen ?? []), { am: jetzt(), text }] });
+  });
+  return sperreFuerBesitzer(world);
+}
+
+// ---------- Löschliste nach dem Zurückholen einer Sicherung (P29) ----------
+
+/** Welten, die schon endgültig gelöscht waren und aus einer alten Sicherung wieder auftauchen, liegen noch so lange im Papierkorb */
+const WIEDER_DA_TAGE = 7;
+
+/**
+ * Beim Start, vor der ersten Anfrage: Was laut Merkliste gelöscht oder gesperrt ist, aber wieder da ist, wird wieder gelöscht oder
+ * gesperrt → { konten, welten, sperren, geblieben }. Im normalen Betrieb gibt es nichts zu tun. Welten wandern in den Papierkorb der
+ * Welten, nicht gleich ins Nichts: Hat jemand einen Ordner absichtlich von Hand zurückgelegt, ist er noch zu retten.
+ */
+export function loeschlisteAnwenden() {
+  if (!kontenAktiv()) return { konten: 0, welten: 0, sperren: 0, geblieben: 0 };
+  return geordnet(async () => {
+    const l = await merkliste();
+    const aus = { konten: 0, welten: 0, sperren: 0, geblieben: 0 };
+    const weg = [];
+    for (const k of alleKonten()) {
+      if (!l.konten[k.id] || l.konten[k.id].weg) continue;
+      const rest = { konten: alleKonten().filter((x) => x.id === k.id || !weg.includes(x.id)) };
+      try {
+        letzterAdminSchutz(rest, k.id); // sonst könnte niemand mehr verwalten
+        weg.push(k.id);
+      } catch {
+        aus.geblieben++;
+      }
+    }
+    for (const id of await listWorlds()) {
+      const e = l.welten[id];
+      const a = await weltAngaben(id);
+      if (e && !e.weg) {
+        const von = worldDir(id);
+        await markeSchreiben(von, e.bis > jetzt() ? e.bis : jetzt() + WIEDER_DA_TAGE * 864e5);
+        await fs.mkdir(WELTKORB, { recursive: true, mode: 0o700 });
+        const da = new Set(await korbOrdner());
+        let ziel = id;
+        for (let n = 2; da.has(ziel); n++) ziel = `${id}~${n}`;
+        await ersetzen(von, path.join(WELTKORB, ziel));
+        ordnerGewechselt(von, path.join(WELTKORB, ziel));
+        aus.welten++;
+      } else if (weg.includes(a.besitzer)) {
+        const an = l.konten[a.besitzer].uebergeben?.[id];
+        // Ohne bekannten Nachfolger steht die Welt danach ohne Besitzer in der Verwaltung
+        if (kontoMitId(an) && !weg.includes(an)) await angabenSchreiben(id, { ...a, besitzer: an, mitleitung: a.mitleitung.filter((x) => x !== an), einladungen: [] });
+      }
+    }
+    if (weg.length) await standAendern((neu) => void (neu.konten = neu.konten.filter((k) => !weg.includes(k.id))));
+    aus.konten = weg.length;
+    for (const k of alleKonten()) {
+      const s = l.kontosperren[k.id];
+      if (!s || s.weg || !s.an || k.gesperrt) continue;
+      try {
+        await standAendern((neu) => kontoSperreSetzen(neu, neu.konten.find((x) => x.id === k.id), true));
+        aus.sperren++;
+      } catch {
+        aus.geblieben++; // letzter Admin
+      }
+    }
+    if (aus.konten || aus.welten || aus.sperren) {
+      const text = `${aus.konten} Konten, ${aus.welten} Welten, ${aus.sperren} Kontosperren`;
+      protokoll(`Löschliste angewendet (alter Datenstand zurückgeholt?): ${text}. Welten liegen in ${WELTKORB}`);
+      void vorgang('loeschliste', { text });
+    }
+    if (aus.geblieben) {
+      protokollFehler(`Löschliste: ${aus.geblieben} Konto/Konten sollten gelöscht oder gesperrt sein, sind aber der letzte Admin. Erst ein anderes Konto zum Admin machen und neu starten`);
+      void vorgang('loeschliste-admin');
+    }
+    return aus;
+  });
+}
+/** Ist dieses Konto laut Merkliste gelöscht? (Verwaltung zeigt es, wenn es als letzter Admin bleiben musste) */
+export const kontoGeloescht = async (id) => !!(await gemerkt('konten', id));
 
 // ---------- Umstellung auf Konten ----------
 

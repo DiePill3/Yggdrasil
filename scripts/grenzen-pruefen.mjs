@@ -6,6 +6,7 @@ import fs from 'node:fs/promises';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
+import { rechtstexteAusfuellen } from './rechtstexte-test.mjs';
 
 const daten = await fs.mkdtemp(path.join(os.tmpdir(), 'yggdrasil-grenzen-'));
 process.env.YGGDRASIL_DATA = daten; // vor dem ersten Import aus server/
@@ -171,10 +172,11 @@ try {
   const anmelden = (name, passwort, adresse = '198.51.100.1', cookie) => ruf(cookie, 'POST', '/zugang', { name, passwort }, von(adresse));
   const admin = (await anmelden('chef', adminPw)).cookie;
   const verwalten = (aktion, mehr = {}) => ruf(admin, 'POST', '/verwaltung', { aktion, ...mehr });
+  const zustimmung = await rechtstexteAusfuellen(ruf, admin);
   const konto = async (name) => {
     const passwort = pw();
     const { schluessel } = (await verwalten('einladen', {})).d.einladung;
-    const x = await ruf(null, 'POST', '/konto/registrieren', { name, anzeige: name, passwort, einladung: schluessel });
+    const x = await ruf(null, 'POST', '/konto/registrieren', { name, anzeige: name, passwort, zustimmung, einladung: schluessel });
     return { id: x.d.konto.id, name, passwort, cookie: x.cookie, geraet: x.geraet };
   };
   const [anna, ben] = [await konto('anna'), await konto('ben')];

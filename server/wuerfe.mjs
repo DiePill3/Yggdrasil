@@ -11,7 +11,8 @@ import { wuerfeln, wurfText } from '../src/wuerfel.ts';
 
 const DATEI = '.wuerfe.json';
 
-const MAX = 100;
+export const WUERFE_MAX = 100;
+const MAX = WUERFE_MAX;
 /** Welt → Würfe, neueste zuerst */
 const protokolle = new Map();
 let zaehler = 0;

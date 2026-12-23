@@ -63,6 +63,7 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | Betrieb auf dem NAS: Docker-Image und Compose, vertrauenswürdige Proxys, sauberes Beenden, Anleitung `docs/NAS.md` | P25 | ✅ (Image-Bau am echten Gerät noch ungeprüft) |
 | Automatische Sicherung: täglich, zweites Ziel, Prüfung, Warnung, Wiederherstellen je Welt, Ernstfall per Befehl | P26 | ✅ (Netzlaufwerk und Docker noch ungeprüft) |
 | Grenzen je Konto, Anfragebremse, Admin-Seite mit Protokoll, Welt einzeln löschen und zurückholen | P27 | ✅ |
+| Impressum, Datenschutz, Nutzungsregeln, Zustimmung, Inhalte melden, Welt sperren, Löschliste | P29 | ✅ (Rechtstexte liefert der Betreiber) |
 
 ## 2. Aufbau
 
@@ -82,6 +83,8 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | `server/{verbrauch,weltspeicher}.mjs` | Speicherverbrauch und Grenzen je Konto, Mindestreserve des Datenträgers · Aufschlüsselung und Aufräumen einer Welt (P27) |
 | `server/{bremse,vorgaenge,pflege,uhr,basis}.mjs` | Anfragebremse, Live-Plätze und Fehlversuche · Protokoll der Verwaltung `.protokoll.jsonl` · stündliches Aufräumen · stellbare Uhr für Prüfskripte · Datenordner und `HttpError` (P27) |
 | `components/{WeltSpeicher,VerwaltungTeile}.tsx` | Verbrauchsbalken, Dateien aufräumen, Welt löschen · Grenzen, Datenträger und Protokoll der Verwaltung (P27) |
+| `server/{rechtliches,meldungen,merkliste,datenliste,ablage}.mjs`, `src/rechtliches.mjs` | Rechtstexte mit Fassungen · Meldungen · Löschliste und Sperren · Liste der gespeicherten Daten · gemeinsame JSON-Ablage · Gliederung, Platzhalter, Fristen für Browser und Server (P29) |
+| `src/recht.ts`, `components/{RechtSeite,RechtLinks,RechtVerwaltung,Melden,ZustimmenLeiste,WeltGesperrt}.tsx`, `styles/recht.css` | Oberfläche dazu (P29) |
 | `server/store.mjs` | Dateispeicher: Welten, Karten (`normalizeMeta` stellt alte Karten um), Dokumente, Medien, Vorlagen, Typen, Export |
 | `server/arbeitsflaeche.mjs` | Papierkorb (verschieben, auflisten, wiederherstellen, endgültig löschen), Ordner umbenennen/löschen |
 | `server/zugang.mjs` | Passwort, Anmelde-Cookie (dauerhafter Schlüssel), Bremse/Sperre gegen Raten, Host-/Origin-Prüfung (`anfragePruefen`), `sitzung(req)`; als Skript: `npm run passwort` |
@@ -156,6 +159,7 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | Adresse | Ansicht |
 |---|---|
 | `#/<Welt>` | Startseite der Welt |
+| `#/impressum`, `#/datenschutz`, `#/regeln`, `#/melden` | rechtliche Seiten und Meldeformular, nur mit Benutzerkonten, ohne Anmeldung (P29) |
 | `#/<Welt>/<Karten-ID>` | Karte |
 | `#/<Welt>/~/<Dokument-ID>` | Werkzeug-Dokument |
 | `#/<Welt>/~graph[/<Karten-ID>]` | Welt-Graph, optional mit Fokus |
@@ -181,6 +185,10 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 | `/api/konto` | GET, POST | eigenes Konto mit Verbrauch, Grenzen und gelöschten Welten (P27); `{aktion: anzeige \| passwort \| alleAbmelden \| loeschen}`; `/daten` GET: ZIP; `/mitleitung` POST: Einladung annehmen; `/welten` POST `{aktion: zurueckholen \| endgueltig, id}`: gelöschte Welt (P27) |
 | `/api/verwaltung` | GET, POST | nur Admins: Konten mit Verbrauch und Grenzen, Welten (Name, Größe, Besitzer), Einladungen, Datenträger; `{aktion: registrierung \| einladen \| widerrufen \| sperren \| entsperren \| freigeben \| admin \| zuruecksetzen \| loeschen \| zuordnen \| grenzen \| vorgaben}` |
 | `/api/verwaltung/protokoll` | GET `?vor=&bereich=sicherheit` | nur Admins (P27): Vorgänge der Verwaltung und Sicherheit, neueste zuerst |
+| `/api/rechtliches[/:seite]` | GET | offen (P29): welche Seiten es gibt, Text einer veröffentlichten Seite |
+| `/api/meldungen` | POST | offen (P29): Inhalt melden → `{nummer}`; verrät nicht, ob es die Stelle gibt |
+| `/api/verwaltung/rechtliches` | GET, POST | nur Admins (P29): Entwürfe, Fassungen, was fehlt, Datenliste; speichern und veröffentlichen |
+| `/api/verwaltung/meldungen` | GET, POST; `/:nummer/bilder/:datei` GET | nur Admins (P29): Meldungen, bearbeiten, gemeldeten Eintrag öffnen (protokolliert) und dessen Bilder |
 | `/api/sicherung` | GET, POST | nur Betreiber (P26): Ziele, Stände, Einstellungen, Warnungen, laufender Auftrag; sichern, prüfen, Ziel einrichten, Einstellungen, Welt zurückholen. Langes läuft als Auftrag im Hintergrund (202) |
 | `/api/konto/sicherungen` | GET, POST | eigenes Konto (P26): nur eigene Welten und deren Stände; zurückholen als neue Welt oder ersetzen |
 | `/api/internet` | GET, POST | nur Spielleitung, mit Konten nur Admins (P18): GET `[?neu=1]` Stand `{werkzeuge, tunnel, einstellungen, schutz, port, host, lokal, dev, einladungsBasis}`; GET `/dateien?welt=` große Bilder; POST `{aktion: passwort {passwort, alt?} \| starten \| stoppen \| testen {adresse} \| einstellungen {weg?, basis?, ice?} \| alleAbmelden}` |
@@ -189,6 +197,7 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 | `/api/welten/:w` | PATCH, DELETE `{name}` | nur Besitzer: umbenennen (P23), löschen mit eingetipptem Namen (P27) |
 | `…/daten` | GET | nur Besitzer (P27): diese Welt als ZIP |
 | `…/speicher` | GET | Spielleitung (P27): Größe nach Art, alle Medien mit Fundort; Verbrauch des Kontos nur für den Besitzer |
+| `…/sperre` | GET, POST | nur Besitzer (P29): Grund einer Sperre, Stellungnahme. Alles andere außer `…/daten` antwortet in gesperrten Welten 423 |
 | `…/leitung` | GET, POST, DELETE | Mitspielleitung (P23): anzeigen, einladen, übergeben, entfernen, verlassen |
 | `/api/welten/:w` | GET | ganze Welt laden (für Spieler gefiltert) |
 | `…/cards` | PUT, DELETE `?id=` | Karte speichern, in den Papierkorb |
@@ -242,6 +251,9 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 - **Grenzen (P27, nur mit Benutzerkonten):** Speicherplatz, Welten, Spieler je Welt, Datei- und Dokumentgröße; Standard für alle, Ausnahmen je Konto, Admins ohne
   eigene Einstellung unbegrenzt. Eine Welt zählt beim Besitzer. An der Grenze bleiben Lesen, Löschen und Herunterladen möglich. Die Anfragebremse gilt nur für
   Zugriffe von außen, am eigenen Rechner ändert sich nichts.
+- **Rechtliches und Melden (P29, nur mit Benutzerkonten):** Registrieren geht erst, wenn Impressum, Datenschutz und Nutzungsregeln ausgefüllt sind; das prüft der Server.
+  Admins sehen einen Eintrag nur zu einer Meldung und erst nach ausdrücklichem Öffnen. Eine gesperrte Welt ist für Spieler und Mitspielleitungen
+  nicht verfügbar; der Besitzer sieht den Grund, kann herunterladen und Stellung nehmen. Gelöschtes und Gesperrtes gilt auch nach einer Wiederherstellung.
 - **Sicherung (P26):** Zielordner stehen nur in der Umgebung (`YGGDRASIL_SICHERUNG`, `YGGDRASIL_SICHERUNG2`). Besitzer holen nur eigene Welten zurück. Admins
   sehen Namen und Größen, eine zurückgeholte Welt geht an ihren Besitzer. Ein Stand ist unverschlüsselt und enthält auch Passwort-Hashes.
 - **Spieler** stehen je Welt in `.spieler.json` (`{id, name, schluessel, charakter?}`). Der Einladungslink meldet
@@ -308,6 +320,9 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
   .sicherung/yggdrasil-sicherung/  Sicherungen (P26), solange YGGDRASIL_SICHERUNG nichts anderes sagt
   .sicherungsstand.json        Einstellungen und Ergebnisse der Sicherung (P26)
   .protokoll.jsonl             Vorgänge der Verwaltung und Sicherheit (P27), Standard 90 Tage
+  .rechtliches.json            Impressum, Datenschutz, Nutzungsregeln mit Fassungen (P29)
+  .meldungen.json              Meldungen (P29), Fristen in src/rechtliches.mjs
+  .merkliste.json              gelöschte Konten und Welten, Sperren (P29); Kopie loeschliste.json am Sicherungsziel
   .weltpapierkorb/<Kennung>/   gelöschte Welten (P27), 30 Tage zurückholbar; Frist in .geloescht.json
   .internet.json               Übers Internet spielen (P18): Weg, Einladungsadresse, STUN/TURN-Server
   .export/<Welt>/              statischer Wiki-Export
@@ -391,13 +406,15 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 - **P23 · Benutzerkonten und Besitz an Welten:** freiwillig einschaltbar; Anmeldung mit Name und Passwort, Kontoseite 👤, Verwaltung für Admins, ⚙️ je Welt (umbenennen, Mitspielleitung, übergeben), Weltauswahl nach „Meine Welten“ und „Mit mir geteilt“, Einladungs- und Passwort-Links, Umstellung alter Datenordner, `npm run konten`. Prüffälle: `npm run pruefen:konten`.
 - **P26 · Automatische Sicherung:** jede Nacht (Uhrzeit wählbar, verpasste Termine werden nachgeholt) alle Welten samt Medien, Konten und Zugang in bis zu zwei Ziele; Unverändertes belegt nur einmal Platz; Aufbewahrung 7 Tage, 4 Wochen, 6 Monate; jeder Stand wird mit Prüfsummen nachgelesen; Warnknopf bei Fehlschlag, alter Sicherung oder wenig Platz. Zurückholen je Welt als Kopie oder als Ersatz, der ganze Ordner mit `npm run sicherung -- alles`. Prüffälle: `npm run pruefen:sicherung`.
 - **P27 · Grenzen und Verwaltung:** Grenzen je Konto mit Verbrauchsbalken unter 👤; ⚙️ der Welt → „Speicher“ zeigt, was wie viel belegt, und räumt unbenutzte Bilder, Papierkorb und frühere Fassungen auf; „Welt löschen“ mit Download, eingetipptem Namen und 30 Tagen zum Zurückholen. Verwaltung mit den Bereichen Konten (Suche, Verbrauch, letzte Anmeldung, Grenzen, Sperren), Einladungen, Grenzen (Standard, Reserve des Datenträgers), Welten, Sicherung, Protokoll. Dazu Anfragebremse, Grenze für Live-Verbindungen und ein Schutz gegen das Aussperren. Prüffälle: `npm run pruefen:grenzen`.
+- **P29 · Rechtliches und Melden:** Admins füllen Impressum, Datenschutz und Nutzungsregeln in der Verwaltung aus (Gliederung mit Fragen, Vorschau, Fassung, sachliche Liste der gespeicherten Daten); bis dahin bleibt die Registrierung zu. Zustimmung mit Fassung und Zeitpunkt, bei neuer Fassung eine Leiste außerhalb des Spieltischs. „Inhalt melden“ für alle, auch Besucher, mit Eingangsnummer und freiwilligem Kontakt. Bereich „Meldungen“ mit Status, Entscheidung, Notiz und protokollierter Einsicht. Welt sperren mit Begründung, Stellungnahme und Download; Konto sperren wahlweise mit Welten. Beim Löschen steht, wie lange Daten in Sicherungen bleiben; eine Löschliste verhindert, dass Gelöschtes zurückkehrt.
 
 ## 8. Bekannte Einschränkungen
 
 - Sicherung (P26): nicht an einem echten Netzlaufwerk, unter Linux oder in Docker geprüft. Sicherungen sind nicht verschlüsselt und Warnungen erscheinen nur in der App. Ist beim Ersetzen ein Browser noch in der Welt offen, kann er alte Fassungen darüber speichern. Gelöschtes bleibt bis zum Ablauf der Stände erhalten.
 - Grenzen (P27): Verbrauch zählt in ganzen 4-kB-Blöcken und liegt über der reinen Dateigröße. Kleine Verwaltungsdateien (Spieler, Tisch, Notizen) dürfen immer geschrieben werden, Änderungen an Vorhandenem bis 5 % (höchstens 5 MB) über die Grenze. Von Hand in den Datenordner Kopiertes zählt erst nach der nächsten Messung (etwa 10 Minuten). Wiki-Exporte zählen nicht und verschwinden mit Konten nach einem Tag. Wer hinter derselben Adresse wie ein Angreifer sitzt und das Gerät noch nie benutzt hat, wartet bis zu 15 Minuten. Zähler der Bremse stehen im Arbeitsspeicher und beginnen nach einem Neustart neu.
+- Rechtliches (P29): Meldungen erscheinen nur in der App, nicht per Mail. Eine Weltsperre hält niemanden davon ab, dieselben Dateien von Hand in eine neue Welt zu laden. Laufende Uploads bricht sie nicht ab. Ein gesperrtes Konto sieht den Grund nicht, weil es sich nicht anmelden kann. Nach dem Zurückholen einer alten Sicherung gelten alte Anmeldungen, Einladungen, Meldungen und Rechtstexte wieder. Weltordner dürfen nicht `impressum`, `datenschutz`, `regeln` oder `melden` heißen (neue Welten bekommen ohnehin eine Kennung).
 - Betrieb auf dem NAS (P25): Bau des Images, `compose.yaml`, NAS-Oberflächen und fester Tunnel sind nicht am echten Gerät geprüft (kein Docker auf dem Entwicklungsrechner).
-- Benutzerkonten (P23): Ein Browser hat nur eine Anmeldung – öffnet eine Spielleitung einen Spieler-Einladungslink, ist sie danach dieser Spieler. Wird ein Konto gesperrt, spielen Spieler und Mitspielleitungen seiner Welten weiter (Welt sperren: P29). Zurück zum gemeinsamen Passwort geht es nur von Hand.
+- Benutzerkonten (P23): Ein Browser hat nur eine Anmeldung – öffnet eine Spielleitung einen Spieler-Einladungslink, ist sie danach dieser Spieler. Wird ein Konto ohne seine Welten gesperrt, spielen Spieler und Mitspielleitungen dort weiter. Zurück zum gemeinsamen Passwort geht es nur von Hand.
 - Gruppenkasse (P16): Mitglieder sind 5e-Bögen (ohne Bogen keine Münzen und kein „Geben“); das Freitext-Inventar im Bogen kennt die Gruppenkasse nicht; „zurück in die Gruppe“ einer Bibliothekskarte nimmt Name, Gewicht und Wert aus der Bibliothek; die Verknüpfung Zeile ↔ Karte hängt an der Karten-ID (Umbenennen der Karte löst sie, die Zeile bleibt).
 - `[[Links]]` auf verborgene Karten bleiben im Text für Spieler als Name stehen (wie im Wiki).
 - „Was die Gruppe weiß“ ordnet Karten nur über „Enthüllt“ oder den Freigabetag zu; Karten, die vor P7 freigegeben oder gleich sichtbar angelegt wurden, stehen unter „Schon vorher bekannt“.

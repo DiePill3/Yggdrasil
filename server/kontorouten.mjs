@@ -23,20 +23,30 @@ import {
   passwortZuruecksetzen,
   protokollTage,
   registrieren,
+  REGISTRIERUNG_ZU,
   registrierungArt,
+  registrierungGilt,
   registrierungSetzen,
   reserveBytes,
   ruecksetzLink,
   standardGrenzen,
+  textMehrzeilig,
   vorgabenSetzen,
+  zustimmen,
+  zustimmungOffen,
 } from './konten.mjs';
 import { KONTO_PASSWORT_MIN } from './passwort.mjs';
-import { ZURUECKHOLEN_TAGE, eigeneWelten, geloeschteWelten, kontoLoeschen, korbAktion, mitleitungAnnehmen, umstellen, weltZuordnen, weltenFuer, weltenVerwaltung } from './besitz.mjs';
+import { ZURUECKHOLEN_TAGE, eigeneWelten, geloeschteWelten, kontoGeloescht, kontoLoeschen, kontoWeltenEntsperren, kontoWeltenSperren, korbAktion, mitleitungAnnehmen, sperreFuerBesitzer, stellungNehmen, umstellen, weltEntsperren, weltSperren, weltZuordnen, weltenFuer, weltenVerwaltung } from './besitz.mjs';
 import { adresseBremsen, cookieLoeschen, kontoCookieAusstellen, mitBremse, passwortPruefen, schutzAktiv, sitzungsZaehler, zugangStand } from './zugang.mjs';
 import { alleVerbraeuche, kontoVerbrauch, platteStand } from './verbrauch.mjs';
 import { vorgaengeKuerzen, vorgaengeLesen, vorgang } from './vorgaenge.mjs';
 import { verbindungenPruefen } from './ereignisse.mjs';
+import { aufbewahrung } from './sicherung.mjs';
+import { datenliste } from './datenliste.mjs';
+import { meldungenOhneKonto, offeneMeldungen } from './meldungen.mjs';
+import { fassungen, registrierungFehlt, seiteLesen, seiteSpeichern, seitenVerwaltung } from './rechtliches.mjs';
 import { send, readBody } from './antworten.mjs';
+import { SEITEN, SPERRGRUND_MAX, TEXT_MAX } from '../src/rechtliches.mjs';
 import { dateienUnter, zipAntwort } from './zip.mjs';
 
 const KLEIN = 16 * 1024;
@@ -61,10 +71,18 @@ export async function linkRoute({ req, res }) {
   const e = await readBody(req, KLEIN);
   const s = linkStand(e.art, e.schluessel);
   const r = s.ok ? s : await mitBremse(req, async () => ({ ...s, raten: true }));
+  // Gültige Einladung, aber die Rechtstexte fehlen noch (P29)
+  if (r.ok && e.art !== 'zuruecksetzen' && (await registrierungFehlt()).length) return send(res, 200, { ok: false, grund: REGISTRIERUNG_ZU, min: KONTO_PASSWORT_MIN });
   return send(res, 200, { ok: r.ok, ...(r.name ? { name: r.name } : {}), min: KONTO_PASSWORT_MIN });
 }
 
-/** POST /api/konto/registrieren { name, anzeige, passwort, einladung? } */
+/** GET /api/rechtliches – aktuelle Fassungen; GET /api/rechtliches/:seite – Text für alle (P29) */
+export async function rechtlichesRoute({ res, param }) {
+  nurMitKonten();
+  return send(res, 200, param?.seite ? await seiteLesen(param.seite) : { fassungen: await fassungen() });
+}
+
+/** POST /api/konto/registrieren { name, anzeige, passwort, einladung?, zustimmung: { regeln, datenschutz } } */
 export async function registrierenRoute({ req, res }) {
   nurMitKonten();
   const e = await readBody(req, KLEIN);
@@ -74,7 +92,7 @@ export async function registrierenRoute({ req, res }) {
   let fehler;
   const versuchen = async () => {
     try {
-      konto = await registrieren({ name: alsText(e.name), anzeige: alsText(e.anzeige), passwort: e.passwort, einladung: e.einladung });
+      konto = await registrieren({ name: alsText(e.name), anzeige: alsText(e.anzeige), passwort: e.passwort, einladung: e.einladung, zustimmung: e.zustimmung });
       return {};
     } catch (err) {
       fehler = err;
@@ -88,7 +106,7 @@ export async function registrierenRoute({ req, res }) {
   protokoll(`Konto registriert: ${konto.name}${konto.wartet ? ' (wartet auf Freigabe)' : ''}`);
   if (konto.wartet) return send(res, 202, { wartet: true });
   kontoCookieAusstellen(req, res, konto);
-  return send(res, 201, zugangStand({ rolle: 'konto', konto }));
+  return send(res, 201, await zugangStand({ rolle: 'konto', konto }));
 }
 
 /** POST /api/konto/zuruecksetzen { schluessel, passwort } */
@@ -102,7 +120,7 @@ export async function zuruecksetzenRoute({ req, res }) {
   await verbindungenPruefen();
   if (konto.gesperrt || konto.wartet) return send(res, 200, { ok: true, gesperrt: true });
   kontoCookieAusstellen(req, res, konto);
-  return send(res, 200, zugangStand({ rolle: 'konto', konto }));
+  return send(res, 200, await zugangStand({ rolle: 'konto', konto }));
 }
 
 // ---------- Konten einschalten ----------
@@ -120,7 +138,7 @@ export async function einrichtenRoute({ req, res }) {
   void vorgang('konten-an', { wer: konto.id });
   await verbindungenPruefen(); // alte Anmeldungen der Spielleitung gelten nicht mehr, Spieler bleiben verbunden
   kontoCookieAusstellen(req, res, konto);
-  return send(res, 201, { ...zugangStand({ rolle: 'konto', konto }), welten, sicherung: path.basename(sicherung) });
+  return send(res, 201, { ...(await zugangStand({ rolle: 'konto', konto })), welten, sicherung: path.basename(sicherung) });
 }
 
 // ---------- eigenes Konto ----------
@@ -139,6 +157,9 @@ export async function kontoLesen({ res, wer }) {
     grenzen: grenzenVon(wer.konto),
     geloeschte: await geloeschteWelten(id),
     frist: ZURUECKHOLEN_TAGE,
+    aufbewahrung: await aufbewahrung(),
+    zustimmung: wer.konto.zustimmung ?? null,
+    zustimmen: await zustimmungOffen(wer.konto),
   });
 }
 
@@ -150,7 +171,15 @@ export async function korbRoute({ req, res, wer }) {
   return send(res, 200, ergebnis);
 }
 
-/** POST /api/konto { aktion: anzeige | passwort | alleAbmelden | loeschen } */
+/** GET und POST /api/welten/:welt/sperre – Grund und Stellungnahme, nur Besitzer (P29) */
+export async function sperreRoute({ req, res, welt, wer }) {
+  if (req.method === 'GET') return send(res, 200, await sperreFuerBesitzer(welt));
+  const stand = await stellungNehmen(welt, (await readBody(req, 32 * 1024)).text);
+  void vorgang('stellungnahme', { wer: wer.konto?.id, welt });
+  return send(res, 200, stand);
+}
+
+/** POST /api/konto { aktion: anzeige | passwort | alleAbmelden | zustimmen | loeschen } */
 export async function kontoAktion({ req, res, wer }) {
   const e = await readBody(req, 64 * 1024);
   const { id } = wer.konto;
@@ -163,6 +192,9 @@ export async function kontoAktion({ req, res, wer }) {
       await verbindungenPruefen();
       return send(res, 200, { ok: true });
     }
+    case 'zustimmen':
+      await zustimmen(id, e);
+      return send(res, 200, { ok: true });
     case 'alleAbmelden':
       kontoCookieAusstellen(req, res, await geraeteAbmelden(id));
       await verbindungenPruefen();
@@ -171,6 +203,7 @@ export async function kontoAktion({ req, res, wer }) {
       await bestaetigen(req, wer.konto, e.passwort);
       const ergebnis = await kontoLoeschen(id, e.welten);
       await verbindungenPruefen();
+      await meldungenOhneKonto(id);
       void vorgang('konto-geloescht', { wer: id, wen: id });
       protokoll(`Konto gelöscht: ${wer.konto.name} (${ergebnis.geloescht} Welt(en) gelöscht, ${ergebnis.uebergeben} übergeben)`);
       cookieLoeschen(req, res);
@@ -188,12 +221,12 @@ export async function* weltDateien(id) {
 
 /** GET /api/konto/daten – eigene Daten als ZIP: Kontoangaben und alle eigenen Welten mit Bildern, Ton und Versionen */
 export async function datenRoute({ res, wer }) {
-  const { id, name, anzeige, admin, erstellt } = wer.konto;
+  const { id, name, anzeige, admin, erstellt, zustimmung } = wer.konto;
   const eigene = await eigeneWelten(id);
   const geteilt = (await weltenFuer(wer)).filter((w) => w.recht === 'mitleitung');
   async function* eintraege() {
     const konto = {
-      konto: { name, anzeige, admin: !!admin, erstellt: new Date(erstellt).toISOString() },
+      konto: { name, anzeige, admin: !!admin, erstellt: new Date(erstellt).toISOString(), ...(zustimmung ? { zustimmung: { nutzungsregeln: `Fassung ${zustimmung.regeln}`, datenschutzhinweise: `Fassung ${zustimmung.datenschutz}`, am: new Date(zustimmung.am).toISOString() } } : {}) },
       eigeneWelten: eigene.map((w) => ({ ordner: w.id, name: w.name, mitspielleitung: w.mitleitung.map((m) => m.anzeige) })),
       mitspielleitungIn: geteilt.map((w) => w.name),
     };
@@ -228,6 +261,10 @@ export async function mitleitungRoute({ req, res, wer }) {
 // ---------- Verwaltung ----------
 
 async function verwaltungStand() {
+  const fehlt = await registrierungFehlt();
+  const heute = await fassungen();
+  const geblieben = new Set();
+  for (const k of alleKonten()) if (await kontoGeloescht(k.id)) geblieben.add(k.id);
   const [welten, verbrauch, platte] = [await weltenVerwaltung(), await alleVerbraeuche(), await platteStand()];
   return {
     standard: standardGrenzen(),
@@ -235,6 +272,9 @@ async function verwaltungStand() {
     protokollTage: protokollTage(),
     platte: Number.isFinite(platte.frei) ? platte : null,
     registrierung: registrierungArt(),
+    registrierungGilt: await registrierungGilt(),
+    fehlt,
+    offeneMeldungen: await offeneMeldungen(),
     konten: alleKonten().map((k) => {
       const v = verbrauch.get(k.id) ?? { belegt: 0, welten: 0, korb: 0 };
       return {
@@ -252,6 +292,8 @@ async function verwaltungStand() {
         groesse: v.belegt,
         grenzen: grenzenVon(k),
         ausnahmen: k.grenzen ?? {},
+        zustimmung: k.zustimmung ? { ...k.zustimmung, aktuell: heute.regeln !== null && k.zustimmung.regeln === heute.regeln } : null,
+        ...(geblieben.has(k.id) ? { eigentlichGeloescht: true } : {}),
       };
     }),
     einladungen: alleEinladungen().map(({ id, bis, erstellt, notiz }) => ({ id, bis, erstellt, notiz })),
@@ -265,6 +307,24 @@ export const verwaltungLesen = async ({ res }) => send(res, 200, await verwaltun
 export async function protokollRoute({ res, url }) {
   const vor = Number(url.searchParams.get('vor')) || undefined;
   return send(res, 200, await vorgaengeLesen({ vor, nurSicherheit: url.searchParams.get('bereich') === 'sicherheit' }));
+}
+
+/** GET /api/verwaltung/rechtliches – Texte, Entwürfe, was fehlt und die Datenliste (P29) */
+const rechtlichesStand = async () => ({ ...(await seitenVerwaltung()), daten: datenliste(await aufbewahrung()) });
+export async function rechtlichesLesen({ res }) {
+  nurMitKonten();
+  return send(res, 200, await rechtlichesStand());
+}
+/** POST /api/verwaltung/rechtliches { seite, text, veroeffentlichen } */
+export async function rechtlichesSpeichern({ req, res, wer }) {
+  nurMitKonten();
+  const e = await readBody(req, TEXT_MAX * 6);
+  const fassung = await seiteSpeichern(e.seite, e.text, e.veroeffentlichen === true);
+  if (fassung !== null) {
+    protokoll(`Verwaltung durch ${wer.konto.name}: ${e.seite} veröffentlicht, Fassung ${fassung}`);
+    void vorgang('rechtstext', { wer: wer.konto.id, text: `${SEITEN.find((s) => s === e.seite)} ${fassung}` });
+  }
+  return send(res, 200, await rechtlichesStand());
 }
 
 /** POST /api/verwaltung { aktion, … } → { stand, … } */
@@ -296,12 +356,29 @@ export async function verwaltungAktion({ req, res, wer }) {
     case 'sperren':
       wen();
       if (e.id === wer.konto.id) throw new HttpError(409, 'Dich selbst kannst du nicht sperren.');
+      if (e.welten === true && textMehrzeilig(e.grund, SPERRGRUND_MAX).length < 5) throw new HttpError(400, 'Bitte einen Grund für die Welten angeben. Der Besitzer bekommt ihn zu sehen.');
       await kontoSperren(e.id, true);
       notieren(`Konto ${wen()} gesperrt`, 'konto-gesperrt');
+      if (e.welten === true) {
+        const n = await kontoWeltenSperren(e.id, e.grund);
+        if (n) notieren(`${n} Welt(en) von ${wen()} mitgesperrt`, 'welten-gesperrt', { wen: e.id, text: String(n) });
+      }
       break;
     case 'entsperren':
       await kontoSperren(e.id, false);
       notieren(`Konto ${wen()} entsperrt`, 'konto-entsperrt');
+      {
+        const n = await kontoWeltenEntsperren(e.id); // nur, was mit dem Konto gesperrt wurde
+        if (n) notieren(`${n} Welt(en) von ${wen()} entsperrt`, 'welten-entsperrt', { wen: e.id, text: String(n) });
+      }
+      break;
+    case 'weltSperren':
+      await weltSperren(alsText(e.welt) ?? '', e.grund, { meldung: alsText(e.meldung)?.slice(0, 20) });
+      notieren(`Welt ${e.welt} gesperrt`, 'welt-gesperrt', { welt: e.welt, text: alsText(e.meldung)?.slice(0, 20) });
+      break;
+    case 'weltEntsperren':
+      await weltEntsperren(alsText(e.welt) ?? '');
+      notieren(`Welt ${e.welt} entsperrt`, 'welt-entsperrt', { welt: e.welt });
       break;
     case 'freigeben':
       await kontoFreigeben(e.id);
@@ -319,6 +396,7 @@ export async function verwaltungAktion({ req, res, wer }) {
       const name = wen();
       if (e.id === wer.konto.id) throw new HttpError(409, 'Das eigene Konto löschst du auf der Kontoseite.');
       await kontoLoeschen(e.id, {}, { nurOhneWelten: true });
+      await meldungenOhneKonto(e.id);
       notieren(`Konto ${name} gelöscht`, 'konto-geloescht');
       break;
     }

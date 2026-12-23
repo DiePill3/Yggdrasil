@@ -6,11 +6,13 @@ import type { Leitung, LeitungAktion, NeuerLink } from '../konten';
 import { weltName } from '../ich';
 import { useDialog } from './Dialog';
 import { LinkZeigen } from './KontoTeile';
+import { MeldeKnopf } from './RechtLinks';
+import type { MeldeZiel } from '../recht';
 import { WeltLoeschen, WeltSpeicher } from './WeltSpeicher';
 import EigeneSicherungen from './EigeneSicherungen';
 import '../styles/konten.css';
 
-export default function WeltDialog({ welt, onSchliessen, onGeaendert }: { welt: string; onSchliessen: () => void; onGeaendert: () => Promise<void> }) {
+export default function WeltDialog({ welt, eintrag, onSchliessen, onGeaendert }: { welt: string; eintrag?: MeldeZiel; onSchliessen: () => void; onGeaendert: () => Promise<void> }) {
   const ref = useDialog(onSchliessen, 'Welt verwalten');
   const [l, setL] = useState<Leitung | null>(null);
   const [name, setName] = useState(weltName(welt));
@@ -156,6 +158,13 @@ export default function WeltDialog({ welt, onSchliessen, onGeaendert }: { welt: 
               >
                 Welt verlassen
               </button>
+            )}
+            {!besitzer && (
+              <>
+                <h3>Melden</h3>
+                <p className="leise">{eintrag ? `Verstößt der offene Eintrag „${eintrag.titel}“ gegen Gesetze oder die Nutzungsregeln?` : 'Öffne erst den Eintrag, um ihn zu melden. Ohne offenen Eintrag geht die Meldung zur ganzen Welt.'}</p>
+                <MeldeKnopf ziel={eintrag ?? { welt, titel: weltName(welt) }} />
+              </>
             )}
             <h3>Speicher</h3>
             <WeltSpeicher welt={welt} besitzer={besitzer} />

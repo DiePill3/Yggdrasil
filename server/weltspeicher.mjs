@@ -4,6 +4,7 @@ import path from 'node:path';
 import { BILD_MIME, MEDIEN_MIME, TRASH, mediumInfo, worldDir } from './store.mjs';
 import { kontoMitId, grenzenVon, kontenAktiv } from './konten.mjs';
 import { VERSIONEN } from './versionen.mjs';
+import { aufbewahrung } from './sicherung.mjs';
 import { kontoVerbrauch, ordnerGroesse } from './verbrauch.mjs';
 
 const MEDIEN = new Set([...Object.keys(BILD_MIME), ...Object.keys(MEDIEN_MIME)]);
@@ -60,7 +61,7 @@ export async function weltSpeicher(world, wer) {
     gesamt,
     teile: { medien, musik, versionen, papierkorb, texte: Math.max(0, gesamt - medien - musik - versionen - papierkorb) },
     medien: [...bilder, ...ton].map((m) => ({ ...m, ort: ort(m.datei) })).sort((a, b) => b.groesse - a.groesse),
-    ...(konto ? { konto } : {}),
+    ...(konto ? { konto, aufbewahrung: await aufbewahrung() } : {}),
   };
 }
 

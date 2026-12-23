@@ -2,6 +2,7 @@
 import { Suspense, lazy, useState } from 'react';
 import { api } from '../api';
 import { meinKonto, zugang } from '../ich';
+import type { MeldeZiel } from '../recht';
 
 const KontoDialog = lazy(() => import('./KontoDialog'));
 const WeltDialog = lazy(() => import('./WeltDialog'));
@@ -42,7 +43,7 @@ export default function KontoKnopf({ onFehler }: { onFehler: (e: unknown) => voi
 }
 
 /** Welt umbenennen und Mitspielleitungen verwalten; nur mit Benutzerkonten */
-export function WeltKnopf({ welt, onGeaendert }: { welt: string; onGeaendert: () => Promise<void> }) {
+export function WeltKnopf({ welt, eintrag, onGeaendert }: { welt: string; eintrag?: MeldeZiel; onGeaendert: () => Promise<void> }) {
   const [offen, setOffen] = useState(false);
   if (!welt || !meinKonto()) return null;
   return (
@@ -52,7 +53,7 @@ export function WeltKnopf({ welt, onGeaendert }: { welt: string; onGeaendert: ()
       </button>
       {offen && (
         <Suspense fallback={null}>
-          <WeltDialog key={welt} welt={welt} onSchliessen={() => setOffen(false)} onGeaendert={onGeaendert} />
+          <WeltDialog key={welt} welt={welt} eintrag={eintrag} onSchliessen={() => setOffen(false)} onGeaendert={onGeaendert} />
         </Suspense>
       )}
     </>

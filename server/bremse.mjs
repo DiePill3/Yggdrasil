@@ -47,6 +47,7 @@ export const EIMER = {
   medien: [3000, 100], // Bilder und Ton, je Person
   anmelden: [60, 0.2],
   registrieren: [20, 1 / 180],
+  melden: [6, 1 / 600], // Inhalte melden (P29), je Adresse
   zip: [6, 1 / 120],
   export: [10, 1 / 30],
   upload: [200, 1],
@@ -100,7 +101,8 @@ export const bremseStand = () => ({ eimer: Object.values(eimer).reduce((s, l) =>
 
 // ---------- Fehlversuche ----------
 
-const FENSTER_MS = 15 * 60_000;
+export const SPERRE_MINUTEN = 15;
+const FENSTER_MS = SPERRE_MINUTEN * 60_000;
 /** Versuche je Adresse in 15 Minuten: normal, wenn von außen viel geraten wird, wenn dieses Konto das Ziel ist */
 export const VERSUCHE = { normal: 10, viele: 5, ziel: 3, netz: 60 };
 const VIELE_AB = 100;

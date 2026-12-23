@@ -2,6 +2,9 @@
 import { useEffect, useState } from 'react';
 import { kontoApi } from '../konten';
 import type { KontoLink } from '../konten';
+import { rechtApi, seiteHref } from '../recht';
+import type { Fassungen } from '../recht';
+import RechtLinks from './RechtLinks';
 import { LEER, PasswortFelder, passwortOk } from './KontoTeile';
 import '../styles/anmelden.css';
 
@@ -23,6 +26,7 @@ function Rahmen({ titel, children, onSubmit }: { titel: string; children: React.
       >
         <h1>📖 {titel}</h1>
         {children}
+        <RechtLinks konten />
       </form>
     </div>
   );
@@ -49,7 +53,11 @@ function useAktion() {
 
 export function PasswortLink({ link, onZurueck }: { link: Exclude<KontoLink, { art: 'mitleitung' }>; onZurueck?: () => void }) {
   const registrieren = link.art === 'registrieren';
-  const [stand, setStand] = useState<{ ok: boolean; name?: string; min: number } | null>(null);
+  const [stand, setStand] = useState<{ ok: boolean; name?: string; min: number; grund?: string } | null>(null);
+  // Zustimmung zu genau den Fassungen, die beim Öffnen galten (P29)
+  const [fassungen, setFassungen] = useState<Fassungen | null>(null);
+  const [regeln, setRegeln] = useState(false);
+  const [datenschutz, setDatenschutz] = useState(false);
   const [name, setName] = useState('');
   const [anzeige, setAnzeige] = useState('');
   const [pw, setPw] = useState(LEER);
@@ -59,6 +67,7 @@ export function PasswortLink({ link, onZurueck }: { link: Exclude<KontoLink, { a
 
   useEffect(() => {
     kontoApi.link(link.art, link.schluessel).then(setStand, (e) => setLadeFehler((e as Error).message));
+    if (link.art === 'registrieren') rechtApi.fassungen().then(setFassungen, (e) => setLadeFehler((e as Error).message));
   }, [link]);
 
   const titel = registrieren ? 'Konto anlegen' : 'Neues Passwort';
@@ -76,12 +85,12 @@ export function PasswortLink({ link, onZurueck }: { link: Exclude<KontoLink, { a
         {zurueck}
       </Rahmen>
     );
-  if (!stand) return null;
+  if (!stand || (registrieren && !fassungen)) return null;
   if (!stand.ok && link.schluessel)
     return (
       <Rahmen titel={titel}>
         <p className="anmelden-hinweis">
-          {registrieren ? 'Diese Einladung gilt nicht mehr. Bitte einen Admin um eine neue.' : 'Dieser Link gilt nicht mehr. Bitte einen Admin um einen neuen.'}
+          {stand.grund ?? (registrieren ? 'Diese Einladung gilt nicht mehr. Bitte einen Admin um eine neue.' : 'Dieser Link gilt nicht mehr. Bitte einen Admin um einen neuen.')}
         </p>
         {zurueck}
       </Rahmen>
@@ -90,7 +99,7 @@ export function PasswortLink({ link, onZurueck }: { link: Exclude<KontoLink, { a
   const absenden = () =>
     los(async () => {
       if (registrieren) {
-        const r = await kontoApi.registrieren({ name, anzeige: anzeige || name, passwort: pw.neu, ...(link.schluessel ? { einladung: link.schluessel } : {}) });
+        const r = await kontoApi.registrieren({ name, anzeige: anzeige || name, passwort: pw.neu, zustimmung: { regeln: fassungen!.regeln!, datenschutz: fassungen!.datenschutz! }, ...(link.schluessel ? { einladung: link.schluessel } : {}) });
         if ('wartet' in r) return setFertig('Dein Konto ist angelegt. Ein Admin muss es noch freigeben, danach kannst du dich anmelden.');
       } else {
         const r = await kontoApi.zuruecksetzen(link.schluessel, pw.neu);
@@ -124,12 +133,36 @@ export function PasswortLink({ link, onZurueck }: { link: Exclude<KontoLink, { a
         </>
       )}
       <PasswortFelder wert={pw} onAendern={setPw} min={stand.min} />
+      {registrieren && (
+        <>
+          <label className="re-haken">
+            <input type="checkbox" checked={regeln} onChange={(e) => setRegeln(e.target.checked)} />
+            <span>
+              Ich stimme den{' '}
+              <a href={seiteHref('regeln')} target="_blank" rel="noopener">
+                Nutzungsregeln
+              </a>{' '}
+              zu.
+            </span>
+          </label>
+          <label className="re-haken">
+            <input type="checkbox" checked={datenschutz} onChange={(e) => setDatenschutz(e.target.checked)} />
+            <span>
+              Ich habe die{' '}
+              <a href={seiteHref('datenschutz')} target="_blank" rel="noopener">
+                Datenschutzhinweise
+              </a>{' '}
+              zur Kenntnis genommen.
+            </span>
+          </label>
+        </>
+      )}
       {fehler && (
         <p className="anmelden-fehler" role="alert">
           {fehler}
         </p>
       )}
-      <button type="submit" className="primaer" disabled={laeuft || !passwortOk(pw, stand.min) || (registrieren && !name.trim())}>
+      <button type="submit" className="primaer" disabled={laeuft || !passwortOk(pw, stand.min) || (registrieren && (!name.trim() || !regeln || !datenschutz))}>
         {laeuft ? 'Einen Moment …' : registrieren ? 'Konto anlegen' : 'Passwort setzen'}
       </button>
       {zurueck}
