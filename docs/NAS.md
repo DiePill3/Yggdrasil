@@ -1,7 +1,7 @@
 # Yggdrasil auf dem NAS betreiben
 
-> **Noch keine Fremden einladen.** Benutzerkonten (P23) und der Filter auf dem Server (P24) sind fertig. Es fehlen noch Sicherung,
-> Grenzen je Konto, die Sicherheitsprüfung und die rechtlichen Seiten: die Aufgaben **P26–P29** in [AUFGABEN.md](AUFGABEN.md).
+> **Noch keine Fremden einladen.** Benutzerkonten (P23) und der Filter auf dem Server (P24) sind fertig. Es fehlen noch Grenzen je
+> Konto, die Sicherheitsprüfung und die rechtlichen Seiten: die Aufgaben **P27–P29** in [AUFGABEN.md](AUFGABEN.md).
 > Bis dahin nur Leute einladen, die du kennst. Ohne Benutzerkonten sieht und ändert jeder mit dem Passwort **alle** Welten.
 
 Stand der Prüfung: Server, Proxy-Auswertung und Inhalt des Images sind ohne Docker getestet. Auf dem Entwicklungsrechner gab es
@@ -23,7 +23,8 @@ kein Docker – **der Bau des Images, `compose.yaml` und die Klickwege der NAS-O
    |---|---|
    | `YGGDRASIL_PASSWORT` | Passwort der Spielleitung, Pflicht bis zum Einschalten der Benutzerkonten. Lang wählen, in einfache Anführungszeichen setzen. |
    | `YGGDRASIL_ORDNER` | Ordner mit den Welten, z. B. `/volume1/yggdrasil` |
-   | `PUID`, `PGID` | Benutzer und Gruppe, denen der Ordner gehört (siehe „Ordnerrechte“) |
+   | `YGGDRASIL_SICHERUNG_ORDNER` | Ordner für die tägliche Sicherung, möglichst auf einem anderen Volume (siehe „Sicherung“) |
+   | `PUID`, `PGID` | Benutzer und Gruppe, denen beide Ordner gehören (siehe „Ordnerrechte“) |
    | `YGGDRASIL_PORT` | Port auf dem NAS, nur unter `127.0.0.1` erreichbar |
    | `YGGDRASIL_PROXY` | nur mit eigenem Proxy-Netz nötig (siehe „Welchem Proxy wird vertraut?“) |
    | `CLOUDFLARE_TUNNEL_TOKEN` | nur für den Cloudflare-Tunnel |
@@ -62,7 +63,7 @@ docker compose exec yggdrasil node server/konten-befehl.mjs einrichten <Anmelden
 
 Der Befehl gibt einen einmaligen Link aus, mit dem du das Passwort setzt. Vorhandene Welten gehören danach diesem Admin-Konto, Spieler
 bleiben angemeldet, das gemeinsame Passwort gilt nicht mehr und kann aus `.env` entfallen. Yggdrasil kopiert vorher seine
-Verwaltungsdateien nach `.sicherung/`; eine eigene Sicherung des Ordners (siehe „Aktualisieren“) ist trotzdem ratsam.
+Verwaltungsdateien nach `.sicherung/`; eine Sicherung vorweg (siehe „Sicherung“) ist trotzdem ratsam.
 Weitere Konten lädst du unter 👤 → „Verwaltung“ ein. Passwort des Admins vergessen: derselbe Befehl mit `passwort <Anmeldename>`; `liste` zeigt alle Konten.
 
 **Auf einem anderen Rechner bauen** (schwaches NAS): dort `docker buildx build --platform linux/arm64 -t yggdrasil:aktuell --load .`
@@ -74,9 +75,9 @@ Der Container läuft nie als Root, sondern mit `PUID`/`PGID`. Diese Nummern müs
 
 ```sh
 id meinbenutzer                          # zeigt uid und gid, auf Synology oft 1026 und 100
-mkdir -p /volume1/yggdrasil
-sudo chown -R 1026:100 /volume1/yggdrasil
-chmod 700 /volume1/yggdrasil
+mkdir -p /volume1/yggdrasil /volume2/yggdrasil-sicherung
+sudo chown -R 1026:100 /volume1/yggdrasil /volume2/yggdrasil-sicherung
+sudo chmod 700 /volume1/yggdrasil /volume2/yggdrasil-sicherung
 ```
 
 - Am besten ein eigener NAS-Benutzer ohne weitere Rechte. Den Ordner nicht im Netz freigeben: Darin liegen alle Kampagnen
@@ -179,14 +180,80 @@ Der Verkehr läuft über Cloudflare und wird dort entschlüsselt.
   erfundenen Kopf durch, und die Passwort-Bremse wäre umgangen.
 - Im Assistenten „🌐 Internet“ meldet Yggdrasil im Container „cloudflared nicht gefunden“. Das ist richtig, er wird hier nicht gebraucht.
 
-## Aktualisieren und zurückgehen
+## Sicherung
 
-1. **Sichern** (eine eingebaute Sicherung kommt mit P26):
+Yggdrasil sichert jede Nacht um 3 Uhr den ganzen Datenordner: alle Welten mit Bildern, Ton, Versionen und Papierkorb, dazu Konten und
+Zugangsschlüssel. War es zu der Zeit aus, holt es die Sicherung nach dem Start nach. Spielen geht dabei weiter. Unveränderte Dateien
+liegen nur einmal im Ziel, eine neue Sicherung braucht also wenig Platz. Uhrzeit, Aufbewahrung (7 Tage, 4 Wochen, 6 Monate),
+„Jetzt sichern“ und „Alle Stände prüfen“: 👤 → „Verwaltung“ → „💾 Sicherung“, ohne Benutzerkonten der Knopf „💾 Sicherung“ in der Kopfzeile.
+Schlägt etwas fehl, ist die letzte Sicherung zu alt oder wird der Platz knapp, erscheint dort ein Warnknopf. Yggdrasil verschickt keine Mails.
+
+> **Der Sicherungsordner enthält alles**, auch verborgene Karten, Passwort-Hashes und Anmeldeschlüssel, und ist nicht verschlüsselt.
+> Nicht im Netz freigeben. Gelöschte Welten und Konten stehen darin, bis die letzte Sicherung mit ihnen abgelaufen ist.
+
+### Ziele einrichten
+
+**Hauptziel:** `YGGDRASIL_SICHERUNG_ORDNER` in `.env`, Rechte wie beim Datenordner. Ein anderes Volume oder eine USB-Platte hilft auch bei einem
+Plattenschaden, ein Ordner daneben nur gegen Versehen. Legt Docker den fehlenden Ordner selbst an, gehört er Root und die Sicherung meldet
+fehlende Rechte; dann `chown` nachholen.
+
+**Zweites Ziel**, z. B. ein anderes NAS:
+
+1. Die Freigabe des anderen Geräts am NAS einhängen (Synology: File Station → Werkzeuge → Remote-Ordner; sonst NFS oder SMB in `/etc/fstab`,
+   bei NFS mit `soft,timeo=100`, damit ein ausgeschaltetes Gerät nichts blockiert). `PUID`/`PGID` müssen dort schreiben dürfen.
+2. In `.env` `YGGDRASIL_SICHERUNG2_ORDNER` setzen, in `compose.yaml` die beiden Zeilen zu `/sicherung2` einkommentieren, `docker compose up -d`.
+3. In „💾 Sicherung“ prüfen, ob beim zweiten Ziel der freie Platz des **anderen** Geräts steht, dann „Jetzt sichern“.
+
+Wird das Laufwerk erst nach dem Container eingehängt, sieht der Container weiter den leeren Ordner: `docker compose restart yggdrasil`.
+Yggdrasil legt im Ziel ein Kennzeichen ab. Fehlt es später, ist das Laufwerk nicht eingehängt; dann schreibt Yggdrasil nichts und warnt.
+Beim allerersten Mal erkennt es nur, ob das zweite Ziel auf demselben Laufwerk liegt wie die Welten. Auf Btrfs (Synology) zählt jede
+Freigabe als eigenes Laufwerk, dort ist der Blick auf den freien Platz die einzige Kontrolle. Neues, leeres Laufwerk: „Ziel einrichten“ wählen.
+
+### Eine Welt zurückholen
+
+Mit Benutzerkonten holt der Besitzer seine Welt selbst zurück (👤 oder ⚙️ der Welt), ein Admin jede Welt; sie geht dann an den Besitzer, nicht
+an den Admin. Üblich ist eine neue Welt daneben. „Ersetzen“ verlangt den Namen der Welt und sichert den jetzigen Stand vorher 30 Tage lang.
+In einem Terminal auf dem NAS:
+
+```sh
+docker compose exec yggdrasil node server/sicherung-befehl.mjs liste
+docker compose exec yggdrasil node server/sicherung-befehl.mjs welt <Stand> "<Name der Welt>"
+```
+
+Gibt es das Konto des Besitzers nicht mehr, mit `--konto=<Anmeldename>` ein anderes angeben.
+
+### Ernstfall: Datenordner weg oder kaputt
+
+Auf einem neuen NAS zuerst wie unter „Einrichten“ Projekt, `.env` und den Sicherungsordner bereitstellen, dann ab Schritt 2.
+
+1. Anhalten und den alten Ordner beiseitelegen, nicht löschen:
 
    ```sh
    docker compose stop yggdrasil
-   sudo cp -a /volume1/yggdrasil "/volume1/yggdrasil-$(date +%F)"
+   sudo mv /volume1/yggdrasil /volume1/yggdrasil-kaputt
    ```
+
+2. Einen neuen, leeren Ordner mit denselben Rechten anlegen (siehe „Ordnerrechte“).
+3. Die letzte Sicherung zurückholen. Jede Datei wird dabei mit ihrer Prüfsumme verglichen:
+
+   ```sh
+   docker compose run --rm yggdrasil node server/sicherung-befehl.mjs liste
+   docker compose run --rm yggdrasil node server/sicherung-befehl.mjs alles letzte
+   ```
+
+   Statt `letzte` geht jeder Stand aus der Liste. Vom zweiten Ziel: `--ziel=/sicherung2` anhängen. Ist ein Stand beschädigt, schreibt der
+   Befehl nichts und nennt die Dateien; mit `--trotzdem` holt er alles außer diesen.
+4. `docker compose up -d`, anmelden, ein paar Welten öffnen. Unter „💾 Sicherung“ gegebenenfalls „Ziel einrichten“, damit die Stände weitergeführt werden.
+5. Alles, was nach dem Stand gespeichert wurde, fehlt. Den alten Ordner erst löschen, wenn alles stimmt.
+
+Den Ernstfall einmal in Ruhe üben: `liste` und danach `alles letzte --nach=/tmp/probe` (bei großen Welten statt `/tmp` einen eingehängten Ordner nehmen).
+
+**Ganz ohne Yggdrasil:** `yggdrasil-sicherung/staende/<Stand>/dateien.tsv` nennt je Zeile Prüfsumme, Größe, Zeit und Pfad; der Inhalt liegt unter
+`yggdrasil-sicherung/inhalt/<erste zwei Zeichen>/<Prüfsumme>` als gewöhnliche Datei. Der genaue Aufbau und ein Skript stehen in der `LIESMICH.txt` daneben.
+
+## Aktualisieren und zurückgehen
+
+1. **Sichern:** `docker compose exec yggdrasil node server/sicherung-befehl.mjs jetzt` und warten, bis der Stand gemeldet wird.
 
 2. **Alte Version benennen**, damit du zurück kannst: `docker tag yggdrasil:aktuell yggdrasil:vorher`
 3. **Neue Version bauen:** `git pull`, dann `docker compose up -d --build`. Wer eigene Änderungen an `compose.yaml` hat, legt sie besser in
@@ -194,7 +261,7 @@ Der Verkehr läuft über Cloudflare und wird dort entschlüsselt.
 4. **Prüfen:** `docker compose ps` („healthy“), anmelden, eine Welt öffnen.
 
 **Zurück:** In `.env` `YGGDRASIL_VERSION=vorher` setzen, dann `docker compose up -d --no-build`. Hat die neue Version Daten schon
-umgestellt, zusätzlich den gesicherten Ordner zurücklegen; was seitdem gespeichert wurde, ist dann weg. Später die Zeile
+umgestellt, zusätzlich die Sicherung zurückholen (siehe „Ernstfall“); was seitdem gespeichert wurde, ist dann weg. Später die Zeile
 `YGGDRASIL_VERSION` wieder entfernen.
 
 Für neue Sicherheitskorrekturen von Node und Linux gelegentlich `docker compose build --pull` und `docker compose up -d`, für den Tunnel
@@ -214,3 +281,5 @@ Für neue Sicherheitskorrekturen von Node und Linux gelegentlich `docker compose
 
 Node ab 22.18, `npm ci`, `npm run build`, dann `node server/index.mjs` als Dienst mit `YGGDRASIL_PASSWORT` und `YGGDRASIL_DATA`. Läuft der Proxy auf
 demselben Rechner, bei `127.0.0.1` bleiben; `YGGDRASIL_PROXY` ist dann unnötig.
+Gesichert wird nach `<Datenordner>/.sicherung`; besser `YGGDRASIL_SICHERUNG` auf eine andere Platte setzen, auf Wunsch dazu `YGGDRASIL_SICHERUNG2`.
+Die Befehle heißen hier `npm run sicherung -- liste` usw.

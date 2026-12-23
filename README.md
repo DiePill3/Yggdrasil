@@ -49,7 +49,7 @@ Für eine kleine Runde kann Yggdrasil auf einem eigenen Server oder NAS laufen. 
 
 **Mit Docker** (NAS von Synology, QNAP oder jeder Server, amd64 und arm64): `.env.beispiel` nach `.env` kopieren, ausfüllen,
 `docker compose up -d --build`. Reverse-Proxy, fester Cloudflare-Tunnel, Ordnerrechte und Updates: [docs/NAS.md](docs/NAS.md).
-**Fremde erst einladen, wenn P26–P29 in [docs/AUFGABEN.md](docs/AUFGABEN.md) fertig sind.** Ohne Docker:
+**Fremde erst einladen, wenn P27–P29 in [docs/AUFGABEN.md](docs/AUFGABEN.md) fertig sind.** Ohne Docker:
 
 1. **Passwort setzen.** Entweder einmalig als scrypt-Hash in `<Datenordner>/.zugang.json` speichern:
 
@@ -96,6 +96,13 @@ einen **Cloudflare-Tunnel** (Spieler brauchen nur den Link, Yggdrasil ist dann �
 (lädt selbst nichts herunter), setzt das Pflicht-Passwort, startet/stoppt den Tunnel, testet die Erreichbarkeit und
 stellt die Adresse ein, mit der die Einladungslinks beginnen. Dazu: Links mit Ablauf und Sperre, eigener TURN-Server für
 „Ton teilen“, Hinweise zur Bandbreite. Ausführliche Anleitung: [docs/INTERNET.md](docs/INTERNET.md).
+
+### Sicherung
+
+Yggdrasil sichert jede Nacht alle Welten samt Bildern, Ton und Zugangsdaten, ohne weitere Einstellung nach `<Datenordner>/.sicherung/`. Das hilft
+gegen Versehen, nicht gegen einen Plattenschaden: Mit `YGGDRASIL_SICHERUNG` und `YGGDRASIL_SICHERUNG2` legst du Ordner auf anderen Laufwerken fest
+(`YGGDRASIL_SICHERUNG=aus` schaltet ab). Uhrzeit, Aufbewahrung und Zurückholen je Welt: „💾 Sicherung“ in der Kopfzeile, mit Benutzerkonten unter
+👤 → „Verwaltung“. In der Konsole: `npm run sicherung -- liste`. Ernstfall-Anleitung: [docs/NAS.md](docs/NAS.md#sicherung).
 
 ### Benutzerkonten
 

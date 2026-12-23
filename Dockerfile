@@ -27,7 +27,7 @@ COPY --from=bau /app/server ./server
 COPY --from=bau /app/src/*.mjs /app/src/*.ts ./src/
 COPY --from=bau /app/src/bibliothek ./src/bibliothek
 COPY --from=bau /app/node_modules/yaml ./node_modules/yaml
-RUN mkdir /daten && chown node:node /daten
+RUN mkdir /daten /sicherung && chown node:node /daten /sicherung
 USER node
 VOLUME /daten
 EXPOSE 5178

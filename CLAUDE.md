@@ -9,6 +9,7 @@ Lokales Worldbuilding-Werkzeug mit offenem Quellcode (Vorbild: vvd.world), Lizen
 - `npm run pruefen` – alle Prüfskripte (`pruefen:*`) mit Gesamtergebnis; einzelne: `npm run pruefen -- sicht links`.
 - `npm run import -- <datei.md> <Welt> [--ersetzen]` – Markdown-Import.
 - `npm run import:obsidian -- <vault-ordner> <Welt> [--ersetzen]` – Obsidian-Import.
+- `npm run sicherung -- liste|jetzt|pruefen|welt|alles` – Sicherung und Zurückholen (`docs/NAS.md`).
 
 ## Aufbau
 - `server/index.mjs` – HTTP-Server. **Alle API-Routen stehen in der Tabelle `server/routen.mjs`** (P23): je Methode und Pfad die erlaubten Rollen (`dm|besitzer|spieler`), alles andere wird abgelehnt. Neue Route = Zeile dort + Fall in `scripts/konten-pruefen.mjs`, sonst scheitert `npm run pruefen:konten`.
@@ -17,6 +18,7 @@ Lokales Worldbuilding-Werkzeug mit offenem Quellcode (Vorbild: vvd.world), Lizen
   Werkzeug-Dokumente: `<slug>.wb.json` `{art, titel, daten}`. Versteckt: `.papierkorb`, `.bilder`, `.vorlagen`.
   `normalizeMeta` stellt alte Karten beim Laden um.
 - `server/dateien.mjs` – `schreibeDatei` für alles, was dauerhaft gespeichert wird (Zwischendatei + Umbenennen); `server/proxy.mjs` – vertrauenswürdige Proxys; Docker/NAS: `docs/NAS.md`, neue Server-Abhängigkeiten auch ins `Dockerfile` (`npm run pruefen:docker`).
+- `server/sicherung*.mjs`, `server/schreibsperre.mjs` – automatische Sicherung (P26); nimmt alles im Datenordner außer `AUSNAHMEN` in `sicherungslauf.mjs`. Prüffälle `npm run pruefen:sicherung`.
 - `src/types.ts` – Kartentypen (`TYPEN`), Eigenschaften, `Dokument`/`DOK_ARTEN`.
 - `src/App.tsx` – Zustand, Ansichten (`leer|card|bearbeiten|dok`), Adresse `#/<Welt>/<id>` bzw. `#/<Welt>/~/<dok-id>`.
 - `src/components/` – CardView, CardEditor, Sidebar, Dialoge, Beziehungsbaum (+ BaumEinrichten).

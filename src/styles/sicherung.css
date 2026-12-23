@@ -1,5 +1,5 @@
 /* Automatische Sicherung (P26): Verwaltung und „Welt zurückholen“; Grundformen aus konten.css */
-.si-warnungen { margin: var(--abstand-3) 0; padding-left: var(--abstand-5); }
+ul.si-warnungen { margin: var(--abstand-3) 0; padding-left: var(--abstand-5); }
 .si-auftrag { display: flex; flex-direction: column; gap: var(--abstand-1); margin: var(--abstand-3) 0; }
 .si-auftrag progress { width: 100%; accent-color: var(--akzent); }
 .si-zurueck { margin: var(--abstand-2) 0; }

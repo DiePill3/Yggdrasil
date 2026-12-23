@@ -61,7 +61,8 @@ export function AuftragAnzeige({ a }: { a: Auftrag | null }) {
     );
   return (
     <p className={a.art === 'Sicherung' && a.hinweis ? 'ko-warnung' : 'ko-ok'} role="status">
-      {titel} fertig{a.ergebnis && a.weise === 'neu' ? `: neue Welt „${a.ergebnis.name}“` : ''}. {a.hinweis}
+      {titel} fertig{a.ergebnis && a.weise === 'neu' ? `: neue Welt „${a.ergebnis.name}“` : ''}
+      {a.art === 'Sicherung' ? (a.hinweis ? ', aber nicht auf allen Zielen.' : '.') : `. ${a.hinweis ?? ''}`}
     </p>
   );
 }
