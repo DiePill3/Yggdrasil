@@ -34,6 +34,7 @@
     "pruefen:gruppe": "node scripts/gruppe-pruefen.mjs",
     "pruefen:quests": "node scripts/quests-pruefen.mjs",
     "pruefen:zugang": "node scripts/zugang-pruefen.mjs",
+    "pruefen:grenzen": "node scripts/grenzen-pruefen.mjs",
     "pruefen:konten": "node scripts/konten-pruefen.mjs",
     "pruefen:docker": "node scripts/docker-pruefen.mjs",
     "pruefen:zeigen": "node scripts/zeigen-pruefen.mjs",

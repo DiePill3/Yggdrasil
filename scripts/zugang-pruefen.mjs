@@ -248,7 +248,7 @@ try {
   ok(!abgelehnt(() => anfragePruefen(post('172.28.78.1', { host: 'ygg.example:443' }))) && abgelehnt(() => anfragePruefen(post('172.28.78.1', { host: 'ygg.example:8443' }))), 'Host mit Standardport passt, mit anderem Port nicht');
   const cookieVon = (von, h) => {
     let c = '';
-    cookieAusstellen(anfrage(von, h), { setHeader: (_n, w) => (c = w) }, { r: 'dm' });
+    cookieAusstellen(anfrage(von, h), { getHeader: () => undefined, setHeader: (_n, w) => (c = [w].flat()[0]) }, { r: 'dm' });
     return c;
   };
   const cSicher = cookieVon('172.28.78.1', { 'x-forwarded-proto': 'https' });

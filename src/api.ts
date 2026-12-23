@@ -11,7 +11,18 @@ import type { VerlaufArt, VersionInfo } from './versionen';
 import type { GruppeAktion, GruppeStand } from './gruppe.mjs';
 import type { NotizEintrag, QuestAenderung } from './quests.mjs';
 
-export function call<T>(method: string, url: string, body?: unknown): Promise<T> {
+/** Abgelehnte Anfrage mit dem Statuscode des Servers */
+export class ApiFehler extends Error {
+  constructor(
+    text: string,
+    readonly status: number,
+  ) {
+    super(text);
+  }
+}
+
+/** `geduld: false`: bei „zu viele Anfragen“ (429) nicht warten und wiederholen, z. B. für Live-Messungen */
+export function call<T>(method: string, url: string, body?: unknown, { geduld = true } = {}): Promise<T> {
   return mitAnmeldung<T>(() =>
     fetch(url, {
       method,
@@ -19,6 +30,7 @@ export function call<T>(method: string, url: string, body?: unknown): Promise<T>
       headers: body ? { 'Content-Type': 'application/json', 'X-Tab': TAB_ID } : { 'X-Tab': TAB_ID },
       body: body ? JSON.stringify(body) : undefined,
     }),
+    geduld,
   );
 }
 
@@ -39,18 +51,27 @@ export function wiederAngemeldet() {
   fertig?.();
 }
 
+/** Kurze Pausen, um die der Server mit 429 bittet (P27), wartet der Browser von selbst ab */
+const WARTEN_MAX_S = 15;
+const WARTEN_MAL = 3;
+
 /**
  * Schickt eine Anfrage. Lehnt der Server sie mangels Anmeldung ab (401), erscheint die Anmeldeseite
  * und die Anfrage wartet, bis sich jemand angemeldet hat – dann wird sie erneut geschickt.
  * `/api/zugang` selbst wird nie wiederholt, damit ein falsches Passwort als Fehler ankommt.
  */
-async function mitAnmeldung<T>(senden: () => Promise<Response>): Promise<T> {
-  for (;;) {
+async function mitAnmeldung<T>(senden: () => Promise<Response>, geduld = true): Promise<T> {
+  for (let gewartet = 0; ; ) {
     const res = await senden();
     const data = await res.json().catch(() => ({}));
     if (res.ok) return data as T;
-    if (res.status !== 401 || new URL(res.url).pathname === '/api/zugang')
-      throw new Error((data as { fehler?: string }).fehler || `Fehler ${res.status}`);
+    const anmelden = new URL(res.url).pathname === '/api/zugang';
+    const pause = Number(res.headers.get('Retry-After'));
+    if (res.status === 429 && geduld && !anmelden && pause > 0 && pause <= WARTEN_MAX_S && gewartet++ < WARTEN_MAL) {
+      await new Promise((r) => setTimeout(r, pause * 1000 + Math.random() * 500));
+      continue;
+    }
+    if (res.status !== 401 || anmelden) throw new ApiFehler((data as { fehler?: string }).fehler || `Fehler ${res.status}`, res.status);
     if (!anmeldungAbwarten) {
       anmeldungAbwarten = new Promise<void>((ok) => (anmeldungFertig = ok));
       window.dispatchEvent(new Event(ABGEMELDET));

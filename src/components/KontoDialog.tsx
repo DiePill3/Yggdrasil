@@ -1,12 +1,13 @@
 // Kontoseite (P23): eigenes Konto verwalten; für Admins daneben die einfache Verwaltung (KontenVerwaltung.tsx).
 import { useEffect, useState } from 'react';
 import { api } from '../api';
-import { datum, kontoApi } from '../konten';
+import { datum, groesse, kontoApi } from '../konten';
 import type { KontoStand } from '../konten';
 import { meinKonto } from '../ich';
 import { useDialog } from './Dialog';
 import KontenVerwaltung from './KontenVerwaltung';
 import { LEER, PasswortFelder, passwortOk } from './KontoTeile';
+import { SpeicherBalken } from './WeltSpeicher';
 import '../styles/konten.css';
 
 export default function KontoDialog({ onSchliessen }: { onSchliessen: () => void }) {
@@ -92,6 +93,60 @@ function MeinKonto() {
           {ok}
         </p>
       )}
+      <h3>Speicherplatz</h3>
+      <SpeicherBalken belegt={k.verbrauch.belegt} grenze={k.grenzen.speicher} />
+      <p className="leise">
+        {k.verbrauch.welten === 1 ? 'Eine eigene Welt' : `${k.verbrauch.welten} eigene Welten`}
+        {k.grenzen.welten !== null && ` von ${k.grenzen.welten}`}
+        {k.grenzen.spieler !== null && ` · bis ${k.grenzen.spieler} Spieler je Welt`}
+        {k.grenzen.datei !== null && ` · Dateien bis ${groesse(k.grenzen.datei)}`}
+      </p>
+      {k.geloeschte.length > 0 && (
+        <>
+          <h3>Gelöschte Welten</h3>
+          <ul className="ko-liste">
+            {k.geloeschte.map((w) => (
+              <li key={w.id}>
+                <span className="ko-wer">
+                  <b>{w.name}</b>
+                  <small className="leise">
+                    {groesse(w.groesse)}
+                    {w.bis && ` · zurückholen bis ${datum(w.bis)}`}
+                  </small>
+                </span>
+                <button
+                  className="primaer"
+                  disabled={laeuft}
+                  onClick={() =>
+                    void los(async () => {
+                      const { id } = await kontoApi.geloeschteWelt('zurueckholen', w.id);
+                      location.hash = `#/${encodeURIComponent(id)}`;
+                      location.reload();
+                    })
+                  }
+                >
+                  Zurückholen
+                </button>
+                <button
+                  className="gefahr"
+                  disabled={laeuft}
+                  onClick={() =>
+                    confirm(`„${w.name}“ jetzt endgültig löschen? Das lässt sich nicht rückgängig machen.`) &&
+                    void los(async () => {
+                      await kontoApi.geloeschteWelt('endgueltig', w.id);
+                      setK(await kontoApi.stand());
+                    }, 'Endgültig gelöscht.')
+                  }
+                >
+                  Endgültig löschen
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
+      <h3>Anzeigename</h3>
       <form
         className="ko-zeile"
         onSubmit={(e) => {
@@ -100,7 +155,7 @@ function MeinKonto() {
         }}
       >
         <label>
-          Anzeigename
+          So sehen dich andere
           <input value={anzeige} maxLength={60} onChange={(e) => setAnzeige(e.target.value)} />
         </label>
         <button type="submit" disabled={laeuft || !anzeige.trim() || anzeige === k.anzeige}>
@@ -190,7 +245,7 @@ function KontoLoeschen({ k, onZurueck }: { k: KontoStand; onZurueck: () => void 
     <form className="ko-form" onSubmit={absenden}>
       <h3>Konto „{k.name}“ löschen</h3>
       <p className="ko-warnung">
-        Das lässt sich nicht rückgängig machen. Gelöschte Welten sind sofort weg, auch für ihre Spieler, und landen nicht im Papierkorb. Lade
+        Das lässt sich nicht rückgängig machen. Gelöschte Welten sind sofort weg, auch für ihre Spieler, und lassen sich nicht zurückholen{k.geloeschte.length > 0 && ', ebenso die Welten, die schon gelöscht bereitliegen'}. Lade
         vorher deine Daten herunter, wenn du sie behalten willst.
       </p>
       {k.eigene.length > 0 && (

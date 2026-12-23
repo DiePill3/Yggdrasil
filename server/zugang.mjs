@@ -301,6 +301,7 @@ function signiert(inhalt) {
 export const dmCookieAusstellen = (req, res) => cookieAusstellen(req, res, { r: 'dm', p: pwAbdruck() });
 /** Cookie eines Benutzerkontos; `v` wechselt mit Passwort, Sperre und „Alle Geräte abmelden“ */
 export const kontoCookieAusstellen = (req, res, konto) => {
+  anmeldungMerken(konto);
   cookieAusstellen(req, res, { r: 'konto', k: konto.id, v: konto.sitzung });
   geraetMerken(req, res, konto.id);
 };
@@ -419,7 +420,6 @@ export async function zugangRoute(req, res, send, readBody) {
     }
     if (r.konto) {
       kontoCookieAusstellen(req, res, r.konto);
-      anmeldungMerken(r.konto);
       return send(res, 200, zugangStand({ rolle: 'konto', konto: r.konto }));
     }
     if (passwort) {

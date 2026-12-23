@@ -28,7 +28,31 @@ export function kontoLinkAdresse(l: KontoLink, basis = '') {
 
 export type Person = { id: string; anzeige: string };
 export type EigeneWelt = { id: string; name: string; mitleitung: Person[] };
-export type KontoStand = { id: string; name: string; anzeige: string; admin: boolean; erstellt: number; min: number; eigene: EigeneWelt[] };
+/** Grenzen eines Kontos (P27): Bytes bzw. Anzahl, null = unbegrenzt */
+export type Grenzen = { speicher: number | null; welten: number | null; spieler: number | null; datei: number | null; dokument: number | null };
+export type GeloeschteWelt = { id: string; name: string; am: number | null; bis: number | null; groesse: number };
+export type KontoStand = {
+  id: string;
+  name: string;
+  anzeige: string;
+  admin: boolean;
+  erstellt: number;
+  min: number;
+  eigene: EigeneWelt[];
+  verbrauch: { belegt: number; welten: number; korb: number };
+  grenzen: Grenzen;
+  geloeschte: GeloeschteWelt[];
+  /** So viele Tage lässt sich eine gelöschte Welt zurückholen */
+  frist: number;
+};
+export type Medium = { datei: string; art: 'bild' | 'musik'; groesse: number; zeit: number; ort: 'welt' | 'papierkorb' | 'versionen' | null };
+export type WeltSpeicher = {
+  gesamt: number;
+  teile: { medien: number; musik: number; versionen: number; papierkorb: number; texte: number };
+  medien: Medium[];
+  /** Nur für den Besitzer: Verbrauch des ganzen Kontos */
+  konto?: { belegt: number; grenze: number | null };
+};
 export type NeuerLink = { id: string; bis: number; schluessel: string };
 export type Registrierung = 'aus' | 'einladung' | 'offen';
 
@@ -41,11 +65,23 @@ export type VerwaltungKonto = {
   wartet: boolean;
   ohnePasswort: boolean;
   erstellt: number;
+  /** Tag der letzten Anmeldung oder null */
+  zuletzt: number | null;
   welten: number;
+  geloeschte: number;
   groesse: number;
+  grenzen: Grenzen;
+  /** Abweichungen vom Standard */
+  ausnahmen: Partial<Grenzen>;
 };
+export type Vorgang = { zeit: number; art: string; wer?: string; wen?: string; welt?: string; text?: string };
 export type Verwaltung = {
   registrierung: Registrierung;
+  standard: Grenzen;
+  /** So viel bleibt auf dem Datenträger frei (Bytes) */
+  reserve: number;
+  protokollTage: number;
+  platte: { frei: number; gesamt: number } | null;
   konten: VerwaltungKonto[];
   einladungen: { id: string; bis: number; erstellt: number; notiz: string }[];
   welten: { id: string; name: string; groesse: number; besitzer: string | null; mitleitung: number }[];
@@ -55,12 +91,15 @@ export type VerwaltungAktion =
   | { aktion: 'einladen'; tage: number; notiz?: string }
   | { aktion: 'widerrufen' | 'sperren' | 'entsperren' | 'freigeben' | 'zuruecksetzen' | 'loeschen'; id: string }
   | { aktion: 'admin'; id: string; an: boolean }
-  | { aktion: 'zuordnen'; welt: string; id: string };
+  | { aktion: 'zuordnen'; welt: string; id: string }
+  | { aktion: 'grenzen'; id: string; grenzen: Partial<Grenzen> }
+  | { aktion: 'vorgaben'; grenzen?: Grenzen; reserve?: number; tage?: number };
 
 export type Leitung = { recht: 'besitzer' | 'mitleitung' | 'alle'; besitzer: Person; mitleitung: Person[]; einladungen?: { id: string; bis: number }[] };
 export type LeitungAktion = { aktion: 'einladen'; tage?: number } | { aktion: 'widerrufen' | 'entfernen' | 'uebergeben'; id: string };
 
-const leitung = (welt: string) => `/api/welten/${encodeURIComponent(welt)}/leitung`;
+const weltPfad = (welt: string) => `/api/welten/${encodeURIComponent(welt)}`;
+const leitung = (welt: string) => `${weltPfad(welt)}/leitung`;
 
 export const kontoApi = {
   stand: () => call<KontoStand>('GET', '/api/konto'),
@@ -76,6 +115,16 @@ export const kontoApi = {
     call<{ id: string; name: string; von: string; schon: boolean }>('POST', '/api/konto/mitleitung', { welt, schluessel, annehmen }),
   verwaltung: () => call<Verwaltung>('GET', '/api/verwaltung'),
   verwalten: (a: VerwaltungAktion) => call<{ stand: Verwaltung; einladung?: NeuerLink; link?: NeuerLink & { name: string } }>('POST', '/api/verwaltung', a),
+  protokoll: (sicherheit: boolean, vor?: number) =>
+    call<{ eintraege: Vorgang[]; mehr: boolean }>('GET', `/api/verwaltung/protokoll?bereich=${sicherheit ? 'sicherheit' : ''}${vor ? `&vor=${vor}` : ''}`),
+  // Welt löschen, zurückholen und aufräumen (P27)
+  weltLoeschen: (welt: string, name: string) => call<{ id: string; bis: number | null }>('DELETE', weltPfad(welt), { name }),
+  geloeschteWelt: (aktion: 'zurueckholen' | 'endgueltig', id: string) => call<{ id: string; name: string }>('POST', '/api/konto/welten', { aktion, id }),
+  weltDatenUrl: (welt: string) => `${weltPfad(welt)}/daten`,
+  speicher: (welt: string) => call<WeltSpeicher>('GET', `${weltPfad(welt)}/speicher`),
+  mediumLoeschen: (welt: string, m: Medium) => call<unknown>('DELETE', `${weltPfad(welt)}/${m.art === 'musik' ? 'audio' : 'bilder'}?datei=${encodeURIComponent(m.datei)}`),
+  papierkorbLeeren: (welt: string) => call<{ ok: true }>('DELETE', `${weltPfad(welt)}/papierkorb`),
+  verlaufLeeren: (welt: string) => call<{ ok: true }>('DELETE', `${weltPfad(welt)}/versionen`),
   leitung: (welt: string) => call<Leitung>('GET', leitung(welt)),
   leitungAendern: <T = { ok: true }>(welt: string, a: LeitungAktion) => call<T>('POST', leitung(welt), a),
   verlassen: (welt: string) => call<{ ok: true }>('DELETE', leitung(welt)),

@@ -10,7 +10,7 @@ import type { ChangeEvent, MouseEvent as RMouseEvent, PointerEvent as RPointerEv
 import { flushSync } from 'react-dom';
 import type { Card, Dokument } from '../types';
 import type { Resolve } from '../links';
-import { alsDataUrl, api } from '../api';
+import { ApiFehler, alsDataUrl, api } from '../api';
 import { useLive, useLiveAbfrage } from '../live';
 import { useZeigen } from './Zeigen';
 import { handlerVerbinden, useKartenTouch } from './KartenTouch';
@@ -611,7 +611,8 @@ export default function Gefechtskarte(p: Props) {
       : { dok: p.dokument.id, punkte: null };
     const los = () => {
       s.letzte = Date.now();
-      api.messung(p.welt, nutz).catch(() => {
+      api.messung(p.welt, nutz).catch((e) => {
+        if (e instanceof ApiFehler && e.status === 429) return; // kurz zu viel auf einmal, die nächste Messung geht wieder
         s.aus = true; // z. B. Karte liegt nicht (mehr) auf dem Spieltisch – nicht weiter versuchen
       });
     };

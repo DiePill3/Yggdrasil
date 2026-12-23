@@ -22,7 +22,29 @@
 .ko-link p { margin: 0; }
 button.ko-gefahr:not(:disabled) { background: var(--fehlt); border-color: var(--fehlt); color: var(--auf-fehlt); }
 .ko-name { display: inline-block; max-width: 12em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+/* Speicher, Grenzen, Protokoll (P27) */
+.ko-speicher { display: flex; flex-direction: column; gap: var(--abstand-1); margin: var(--abstand-2) 0; }
+.ko-speicher p { margin: var(--abstand-1) 0 0; }
+.ko-balken { height: 10px; border: 1px solid var(--rand); border-radius: var(--radius-rund); overflow: hidden; background: var(--bg); }
+.ko-balken i { display: block; height: 100%; background: var(--ok); }
+.ko-balken.knapp i { background: var(--warnung); }
+.ko-balken.voll i { background: var(--fehlt); }
+.ko-bereiche { flex-wrap: wrap; border-bottom: 1px solid var(--rand); padding-bottom: var(--abstand-2); }
+.ko-bereiche .aktiv { border-color: var(--akzent); background: var(--akzent-hell); font-weight: 600; }
+.ko-vorschau { flex: none; width: 48px; height: 48px; object-fit: cover; border-radius: var(--radius-s); display: grid; place-items: center; background: var(--bg); }
+.ko-dialog .ko-haken { flex: 0 1 auto; display: flex; flex-direction: row; gap: var(--abstand-2); align-items: center; min-height: 40px; font-weight: 400; }
+.ko-dialog .ko-haken input { flex: none; min-height: 0; }
+.ko-grenzen { display: flex; flex-direction: column; gap: var(--abstand-2); }
+.ko-grenzen-konto { flex: 1 1 100%; padding: var(--abstand-3); border: 1px solid var(--rand); border-radius: var(--radius-m); }
+.ko-grenze { display: flex; flex-wrap: wrap; gap: var(--abstand-2); align-items: center; }
+.ko-grenze > span { flex: 1 1 180px; }
+.ko-grenze select { flex: 0 1 220px; }
+.ko-grenze input { width: 7em; }
+.ko-protokoll time { flex: 0 0 11em; font-size: var(--schrift-m); }
+.ko-dateien .ko-wer { flex-basis: 120px; }
+.ko-teile li { padding: var(--abstand-1) 0; }
 @media (max-width: 760px) {
+  .ko-protokoll time { flex-basis: 100%; }
   .ko-dialog { padding-bottom: 84px; } /* Platz für die schwebenden Knöpfe */
   .ko-dialog button, .ko-dialog .knopf-link { min-height: 40px; }
   .ko-dialog input, .ko-dialog select { font-size: 16px; min-height: 40px; }

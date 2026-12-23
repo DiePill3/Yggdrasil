@@ -6,6 +6,7 @@ import type { Leitung, LeitungAktion, NeuerLink } from '../konten';
 import { weltName } from '../ich';
 import { useDialog } from './Dialog';
 import { LinkZeigen } from './KontoTeile';
+import { WeltLoeschen, WeltSpeicher } from './WeltSpeicher';
 import '../styles/konten.css';
 
 export default function WeltDialog({ welt, onSchliessen, onGeaendert }: { welt: string; onSchliessen: () => void; onGeaendert: () => Promise<void> }) {
@@ -152,6 +153,20 @@ export default function WeltDialog({ welt, onSchliessen, onGeaendert }: { welt: 
               >
                 Welt verlassen
               </button>
+            )}
+            <h3>Speicher</h3>
+            <WeltSpeicher welt={welt} besitzer={besitzer} />
+            {besitzer && (
+              <>
+                <h3>Welt löschen</h3>
+                <WeltLoeschen
+                  welt={welt}
+                  onGeloescht={async () => {
+                    onSchliessen();
+                    await onGeaendert();
+                  }}
+                />
+              </>
             )}
           </>
         )}
