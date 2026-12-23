@@ -22,6 +22,7 @@ import { alleTrennen } from './ereignisse.mjs';
 import { fehlerSenden } from './antworten.mjs';
 import { handleApi } from './routen.mjs';
 import { kopfzeilen } from './kopfzeilen.mjs';
+import { rumpfFrei } from './rumpf.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DEV = process.argv.includes('--dev');
@@ -99,6 +100,8 @@ async function anfrage(req, res) {
     return await serveStatic(req, res, url);
   } catch (err) {
     fehlerSenden(req, res, err);
+  } finally {
+    rumpfFrei(req);
   }
 }
 

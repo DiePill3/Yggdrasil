@@ -33,6 +33,9 @@ services:
         ipv4_address: 172.28.78.2
     # Zeit zum Fertigspeichern, bevor Docker hart beendet
     stop_grace_period: 30s
+    # Überlast trifft so nur Yggdrasil, nicht das ganze NAS; nach einem Abbruch startet Docker neu (docs/NAS.md)
+    mem_limit: ${YGGDRASIL_SPEICHER:-1536m}
+    pids_limit: 200
     read_only: true
     tmpfs:
       - /tmp

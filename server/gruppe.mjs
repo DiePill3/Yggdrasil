@@ -4,7 +4,7 @@
 // Verlaufseintrag mit Namen. Regeln (Münzen, Aufteilen, Rechte) in src/gruppe.mjs.
 // Gegenstände an Figuren geben = Gegenstand-Karte mit „Besitzer“ wie bei der Bibliothek (P13), Münzen = Bogen.
 import crypto from 'node:crypto';
-import { HttpError, loadWorld, saveCard, saveDokument, deleteCard } from './store.mjs';
+import { HttpError, loadWorld, saveCard, saveDokument, deleteCard, medienNamen } from './store.mjs';
 import { aenderungMelden } from './ereignisse.mjs';
 import { spielerListe, bogenFuerSpieler } from './spieler.mjs';
 import { besitzerName, gegenstaende, gegenstandAnlegen } from './bibliothek.mjs';
@@ -176,6 +176,9 @@ async function bogenMuenzenSetzen(req, world, bogen, m) {
   return g;
 }
 
+/** Namen von Bildern entfernen: Den Text schreiben auch Spieler, und eine Karte gibt genannte Bilder für alle frei (P28) */
+const ohneBildnamen = (t) => String(t ?? '').replace(/[\p{L}\p{N}_.%-]+/gu, (w) => (medienNamen(w).size ? '…' : w));
+
 /** Gegenstand-Karte aus einer freien Inventarzeile (Name, Wert, Gewicht, Notiz) */
 function karteAusEintrag(e, besitzer, menge) {
   const eig = [
@@ -184,7 +187,7 @@ function karteAusEintrag(e, besitzer, menge) {
   ];
   if (e.wert !== null) eig.push({ name: 'Wert', art: 'text', wert: kpText(e.wert) });
   if (e.gewicht !== null) eig.push({ name: 'Gewicht', art: 'text', wert: gewichtText(e.gewicht) });
-  return { ordner: ORDNER, meta: { titel: e.name, typ: 'gegenstand', eigenschaften: eig }, text: e.notiz || '' };
+  return { ordner: ORDNER, meta: { titel: ohneBildnamen(e.name), typ: 'gegenstand', eigenschaften: eig }, text: ohneBildnamen(e.notiz) };
 }
 
 async function ausfuehren(req, world, wer, eingabe) {
@@ -236,11 +239,12 @@ async function ausfuehren(req, world, wer, eingabe) {
     if (n > max) throw new HttpError(400, `Es sind nur ${max} Stück da`);
     return n;
   };
+  /** Neue Zeile. Mit einer Karte verknüpft nur der Server selbst („zurueck“), nie eine Angabe aus der Anfrage. */
   const aufnehmen = async (roh) => {
     const basis = roh?.bib ? { ...(await ausBibliothek(roh.bib)), menge: roh.menge } : roh;
     if (!String(basis?.name ?? '').trim()) throw new HttpError(400, 'Name fehlt');
     if (d.inventar.length >= MAX_INVENTAR) throw new HttpError(400, 'Das Gruppeninventar ist voll');
-    const r = hinzufuegen(d.inventar, { ...roh, ...basis, id: undefined }, neueId);
+    const r = hinzufuegen(d.inventar, { ...roh, ...basis, id: undefined, karte: undefined }, neueId);
     d.inventar = r.inventar;
     return eintragNormal({ ...basis, id: 'x' });
   };
@@ -367,10 +371,11 @@ async function ausfuehren(req, world, wer, eingabe) {
       const f = figurHolen(eingabe.figur);
       pruefen('geben', { eigen: f.eigen });
       const menge = mengeVon(eingabe.menge, e.menge);
-      const karte = e.karte ? welt.cards.find((c) => c.id === e.karte) : null;
+      const karte = e.karte ? welt.cards.find((c) => c.id === e.karte && c.meta?.typ === 'gegenstand') : null;
+      if (karte && spieler && fuerSpielerVerborgen(karte.meta)) throw new HttpError(403, 'Diesen Gegenstand kann nur die Spielleitung vergeben');
       if (e.bib) {
         // Wie „Gegenstand aus der Bibliothek“ (P13): gleiche Karte beim selben Besitzer zählt hoch
-        await gegenstandAnlegen(req, world, welt, { ...e.bib, anzahl: menge }, f.name);
+        await gegenstandAnlegen(req, world, welt, { ...e.bib, anzahl: menge }, f.name, { fuerSpieler: spieler });
       } else if (karte && menge === e.menge) {
         const neu = await saveCard(world, eigSetzen(eigSetzen(karte, 'Besitzer', 'verweis', [f.name]), 'Anzahl', 'zahl', String(menge)));
         await meldeKarte(req, world, neu, karte.id);

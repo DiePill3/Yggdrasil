@@ -6,7 +6,7 @@ import path from 'node:path';
 import { schreibeDatei } from './dateien.mjs';
 import { fileURLToPath } from 'node:url';
 import { HttpError, worldDir, exists, loadWorld, saveCard } from './store.mjs';
-import { namensIndex } from '../src/sichtbarkeit.mjs';
+import { fuerSpielerVerborgen, namensIndex, sichtbareKarten } from '../src/sichtbarkeit.mjs';
 import { aenderungMelden } from './ereignisse.mjs';
 import {
   ORDNER,
@@ -71,8 +71,9 @@ export function besitzerName(welt, charakter) {
 /**
  * Legt die Karte an oder erhöht bei gleichem Gegenstand und Besitzer die Anzahl.
  * `wunsch` = { id, variante?, basis?, anzahl?, besitzer? }; `besitzer` ist hier schon geprüft.
+ * `fuerSpieler`: Eine verborgene Karte zählt nicht als vorhanden, denn von ihr weiß der Spieler nichts.
  */
-export async function gegenstandAnlegen(req, world, welt, wunsch, besitzer) {
+export async function gegenstandAnlegen(req, world, welt, wunsch, besitzer, { fuerSpieler = false } = {}) {
   const katalog = await gegenstaende();
   const eintrag = katalog.get(String(wunsch?.id ?? ''));
   if (!eintrag) throw new HttpError(404, 'Diesen Gegenstand gibt es in der Bibliothek nicht');
@@ -85,7 +86,7 @@ export async function gegenstandAnlegen(req, world, welt, wunsch, besitzer) {
   const anzahl = Math.min(999, Math.max(1, Math.round(Number(wunsch.anzahl) || 1)));
 
   const schluessel = bibSchluessel({ id: eintrag.id, variante, basis: basisEintrag?.id });
-  const vorhanden = besitzer ? welt.cards.find((c) => gleicherGegenstand(c, schluessel, besitzer)) : null;
+  const vorhanden = besitzer ? welt.cards.find((c) => gleicherGegenstand(c, schluessel, besitzer) && !(fuerSpieler && fuerSpielerVerborgen(c.meta))) : null;
   if (vorhanden) {
     const card = await saveCard(world, anzahlErhoehen(vorhanden, anzahl));
     await melden(req, world, card, vorhanden.id);
@@ -136,5 +137,8 @@ export async function spielerBibliothek(req, res, world, spieler, { send, readBo
   const eintrag = (await gegenstaende()).get(String(wunsch?.id ?? ''));
   if (eintrag && (await bibEinstellung(world)).nurGewoehnlich && !istGewoehnlich(eintrag, String(wunsch.variante ?? '')))
     throw new HttpError(403, 'Die Spielleitung erlaubt Spielern nur gewöhnliche Gegenstände');
-  return send(res, 201, await gegenstandAnlegen(req, world, welt, wunsch, besitzer));
+  const { card, neu } = await gegenstandAnlegen(req, world, welt, wunsch, besitzer, { fuerSpieler: true });
+  // Wie überall: ohne Abschnitte und Hinweise der Spielleitung
+  const sicht = sichtbareKarten([...welt.cards.filter((c) => c.id !== card.id), card]).find((c) => c.id === card.id);
+  return send(res, 201, { card: sicht, neu });
 }

@@ -11,7 +11,7 @@
 // Zauberflächen (P4): Spieler setzen/entfernen eigene Flächen (`spielerFlaeche`); beim Speichern gewinnt je Fläche
 // das neuere `t`, Entferntes bleibt über `flaechenWeg` weg (`flaechenMischen` in src/flaechen.mjs, auch im Browser).
 import { HttpError, loadWorld, saveDokument, tischLesen } from './store.mjs';
-import { karteFuer, karteZuGross, mitErkundet, unterwegsErkundet } from './kartensicht.mjs';
+import { karteFuer, karteZuGross, mitErkundet, rasterVon, unterwegsErkundet } from './kartensicht.mjs';
 import { wurfAuswerten } from './wuerfe.mjs';
 import { bogenWerte, charakterbogen } from '../src/dnd5e.ts';
 import { w20Mit } from '../src/wuerfel.ts';
@@ -222,7 +222,7 @@ export function fuerSpielerSperren(daten) {
 export function zugWeg(daten, von, nach) {
   const sicht = fuerSpielerSperren(daten);
   const idx = new WandIndex(sperrStrecken(sicht, stempelArt).bewegung);
-  const raster = { breite: Number(daten.breite) || 24, hoehe: Number(daten.hoehe) || 16 };
+  const raster = rasterVon(daten);
   const a = pixelZuHex(von, LAYOUT);
   const b = pixelZuHex(nach, LAYOUT);
   if (hexSchluessel(a) === hexSchluessel(b)) return [];

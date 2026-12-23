@@ -493,6 +493,7 @@ export async function handleApi(req, res, url) {
     throw nichtAngemeldet();
   }
   k.wer = wer;
+  req.person = personSchluessel(req, wer);
 
   if (teile[0] === 'welten' && teile.length > 1) {
     // Erst das Recht an der Welt, dann alles andere: Fremde sehen immer dasselbe 404, auch bei Tippfehlern im Pfad

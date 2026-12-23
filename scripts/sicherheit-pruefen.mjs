@@ -287,6 +287,89 @@ try {
     ok([...medienNamen('![](/api/welten/x/bilder/1-karte%20a.png) und 2-b.JPG, c.mp3.')].join() === '1-karte%20a.png,1-karte a.png,2-b.JPG,c.mp3', 'Dateinamen werden gefunden');
   }
 
+  // ---------- Aufwand über Umwege ----------
+  {
+    const w2 = await welt('Aufwand');
+    const W2 = '/welten/' + w2;
+    const dok = (daten, mehr = {}) => ruf(anna.cookie, 'PUT', W2 + '/dokumente', { dokument: { art: 'gefechtskarte', titel: 'Karte', daten, ...mehr } });
+    const gemessen = async (was, grenze, fn) => {
+      const t = performance.now();
+      const r = await fn();
+      const ms = Math.round(performance.now() - t);
+      ok(ms < grenze, `${was} dauert nicht unverhältnismäßig lange`, ms + ' ms');
+      return r;
+    };
+    const bogen = (await ruf(anna.cookie, 'PUT', W2 + '/dokumente', { dokument: { art: 'charakterbogen5e', titel: 'Held', daten: {} } })).d;
+    const s = await spielerNeu(w2, { charakter: bogen.id });
+    const k = (await dok({ breite: 1e7, hoehe: 1e7, figuren: [{ id: 'f', x: 100, y: 100, spieler: s.id, groesse: 1e6 }], mauern: [], stempel: [] })).d;
+    await ruf(anna.cookie, 'PUT', W2 + '/tisch', { gezeigt: k.id });
+    await gemessen('Zug auf einer angeblich riesigen Karte', 3000, () => ruf(s.cookie, 'PUT', W2 + '/figur', { dok: k.id, figur: { id: 'f', x: 1e8, y: 1e8 } }));
+    ok((await ruf(null, 'GET', '/gesund')).status === 200, 'Der Server übersteht den Zug');
+    const { rasterVon } = await import('../server/kartensicht.mjs');
+    ok(JSON.stringify([rasterVon({ breite: 1e7, hoehe: -3 }), rasterVon({}), rasterVon({ breite: 30, hoehe: 20 })]) === '[{"breite":120,"hoehe":2},{"breite":24,"hoehe":16},{"breite":30,"hoehe":20}]', 'Raster bleibt zwischen 2 und 120 Feldern');
+    const { dingGroesse, koerperFelder, flaechenZiele } = await import('../src/zielen.ts');
+    const { kartenLayout } = await import('../src/hex.ts');
+    await gemessen('Zielen mit riesigen Figuren und Flächen', 1500, async () => {
+      const d = { id: 'd', x: 0, y: 0, n: dingGroesse({ groesse: 1e9 }) };
+      koerperFelder(d, kartenLayout(30));
+      flaechenZiele({ form: 'kugel', winkel: 0, groesse: 1e9 }, { x: 0, y: 0 }, [d], kartenLayout(30));
+    });
+
+    const viele = Object.fromEntries(Array.from({ length: 6000 }, (_, i) => ['k' + i, 1]));
+    ok((await ruf(anna.cookie, 'PUT', W2 + '/cards', { card: { meta: { titel: 'Viele', ...viele }, text: '' } })).status < 300, 'Karte mit vielen Angaben');
+    await gemessen('Öffnen einer Karte mit vielen Angaben', 1500, () => ruf(anna.cookie, 'GET', W2));
+    const { parseCard } = await import('../server/store.mjs');
+    await gemessen('Lesen von 20 000 Angaben', 1500, async () => parseCard(`---\n${Array.from({ length: 20000 }, (_, i) => `k${i}: 1`).join('\n')}\n---\n\nText`));
+    ok(parseCard('---\na: 1\na: 2\n---\nx').meta.a === 2 && JSON.stringify(parseCard('---\n- 1\n---\nx').meta) === '{}', 'Doppelte Angaben: Die letzte gilt, Listen sind keine Angaben');
+    ok((await ruf(anna.cookie, 'PUT', W2 + '/cards', { card: { meta: { titel: 'Zu viel', a: 'x'.repeat(140_000) }, text: '' } })).status === 413, 'Übergroße Angaben werden abgelehnt');
+
+    // Wenige Zeichen, viel Arbeitsspeicher
+    const roh = (cookie, n) => senden(cookie, 'PUT', '/api' + W2 + '/dokumente', Buffer.from(`{"dokument":{"id":"${bogen.id}","art":"charakterbogen5e","titel":"Held","daten":{"a":[${'{},'.repeat(n)}{}]}}}`));
+    ok((await gemessen('Ablehnen von Millionen leerer Teile', 2000, () => roh(anna.cookie, 3_000_000))).status === 413, 'Millionen leerer Teile werden vor dem Einlesen abgelehnt');
+    const viel = (await Promise.all(Array.from({ length: 10 }, () => roh(s.cookie, 600_000)))).map((r) => r.status);
+    ok(viel.includes(503) && viel.every((x) => x < 500 || x === 503), 'Eine Person belegt nicht den ganzen Arbeitsspeicher', viel.join());
+    const danach = await ruf(s.cookie, 'PUT', W2 + '/dokumente', { dokument: { ...bogen, daten: { notizen: 'x'.repeat(1_200_000) } } });
+    ok(danach.status === 200, 'Danach ist wieder Platz', danach.status);
+
+    const vorlage = (name) => ruf(anna.cookie, 'PUT', W2 + '/vorlagen', { vorlage: { name, text: 'x'.repeat(6_000_000) } });
+    ok((await vorlage('eins')).status === 200 && (await vorlage('zwei')).status === 413 && (await vorlage('eins')).status === 200, 'Alle Vorlagen zusammen haben eine Grenze');
+    const seiten = Object.fromEntries(Array.from({ length: 20_001 }, (_, i) => [`s${i}.html`, '']));
+    ok((await ruf(anna.cookie, 'POST', W2 + '/export', { dateien: seiten })).status === 413, 'Ein Export hat nicht beliebig viele Seiten');
+  }
+
+  // ---------- Geheimes über Bibliothek und Gruppenkasse ----------
+  {
+    const w3 = await welt('Geheimes');
+    const W3 = '/welten/' + w3;
+    const karten = async () => (await ruf(anna.cookie, 'GET', W3)).d.cards;
+    const bogen = (await ruf(anna.cookie, 'PUT', W3 + '/dokumente', { dokument: { art: 'charakterbogen5e', titel: 'Held', daten: {} } })).d;
+    const s = await spielerNeu(w3, { charakter: bogen.id });
+    const nehmen = () => ruf(s.cookie, 'POST', W3 + '/bibliothek', { id: 'longsword' });
+    ok((await nehmen()).status < 300, 'Spieler nimmt einen Gegenstand');
+    const [schwert] = await karten();
+    const mitGeheimnis = { ...schwert, meta: { ...schwert.meta, hinweise: 'GEHEIM1' }, text: `${schwert.text}\n\n## Fluch [GM]\n\nGEHEIM2` };
+    await ruf(anna.cookie, 'PUT', W3 + '/cards', { card: mitGeheimnis });
+    const offen = await nehmen();
+    ok(offen.status < 300 && offen.d.card?.id === schwert.id && !/GEHEIM/.test(offen.text), 'Die Antwort der Bibliothek enthält nichts Geheimes', offen.status);
+    ok(/GEHEIM1/.test(JSON.stringify(await karten())) && /GEHEIM2/.test(JSON.stringify(await karten())), 'und auf der Karte bleibt es erhalten');
+    await ruf(anna.cookie, 'PUT', W3 + '/cards', { card: { ...mitGeheimnis, meta: { ...mitGeheimnis.meta, verborgen: true } } });
+    const verdeckt = await nehmen();
+    ok(verdeckt.d.neu === true && !/GEHEIM/.test(verdeckt.text), 'Eine verborgene Karte zählt nicht als vorhanden');
+
+    await ruf(anna.cookie, 'POST', W3 + '/gruppe', { op: 'anlegen' });
+    await ruf(anna.cookie, 'POST', W3 + '/gruppe', { op: 'einstellung', rechte: 'alles' });
+    const fremd = (await ruf(anna.cookie, 'PUT', W3 + '/cards', { card: { meta: { titel: 'Fremder', typ: 'charakter', verborgen: true, eigenschaften: [{ name: 'Besitzer', art: 'verweis', wert: ['Original'] }] }, text: '' } })).d;
+    const bild = (await ruf(anna.cookie, 'POST', W3 + '/bilder', { name: 'x', daten: `data:image/png;base64,${crypto.randomBytes(20).toString('base64')}` })).d.datei;
+    const hinein = await ruf(s.cookie, 'POST', W3 + '/gruppe', { op: 'hinzu', eintrag: { name: 'Beutel ' + bild, karte: fremd.id, menge: 1, notiz: `![](${bild})` } });
+    const zeile = hinein.d.daten?.inventar?.[0];
+    ok(hinein.status === 200 && zeile && !zeile.karte, 'Eine Zeile verknüpft nur der Server mit einer Karte', hinein.status);
+    const geben = await ruf(s.cookie, 'POST', W3 + '/gruppe', { op: 'geben', id: zeile?.id, figur: bogen.id });
+    ok(geben.status === 200, 'Geben geht weiterhin', geben.status);
+    const alle = await karten();
+    ok(JSON.stringify(alle.find((c) => c.id === fremd.id).meta.eigenschaften).includes('Original') && alle.filter((c) => c.meta.titel === 'Fremder').length === 1, 'Fremde Karten bleiben unverändert');
+    ok((await ruf(s.cookie, 'GET', `${W3}/bilder/${bild}`)).status === 404, 'Ein Dateiname in der Gruppenkasse gibt kein Bild frei');
+  }
+
   // ---------- Wettläufe ----------
   {
     const schluessel = await einladen(w);

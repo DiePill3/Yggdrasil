@@ -4,7 +4,8 @@ import path from 'node:path';
 import YAML from 'yaml';
 import { schreibeDatei } from './dateien.mjs';
 import { DATA_DIR, HttpError } from './basis.mjs';
-import { grenzenDerWelt, ordnerBuchen, stromSpeichern } from './verbrauch.mjs';
+import { belegung, grenzenDerWelt, ordnerBuchen, platzFuerExport, stromSpeichern } from './verbrauch.mjs';
+import { jsonAufwand } from './rumpf.mjs';
 import { inPapierkorb } from './arbeitsflaeche.mjs';
 import { fuerSpielerVerborgen } from '../src/sichtbarkeit.mjs';
 import { vorSpeichern, verlaufUmziehen } from './versionen.mjs';
@@ -67,7 +68,9 @@ export function parseCard(raw) {
   if (!m) return { meta: {}, text: raw.trim() };
   let meta = {};
   try {
-    meta = YAML.parse(m[1]) || {};
+    // Doppelte Schlüssel sucht das Paket mit quadratischem Aufwand; ohne die Prüfung gilt der letzte (P28)
+    meta = YAML.parse(m[1], { uniqueKeys: false }) || {};
+    if (typeof meta !== 'object' || Array.isArray(meta)) meta = {};
   } catch {
     meta = {};
   }
@@ -124,6 +127,10 @@ export async function createWorld(name) {
 
 /** So viel Text (Karten und Dokumente) darf eine Welt eines begrenzten Kontos haben: Beim Öffnen liegt alles im Arbeitsspeicher (P28) */
 export const WELT_TEXT_MAX = 64 * 1024 * 1024;
+/** … und so viel Arbeitsspeicher dürfen ihre Dokumente nach dem Einlesen ungefähr belegen */
+const WELT_SPEICHER_MAX = 300 * 1024 * 1024;
+/** Angaben im Kopf einer Karte zu lesen dauert viel länger als Text und zählt darum mehrfach */
+const KOPF_GEWICHT = 16;
 /** So oft wird dieselbe Welt höchstens zugleich gelesen; weitere warten */
 const ZUGLEICH = 3;
 const lesende = new Map(); // Ordner → { laufend, warten: [] }
@@ -150,10 +157,17 @@ async function weltLesen(world, root) {
   if (!(await exists(root))) throw new HttpError(404, 'Welt nicht gefunden');
   const max = ((await grenzenDerWelt(world))?.speicher ?? null) === null ? Infinity : WELT_TEXT_MAX;
   let zeichen = 0;
+  let speicher = 0;
+  const zuViel = () => new HttpError(413, 'Diese Welt enthält zu viel Text und lässt sich nicht mehr öffnen. Der Besitzer kann sie auf der Kontoseite herunterladen; bitte an den Betreiber wenden.');
   const lesen = async (rel) => {
     const datei = path.join(root, rel);
-    if (max !== Infinity && (zeichen += (await fs.stat(datei)).size) > max) throw new HttpError(413, 'Diese Welt enthält zu viel Text und lässt sich nicht mehr öffnen. Der Besitzer kann sie auf der Kontoseite herunterladen; bitte an den Betreiber wenden.');
-    return fs.readFile(datei, 'utf8');
+    if (max === Infinity) return fs.readFile(datei, 'utf8');
+    if ((zeichen += (await fs.stat(datei)).size) > max) throw zuViel();
+    const roh = await fs.readFile(datei);
+    if (rel.endsWith(DOK_ENDUNG)) {
+      if ((speicher += jsonAufwand(roh).speicher) > WELT_SPEICHER_MAX) throw zuViel();
+    } else if (roh.subarray(0, 3).toString() === '---' && (zeichen += Math.max(0, roh.indexOf('\n---', 3)) * KOPF_GEWICHT) > max) throw zuViel();
+    return roh.toString('utf8');
   };
   const ordner = [];
   const cards = [];
@@ -205,8 +219,8 @@ export async function createFolder(world, pfad) {
   return rel;
 }
 
-/** Größte Angaben (Frontmatter) einer Karte in Zeichen */
-const META_MAX = 512 * 1024;
+/** Größte Angaben (Frontmatter) einer Karte in Zeichen, so wie sie in der Datei stehen */
+const META_MAX = 128 * 1024;
 
 /**
  * Legt eine Card an oder aktualisiert sie. Ändern sich Titel oder Ordner, wird die Datei verschoben.
@@ -218,7 +232,8 @@ export async function saveCard(world, card, { versionErzwingen = false } = {}) {
   const meta = normalizeMeta(card.meta || {});
   const text = typeof card.text === 'string' ? card.text : '';
   // Die Angaben liest YAML bei jedem Öffnen der Welt; das ist viel langsamer als Text (P28)
-  if (JSON.stringify(meta).length > META_MAX) throw new HttpError(413, 'Die Angaben dieser Karte sind zu umfangreich. Längere Texte gehören in den Kartentext.');
+  const zuUmfangreich = () => new HttpError(413, 'Die Angaben dieser Karte sind zu umfangreich. Längere Texte gehören in den Kartentext.');
+  if (JSON.stringify(meta).length > META_MAX) throw zuUmfangreich();
   meta.titel = String(meta.titel || '').trim();
   if (!meta.titel) throw new HttpError(400, 'Titel fehlt');
   const ordner = cleanRel(card.ordner, { allowEmpty: true });
@@ -240,6 +255,7 @@ export async function saveCard(world, card, { versionErzwingen = false } = {}) {
   }
   const target = path.join(root, `${newId}.md`);
   const inhalt = serializeCard(meta, text);
+  if (inhalt.length - text.trim().length > META_MAX) throw zuUmfangreich(); // tief Verschachteltes wächst durch die Einrückung
   await vorSpeichern(world, 'karte', oldId, inhalt, { erzwingen: versionErzwingen });
   await fs.mkdir(path.dirname(target), { recursive: true });
   await schreibeDatei(target, inhalt, { ersetzt: oldId && oldId !== newId ? path.join(root, `${oldId}.md`) : undefined });
@@ -391,9 +407,18 @@ export async function mediumInfo(world, datei) {
 
 // ---------- Eigene Vorlagen ----------
 
+/** Alle Vorlagen einer Welt zusammen: Die Liste liefert sie vollständig */
+const VORLAGEN_MAX = 10 * 1024 * 1024;
+const vorlagenGroesse = async (dir, ausser) => {
+  let summe = 0;
+  for (const f of await fs.readdir(dir)) if (f.endsWith('.json') && f !== ausser) summe += (await fs.stat(path.join(dir, f)).catch(() => null))?.size ?? 0;
+  return summe;
+};
+
 export async function listTemplates(world) {
   const dir = path.join(worldDir(world), '.vorlagen');
   if (!(await exists(dir))) return [];
+  if ((await vorlagenGroesse(dir)) > 2 * VORLAGEN_MAX) throw new HttpError(413, 'Die Vorlagen dieser Welt sind zusammen zu groß.');
   const out = [];
   for (const f of await fs.readdir(dir)) {
     if (!f.endsWith('.json')) continue;
@@ -413,7 +438,9 @@ export async function saveTemplate(world, vorlage) {
   const id = vorlage.id ? cleanRel(vorlage.id) : slugify(vorlage.name);
   if (id.includes('/')) throw new HttpError(400, 'Ungültige ID');
   const { id: _weg, ...rest } = vorlage;
-  await schreibeDatei(path.join(dir, `${id}.json`), JSON.stringify(rest, null, 2));
+  const inhalt = JSON.stringify(rest, null, 2);
+  if (inhalt.length + (await vorlagenGroesse(dir, `${id}.json`)) > VORLAGEN_MAX) throw new HttpError(413, 'Alle Vorlagen einer Welt zusammen dürfen höchstens 10 MB groß sein. Bitte alte Vorlagen löschen.');
+  await schreibeDatei(path.join(dir, `${id}.json`), inhalt);
   return { ...rest, id };
 }
 
@@ -468,11 +495,16 @@ export async function saveTypes(world, typen) {
 
 // ---------- Statischer Wiki-Export ----------
 
+/** Seiten je Export; jede belegt auf dem Datenträger mindestens einen Block */
+const EXPORT_SEITEN_MAX = 20_000;
+
 /** Schreibt die im Browser erzeugten Seiten in <Daten>/.export/<Welt>/ und kopiert die benutzten Bilder. */
 export async function exportWiki(world, dateien, bilder) {
   const root = worldDir(world);
   if (!(await exists(root))) throw new HttpError(404, 'Welt nicht gefunden');
   if (!dateien || typeof dateien !== 'object') throw new HttpError(400, 'Keine Dateien');
+  if (Object.keys(dateien).length > EXPORT_SEITEN_MAX) throw new HttpError(413, 'Diese Welt hat zu viele Seiten für einen Export.');
+  await platzFuerExport(Object.values(dateien).reduce((s, t) => s + belegung(String(t).length), 0));
   const ziel = path.join(DATA_DIR, '.export', path.basename(root));
   await fs.rm(ziel, { recursive: true, force: true });
   await fs.mkdir(ziel, { recursive: true });
@@ -484,13 +516,21 @@ export async function exportWiki(world, dateien, bilder) {
     await fs.writeFile(datei, String(inhalt), 'utf8');
   }
   const bildZiel = path.join(ziel, 'bilder');
-  for (const b of Array.isArray(bilder) ? bilder : []) {
+  for (const b of new Set(Array.isArray(bilder) ? bilder : [])) {
     const name = cleanRel(b);
     if (name.includes('/')) continue;
     try {
       await fs.mkdir(bildZiel, { recursive: true });
-      await fs.copyFile(path.join(root, '.bilder', name), path.join(bildZiel, name));
-    } catch {
+      const [von, nach] = [path.join(root, '.bilder', name), path.join(bildZiel, name)];
+      // Zweiter Name für dieselbe Datei statt einer Kopie, sonst belegte ein Export den Platz aller Bilder noch einmal.
+      // Bilder werden nie an Ort und Stelle geändert. Dateisysteme ohne Verknüpfungen bekommen eine Kopie.
+      await fs.link(von, nach).catch(async (err) => {
+        if (err.code === 'ENOENT' || err.code === 'EEXIST') throw err;
+        await platzFuerExport((await fs.stat(von)).size);
+        await fs.copyFile(von, nach);
+      });
+    } catch (err) {
+      if (err instanceof HttpError) throw err;
       /* fehlendes Bild überspringen */
     }
   }

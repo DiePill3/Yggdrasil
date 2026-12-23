@@ -32,6 +32,7 @@ kein Docker – **der Bau des Images, `compose.yaml` und die Klickwege der NAS-O
    | `YGGDRASIL_SICHERUNG_ORDNER` | Ordner für die tägliche Sicherung, möglichst auf einem anderen Volume (siehe „Sicherung“) |
    | `PUID`, `PGID` | Benutzer und Gruppe, denen beide Ordner gehören (siehe „Ordnerrechte“) |
    | `YGGDRASIL_PORT` | Port auf dem NAS, nur unter `127.0.0.1` erreichbar |
+   | `YGGDRASIL_SPEICHER` | höchster Arbeitsspeicher für Yggdrasil, Vorgabe `1536m`, mindestens `1g`. Darüber beendet Docker nur Yggdrasil und startet es neu, statt das ganze NAS auszubremsen. |
    | `YGGDRASIL_PROXY` | nur mit eigenem Proxy-Netz nötig (siehe „Welchem Proxy wird vertraut?“) |
    | `CLOUDFLARE_TUNNEL_TOKEN` | nur für den Cloudflare-Tunnel |
 

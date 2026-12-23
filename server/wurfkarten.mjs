@@ -16,7 +16,7 @@ import { HttpError, exists, loadWorld, saveDokument, tischLesen, worldDir } from
 import { wurfEintragen, wurfFinden, wurfGeaendert, fuerSpieler, zielSichtbarFuer, laden as wuerfeLaden } from './wuerfe.mjs';
 import { aenderungMelden, figurMelden } from './ereignisse.mjs';
 import { bogenFuerSpieler, spielerListe } from './spieler.mjs'; // Kreis-Import ist hier unkritisch: nur zur Laufzeit benutzt
-import { karteFuer } from './kartensicht.mjs';
+import { karteFuer, rasterVon } from './kartensicht.mjs';
 import {
   MODI,
   aktionPruefen,
@@ -210,7 +210,7 @@ export function spielerZielePruefen({ daten, plan, spielerId, bogenId, ziele, wi
   const figuren = (Array.isArray(daten?.figuren) ? daten.figuren : []).filter((f) => istObjekt(f) && f.spieler === spielerId);
   const eigen = figuren.find((f) => f.id === wirker) ?? figuren.find((f) => f.bogen === bogenId) ?? figuren[0];
   if (!eigen) return ziele;
-  const raster = Number.isFinite(daten?.breite) && Number.isFinite(daten?.hoehe) ? { breite: daten.breite, hoehe: daten.hoehe } : undefined;
+  const raster = Number.isFinite(daten?.breite) && Number.isFinite(daten?.hoehe) ? rasterVon(daten) : undefined;
   const angabe = { wirker: eigen.id, ...(istObjekt(flaeche) ? { flaeche: { x: Number(flaeche.x), y: Number(flaeche.y), winkel: Number(flaeche.winkel) || 0 } } : {}) };
   // Mauern (P22): Ziele hinter voller Deckung fallen weg, Flächen nur mit Sichtlinie, wenn die Karte das so einstellt
   // Stockwerke (P12): Mauern der Ebene des Wirkers; durch Decken und Böden hindurch gibt es keine Sichtlinie
@@ -388,6 +388,18 @@ async function tpSetzen(req, world, dokId, ziel, aendern) {
   return { tp: nachher.tp - vorher.tp, tpTemp: nachher.tpTemp - vorher.tpTemp };
 }
 
+/** Ziele, an deren Trefferpunkten gerade gerechnet wird: Zwei Klicks zugleich sollen nicht doppelt zählen (P28) */
+const inArbeit = new WeakSet();
+async function nurEinmal(ziel, fn) {
+  if (inArbeit.has(ziel)) throw new HttpError(409, 'Dieser Schaden wird gerade schon verrechnet');
+  inArbeit.add(ziel);
+  try {
+    return await fn();
+  } finally {
+    inArbeit.delete(ziel);
+  }
+}
+
 async function anwenden(req, world, sitzung, wurf, ziel, body) {
   const dm = sitzung.rolle === 'dm';
   const { spielerGegner } = await wkEinstellung(world);
@@ -459,8 +471,8 @@ export async function wurfkartenRoute(req, res, world, sitzung, { send, readBody
     const ziel = wurf.karte.ziele.find((z) => z.id === body.ziel && (dm || zielSichtbarFuer(z, sitzung.spieler.id)));
     if (!ziel) throw new HttpError(404, 'Ziel nicht gefunden');
     if (body.aktion === 'rettung') await rettungWuerfelnFuer(world, sitzung, wurf, ziel, body);
-    else if (body.aktion === 'anwenden') await anwenden(req, world, sitzung, wurf, ziel, body);
-    else if (body.aktion === 'zuruecknehmen') await zuruecknehmen(req, world, sitzung, wurf, ziel);
+    else if (body.aktion === 'anwenden') await nurEinmal(ziel, () => anwenden(req, world, sitzung, wurf, ziel, body));
+    else if (body.aktion === 'zuruecknehmen') await nurEinmal(ziel, () => zuruecknehmen(req, world, sitzung, wurf, ziel));
     else throw new HttpError(400, 'Unbekannte Aktion');
   }
   wurfGeaendert(world, wurf);

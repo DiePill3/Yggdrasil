@@ -328,6 +328,12 @@ export async function stromSpeichern(world, ordner, datei, strom, { max, jedesSt
   }
 }
 
+/** Exporte zählen zu keinem Konto (sie verschwinden nach einem Tag), müssen aber über der Reserve des Datenträgers bleiben (P28) */
+export async function platzFuerExport(bytes) {
+  if (kontenAktiv() && (await platteStand()).frei - offenGesamt - bytes < reserveBytes()) throw plattenVoll();
+  geschrieben += bytes;
+}
+
 /** Neuer Ordner in einer Welt: belegt einen Block */
 export async function ordnerBuchen(world, fn) {
   if (!kontenAktiv()) return fn();

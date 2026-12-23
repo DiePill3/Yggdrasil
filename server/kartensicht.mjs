@@ -21,6 +21,12 @@ const MAX_LAENGE = 20_000_000; // Bildpunkte aller Mauern zusammen
 const MAX_FELDPRUEFUNGEN = 1_000_000; // im schlechtesten Fall wenige Sekunden
 const MAX_STUECKE = 200_000;
 
+/** Raster einer Karte, wie es der Browser liest (2 bis 120 Felder): Aus der Datei können beliebige Zahlen kommen */
+export const rasterVon = (daten) => {
+  const feld = (v, sonst) => Math.round(Math.min(120, Math.max(2, wert(v, sonst))));
+  return { breite: feld(daten?.breite, 24), hoehe: feld(daten?.hoehe, 16) };
+};
+
 /** Lässt sich die Sicht dieser Karte in vertretbarer Zeit berechnen? */
 export function karteZuGross(daten) {
   if (!istKarte(daten)) return false;
@@ -142,11 +148,12 @@ export function weltFuerSpieler(welt, spielerId) {
 
 const HALTBAR_MS = 3000;
 /**
- * Bild- und Tondateien, die ein Spieler abrufen darf: genannt in etwas, das nur die Spielleitung schreibt. In seinen Bogen oder
- * eine Fläche könnte er sonst selbst den Namen einer Datei setzen, die er nicht sehen soll (P28).
+ * Bild- und Tondateien, die ein Spieler abrufen darf: genannt in etwas, das nur die Spielleitung schreibt. In seinen Bogen,
+ * dessen Namen (als „Besitzer“ auf Karten) oder eine Fläche könnte er sonst selbst den Namen einer Datei setzen, die er nicht sehen soll (P28).
  */
 function freieDateien({ cards, dokumente }) {
-  const namen = medienNamen(JSON.stringify(cards));
+  const ohneBesitzer = (c) => (Array.isArray(c.meta.eigenschaften) ? { ...c, meta: { ...c.meta, eigenschaften: c.meta.eigenschaften.filter((e) => e?.name !== 'Besitzer') } } : c);
+  const namen = medienNamen(JSON.stringify(cards.map(ohneBesitzer)));
   for (const d of dokumente) {
     if (d.art === 'charakterbogen5e' || d.art === 'gruppenkasse') continue;
     const { flaechen: _f, marken: _m, kampf: _k, ...daten } = istKarte(d.daten) ? d.daten : {};

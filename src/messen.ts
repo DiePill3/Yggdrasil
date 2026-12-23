@@ -69,7 +69,7 @@ export function getroffeneFelder(
   frei?: (von: Punkt, h: Hex) => boolean,
 ): Hex[] {
   const k = pxProFt(l);
-  const n = Math.ceil(reichweite(f) / FT_PRO_FELD) + 2;
+  const n = Math.min(300, Math.ceil(reichweite(f) / FT_PRO_FELD) + 2); // 300 Felder reichen von Ecke zu Ecke der größten Karte
   return umkreis(pixelZuHex(ursprung, l), n).filter((h) => {
     if (raster && !imRaster(h, raster.breite, raster.hoehe)) return false;
     const m = hexZuPixel(h, l);
