@@ -60,7 +60,7 @@ export function SichtPanel(p: {
         Ansicht wie
         <select value={p.ansichtWie} onChange={(e) => p.setAnsichtWie(e.target.value)} disabled={!d.sicht}>
           <option value="">Spielleitung (alles)</option>
-          <option value="*">Alle Figuren</option>
+          <option value="*">Ganze Gruppe</option>
           {d.figuren.map((f) => (
             <option key={f.id} value={f.id}>
               {f.name}

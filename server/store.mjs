@@ -2,19 +2,16 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import YAML from 'yaml';
+import { schreibeDatei } from './dateien.mjs';
+import { DATA_DIR, HttpError } from './basis.mjs';
+import { belegung, grenzenDerWelt, ordnerBuchen, platzFuerExport, stromSpeichern } from './verbrauch.mjs';
+import { jsonAufwand } from './rumpf.mjs';
 import { inPapierkorb } from './arbeitsflaeche.mjs';
 import { fuerSpielerVerborgen } from '../src/sichtbarkeit.mjs';
 import { vorSpeichern, verlaufUmziehen } from './versionen.mjs';
 
-export const DATA_DIR = path.resolve(process.env.YGGDRASIL_DATA || process.env.WELTENBUCH_DATA || 'welten');
+export { DATA_DIR, HttpError };
 export const TRASH = '.papierkorb';
-
-export class HttpError extends Error {
-  constructor(status, message) {
-    super(message);
-    this.status = status;
-  }
-}
 
 export function slugify(s) {
   return (
@@ -47,11 +44,15 @@ export function cleanRel(rel, { allowEmpty = false } = {}) {
   return parts.join('/');
 }
 
+/** Ordner einer Welt. Nur die genaue Schreibweise gilt: Rechte, Sperren und Warteschlangen hängen am Namen (P28). */
 export function worldDir(world) {
   const name = cleanRel(world);
-  if (name.includes('/')) throw new HttpError(400, 'Ungültiger Weltname');
+  if (name !== world || name.includes('/')) throw new HttpError(400, 'Ungültiger Weltname');
   return path.join(DATA_DIR, name);
 }
+
+/** Gibt es die Welt unter genau diesem Namen? Windows und macOS öffnen denselben Ordner auch unter „WELT“ oder „Welt.“ (P28). */
+export const weltDa = async (world) => typeof world === 'string' && (await listWorlds()).includes(world);
 
 export async function exists(p) {
   try {
@@ -67,7 +68,9 @@ export function parseCard(raw) {
   if (!m) return { meta: {}, text: raw.trim() };
   let meta = {};
   try {
-    meta = YAML.parse(m[1]) || {};
+    // Doppelte Schlüssel sucht das Paket mit quadratischem Aufwand; ohne die Prüfung gilt der letzte (P28)
+    meta = YAML.parse(m[1], { uniqueKeys: false }) || {};
+    if (typeof meta !== 'object' || Array.isArray(meta)) meta = {};
   } catch {
     meta = {};
   }
@@ -81,11 +84,11 @@ export function normalizeMeta(meta) {
   const m = { ...meta };
   if (TYP_ALT[m.typ]) m.typ = TYP_ALT[m.typ];
   if (!m.typ) m.typ = 'notiz';
-  const eig = Array.isArray(m.eigenschaften) ? [...m.eigenschaften] : [];
+  const eig = Array.isArray(m.eigenschaften) ? m.eigenschaften.filter((e) => e && typeof e === 'object') : [];
   const add = (name, art, wert, verweisTyp) => {
     if (wert === undefined || wert === null || wert === '') return;
     if (eig.some((e) => e.name === name)) return;
-    const w = art === 'verweis' ? (Array.isArray(wert) ? wert : String(wert).split(/\s+\/\s+/)) : String(wert);
+    const w = art === 'verweis' ? (Array.isArray(wert) ? wert : String(wert).split(/\s\/\s/).map((x) => x.trim())) : String(wert);
     eig.push({ name, art, wert: w, ...(verweisTyp ? { verweisTyp } : {}) });
   };
   add('Liegt in', 'verweis', m.liegt_in, 'ort');
@@ -116,15 +119,56 @@ export async function listWorlds() {
 }
 
 export async function createWorld(name) {
-  const dir = worldDir(name);
+  const dir = worldDir(cleanRel(name));
   if (await exists(dir)) throw new HttpError(409, 'Diese Welt gibt es schon');
   await fs.mkdir(dir, { recursive: true });
   return path.basename(dir);
 }
 
+/** So viel Text (Karten und Dokumente) darf eine Welt eines begrenzten Kontos haben: Beim Öffnen liegt alles im Arbeitsspeicher (P28) */
+export const WELT_TEXT_MAX = 64 * 1024 * 1024;
+/** … und so viel Arbeitsspeicher dürfen ihre Dokumente nach dem Einlesen ungefähr belegen */
+const WELT_SPEICHER_MAX = 300 * 1024 * 1024;
+/** Angaben im Kopf einer Karte zu lesen dauert viel länger als Text und zählt darum mehrfach */
+const KOPF_GEWICHT = 16;
+/** So oft wird dieselbe Welt höchstens zugleich gelesen; weitere warten */
+const ZUGLEICH = 3;
+const lesende = new Map(); // Ordner → { laufend, warten: [] }
+/** Dokumentliste aus `loadWorld` → Welt (für das Rechenkonto in kartensicht.mjs) */
+const herkunft = new WeakMap();
+export const weltDerDokumente = (dokumente) => herkunft.get(dokumente);
+
 export async function loadWorld(world) {
   const root = worldDir(world);
+  let l = lesende.get(root);
+  if (!l) lesende.set(root, (l = { laufend: 0, warten: [] }));
+  if (l.laufend >= ZUGLEICH) await new Promise((r) => l.warten.push(r)); // der Platz wird direkt weitergereicht
+  else l.laufend++;
+  try {
+    return await weltLesen(world, root);
+  } finally {
+    const naechster = l.warten.shift();
+    if (naechster) naechster();
+    else if (!--l.laufend) lesende.delete(root);
+  }
+}
+
+async function weltLesen(world, root) {
   if (!(await exists(root))) throw new HttpError(404, 'Welt nicht gefunden');
+  const max = ((await grenzenDerWelt(world))?.speicher ?? null) === null ? Infinity : WELT_TEXT_MAX;
+  let zeichen = 0;
+  let speicher = 0;
+  const zuViel = () => new HttpError(413, 'Diese Welt enthält zu viel Text und lässt sich nicht mehr öffnen. Der Besitzer kann sie auf der Kontoseite herunterladen; bitte an den Betreiber wenden.');
+  const lesen = async (rel) => {
+    const datei = path.join(root, rel);
+    if (max === Infinity) return fs.readFile(datei, 'utf8');
+    if ((zeichen += (await fs.stat(datei)).size) > max) throw zuViel();
+    const roh = await fs.readFile(datei);
+    if (rel.endsWith(DOK_ENDUNG)) {
+      if ((speicher += jsonAufwand(roh).speicher) > WELT_SPEICHER_MAX) throw zuViel();
+    } else if (roh.subarray(0, 3).toString() === '---' && (zeichen += Math.max(0, roh.indexOf('\n---', 3)) * KOPF_GEWICHT) > max) throw zuViel();
+    return roh.toString('utf8');
+  };
   const ordner = [];
   const cards = [];
   const dokumente = [];
@@ -137,15 +181,16 @@ export async function loadWorld(world) {
         ordner.push(childRel);
         await walk(childRel);
       } else if (e.isFile() && e.name.toLowerCase().endsWith('.md')) {
-        const raw = await fs.readFile(path.join(root, childRel), 'utf8');
+        const raw = await lesen(childRel);
         const parsed = parseCard(raw);
         const meta = normalizeMeta(parsed.meta);
         const text = parsed.text;
         if (!meta.titel) meta.titel = e.name.replace(/\.md$/i, '');
         cards.push({ id: childRel.replace(/\.md$/i, ''), ordner: rel, meta, text });
       } else if (e.isFile() && e.name.endsWith(DOK_ENDUNG)) {
+        const roh = await lesen(childRel);
         try {
-          const j = JSON.parse(await fs.readFile(path.join(root, childRel), 'utf8'));
+          const j = JSON.parse(roh);
           dokumente.push({
             id: childRel.slice(0, -DOK_ENDUNG.length),
             ordner: rel,
@@ -163,15 +208,35 @@ export async function loadWorld(world) {
   }
   await walk('');
   ordner.sort((a, b) => a.localeCompare(b, 'de'));
+  herkunft.set(dokumente, world);
   return { ordner, cards, dokumente };
 }
 
 export async function createFolder(world, pfad) {
   const root = worldDir(world);
   const rel = cleanRel(pfad);
-  await fs.mkdir(path.join(root, rel), { recursive: true });
+  await ordnerBuchen(world, () => fs.mkdir(path.join(root, rel), { recursive: true }));
   return rel;
 }
+
+const kartenSchlangen = new Map(); // Welt → Ende der letzten Änderung an einer Karte
+/**
+ * Lesen, Ändern und Speichern einer Karte je Welt nacheinander, sonst ginge eine gleichzeitige Änderung verloren (P30).
+ * Nicht verschachteln: Der innere Aufruf würde ewig warten.
+ */
+export function kartenNacheinander(world, fn) {
+  const lauf = (kartenSchlangen.get(world) ?? Promise.resolve()).then(fn, fn);
+  const ende = lauf.then(
+    () => {},
+    () => {},
+  );
+  kartenSchlangen.set(world, ende);
+  void ende.then(() => kartenSchlangen.get(world) === ende && kartenSchlangen.delete(world));
+  return lauf;
+}
+
+/** Größte Angaben (Frontmatter) einer Karte in Zeichen, so wie sie in der Datei stehen */
+const META_MAX = 128 * 1024;
 
 /**
  * Legt eine Card an oder aktualisiert sie. Ändern sich Titel oder Ordner, wird die Datei verschoben.
@@ -181,6 +246,10 @@ export async function saveCard(world, card, { versionErzwingen = false } = {}) {
   const root = worldDir(world);
   if (!(await exists(root))) throw new HttpError(404, 'Welt nicht gefunden');
   const meta = normalizeMeta(card.meta || {});
+  const text = typeof card.text === 'string' ? card.text : '';
+  // Die Angaben liest YAML bei jedem Öffnen der Welt; das ist viel langsamer als Text (P28)
+  const zuUmfangreich = () => new HttpError(413, 'Die Angaben dieser Karte sind zu umfangreich. Längere Texte gehören in den Kartentext.');
+  if (JSON.stringify(meta).length > META_MAX) throw zuUmfangreich();
   meta.titel = String(meta.titel || '').trim();
   if (!meta.titel) throw new HttpError(400, 'Titel fehlt');
   const ordner = cleanRel(card.ordner, { allowEmpty: true });
@@ -195,26 +264,34 @@ export async function saveCard(world, card, { versionErzwingen = false } = {}) {
   let newId = ordner ? `${ordner}/${base}` : base;
   if (newId !== oldId) {
     let n = 2;
-    while (await exists(path.join(root, `${newId}.md`))) {
+    // Bei mehreren Karten gleichen Titels behält „name-2“ seine Kennung
+    while (newId !== oldId && (await exists(path.join(root, `${newId}.md`)))) {
       newId = ordner ? `${ordner}/${base}-${n}` : `${base}-${n}`;
       n++;
     }
   }
   const target = path.join(root, `${newId}.md`);
-  const inhalt = serializeCard(meta, card.text);
+  const inhalt = serializeCard(meta, text);
+  if (inhalt.length - text.trim().length > META_MAX) throw zuUmfangreich(); // tief Verschachteltes wächst durch die Einrückung
   await vorSpeichern(world, 'karte', oldId, inhalt, { erzwingen: versionErzwingen });
   await fs.mkdir(path.dirname(target), { recursive: true });
-  await fs.writeFile(target, inhalt, 'utf8');
+  await schreibeDatei(target, inhalt, { ersetzt: oldId && oldId !== newId ? path.join(root, `${oldId}.md`) : undefined });
   if (oldId && oldId !== newId) {
     await fs.rm(path.join(root, `${oldId}.md`), { force: true });
     await verlaufUmziehen(world, 'karte', oldId, newId);
   }
-  return { id: newId, ordner, meta, text: (card.text || '').trim() };
+  return { id: newId, ordner, meta, text: text.trim() };
 }
 
 // ---------- Werkzeug-Dokumente (Beziehungsbaum, Zeitstrahl, ...) ----------
 
 export const DOK_ENDUNG = '.wb.json';
+
+/** Dateiinhalt eines Dokuments: eingerückt, große ohne Einrückung (tief verschachtelt würde sie die Datei vervielfachen, P28) */
+function dokText(j) {
+  const knapp = JSON.stringify(j);
+  return knapp.length > 2 * 1024 * 1024 ? knapp : JSON.stringify(j, null, 1);
+}
 
 /** Legt ein Werkzeug-Dokument an oder aktualisiert es (Datei <titel>.wb.json); vorige Fassung → Versionsverlauf. */
 export async function saveDokument(world, dok, { versionErzwingen = false } = {}) {
@@ -222,7 +299,7 @@ export async function saveDokument(world, dok, { versionErzwingen = false } = {}
   if (!(await exists(root))) throw new HttpError(404, 'Welt nicht gefunden');
   const titel = String(dok.titel || '').trim();
   if (!titel) throw new HttpError(400, 'Titel fehlt');
-  if (!dok.art) throw new HttpError(400, 'Art fehlt');
+  if (!dok.art || typeof dok.art !== 'string') throw new HttpError(400, 'Art fehlt');
   const ordner = cleanRel(dok.ordner, { allowEmpty: true });
   const oldId = dok.id ? cleanRel(dok.id) : null;
   const base = slugify(titel);
@@ -237,9 +314,9 @@ export async function saveDokument(world, dok, { versionErzwingen = false } = {}
   const target = path.join(root, newId + DOK_ENDUNG);
   await fs.mkdir(path.dirname(target), { recursive: true });
   const merker = { ...(dok.angeheftet ? { angeheftet: true } : {}), ...(dok.verborgen ? { verborgen: true } : {}) };
-  const inhalt = JSON.stringify({ art: dok.art, titel, ...merker, daten: dok.daten ?? {} }, null, 1);
+  const inhalt = dokText({ art: dok.art, titel, ...merker, daten: dok.daten ?? {} });
   await vorSpeichern(world, 'dokument', oldId, inhalt, { erzwingen: versionErzwingen });
-  await fs.writeFile(target, inhalt, 'utf8');
+  await schreibeDatei(target, inhalt, { ersetzt: oldId && oldId !== newId ? path.join(root, oldId + DOK_ENDUNG) : undefined });
   if (oldId && oldId !== newId) {
     await fs.rm(path.join(root, oldId + DOK_ENDUNG), { force: true });
     await verlaufUmziehen(world, 'dokument', oldId, newId);
@@ -262,15 +339,19 @@ export async function deleteDokument(world, id) {
 const BILD_TYPEN = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif' };
 export const BILD_MIME = Object.fromEntries(Object.entries(BILD_TYPEN).map(([m, e]) => [e, m]));
 
+let letzterStempel = 0;
+/** Zeitstempel für Dateinamen, auch bei gleichzeitigen Uploads nie doppelt */
+export const zeitStempel = () => (letzterStempel = Math.max(letzterStempel + 1, Date.now()));
+
 /** Speichert ein Bild aus einer data:-URL im Ordner .bilder der Welt und gibt den Dateinamen zurück. */
 export async function saveImage(world, name, dataUrl) {
   const root = worldDir(world);
   const m = String(dataUrl || '').match(/^data:([\w/+.-]+);base64,(.+)$/);
   if (!m || !BILD_TYPEN[m[1]]) throw new HttpError(400, 'Nur PNG, JPG, WEBP oder GIF');
-  const datei = `${Date.now()}-${slugify(String(name || 'bild').replace(/\.[^.]+$/, ''))}.${BILD_TYPEN[m[1]]}`;
+  const datei = `${zeitStempel()}-${slugify(String(name || 'bild').replace(/\.[^.]+$/, ''))}.${BILD_TYPEN[m[1]]}`;
   const dir = path.join(root, '.bilder');
   await fs.mkdir(dir, { recursive: true });
-  await fs.writeFile(path.join(dir, datei), Buffer.from(m[2], 'base64'));
+  await schreibeDatei(path.join(dir, datei), Buffer.from(m[2], 'base64'));
   return datei;
 }
 
@@ -289,6 +370,23 @@ export const MEDIEN_MIME = {
   m4a: 'audio/mp4',
   flac: 'audio/flac',
 };
+const ENDUNG = new RegExp(`\\.(?:${[...Object.keys(BILD_MIME), 'jpeg', ...Object.keys(MEDIEN_MIME)].join('|')})`, 'giu');
+/** Namen von Bild- und Tondateien, die in einem Text vorkommen. Wort für Wort, damit die Laufzeit mit der Länge nur mitwächst (P28). */
+export function medienNamen(text, menge = new Set()) {
+  for (const [wort] of text.matchAll(/[\p{L}\p{N}_.%-]+/gu)) {
+    let ende = 0;
+    for (const m of wort.matchAll(ENDUNG)) if (m.index) ende = m.index + m[0].length;
+    if (!ende) continue;
+    const name = wort.slice(0, ende);
+    menge.add(name);
+    try {
+      menge.add(decodeURIComponent(name));
+    } catch {
+      /* kein kodierter Name */
+    }
+  }
+  return menge;
+}
 /** Größte erlaubte Video-/Tondatei */
 export const MEDIEN_MAX = 200 * 1024 * 1024;
 
@@ -302,28 +400,8 @@ export async function saveMedium(world, name, strom) {
   const roh = String(name || '');
   const ext = path.extname(roh).slice(1).toLowerCase();
   if (!MEDIEN_MIME[ext]) throw new HttpError(400, 'Nur MP4, WEBM, OGV, MOV, MP3, OGG, OGA, WAV, M4A oder FLAC');
-  const datei = `${Date.now()}-${slugify(roh.replace(/\.[^.]+$/, '') || 'medium')}.${ext}`;
-  const dir = path.join(root, '.bilder');
-  await fs.mkdir(dir, { recursive: true });
-  const ziel = path.join(dir, datei);
-  const fh = await fs.open(ziel, 'wx');
-  let groesse = 0;
-  try {
-    for await (const c of strom) {
-      groesse += c.length;
-      if (groesse > MEDIEN_MAX) throw new HttpError(413, `Datei zu groß (höchstens ${MEDIEN_MAX / 1024 / 1024} MB)`);
-      await fh.write(c);
-    }
-  } catch (err) {
-    await fh.close();
-    await fs.rm(ziel, { force: true });
-    throw err;
-  }
-  await fh.close();
-  if (!groesse) {
-    await fs.rm(ziel, { force: true });
-    throw new HttpError(400, 'Leere Datei');
-  }
+  const datei = `${zeitStempel()}-${slugify(roh.replace(/\.[^.]+$/, '') || 'medium')}.${ext}`;
+  await stromSpeichern(world, path.join(root, '.bilder'), datei, strom, { max: MEDIEN_MAX });
   return datei;
 }
 
@@ -346,9 +424,18 @@ export async function mediumInfo(world, datei) {
 
 // ---------- Eigene Vorlagen ----------
 
+/** Alle Vorlagen einer Welt zusammen: Die Liste liefert sie vollständig */
+const VORLAGEN_MAX = 10 * 1024 * 1024;
+const vorlagenGroesse = async (dir, ausser) => {
+  let summe = 0;
+  for (const f of await fs.readdir(dir)) if (f.endsWith('.json') && f !== ausser) summe += (await fs.stat(path.join(dir, f)).catch(() => null))?.size ?? 0;
+  return summe;
+};
+
 export async function listTemplates(world) {
   const dir = path.join(worldDir(world), '.vorlagen');
   if (!(await exists(dir))) return [];
+  if ((await vorlagenGroesse(dir)) > 2 * VORLAGEN_MAX) throw new HttpError(413, 'Die Vorlagen dieser Welt sind zusammen zu groß.');
   const out = [];
   for (const f of await fs.readdir(dir)) {
     if (!f.endsWith('.json')) continue;
@@ -368,7 +455,9 @@ export async function saveTemplate(world, vorlage) {
   const id = vorlage.id ? cleanRel(vorlage.id) : slugify(vorlage.name);
   if (id.includes('/')) throw new HttpError(400, 'Ungültige ID');
   const { id: _weg, ...rest } = vorlage;
-  await fs.writeFile(path.join(dir, `${id}.json`), JSON.stringify(rest, null, 2), 'utf8');
+  const inhalt = JSON.stringify(rest, null, 2);
+  if (inhalt.length + (await vorlagenGroesse(dir, `${id}.json`)) > VORLAGEN_MAX) throw new HttpError(413, 'Alle Vorlagen einer Welt zusammen dürfen höchstens 10 MB groß sein. Bitte alte Vorlagen löschen.');
+  await schreibeDatei(path.join(dir, `${id}.json`), inhalt);
   return { ...rest, id };
 }
 
@@ -417,17 +506,22 @@ export async function saveTypes(world, typen) {
       .filter(Boolean);
     sauber.push({ id, label, icon: String(t.icon || '').trim() || '🔖', untertypen });
   }
-  await fs.writeFile(path.join(root, '.typen.json'), JSON.stringify(sauber, null, 2), 'utf8');
+  await schreibeDatei(path.join(root, '.typen.json'), JSON.stringify(sauber, null, 2));
   return sauber;
 }
 
 // ---------- Statischer Wiki-Export ----------
+
+/** Seiten je Export; jede belegt auf dem Datenträger mindestens einen Block */
+const EXPORT_SEITEN_MAX = 20_000;
 
 /** Schreibt die im Browser erzeugten Seiten in <Daten>/.export/<Welt>/ und kopiert die benutzten Bilder. */
 export async function exportWiki(world, dateien, bilder) {
   const root = worldDir(world);
   if (!(await exists(root))) throw new HttpError(404, 'Welt nicht gefunden');
   if (!dateien || typeof dateien !== 'object') throw new HttpError(400, 'Keine Dateien');
+  if (Object.keys(dateien).length > EXPORT_SEITEN_MAX) throw new HttpError(413, 'Diese Welt hat zu viele Seiten für einen Export.');
+  await platzFuerExport(Object.values(dateien).reduce((s, t) => s + belegung(String(t).length), 0));
   const ziel = path.join(DATA_DIR, '.export', path.basename(root));
   await fs.rm(ziel, { recursive: true, force: true });
   await fs.mkdir(ziel, { recursive: true });
@@ -439,13 +533,21 @@ export async function exportWiki(world, dateien, bilder) {
     await fs.writeFile(datei, String(inhalt), 'utf8');
   }
   const bildZiel = path.join(ziel, 'bilder');
-  for (const b of Array.isArray(bilder) ? bilder : []) {
+  for (const b of new Set(Array.isArray(bilder) ? bilder : [])) {
     const name = cleanRel(b);
     if (name.includes('/')) continue;
     try {
       await fs.mkdir(bildZiel, { recursive: true });
-      await fs.copyFile(path.join(root, '.bilder', name), path.join(bildZiel, name));
-    } catch {
+      const [von, nach] = [path.join(root, '.bilder', name), path.join(bildZiel, name)];
+      // Zweiter Name für dieselbe Datei statt einer Kopie, sonst belegte ein Export den Platz aller Bilder noch einmal.
+      // Bilder werden nie an Ort und Stelle geändert. Dateisysteme ohne Verknüpfungen bekommen eine Kopie.
+      await fs.link(von, nach).catch(async (err) => {
+        if (err.code === 'ENOENT' || err.code === 'EEXIST') throw err;
+        await platzFuerExport((await fs.stat(von)).size);
+        await fs.copyFile(von, nach);
+      });
+    } catch (err) {
+      if (err instanceof HttpError) throw err;
       /* fehlendes Bild überspringen */
     }
   }
@@ -472,7 +574,7 @@ export async function tischSchreiben(world, gezeigt) {
   if (!(await exists(root))) throw new HttpError(404, 'Welt nicht gefunden');
   const t = gezeigt ? { gezeigt: cleanRel(String(gezeigt)), seit: Date.now() } : { gezeigt: null };
   if (t.gezeigt && !(await exists(path.join(root, t.gezeigt + DOK_ENDUNG)))) throw new HttpError(404, 'Dokument nicht gefunden');
-  await fs.writeFile(path.join(root, TISCH), JSON.stringify(t) + '\n', 'utf8');
+  await schreibeDatei(path.join(root, TISCH), JSON.stringify(t) + '\n');
   return t;
 }
 
@@ -496,7 +598,7 @@ export async function zieleUmziehen(world, wechsel) {
     if (!geaendert) continue;
     const datei = path.join(root, d.id + DOK_ENDUNG);
     const j = JSON.parse(await fs.readFile(datei, 'utf8'));
-    await fs.writeFile(datei, JSON.stringify({ ...j, daten }, null, 1), 'utf8');
+    await schreibeDatei(datei, dokText({ ...j, daten }));
   }
 }
 
@@ -505,5 +607,5 @@ export async function tischUmziehen(world, wechsel) {
   const t = await tischLesen(world);
   if (!t.gezeigt) return;
   const neu = wechsel(t.gezeigt);
-  if (neu !== t.gezeigt) await fs.writeFile(path.join(worldDir(world), TISCH), JSON.stringify({ ...t, gezeigt: neu }) + '\n', 'utf8');
+  if (neu !== t.gezeigt) await schreibeDatei(path.join(worldDir(world), TISCH), JSON.stringify({ ...t, gezeigt: neu }) + '\n');
 }

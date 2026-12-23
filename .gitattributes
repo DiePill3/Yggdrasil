@@ -1,0 +1,5 @@
+# Diese Dateien laufen auf dem NAS unter Linux: auch auf einem Windows-Checkout ohne CR
+Dockerfile text eol=lf
+.dockerignore text eol=lf
+.env.beispiel text eol=lf
+compose.yaml text eol=lf

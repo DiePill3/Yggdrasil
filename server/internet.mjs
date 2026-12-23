@@ -7,8 +7,11 @@ import { execFile, spawn } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { schreibeDatei } from './dateien.mjs';
 import { DATA_DIR, HttpError, worldDir } from './store.mjs';
-import { alleAbmelden, dmCookieAusstellen, passwortSetzen, passwortPruefen, schutzAktiv, schutzStand, sicher, vonAussen, vertrauteHostsSetzen } from './zugang.mjs';
+import { weltZugriff } from './besitz.mjs';
+import { verbindungenPruefen } from './ereignisse.mjs';
+import { alleAbmelden, dmCookieAusstellen, kontoCookieAusstellen, mitBremse, passwortSetzen, passwortPruefen, schutzAktiv, schutzStand, sicher, sitzungsZaehler, vonAussen, vertrauteHostsSetzen } from './zugang.mjs';
 
 const DATEI = path.join(DATA_DIR, '.internet.json');
 const WEGE = ['cloudflare', 'tailscale', ''];
@@ -20,6 +23,7 @@ let ort = { port: 5178, host: '127.0.0.1', dev: false };
 /** index.mjs meldet Port, Host und Dev-Modus */
 export function internetEinrichten(o) {
   ort = { ...ort, ...o };
+  void einstellungenLaden(); // die Einladungsadresse gilt schon vor dem ersten Öffnen des Assistenten als eigene Seite
 }
 
 // ---------- Einstellungen ----------
@@ -96,7 +100,7 @@ async function einstellungenSpeichern(eingabe) {
   if (eingabe.basis !== undefined) neu.basis = basisNormalisieren(eingabe.basis);
   if (eingabe.ice !== undefined) neu.ice = iceNormalisieren(eingabe.ice);
   await fs.mkdir(DATA_DIR, { recursive: true });
-  await fs.writeFile(DATEI, JSON.stringify(neu, null, 2) + '\n', { encoding: 'utf8', mode: 0o600 });
+  await schreibeDatei(DATEI, JSON.stringify(neu, null, 2) + '\n', { modus: 0o600 });
   einstellungen = neu;
   return neu;
 }
@@ -197,13 +201,8 @@ let abbauGemeldet = false;
 function beimBeendenAufraeumen() {
   if (abbauGemeldet) return;
   abbauGemeldet = true;
-  const weg = () => tunnel?.kind && !tunnel.kind.killed && tunnel.kind.kill();
-  process.on('exit', weg);
-  for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP'])
-    process.once(sig, () => {
-      weg();
-      process.exit(0);
-    });
+  // Signale behandelt index.mjs (sauberes Beenden, P25) und endet immer über „exit“
+  process.on('exit', () => tunnel?.kind && !tunnel.kind.killed && tunnel.kind.kill());
 }
 
 async function tunnelStarten() {
@@ -364,17 +363,21 @@ async function stand(neu) {
   };
 }
 
-/** /api/internet – nur Spielleitung (index.mjs prüft die Rolle) */
-export async function internetRoute(req, res, url, { send, readBody }) {
+/** /api/internet – nur Spielleitung, mit Benutzerkonten nur Admins (routen.mjs prüft das) */
+export async function internetRoute(req, res, url, wer, { send, readBody }) {
   const teil = url.pathname.split('/').filter(Boolean)[2] ?? '';
   if (req.method === 'GET' && !teil) return send(res, 200, await stand(url.searchParams.get('neu') === '1'));
-  if (req.method === 'GET' && teil === 'dateien') return send(res, 200, await grosseDateien(url.searchParams.get('welt') ?? ''));
+  if (req.method === 'GET' && teil === 'dateien') {
+    const welt = url.searchParams.get('welt') ?? '';
+    await weltZugriff(wer, welt); // auch ein Admin sieht nur Dateien eigener Welten
+    return send(res, 200, await grosseDateien(welt));
+  }
   if (req.method !== 'POST' || teil) throw new HttpError(405, 'Methode nicht erlaubt');
   const eingabe = await readBody(req, 64 * 1024);
   switch (eingabe?.aktion) {
     case 'passwort':
       // Ein bestehendes Passwort ändert nur, wer es kennt
-      if (schutzAktiv() && !passwortPruefen(eingabe.alt)) throw new HttpError(403, 'Das bisherige Passwort stimmt nicht.');
+      if (schutzAktiv() && (await mitBremse(req, async () => ({ raten: !(await passwortPruefen(eingabe.alt)) }), { ziel: 'dm', geraet: sitzungsZaehler(req) })).raten) throw new HttpError(403, 'Das bisherige Passwort stimmt nicht.');
       await passwortSetzen(eingabe.passwort);
       dmCookieAusstellen(req, res); // dieser Tab bleibt angemeldet
       return send(res, 200, await stand(false));
@@ -391,7 +394,8 @@ export async function internetRoute(req, res, url, { send, readBody }) {
       return send(res, 200, await stand(false));
     case 'alleAbmelden':
       await alleAbmelden();
-      dmCookieAusstellen(req, res);
+      wer.konto ? kontoCookieAusstellen(req, res, wer.konto) : dmCookieAusstellen(req, res);
+      await verbindungenPruefen();
       return send(res, 200, { ok: true });
     default:
       throw new HttpError(400, 'Unbekannte Aktion');

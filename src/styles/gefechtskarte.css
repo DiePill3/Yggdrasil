@@ -39,7 +39,8 @@
 .gk-farben button.aktiv { outline: 2px solid var(--akzent); outline-offset: 1px; }
 .gk-farben-klein button { width: 16px; height: 16px; }
 
-.gk-panel { position: absolute; top: 12px; right: 12px; width: 250px; max-height: calc(100% - 80px); overflow: auto; background: var(--panel); border: 1px solid var(--rand); border-radius: var(--radius-l); padding: 12px; display: flex; flex-direction: column; gap: var(--abstand-2); box-shadow: var(--schatten-2); }
+/* über Ebenenwahl, Kampf-Knopf (z-index 3) und Zoomleiste: sonst ist auf schmalen Flächen der Schließen-Knopf verdeckt */
+.gk-panel { position: absolute; top: 12px; right: 12px; z-index: 4; width: 250px; max-height: calc(100% - 80px); overflow: auto; background: var(--panel); border: 1px solid var(--rand); border-radius: var(--radius-l); padding: 12px; display: flex; flex-direction: column; gap: var(--abstand-2); box-shadow: var(--schatten-2); }
 .gk-panel h3 { margin: 0; font-size: 1.05em; }
 .gk-panel h4 { margin: 4px 0 0; font-size: var(--schrift-l); color: var(--leise); }
 .gk-panel label { display: flex; flex-direction: column; gap: 3px; font-size: var(--schrift-m); color: var(--leise); }

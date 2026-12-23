@@ -1,11 +1,11 @@
 // Wiki-Ansicht (Lesemodus für Mitspieler). Was sichtbar ist, regelt sichtbarkeit.mjs – dieselbe Datei nutzt der
 // Server für eingeladene Spieler (server/spieler.mjs), damit Wiki, Export, Spieltisch und Server nie auseinanderlaufen.
-import { marked } from 'marked';
-import DOMPurify from 'dompurify';
-import type { Card, Dokument } from './types';
+import { sicheresHtml } from './sicheresHtml';
+import type { Card } from './types';
 import type { Resolve } from './links';
 import { buildIndex } from './links';
-import { geheimPruefer, sichtbaresDokument, sichtbareKarten } from './sichtbarkeit.mjs';
+import { sichtbareKarten } from './sichtbarkeit.mjs';
+import { kartePasst } from './suche';
 import { wikilinksErsetzen } from './wikilinks';
 
 export { gmListe, istGmAbschnitt, istVerborgen } from './sichtbarkeit.mjs';
@@ -32,16 +32,6 @@ export function wikiName(alle: Card[], sichtbar: Resolve) {
   return (name: string): string | null => (sichtbar(name) ? name : jede(name) ? null : name);
 }
 
-/**
- * Werkzeug-Dokumente, wie Mitspieler sie sehen (Wiki, Export, Spieltisch): ohne „nur DM“, Namen verborgener
- * Karten (aus `alle`) zu „…“ geschwärzt – wie der Server. Verborgene Dokumente bleiben in der Liste; die Blöcke
- * zeigen sie als verborgen an.
- */
-export function wikiDokumente(dokumente: Dokument[], alle: Card[]): Dokument[] {
-  const geheim = geheimPruefer(alle);
-  return dokumente.map((d) => sichtbaresDokument(d, geheim));
-}
-
 
 const esc = (s: string) =>
   s.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]!);
@@ -53,7 +43,7 @@ export function wikiMarkdown(text: string, resolve: Resolve, href: (c: Card) => 
     const anzeige = esc((label ?? name).trim());
     return ziel ? `<a href="${esc(href(ziel))}" class="wikilink">${anzeige}</a>` : `<span class="wikilink-text">${anzeige}</span>`;
   });
-  return DOMPurify.sanitize(marked.parse(pre, { async: false }) as string);
+  return sicheresHtml(pre);
 }
 
 /** Dateiname einer Karte im statischen Export. */
@@ -61,12 +51,5 @@ export const exportDatei = (c: Card) => c.id.replace(/\//g, '__') + '.html';
 
 /** Volltextsuche im Wiki (nur öffentliche Inhalte). */
 export function wikiTrifft(c: Card, q: string) {
-  const heu = [c.meta.titel, c.meta.untertyp ?? '', ...(c.meta.aliase ?? []), ...(c.meta.tags ?? []), c.text]
-    .join('\n')
-    .toLowerCase();
-  return q
-    .toLowerCase()
-    .split(/\s+/)
-    .filter(Boolean)
-    .every((w) => heu.includes(w));
+  return kartePasst(c, q, { spieler: true });
 }

@@ -142,8 +142,12 @@ const fassLiegend = () => `
 <path d="M-43,-8 C-15,-11 15,-11 43,-8 M-43,8 C-15,11 15,11 43,8" fill="none" stroke="#6a4420" stroke-width="1.1"/>`;
 
 /** Gegner-Marker: Scheibe in Farbe mit Krallen-Zeichen; Nummer/Name zeichnet die Gefechtskarte darüber. */
+/** Die Farbe kommt aus dem Dokument und landet in SVG-Text: nur echte Farben, sonst ließe sich damit Schadcode einschleusen (P28) */
+const FARBE = /^(#[0-9a-f]{3,8}|[a-z]{3,30}|(rgb|hsl)a?\([\d\s.,%/]{1,40}\))$/i;
+export const farbeOder = (farbe: unknown, sonst: string): string => (typeof farbe === 'string' && FARBE.test(farbe) ? farbe : sonst);
+
 const gegner = (r: number) => ({ farbe, beschriftet }: StempelOptionen) => `
-<circle cx="0" cy="0" r="${r}" fill="${farbe ?? GEGNER_FARBEN[0]}" ${strich(Math.max(2.6, r / 14))}/>
+<circle cx="0" cy="0" r="${r}" fill="${farbeOder(farbe, GEGNER_FARBEN[0])}" ${strich(Math.max(2.6, r / 14))}/>
 <circle cx="0" cy="0" r="${r * 0.8}" fill="none" stroke="#ffffffaa" stroke-width="${Math.max(1.2, r / 28)}" stroke-dasharray="${r / 6} ${r / 10}"/>
 ${beschriftet ? '' : `<path d="M${-r * 0.32},${-r * 0.55} C${-r * 0.42},${-r * 0.1} ${-r * 0.36},${r * 0.2} ${-r * 0.2},${r * 0.5} M0,${-r * 0.62} C${-r * 0.08},${-r * 0.15} ${-r * 0.05},${r * 0.2} ${r * 0.02},${r * 0.55} M${r * 0.32},${-r * 0.55} C${r * 0.36},${-r * 0.1} ${r * 0.3},${r * 0.2} ${r * 0.2},${r * 0.5}" fill="none" stroke="#ffffffcc" stroke-width="${Math.max(2, r / 9)}" stroke-linecap="round"/>`}`;
 

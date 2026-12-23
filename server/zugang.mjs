@@ -4,37 +4,51 @@
 // Anmeldungen einen Neustart überstehen (P18); „Alle Geräte abmelden“ würfelt ihn neu. Cookies der Spielleitung tragen
 // einen Fingerabdruck des Passworts – ein neues Passwort meldet die Spielleitung überall ab.
 //
+// Mit Benutzerkonten (P23, konten.mjs) gilt dieses Passwort nicht mehr: Dann meldet man sich mit Name und Passwort an, und
+// welche Welten offenstehen, entscheidet besitz.mjs. Cookies, Bremse, Spieler und Herkunftsprüfung bleiben hier.
+//
 // Als Befehl: `npm run passwort -- <neues Passwort>` schreibt den scrypt-Hash nach <Daten>/.zugang.json.
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { schreibeDatei } from './dateien.mjs';
+import { besucherAdresse, istLoopback, proxyKopf, vomProxy } from './proxy.mjs';
+import { protokoll } from './protokoll.mjs';
 import { fileURLToPath } from 'node:url';
 import { DATA_DIR, HttpError } from './store.mjs';
+import { mitPlatz } from './passwort.mjs';
 import { spielerListe, spielerZumSchluessel, fingerabdruck } from './spieler.mjs';
+import { KONTEN_DATEI, anmeldungMerken, kontenAktiv, kontenAuffrischen, kontoAnmelden, kontoMitId, kontoMitName, kontoZurSitzung, nameNormal, registrierungGilt, zustimmungOffen } from './konten.mjs';
+import { adressNetz, adresseGekuerzt, bremsen, versuch } from './bremse.mjs';
+import { vorgang } from './vorgaenge.mjs';
+import { jetzt } from './uhr.mjs';
 
 const DATEI = path.join(DATA_DIR, '.zugang.json');
 const COOKIE = 'wb_zugang';
-const LAUFZEIT_MS = 30 * 24 * 60 * 60 * 1000; // 30 Tage
+export const COOKIE_TAGE = 30;
+const LAUFZEIT_MS = COOKIE_TAGE * 24 * 60 * 60 * 1000;
 const LOKAL = new Set(['127.0.0.1', 'localhost', '::1']);
 /** Kürzestes Passwort, das der Assistent annimmt */
 export const PASSWORT_MIN = 8;
 
-/** Fehlversuche je Adresse: höchstens 10 in 15 Minuten; von außen zusammen höchstens 100. */
-const SPERRE_MS = 15 * 60 * 1000;
-const SPERRE_MAX = 10;
-const AUSSEN_MAX = 100;
-/** Bremse: nach jedem Fehlversuch wartet die Antwort länger (Grundwert × 2^(n−1), höchstens 8 s) */
+/** Bremse: nach jedem Fehlversuch wartet die Antwort länger (Grundwert × 2^(n−1), höchstens 8 s); Grenzen in bremse.mjs */
 const BREMSE_MS = Number(process.env.YGGDRASIL_BREMSE_MS ?? 400);
-const fehlversuche = new Map(); // adresse -> { anzahl, seit }
-let aussen = { anzahl: 0, seit: 0 };
+
+/** Gerätekennung (P27): Dieser Browser hat sich hier schon einmal angemeldet. Sie öffnet nichts, zählt Fehlversuche aber für sich. */
+const GERAET = 'wb_geraet';
+export const GERAET_TAGE = 180;
+const GERAET_MS = GERAET_TAGE * 24 * 60 * 60 * 1000;
 
 let passwort = null; // { art: 'klartext' | 'scrypt', wert, salz?, hash? }
 let passwortQuelle = null;
 let schluessel = null;
 
-function hashText(pw) {
+/** Außerhalb des Hauptfadens und mit begrenzter Zahl zugleich (passwort.mjs), sonst stünde bei vielen Versuchen der ganze Server still */
+const rechnen = (pw, salz, laenge) => mitPlatz(() => new Promise((ok, nein) => crypto.scrypt(pw, salz, laenge, (err, hash) => (err ? nein(err) : ok(hash)))));
+
+async function hashText(pw) {
   const salz = crypto.randomBytes(16);
-  const hash = crypto.scryptSync(pw, salz, 32);
+  const hash = await rechnen(pw, salz, 32);
   return `scrypt$${salz.toString('base64url')}$${hash.toString('base64url')}`;
 }
 
@@ -50,13 +64,14 @@ async function dateiLesen() {
     return JSON.parse(await fs.readFile(DATEI, 'utf8'));
   } catch (err) {
     if (err.code === 'ENOENT') return {};
-    throw new Error(`${DATEI} lässt sich nicht lesen: ${err.message}`);
+    // Den Text von JSON.parse nicht zeigen: Er zitiert den Inhalt, also Passwort-Hash und Signierschlüssel
+    throw new Error(`${DATEI} lässt sich nicht lesen: ${err instanceof SyntaxError ? 'kein gültiges JSON' : err.message}`);
   }
 }
 
 async function dateiSchreiben(json) {
   await fs.mkdir(DATA_DIR, { recursive: true });
-  await fs.writeFile(DATEI, JSON.stringify(json, null, 2) + '\n', { encoding: 'utf8', mode: 0o600 });
+  await schreibeDatei(DATEI, JSON.stringify(json, null, 2) + '\n', { modus: 0o600 });
 }
 
 /** Fingerabdruck des Passworts im Cookie der Spielleitung */
@@ -65,8 +80,9 @@ const pwAbdruck = () => (passwort ? crypto.createHash('sha256').update('wb-dm\0'
 /**
  * Lädt Passwort und Signierschlüssel und legt fest, ob der Schutz gilt: immer, wenn ein Passwort gesetzt ist
  * (auch hinter einem Reverse-Proxy oder Tunnel auf demselben Rechner), und Pflicht, sobald der Host nicht lokal ist.
+ * `pflicht` (P25: im Container oder mit YGGDRASIL_PROXY) verlangt es auch bei lokalem Host.
  */
-export async function zugangLaden(host) {
+export async function zugangLaden(host, pflicht = '') {
   const json = await dateiLesen();
   // YGGDRASIL_PASSWORT, ersatzweise der alte Name WELTENBUCH_PASSWORT
   const envName = process.env.YGGDRASIL_PASSWORT ? 'YGGDRASIL_PASSWORT' : process.env.WELTENBUCH_PASSWORT ? 'WELTENBUCH_PASSWORT' : '';
@@ -78,10 +94,11 @@ export async function zugangLaden(host) {
     passwort = lesePasswort(json.passwort);
     if (passwort) passwortQuelle = DATEI;
   }
-  if (!passwort && !LOKAL.has(host)) {
+  if (!passwort && !kontenAktiv() && (pflicht || !LOKAL.has(host))) {
     throw new Error(
-      `Der Server soll auf ${host} lauschen, aber es ist kein Passwort gesetzt.\n` +
-        `Setze YGGDRASIL_PASSWORT oder lege eines an mit: npm run passwort -- <Passwort>`,
+      `${pflicht || `Der Server soll auf ${host} lauschen`}, aber es ist kein Passwort gesetzt.\n` +
+        `Setze YGGDRASIL_PASSWORT oder lege eines an mit: npm run passwort -- <Passwort>\n` +
+        `Oder richte gleich Benutzerkonten ein: npm run konten -- einrichten <Anmeldename>`,
     );
   }
   // Dauerhafter Signierschlüssel: Anmeldungen (auch die der Spieler ohne Passwort) überstehen den Neustart
@@ -90,15 +107,17 @@ export async function zugangLaden(host) {
     await dateiSchreiben(json);
   }
   schluessel = Buffer.from(json.geheim, 'base64url');
-  return { schutz: !!passwort, quelle: passwortQuelle };
+  if (kontenAktiv()) return { schutz: true, quelle: 'Benutzerkonten', kurz: false };
+  return { schutz: !!passwort, quelle: passwortQuelle, kurz: passwort?.art === 'klartext' && passwort.wert.length < PASSWORT_MIN };
 }
 
 export function schutzAktiv() {
-  return !!passwort;
+  return kontenAktiv() || !!passwort;
 }
 
 /** Für den Assistenten (P18): ist ein Passwort gesetzt, woher kommt es, darf der Assistent es setzen? */
 export function schutzStand() {
+  if (kontenAktiv()) return { passwort: true, quelle: 'Benutzerkonten', aenderbar: false, min: PASSWORT_MIN, konten: true };
   return { passwort: !!passwort, quelle: passwortQuelle, aenderbar: !String(passwortQuelle ?? '').startsWith('Umgebungsvariable'), min: PASSWORT_MIN };
 }
 
@@ -107,11 +126,12 @@ export function schutzStand() {
  * alte Cookies der Spielleitung verlieren ihre Gültigkeit, Spieler bleiben angemeldet.
  */
 export async function passwortSetzen(neu) {
+  if (kontenAktiv()) throw new HttpError(409, 'Mit Benutzerkonten gibt es kein gemeinsames Passwort mehr. Jeder ändert seines im eigenen Konto.');
   if (!schutzStand().aenderbar) throw new HttpError(409, 'Das Passwort kommt aus einer Umgebungsvariable und lässt sich hier nicht ändern.');
   if (typeof neu !== 'string' || neu.length < PASSWORT_MIN) throw new HttpError(400, `Das Passwort braucht mindestens ${PASSWORT_MIN} Zeichen.`);
   if (neu.length > 200) throw new HttpError(400, 'Das Passwort ist zu lang.');
   const json = await dateiLesen();
-  json.passwort = hashText(neu);
+  json.passwort = await hashText(neu);
   await dateiSchreiben(json);
   passwort = lesePasswort(json.passwort);
   passwortQuelle = DATEI;
@@ -128,11 +148,11 @@ export async function alleAbmelden() {
 /** Stimmt das Passwort der Spielleitung? (Assistent: Passwort ändern) */
 export const passwortPruefen = (eingabe) => passwortStimmt(eingabe);
 
-function passwortStimmt(eingabe) {
-  if (typeof eingabe !== 'string' || !passwort) return false;
+async function passwortStimmt(eingabe) {
+  if (typeof eingabe !== 'string' || eingabe.length > 200 || !passwort) return false;
   if (passwort.art === 'scrypt') {
-    const hash = crypto.scryptSync(eingabe, passwort.salz, passwort.hash.length);
-    return crypto.timingSafeEqual(hash, passwort.hash);
+    const soll = passwort; // kann sich während des Rechnens ändern
+    return crypto.timingSafeEqual(await rechnen(eingabe, soll.salz, soll.hash.length), soll.hash);
   }
   const a = crypto.createHash('sha256').update(eingabe).digest();
   const b = crypto.createHash('sha256').update(passwort.wert).digest();
@@ -153,8 +173,8 @@ function cookiesLesen(req) {
 }
 
 /** Inhalt des signierten Cookies oder null (fehlt, verfälscht, abgelaufen). */
-function cookieInhalt(req) {
-  const wert = cookiesLesen(req)[COOKIE];
+function cookieInhalt(req, name = COOKIE) {
+  const wert = cookiesLesen(req)[name];
   if (!wert) return null;
   const [inhalt, sig] = wert.split('.');
   if (!inhalt || !sig) return null;
@@ -170,11 +190,13 @@ function cookieInhalt(req) {
 }
 
 /**
- * Wer fragt an: { rolle: 'dm' }, { rolle: 'spieler', welt, spieler } oder null (nicht angemeldet).
+ * Wer fragt an: { rolle: 'dm' }, { rolle: 'spieler', welt, spieler }, mit Benutzerkonten { rolle: 'konto', konto },
+ * oder null (nicht angemeldet). Ein Konto ist noch keine Spielleitung: Das entscheidet `weltZugriff` je Welt.
  * Ohne Passwort gilt jeder als DM, außer er hat sich mit einem Einladungslink als Spieler angemeldet.
  * Spieler-Cookies gelten nur, solange es den Spieler mit demselben Schlüssel noch gibt und er nicht gesperrt ist.
  */
 export async function sitzung(req) {
+  await kontenAuffrischen();
   const c = cookieInhalt(req);
   if (c?.r === 'spieler' && typeof c.w === 'string' && typeof c.s === 'string') {
     try {
@@ -184,52 +206,46 @@ export async function sitzung(req) {
       /* Welt gibt es nicht mehr */
     }
   }
+  if (kontenAktiv()) {
+    const konto = c?.r === 'konto' ? kontoZurSitzung(c.k, c.v) : null;
+    return konto && { rolle: 'konto', konto };
+  }
   if (!passwort) return { rolle: 'dm' };
   return c?.r === 'dm' && c.p === pwAbdruck() ? { rolle: 'dm' } : null;
 }
 
 /** Stand für GET/POST /api/zugang (ohne den Schlüssel des Spielers). */
-function stand(s) {
-  if (!s) return { schutz: !!passwort, angemeldet: false, rolle: null };
-  if (s.rolle === 'dm') return { schutz: !!passwort, angemeldet: true, rolle: 'dm' };
+export async function zugangStand(s) {
+  const allgemein = { schutz: schutzAktiv(), konten: kontenAktiv(), ...(kontenAktiv() ? { registrierung: await registrierungGilt() } : {}) };
+  if (!s) return { ...allgemein, angemeldet: false, rolle: null };
+  if (s.rolle === 'dm') return { ...allgemein, angemeldet: true, rolle: 'dm' };
+  if (s.rolle === 'konto') {
+    const { id, name, anzeige, admin } = s.konto;
+    const neu = await zustimmungOffen(s.konto); // neue Fassung der Regeln (P29): fragt die Oberfläche, ohne etwas zu sperren
+    return { ...allgemein, angemeldet: true, rolle: 'dm', konto: { id, name, anzeige, admin: !!admin, ...(neu ? { zustimmen: neu } : {}) } };
+  }
   const { id, name, charakter } = s.spieler;
-  return { schutz: !!passwort, angemeldet: true, rolle: 'spieler', welt: s.welt, id, name, ...(charakter ? { charakter } : {}) };
+  return { ...allgemein, angemeldet: true, rolle: 'spieler', welt: s.welt, id, name, ...(charakter ? { charakter } : {}) };
 }
 
 // ---------- Wer fragt an: direkt, über Tunnel/Proxy, von außen (P18) ----------
 
-const ohneV4Praefix = (a) => String(a || '').replace(/^::ffff:/, '');
-const istLoopback = (a) => {
-  const x = ohneV4Praefix(a);
-  return x === '::1' || x.startsWith('127.');
-};
 /** Kopfzeilen, die ein Tunnel oder Proxy auf demselben Rechner setzt (cloudflared, tailscale serve, nginx …) */
-const WEITERGELEITET = ['cf-connecting-ip', 'x-forwarded-for', 'x-real-ip', 'tailscale-user-login', 'forwarded'];
+const WEITERGELEITET = ['cf-connecting-ip', 'x-forwarded-for', 'x-forwarded-host', 'x-forwarded-proto', 'x-real-ip', 'tailscale-user-login', 'forwarded'];
 
 /**
- * Kam die Anfrage über einen Tunnel/Proxy oder aus dem Netz? `X-Forwarded-*` zählen nur, wenn die Verbindung von diesem
- * Rechner kommt (dort läuft cloudflared bzw. tailscale serve) – von anderen Rechnern sind sie beliebig fälschbar.
+ * Kam die Anfrage über einen Tunnel/Proxy oder aus dem Netz? Alles, was nicht direkt von diesem Rechner kommt, ist „außen“,
+ * auch ein vertrauenswürdiger Proxy (P25): Vertrauen heißt nur, dass seine Weiterleitungs-Köpfe gelten (proxy.mjs).
  */
 export function vonAussen(req) {
   if (!istLoopback(req.socket.remoteAddress)) return true;
   return WEITERGELEITET.some((k) => req.headers[k] !== undefined);
 }
 
-/** Adresse des Besuchers für die Bremse: hinter dem lokalen Tunnel die weitergereichte, sonst die der Verbindung. */
-export function besucherAdresse(req) {
-  const roh = ohneV4Praefix(req.socket.remoteAddress) || '?';
-  if (!istLoopback(roh)) return roh;
-  const cf = String(req.headers['cf-connecting-ip'] || '').trim();
-  if (cf) return cf;
-  const xff = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
-  return xff || roh;
-}
-
-/** HTTPS? Direkt verschlüsselt oder `X-Forwarded-Proto: https` vom lokalen Tunnel (nicht von irgendwem im Netz). */
+/** HTTPS? Direkt verschlüsselt oder `X-Forwarded-Proto: https` vom vertrauenswürdigen Proxy (nicht von irgendwem im Netz). */
 export function sicher(req) {
   if (req.socket.encrypted) return true;
-  if (!istLoopback(req.socket.remoteAddress)) return false;
-  return String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim() === 'https';
+  return proxyKopf(req, 'x-forwarded-proto') === 'https';
 }
 
 const LOKALER_HOST = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i;
@@ -248,7 +264,7 @@ export function vertrauteHostsSetzen(fn) {
  */
 export function anfragePruefen(req) {
   const host = String(req.headers.host || '').toLowerCase();
-  if (!passwort) {
+  if (!schutzAktiv()) {
     if (vonAussen(req)) throw new HttpError(403, 'Ohne Passwort ist Yggdrasil nur auf diesem Rechner erreichbar.');
     if (!LOKALER_HOST.test(host)) throw new HttpError(403, 'Unbekannte Adresse – ohne Passwort nur über localhost erreichbar.');
   }
@@ -257,59 +273,111 @@ export function anfragePruefen(req) {
   if (origin !== undefined) {
     let ok = false;
     try {
-      const o = new URL(String(origin)).host.toLowerCase();
-      const weiter = istLoopback(req.socket.remoteAddress) ? String(req.headers['x-forwarded-host'] || '').toLowerCase() : '';
-      ok = o === host || (!!weiter && o === weiter) || (istLoopback(req.socket.remoteAddress) && vertrauteHosts().includes(o));
+      const u = new URL(String(origin));
+      const o = u.host.toLowerCase();
+      // Manche Proxys hängen den Standardport an den Host an, der Browser lässt ihn im Origin weg
+      const gleich = (h) => !!h && (h === o || h === `${o}:${u.protocol === 'https:' ? 443 : 80}`);
+      ok = gleich(host) || gleich(proxyKopf(req, 'x-forwarded-host')) || (vomProxy(req) && vertrauteHosts().includes(o));
     } catch {
       ok = false; // „null“ (Sandbox, Datei) oder Unsinn
     }
     if (!ok) throw new HttpError(403, 'Anfrage von einer fremden Seite abgelehnt.');
-  } else if (req.headers['sec-fetch-site'] === 'cross-site') {
+  } else if (['cross-site', 'same-site'].includes(req.headers['sec-fetch-site'])) {
+    // „same-site“ ist eine andere Unterdomain: auf dem NAS oft ein ganz anderes Programm (P28)
     throw new HttpError(403, 'Anfrage von einer fremden Seite abgelehnt.');
   }
 }
 
-function cookieSetzen(req, res, wert, maxAlterS) {
+function cookieSetzen(req, res, wert, maxAlterS, name = COOKIE) {
   // HttpOnly: kein Skript liest es; SameSite=Lax: fremde Seiten schicken es bei Formularen/Fetch nicht mit;
   // Secure, sobald die Seite über HTTPS läuft (Tunnel, tailscale serve)
-  const teile = [`${COOKIE}=${wert}`, 'Path=/', 'HttpOnly', 'SameSite=Lax', `Max-Age=${maxAlterS}`];
+  const teile = [`${name}=${wert}`, 'Path=/', 'HttpOnly', 'SameSite=Lax', `Max-Age=${maxAlterS}`];
   if (sicher(req)) teile.push('Secure');
-  res.setHeader('Set-Cookie', teile.join('; '));
-}
-
-// ---------- Bremse gegen Raten ----------
-
-function sperreAktiv(adresse, vonDraussen) {
-  const jetzt = Date.now();
-  if (jetzt - aussen.seit > SPERRE_MS) aussen = { anzahl: 0, seit: jetzt };
-  if (vonDraussen && aussen.anzahl >= AUSSEN_MAX) return true;
-  const e = fehlversuche.get(adresse);
-  if (!e) return false;
-  if (jetzt - e.seit > SPERRE_MS) {
-    fehlversuche.delete(adresse);
-    return false;
-  }
-  return e.anzahl >= SPERRE_MAX;
-}
-
-/** Zählt den Fehlversuch und wartet, je mehr Fehlversuche, desto länger. */
-async function fehlversuch(adresse, vonDraussen) {
-  let e = fehlversuche.get(adresse);
-  if (!e || Date.now() - e.seit > SPERRE_MS) fehlversuche.set(adresse, (e = { anzahl: 1, seit: Date.now() }));
-  else e.anzahl++;
-  if (vonDraussen) aussen.anzahl++;
-  if (fehlversuche.size > 10000) fehlversuche.delete(fehlversuche.keys().next().value); // Speicher begrenzen
-  const ms = Math.min(BREMSE_MS * 2 ** (e.anzahl - 1), 8000);
-  if (ms > 0) await new Promise((r) => setTimeout(r, ms));
+  const andere = [res.getHeader('Set-Cookie') ?? []].flat().filter((c) => !String(c).startsWith(name + '='));
+  res.setHeader('Set-Cookie', [...andere, teile.join('; ')]);
 }
 
 export function cookieAusstellen(req, res, inhalt) {
-  const roh = Buffer.from(JSON.stringify({ ...inhalt, bis: Date.now() + LAUFZEIT_MS })).toString('base64url');
-  cookieSetzen(req, res, `${roh}.${signatur(roh)}`, LAUFZEIT_MS / 1000);
+  cookieSetzen(req, res, signiert({ ...inhalt, bis: Date.now() + LAUFZEIT_MS }), LAUFZEIT_MS / 1000);
+}
+function signiert(inhalt) {
+  const roh = Buffer.from(JSON.stringify(inhalt)).toString('base64url');
+  return `${roh}.${signatur(roh)}`;
 }
 
 /** Cookie der Spielleitung neu ausstellen (nach Passwort setzen oder „Alle abmelden“, damit dieser Tab angemeldet bleibt). */
 export const dmCookieAusstellen = (req, res) => cookieAusstellen(req, res, { r: 'dm', p: pwAbdruck() });
+/** Cookie eines Benutzerkontos; `v` wechselt mit Passwort, Sperre und „Alle Geräte abmelden“ */
+export const kontoCookieAusstellen = (req, res, konto) => {
+  anmeldungMerken(konto);
+  cookieAusstellen(req, res, { r: 'konto', k: konto.id, v: konto.sitzung });
+  geraetMerken(req, res, konto.id);
+};
+export const cookieLoeschen = (req, res) => cookieSetzen(req, res, '', 0);
+
+// ---------- Bremse gegen Raten (Regeln in bremse.mjs) ----------
+
+/** Schlüssel fürs Zählen, wenn sich dieser Browser an `ziel` (Konto-ID oder 'dm') schon einmal angemeldet hat, sonst undefined */
+function bekanntesGeraet(req, ziel) {
+  const c = ziel && cookieInhalt(req, GERAET);
+  return c?.r === 'geraet' && Array.isArray(c.k) && c.k.includes(ziel) ? `${c.g}:${ziel}` : undefined;
+}
+function geraetMerken(req, res, ziel) {
+  const c = cookieInhalt(req, GERAET);
+  const alt = c?.r === 'geraet' && Array.isArray(c.k) ? c : { g: crypto.randomBytes(12).toString('base64url'), k: [] };
+  const roh = signiert({ r: 'geraet', g: alt.g, k: [ziel, ...alt.k.filter((x) => x !== ziel)].slice(0, 5), bis: Date.now() + GERAET_MS });
+  cookieSetzen(req, res, roh, GERAET_MS / 1000, GERAET);
+}
+
+/** Meldungen über gesperrte Adressen höchstens so oft je Viertelstunde ins Protokoll der Verwaltung */
+const MELDUNGEN_MAX = 20;
+let meldungen = { anzahl: 0, seit: 0 };
+function melden(r, adresse, ziel) {
+  if (jetzt() - meldungen.seit > 15 * 60_000) meldungen = { anzahl: 0, seit: jetzt() };
+  if (r.gesperrt && meldungen.anzahl++ < MELDUNGEN_MAX) void vorgang('raten-adresse', { text: adresseGekuerzt(adresse) });
+  if (r.viele) void vorgang('raten-viele');
+  if (r.zielNeu && kontoMitId(ziel)) void vorgang('raten-konto', { wen: ziel });
+}
+
+/**
+ * Prüfung, die sich zum Raten eignet (Passwort, Einladungsschlüssel): `fn` läuft nur, wenn hier noch geraten werden darf.
+ * Liefert sie { raten: true, … }, zählt das als Fehlversuch, und die Antwort kommt später.
+ * `ziel` = Konto, um das es geht; `geraet` = eigener Zähler für ein bekanntes Gerät oder eine offene Sitzung.
+ */
+export async function mitBremse(req, fn, { ziel, geraet } = {}) {
+  const adresse = besucherAdresse(req);
+  const v = versuch({ adresse, aussen: vonAussen(req), ziel, geraet });
+  let r;
+  let anzahl = 0;
+  try {
+    r = await fn();
+    if (r?.raten) {
+      const f = v.fehlschlag();
+      anzahl = f.anzahl;
+      protokoll(`Anmeldung fehlgeschlagen von ${adresse} (${anzahl}. Versuch)${f.gesperrt ? ', 15 Minuten gesperrt' : ''}`);
+      melden(f, adresse, ziel);
+    } else if (!r?.fehler) v.gelungen();
+  } finally {
+    v.ende();
+  }
+  const ms = anzahl ? Math.min(BREMSE_MS * 2 ** (anzahl - 1), 8000) : 0;
+  if (ms > 0) await new Promise((fertig) => setTimeout(fertig, ms));
+  return r;
+}
+/** Eigener Zähler für jemanden, der angemeldet ist: Raten an derselben Adresse sperrt ihn nicht aus */
+export const sitzungsZaehler = (req, konto) => `sitzung:${konto?.id ?? 'dm'}:${besucherAdresse(req)}`;
+
+/** Anfragebremse je Besucheradresse; Anfragen direkt von diesem Rechner sind ausgenommen */
+export function adresseBremsen(req, art = 'adresse') {
+  if (vonAussen(req)) bremsen(art, adressNetz(besucherAdresse(req)));
+}
+/** Wer fragt an, als Schlüssel der Zähler */
+export const personSchluessel = (req, wer) =>
+  wer.rolle === 'spieler' ? `s:${wer.welt}/${wer.spieler.id}` : wer.konto ? `k:${wer.konto.id}` : `dm:${adressNetz(besucherAdresse(req))}`;
+/** Anfragebremse je Person */
+export function personBremsen(req, wer, art = 'person') {
+  if (vonAussen(req)) bremsen(art, personSchluessel(req, wer));
+}
 
 const EINLADUNG_FEHLER = {
   abgelaufen: 'Dieser Einladungslink ist abgelaufen – bitte bei der Spielleitung einen neuen holen.',
@@ -318,38 +386,59 @@ const EINLADUNG_FEHLER = {
 };
 
 /**
- * /api/zugang: GET Stand, POST anmelden – { passwort } als Spielleitung oder { welt, schluessel } aus dem
+ * /api/zugang: GET Stand, POST anmelden – { passwort } als Spielleitung, mit Benutzerkonten { name, passwort }, oder { welt, schluessel } aus dem
  * Einladungslink als Spieler –, DELETE abmelden.
  */
 export async function zugangRoute(req, res, send, readBody) {
-  if (req.method === 'GET') return send(res, 200, stand(await sitzung(req)));
+  if (req.method === 'GET') {
+    const s = await sitzung(req);
+    if (s?.konto) anmeldungMerken(s.konto);
+    return send(res, 200, await zugangStand(s));
+  }
   if (req.method === 'POST') {
-    const adresse = besucherAdresse(req);
-    const draussen = vonAussen(req);
-    if (sperreAktiv(adresse, draussen)) throw new HttpError(429, 'Zu viele Fehlversuche. Bitte in 15 Minuten erneut versuchen.');
     const body = await readBody(req, 16 * 1024);
+    let r;
+    let ziel = 'dm';
     if (body.schluessel !== undefined) {
-      const { spieler: s, grund } = await spielerZumSchluessel(body.welt, body.schluessel);
-      if (!s) {
-        if (grund === 'ungueltig') await fehlversuch(adresse, draussen); // abgelaufene/gesperrte Links sind kein Raten
-        throw new HttpError(401, EINLADUNG_FEHLER[grund] ?? EINLADUNG_FEHLER.ungueltig);
+      const { spieler, grund } = await spielerZumSchluessel(body.welt, body.schluessel);
+      // Ein gültiger Schlüssel ist nicht zu erraten: Er gilt auch, wenn an dieser Adresse gerade jemand rät. Abgelaufen und gesperrt ist kein Raten.
+      if (spieler) r = { spieler };
+      else {
+        const fehler = EINLADUNG_FEHLER[grund] ?? EINLADUNG_FEHLER.ungueltig;
+        r = grund === 'ungueltig' ? await mitBremse(req, async () => ({ fehler, raten: true })) : { fehler };
       }
-      fehlversuche.delete(adresse);
-      cookieAusstellen(req, res, { r: 'spieler', w: body.welt, s: s.id, k: fingerabdruck(s.schluessel) });
-      return send(res, 200, stand({ rolle: 'spieler', welt: body.welt, spieler: s }));
+    } else {
+      if (kontenAktiv()) ziel = kontoMitName(body.name)?.id ?? 'name:' + nameNormal(body.name).slice(0, 40);
+      const geraet = bekanntesGeraet(req, ziel);
+      if (!geraet) adresseBremsen(req, 'anmelden');
+      r = await mitBremse(
+        req,
+        async () => {
+          if (kontenAktiv()) return kontoAnmelden(body.name, body.passwort, !!geraet);
+          if (!passwort || (await passwortStimmt(body.passwort))) return { dm: true };
+          return { fehler: 'Passwort falsch', raten: true };
+        },
+        { ziel, geraet },
+      );
     }
-    if (!passwort) return send(res, 200, stand({ rolle: 'dm' }));
-    if (!passwortStimmt(body.passwort)) {
-      await fehlversuch(adresse, draussen);
-      throw new HttpError(401, 'Passwort falsch');
+    if (r.fehler) throw new HttpError(r.status ?? 401, r.fehler);
+    if (r.spieler) {
+      cookieAusstellen(req, res, { r: 'spieler', w: body.welt, s: r.spieler.id, k: fingerabdruck(r.spieler.schluessel) });
+      return send(res, 200, await zugangStand({ rolle: 'spieler', welt: body.welt, spieler: r.spieler }));
     }
-    fehlversuche.delete(adresse);
-    dmCookieAusstellen(req, res);
-    return send(res, 200, stand({ rolle: 'dm' }));
+    if (r.konto) {
+      kontoCookieAusstellen(req, res, r.konto);
+      return send(res, 200, await zugangStand({ rolle: 'konto', konto: r.konto }));
+    }
+    if (passwort) {
+      dmCookieAusstellen(req, res);
+      geraetMerken(req, res, 'dm');
+    }
+    return send(res, 200, await zugangStand({ rolle: 'dm' }));
   }
   if (req.method === 'DELETE') {
-    cookieSetzen(req, res, '', 0);
-    return send(res, 200, stand(passwort ? null : { rolle: 'dm' }));
+    cookieLoeschen(req, res);
+    return send(res, 200, await zugangStand(schutzAktiv() ? null : { rolle: 'dm' }));
   }
   throw new HttpError(405, 'Methode nicht erlaubt');
 }
@@ -361,8 +450,12 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     console.error('Aufruf: npm run passwort -- <neues Passwort>');
     process.exit(1);
   }
+  if (await fs.access(KONTEN_DATEI).then(() => true, () => false)) {
+    console.error('Benutzerkonten sind eingeschaltet, ein gemeinsames Passwort gibt es nicht mehr.\nPasswort eines Kontos zurücksetzen: npm run konten -- passwort <Anmeldename>');
+    process.exit(1);
+  }
   const json = await dateiLesen().catch(() => ({}));
-  json.passwort = hashText(neu);
+  json.passwort = await hashText(neu);
   await dateiSchreiben(json);
   console.log(`Passwort gespeichert in ${DATEI} (als scrypt-Hash). Server neu starten, damit es gilt.`);
 }

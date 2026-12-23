@@ -9,7 +9,9 @@ export type Ansicht =
   | { art: 'bearbeiten'; card: Partial<Card> }
   | { art: 'dok'; id: string; schluessel: string }
   | { art: 'graph'; fokus?: string }
-  | { art: 'sitzungen' };
+  | { art: 'sitzungen' }
+  /** Karten eines Typs als Tabelle (P30) */
+  | { art: 'tabelle'; typ: string };
 
 export interface Tab {
   nr: number;
@@ -59,6 +61,8 @@ export function tabBeschriftung(a: Ansicht, daten: Welt): { icon: string; titel:
       return { icon: '🕸️', titel: 'Welt-Graph' };
     case 'sitzungen':
       return { icon: '📅', titel: 'Sitzungen' };
+    case 'tabelle':
+      return { icon: '▦', titel: `Tabelle: ${typInfo(a.typ).label}` };
     case 'card': {
       const c = daten.cards.find((x) => x.id === a.id);
       return { icon: c ? typInfo(c.meta.typ).icon : '❔', titel: c?.meta.titel ?? 'Fehlt' };
@@ -108,6 +112,13 @@ export function ladeArbeit(welt: string): Arbeit {
 export function speichereArbeit(welt: string, a: Arbeit) {
   schreib(`tabs:${welt}`, { ...a, tabs: a.tabs.map((t) => ({ ...t, ansicht: speicherbar(t.ansicht) })) });
 }
+
+/** Gewählte Spalten der Kartentabelle (P30) je Welt und Typ; null = noch nichts gewählt */
+export const ladeSpalten = (welt: string, typ: string) => {
+  const s = lies<string[]>(`spalten:${welt}:${typ}`);
+  return Array.isArray(s) ? s.filter((x) => typeof x === 'string') : null;
+};
+export const merkeSpalten = (welt: string, typ: string, spalten: string[]) => schreib(`spalten:${welt}:${typ}`, spalten);
 
 /** Zuletzt geöffnete Karten und Dokumente als Ziel-Schlüssel (neueste zuerst). */
 export const ladeZuletzt = (welt: string) => lies<string[]>(`zuletzt:${welt}`) ?? [];

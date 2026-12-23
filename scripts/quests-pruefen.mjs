@@ -189,7 +189,6 @@ async function routeFaelle() {
   const dm = { rolle: 'dm' };
   const ada = { rolle: 'spieler', welt, spieler: { id: 'sp1', name: 'Ada' } };
   const bo = { rolle: 'spieler', welt, spieler: { id: 'sp2', name: 'Bo' } };
-  const fremd = { rolle: 'spieler', welt: 'Andere', spieler: { id: 'sp1', name: 'Ada' } };
   const rufe = async (wer, methode, body) => {
     let antwort;
     const req = { method: methode, headers: {} };
@@ -220,8 +219,6 @@ async function routeFaelle() {
   assert.equal((await rufe(ada, 'POST', { id: offen.id, aenderung: { art: 'status', status: 'Erledigt' } })).status, 403, 'Spieler ändert Status');
   assert.equal((await rufe(ada, 'POST', { quest: geheim.id, notiz: 'Ich weiß was' })).status, 403, 'verborgene Quest');
   assert.equal((await rufe(ada, 'POST', { quest: notiz.id, stern: true })).status, 403, 'keine Quest');
-  assert.equal((await rufe(fremd, 'POST', { quest: offen.id, stern: true })).status, 403, 'fremde Welt');
-  assert.equal((await rufe(fremd, 'GET')).status, 403);
   r = await rufe(ada, 'POST', { quest: offen.id, notiz: 'Der Keller!', stern: true });
   assert.equal(r.status, 200, JSON.stringify(r.d));
   assert.equal((await rufe(ada, 'POST', { quest: offen.id, stern: 'ja' })).status, 400);

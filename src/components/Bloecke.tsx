@@ -48,7 +48,7 @@ function Medien({ quelle, text, bildUrl }: { quelle: string; text: string; bildU
       {art === 'ton' && <audio src={src} controls preload="metadata" />}
       {art === 'youtube' && (
         <div className="blk-video-rahmen">
-          <iframe src={src} title={text || 'Video'} loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
+          <iframe src={src} title={text || 'Video'} loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin" />
         </div>
       )}
       {text && <figcaption>{text}</figcaption>}

@@ -5,7 +5,8 @@
 // Regeln: src/quests.mjs (Daten) und src/sichtbarkeit.mjs (was Spieler sehen).
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { HttpError, exists, worldDir, loadWorld, saveCard } from './store.mjs';
+import { schreibeDatei } from './dateien.mjs';
+import { HttpError, exists, worldDir, loadWorld, saveCard, kartenNacheinander } from './store.mjs';
 import { fuerSpielerVerborgen, sichtbareKarten } from '../src/sichtbarkeit.mjs';
 import { istQuest, notizenStand, notizSetzen, notizenUmziehen, questAendern } from '../src/quests.mjs';
 import { aenderungMelden, anAlle } from './ereignisse.mjs';
@@ -31,7 +32,7 @@ function nacheinander(world, fn) {
 }
 
 async function schreiben(world, stand) {
-  await fs.writeFile(path.join(worldDir(world), DATEI), JSON.stringify(stand, null, 2) + '\n', 'utf8');
+  await schreibeDatei(path.join(worldDir(world), DATEI), JSON.stringify(stand, null, 2) + '\n');
 }
 
 /** Einträge ziehen mit, wenn eine Quest umbenannt/verschoben wird (aufgerufen nach dem Speichern einer Karte). */
@@ -45,7 +46,6 @@ export async function questNotizenUmziehen(world, alt, neu) {
 }
 
 export async function questsRoute(req, res, world, wer, { send, readBody }) {
-  if (wer.rolle === 'spieler' && world !== wer.welt) throw new HttpError(403, 'Diese Welt ist für dich nicht freigegeben');
   if (!(await exists(worldDir(world)))) throw new HttpError(404, 'Welt nicht gefunden');
   const spieler = wer.rolle === 'spieler' ? wer.spieler : null;
 
@@ -78,17 +78,19 @@ export async function questsRoute(req, res, world, wer, { send, readBody }) {
 
   // Spielleitung: Quest-Karte ändern
   const id = typeof eingabe?.id === 'string' ? eingabe.id : '';
-  const welt = await loadWorld(world);
-  const karte = welt.cards.find((c) => c.id === id);
-  if (!karte) throw new HttpError(404, 'Quest nicht gefunden');
-  if (!istQuest(karte.meta)) throw new HttpError(400, 'Diese Karte ist keine Quest');
-  let meta;
-  try {
-    meta = questAendern(karte.meta, eingabe.aenderung);
-  } catch (e) {
-    throw new HttpError(400, e.message);
-  }
-  const gespeichert = await saveCard(world, { id: karte.id, ordner: karte.ordner, meta, text: karte.text });
-  await aenderungMelden(req, world, { art: 'karte', alt: karte.id, neu: gespeichert.id, verborgen: fuerSpielerVerborgen(gespeichert.meta) });
+  const gespeichert = await kartenNacheinander(world, async () => {
+    const welt = await loadWorld(world);
+    const karte = welt.cards.find((c) => c.id === id);
+    if (!karte) throw new HttpError(404, 'Quest nicht gefunden');
+    if (!istQuest(karte.meta)) throw new HttpError(400, 'Diese Karte ist keine Quest');
+    let meta;
+    try {
+      meta = questAendern(karte.meta, eingabe.aenderung);
+    } catch (e) {
+      throw new HttpError(400, e.message);
+    }
+    return saveCard(world, { id: karte.id, ordner: karte.ordner, meta, text: karte.text });
+  });
+  await aenderungMelden(req, world, { art: 'karte', alt: id, neu: gespeichert.id, verborgen: fuerSpielerVerborgen(gespeichert.meta) });
   return send(res, 200, gespeichert);
 }

@@ -2,7 +2,7 @@
 // (alle / nur NSC), sortieren und per Ziehen umstellen, Runde und Zug vor/zurück, TP (Wert oder ±), verborgen.
 // Spieler am Spieltisch: Reihenfolge, Runde und aktive Figur (vom Server gefiltert), eigene Initiative und TP.
 // Datenmodell und Regeln: src/kampf.ts; Spieler-Filter: kampfFuerSpieler in src/sichtbarkeit.mjs.
-import { Suspense, lazy, useState } from 'react';
+import { Suspense, lazy, useRef, useState } from 'react';
 import type { DragEvent } from 'react';
 import type { Dokument } from '../types';
 import { api } from '../api';
@@ -11,7 +11,8 @@ import { STUFEN_TEXT, istBesiegt, neuerKampf, ordnen, teilnehmerDazu, teilnehmer
 import type { KampfDaten, KampfTeilnehmer } from '../kampf';
 import type { GefechtsDaten } from '../gefechtskarte';
 import { stempelArt } from '../stempel';
-import { w20Mit, wurfAnfordern, wuerfeln, wurfText } from '../wuerfel';
+import { w20Mit } from '../wuerfel';
+import { wurfZeigen } from '../wurfkarten';
 import '../styles/kampf.css';
 import { fehlerMelden } from '../meldungen';
 
@@ -64,21 +65,11 @@ export function teilnehmerFuer(x: { id: string; art: KampfTeilnehmer['art'] }, d
   return { id: x.id, art: x.art, name, ...(tp !== undefined ? { tp, tpMax: tp } : {}) };
 }
 
-/**
- * Initiative würfeln: über die Würfelleiste (landet im Wurfprotokoll, verdeckt nur bei der Spielleitung);
- * ist keine Würfelleiste offen, hier würfeln und selbst melden.
- */
-function iniWurf(welt: string, name: string, bonus: number, verdeckt: boolean): number {
-  const ausdruck = w20Mit(bonus);
-  const titel = `Initiative – ${name}`;
-  let summe: number | undefined;
-  wurfAnfordern({ ausdruck, titel, art: 'normal', verdeckt, fertig: (s) => (summe = s) });
-  if (summe !== undefined) return summe;
-  const e = wuerfeln(ausdruck, 'normal')!;
-  void api
-    .wurfMelden(welt, { ausdruck: e.ausdruck, titel, einzeln: wurfText(e), art: e.art, summe: e.summe, ...(e.krit ? { krit: e.krit } : {}), ...(verdeckt ? { verdeckt } : {}) })
-    .catch(fehlerMelden('Initiativewurf nicht ins Protokoll übernommen'));
-  return e.summe;
+/** Initiative einer Figur oder eines Gegners würfeln (Spielleitung): der Server würfelt und trägt ins Protokoll ein. */
+async function iniWurf(welt: string, name: string, bonus: number, verdeckt: boolean): Promise<number> {
+  const wurf = await api.wuerfeln(welt, { ausdruck: w20Mit(bonus), titel: `Initiative – ${name}`, ...(verdeckt ? { verdeckt } : {}) });
+  wurfZeigen(wurf);
+  return wurf.summe;
 }
 
 // ---------- Komponente ----------
@@ -107,7 +98,7 @@ interface Props {
   /** Spielleitung: TP einer Figur mit 5e-Bogen in den Bogen schreiben */
   onBogenTp?: (bogenId: string, tp: number) => void;
   /** Spieler: eigene Initiative/TP an den Server */
-  onSpielerAktion?: (a: { id: string; ini?: number; tp?: number }) => void;
+  onSpielerAktion?: (a: { id: string; tp: number } | { id: string; iniWuerfeln: true }) => void;
   /** Teilnehmer auf der Karte zeigen (zentrieren, im Editor auswählen) */
   onZeigen: (id: string) => void;
 }
@@ -121,6 +112,8 @@ export default function Kampfleiste(p: Props) {
   const [verdeckt, setVerdeckt] = useState(true);
   const [tpText, setTpText] = useState<{ id: string; text: string } | null>(null);
   const [beute, setBeute] = useState(false);
+  /** Initiative ist gerade beim Server in Arbeit */
+  const wuerfelt = useRef(false);
 
   if (!k && !p.dm) return null;
 
@@ -154,17 +147,26 @@ export default function Kampfleiste(p: Props) {
     setHinzu(null);
   };
 
-  const wuerfelnFuer = (nurNsc: boolean) =>
+  const wuerfelnFuer = async (nurNsc: boolean) => {
+    if (!k || wuerfelt.current) return;
+    wuerfelt.current = true;
+    const ini = new Map<string, number>();
+    try {
+      for (const t of k.teilnehmer)
+        if (!nurNsc || t.art === 'gegner') ini.set(t.id, await iniWurf(p.welt, teilnehmerName(t, d, doks), iniBonus(t, d, doks).wert, t.art === 'gegner' && verdeckt));
+    } catch (e) {
+      fehlerMelden('Initiative nicht gewürfelt')(e);
+    } finally {
+      wuerfelt.current = false;
+    }
+    if (!ini.size) return;
+    const jetzt = Date.now();
     aendern((alt, dd) => {
       if (!alt) return alt;
-      const jetzt = Date.now();
-      const teilnehmer = alt.teilnehmer.map((t) => {
-        if (nurNsc && t.art !== 'gegner') return t;
-        const ini = iniWurf(p.welt, teilnehmerName(t, dd, doks), iniBonus(t, dd, doks).wert, t.art === 'gegner' && verdeckt);
-        return { ...t, ini, t: jetzt };
-      });
+      const teilnehmer = alt.teilnehmer.map((t) => (ini.has(t.id) ? { ...t, ini: ini.get(t.id), t: jetzt } : t));
       return { ...alt, teilnehmer: ordnen(teilnehmer, (t) => iniBonus(t, dd, doks).wert) };
     });
+  };
 
   const sortieren = () => aendern((alt, dd) => alt && { ...alt, teilnehmer: ordnen(alt.teilnehmer, (t) => iniBonus(t, dd, doks).wert) });
   const zug = (r: 1 | -1) => aendern((alt) => alt && zugWechseln(alt, r));
@@ -187,10 +189,7 @@ export default function Kampfleiste(p: Props) {
     } else if (eigen(t)) p.onSpielerAktion?.({ id: t.id, tp: a.tp });
   };
 
-  const selbstWuerfeln = (t: KampfTeilnehmer) => {
-    const ini = iniWurf(p.welt, name(t), iniBonus(t, d, doks).wert, false);
-    p.onSpielerAktion?.({ id: t.id, ini });
-  };
+  const selbstWuerfeln = (t: KampfTeilnehmer) => p.onSpielerAktion?.({ id: t.id, iniWuerfeln: true });
 
   // ---------- Ziehen ----------
   const ueber = (e: DragEvent<HTMLLIElement>, ziel: string) => {

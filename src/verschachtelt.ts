@@ -4,8 +4,10 @@
  */
 import type { Dokument } from './types';
 
-/** Werkzeuge, die Ziel sein und selbst Ziele setzen können */
-export const ZIEL_ARTEN = new Set<Dokument['art']>(['bildkarte', 'kartenmaler']);
+/** Werkzeuge, die Ziele setzen können */
+const QUELL_ARTEN = new Set<Dokument['art']>(['bildkarte', 'kartenmaler']);
+/** Werkzeuge, die Ziel sein können (P31: auch Gefechtskarten) */
+const ZIEL_ARTEN = new Set<Dokument['art']>([...QUELL_ARTEN, 'gefechtskarte']);
 
 type MitZiel = { ziel?: unknown };
 const listen = (d: Dokument): MitZiel[] => {
@@ -29,7 +31,7 @@ export function elternKette(dokumente: Dokument[], id: string): Dokument[] {
   const gesehen = new Set([id]);
   let jetzt = id;
   for (;;) {
-    const eltern = dokumente.find((d) => ZIEL_ARTEN.has(d.art) && !gesehen.has(d.id) && listen(d).some((m) => m.ziel === jetzt));
+    const eltern = dokumente.find((d) => QUELL_ARTEN.has(d.art) && !gesehen.has(d.id) && listen(d).some((m) => m.ziel === jetzt));
     if (!eltern) return kette;
     kette.unshift(eltern);
     gesehen.add(eltern.id);
@@ -52,7 +54,7 @@ export function hineinzoomenStil(): { className: string; style?: { transformOrig
 /** Nach Umbenennen eines Dokuments: `ziel` in den anderen Karten nachziehen (wie der Server). */
 export function zieleErsetzen(dokumente: Dokument[], alt: string, neu: string): Dokument[] {
   return dokumente.map((d) => {
-    if (!ZIEL_ARTEN.has(d.art) || !listen(d).some((m) => m.ziel === alt)) return d;
+    if (!QUELL_ARTEN.has(d.art) || !listen(d).some((m) => m.ziel === alt)) return d;
     const daten = { ...(d.daten as Record<string, unknown>) };
     for (const k of ['pins', 'zonen', 'regionen'])
       if (Array.isArray(daten[k])) daten[k] = (daten[k] as MitZiel[]).map((m) => (m.ziel === alt ? { ...m, ziel: neu } : m));

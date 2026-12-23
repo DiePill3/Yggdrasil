@@ -10,12 +10,13 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { schreibeDatei } from './dateien.mjs';
 import { fileURLToPath } from 'node:url';
 import { HttpError, exists, loadWorld, saveDokument, tischLesen, worldDir } from './store.mjs';
-import { wurfEintragen, wurfFinden, wurfGeaendert, fuerSpieler, laden as wuerfeLaden } from './wuerfe.mjs';
+import { wurfEintragen, wurfFinden, wurfGeaendert, fuerSpieler, zielSichtbarFuer, laden as wuerfeLaden } from './wuerfe.mjs';
 import { aenderungMelden, figurMelden } from './ereignisse.mjs';
-import { bogenFuerSpieler } from './spieler.mjs'; // Kreis-Import ist hier unkritisch: nur zur Laufzeit benutzt
-import { kampfFuerSpieler, ohneNurDm } from '../src/sichtbarkeit.mjs';
+import { bogenFuerSpieler, spielerListe } from './spieler.mjs'; // Kreis-Import ist hier unkritisch: nur zur Laufzeit benutzt
+import { karteFuer, rasterVon } from './kartensicht.mjs';
 import {
   MODI,
   aktionPruefen,
@@ -36,7 +37,7 @@ import {
 import { angriffPlan, kartenDinge, zauberPlan, zieleNachpruefen } from '../src/zielen.ts';
 import { kartenLayout } from '../src/hex.ts';
 import { sichtlinie, sperrStrecken } from '../src/mauern.ts';
-import { fuerSpielerSperren } from './gefecht.mjs';
+import { fuerSpielerSperren, nacheinander } from './gefecht.mjs';
 import { WandIndex } from '../src/sicht.ts';
 import { aufStock, stockListe, stockVon } from '../src/stockwerke.ts';
 import { stempelArt } from '../src/stempel.ts';
@@ -102,14 +103,21 @@ async function gefechtskarte(world, welt, sitzung, wunsch) {
   return dok;
 }
 
-/** Was Spieler von der Gefechtskarte sehen (für die Zielliste) */
-const spielerDaten = (daten) => ohneNurDm(kampfFuerSpieler(daten));
+/** Wer sieht was (P24)? → (id) => Spieler-IDs, die diese Figur bzw. diesen Gegner gerade auf der Karte sehen */
+async function gesehenVon(world, welt, dok) {
+  if (dok.verborgen) return () => [];
+  const je = (await spielerListe(world)).map((s) => {
+    const k = karteFuer(dok, welt.dokumente, s.id);
+    return [s.id, new Set([...k.figuren, ...k.stempel].map((x) => x.id))];
+  });
+  return (id) => je.filter(([, ids]) => ids.has(id)).map(([s]) => s);
+}
 
-function zieleAufloesen(welt, dok, ids, ergebnis) {
+async function zieleAufloesen(world, welt, dok, ids, ergebnis) {
   if (!dok || !Array.isArray(ids) || !ids.length) return [];
   const daten = dok.daten;
   const alle = zielKandidaten(daten);
-  const sichtbar = new Set(zielKandidaten(spielerDaten(daten)).map((z) => z.id));
+  const sieht = await gesehenVon(world, welt, dok);
   const figuren = Array.isArray(daten.figuren) ? daten.figuren : [];
   const stempel = Array.isArray(daten.stempel) ? daten.stempel : [];
   const marken = istObjekt(daten.marken) ? daten.marken : {};
@@ -135,7 +143,7 @@ function zieleAufloesen(welt, dok, ids, ergebnis) {
     const konz = Array.isArray(marken[id]?.zustaende) && marken[id].zustaende.includes('konzentriert');
     ziele.push({
       ...k,
-      ...(sichtbar.has(id) ? {} : { verborgen: true }),
+      gesehen: sieht(id),
       ...(t !== undefined ? { trifft: t } : {}),
       ...(abwehr ? { abwehr } : {}),
       ...(konz ? { konzentriert: true } : {}),
@@ -202,7 +210,7 @@ export function spielerZielePruefen({ daten, plan, spielerId, bogenId, ziele, wi
   const figuren = (Array.isArray(daten?.figuren) ? daten.figuren : []).filter((f) => istObjekt(f) && f.spieler === spielerId);
   const eigen = figuren.find((f) => f.id === wirker) ?? figuren.find((f) => f.bogen === bogenId) ?? figuren[0];
   if (!eigen) return ziele;
-  const raster = Number.isFinite(daten?.breite) && Number.isFinite(daten?.hoehe) ? { breite: daten.breite, hoehe: daten.hoehe } : undefined;
+  const raster = Number.isFinite(daten?.breite) && Number.isFinite(daten?.hoehe) ? rasterVon(daten) : undefined;
   const angabe = { wirker: eigen.id, ...(istObjekt(flaeche) ? { flaeche: { x: Number(flaeche.x), y: Number(flaeche.y), winkel: Number(flaeche.winkel) || 0 } } : {}) };
   // Mauern (P22): Ziele hinter voller Deckung fallen weg, Flächen nur mit Sichtlinie, wenn die Karte das so einstellt
   // Stockwerke (P12): Mauern der Ebene des Wirkers; durch Decken und Böden hindurch gibt es keine Sichtlinie
@@ -261,7 +269,8 @@ export async function karteErzeugen(req, world, sitzung, body) {
         wirker: body.wirker,
         flaeche: body.flaeche,
       });
-  const ziele = zieleAufloesen(welt, dok, zielIds, ergebnis).filter((z) => dm || !z.verborgen);
+  const ziele = (await zieleAufloesen(world, welt, dok, zielIds, ergebnis)).filter((z) => dm || zielSichtbarFuer(z, sitzung.spieler.id));
+  const wirkerGesehen = dm && dok ? await wirkerSicht(world, welt, dok, quelle, body.wirker) : undefined;
   const grad =
     (aktion.grad !== undefined && aktion.grundgrad !== undefined && aktion.grad > aktion.grundgrad ? ` (Grad ${aktion.grad})` : '') +
     (teil ? ` · ${typeof teil.name === 'string' && teil.name ? teil.name.slice(0, 20) : 'Teil'} ${teil.nr}/${teil.von}` : '');
@@ -275,10 +284,26 @@ export async function karteErzeugen(req, world, sitzung, body) {
     ...(aktion.ziele && !teil ? { zieleMax: aktion.ziele } : {}),
     ...(aktion.hinweis ? { hinweis: aktion.hinweis } : {}),
     ...(dok ? { dok: dok.id } : {}),
+    ...(dok?.verborgen ? { dokGeheim: true } : {}),
+    ...(wirkerGesehen ? { wirkerGesehen } : {}),
     von: dm ? 'dm' : sitzung.spieler.id,
     ziele,
   };
   return wurfEintragen(req, world, sitzung, { ...kopf(ergebnis), titel: `${aktion.name}${grad}`, karte, verdeckt: dm && body.verdeckt === true });
+}
+
+/**
+ * Wurf der Spielleitung für einen Gegner auf der Karte: Spieler-IDs, die ihn sehen (den angegebenen Wirker, sonst
+ * alle Marker mit diesem Wertblock). undefined = kein Marker dazu auf der Karte, dann gibt es nichts zu verbergen.
+ */
+async function wirkerSicht(world, welt, dok, quelle, wirker) {
+  const d = dok.daten;
+  const dinge = [...(Array.isArray(d.figuren) ? d.figuren : []), ...(Array.isArray(d.stempel) ? d.stempel : [])].filter(istObjekt);
+  const genau = dinge.filter((x) => typeof wirker === 'string' && x.id === wirker);
+  const gemeint = genau.length ? genau : quelle.art === 'wertblock' && quelle.dok ? dinge.filter((x) => x.wertblock === quelle.dok) : [];
+  if (!gemeint.length) return undefined;
+  const sieht = await gesehenVon(world, welt, dok);
+  return [...new Set(gemeint.flatMap((x) => sieht(x.id)))];
 }
 
 /** Ziele einer Karte neu setzen (Ersteller oder Spielleitung); schon angewendete bleiben. */
@@ -288,10 +313,9 @@ async function zieleSetzen(world, sitzung, wurf, ids) {
   const welt = await loadWorld(world);
   const dok = await gefechtskarte(world, welt, sitzung, wurf.karte.dok);
   if (!dok) throw new HttpError(409, 'Keine Gefechtskarte für Ziele');
-  const behalten = wurf.karte.ziele.filter((z) => (Array.isArray(ids) && ids.includes(z.id)) || z.angewendet || (!dm && z.verborgen));
-  const neu = zieleAufloesen(welt, dok, (Array.isArray(ids) ? ids : []).filter((id) => !behalten.some((z) => z.id === id)), wurf.karte).filter(
-    (z) => dm || !z.verborgen,
-  );
+  const sichtbar = (z) => dm || zielSichtbarFuer(z, sitzung.spieler.id);
+  const behalten = wurf.karte.ziele.filter((z) => (Array.isArray(ids) && ids.includes(z.id)) || z.angewendet || !sichtbar(z));
+  const neu = (await zieleAufloesen(world, welt, dok, (Array.isArray(ids) ? ids : []).filter((id) => !behalten.some((z) => z.id === id)), wurf.karte)).filter(sichtbar);
   wurf.karte = { ...wurf.karte, dok: dok.id, ziele: [...behalten, ...neu] };
 }
 
@@ -327,7 +351,8 @@ async function rettungWuerfelnFuer(world, sitzung, wurf, ziel, body) {
  * TP eines Ziels ändern: Figuren mit 5e-Bogen im Bogen (erst temporäre TP) und als Spiegel in der Kampfleiste,
  * sonst der Teilnehmer der Kampfleiste. `aendern(t)` → neue { tp, tpTemp }. Rückgabe: Rücknahme-Daten.
  */
-async function tpAendern(req, world, dokId, ziel, aendern) {
+const tpAendern = (req, world, dokId, ziel, aendern) => nacheinander(world, () => tpSetzen(req, world, dokId, ziel, aendern));
+async function tpSetzen(req, world, dokId, ziel, aendern) {
   const welt = await loadWorld(world);
   const dok = welt.dokumente.find((d) => d.id === dokId && d.art === 'gefechtskarte');
   if (!dok || !istObjekt(dok.daten)) throw new HttpError(404, 'Gefechtskarte nicht gefunden');
@@ -361,6 +386,18 @@ async function tpAendern(req, world, dokId, ziel, aendern) {
   }
   figurMelden(null, world, dok.id); // offene Gefechtskarten mischen den Stand ein, auch im eigenen Tab
   return { tp: nachher.tp - vorher.tp, tpTemp: nachher.tpTemp - vorher.tpTemp };
+}
+
+/** Ziele, an deren Trefferpunkten gerade gerechnet wird: Zwei Klicks zugleich sollen nicht doppelt zählen (P28) */
+const inArbeit = new WeakSet();
+async function nurEinmal(ziel, fn) {
+  if (inArbeit.has(ziel)) throw new HttpError(409, 'Dieser Schaden wird gerade schon verrechnet');
+  inArbeit.add(ziel);
+  try {
+    return await fn();
+  } finally {
+    inArbeit.delete(ziel);
+  }
 }
 
 async function anwenden(req, world, sitzung, wurf, ziel, body) {
@@ -410,7 +447,7 @@ export async function wurfkartenRoute(req, res, world, sitzung, { send, readBody
     if (!dm) throw new HttpError(403, 'Nur die Spielleitung darf das');
     const body = await readBody(req);
     const e = { spielerGegner: body?.spielerGegner === true };
-    await fs.writeFile(path.join(worldDir(world), EINSTELLUNG), JSON.stringify(e) + '\n', 'utf8');
+    await schreibeDatei(path.join(worldDir(world), EINSTELLUNG), JSON.stringify(e) + '\n');
     return send(res, 200, e);
   }
   if (req.method === 'GET' && teil === 'ziele') {
@@ -418,26 +455,26 @@ export async function wurfkartenRoute(req, res, world, sitzung, { send, readBody
     const wunsch = new URL(req.url, 'http://x').searchParams.get('dok');
     const dok = await gefechtskarte(world, welt, sitzung, wunsch);
     if (!dok) return send(res, 200, { dok: null, ziele: [] });
-    return send(res, 200, { dok: dok.id, titel: dok.titel, ziele: zielKandidaten(dm ? dok.daten : spielerDaten(dok.daten)) });
+    return send(res, 200, { dok: dok.id, titel: dok.titel, ziele: zielKandidaten(dm ? dok.daten : karteFuer(dok, welt.dokumente, sitzung.spieler.id)) });
   }
   if (req.method !== 'POST') throw new HttpError(405, 'Nur GET/POST');
   const body = (await readBody(req)) ?? {};
   if (!teil) {
     const wurf = await karteErzeugen(req, world, sitzung, body);
-    return send(res, 201, dm ? wurf : fuerSpieler(wurf));
+    return send(res, 201, dm ? wurf : fuerSpieler(wurf, sitzung.spieler.id));
   }
   await wuerfeLaden(world);
   const wurf = wurfFinden(world, teil);
   if (!wurf?.karte || (!dm && wurf.verdeckt)) throw new HttpError(404, 'Wurfkarte nicht gefunden (das Protokoll hält die letzten 100 Würfe)');
   if (body.aktion === 'ziele') await zieleSetzen(world, sitzung, wurf, body.ziele);
   else {
-    const ziel = wurf.karte.ziele.find((z) => z.id === body.ziel && (dm || !z.verborgen));
+    const ziel = wurf.karte.ziele.find((z) => z.id === body.ziel && (dm || zielSichtbarFuer(z, sitzung.spieler.id)));
     if (!ziel) throw new HttpError(404, 'Ziel nicht gefunden');
     if (body.aktion === 'rettung') await rettungWuerfelnFuer(world, sitzung, wurf, ziel, body);
-    else if (body.aktion === 'anwenden') await anwenden(req, world, sitzung, wurf, ziel, body);
-    else if (body.aktion === 'zuruecknehmen') await zuruecknehmen(req, world, sitzung, wurf, ziel);
+    else if (body.aktion === 'anwenden') await nurEinmal(ziel, () => anwenden(req, world, sitzung, wurf, ziel, body));
+    else if (body.aktion === 'zuruecknehmen') await nurEinmal(ziel, () => zuruecknehmen(req, world, sitzung, wurf, ziel));
     else throw new HttpError(400, 'Unbekannte Aktion');
   }
   wurfGeaendert(world, wurf);
-  return send(res, 200, dm ? { ...wurf, karte: { ...wurf.karte, ziele: wurf.karte.ziele.map(({ rueck: _r, ...z }) => z) } } : fuerSpieler(wurf));
+  return send(res, 200, dm ? { ...wurf, karte: { ...wurf.karte, ziele: wurf.karte.ziele.map(({ rueck: _r, ...z }) => z) } } : fuerSpieler(wurf, sitzung.spieler.id));
 }

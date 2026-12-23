@@ -1,0 +1,13 @@
+/* Geräuschquellen der Gefechtskarte (P31) */
+.gk-w-auswahl .gk-geraeusch { cursor: move; }
+.gk-geraeusch-scheibe { fill: #dcebf7; stroke: #2f5f86; stroke-width: 1.6; }
+.gk-geraeusch-aus .gk-geraeusch-scheibe { fill: #cfcfcf; stroke: #777; }
+.gk-geraeusch-aus text { opacity: .6; filter: grayscale(1); }
+.gk-geraeusch-reichweite { fill: #4b8fc414; stroke: #2f5f86; stroke-width: 1.5; stroke-dasharray: 6 5; }
+.gk-geraeusch-name { font: 700 11px Georgia, serif; fill: #2b2118; stroke: #fffdf6; stroke-width: 3; paint-order: stroke; }
+.gk-hoerwahl { display: inline-flex; align-items: center; gap: var(--abstand-1); }
+.gk-hoerwahl select { max-width: 150px; }
+.gk-ton-an {
+  position: fixed; left: 50%; bottom: 72px; transform: translateX(-50%); z-index: 60; max-width: calc(100vw - 32px); min-height: 44px;
+  padding: 8px 16px; border: 1px solid var(--akzent); border-radius: var(--radius-xl); background: var(--panel); color: var(--text); box-shadow: var(--schatten-3);
+}

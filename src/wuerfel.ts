@@ -143,7 +143,7 @@ function sicherZufall(): number {
 
 // ---------- Anfragen aus anderen Komponenten (5e-Bogen) an die Würfelleiste ----------
 
-/** Event, mit dem z. B. der 5e-Bogen einen Wurf anfordert; die Würfelleiste (`Wuerfel.tsx`) würfelt und protokolliert. */
+/** Event, mit dem z. B. der 5e-Bogen einen Wurf anfordert; die Würfelleiste (`Wuerfel.tsx`) lässt den Server würfeln (P24). */
 export const WURF_ANFRAGE = 'yggdrasil:wurf';
 
 export interface WurfAnfrage {
@@ -154,8 +154,6 @@ export interface WurfAnfrage {
   art?: Wurfart;
   /** Nur Spielleitung: verdeckt würfeln (ohne Angabe gilt die Einstellung der Würfelleiste) */
   verdeckt?: boolean;
-  /** Ruft die Würfelleiste mit dem Ergebnis auf (z. B. Initiative in der Kampfleiste, P2) */
-  fertig?: (summe: number) => void;
 }
 
 /** Fordert einen Wurf an. Ohne geöffnete Würfelleiste (z. B. im Wiki) passiert nichts. */

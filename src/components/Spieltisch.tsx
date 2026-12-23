@@ -2,14 +2,17 @@
 // Baut auf dem Wiki auf (Liste, Startseite, Karte im Lesemodus) und hat keine Bearbeitungsknöpfe.
 // Was Spieler sehen dürfen, filtert der Server (server/spieler.mjs); die Spielleitung bekommt hier
 // dieselbe Ansicht als Vorschau, gefiltert mit denselben Regeln im Browser.
+import { weltName } from '../ich';
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../api';
 import type { Zugang } from '../api';
 import type { Card, Dokument } from '../types';
+import type { GefechtsDaten } from '../gefechtskarte';
 import { typInfo } from '../types';
 import { buildBacklinks, buildIndex } from '../links';
 import { typenAnwenden } from '../eigeneTypen';
-import { wikiDokumente, wikiKarten, wikiName, wikiTrifft } from '../wiki';
+import { wikiKarten, wikiName, wikiTrifft } from '../wiki';
+import { wikiDokumente } from '../wikiDokumente';
 import { besitzVon, spielHref } from '../spiel';
 import { useLive, useLiveAbfrage } from '../live';
 import { herholenVormerken } from './Zeigen';
@@ -29,7 +32,15 @@ import '../styles/wiki.css';
 import '../styles/bloecke.css';
 import '../styles/spieltisch.css';
 import { fehlerMelden } from '../meldungen';
+import { useGesperrt } from '../recht';
+import type { MeldeZiel } from '../recht';
+import RechtLinks from './RechtLinks';
+import { usePalette } from '../befehle';
+import type { Befehl } from '../befehle';
 
+const WeltGesperrt = lazy(() => import('./WeltGesperrt'));
+// Befehlspalette (P30): sucht hier nur in den für Spieler gefilterten Karten
+const Befehlspalette = lazy(() => import('./Befehlspalette'));
 const Charakterbogen5e = lazy(() => import('./Charakterbogen5e'));
 const Wuerfel = lazy(() => import('./Wuerfel'));
 const Musik = lazy(() => import('./Musik'));
@@ -39,6 +50,8 @@ const GruppeKnopf = lazy(() => import('./GruppeKnopf'));
 const Kartenmaler = lazy(() => import('./Kartenmaler'));
 const Bildkarte = lazy(() => import('./Bildkarte'));
 const Gefechtskarte = lazy(() => import('./Gefechtskarte'));
+/** Geräusche der gezeigten Gefechtskarte (P31), auch während der Bogen offen ist */
+const KartenKlang = lazy(() => import('./GefechtsGeraeusche').then((m) => ({ default: m.KartenKlang })));
 // Sitzungszentrale (P7): Rückblick-Buch und „Was die Gruppe weiß“
 const Rueckblickbuch = lazy(() => import('./Rueckblicke'));
 const GruppenWissen = lazy(() => import('./GruppenWissen'));
@@ -77,7 +90,18 @@ function MeinBesitz({ karten, href }: { karten: Card[]; href: (c: Card) => strin
   );
 }
 
-export default function Spieltisch({ welt, id, zugang }: { welt: string; id: string; zugang: Zugang }) {
+/** Sperrt der Betreiber die Welt (P29), endet alles darunter samt Live-Verbindung, auch mitten im Spiel */
+export default function Spieltisch(p: { welt: string; id: string; zugang: Zugang }) {
+  return useGesperrt(p.welt) ? (
+    <Suspense fallback={null}>
+      <WeltGesperrt welt={p.welt} />
+    </Suspense>
+  ) : (
+    <Tisch {...p} />
+  );
+}
+
+function Tisch({ welt, id, zugang }: { welt: string; id: string; zugang: Zugang }) {
   const [alle, setAlle] = useState<Card[] | null>(null);
   const [dokumente, setDokumente] = useState<Dokument[]>([]);
   const [fehler, setFehler] = useState('');
@@ -139,20 +163,26 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
   useEffect(() => {
     zuletzt.current = { json: '', id: undefined };
   }, [welt]);
+  const tischHolen = async () => {
+    const t = await api.tisch(welt);
+    // In der Vorschau der Spielleitung zählt eine verborgene Karte wie nicht gezeigt (wie beim Server-Filter)
+    const dok = t.dokument && !t.dokument.verborgen ? t.dokument : null; // gefiltert wird unten (tisch)
+    const json = JSON.stringify(dok);
+    if (json !== zuletzt.current.json) {
+      const vorher = zuletzt.current.id;
+      zuletzt.current = { json, id: dok?.id ?? null };
+      setTisch(dok);
+      if (vorher !== undefined && dok && dok.id !== vorher) location.hash = spielHref(welt, TISCH_ID);
+    }
+  };
+  /** Nach eigenen Aktionen auf der Karte (P24): in jedem Fall den Stand des Servers zeigen, auch wenn er gleich blieb */
+  const tischErneuern = () => {
+    zuletzt.current = { ...zuletzt.current, json: '' };
+    void tischHolen().catch(() => {});
+  };
   useLiveAbfrage(
     welt,
-    async () => {
-      const t = await api.tisch(welt);
-      // In der Vorschau der Spielleitung zählt eine verborgene Karte wie nicht gezeigt (wie beim Server-Filter)
-      const dok = t.dokument && !t.dokument.verborgen ? t.dokument : null; // gefiltert wird unten (tisch)
-      const json = JSON.stringify(dok);
-      if (json !== zuletzt.current.json) {
-        const vorher = zuletzt.current.id;
-        zuletzt.current = { json, id: dok?.id ?? null };
-        setTisch(dok);
-        if (vorher !== undefined && dok && dok.id !== vorher) location.hash = spielHref(welt, TISCH_ID);
-      }
-    },
+    tischHolen,
     (e) =>
       e.art === 'tisch' ||
       e.art === 'welt' ||
@@ -161,7 +191,7 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
   );
 
   useEffect(() => {
-    document.title = `${welt} – Spieltisch`;
+    document.title = `${weltName(welt)} – Spieltisch`;
     window.scrollTo(0, 0);
   }, [welt, id]);
 
@@ -171,7 +201,7 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
   const name = useMemo(() => wikiName(alle ?? [], resolve), [alle, resolve]);
   // Spieler bekommen schon gefilterte Daten vom Server; für die Vorschau der Spielleitung filtert dieselbe Regel hier.
   const doks = useMemo(() => wikiDokumente(dokumente, alle ?? []), [dokumente, alle]);
-  const tisch = useMemo(() => (tischRoh ? wikiDokumente([tischRoh], alle ?? [])[0] : tischRoh), [tischRoh, alle]);
+  const tisch = useMemo(() => (tischRoh ? wikiDokumente([tischRoh], alle ?? [], dokumente)[0] : tischRoh), [tischRoh, alle, dokumente]);
   // Verschachtelte Karten (N6.e): Doppelklick auf Pin/Zone führt in freigegebene Ziel-Karten; Brotkrumen zurück
   const [innen, setInnen] = useState<{ id: string; x: number; y: number }[]>([]);
   useEffect(() => setInnen([]), [tisch?.id]);
@@ -251,6 +281,25 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
     </a>
   );
 
+  const meldeZiel: MeldeZiel =
+    aufTisch && gezeigt
+      ? { welt, art: 'dokument', id: gezeigt.id, titel: gezeigt.titel }
+      : karte
+        ? { welt, art: 'karte', id: karte.id, titel: karte.meta.titel }
+        : { welt, titel: weltName(welt) };
+
+  const [palette, setPalette] = usePalette(!!alle);
+  const gehe = (ziel: string) => () => void (location.hash = spielHref(welt, ziel));
+  const befehle = (): Befehl[] => [
+    ...(tisch ? [{ id: 'karte', icon: '🗺️', label: 'Gezeigte Karte', worte: tisch.titel, tu: gehe(TISCH_ID) }] : []),
+    ...(bogen ? [{ id: 'bogen', icon: '🧙', label: 'Mein Bogen', worte: 'Charakterbogen', tu: gehe(BOGEN_ID) }] : []),
+    ...(meinCharakter ? [{ id: 'charakter', icon: typInfo(meinCharakter.meta.typ).icon, label: 'Mein Charakter', tu: gehe(meinCharakter.id) }] : []),
+    { id: 'start', icon: '🏠', label: 'Start', worte: 'Übersicht', tu: gehe('') },
+    ...(questsDa ? [{ id: 'quests', icon: '🧭', label: 'Quests', worte: 'Aufträge Questboard', tu: gehe(QUESTS_ID) }] : []),
+    ...(rueckblicke.length ? [{ id: 'buch', icon: '📖', label: 'Rückblicke', worte: 'Sitzungen', tu: gehe(BUCH_ID) }] : []),
+    { id: 'wissen', icon: '🧠', label: 'Was wir wissen', worte: 'freigegeben', tu: gehe(WISSEN_ID) },
+  ];
+
   async function abmelden() {
     try {
       await api.abmelden();
@@ -264,7 +313,7 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
     <div className={'wiki spieltisch' + (mobil ? ' st-mobil' : '')}>
       <header className="wiki-kopf">
         <a className="wiki-name" href={spielHref(welt)}>
-          🎲 {welt}
+          🎲 {weltName(welt)}
         </a>
         <span className="wiki-marke">{spieler ? 'Spieltisch' : 'Spieltisch · Vorschau der Spielleitung'}</span>
         {tisch && (
@@ -296,6 +345,9 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
           </a>
         )}
         <input type="search" placeholder="Suchen …" value={suche} onChange={(e) => setSuche(e.target.value)} />
+        <button className="st-knopf" onClick={() => setPalette(true)} title="Einträge und Seiten suchen (Strg+K)" aria-label="Einträge und Seiten suchen" aria-haspopup="dialog">
+          🔎
+        </button>
         {spieler && (
           <span className="st-wer">
             <span title="Angemeldet als">👤 {zugang.name}</span>
@@ -314,6 +366,7 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
         <nav className="wiki-nav">
           {suche && <div className="wk-gruppe">{treffer.length} Treffer</div>}
           <WikiListe cards={treffer} href={href} aktivId={karte?.id} />
+          <RechtLinks ziel={meldeZiel} />
         </nav>
         <main className={'wiki-inhalt' + (aufTisch || aufQuests ? ' st-tisch-inhalt' : aufBogen ? ' st-bogen-inhalt' : '')}>
           {fehler && <p className="wk-leer">{fehler}</p>}
@@ -352,9 +405,10 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
                           spielerId={spieler ? zugang.id : undefined}
                           onZug={
                             spieler && gezeigt!.id === tisch.id
-                              ? (z) => void api.figurZiehen(welt, { dok: tisch.id, ...z }).catch(fehlerMelden('Zug nicht übernommen'))
+                              ? (z) => void api.figurZiehen(welt, { dok: tisch.id, ...z }).catch(fehlerMelden('Zug nicht übernommen')).finally(tischErneuern)
                               : undefined
                           }
+                          onNeuLaden={spieler && gezeigt!.id === tisch.id ? tischErneuern : undefined}
                           welt={welt}
                           dokument={gezeigt!}
                           cards={cards}
@@ -506,6 +560,16 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
         <MobilBlatt titel="Mehr" onZu={() => setBlatt(null)}>
           <div className="mobil-mehr-gitter">
             {mehrLink(spielHref(welt), '🏠 Start', !id)}
+            <button
+              type="button"
+              className="mobil-mehr-knopf"
+              onClick={() => {
+                setBlatt(null);
+                setPalette(true);
+              }}
+            >
+              🔎 Alles durchsuchen
+            </button>
             {meinCharakter && mehrLink(href(meinCharakter), `${typInfo(meinCharakter.meta.typ).icon} Mein Charakter`, karte?.id === meinCharakter.id)}
             <button type="button" className="mobil-mehr-knopf" onClick={() => setBlatt('musik')}>
               🎵 Musik
@@ -537,7 +601,13 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
               </button>
             </p>
           )}
+          <RechtLinks ziel={meldeZiel} />
         </MobilBlatt>
+      )}
+      {palette && (
+        <Suspense fallback={null}>
+          <Befehlspalette spieler cards={cards} befehle={befehle()} onKarte={(kid) => gehe(kid)()} onSchliessen={() => setPalette(false)} />
+        </Suspense>
       )}
       {mobil && <MobilReiter eintraege={reiter} />}
       <Suspense fallback={null}>
@@ -553,6 +623,7 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
               }
             : {})}
         />
+        {spieler && <KartenKlang welt={welt} klaenge={tisch?.art === 'gefechtskarte' ? (tisch.daten as Partial<GefechtsDaten>)?.spielersicht?.klaenge : undefined} />}
         <Musik key={welt} welt={welt} steuern={false} {...(mobil ? { blatt: blatt === 'musik', onBlatt: (o: boolean) => setBlatt(o ? 'musik' : null) } : {})} />
         <GruppeKnopf
           key={'gk' + welt}

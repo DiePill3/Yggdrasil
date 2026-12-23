@@ -113,6 +113,10 @@ export interface KarteDaten {
   brueckenAus?: boolean;
   /** Schlichter Papiergrund statt Pergamentkörnung und vergilbter Ränder (P21) */
   pergamentAus?: boolean;
+  /** Nahe Pins beim Herauszoomen nicht zu einer Zahl zusammenfassen (P31) */
+  buendelnAus?: boolean;
+  /** Niemand hat einen Maßstab festgelegt: `kmProZelle` ist nur ein Platzhalter (P31) */
+  massstabFehlt?: boolean;
 }
 
 export const VORGABEN: Record<Vorgabe, { label: string; breite: number; hoehe: number; kmProZelle: number }> = {
@@ -211,6 +215,7 @@ export function karteDaten(roh: unknown): KarteDaten {
     breite,
     hoehe,
     kmProZelle: Number(d.kmProZelle) > 0 ? Number(d.kmProZelle) : basis.kmProZelle,
+    ...(Number(d.kmProZelle) > 0 ? {} : { massstabFehlt: true }),
     gelaende: typeof d.gelaende === 'string' ? d.gelaende : kodieren(new Uint8Array(breite * hoehe)),
     gelaendeSichtbar: d.gelaendeSichtbar !== false,
     ebenen: Array.isArray(d.ebenen) && d.ebenen.length ? d.ebenen : basis.ebenen,

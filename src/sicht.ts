@@ -124,6 +124,7 @@ export function schneidet(p: Punkt, q: Punkt, w: Strecke): boolean {
  * Räumliches Raster über den Wänden (P22): Ein Strahl prüft nur die Wände in den Rasterzellen, durch die er läuft
  * (Zellen nach Amanatides/Woo abgelaufen). So bleiben auch ~500 frei gezeichnete Segmente flüssig.
  */
+const RAND = 0.01; // Spielraum für Rundung an Zellgrenzen
 export class WandIndex {
   readonly waende: Strecke[];
   private zelle: number;
@@ -136,17 +137,23 @@ export class WandIndex {
     this.marke = new Uint32Array(waende.length);
     if (waende.length <= 12) return; // wenige Wände: einfach alle prüfen
     waende.forEach((w, i) => {
-      const x0 = Math.floor(Math.min(w.a.x, w.b.x) / zelle);
-      const x1 = Math.floor(Math.max(w.a.x, w.b.x) / zelle);
-      const y0 = Math.floor(Math.min(w.a.y, w.b.y) / zelle);
-      const y1 = Math.floor(Math.max(w.a.y, w.b.y) / zelle);
-      for (let x = x0; x <= x1; x++)
+      // Je Spalte nur die Zellen, durch die die Wand läuft: Die ganze Hülle einer langen Schrägen wären Millionen (P28)
+      const [l, r] = w.a.x <= w.b.x ? [w.a, w.b] : [w.b, w.a];
+      const steigung = r.x > l.x ? (r.y - l.y) / (r.x - l.x) : 0;
+      const x0 = Math.floor(l.x / zelle);
+      const x1 = Math.floor(r.x / zelle);
+      for (let x = x0; x <= x1; x++) {
+        const ya = x === x0 ? l.y : l.y + (x * zelle - l.x) * steigung;
+        const yb = x === x1 ? r.y : l.y + ((x + 1) * zelle - l.x) * steigung;
+        const y0 = Math.floor((Math.min(ya, yb) - RAND) / zelle);
+        const y1 = Math.floor((Math.max(ya, yb) + RAND) / zelle);
         for (let y = y0; y <= y1; y++) {
           const s = WandIndex.schluessel(x, y);
           const l = this.zellen.get(s);
           if (l) l.push(i);
           else this.zellen.set(s, [i]);
         }
+      }
     });
   }
   private static schluessel = (x: number, y: number) => (x + 32768) * 65536 + (y + 32768);

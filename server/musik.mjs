@@ -5,8 +5,11 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { HttpError, worldDir, exists, cleanRel, slugify } from './store.mjs';
+import { schreibeDatei } from './dateien.mjs';
+import { stromSpeichern } from './verbrauch.mjs';
+import { HttpError, worldDir, exists, cleanRel, slugify, zeitStempel } from './store.mjs';
 import { musikMelden } from './ereignisse.mjs';
+import { RUMPF } from './rumpf.mjs';
 
 const ORDNER = '.audio';
 const DATEI = '.musik.json';
@@ -47,27 +50,15 @@ async function audioSpeichern(world, roh, strom) {
   if (!(await exists(worldDir(world)))) throw new HttpError(404, 'Welt nicht gefunden');
   const ext = path.extname(String(roh || '')).slice(1).toLowerCase();
   if (!AUDIO_MIME[ext]) throw new HttpError(400, 'Nur MP3, OGG, WAV oder M4A');
-  const datei = `${Date.now()}-${slugify(String(roh).replace(/\.[^.]+$/, '') || 'ton')}.${ext}`;
-  await fs.mkdir(audioDir(world), { recursive: true });
-  const ziel = path.join(audioDir(world), datei);
-  const fh = await fs.open(ziel, 'wx');
-  let groesse = 0;
+  const datei = `${zeitStempel()}-${slugify(String(roh).replace(/\.[^.]+$/, '') || 'ton')}.${ext}`;
   let kopf = Buffer.alloc(0);
-  try {
-    for await (const c of strom) {
-      groesse += c.length;
-      if (groesse > AUDIO_MAX) throw new HttpError(413, `Datei zu groß (höchstens ${AUDIO_MAX / 1024 / 1024} MB)`);
-      if (kopf.length < 12) kopf = Buffer.concat([kopf, c]).subarray(0, 12);
-      await fh.write(c);
-    }
-    if (!groesse) throw new HttpError(400, 'Leere Datei');
-    if (!kopfPasst(ext, kopf)) throw new HttpError(400, `Die Datei ist keine gültige ${ext.toUpperCase()}-Datei`);
-  } catch (err) {
-    await fh.close();
-    await fs.rm(ziel, { force: true });
-    throw err;
-  }
-  await fh.close();
+  const groesse = await stromSpeichern(world, audioDir(world), datei, strom, {
+    max: AUDIO_MAX,
+    jedesStueck: (c) => kopf.length < 12 && (kopf = Buffer.concat([kopf, c]).subarray(0, 12)),
+    amEnde: () => {
+      if (!kopfPasst(ext, kopf)) throw new HttpError(400, `Die Datei ist keine gültige ${ext.toUpperCase()}-Datei`);
+    },
+  });
   const name = String(roh).replace(/\.[^.]+$/, '').trim().slice(0, 120) || anzeigeName(datei);
   await nacheinander(world, async () => {
     const m = await lesen(world);
@@ -95,7 +86,7 @@ async function audioListe(world) {
 }
 
 /** Pfad, MIME und Größe zum Ausliefern mit Range (sendeMedium in index.mjs) */
-async function audioInfo(world, datei) {
+export async function audioInfo(world, datei) {
   const { name, ext } = dateiName(datei);
   const pfad = path.join(audioDir(world), name);
   try {
@@ -152,7 +143,7 @@ async function lesen(world) {
   }
 }
 
-const schreiben = (world, m) => fs.writeFile(path.join(worldDir(world), DATEI), JSON.stringify(m, null, 2) + '\n', 'utf8');
+const schreiben = (world, m) => schreibeDatei(path.join(worldDir(world), DATEI), JSON.stringify(m, null, 2) + '\n');
 
 /** Änderungen je Welt nacheinander (zwei Tabs der Spielleitung melden z. B. gleichzeitig das Titelende) */
 const ketten = new Map();
@@ -270,8 +261,6 @@ export async function musikRoute(req, res, world, { sub, datei, url }, { send, s
     if ((req.method === 'GET' || req.method === 'HEAD') && datei) return sendeMedium(req, res, await audioInfo(world, datei));
     if (req.method === 'GET') return send(res, 200, await audioListe(world));
     if (req.method === 'POST') {
-      const laenge = Number(req.headers['content-length'] || 0);
-      if (laenge > AUDIO_MAX) throw new HttpError(413, `Datei zu groß (höchstens ${AUDIO_MAX / 1024 / 1024} MB)`);
       return send(res, 201, await audioSpeichern(world, url.searchParams.get('name'), req));
     }
     if (req.method === 'DELETE') {
@@ -293,7 +282,7 @@ export async function musikRoute(req, res, world, { sub, datei, url }, { send, s
     if (req.method === 'GET') return send(res, 200, fuerDm(await lesen(world)));
     if (req.method === 'PUT') {
       // Listen speichern (Reihenfolge, Namen, Titel); die Wiedergabe ändert sich dabei nur über nachziehen
-      const { listen } = await readBody(req);
+      const { listen } = await readBody(req, RUMPF.text);
       const m = await nacheinander(world, async () => {
         const alt = await lesen(world);
         const m = bereinigen({ listen, wiedergabe: alt.wiedergabe, namen: alt.namen });

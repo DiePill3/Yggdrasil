@@ -5,6 +5,9 @@
   "license": "SEE LICENSE IN LICENSE",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
     "dev": "node server/index.mjs --dev",
     "build": "tsc --noEmit && vite build",
@@ -12,6 +15,8 @@
     "import": "node scripts/import-markdown.mjs",
     "import:obsidian": "node scripts/import-obsidian.mjs",
     "passwort": "node server/zugang.mjs",
+    "konten": "node server/konten-befehl.mjs",
+    "sicherung": "node server/sicherung-befehl.mjs",
     "pruefen": "node scripts/pruefen.mjs",
     "pruefen:hex": "node scripts/hex-pruefen.mjs",
     "pruefen:sicht": "node scripts/sicht-pruefen.mjs",
@@ -30,9 +35,18 @@
     "pruefen:gruppe": "node scripts/gruppe-pruefen.mjs",
     "pruefen:quests": "node scripts/quests-pruefen.mjs",
     "pruefen:zugang": "node scripts/zugang-pruefen.mjs",
+    "pruefen:grenzen": "node scripts/grenzen-pruefen.mjs",
+    "pruefen:konten": "node scripts/konten-pruefen.mjs",
+    "pruefen:rechtliches": "node scripts/rechtliches-pruefen.mjs",
+    "pruefen:sicherung": "node scripts/sicherung-pruefen.mjs",
+    "pruefen:docker": "node scripts/docker-pruefen.mjs",
     "pruefen:zeigen": "node scripts/zeigen-pruefen.mjs",
+    "pruefen:kartenfein": "node scripts/kartenfein-pruefen.mjs",
+    "pruefen:serverfilter": "node scripts/serverfilter-pruefen.mjs",
     "pruefen:wuerfe": "node scripts/wuerfe-pruefen.mjs",
-    "pruefen:links": "node scripts/links-pruefen.mjs"
+    "pruefen:links": "node scripts/links-pruefen.mjs",
+    "pruefen:schreiben": "node scripts/schreiben-pruefen.mjs",
+    "pruefen:sicherheit": "node scripts/sicherheit-pruefen.mjs"
   },
   "dependencies": {
     "dompurify": "^3.5.1",

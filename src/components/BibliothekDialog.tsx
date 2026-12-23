@@ -3,8 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { marked } from 'marked';
-import DOMPurify from 'dompurify';
+import { sicheresHtml } from '../sicheresHtml';
 import { api } from '../api';
 import type { BibEinstellung } from '../api';
 import type { Dokument, Spieler } from '../types';
@@ -104,7 +103,6 @@ const ICON: Record<GegKategorie, string> = {
   magisch: '✨',
 };
 
-const html = (md: string) => DOMPurify.sanitize(marked.parse(md, { async: false }) as string);
 
 function GegenstaendeDialog(p: Props & { reiter: ReactNode }) {
   const dialogRef = useDialog(p.onSchliessen);
@@ -311,7 +309,7 @@ function GegenstaendeDialog(p: Props & { reiter: ReactNode }) {
                     ))}
                   </tbody>
                 </table>
-                <div className="bib-text" dangerouslySetInnerHTML={{ __html: html(g.text) }} />
+                <div className="bib-text" dangerouslySetInnerHTML={{ __html: sicheresHtml(g.text) }} />
               </>
             )}
           </div>

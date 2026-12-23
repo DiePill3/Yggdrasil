@@ -1,5 +1,4 @@
-import { marked } from 'marked';
-import DOMPurify from 'dompurify';
+import { sicheresHtml } from './sicheresHtml';
 import type { Card } from './types';
 import { namensIndex } from './sichtbarkeit.mjs';
 
@@ -46,5 +45,5 @@ export function renderMarkdown(text: string, resolve: Resolve) {
     const cls = resolve(name) ? 'wikilink' : 'wikilink fehlt';
     return `<a href="#" class="${cls}" data-link="${esc(name.trim())}">${esc((label ?? name).trim())}</a>`;
   });
-  return DOMPurify.sanitize(marked.parse(pre, { async: false }) as string);
+  return sicheresHtml(pre);
 }

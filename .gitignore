@@ -18,3 +18,17 @@ Panax_Kompendium.md
 vvd_Eingabe.md
 welten/
 .zugang.json
+.internet.json
+.konten.json
+.welt.json
+.sicherung/
+.sicherungsstand.json
+/sicherung/
+/sicherung2/
+yggdrasil-sicherung/
+/daten/
+
+# Einstellungen und Token für Docker
+.env
+.env.*
+!.env.beispiel

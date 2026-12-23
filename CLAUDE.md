@@ -9,18 +9,28 @@ Lokales Worldbuilding-Werkzeug mit offenem Quellcode (Vorbild: vvd.world), Lizen
 - `npm run pruefen` – alle Prüfskripte (`pruefen:*`) mit Gesamtergebnis; einzelne: `npm run pruefen -- sicht links`.
 - `npm run import -- <datei.md> <Welt> [--ersetzen]` – Markdown-Import.
 - `npm run import:obsidian -- <vault-ordner> <Welt> [--ersetzen]` – Obsidian-Import.
+- `npm run sicherung -- liste|jetzt|pruefen|welt|alles` – Sicherung und Zurückholen (`docs/NAS.md`).
 
 ## Aufbau
-- `server/index.mjs` – HTTP-Routen `/api/welten/:w/{cards,ordner,dokumente,bilder,vorlagen}`.
+- `server/index.mjs` – HTTP-Server. **Alle API-Routen stehen in der Tabelle `server/routen.mjs`** (P23): je Methode und Pfad die erlaubten Rollen (`dm|besitzer|spieler`), alles andere wird abgelehnt. Neue Route = Zeile dort + Fall in `scripts/konten-pruefen.mjs`, sonst scheitert `npm run pruefen:konten`.
+- `server/konten.mjs`, `server/besitz.mjs`, `server/kontorouten.mjs` – Benutzerkonten, Besitz an Welten, Umstellung; Oberfläche: `src/ich.ts`, `src/konten.ts`, `components/{KontoDialog,KontenVerwaltung,WeltDialog}.tsx`. Ordnername = feste Kennung der Welt, zum Anzeigen `weltName(welt)`.
 - `server/store.mjs` – Dateispeicher. Karten: `welten/<Welt>/<ordner>/<slug>.md` (YAML-Frontmatter + Markdown).
   Werkzeug-Dokumente: `<slug>.wb.json` `{art, titel, daten}`. Versteckt: `.papierkorb`, `.bilder`, `.vorlagen`.
   `normalizeMeta` stellt alte Karten beim Laden um.
+- `server/dateien.mjs` – `schreibeDatei` für alles, was dauerhaft gespeichert wird (Zwischendatei + Umbenennen); `server/proxy.mjs` – vertrauenswürdige Proxys; Docker/NAS: `docs/NAS.md`, neue Server-Abhängigkeiten auch ins `Dockerfile` (`npm run pruefen:docker`).
+- `server/verbrauch.mjs`, `server/bremse.mjs`, `server/vorgaenge.mjs` – Grenzen je Konto, Anfragebremse, Verwaltungsprotokoll (P27). In Welten nur über `schreibeDatei`/`stromSpeichern` schreiben, sonst zählt es nicht; teure Routen bekommen in `ROUTEN` eine Bremse. Prüffälle `npm run pruefen:grenzen`.
+- `server/sicherung*.mjs`, `server/schreibsperre.mjs` – automatische Sicherung (P26); nimmt alles im Datenordner außer `AUSNAHMEN` in `sicherungslauf.mjs`. Prüffälle `npm run pruefen:sicherung`.
+- `server/{rechtliches,meldungen,merkliste,datenliste}.mjs`, `src/rechtliches.mjs` (+ `.d.mts`), `src/recht.ts` – Impressum, Datenschutz, Regeln, Melden, Sperren, Löschliste (P29). Neu gespeicherte Daten, Cookies oder `localStorage` in `datenliste.mjs` eintragen; gesperrte Welten antworten 423, Ausnahmen nur mit `TROTZ_SPERRE` in `ROUTEN`. Prüffälle `npm run pruefen:rechtliches`.
+- `server/{rumpf,kopfzeilen}.mjs`, `src/sicheresHtml.ts` – Anfragen lesen, Kopfzeilen/Content-Security-Policy, Text zu HTML (P28); nur diese Wege nutzen, Welten mit `weltDa` prüfen. Bericht `docs/SICHERHEIT.md`, Prüffälle `npm run pruefen:sicherheit`.
 - `src/types.ts` – Kartentypen (`TYPEN`), Eigenschaften, `Dokument`/`DOK_ARTEN`.
 - `src/App.tsx` – Zustand, Ansichten (`leer|card|bearbeiten|dok`), Adresse `#/<Welt>/<id>` bzw. `#/<Welt>/~/<dok-id>`.
 - `src/components/` – CardView, CardEditor, Sidebar, Dialoge, Beziehungsbaum (+ BaumEinrichten).
 - `src/baum.ts` – Datenmodell Beziehungsbaum, Vorlagen, Auto-Anordnen, `bezuegeFuerKarte`.
 - `src/vorlagen.ts`, `src/abschnitte.ts`, `src/links.ts` – Kartenvorlagen, `## `-Abschnitte, `[[Wikilinks]]`.
+- `src/suche.ts`, `src/schreiben.ts`, `src/tabelle.ts`, `src/massenaenderung.mjs` + `server/massenaenderung.mjs` – Befehlspalette, „/“- und @-Menü, Tabellenansicht (P30). Karten im Server nur in `kartenNacheinander` (`store.mjs`) lesen-und-schreiben, nie verschachtelt; Prüffälle `npm run pruefen:schreiben`.
 - `src/sicht.ts` – Sicht der Spielfiguren auf der Gefechtskarte (Licht, Dunkelsicht, Wände); Prüffälle `npm run pruefen:sicht`.
+- `src/spielersicht.ts` + `server/kartensicht.mjs` – was Spieler von einer Gefechtskarte bekommen (P24, Positivliste). Neue Kartendaten dort eintragen, sonst erreichen sie Spieler nicht; Prüffälle `npm run pruefen:serverfilter`.
+- `src/{pinbuendel,reisezeit,geraeusche,klangkulisse}.ts` – Pins bündeln, Reisezeit, Geräuschquellen der Gefechtskarte (P31); Spieler bekommen Klänge nur als Kennung (`server/kartensicht.mjs`). Prüffälle `npm run pruefen:kartenfein`.
 - `src/sichtbarkeit.mjs` (+ `.d.mts`) – Sichtbarkeitsregeln (verborgen, GM-Abschnitte, „nur DM“, Schwärzen) für Browser und Server; nur hier ändern.
 - `src/wurfkarte.mjs` (+ `.d.mts`) – 5e-Regeln der Wurfkarten (Angriff, Krit, Rettungswurf, Schaden mit Resistenzen, Rechte) für Browser und Server; Prüffälle `npm run pruefen:wurfkarten`.
 - `src/bloecke.ts` + `components/Bloecke.tsx`, `DokVorschau.tsx`, `BlockEinfuegen.tsx` – Blöcke im Kartentext

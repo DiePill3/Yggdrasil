@@ -5,7 +5,7 @@ Alle Daten bleiben auf deinem Rechner – als lesbare Markdown- und JSON-Dateien
 
 ## Starten
 
-Voraussetzung: [Node.js](https://nodejs.org) (LTS).
+Voraussetzung: [Node.js](https://nodejs.org) (LTS, ab 22.18).
 
 ```powershell
 npm install
@@ -23,6 +23,7 @@ Dann im Browser <http://localhost:5178> öffnen. Der Server lauscht standardmä�
 | `npm run import -- <datei.md> <Welt> [--ersetzen]` | Markdown-Import, siehe unten |
 | `npm run import:obsidian -- <Vault-Ordner> <Welt> [--ersetzen]` | Obsidian-Import, siehe unten |
 | `npm run passwort -- <Passwort>` | Zugangspasswort setzen, siehe [Auf Server/NAS betreiben](#auf-servernas-betreiben) |
+| `npm run konten -- einrichten\|passwort\|liste` | Benutzerkonten einschalten, Passwort-Link erzeugen, Konten anzeigen, siehe [Benutzerkonten](#benutzerkonten) |
 
 Umgebungsvariablen:
 
@@ -30,6 +31,8 @@ Umgebungsvariablen:
 - `YGGDRASIL_DATA` – anderer Datenordner als `welten/`.
 - `YGGDRASIL_HOST` – Adresse, auf der der Server lauscht (Standard `127.0.0.1`).
 - `YGGDRASIL_PASSWORT` – Zugangspasswort (statt `.zugang.json`).
+- `YGGDRASIL_PROXY` – Adressen oder Netze vertrauenswürdiger Reverse-Proxys, durch Komma getrennt (Standard: nur dieser Rechner).
+- `YGGDRASIL_PROXY_CLOUDFLARE=1` – zusätzlich `CF-Connecting-IP` von diesen Proxys glauben (nur, wenn jeder Weg über Cloudflare führt).
 
 Die früheren Namen `WELTENBUCH_DATA`, `WELTENBUCH_HOST` und `WELTENBUCH_PASSWORT` (vor der Umbenennung in Yggdrasil) gelten weiter, wenn die neue Variable nicht gesetzt ist.
 
@@ -43,6 +46,10 @@ $env:PORT = '5190'; $env:YGGDRASIL_DATA = 'C:\Temp\yggdrasil-test'; npm run dev
 
 Für eine kleine Runde kann Yggdrasil auf einem eigenen Server oder NAS laufen. Dafür den Build nutzen
 (`npm run build`, dann `npm start`), nicht den Entwicklungsmodus.
+
+**Mit Docker** (NAS von Synology, QNAP oder jeder Server, amd64 und arm64): `.env.beispiel` nach `.env` kopieren, ausfüllen,
+`docker compose up -d --build`. Reverse-Proxy, fester Cloudflare-Tunnel, Ordnerrechte und Updates: [docs/NAS.md](docs/NAS.md).
+**Vor dem Einladen von Fremden** die Checkliste in [docs/SICHERHEIT.md](docs/SICHERHEIT.md) abarbeiten. Ohne Docker:
 
 1. **Passwort setzen.** Entweder einmalig als scrypt-Hash in `<Datenordner>/.zugang.json` speichern:
 
@@ -79,8 +86,9 @@ yggdrasil.example.org {
 }
 ```
 
-Hinter einem Proxy sieht der Server alle Anfragen von der Adresse des Proxys; die Sperre nach Fehlversuchen gilt dann
-für alle gemeinsam. Für Uploads (Video/Ton bis 200 MB) muss der Proxy entsprechend große Anfragen zulassen.
+Läuft der Proxy auf demselben Rechner, liest der Server die Adresse des Besuchers aus `X-Forwarded-For`, und die Sperre nach
+Fehlversuchen gilt je Besucher. Läuft er woanders (anderes Gerät, Docker-Netz), gehört seine Adresse in `YGGDRASIL_PROXY`,
+sonst zählen diese Köpfe nicht. Für Uploads (Video/Ton bis 200 MB) muss der Proxy entsprechend große Anfragen zulassen.
 
 **Übers Internet spielen (ohne Router-Freigabe).** Der Assistent „🌐 Internet“ in der Kopfzeile richtet einen von zwei Wegen ein:
 einen **Cloudflare-Tunnel** (Spieler brauchen nur den Link, Yggdrasil ist dann öffentlich erreichbar) oder **Tailscale**
@@ -88,6 +96,30 @@ einen **Cloudflare-Tunnel** (Spieler brauchen nur den Link, Yggdrasil ist dann �
 (lädt selbst nichts herunter), setzt das Pflicht-Passwort, startet/stoppt den Tunnel, testet die Erreichbarkeit und
 stellt die Adresse ein, mit der die Einladungslinks beginnen. Dazu: Links mit Ablauf und Sperre, eigener TURN-Server für
 „Ton teilen“, Hinweise zur Bandbreite. Ausführliche Anleitung: [docs/INTERNET.md](docs/INTERNET.md).
+
+### Sicherung
+
+Yggdrasil sichert jede Nacht alle Welten samt Bildern, Ton und Zugangsdaten, ohne weitere Einstellung nach `<Datenordner>/.sicherung/`. Das hilft
+gegen Versehen, nicht gegen einen Plattenschaden: Mit `YGGDRASIL_SICHERUNG` und `YGGDRASIL_SICHERUNG2` legst du Ordner auf anderen Laufwerken fest
+(`YGGDRASIL_SICHERUNG=aus` schaltet ab). Uhrzeit, Aufbewahrung und Zurückholen je Welt: „💾 Sicherung“ in der Kopfzeile, mit Benutzerkonten unter
+👤 → „Verwaltung“. In der Konsole: `npm run sicherung -- liste`. Ernstfall-Anleitung: [docs/NAS.md](docs/NAS.md#sicherung).
+
+### Benutzerkonten
+
+Leiten mehrere Personen auf demselben Server, bekommt jede ein eigenes Konto und sieht nur ihre Welten. Am eigenen Rechner
+allein sind Konten nicht nötig; ohne sie bleibt alles wie bisher.
+
+- **Einschalten:** „🌐 Internet“ → Schritt „Schutz“ → Benutzerkonten, oder `npm run konten -- einrichten <Anmeldename>`. Das geht nur mit
+  dem bisherigen Passwort oder direkt am Rechner. Das erste Konto ist Admin und übernimmt alle vorhandenen Welten. Vorher legt
+  Yggdrasil eine Kopie der Verwaltungsdateien nach `<Datenordner>/.sicherung/`. Einladungslinks und angemeldete Spieler bleiben gültig,
+  das gemeinsame Passwort gilt danach nicht mehr. Zurück geht es nur von Hand mit dieser Kopie.
+- **Weitere Konten:** 👤 → „Verwaltung“ (nur Admins). Registrierung aus, nur mit Einladung (Standard) oder offen mit Freigabe.
+  Dort lassen sich Konten auch sperren und Links zum Zurücksetzen des Passworts erzeugen (einmalig, 24 Stunden, kein Mailversand).
+- **Welten:** Jede Welt gehört einem Konto. ⚙️ neben der Weltauswahl benennt um, lädt Mitspielleitungen ein (sie dürfen alles in der
+  Welt außer umbenennen, übergeben und einladen) und übergibt die Welt. Admins sehen Name, Größe und Besitzer fremder Welten, öffnen sie aber nicht.
+- **Eigenes Konto:** 👤 → Anzeigename, Passwort, andere Geräte abmelden, eigene Welten als ZIP herunterladen, Konto löschen.
+- **Admin-Passwort vergessen:** `npm run konten -- passwort <Anmeldename>` gibt einen einmaligen Link aus.
+- **Import:** Mit Konten brauchen die Importbefehle `--konto=<Anmeldename>` für eine neue Welt.
 
 **Spieler einladen.** „🎲 Spieler“ in der Kopfzeile legt Spieler an. Jeder bekommt einen eigenen Einladungslink
 (`#/spiel/<Welt>?s=<Schlüssel>`); wer ihn öffnet, ist als dieser Spieler angemeldet (Cookie wie oben, 30 Tage) und
@@ -115,14 +147,15 @@ Fackel 20/40 ft, Laterne 30/60 ft, Zauber „Licht“ 20/40 ft, an/aus) und unte
 sehen Spieler am Spieltisch nur, was ihre Figur sieht; Wände und geschlossene Türen versperren die Sicht (Doppelklick auf eine
 Tür öffnet/schließt sie), Unbekanntes ist schwarz, schon Erkundetes grau – dort erscheinen keine Figuren und Gegner. Spieler
 ziehen ihre eigene Figur selbst. „Ansicht wie“ zeigt der Spielleitung die Karte mit den Augen einer Figur.
-**Hinweis:** Verdeckt wird vorerst nur im Browser. Wer die Entwicklerwerkzeuge des Browsers öffnet, sieht die ganze Karte
-mit allen Figuren und Gegnern.
+Verdeckt wird auf dem Server: Spieler bekommen nur, was ihre Figuren sehen oder schon erkundet haben – auch in den
+Entwicklerwerkzeugen des Browsers steht nicht mehr. Ausnahme: Hintergrundbilder von Bildkarten und im Kartenmaler sind ganze Dateien.
+Was darauf verborgen bleiben soll, gehört nicht ins Bild.
 
 **Würfeln.** Der 🎲-Knopf unten rechts (am Spieltisch und auf der Arbeitsfläche) öffnet die Würfelleiste: Knöpfe für
 w4 bis w100, ein Feld für Ausdrücke wie `1w20+5`, `2W6+3`, `d8` oder `1w20+2 vorteil` und eine Wahl Nachteil/Normal/Vorteil
 für W20-Würfe. Im 5e-Charakterbogen würfelt ein Klick auf Attributsmodifikator, Rettungswurf, Fertigkeit, Initiative,
 Angriffsbonus oder Schaden mit dem passenden Modifikator (Umschalt = Vorteil, Strg = Nachteil). Alle Würfe landen in
-einem gemeinsamen Protokoll, das alle am Tisch sehen; die Spielleitung kann verdeckt würfeln und das Protokoll leeren.
+einem gemeinsamen Protokoll, das alle am Tisch sehen; die Würfel fallen auf dem Server, Ergebnisse lassen sich im Browser nicht fälschen; die Spielleitung kann verdeckt würfeln und das Protokoll leeren.
 Das Protokoll liegt je Welt in `.wuerfe.json` und übersteht einen Neustart des Servers.
 
 **Musik.** Der 🎵-Knopf neben dem 🎲 öffnet die Musik. Die Spielleitung lädt eigene Tondateien hoch (MP3, OGG, WAV, M4A,
@@ -195,6 +228,9 @@ Die Kürzel wirken nicht, während in ein Eingabefeld getippt wird.
 | `N` | Neue Karte (nicht in einem Werkzeug) |
 | `E` | Angezeigte Karte bearbeiten |
 | `Strg+S` | Karte im Bearbeiten-Modus speichern |
+| `Strg+K` (Mac: `Cmd+K`) | Befehlspalette: Karten, Werkzeuge und Befehle, Suche in allen Texten |
+| `/` im Kartentext | Block einfügen (am Zeilenanfang oder nach einem Leerzeichen) |
+| `@` im Kartentext | Karte erwähnen, fügt einen `[[Link]]` ein |
 | `Esc` | Bearbeiten abbrechen bzw. Auswahl in der Seitenleiste aufheben |
 | `F2` | Gewähltes Element in der Seitenleiste umbenennen |
 | `Entf` | Gewählte Elemente in der Seitenleiste löschen |
@@ -273,7 +309,8 @@ Wird ein eingebettetes Dokument umbenannt oder verschoben (auch mit seinem Ordne
 
 Der Wiki-Export landet in `<Datenordner>/.export/<Welt>/`.
 
-Im Datenordner selbst liegt gegebenenfalls `.zugang.json` mit dem Zugangspasswort (als scrypt-Hash).
+Im Datenordner selbst liegt gegebenenfalls `.zugang.json` mit dem Zugangspasswort (als scrypt-Hash). Mit Benutzerkonten kommen
+`.konten.json` (Konten, Passwörter als scrypt-Hash) und je Welt `.welt.json` (Name, Besitzer, Mitspielleitungen) dazu.
 
 `welten/` ist per `.gitignore` vom Repo ausgeschlossen, damit private Kampagnen nicht versehentlich veröffentlicht werden.
 

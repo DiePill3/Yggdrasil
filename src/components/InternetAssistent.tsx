@@ -6,6 +6,7 @@ import { internetApi } from '../api';
 import type { InternetStand, InternetTest } from '../api';
 import '../styles/internet.css';
 import { useDialog } from './Dialog';
+import KontenEinrichten from './KontenEinrichten';
 
 const SEITE_CLOUDFLARED = 'https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/';
 const SEITE_TAILSCALE = 'https://tailscale.com/download';
@@ -184,7 +185,7 @@ export default function InternetAssistent({ welt, onSchliessen }: { welt?: strin
           <span>
             Weg: <b>{weg === 'cloudflare' ? 'Cloudflare-Tunnel' : weg === 'tailscale' ? 'Tailscale' : 'noch nicht gewählt'}</b>
           </span>
-          <span className={schutz.passwort ? 'in-ok' : 'in-fehlt'}>{schutz.passwort ? '🔒 Passwort gesetzt' : '🔓 kein Passwort'}</span>
+          <span className={schutz.passwort ? 'in-ok' : 'in-fehlt'}>{schutz.konten ? '🔒 Benutzerkonten' : schutz.passwort ? '🔒 Passwort gesetzt' : '🔓 kein Passwort'}</span>
           {tunnel.laeuft && <span className="in-live">● Tunnel läuft – Yggdrasil ist öffentlich erreichbar</span>}
         </div>
 
@@ -248,7 +249,9 @@ export default function InternetAssistent({ welt, onSchliessen }: { welt?: strin
               Sobald Yggdrasil von außen erreichbar ist, braucht die Spielleitung ein Passwort – ohne Passwort wäre jeder Besucher
               Spielleitung. Den Tunnel startet der Assistent erst, wenn eines gesetzt ist.
             </p>
-            {schutz.passwort ? (
+            {schutz.konten ? (
+              <p className="in-ok">✓ Benutzerkonten sind eingeschaltet. Jede Spielleitung hat ihr eigenes Passwort; verwalten kannst du sie unter 👤 → Verwaltung.</p>
+            ) : schutz.passwort ? (
               <p className="in-ok">✓ Passwort gesetzt {schutz.quelle && <span className="leise">({schutz.quelle})</span>}</p>
             ) : (
               <p className="in-fehlt">Noch kein Passwort gesetzt.</p>
@@ -270,10 +273,11 @@ export default function InternetAssistent({ welt, onSchliessen }: { welt?: strin
                   {schutz.passwort ? 'Passwort ändern' : 'Passwort setzen'}
                 </button>
               </form>
-            ) : (
+            ) : schutz.konten ? null : (
               <p className="leise">Das Passwort kommt aus einer Umgebungsvariable; ändern lässt es sich nur dort.</p>
             )}
             {pwOk && <p className="in-ok">{pwOk}</p>}
+            {!schutz.konten && <KontenEinrichten mitPasswort={schutz.passwort} />}
             <h3>Was Yggdrasil sonst schützt</h3>
             <ul className="in-liste">
               <li>Einladungslinks mit Ablauf und Sperre (im Dialog 🎲 Spieler); gesperrte Links melden sofort ab.</li>

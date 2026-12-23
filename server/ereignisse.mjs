@@ -3,8 +3,11 @@
 // vorhandenen, für Spieler gefilterten APIs (Gegenstück: src/live.ts). Was Spieler nicht sehen dürfen,
 // erreicht sie auch hier nicht: verdeckte Würfe gehen nur an die Spielleitung, Karten und Dokumente nur,
 // wenn sie für Spieler sichtbar sind oder es bis eben waren (Regel `verborgen` aus src/sichtbarkeit.mjs).
+// Wurfkarten und Messungen richten sich zusätzlich danach, was der einzelne Spieler auf der Gefechtskarte sieht (P24).
 import { HttpError, exists, worldDir, loadWorld, tischLesen } from './store.mjs';
 import { fuerSpielerVerborgen } from '../src/sichtbarkeit.mjs';
+import { feldBekannt } from '../src/spielersicht.ts';
+import { gefilterteWelt, weltVeraltet } from './kartensicht.mjs';
 
 const PING_MS = 25000;
 
@@ -39,7 +42,11 @@ async function sichtbarLaden(world, w) {
   w.tisch = t.gezeigt && w.sichtbar.has('d:' + t.gezeigt) ? t.gezeigt : null;
 }
 
+/** So viel darf sich für einen Browser aufstauen, der nicht mehr liest; danach ist er getrennt und verbindet sich neu */
+const RUECKSTAU_MAX = 2 * 1024 * 1024;
+
 function schreiben(k, daten) {
+  if (k.res.writableLength > RUECKSTAU_MAX) return void k.res.destroy();
   try {
     k.res.write(`data: ${JSON.stringify(daten)}\n\n`);
   } catch {
@@ -47,13 +54,17 @@ function schreiben(k, daten) {
   }
 }
 
-/** Verteilt ein Ereignis: `dm` an die Spielleitung, `spieler` an Spieler (undefined = Spieler erfahren nichts). */
+/**
+ * Verteilt ein Ereignis: `dm` an die Spielleitung, `spieler` an Spieler (undefined = Spieler erfahren nichts);
+ * als Funktion (spielerId) → Daten bekommt jeder Spieler seine eigene Fassung.
+ */
 function senden(world, art, { dm, spieler }, quelle) {
+  weltVeraltet(world);
   for (const fn of beobachter) fn(world);
   const w = welten.get(world);
   if (!w) return;
   for (const k of w.kunden) {
-    const daten = k.rolle === 'dm' ? dm : spieler;
+    const daten = k.rolle === 'dm' ? dm : typeof spieler === 'function' ? spieler(k.spielerId) : spieler;
     if (daten !== undefined) schreiben(k, { art, ...daten, ...(quelle ? { quelle } : {}) });
   }
 }
@@ -72,15 +83,19 @@ async function tischPruefen(world, quelle, dmMelden) {
 
 // ---------- Meldungen aus den Routen ----------
 
-/** Wurf eingetragen (wurf) oder Protokoll geleert (null). Verdeckte Würfe nur an die Spielleitung. */
-export function wurfMelden(req, world, wurf) {
-  const daten = wurf ? { wurf } : { geleert: true };
-  senden(world, 'wurf', { dm: daten, spieler: wurf?.verdeckt ? undefined : daten }, quelleVon(req));
+/**
+ * Wurf eingetragen (wurf) oder Protokoll geleert (null). Verdeckte Würfe nur an die Spielleitung;
+ * `fuerSpieler` (wurf, spielerId) macht daraus die Fassung für einen Spieler.
+ */
+export function wurfMelden(req, world, wurf, fuerSpieler) {
+  if (!wurf) return senden(world, 'wurf', { dm: { geleert: true }, spieler: { geleert: true } }, quelleVon(req));
+  senden(world, 'wurf', { dm: { wurf }, spieler: wurf.verdeckt ? undefined : (id) => ({ wurf: fuerSpieler(wurf, id) }) }, quelleVon(req));
 }
 
-/** Spieler hat auf der gezeigten (also sichtbaren) Gefechtskarte gezogen oder Felder erkundet. */
+/** Etwas auf einer Gefechtskarte hat sich geändert (Zug, Kampf, Tür …). Spieler hören nur von Karten, die sie sehen dürfen. */
 export function figurMelden(req, world, dok) {
-  senden(world, 'figur', { dm: { dok }, spieler: { dok } }, quelleVon(req));
+  const darf = welten.get(world)?.sichtbar?.has('d:' + dok);
+  senden(world, 'figur', { dm: { dok }, spieler: darf ? { dok } : undefined }, quelleVon(req));
 }
 
 /** Musik (P9): Wiedergabe oder Listen geändert – alle holen den Stand neu (Spieler gefiltert über …/musik). */
@@ -91,7 +106,8 @@ export function musikMelden(req, world) {
 /**
  * Lineal (P4): laufende Messung live an alle anderen Tabs – { dok, punkte: [[q, r], …] | null (= beendet), figur? }.
  * Nicht gespeichert und ohne Beobachter (kommt viele Male je Sekunde). Spieler bekommen nur Messungen auf der
- * gezeigten Karte und dürfen nur dort messen; `wer` = Anzeigename aus der Anmeldung.
+ * gezeigten Karte und dürfen nur dort messen; `wer` = Anzeigename aus der Anmeldung. Führt eine Messung über Felder,
+ * die ein Spieler nicht kennt, oder gehört sie zu einer Figur, die er nicht sieht, endet sie für ihn (P24).
  */
 export function messungMelden(req, world, eingabe, { wer, spieler }) {
   const dok = typeof eingabe?.dok === 'string' && eingabe.dok.length <= 300 ? eingabe.dok : '';
@@ -106,7 +122,28 @@ export function messungMelden(req, world, eingabe, { wer, spieler }) {
   const figur = typeof eingabe.figur === 'string' && /^[\w-]{1,40}$/.test(eingabe.figur) ? eingabe.figur : undefined;
   const quelle = quelleVon(req);
   const daten = { art: 'messung', dok, wer, punkte: roh, ...(figur ? { figur } : {}), ...(quelle ? { quelle } : {}) };
-  for (const k of w.kunden) if (k.rolle === 'dm' || dok === w.tisch) schreiben(k, daten);
+  for (const k of w.kunden) {
+    if (k.rolle === 'dm') schreiben(k, daten);
+    else if (dok === w.tisch) void messungAnSpieler(world, k, daten);
+  }
+}
+
+async function messungAnSpieler(world, k, daten) {
+  k.messungen ??= new Set();
+  let zeigen = false;
+  try {
+    const karte = daten.punkte && (await gefilterteWelt(world, k.spielerId)).welt.dokumente.find((d) => d.id === daten.dok)?.daten;
+    zeigen =
+      !!karte?.spielersicht &&
+      (!daten.figur || karte.figuren.some((f) => f.id === daten.figur)) &&
+      daten.punkte.every(([q, r]) => feldBekannt(karte, `${q},${r}`));
+  } catch {
+    /* im Zweifel nichts zeigen */
+  }
+  if (zeigen) k.messungen.add(daten.wer);
+  else if (!k.messungen.delete(daten.wer)) return; // davon weiß dieser Spieler nichts
+  const { figur: _f, ...ohneFigur } = daten;
+  schreiben(k, zeigen ? daten : { ...ohneFigur, punkte: null });
 }
 
 // ---------- Zeigen und Herholen (P5, server/zeigen.mjs) ----------
@@ -141,18 +178,22 @@ export function zeigenSenden(req, world, daten, { nurSpieler = false } = {}) {
 
 // ---------- Gezielt (Ton teilen, P14) ----------
 
-/** Live-Verbindung eines Tabs (Kennung aus ?tab= beim Verbinden) oder undefined */
-export function tabKunde(world, tab) {
+/** Gleiche Person hinter zwei Verbindungen oder Anmeldungen? Die Kennung eines Tabs kennt jeder in der Welt, sie beweist nichts (P28). */
+const personVon = (x) => `${x.rolle}:${x.spielerId ?? x.spieler?.id ?? ''}:${x.kontoId ?? x.konto?.id ?? ''}`;
+export const gleichePerson = (a, b) => personVon(a) === personVon(b);
+
+/** Live-Verbindung eines Tabs (Kennung aus ?tab= beim Verbinden), für die `passt` gilt, oder undefined */
+export function tabKunde(world, tab, passt = () => true) {
   const w = welten.get(world);
   if (!w || !tab) return undefined;
-  for (const k of w.kunden) if (k.tab === tab) return k;
+  for (const k of w.kunden) if (k.tab === tab && passt(k)) return k;
   return undefined;
 }
 
-/** Nachricht nur an einen Tab (Signalisierung), ohne Beobachter */
-export function anTab(world, tab, daten) {
+/** Nachricht nur an einen Tab dieser Person (Signalisierung), ohne Beobachter */
+export function anTab(world, tab, daten, passt) {
   const w = welten.get(world);
-  if (w && tab) for (const k of w.kunden) if (k.tab === tab) schreiben(k, daten);
+  if (w && tab) for (const k of w.kunden) if (k.tab === tab && passt(k)) schreiben(k, daten);
 }
 
 /** Gleiche schlanke Nachricht an alle Tabs der Welt, ohne Beobachter (ändert keine Inhalte) */
@@ -201,18 +242,17 @@ export async function weltMelden(req, world) {
 
 /**
  * GET /api/welten/:w/ereignisse – `wer` aus der Anmeldung (Cookie bzw. Einladungslink), ohne gültigen Zugang
- * kommt die Anfrage gar nicht hier an (index.mjs). `pruefen` liefert die Sitzung neu: Spieler, deren Link
- * erneuert oder gelöscht wurde, fliegen beim nächsten Keep-Alive raus.
+ * kommt die Anfrage gar nicht hier an (routen.mjs). `pruefen` prüft Anmeldung und Recht an der Welt neu: Wer beides nicht mehr
+ * hat, fliegt beim nächsten Keep-Alive raus oder sofort über `verbindungenPruefen`.
  */
 export async function ereignisseRoute(req, res, world, wer, pruefen) {
-  if (req.method !== 'GET') throw new HttpError(405, 'Methode nicht erlaubt');
-  if (wer.rolle === 'spieler' && world !== wer.welt) throw new HttpError(403, 'Diese Welt ist für dich nicht freigegeben');
   if (!(await exists(worldDir(world)))) throw new HttpError(404, 'Welt nicht gefunden');
   let w = welten.get(world);
   if (!w) welten.set(world, (w = { kunden: new Set(), sichtbar: null, tisch: null }));
   // Kennung des Tabs (src/live.ts hängt ?tab= an), damit gezielte Nachrichten (P14) genau diesen Tab erreichen
   const tab = new URL(req.url, 'http://x').searchParams.get('tab') ?? '';
-  const kunde = { res, rolle: wer.rolle, spielerId: wer.spieler?.id, pruefen, tab: /^[\w-]{1,40}$/.test(tab) ? tab : '' };
+  const kunde = { res, rolle: wer.rolle, spielerId: wer.spieler?.id, kontoId: wer.konto?.id, pruefen, tab: /^[\w-]{1,40}$/.test(tab) ? tab : '' };
+  if (kunde.tab && tabKunde(world, kunde.tab, (k) => !gleichePerson(k, kunde))) kunde.tab = ''; // gehört schon jemand anderem
   if (kunde.rolle === 'spieler' && !mitSpielern(w)) await sichtbarLaden(world, w);
   req.socket.setTimeout(0);
   req.socket.setNoDelay(true);
@@ -225,6 +265,7 @@ export async function ereignisseRoute(req, res, world, wer, pruefen) {
   res.write('retry: 2000\n\n');
   w.kunden.add(kunde);
   schreiben(kunde, { art: 'hallo', rolle: wer.rolle });
+  void kundePruefen(w, kunde); // Sperre oder Passwortwechsel genau während des Verbindens
   res.on('close', () => {
     w.kunden.delete(kunde);
     if (!mitSpielern(w)) w.sichtbar = w.tisch = null;
@@ -233,16 +274,30 @@ export async function ereignisseRoute(req, res, world, wer, pruefen) {
   });
 }
 
+/** Server fährt herunter (P25): alle Live-Verbindungen schließen; der Browser verbindet sich nach `retry` neu. */
+export function alleTrennen() {
+  for (const w of welten.values()) for (const k of w.kunden) k.res.end();
+}
+
+/** Hat diese Verbindung noch das Recht an der Welt? Sonst schließen → false */
+async function kundePruefen(w, k) {
+  const s = await k.pruefen().catch(() => null);
+  if (s && s.rolle === k.rolle && s.spieler?.id === k.spielerId && s.konto?.id === k.kontoId) return true;
+  w.kunden.delete(k);
+  k.res.end();
+  return false;
+}
+
+/** Nach Passwortwechsel, Sperre, Rechteänderung (P23): alle Live-Verbindungen sofort neu prüfen */
+export async function verbindungenPruefen() {
+  await Promise.all([...welten.values()].flatMap((w) => [...w.kunden].map((k) => kundePruefen(w, k))));
+}
+
 // Keep-Alive-Kommentar und Zugang erneut prüfen
 setInterval(async () => {
   for (const w of welten.values())
     for (const k of w.kunden) {
-      const s = await k.pruefen().catch(() => null);
-      if (!s || s.rolle !== k.rolle || (k.rolle === 'spieler' && s.spieler?.id !== k.spielerId)) {
-        w.kunden.delete(k);
-        k.res.end();
-        continue;
-      }
+      if (!(await kundePruefen(w, k))) continue;
       try {
         k.res.write(': ping\n\n');
       } catch {

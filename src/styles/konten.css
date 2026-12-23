@@ -1,0 +1,54 @@
+/* Benutzerkonten (P23): Kontoseite, Verwaltung, Welt verwalten, Konten einschalten */
+.ko-dialog { width: min(720px, 96vw); }
+.ko-dialog h3 { margin: var(--abstand-5) 0 var(--abstand-2); font-size: 1em; }
+.ko-reiter { display: flex; gap: var(--abstand-2); margin-bottom: var(--abstand-3); }
+.ko-form { display: flex; flex-direction: column; gap: var(--abstand-3); align-items: flex-start; max-width: 460px; }
+.ko-form label { display: flex; flex-direction: column; gap: var(--abstand-1); width: 100%; font-weight: 600; }
+.ko-form label input, .ko-form label small, .ko-zeile label input { font-weight: 400; }
+.ko-form p, .ko-form h3 { margin: 0; }
+.ko-zeile { display: flex; flex-wrap: wrap; gap: var(--abstand-2); align-items: flex-end; margin: var(--abstand-2) 0; }
+.ko-zeile label { flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: var(--abstand-1); font-weight: 600; }
+.ko-zeile > input { flex: 1 1 260px; min-width: 0; font-family: ui-monospace, Consolas, monospace; font-size: var(--schrift-m); }
+.ko-liste { list-style: none; margin: var(--abstand-2) 0; padding: 0; }
+.ko-liste li { display: flex; flex-wrap: wrap; gap: var(--abstand-2); align-items: center; padding: var(--abstand-2) 0; border-top: 1px solid var(--rand); }
+.ko-wer { flex: 1 1 220px; min-width: 0; overflow-wrap: anywhere; }
+.ko-wer small { display: block; }
+.ko-marke { display: inline-block; margin-left: var(--abstand-2); padding: 0 var(--abstand-2); border: 1px solid var(--rand); border-radius: var(--radius-rund); font-size: var(--schrift-s); }
+.ko-marke.warnt { border-color: var(--warnung); color: var(--warnung); }
+.ko-fehler { color: var(--fehlt); }
+.ko-ok { color: var(--ok); }
+.ko-warnung { padding: var(--abstand-2) var(--abstand-3); border: 1px solid var(--warnung); border-radius: var(--radius-m); }
+.ko-link { margin: var(--abstand-3) 0; padding: var(--abstand-3); border: 1px solid var(--akzent); border-radius: var(--radius-m); background: var(--akzent-hell); }
+.ko-link p { margin: 0; }
+button.ko-gefahr:not(:disabled) { background: var(--fehlt); border-color: var(--fehlt); color: var(--auf-fehlt); }
+.ko-name { display: inline-block; max-width: 12em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+/* Speicher, Grenzen, Protokoll (P27) */
+.ko-speicher { display: flex; flex-direction: column; gap: var(--abstand-1); margin: var(--abstand-2) 0; }
+.ko-speicher p { margin: var(--abstand-1) 0 0; }
+.ko-balken { height: 10px; border: 1px solid var(--rand); border-radius: var(--radius-rund); overflow: hidden; background: var(--bg); }
+.ko-balken i { display: block; height: 100%; background: var(--ok); }
+.ko-balken.knapp i { background: var(--warnung); }
+.ko-balken.voll i { background: var(--fehlt); }
+.ko-bereiche { flex-wrap: wrap; border-bottom: 1px solid var(--rand); padding-bottom: var(--abstand-2); }
+.ko-bereiche .aktiv { border-color: var(--akzent); background: var(--akzent-hell); font-weight: 600; }
+.ko-vorschau { flex: none; width: 48px; height: 48px; object-fit: cover; border-radius: var(--radius-s); display: grid; place-items: center; background: var(--bg); }
+.ko-dialog .ko-haken { flex: 0 1 auto; display: flex; flex-direction: row; gap: var(--abstand-2); align-items: center; min-height: 40px; font-weight: 400; }
+.ko-dialog .ko-haken input { flex: none; min-height: 0; }
+.ko-grenzen { display: flex; flex-direction: column; gap: var(--abstand-2); }
+.ko-grenzen-konto { flex: 1 1 100%; padding: var(--abstand-3); border: 1px solid var(--rand); border-radius: var(--radius-m); }
+.ko-grenze { display: flex; flex-wrap: wrap; gap: var(--abstand-2); align-items: center; }
+.ko-grenze > span { flex: 1 1 180px; }
+.ko-grenze select { flex: 0 1 220px; }
+.ko-grenze input { width: 7em; }
+.ko-protokoll time { flex: 0 0 11em; font-size: var(--schrift-m); }
+.ko-dateien .ko-wer { flex-basis: 120px; }
+.ko-teile li { padding: var(--abstand-1) 0; }
+@media (max-width: 760px) {
+  .ko-protokoll time { flex-basis: 100%; }
+  .ko-dialog { padding-bottom: 84px; } /* Platz für die schwebenden Knöpfe */
+  .ko-dialog button, .ko-dialog .knopf-link { min-height: 40px; }
+  .ko-dialog input, .ko-dialog select { font-size: 16px; min-height: 40px; }
+}
+/* Die Dialoge hängen in der Kopfzeile; deren enge Auswahlfelder gelten hier nicht */
+.kopf .ko-dialog select { max-width: 100%; }
+.ko-dialog button:disabled, .ko-einrichten button:disabled { opacity: 0.55; cursor: default; }

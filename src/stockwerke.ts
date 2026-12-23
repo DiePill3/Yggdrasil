@@ -73,7 +73,7 @@ export const MAX_DAECHER = 300;
 export const MAX_DACHFELDER = 5000;
 export const HOEHE_MAX = 10000;
 /** Listen, deren Einträge zu genau einer Ebene gehören */
-export const STOCK_LISTEN = ['stempel', 'mauern', 'lichter', 'figuren', 'flaechen', 'daecher'] as const;
+export const STOCK_LISTEN = ['stempel', 'mauern', 'lichter', 'geraeusche', 'figuren', 'flaechen', 'daecher'] as const;
 
 const ID = /^[\w-]{1,40}$/;
 const FELD = /^-?\d{1,4},-?\d{1,4}$/;

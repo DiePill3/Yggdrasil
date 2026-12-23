@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Card, Dokument, Typ, Welt } from '../types';
 import { DOK_ARTEN, TYPEN } from '../types';
+import { dokPasst, kartePasst } from '../suche';
 import type { Ziel } from '../arbeitsflaeche';
 import { zielAusSchluessel, zielSchluessel } from '../arbeitsflaeche';
 import '../styles/arbeitsflaeche.css';
@@ -30,24 +31,6 @@ interface Props {
 }
 
 const nachTitel = (a: Card, b: Card) => a.meta.titel.localeCompare(b.meta.titel, 'de');
-
-function trifft(c: Card, q: string) {
-  const heuhaufen = [
-    c.meta.titel,
-    c.meta.untertyp ?? '',
-    ...(c.meta.aliase ?? []),
-    ...(c.meta.tags ?? []),
-    ...(c.meta.eigenschaften ?? []).map((e) => `${e.name} ${Array.isArray(e.wert) ? e.wert.join(' ') : (e.wert ?? '')}`),
-    c.text,
-  ]
-    .join('\n')
-    .toLowerCase();
-  return q
-    .toLowerCase()
-    .split(/\s+/)
-    .filter(Boolean)
-    .every((wort) => heuhaufen.includes(wort));
-}
 
 /** Eingabefeld zum Umbenennen direkt in der Seitenleiste (Enter übernimmt, Esc bricht ab). */
 function NamensFeld({ wert, onFertig }: { wert: string; onFertig: (name: string | null) => void }) {
@@ -140,12 +123,12 @@ export default function Sidebar(p: Props) {
   const anker = useRef<string | null>(null);
 
   const gefiltert = useMemo(
-    () => daten.cards.filter((c) => (!typFilter || c.meta.typ === typFilter) && (!suche || trifft(c, suche))),
+    () => daten.cards.filter((c) => (!typFilter || c.meta.typ === typFilter) && (!suche || kartePasst(c, suche))),
     [daten.cards, suche, typFilter],
   );
 
   const doks = useMemo(
-    () => (typFilter ? [] : daten.dokumente.filter((d) => !suche || d.titel.toLowerCase().includes(suche.toLowerCase()))),
+    () => (typFilter ? [] : daten.dokumente.filter((d) => !suche || dokPasst(d, suche))),
     [daten.dokumente, suche, typFilter],
   );
 

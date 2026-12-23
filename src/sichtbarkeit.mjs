@@ -18,10 +18,10 @@ export function zerlege(md) {
   const out = [];
   let cur = { titel: '', text: '' };
   for (const zeile of String(md || '').split(/\r?\n/)) {
-    const h = zeile.match(/^##\s+(.+?)\s*$/);
-    if (h) {
+    // Ohne „(.+?)\s*$“: Das bräuchte bei vielen Leerzeichen quadratisch lange (P28)
+    if (/^##\s+\S/.test(zeile)) {
       if (cur.titel || cur.text.trim()) out.push(cur);
-      cur = { titel: h[1], text: '' };
+      cur = { titel: zeile.slice(2).trim(), text: '' };
     } else cur.text += zeile + '\n';
   }
   if (cur.titel || cur.text.trim()) out.push(cur);
@@ -140,6 +140,23 @@ export function ohneNurDm(daten) {
   );
 }
 
+/**
+ * Verschachtelte Karten (N6, P31): `ziel` an Pins, Zonen und Regionen nur, wenn `zielDa(id)` – sonst verriete die
+ * Kennung (sie enthält den Titel), dass es dort eine verborgene Karte gibt.
+ */
+export function zieleFuerSpieler(daten, zielDa) {
+  if (!daten || typeof daten !== 'object' || Array.isArray(daten)) return daten;
+  const aus = { ...daten };
+  for (const k of ['pins', 'zonen', 'regionen'])
+    if (Array.isArray(aus[k]))
+      aus[k] = aus[k].map((x) => {
+        if (!x || typeof x !== 'object' || !('ziel' in x) || zielDa(x.ziel)) return x;
+        const { ziel: _z, ...rest } = x;
+        return rest;
+      });
+  return aus;
+}
+
 /** Ersetzt in Werkzeug-Daten jeden Text, der genau eine verborgene Karte benennt, durch „…“. */
 export function schwaerzen(wert, geheim) {
   if (typeof wert === 'string') return wert.length <= 200 && geheim(wert) ? '…' : wert;
@@ -195,19 +212,23 @@ export function kampfFuerSpieler(daten) {
 }
 
 /**
- * Ein Werkzeug-Dokument, wie Mitspieler es sehen: ohne „nur DM“, Namen verborgener Karten geschwärzt,
- * bei Gefechtskarten die Kampfleiste gefiltert. Ob das Dokument selbst verborgen ist (`verborgen`), prüft der Aufrufer.
+ * Ein Werkzeug-Dokument, wie Mitspieler es sehen: ohne „nur DM“, Namen verborgener Karten geschwärzt.
+ * Gefechtskarten filtert `karte(d)` nach Nebel, Dächern und Ebenen (P24, src/spielersicht.ts); ohne `karte` nur
+ * die Kampfleiste und „nur DM“. `zielDa` sagt, welche Dokumente es für Spieler gibt (Pflicht außerhalb der Prüfskripte). Ob das Dokument selbst verborgen ist (`verborgen`), prüft der Aufrufer.
  */
-export const sichtbaresDokument = (d, geheim) => ({
+export const sichtbaresDokument = (d, geheim, karte, zielDa = () => false) => ({
   ...d,
-  daten: schwaerzen(ohneNurDm(d.art === 'gefechtskarte' ? kampfFuerSpieler(d.daten) : d.daten), geheim),
+  daten: schwaerzen(d.art !== 'gefechtskarte' ? zieleFuerSpieler(ohneNurDm(d.daten), zielDa) : karte ? karte(d) : ohneNurDm(kampfFuerSpieler(d.daten)), geheim),
 });
 
-/** Die Welt, wie Mitspieler sie sehen: sichtbare Karten und nicht verborgene Dokumente. */
-export function sichtbareWelt({ cards, dokumente }) {
+/** Die Welt, wie Mitspieler sie sehen: sichtbare Karten und nicht verborgene Dokumente. `karte` filtert Gefechtskarten (Pflicht). */
+export function sichtbareWelt({ cards, dokumente }, karte) {
+  if (typeof karte !== 'function') throw new TypeError('sichtbareWelt braucht den Filter für Gefechtskarten');
   const geheim = geheimPruefer(cards);
+  const offen = dokumente.filter((d) => d.verborgen !== true);
+  const ids = new Set(offen.map((d) => d.id));
   return {
     cards: sichtbareKarten(cards),
-    dokumente: dokumente.filter((d) => d.verborgen !== true).map((d) => sichtbaresDokument(d, geheim)),
+    dokumente: offen.map((d) => sichtbaresDokument(d, geheim, karte, (id) => ids.has(id))),
   };
 }

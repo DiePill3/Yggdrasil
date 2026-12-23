@@ -212,11 +212,12 @@ export interface ZielDing {
 const GEGNER_FELDER: Record<string, number> = { gegner: 0.84, 'gegner-gross': 1.8, 'gegner-riesig': 2.8 };
 
 /** Größe in Feldern: Figuren `groesse`, Gegner-Marker nach Art × Skala (gerundet, mindestens 1) */
+const MAX_DING = 60; // Felder; größer passt auf keine Karte, und jedes Feld des Körpers wird geprüft
 export function dingGroesse(d: { groesse?: unknown; art?: unknown; skala?: unknown }): number {
-  if (typeof d.groesse === 'number') return Math.max(1, Math.round(d.groesse));
+  if (typeof d.groesse === 'number') return Math.min(MAX_DING, Math.max(1, Math.round(d.groesse) || 1));
   const b = GEGNER_FELDER[String(d.art)] ?? 1;
   const k = typeof d.skala === 'number' && d.skala > 0 ? d.skala : 1;
-  return Math.max(1, Math.round(b * k));
+  return Math.min(MAX_DING, Math.max(1, Math.round(b * k)));
 }
 
 /** Körperradius in ft über das Mittelfeld hinaus */

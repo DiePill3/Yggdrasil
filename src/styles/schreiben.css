@@ -1,0 +1,102 @@
+/* Schreiben und Finden (P30): Befehlspalette, Menüs für „/“ und „@“ im Editor, „als Karte anlegen“, Kartentabelle.
+   Am Spieltisch und im Wiki gelten dieselben Farben (--w-* und die Grundwerte sind gleich). */
+.nur-vorlesen { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- Befehlspalette ---------- */
+.palette-grund { z-index: 1200; }
+.dialog.palette { display: flex; flex-direction: column; width: min(680px, 94vw); max-height: min(76vh, 640px); padding: 0; overflow: hidden; color: var(--text); line-height: 1.4; }
+.palette-kopf { display: flex; gap: var(--abstand-2); padding: var(--abstand-3); border-bottom: 1px solid var(--rand); }
+.palette-kopf input { flex: 1; min-width: 0; font: inherit; font-size: 1.05em; padding: 8px 10px; border: 1px solid var(--rand); border-radius: var(--radius-m); background: var(--bg); color: var(--text); }
+.palette-kopf button { flex-shrink: 0; min-width: 40px; border: 1px solid var(--rand); border-radius: var(--radius-m); background: var(--panel); color: var(--text); font: inherit; cursor: pointer; }
+.palette-liste { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--abstand-1) var(--abstand-2) var(--abstand-2); }
+.palette-liste:empty { display: none; }
+.palette-gruppe { padding: 10px var(--abstand-2) 4px; color: var(--leise); font-size: var(--schrift-s); font-weight: 600; }
+.palette-zeile { display: grid; grid-template-columns: 1.6em minmax(0, 1fr) auto auto; align-items: baseline; column-gap: var(--abstand-2); padding: 7px var(--abstand-2); border-radius: var(--radius); cursor: pointer; }
+.palette-zeile.aktiv { background: var(--akzent-hell); box-shadow: inset 3px 0 0 var(--akzent); }
+.palette-titel { overflow-wrap: anywhere; }
+.palette-zeile small { color: var(--leise); text-align: right; }
+.palette-fund { grid-column: 2 / -1; color: var(--leise); font-size: var(--schrift-m); overflow-wrap: anywhere; }
+.palette-fund b { font-weight: 600; }
+.palette-zeile mark { background: none; color: var(--akzent); font-weight: 700; }
+.palette-geheim { color: var(--leise); }
+.palette-leer { margin: 0; padding: var(--abstand-4); color: var(--leise); }
+.palette-fuss { margin: 0; padding: var(--abstand-2) var(--abstand-3); border-top: 1px solid var(--rand); color: var(--leise); font-size: var(--schrift-s); }
+@media (max-width: 760px) {
+  .palette-grund { padding-top: max(8px, env(safe-area-inset-top)); }
+  .dialog.palette { max-height: calc(var(--sicht-hoehe, 100dvh) - 16px); }
+  .palette-kopf input { font-size: 16px; } /* sonst vergrößert iOS die Seite */
+  .palette-zeile { padding-block: 11px; }
+  .palette-fuss { display: none; }
+}
+
+/* ---------- Menü für „/“ und „@“ im Editor ---------- */
+.schreib-menue { position: fixed; z-index: 45; width: max-content; min-width: 220px; max-width: min(420px, calc(100vw - 16px)); overflow-y: auto; overscroll-behavior: contain; padding: var(--abstand-1); background: var(--panel); color: var(--text); border: 1px solid var(--rand); border-radius: var(--radius-m); box-shadow: var(--schatten-3); }
+.schreib-punkt { display: flex; align-items: baseline; gap: var(--abstand-2); padding: 5px var(--abstand-2); border-radius: var(--radius); cursor: pointer; }
+.schreib-punkt.aktiv { background: var(--akzent-hell); box-shadow: inset 3px 0 0 var(--akzent); }
+.schreib-name { overflow-wrap: anywhere; }
+.schreib-punkt small { margin-left: auto; padding-left: var(--abstand-3); color: var(--leise); }
+@media (pointer: coarse) {
+  .schreib-punkt { padding-block: 10px; }
+}
+
+/* ---------- Markierten Text als Karte anlegen ---------- */
+.markiert-leiste { position: sticky; bottom: 68px; z-index: 2; display: flex; margin-top: 4px; }
+.markiert-leiste button { box-shadow: var(--schatten-2); }
+.als-karte label { display: flex; flex-direction: column; gap: 4px; }
+.als-karte-reihe { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--abstand-3); }
+.als-karte .als-karte-haken { flex-direction: row; align-items: center; gap: var(--abstand-2); margin-top: var(--abstand-3); }
+.als-karte-fehler { margin: 4px 0 var(--abstand-2); min-height: 1.4em; color: var(--fehlt); }
+.als-karte-text { max-height: 9em; overflow: auto; margin: var(--abstand-3) 0; padding-left: var(--abstand-3); border-left: 3px solid var(--rand); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* ---------- Kartentabelle ---------- */
+.kt { flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 0; }
+.kt-kopf { display: flex; flex-wrap: wrap; gap: var(--abstand-2); align-items: center; padding: var(--abstand-3) var(--abstand-4); border-bottom: 1px solid var(--rand); }
+.kt-kopf h2 { margin: 0 var(--abstand-2) 0 0; font-family: Georgia, serif; font-size: var(--schrift-titel); }
+.kt-kopf input[type='search'] { flex: 0 1 280px; min-width: 140px; }
+.kt-zahl { margin-left: auto; color: var(--leise); }
+.kt-spalten { position: relative; }
+.kt-spalten summary { padding: 5px 10px; border: 1px solid var(--rand); border-radius: var(--radius); background: var(--panel); cursor: pointer; }
+.kt-spalten > div { position: absolute; z-index: 6; top: calc(100% + 4px); left: 0; display: flex; flex-direction: column; width: max-content; max-width: 280px; max-height: 50vh; overflow-y: auto; padding: var(--abstand-2); background: var(--panel); border: 1px solid var(--rand); border-radius: var(--radius-m); box-shadow: var(--schatten-3); }
+.kt-spalten label { display: flex; gap: var(--abstand-2); align-items: center; padding: 4px; cursor: pointer; }
+.kt-flaeche { flex: 1; min-height: 0; overflow: auto; padding-bottom: 90px; } /* Platz für 💰 🎵 🎲 unten rechts */
+.kt-flaeche table { border-collapse: separate; border-spacing: 0; min-width: 100%; }
+.kt-flaeche :is(th, td) { padding: 5px var(--abstand-2); border-bottom: 1px solid var(--rand); text-align: left; vertical-align: top; font-weight: 400; background: var(--bg); }
+.kt-flaeche thead :is(th, td) { position: sticky; z-index: 3; background: var(--panel); }
+.kt-flaeche thead tr:first-child > * { top: 0; height: 34px; border-bottom: none; }
+.kt-flaeche thead .kt-filter > * { top: 34px; }
+.kt-flaeche thead button { border: none; background: none; padding: 2px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.kt-filter :is(input, select) { width: 100%; min-width: 90px; max-width: 200px; padding: 2px 6px; font-size: var(--schrift-m); }
+.kt-haken { width: 34px; text-align: center !important; }
+.kt-flaeche .kt-haken { position: sticky; left: 0; z-index: 2; }
+.kt-flaeche .kt-titel { position: sticky; left: 34px; z-index: 2; min-width: 150px; max-width: 280px; border-right: 1px solid var(--rand); }
+.kt-flaeche thead :is(.kt-haken, .kt-titel) { z-index: 4; }
+.kt-flaeche tbody .kt-titel button { border: none; background: none; padding: 0; color: var(--akzent); text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.kt-flaeche tbody .kt-titel button:hover { text-decoration: underline; }
+.kt-flaeche tbody tr:hover > *, .kt-flaeche tbody tr.an > * { background: var(--akzent-hell); }
+.kt-wert { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; max-width: 320px; overflow-wrap: anywhere; }
+.kt-leer { padding: var(--abstand-4); color: var(--leise); }
+.kt-leiste { display: flex; flex-wrap: wrap; gap: var(--abstand-2); align-items: center; padding: var(--abstand-2) var(--abstand-4); border-top: 1px solid var(--rand); background: var(--panel); }
+.dialog.kt-dialog { width: min(720px, 94vw); }
+.kt-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--abstand-3); margin: 0; padding: 0; border: none; }
+.kt-form label { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.kt-vorschau-zahl { margin: var(--abstand-3) 0 var(--abstand-2); }
+.kt-warnung { margin: 0 0 var(--abstand-2); padding: var(--abstand-2) var(--abstand-3); border: 1px solid var(--warnung); border-radius: var(--radius); }
+.kt-vorschau { max-height: 34vh; overflow: auto; border: 1px solid var(--rand); border-radius: var(--radius); }
+.kt-vorschau table { width: 100%; border-collapse: collapse; }
+.kt-vorschau :is(th, td) { padding: 4px var(--abstand-2); border-bottom: 1px solid var(--rand); text-align: left; font-weight: 400; overflow-wrap: anywhere; }
+.kt-vorschau thead th { position: sticky; top: 0; background: var(--panel); color: var(--leise); font-size: var(--schrift-s); }
+.kt-lauf { width: 100%; margin-top: var(--abstand-3); accent-color: var(--akzent); }
+.kt-ergebnis { list-style: none; max-height: 44vh; overflow: auto; margin: var(--abstand-3) 0; padding: 0; }
+.kt-ergebnis li { display: flex; flex-wrap: wrap; gap: var(--abstand-2); align-items: baseline; padding: 4px var(--abstand-1); border-bottom: 1px solid var(--rand); }
+.kt-ergebnis li button { margin-left: auto; }
+.kt-ergebnis :is(.konflikt, .fehler) > span { color: var(--fehlt); }
+.kt-ergebnis small { color: var(--leise); }
+@media (max-width: 760px) {
+  .abschnitt-kopf, .abschnitte-editor > .knoepfe { flex-wrap: wrap; }
+  .kt-flaeche .kt-titel { min-width: 120px; max-width: 42vw; }
+  .kt-leiste { padding-bottom: 76px; } /* über 💰 🎵 🎲 */
+}
+@media (pointer: coarse) {
+  .kt-haken input { width: 20px; height: 20px; }
+  .kt-flaeche tbody :is(th, td) { padding-block: 9px; }
+}

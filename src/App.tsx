@@ -1,13 +1,15 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { api } from './api';
+import { ApiFehler, api } from './api';
+import type { WeltInfo } from './api';
 import { buildBacklinks, buildIndex } from './links';
 import type { Card, DokArt, Dokument, Meta, Typ, Welt } from './types';
-import { TYPEN } from './types';
+import { TYPEN, typInfo } from './types';
 import type { Vorlage } from './vorlagen';
 import { EINGEBAUTE_VORLAGEN, alsVorlage } from './vorlagen';
 import Sidebar from './components/Sidebar';
 import CardView from './components/CardView';
 // Karten-Editor (mit Blöcke-Einfügen) erst beim Bearbeiten laden (P20)
+const WeltGesperrt = lazy(() => import('./components/WeltGesperrt'));
 const CardEditor = lazy(() => import('./components/CardEditor'));
 import NeueKarteDialog from './components/NeueKarteDialog';
 import KontextMenue from './components/KontextMenue';
@@ -24,7 +26,12 @@ import type { EigenerTyp } from './eigeneTypen';
 import { typenAnwenden } from './eigeneTypen';
 import { gmListe, istGmAbschnitt } from './wiki';
 import { dokIdsErsetzen } from './bloecke';
-import AbmeldenKnopf from './components/AbmeldenKnopf';
+import KontoKnopf, { WeltKnopf } from './components/KontoKnopf';
+import { useGesperrt } from './recht';
+import { befehleLeitung, usePalette } from './befehle';
+import SicherungKnopf from './components/SicherungKnopf';
+import { kontoLinkAusAdresse } from './konten';
+import { istBetreiber, meinKonto, weltName } from './ich';
 import { useLiveAbfrage } from './live';
 import { neueSitzungsKarte } from './sitzungen';
 import { neueQuestKarte } from './questKarte';
@@ -66,6 +73,9 @@ const Verlauf = lazy(() => import('./components/Verlauf'));
 const Questboard = lazy(() => import('./components/Questboard'));
 // Selten gebrauchte Dialoge erst beim Öffnen laden (P20: kleinerer Start-Chunk)
 const VorlagenDialog = lazy(() => import('./components/VorlagenDialog'));
+// Schreiben und Finden (P30)
+const Befehlspalette = lazy(() => import('./components/Befehlspalette'));
+const Kartentabelle = lazy(() => import('./components/Kartentabelle'));
 const BaumEinrichten = lazy(() => import('./components/BaumEinrichten'));
 
 const Laedt = () => (
@@ -74,13 +84,14 @@ const Laedt = () => (
   </div>
 );
 
-/** Adresse: #/<Welt>/<Karten-ID>, #/<Welt>/~/<Dokument-ID>, #/<Welt>/~graph[/<Karten-ID>] oder #/<Welt>/~sitzungen */
+/** Adresse: #/<Welt>/<Karten-ID>, #/<Welt>/~/<Dokument-ID>, #/<Welt>/~graph[/<Karten-ID>], #/<Welt>/~sitzungen oder #/<Welt>/~tabelle/<Typ> */
 function readHash() {
   const [, welt, ...rest] = decodeURIComponent(location.hash.slice(1)).split('/');
   const dok = rest[0] === '~';
   const graph = rest[0] === '~graph';
   const sitzungen = rest[0] === '~sitzungen';
-  return { welt: welt || '', id: (dok || graph || sitzungen ? rest.slice(1) : rest).join('/'), dok, graph, sitzungen };
+  const tabelle = rest[0] === '~tabelle';
+  return { welt: welt || '', id: (dok || graph || sitzungen || tabelle ? rest.slice(1) : rest).join('/'), dok, graph, sitzungen, tabelle };
 }
 
 const ansichtAusHash = (h: ReturnType<typeof readHash>): Ansicht =>
@@ -90,6 +101,8 @@ const ansichtAusHash = (h: ReturnType<typeof readHash>): Ansicht =>
       ? { art: 'sitzungen' }
       : !h.id
       ? { art: 'leer' }
+      : h.tabelle
+        ? { art: 'tabelle', typ: h.id }
       : h.dok
         ? { art: 'dok', id: h.id, schluessel: h.id }
         : { art: 'card', id: h.id };
@@ -99,7 +112,7 @@ const SCHMAL = '(max-width: 760px)';
 const istSchmal = () => window.matchMedia(SCHMAL).matches;
 
 export default function App() {
-  const [welten, setWelten] = useState<string[]>([]);
+  const [welten, setWelten] = useState<WeltInfo[]>([]);
   const [welt, setWelt] = useState('');
   const [daten, setDaten] = useState<Welt>({ ordner: [], cards: [], dokumente: [] });
   const [eigeneVorlagen, setEigeneVorlagen] = useState<Vorlage[]>([]);
@@ -167,7 +180,7 @@ export default function App() {
         setEigeneVorlagen(v.map((x) => ({ ...x, eigene: true })));
         setFehler('');
       } catch (e) {
-        melde(e);
+        if (!(e instanceof ApiFehler && e.status === 423)) melde(e);
       }
     },
     [melde],
@@ -179,14 +192,16 @@ export default function App() {
       .then((liste) => {
         setWelten(liste);
         const h = readHash();
-        const start = liste.includes(h.welt) ? h.welt : liste[0] || '';
+        const start = liste.some((w) => w.id === h.welt) ? h.welt : liste[0]?.id || '';
         if (start) wechsleWelt(start, (h.id || h.graph || h.sitzungen) && start === h.welt ? ansichtAusHash(h) : undefined);
       })
       .catch(melde);
   }, [wechsleWelt, melde]);
 
   // Live-Abgleich (P1): Änderungen aus anderen Tabs (Karten, Dokumente, Spieler-Bögen, Ordner) neu laden
-  useLiveAbfrage(welt, () => ladeWelt(welt), (e) => e.art === 'karte' || e.art === 'dokument' || e.art === 'welt', { nurLive: true });
+  const gesperrt = useGesperrt(welt); // vom Betreiber gesperrt (P29): Kopfzeile bleibt, alles zur Welt verschwindet
+  const offeneWelt = gesperrt ? '' : welt;
+  useLiveAbfrage(offeneWelt, () => ladeWelt(welt), (e) => e.art === 'karte' || e.art === 'dokument' || e.art === 'welt', { nurLive: true });
 
   useEffect(() => {
     if (welt) speichereArbeit(welt, arbeit);
@@ -213,14 +228,16 @@ export default function App() {
             ? '/~graph' + (ansicht.fokus ? '/' + ansicht.fokus : '')
             : ansicht.art === 'sitzungen'
               ? '/~sitzungen'
-              : ''
+              : ansicht.art === 'tabelle'
+                ? '/~tabelle/' + ansicht.typ
+                : ''
     }`;
     if (decodeURIComponent(location.hash) !== ziel) history.pushState(null, '', ziel);
   }, [welt, ansicht]);
 
   useEffect(() => {
     const onPop = () => {
-      if (location.hash.startsWith('#/wiki/')) return; // Wiki-Ansicht übernimmt (main.tsx)
+      if (location.hash.startsWith('#/wiki/') || kontoLinkAusAdresse()) return; // übernimmt main.tsx
       const h = readHash();
       if (h.welt && h.welt !== welt) wechsleWelt(h.welt, ansichtAusHash(h));
       else setAnsicht(ansichtAusHash(h));
@@ -245,9 +262,9 @@ export default function App() {
   const titelTeil =
     aktiveCard?.meta.titel ??
     aktivesDok?.titel ??
-    (ansicht.art === 'graph' ? 'Welt-Graph' : ansicht.art === 'papierkorb' ? 'Papierkorb' : ansicht.art === 'sitzungen' ? 'Sitzungen' : '');
+    (ansicht.art === 'graph' ? 'Welt-Graph' : ansicht.art === 'papierkorb' ? 'Papierkorb' : ansicht.art === 'sitzungen' ? 'Sitzungen' : ansicht.art === 'tabelle' ? `Tabelle: ${typInfo(ansicht.typ).label}` : '');
   useEffect(() => {
-    document.title = [titelTeil, welt, 'Yggdrasil'].filter(Boolean).join(' – ');
+    document.title = [titelTeil, welt && weltName(welt), 'Yggdrasil'].filter(Boolean).join(' – ');
   }, [titelTeil, welt]);
   const baeume = useMemo(
     () =>
@@ -555,12 +572,18 @@ export default function App() {
     const name = prompt('Name der neuen Welt:')?.trim();
     if (!name) return;
     try {
-      const { name: angelegt } = await api.weltAnlegen(name);
+      const { id } = await api.weltAnlegen(name);
       setWelten(await api.welten());
-      wechsleWelt(angelegt);
+      wechsleWelt(id);
     } catch (e) {
       melde(e);
     }
+  };
+  /** Umbenannt, übergeben oder verlassen (P23): Liste neu holen; ist die offene Welt weg, die nächste öffnen */
+  const weltenNeu = async () => {
+    const liste = await api.welten();
+    setWelten(liste);
+    if (!liste.some((w) => w.id === welt)) wechsleWelt(liste[0]?.id ?? '');
   };
 
   const ordnerAnlegen = async (eltern = '') => {
@@ -891,6 +914,41 @@ export default function App() {
     return () => window.removeEventListener('keydown', taste);
   });
 
+  // ---------- Befehlspalette (P30) ----------
+
+  const [palette, setPalette] = usePalette(!!offeneWelt);
+  /** Je Hälfte: Hat der Editor dort ungespeicherte Änderungen? */
+  const ungespeichert = useRef<Partial<Record<Seite, () => boolean>>>({});
+  const darfWeg = () =>
+    ansicht.art !== 'bearbeiten' ||
+    !ungespeichert.current[arbeit.rechts === null ? 'links' : arbeit.fokus]?.() ||
+    confirm('Die Karte ist noch nicht gespeichert. Trotzdem verlassen und die Änderungen verwerfen?');
+  const befehle = () =>
+    befehleLeitung({
+      daten,
+      welt,
+      welten,
+      karteOffen: !!aktiveCard,
+      verlaufDa: !!(aktiveCard || aktivesDok),
+      geteilt: arbeit.rechts !== null,
+      zeige: (art) => setAnsicht({ art }),
+      tabelle: (typ) => setAnsicht({ art: 'tabelle', typ }),
+      neueKarte: neueCardAnlegen,
+      neueKarteDialog: () => setNeueKarte({ ordner: aktiveCard?.ordner ?? '' }),
+      werkzeug: werkzeugAnlegen,
+      neuerOrdner: () => void ordnerAnlegen(),
+      bearbeiten: () => aktiveCard && setAnsicht({ art: 'bearbeiten', card: aktiveCard }),
+      duplizieren: () => aktiveCard && void duplizieren(aktiveCard),
+      verlauf: () =>
+        aktiveCard
+          ? setVerlauf({ art: 'karte', id: aktiveCard.id, titel: aktiveCard.meta.titel })
+          : aktivesDok && setVerlauf({ art: 'dokument', id: aktivesDok.id, titel: aktivesDok.titel }),
+      seitenleiste: () => setSeiteOffen((o) => !o),
+      teilen: teilenUmschalten,
+      neuerTab: () => neuerTab(),
+      weltWechseln: (id) => wechsleWelt(id),
+    }).map((b) => (['seite', 'wiki', 'spieltisch'].includes(b.id) ? b : { ...b, tu: () => darfWeg() && b.tu() }));
+
   // ---------- Darstellung einer Fläche ----------
 
   const flaeche = (seite: Seite, nr: number) => {
@@ -917,7 +975,7 @@ export default function App() {
     return (
       <main
         key={seite}
-        className={['inhalt', a.art === 'dok' || a.art === 'graph' ? 'voll' : '', fokus ? 'fokus' : ''].join(' ').trim()}
+        className={['inhalt', a.art === 'dok' || a.art === 'graph' || a.art === 'tabelle' ? 'voll' : '', fokus ? 'fokus' : ''].join(' ').trim()}
         onMouseDownCapture={() => setFokus(seite)}
         onFocusCapture={() => setFokus(seite)}
       >
@@ -1132,6 +1190,7 @@ export default function App() {
               setDaten((alt) => ({ ...alt, dokumente: [...alt.dokumente, neu] }));
               return neu;
             }}
+            onDokOeffnen={(id) => setAnsicht({ art: 'dok', id, schluessel: id })}
           />
         )}
         {a.art === 'dok' && dok?.art === 'questboard' && (
@@ -1162,6 +1221,21 @@ export default function App() {
             onFehler={melde}
           />
         )}
+        {a.art === 'tabelle' && (
+          <Kartentabelle
+            key={welt + a.typ}
+            welt={welt}
+            typ={a.typ}
+            cards={daten.cards}
+            onTyp={(typ) => setAnsicht({ art: 'tabelle', typ })}
+            onOeffnen={(id, tab) => oeffneZiel({ art: 'karte', id }, tab ? 'tab' : 'hier')}
+            onVerlauf={(c) => setVerlauf({ art: 'karte', id: c.id, titel: c.meta.titel })}
+            onGeaendert={async (umbenannt) => {
+              if (umbenannt.size) idsErsetzen((id) => umbenannt.get(id) ?? id, 'karte');
+              await ladeWelt(welt);
+            }}
+          />
+        )}
         {a.art === 'graph' && (
           <WeltGraph
             cards={daten.cards}
@@ -1187,6 +1261,12 @@ export default function App() {
             onVorlagenOeffnen={(anwenden) => setVorlagenFuer(() => anwenden)}
             onAlsVorlage={alsVorlageSpeichern}
             onFehler={melde}
+            onKarteAnlegen={async (c) => {
+              const neu = await api.karteAnlegen(welt, c);
+              await ladeWelt(welt);
+              return neu;
+            }}
+            ungespeichert={(f) => (ungespeichert.current[seite] = f)}
           />
         )}
         </Suspense>
@@ -1208,7 +1288,7 @@ export default function App() {
     <KartenKontext.Provider value={daten.cards}>
     <div className="app">
       <header className="kopf">
-        {welt && (
+        {offeneWelt && (
           <button
             className="seite-knopf"
             onClick={() => setSeiteOffen((o) => !o)}
@@ -1221,11 +1301,29 @@ export default function App() {
         <span className="logo">📖<span className="logo-text"> Yggdrasil</span></span>
         <select value={welt} onChange={(e) => wechsleWelt(e.target.value)} aria-label="Welt wählen">
           {welten.length === 0 && <option value="">– keine Welt –</option>}
-          {welten.map((w) => (
-            <option key={w}>{w}</option>
-          ))}
+          {(['eigene', 'geteilt'] as const).map((gruppe) => {
+            const teil = welten.filter((w) => (w.recht === 'mitleitung') === (gruppe === 'geteilt'));
+            const optionen = teil.map((w) => (
+              <option key={w.id} value={w.id}>
+                {w.name}
+                {w.besitzer ? ` (${w.besitzer})` : ''}
+                {w.gesperrt ? ' – gesperrt' : ''}
+              </option>
+            ));
+            if (!meinKonto()) return optionen;
+            return teil.length > 0 && <optgroup key={gruppe} label={gruppe === 'eigene' ? 'Meine Welten' : 'Mit mir geteilt'}>{optionen}</optgroup>;
+          })}
         </select>
         <button onClick={weltAnlegen} title="Neue Welt anlegen">+<span className="kopf-text"> Welt</span></button>
+        <WeltKnopf
+          welt={offeneWelt}
+          eintrag={
+            aktiveCard
+              ? { welt, art: 'karte', id: aktiveCard.id, titel: aktiveCard.meta.titel }
+              : aktivesDok && { welt, art: 'dokument', id: aktivesDok.id, titel: aktivesDok.titel }
+          }
+          onGeaendert={weltenNeu}
+        />
         <input
           className="suche"
           type="search"
@@ -1236,6 +1334,11 @@ export default function App() {
             if (e.target.value) setSeiteOffen(true);
           }}
         />
+        {offeneWelt && (
+          <button onClick={() => setPalette(true)} title="Suchen und Befehle (Strg+K)" aria-label="Suchen und Befehle" aria-haspopup="dialog">
+            🔎<span className="kopf-text"> Befehle</span>
+          </button>
+        )}
         <select value={typFilter} onChange={(e) => setTypFilter(e.target.value as Typ | '')} aria-label="Typ-Filter">
           <option value="">Alle Typen</option>
           {Object.entries(TYPEN).map(([k, t]) => (
@@ -1245,7 +1348,7 @@ export default function App() {
           ))}
         </select>
         <span className="zaehler">{daten.cards.length} Karten</span>
-        {welt && (
+        {offeneWelt && (
           <button
             className={ansicht.art === 'graph' ? 'primaer' : ''}
             onClick={() => setAnsicht(ansicht.art === 'graph' ? { art: 'leer' } : { art: 'graph', fokus: aktiveCard?.id })}
@@ -1254,7 +1357,7 @@ export default function App() {
             🕸️<span className="kopf-text"> Graph</span>
           </button>
         )}
-        {welt && (
+        {offeneWelt && (
           <button
             className={ansicht.art === 'sitzungen' ? 'primaer' : ''}
             onClick={() => setAnsicht(ansicht.art === 'sitzungen' ? { art: 'leer' } : { art: 'sitzungen' })}
@@ -1263,11 +1366,21 @@ export default function App() {
             📅<span className="kopf-text"> Sitzungen</span>
           </button>
         )}
-        <WikiKnoepfe welt={welt} cards={daten.cards} typen={eigeneTypen} onTypenGeaendert={() => ladeWelt(welt)} onFehler={melde} />
-        <SpielerKnopf welt={welt} daten={daten} onFehler={melde} />
-        <InternetKnopf welt={welt} />
-        <BibliothekKnopf welt={welt} boegen={daten.dokumente} onAngelegt={() => ladeWelt(welt)} />
-        <AbmeldenKnopf onFehler={melde} />
+        {offeneWelt && (
+          <button
+            className={ansicht.art === 'tabelle' ? 'primaer' : ''}
+            onClick={() => setAnsicht(ansicht.art === 'tabelle' ? { art: 'leer' } : { art: 'tabelle', typ: typFilter || aktiveCard?.meta.typ || 'charakter' })}
+            title="Karten eines Typs als Tabelle: sortieren, filtern, mehrere gemeinsam ändern"
+          >
+            ▦<span className="kopf-text"> Tabelle</span>
+          </button>
+        )}
+        <WikiKnoepfe welt={offeneWelt} cards={daten.cards} typen={eigeneTypen} onTypenGeaendert={() => ladeWelt(welt)} onFehler={melde} />
+        <SpielerKnopf welt={offeneWelt} daten={daten} onFehler={melde} />
+        {istBetreiber() && <InternetKnopf welt={offeneWelt} />}
+        {istBetreiber() && <SicherungKnopf />}
+        <BibliothekKnopf welt={offeneWelt} boegen={daten.dokumente} onAngelegt={() => ladeWelt(welt)} />
+        <KontoKnopf onFehler={melde} />
       </header>
 
       {fehler && (
@@ -1277,7 +1390,7 @@ export default function App() {
       )}
 
       <div className={seiteOffen ? 'rumpf' : 'rumpf seite-zu'}>
-        {welt ? (
+        {offeneWelt ? (
           <Sidebar
             daten={daten}
             suche={suche}
@@ -1306,7 +1419,11 @@ export default function App() {
           />
         ) : null}
 
-        {!welt ? (
+        {gesperrt ? (
+          <Suspense fallback={null}>
+            <WeltGesperrt key={welt} welt={welt} besitzer={welten.find((w) => w.id === welt)?.recht === 'besitzer'} />
+          </Suspense>
+        ) : !welt ? (
           <main className="inhalt">
             <div className="leer">
               <h2>Willkommen bei Yggdrasil</h2>
@@ -1357,11 +1474,24 @@ export default function App() {
         <Suspense fallback={null}>
           <Verlauf
             key={verlauf.art + verlauf.id}
-            welt={welt}
+            welt={offeneWelt}
             {...verlauf}
             onSchliessen={() => setVerlauf(null)}
             onWiederhergestellt={(neu) => nachWiederherstellen(verlauf, neu)}
             onFehler={melde}
+          />
+        </Suspense>
+      )}
+      {palette && offeneWelt && (
+        <Suspense fallback={null}>
+          <Befehlspalette
+            cards={daten.cards}
+            dokumente={daten.dokumente}
+            befehle={befehle()}
+            zuletzt={zuletzt.map(zielAusSchluessel).filter((z) => z.art !== 'ordner')}
+            onKarte={(id, tab) => darfWeg() && oeffneZiel({ art: 'karte', id }, tab ? 'tab' : 'hier')}
+            onDok={(id, tab) => darfWeg() && oeffneZiel({ art: 'dok', id }, tab ? 'tab' : 'hier')}
+            onSchliessen={() => setPalette(false)}
           />
         </Suspense>
       )}
@@ -1376,11 +1506,11 @@ export default function App() {
           onSchliessen={() => setVerschieben(null)}
         />
       )}
-      {welt && (
+      {offeneWelt && (
         <Suspense fallback={null}>
-          <Wuerfel welt={welt} dm />
-          <Musik key={welt} welt={welt} steuern />
-          <GruppeKnopf key={'gk' + welt} welt={welt} onKarteOeffnen={(name) => oeffneName(name)} />
+          <Wuerfel welt={offeneWelt} dm />
+          <Musik key={welt} welt={offeneWelt} steuern />
+          <GruppeKnopf key={'gk' + welt} welt={offeneWelt} onKarteOeffnen={(name) => oeffneName(name)} />
         </Suspense>
       )}
       {rueckgaengig && (

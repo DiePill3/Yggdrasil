@@ -28,6 +28,8 @@ Für Spielabende besser den Build nutzen (`npm run build`, dann `npm start`) sta
 2. **Passwort setzen.** Pflicht für beide Wege: Ohne Passwort ist jeder Besucher Spielleitung. Der Assistent speichert es als
    scrypt-Hash in `<Daten>/.zugang.json` (mindestens 8 Zeichen; ändern nur mit dem bisherigen Passwort). Der Tab bleibt angemeldet,
    Spieler bleiben angemeldet. Kommt das Passwort aus `YGGDRASIL_PASSWORT`, lässt es sich nur dort ändern.
+   Leiten mehrere Personen auf diesem Server, schaltest du hier stattdessen **Benutzerkonten** ein (README „Benutzerkonten“).
+   Danach ist der Assistent nur noch für Admins sichtbar.
 3. **Verbinden.**
    - *Cloudflare:* „▶ Tunnel starten“ ruft `cloudflared tunnel --no-autoupdate --url http://127.0.0.1:<Port>` auf und liest die
      Adresse `https://….trycloudflare.com` aus der Ausgabe. Der Tunnel läuft, bis du „Tunnel stoppen“ drückst oder Yggdrasil beendest.
@@ -45,19 +47,24 @@ Für Spielabende besser den Build nutzen (`npm run build`, dann `npm start`) sta
 
 - **Passwort** für die Spielleitung (siehe oben). Ohne Passwort beantwortet Yggdrasil Anfragen über einen Tunnel/Proxy und mit
   fremdem Host-Namen gar nicht (403) – auch nicht, wenn jemand einen Tunnel von Hand startet.
+- **Benutzerkonten (P23, freiwillig):** Jedes Konto sieht nur eigene und mit ihm geteilte Welten; fremde antworten wie nicht vorhanden.
 - **Einladungslinks mit Ablauf und Sperre:** je Spieler „Link gültig: unbegrenzt / 1 Tag / 7 Tage / 30 Tage“ (ab jetzt).
   Abgelaufen heißt: mit dem Link meldet sich niemand mehr neu an; wer schon angemeldet ist, bleibt es. „🚫 Sperren“ meldet
   sofort ab und lehnt den Link ab, bis „✓ Freigeben“ oder ein neuer Link (↻). „✕“ entfernt den Spieler.
 - **Bremse gegen Raten:** Jede falsche Anmeldung dauert länger (0,4 s, 0,8 s, 1,6 s … höchstens 8 s); nach 10 Fehlversuchen in
-  15 Minuten ist die Adresse gesperrt. Hinter dem Tunnel zählt die echte Adresse des Besuchers, nicht die des Tunnels; von außen
-  insgesamt höchstens 100 Fehlversuche je 15 Minuten. Die Spielleitung am Rechner selbst wird nie mitgesperrt.
+  15 Minuten ist die Adresse gesperrt. Hinter dem Tunnel zählt die echte Adresse des Besuchers, nicht die des Tunnels.
+  Wird von vielen Adressen geraten, sinkt die Zahl der Versuche für unbekannte Adressen; alle zugleich sperrt das nicht aus. Die Spielleitung am Rechner selbst wird nie mitgesperrt.
+- **Anfragebremse (P27):** Zu viele Anfragen in kurzer Zeit bekommen 429 und die Bitte zu warten; die Oberfläche wartet selbst. Ein
+  Spielabend mit 20 Geräten hinter einer Adresse bleibt weit darunter. Mit Benutzerkonten gelten dazu Grenzen je Konto ([NAS.md](NAS.md)).
 - **Cookies:** HttpOnly, SameSite=Lax, über HTTPS mit `Secure`, 30 Tage. Anmeldungen überstehen einen Neustart.
   „Alle Geräte abmelden“ (Schritt 2) macht alle Anmeldungen ungültig, außer der des eigenen Tabs.
 - **Fremde Seiten:** Ändernde Anfragen (POST/PUT/PATCH/DELETE) nur, wenn `Origin` zur eigenen Adresse passt; dazu
-  `X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin`.
-- **Weitergeleitete Köpfe** (`X-Forwarded-For/-Proto`, `CF-Connecting-IP`) gelten nur, wenn die Verbindung von diesem Rechner
-  kommt (dort läuft cloudflared bzw. `tailscale serve`).
-- **Größenlimits:** Anmeldung 16 kB, Assistent 64 kB, JSON/Bilder 30 MB, Video/Ton 200 MB bzw. 100 MB (Musik), jeweils schon beim
+  eine strenge Content-Security-Policy (keine eingebetteten Skripte, kein Einbetten in fremde Seiten), `nosniff`,
+  `Referrer-Policy: same-origin` und HSTS, sobald HTTPS genutzt wird (P28, [SICHERHEIT.md](SICHERHEIT.md)).
+- **Weitergeleitete Köpfe** (`X-Forwarded-For/-Proto/-Host`) gelten nur, wenn die Verbindung von diesem Rechner kommt (dort läuft
+  cloudflared bzw. `tailscale serve`) oder von einem Proxy aus `YGGDRASIL_PROXY`. `CF-Connecting-IP` zählt nur mit
+  `YGGDRASIL_PROXY_CLOUDFLARE=1` (Einzelheiten: [NAS.md](NAS.md)).
+- **Größenlimits:** Anmeldung 16 kB, Assistent 64 kB, JSON 256 kB, Karten und Werkzeuge 10 MB, Bilder 30 MB, Video/Ton 200 MB bzw. 100 MB (Musik), jeweils schon beim
   Empfang abgebrochen. Spieler dürfen nichts hochladen.
 - **Entwicklungsmodus:** Vite liefert dort nur Oberflächen-Dateien aus (`/src`, `/node_modules`, `/@vite` …), nichts aus
   `welten/` oder anderen Projektdateien.
@@ -79,6 +86,6 @@ etwa 160 kbit/s je Spieler. Bilder landen im Browser-Zwischenspeicher und kosten
 ## Grenzen
 
 - Der Schnelle Tunnel von Cloudflare ist zum Ausprobieren gedacht (ohne Verfügbarkeitszusage); für feste Adressen braucht es
-  einen benannten Tunnel mit Cloudflare-Konto – das richtet der Assistent nicht ein.
+  einen benannten Tunnel mit Cloudflare-Konto – das richtet der Assistent nicht ein, siehe [NAS.md](NAS.md).
 - `tailscale serve` startet der Assistent nicht selbst, er zeigt nur den Befehl.
 - Der Verbindungstest läuft vom eigenen Rechner aus; ob ein bestimmter Spieler durch seine Firewall kommt, zeigt erst dessen Browser.

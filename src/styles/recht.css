@@ -1,0 +1,68 @@
+/* Rechtliches und Melden (P29): offene Seiten, Verweise, Formulare, gesperrte Welt, Verwaltung */
+.re-links { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--abstand-1) var(--abstand-3); font-size: var(--schrift-s); }
+.re-links a, .re-links .re-link { color: inherit; opacity: 0.85; text-decoration: underline; }
+.re-links .re-link { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+.wiki-nav .re-links { margin-top: var(--abstand-5); padding-top: var(--abstand-3); border-top: 1px solid var(--w-rand); color: var(--w-leise); justify-content: flex-start; }
+
+.re-seite { min-height: 100vh; background: var(--bg); color: var(--text); }
+.re-kopf { display: flex; flex-wrap: wrap; gap: var(--abstand-2) var(--abstand-5); align-items: center; padding: var(--abstand-3) 20px; background: var(--panel); border-bottom: 1px solid var(--rand); }
+.re-kopf > a { color: var(--text); font-weight: 600; text-decoration: none; }
+.re-kopf nav { display: flex; flex-wrap: wrap; gap: var(--abstand-2) var(--abstand-4); }
+.re-kopf nav a[aria-current] { color: var(--text); font-weight: 600; text-decoration: none; }
+.re-seite main { max-width: 760px; margin: 0 auto; padding: 24px 20px 60px; }
+.re-seite h1 { margin: 0 0 var(--abstand-2); }
+.re-text { line-height: 1.6; overflow-wrap: anywhere; }
+.re-text img { max-width: 100%; }
+.re-text table { display: block; max-width: 100%; overflow-x: auto; }
+
+.re-form { display: flex; flex-direction: column; align-items: flex-start; gap: var(--abstand-3); width: 100%; max-width: 560px; }
+.re-form.re-breit { max-width: none; }
+.re-form p { margin: 0; }
+.re-form label:not(.ko-haken) { display: flex; flex-direction: column; gap: var(--abstand-1); width: 100%; font-weight: 600; }
+.re-form label input, .re-form label textarea, .re-form label select, .re-form label small { font-weight: 400; }
+.re-form input:not([type='checkbox']), .re-form textarea, .re-form select { width: 100%; box-sizing: border-box; font: inherit; font-weight: 400; }
+.re-form textarea { resize: vertical; }
+.re-fehler { color: var(--fehlt); }
+.re-nummer { font-family: ui-monospace, Consolas, monospace; font-size: 1.4em; user-select: all; }
+.re-dialog { width: min(560px, 96vw); }
+.re-dialog-hintergrund { z-index: 1100; }
+.re-roh { margin: var(--abstand-2) 0; padding: var(--abstand-2) var(--abstand-3); border-left: 3px solid var(--rand); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Volle Breite, damit die Bildlaufleiste am Rand sitzt */
+.re-gesperrt { flex: 1; overflow-y: auto; box-sizing: border-box; width: 100%; padding: 32px max(20px, calc((100% - 640px) / 2)) 60px; }
+.re-gesperrt > button { margin: var(--abstand-5) 0; }
+.re-gesperrt .re-links { justify-content: flex-start; }
+
+/* Kein Dialog: steht am Rand, die Arbeit darunter geht weiter */
+.re-leiste {
+  position: fixed; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 45; box-sizing: border-box; max-width: min(400px, calc(100vw - 32px));
+  padding: var(--abstand-3); background: var(--panel); color: var(--text); border: 1px solid var(--akzent); border-radius: var(--radius-l); box-shadow: var(--schatten-dialog);
+}
+.re-leiste p { margin: 0 0 var(--abstand-2); }
+
+.re-vorschau { box-sizing: border-box; width: 100%; padding: var(--abstand-3); border: 1px solid var(--rand); border-radius: var(--radius-m); }
+.re-daten { margin-top: var(--abstand-5); }
+.re-datum { min-width: 0; }
+.re-datum p { margin: var(--abstand-1) 0; }
+.re-datum dl, .re-meldung dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--abstand-1) var(--abstand-3); margin: var(--abstand-2) 0; }
+.re-datum dt, .re-meldung dt { color: var(--leise); }
+.re-datum dd, .re-meldung dd { margin: 0; overflow-wrap: anywhere; }
+.re-meldung { box-sizing: border-box; min-width: 0; max-width: 100%; }
+.re-meldung .re-form { margin-top: var(--abstand-3); }
+.re-eintrag { margin: var(--abstand-3) 0; padding: var(--abstand-3); border: 1px dashed var(--rand); border-radius: var(--radius-m); max-height: 60vh; overflow: auto; }
+.re-eintrag h4 { margin: 0 0 var(--abstand-2); }
+.re-eintrag pre { margin: 0; font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+.re-eintrag dl { display: block; }
+.re-bilder { display: flex; flex-wrap: wrap; gap: var(--abstand-2); }
+.re-bilder img, .re-bilder video { max-width: 220px; max-height: 220px; border-radius: var(--radius-s); }
+.anmelden .re-haken { flex-direction: row; align-items: flex-start; gap: var(--abstand-2); font-weight: 400; }
+.anmelden .re-haken input { flex: none; margin-top: 4px; }
+@media (max-width: 760px) {
+  .re-leiste { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); } /* über den schwebenden Knöpfen */
+  .re-seite input, .re-seite select, .re-seite textarea, .re-dialog input, .re-dialog select, .re-dialog textarea, .ko-dialog textarea, .re-gesperrt textarea { font-size: 16px; }
+  .re-seite button, .re-dialog button, .re-gesperrt button, .re-leiste button { min-height: 44px; }
+  .re-links a, .re-links .re-link, .re-kopf nav a { padding: var(--abstand-2) 0; }
+}
+/* Ohne eigene Farbe wären Verweise im dunklen Modus kaum lesbar */
+.re-seite a, .re-leiste a, .re-vorschau a, .re-breit > p a, .anmelden .re-haken a { color: var(--akzent); }
+.re-kopf > a, .re-kopf nav a[aria-current] { color: var(--text); }

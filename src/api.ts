@@ -6,11 +6,24 @@ import type { Wurfkarte, ZielKandidat, Modus } from './wurfkarte.mjs';
 import type { Vorlage } from './vorlagen';
 import type { EigenerTyp } from './eigeneTypen';
 import { TAB_ID } from './live';
+import { weltNamenMerken } from './ich';
 import type { VerlaufArt, VersionInfo } from './versionen';
 import type { GruppeAktion, GruppeStand } from './gruppe.mjs';
 import type { NotizEintrag, QuestAenderung } from './quests.mjs';
+import type { Aenderung, AenderungErgebnis } from './massenaenderung.mjs';
 
-function call<T>(method: string, url: string, body?: unknown): Promise<T> {
+/** Abgelehnte Anfrage mit dem Statuscode des Servers */
+export class ApiFehler extends Error {
+  constructor(
+    text: string,
+    readonly status: number,
+  ) {
+    super(text);
+  }
+}
+
+/** `geduld: false`: bei „zu viele Anfragen“ (429) nicht warten und wiederholen, z. B. für Live-Messungen */
+export function call<T>(method: string, url: string, body?: unknown, { geduld = true } = {}): Promise<T> {
   return mitAnmeldung<T>(() =>
     fetch(url, {
       method,
@@ -18,11 +31,19 @@ function call<T>(method: string, url: string, body?: unknown): Promise<T> {
       headers: body ? { 'Content-Type': 'application/json', 'X-Tab': TAB_ID } : { 'X-Tab': TAB_ID },
       body: body ? JSON.stringify(body) : undefined,
     }),
+    geduld,
   );
 }
 
 /** Event, wenn der Server eine Anfrage mangels Anmeldung ablehnt (main.tsx zeigt dann die Anmeldung). */
 export const ABGEMELDET = 'yggdrasil:abgemeldet';
+
+/** Event mit der Kennung einer Welt, die der Betreiber gesperrt hat (P29); hört: useGesperrt in recht.ts */
+export const WELT_GESPERRT = 'yggdrasil:gesperrt';
+function gesperrtMelden(url: string) {
+  const welt = /^\/api\/welten\/([^/]+)/.exec(new URL(url).pathname)?.[1];
+  if (welt) window.dispatchEvent(new CustomEvent(WELT_GESPERRT, { detail: decodeURIComponent(welt) }));
+}
 
 /** Offen, solange die Anmeldeseite wartet; `wiederAngemeldet` erfüllt es. */
 let anmeldungAbwarten: Promise<void> | null = null;
@@ -38,18 +59,28 @@ export function wiederAngemeldet() {
   fertig?.();
 }
 
+/** Kurze Pausen, um die der Server mit 429 bittet (P27), wartet der Browser von selbst ab */
+const WARTEN_MAX_S = 15;
+const WARTEN_MAL = 3;
+
 /**
  * Schickt eine Anfrage. Lehnt der Server sie mangels Anmeldung ab (401), erscheint die Anmeldeseite
  * und die Anfrage wartet, bis sich jemand angemeldet hat – dann wird sie erneut geschickt.
  * `/api/zugang` selbst wird nie wiederholt, damit ein falsches Passwort als Fehler ankommt.
  */
-async function mitAnmeldung<T>(senden: () => Promise<Response>): Promise<T> {
-  for (;;) {
+async function mitAnmeldung<T>(senden: () => Promise<Response>, geduld = true): Promise<T> {
+  for (let gewartet = 0; ; ) {
     const res = await senden();
     const data = await res.json().catch(() => ({}));
     if (res.ok) return data as T;
-    if (res.status !== 401 || new URL(res.url).pathname === '/api/zugang')
-      throw new Error((data as { fehler?: string }).fehler || `Fehler ${res.status}`);
+    const anmelden = new URL(res.url).pathname === '/api/zugang';
+    const pause = Number(res.headers.get('Retry-After'));
+    if (res.status === 429 && geduld && !anmelden && pause > 0 && pause <= WARTEN_MAX_S && gewartet++ < WARTEN_MAL) {
+      await new Promise((r) => setTimeout(r, pause * 1000 + Math.random() * 500));
+      continue;
+    }
+    if (res.status === 423) gesperrtMelden(res.url);
+    if (res.status !== 401 || anmelden) throw new ApiFehler((data as { fehler?: string }).fehler || `Fehler ${res.status}`, res.status);
     if (!anmeldungAbwarten) {
       anmeldungAbwarten = new Promise<void>((ok) => (anmeldungFertig = ok));
       window.dispatchEvent(new Event(ABGEMELDET));
@@ -60,6 +91,18 @@ async function mitAnmeldung<T>(senden: () => Promise<Response>): Promise<T> {
 
 export type Zugang = {
   schutz: boolean;
+  /** Server mit Benutzerkonten (P23) */
+  konten?: boolean;
+  registrierung?: 'aus' | 'einladung' | 'offen';
+  /** Nur mit Benutzerkonto angemeldet */
+  konto?: {
+    id: string;
+    name: string;
+    anzeige: string;
+    admin: boolean;
+    /** Neue Fassungen, denen noch zugestimmt werden soll (P29) */
+    zustimmen?: { regeln?: number; datenschutz?: number };
+  };
   angemeldet: boolean;
   rolle: 'dm' | 'spieler' | null;
   /** Nur bei Spielern: ihre Welt, ihr Name und ihr Charakter (Karten- oder Dok-ID) */
@@ -70,19 +113,28 @@ export type Zugang = {
   charakter?: string;
 };
 
+/** Eintrag der Weltliste: `id` = Kennung (Ordner, Adresse), `besitzer` = Anzeigename bei geteilten Welten */
+export type WeltInfo = { id: string; name: string; recht: 'besitzer' | 'mitleitung' | 'alle' | 'spieler'; besitzer?: string; gesperrt?: true };
+
 const w = (welt: string) => `/api/welten/${encodeURIComponent(welt)}`;
 
 export const api = {
   zugang: () => call<Zugang>('GET', '/api/zugang'),
-  anmelden: (passwort: string) => call<Zugang>('POST', '/api/zugang', { passwort }),
+  anmelden: (passwort: string, name?: string) => call<Zugang>('POST', '/api/zugang', { passwort, name }),
   abmelden: () => call<Zugang>('DELETE', '/api/zugang'),
   /** Anmeldung über den Einladungslink #/spiel/<Welt>?s=<schluessel> */
   spielerAnmelden: (welt: string, schluessel: string) => call<Zugang>('POST', '/api/zugang', { welt, schluessel }),
-  welten: () => call<string[]>('GET', '/api/welten'),
-  weltAnlegen: (name: string) => call<{ name: string }>('POST', '/api/welten', { name }),
-  welt: (welt: string) => call<Welt>('GET', w(welt)),
+  welten: () => call<WeltInfo[]>('GET', '/api/welten').then((l) => (weltNamenMerken(l), l)),
+  weltAnlegen: (name: string) => call<{ id: string; name: string }>('POST', '/api/welten', { name }),
+  weltUmbenennen: (welt: string, name: string) => call<{ id: string; name: string }>('PATCH', w(welt), { name }),
+  welt: (welt: string) => call<Welt>('GET', w(welt)).then((d) => (d.name && weltNamenMerken([{ id: welt, name: d.name }]), d)),
   ordnerAnlegen: (welt: string, pfad: string) => call<{ pfad: string }>('POST', `${w(welt)}/ordner`, { pfad }),
   speichern: (welt: string, card: Partial<Card>) => call<Card>('PUT', `${w(welt)}/cards`, { card }),
+  /** Neue Karte anlegen; 409, wenn es den Namen inzwischen gibt (P30) */
+  karteAnlegen: (welt: string, card: Partial<Card>) => call<Card>('PUT', `${w(welt)}/cards`, { card, nurNeu: true }),
+  /** Mehrere Karten gemeinsam ändern (P30), höchstens 100 je Aufruf */
+  kartenAendern: (welt: string, aenderung: Aenderung, karten: { id: string; stand: string }[]) =>
+    call<{ ergebnisse: AenderungErgebnis[] }>('POST', `${w(welt)}/cards`, { aenderung, karten }),
   loeschen: (welt: string, id: string) =>
     call<{ ok: true; papierkorb: string }>('DELETE', `${w(welt)}/cards?id=${encodeURIComponent(id)}`),
   dokumentSpeichern: (welt: string, dokument: Partial<Dokument>) =>
@@ -110,6 +162,8 @@ export const api = {
   typenSpeichern: (welt: string, typen: EigenerTyp[]) => call<EigenerTyp[]>('PUT', `${w(welt)}/typen`, { typen }),
   wikiExport: (welt: string, dateien: Record<string, string>, bilder: string[]) =>
     call<{ ordner: string }>('POST', `${w(welt)}/export`, { dateien, bilder }),
+  /** Letzter Export als ZIP (mit Benutzerkonten: der Ordner auf dem Server ist nicht erreichbar) */
+  wikiZipUrl: (welt: string) => `${w(welt)}/export`,
   // Versionsverlauf (P11, nur Spielleitung): Liste, Rohtext einer Fassung bzw. der jetzigen Datei, Wiederherstellen
   versionen: (welt: string, art: VerlaufArt, id: string) =>
     call<VersionInfo[]>('GET', `${w(welt)}/versionen?art=${art}&id=${encodeURIComponent(id)}`),
@@ -130,12 +184,12 @@ export const api = {
   tischZeigen: (welt: string, gezeigt: string | null) => call<Tisch>('PUT', `${w(welt)}/tisch`, { gezeigt }),
   /** Nur Spieler: der eigene 5e-Charakterbogen (gespeichert wird mit dokumentSpeichern, der Server prüft die Zuordnung) */
   meinBogen: (welt: string) => call<{ bogen: Dokument | null }>('GET', `${w(welt)}/bogen`),
-  /** Nur Spieler (N10): eigene Figur auf der gezeigten Gefechtskarte ziehen und/oder erkundete Felder melden */
-  figurZiehen: (welt: string, zug: { dok: string; figur?: { id: string; x: number; y: number }; erkundet?: string[] }) =>
+  /** Nur Spieler (N10): eigene Figur auf der gezeigten Gefechtskarte ziehen oder über eine Treppe schicken (P12) */
+  figurZiehen: (welt: string, zug: { dok: string; figur: { id: string; x: number; y: number } | { id: string; treppe: string } }) =>
     call<{ ok: true }>('PUT', `${w(welt)}/figur`, zug),
-  /** Nur Spieler (P2): Initiative und/oder TP der eigenen Figur in der Kampfleiste der gezeigten Gefechtskarte */
-  kampfAktion: (welt: string, aktion: { dok: string; id: string; ini?: number; tp?: number }) =>
-    call<{ ok: true }>('PUT', `${w(welt)}/kampf`, aktion),
+  /** Nur Spieler (P2): TP der eigenen Figur setzen oder ihre Initiative würfeln (würfelt der Server, P24) */
+  kampfAktion: (welt: string, aktion: { dok: string; id: string } & ({ tp: number } | { iniWuerfeln: true })) =>
+    call<{ ok: true; wurf?: ProtokollWurf }>('PUT', `${w(welt)}/kampf`, aktion).then((r) => (r.wurf && eigenerWurf(r.wurf), r)),
   // Figuren-Schnellmenü (P3): Spieler ändern Zustände, Erschöpfung, Höhe, Haltung ihrer eigenen Figur (null = entfernen)
   markenAktion: (welt: string, aktion: { dok: string; id: string } & MarkenAenderung) =>
     call<{ ok: true; marke: Marken }>('PUT', `${w(welt)}/marken`, aktion),
@@ -156,7 +210,8 @@ export const api = {
   bibAnlegen: (welt: string, wunsch: BibWunsch) => call<{ card: Card; neu: boolean }>('POST', `${w(welt)}/bibliothek`, wunsch),
   // Wurfprotokoll (N5.d): alle lesen und würfeln, nur die Spielleitung leert es
   wuerfe: (welt: string) => call<ProtokollWurf[]>('GET', `${w(welt)}/wuerfe`),
-  wurfMelden: (welt: string, wurf: WurfMeldung) => call<ProtokollWurf>('POST', `${w(welt)}/wuerfe`, wurf).then(eigenerWurf),
+  // Freie Würfe und Proben (P24): der Browser schickt nur den Ausdruck, gewürfelt wird auf dem Server
+  wuerfeln: (welt: string, wunsch: WurfWunsch) => call<ProtokollWurf>('POST', `${w(welt)}/wuerfe`, wunsch).then(eigenerWurf),
   wuerfeLeeren: (welt: string) => call<{ ok: true }>('DELETE', `${w(welt)}/wuerfe`),
   // Zufallstabellen (P10): der Server würfelt (Spieler nur auf freigegebenen Tabellen) und trägt ins Protokoll ein
   tabelleWuerfeln: (welt: string, wunsch: TabellenWunsch) =>
@@ -210,7 +265,16 @@ export const api = {
     call<{ ok: true }>('DELETE', `${w(welt)}/papierkorb${name ? '?name=' + encodeURIComponent(name) : ''}`),
 };
 
-/** Ein Wurf, wie ihn der Browser an das Protokoll meldet */
+/** Bestellung eines Wurfs, z. B. { ausdruck: '1w20+5', titel: 'Heimlichkeit' } */
+export interface WurfWunsch {
+  ausdruck: string;
+  titel?: string;
+  art?: 'normal' | 'vorteil' | 'nachteil';
+  /** nur Spielleitung: Spieler sehen den Wurf nicht */
+  verdeckt?: boolean;
+}
+
+/** Ein ausgewerteter Wurf */
 export interface WurfMeldung {
   ausdruck: string;
   titel?: string;
@@ -327,7 +391,7 @@ export interface InternetStand {
   };
   tunnel: { laeuft: boolean; adresse?: string; seit?: number; fehler?: string; ausgabe?: string[] };
   einstellungen: { weg: '' | 'cloudflare' | 'tailscale'; basis: string; ice: RTCIceServer[] };
-  schutz: { passwort: boolean; quelle: string | null; aenderbar: boolean; min: number };
+  schutz: { passwort: boolean; quelle: string | null; aenderbar: boolean; min: number; konten?: boolean };
   port: number;
   host: string;
   /** Server lauscht nur auf diesem Rechner (127.0.0.1) */

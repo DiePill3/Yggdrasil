@@ -6,6 +6,10 @@ import { wikiAdresse } from './wiki';
 import { api, ABGEMELDET, wiederAngemeldet } from './api';
 import type { Zugang } from './api';
 import { spielAdresse, spielHref } from './spiel';
+import { kontoLinkAusAdresse } from './konten';
+import type { KontoLink } from './konten';
+import { personVon, zugangMerken } from './ich';
+import { seiteAusAdresse } from './recht';
 import './styles.css';
 // Mobilansicht (P19): sichere Ränder, Blätter, Tippflächen – für Spieltisch und Arbeitsfläche
 import './styles/mobil.css';
@@ -16,6 +20,17 @@ const Wiki = lazy(() => import('./components/Wiki'));
 const Spieltisch = lazy(() => import('./components/Spieltisch'));
 // Die Anmeldung braucht nur, wer den Server im Netz betreibt.
 const Anmelden = lazy(() => import('./components/Anmelden'));
+// Links rund um Benutzerkonten (P23): Registrieren, Zurücksetzen, Mitspielleitung
+const PasswortLink = lazy(() => import('./components/KontoLinks').then((m) => ({ default: m.PasswortLink })));
+const MitleitungLink = lazy(() => import('./components/KontoLinks').then((m) => ({ default: m.MitleitungLink })));
+
+// Impressum, Datenschutz, Nutzungsregeln, Melden (P29): ohne Anmeldung lesbar
+const RechtSeite = lazy(() => import('./components/RechtSeite'));
+const ZustimmenLeiste = lazy(() => import('./components/ZustimmenLeiste'));
+
+/** Konto-Link beim Start: Der Schlüssel verschwindet sofort aus der Adresse und dem Verlauf. */
+const startLink: KontoLink | null = kontoLinkAusAdresse();
+if (startLink) history.replaceState(null, '', location.pathname + location.search);
 
 /**
  * Beim Start einmal prüfen, wer angemeldet ist. Kommt jemand über einen Einladungslink (#/spiel/<Welt>?s=…),
@@ -35,15 +50,17 @@ const startPruefung: Promise<{ zugang: Zugang } | { einladung: string }> = (asyn
 
 // Einladungslink in einen schon offenen Tab eingefügt: neu laden, damit die Anmeldung beim Start läuft.
 window.addEventListener('hashchange', () => {
-  if (spielAdresse()?.schluessel) location.reload();
+  if (spielAdresse()?.schluessel || kontoLinkAusAdresse()) location.reload();
 });
 
 /** Aktuelle Adresse: Spieltisch, Wiki oder Arbeitsfläche. */
 function useAdresse() {
-  const lies = () => ({ spiel: spielAdresse(), wiki: wikiAdresse() });
+  const lies = () => ({ spiel: spielAdresse(), wiki: wikiAdresse(), seite: seiteAusAdresse() });
   const [adresse, setAdresse] = useState(lies);
   useEffect(() => {
-    const neu = () => setAdresse(lies());
+    const neu = () => {
+      if (!kontoLinkAusAdresse()) setAdresse(lies()); // sonst käme die Umleitung der Spieler dem Neuladen zuvor
+    };
     window.addEventListener('hashchange', neu);
     window.addEventListener('popstate', neu);
     return () => {
@@ -90,6 +107,9 @@ function Wurzel() {
   const [zugang, setZugang] = useState<Zugang | null>(null);
   const [einladungFehler, setEinladungFehler] = useState('');
   const [warFrei, setWarFrei] = useState(false);
+  const [link, setLink] = useState(startLink);
+  const [spaeter, setSpaeter] = useState(false);
+  const { seite, spiel } = useAdresse();
   useEffect(() => {
     startPruefung
       .then((r) => {
@@ -98,6 +118,7 @@ function Wurzel() {
           setStand('einladung');
           return;
         }
+        zugangMerken(r.zugang);
         setZugang(r.zugang);
         setStand(r.zugang.angemeldet ? 'frei' : 'anmelden');
       })
@@ -118,6 +139,12 @@ function Wurzel() {
         <p>Läuft der Yggdrasil-Server? Seite neu laden, sobald er wieder läuft.</p>
       </div>
     );
+  if (seite && zugang?.konten)
+    return (
+      <Suspense fallback={null}>
+        <RechtSeite seite={seite} />
+      </Suspense>
+    );
   if (stand === 'einladung')
     return (
       <div className="leer">
@@ -125,18 +152,41 @@ function Wurzel() {
         <p>{einladungFehler}</p>
       </div>
     );
+  if (link && link.art !== 'mitleitung')
+    return (
+      <Suspense fallback={null}>
+        <PasswortLink link={link} />
+      </Suspense>
+    );
+  if (link && stand === 'frei' && zugang?.konto)
+    return (
+      <Suspense fallback={null}>
+        <MitleitungLink link={link} onAblehnen={() => setLink(null)} />
+      </Suspense>
+    );
+  // Als Spieler angemeldet: Mitleiten geht nur mit einem Konto
+  const kontoNoetig = !!link && !!zugang?.konten;
   return (
     <>
-      {(stand === 'frei' || warFrei) && zugang && <Inhalt zugang={zugang} />}
+      {(stand === 'frei' || warFrei) && zugang && !kontoNoetig && <Inhalt zugang={zugang} />}
       <Meldungen />
-      {stand === 'anmelden' && (
+      {/* Neue Regeln (P29): fragt am Rand, nie am Spieltisch */}
+      {stand === 'frei' && !kontoNoetig && !spiel && !spaeter && zugang?.konto?.zustimmen && (
+        <Suspense fallback={null}>
+          <ZustimmenLeiste neu={zugang.konto.zustimmen} onFertig={() => setSpaeter(true)} />
+        </Suspense>
+      )}
+      {(stand === 'anmelden' || kontoNoetig) && (
         <Suspense fallback={null}>
           <Anmelden
-            abgelaufen={warFrei}
-            spieler={!!spielAdresse() || zugang?.rolle === 'spieler'}
-            onAngemeldet={async () => {
-              // Neu fragen: nach einer Spieler-Sitzung kann jetzt die Spielleitung angemeldet sein
-              setZugang(await api.zugang().catch(() => zugang));
+            abgelaufen={warFrei && !kontoNoetig}
+            hinweis={kontoNoetig ? 'Einladung zur Mitspielleitung: Bitte mit deinem Konto anmelden.' : undefined}
+            spieler={!kontoNoetig && (!!spielAdresse() || zugang?.rolle === 'spieler')}
+            onAngemeldet={(neu) => {
+              // Jemand anderes als vorher: Nichts vom offenen Stand der ersten Person darf stehen bleiben (P23)
+              if (warFrei && !kontoNoetig && zugang && personVon(neu) !== personVon(zugang)) return location.reload();
+              zugangMerken(neu);
+              setZugang(neu);
               setStand('frei');
               // Abgelehnte Anfragen erst mit dem neuen Zugang wiederholen (Papierkorb, Speichern …)
               wiederAngemeldet();
