@@ -1,7 +1,7 @@
 # Yggdrasil auf dem NAS betreiben
 
-> **Noch keine Fremden einladen.** Benutzerkonten (P23) und der Filter auf dem Server (P24) sind fertig. Es fehlen noch Grenzen je
-> Konto, die Sicherheitsprüfung und die rechtlichen Seiten: die Aufgaben **P27–P29** in [AUFGABEN.md](AUFGABEN.md).
+> **Noch keine Fremden einladen.** Benutzerkonten (P23), der Filter auf dem Server (P24) und Grenzen je Konto (P27) sind
+> fertig. Es fehlen noch die Sicherheitsprüfung und die rechtlichen Seiten: die Aufgaben **P28 und P29** in [AUFGABEN.md](AUFGABEN.md).
 > Bis dahin nur Leute einladen, die du kennst. Ohne Benutzerkonten sieht und ändert jeder mit dem Passwort **alle** Welten.
 
 Stand der Prüfung: Server, Proxy-Auswertung und Inhalt des Images sind ohne Docker getestet. Auf dem Entwicklungsrechner gab es
@@ -250,6 +250,19 @@ Den Ernstfall einmal in Ruhe üben: `liste` und danach `alles letzte --nach=/tmp
 
 **Ganz ohne Yggdrasil:** `yggdrasil-sicherung/staende/<Stand>/dateien.tsv` nennt je Zeile Prüfsumme, Größe, Zeit und Pfad; der Inhalt liegt unter
 `yggdrasil-sicherung/inhalt/<erste zwei Zeichen>/<Prüfsumme>` als gewöhnliche Datei. Der genaue Aufbau und ein Skript stehen in der `LIESMICH.txt` daneben.
+
+## Konten, Grenzen und Protokoll
+
+Alles unter 👤 → „Verwaltung“, nur für Admins und nur mit Benutzerkonten. Admins sehen Namen, Größen und Besitzer der Welten, nicht deren Inhalt.
+
+- **Grenzen:** Standard je Konto sind 1 GB Speicher, 10 Welten, 20 Spieler je Welt, 100 MB je Datei und 10 MB je Dokument. Für einzelne Konten unter
+  „Konten“ → „Grenzen“ ändern. Admins sind ohne eigene Einstellung unbegrenzt. Wer die Grenze erreicht, kann weiter lesen, löschen und herunterladen.
+  Vor dem Einladen ausrechnen: Zahl der Konten × Speicherplatz sollte auf das Volume passen, dazu die Sicherungen.
+- **Reserve:** Sind auf dem Volume weniger als 2 GB frei (einstellbar), nimmt Yggdrasil keine neuen Dateien an. Kleine Änderungen gehen weiter.
+  Liegen die Sicherungen auf demselben Volume, die Reserve größer wählen. Kontingente des NAS erkennt Yggdrasil nicht immer; maßgeblich ist, was der Container als frei sieht.
+- **Gelöschte Welten** kann der Besitzer 30 Tage lang zurückholen. Sie liegen so lange in `.weltpapierkorb` im Datenordner und zählen zu seinem Speicher.
+- **Fehlversuche und Bremse** zählen je Besucheradresse. Dafür muss `YGGDRASIL_PROXY` stimmen, sonst sehen alle Besucher aus wie einer.
+- **Protokoll:** Vorgänge der Verwaltung und Angriffe, 90 Tage lang (7 bis 365 einstellbar), Adressen gekürzt. Es liegt in `.protokoll.jsonl` und damit auch in der Sicherung.
 
 ## Aktualisieren und zurückgehen
 

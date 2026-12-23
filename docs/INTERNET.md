@@ -52,8 +52,10 @@ Für Spielabende besser den Build nutzen (`npm run build`, dann `npm start`) sta
   Abgelaufen heißt: mit dem Link meldet sich niemand mehr neu an; wer schon angemeldet ist, bleibt es. „🚫 Sperren“ meldet
   sofort ab und lehnt den Link ab, bis „✓ Freigeben“ oder ein neuer Link (↻). „✕“ entfernt den Spieler.
 - **Bremse gegen Raten:** Jede falsche Anmeldung dauert länger (0,4 s, 0,8 s, 1,6 s … höchstens 8 s); nach 10 Fehlversuchen in
-  15 Minuten ist die Adresse gesperrt. Hinter dem Tunnel zählt die echte Adresse des Besuchers, nicht die des Tunnels; von außen
-  insgesamt höchstens 100 Fehlversuche je 15 Minuten. Die Spielleitung am Rechner selbst wird nie mitgesperrt.
+  15 Minuten ist die Adresse gesperrt. Hinter dem Tunnel zählt die echte Adresse des Besuchers, nicht die des Tunnels.
+  Wird von vielen Adressen geraten, sinkt die Zahl der Versuche für unbekannte Adressen; alle zugleich sperrt das nicht aus. Die Spielleitung am Rechner selbst wird nie mitgesperrt.
+- **Anfragebremse (P27):** Zu viele Anfragen in kurzer Zeit bekommen 429 und die Bitte zu warten; die Oberfläche wartet selbst. Ein
+  Spielabend mit 20 Geräten hinter einer Adresse bleibt weit darunter. Mit Benutzerkonten gelten dazu Grenzen je Konto ([NAS.md](NAS.md)).
 - **Cookies:** HttpOnly, SameSite=Lax, über HTTPS mit `Secure`, 30 Tage. Anmeldungen überstehen einen Neustart.
   „Alle Geräte abmelden“ (Schritt 2) macht alle Anmeldungen ungültig, außer der des eigenen Tabs.
 - **Fremde Seiten:** Ändernde Anfragen (POST/PUT/PATCH/DELETE) nur, wenn `Origin` zur eigenen Adresse passt; dazu

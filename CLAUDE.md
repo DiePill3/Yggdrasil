@@ -18,6 +18,7 @@ Lokales Worldbuilding-Werkzeug mit offenem Quellcode (Vorbild: vvd.world), Lizen
   Werkzeug-Dokumente: `<slug>.wb.json` `{art, titel, daten}`. Versteckt: `.papierkorb`, `.bilder`, `.vorlagen`.
   `normalizeMeta` stellt alte Karten beim Laden um.
 - `server/dateien.mjs` – `schreibeDatei` für alles, was dauerhaft gespeichert wird (Zwischendatei + Umbenennen); `server/proxy.mjs` – vertrauenswürdige Proxys; Docker/NAS: `docs/NAS.md`, neue Server-Abhängigkeiten auch ins `Dockerfile` (`npm run pruefen:docker`).
+- `server/verbrauch.mjs`, `server/bremse.mjs`, `server/vorgaenge.mjs` – Grenzen je Konto, Anfragebremse, Verwaltungsprotokoll (P27). In Welten nur über `schreibeDatei`/`stromSpeichern` schreiben, sonst zählt es nicht; teure Routen bekommen in `ROUTEN` eine Bremse. Prüffälle `npm run pruefen:grenzen`.
 - `server/sicherung*.mjs`, `server/schreibsperre.mjs` – automatische Sicherung (P26); nimmt alles im Datenordner außer `AUSNAHMEN` in `sicherungslauf.mjs`. Prüffälle `npm run pruefen:sicherung`.
 - `src/types.ts` – Kartentypen (`TYPEN`), Eigenschaften, `Dokument`/`DOK_ARTEN`.
 - `src/App.tsx` – Zustand, Ansichten (`leer|card|bearbeiten|dok`), Adresse `#/<Welt>/<id>` bzw. `#/<Welt>/~/<dok-id>`.
