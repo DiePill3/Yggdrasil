@@ -46,6 +46,9 @@ import { elternKette, hineinzoomenSetzen, hineinzoomenStil, masseOhneUebergang, 
 import { geheimPruefer, ohneNurDm, schwaerzen } from '../sichtbarkeit.mjs';
 import '../styles/kartenmaler.css';
 import { useDialog } from './Dialog';
+import { MAX_ZOOM, buendelAbstand, pinFaktorBei, pinsBuendeln, zoomZumAufloesen } from '../pinbuendel';
+import type { Buendel } from '../pinbuendel';
+import { useReise } from './Reise';
 
 /** 3D-Ansicht (N8) mit three.js – eigener Chunk, erst beim Umschalten geladen */
 const Kartenmaler3D = lazy(() => import('./Kartenmaler3D'));
@@ -65,7 +68,7 @@ interface Props {
   nurLesen?: boolean;
 }
 
-type Werkzeug = 'auswahl' | 'hand' | 'pinsel' | 'radierer' | 'fuellen' | 'fluss' | 'weg' | 'pin' | 'region' | 'text';
+type Werkzeug = 'auswahl' | 'hand' | 'pinsel' | 'radierer' | 'fuellen' | 'fluss' | 'weg' | 'pin' | 'region' | 'text' | 'reise';
 const LISTE = { linie: 'linien', pin: 'pins', region: 'regionen', text: 'beschriftungen' } as const;
 type ObjArt = keyof typeof LISTE;
 type Auswahl = { art: ObjArt; id: string } | null;
@@ -84,9 +87,11 @@ const WERKZEUGE: { id: Werkzeug; icon: string; name: string; taste: string }[] =
   { id: 'pin', icon: '📍', name: 'Pin setzen', taste: 'p' },
   { id: 'region', icon: '⬠', name: 'Region (Punkte anklicken, Doppelklick oder Enter schließt)', taste: 'r' },
   { id: 'text', icon: '🔤', name: 'Beschriftung', taste: 't' },
+  { id: 'reise', icon: '🧭', name: 'Reisezeit zwischen Orten', taste: 'z' },
 ];
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
+const kmGanz = (km: number) => km.toLocaleString('de-DE', { maximumFractionDigits: 2 });
 
 function flaecheInhalt(p: number[]) {
   let s = 0;
@@ -167,8 +172,13 @@ export default function Kartenmaler(p: Props) {
     | { art: 'malen'; letzter: Punkt; wert: number }
     | { art: 'linie'; punkte: number[] }
     | { art: 'objekt'; start: Punkt; orig: Objekt; objArt: ObjArt; bewegt: boolean }
+    | { art: 'reise'; i: number }
     | null
   >(null);
+
+  /** Klick ohne Ziehen: öffnet beim Loslassen ein Pin-Bündel bzw. setzt einen Reisepunkt (P31) */
+  const klick = useRef<{ x: number; y: number; buendel?: Buendel<Pin> } | null>(null);
+  const buendelZeit = useRef(0);
 
   const { breite: B, hoehe: H } = daten;
 
@@ -292,7 +302,7 @@ export default function Kartenmaler(p: Props) {
     const mx = (cx ?? r.left + r.width / 2) - r.left;
     const my = (cy ?? r.top + r.height / 2) - r.top;
     setSicht((s) => {
-      const k = Math.min(8, Math.max(0.08, s.k * faktor));
+      const k = Math.min(MAX_ZOOM, Math.max(0.08, s.k * faktor));
       return { k, x: mx - ((mx - s.x) * k) / s.k, y: my - ((my - s.y) * k) / s.k };
     });
   };
@@ -399,7 +409,15 @@ export default function Kartenmaler(p: Props) {
     rumpf.current!.setPointerCapture(e.pointerId);
     const pt = zellPunkt(e.clientX, e.clientY);
     const drin = pt.x >= 0 && pt.y >= 0 && pt.x < B && pt.y < H;
-    if (e.button === 1 || werkzeug === 'hand' || werkzeug === 'auswahl') {
+    if (werkzeug === 'reise' && e.button === 0) {
+      const i = reise.bei(pt, 14 / (sicht.k * ZELLE));
+      if (i >= 0) {
+        zug.current = { art: 'reise', i };
+        return;
+      }
+      klick.current = drin ? { x: e.clientX, y: e.clientY } : null;
+    }
+    if (e.button === 1 || werkzeug === 'hand' || werkzeug === 'auswahl' || werkzeug === 'reise') {
       if (werkzeug === 'auswahl') setAuswahl(null);
       zug.current = { art: 'pan', sx: e.clientX, sy: e.clientY, x0: sicht.x, y0: sicht.y };
       return;
@@ -439,9 +457,12 @@ export default function Kartenmaler(p: Props) {
   const bewegen = (e: RPointerEvent<HTMLDivElement>) => {
     const pt = zellPunkt(e.clientX, e.clientY);
     if (werkzeug === 'region' || werkzeug === 'pinsel' || werkzeug === 'radierer') setZeiger(pt);
+    const kl = klick.current;
+    if (kl && Math.hypot(e.clientX - kl.x, e.clientY - kl.y) >= 4) klick.current = null;
     const z = zug.current;
     if (!z) return;
-    if (z.art === 'pan') setSicht((s) => ({ ...s, x: z.x0 + e.clientX - z.sx, y: z.y0 + e.clientY - z.sy }));
+    if (z.art === 'reise') reise.setzen(z.i, reiseOrt(pt));
+    else if (z.art === 'pan') setSicht((s) => ({ ...s, x: z.x0 + e.clientX - z.sx, y: z.y0 + e.clientY - z.sy }));
     else if (z.art === 'malen') {
       const dx = pt.x - z.letzter.x;
       const dy = pt.y - z.letzter.y;
@@ -465,10 +486,17 @@ export default function Kartenmaler(p: Props) {
     }
   };
 
-  const loslassen = () => {
+  const loslassen = (e: RPointerEvent) => {
     const z = zug.current;
     zug.current = null;
+    const kl = klick.current;
+    klick.current = null;
     if (!z) return;
+    if (kl && e.type === 'pointerup') {
+      if (kl.buendel) buendelOeffnen(kl.buendel);
+      else if (werkzeug === 'reise') reise.dazu(reiseOrt(zellPunkt(kl.x, kl.y)));
+      return;
+    }
     if (z.art === 'malen') rasterUebernehmen();
     else if (z.art === 'linie') {
       setEntwurf(null);
@@ -568,14 +596,16 @@ export default function Kartenmaler(p: Props) {
     }
     ctx.setTransform(f, 0, 0, f, 0, 0);
     // Maßstab unten links
-    const km = schoeneLaenge((W * 0.2 * daten.kmProZelle) / ZELLE);
-    const lang = (km / daten.kmProZelle) * ZELLE;
-    ctx.fillStyle = '#fbf4e2dd';
-    ctx.fillRect(16, Hh - 44, lang + 16, 30);
-    ctx.fillStyle = '#2b2620';
-    ctx.fillRect(24, Hh - 22, lang, 4);
-    ctx.font = '12px Georgia, serif';
-    ctx.fillText(`${km.toLocaleString('de-DE')} km`, 24, Hh - 28);
+    if (!daten.massstabFehlt) {
+      const km = schoeneLaenge((W * 0.2 * daten.kmProZelle) / ZELLE);
+      const lang = (km / daten.kmProZelle) * ZELLE;
+      ctx.fillStyle = '#fbf4e2dd';
+      ctx.fillRect(16, Hh - 44, lang + 16, 30);
+      ctx.fillStyle = '#2b2620';
+      ctx.fillRect(24, Hh - 22, lang, 4);
+      ctx.font = '12px Georgia, serif';
+      ctx.fillText(`${km.toLocaleString('de-DE')} km`, 24, Hh - 28);
+    }
     const blob: Blob | null = await new Promise((ok) => c.toBlob(ok, 'image/png'));
     if (!blob) return;
     const a = document.createElement('a');
@@ -605,7 +635,7 @@ export default function Kartenmaler(p: Props) {
     const pt = zellPunkt(cx, cy);
     const reihe = daten.ebenen.filter((e) => e.sichtbar).reverse();
     for (const eb of reihe) {
-      const pin = daten.pins.filter((pi) => pi.ebene === eb.id && oeffenbar(pi)).reverse()
+      const pin = daten.pins.filter((pi) => pi.ebene === eb.id && !imBuendel.has(pi.id) && oeffenbar(pi)).reverse()
         .find((pi) => Math.hypot(pi.x - pt.x, pi.y - pt.y) * ZELLE <= ortRadius(pinArt(pi)) * pinFaktor + 3 / sicht.k);
       if (pin) return pin;
     }
@@ -623,7 +653,39 @@ export default function Kartenmaler(p: Props) {
     } else if (o.karte) p.onKarteOeffnen(o.karte);
   };
   /** Ortsgrafiken wachsen mit dem Zoom, aber gebremst (Wurzel); im PNG Grundgröße */
-  const pinFaktor = exportModus ? 1 : Math.max(0.45, Math.min(2.5, 1 / Math.sqrt(sicht.k)));
+  const pinFaktor = exportModus ? 1 : pinFaktorBei(sicht.k);
+  // Nahe Pins bündeln (P31): nur Pins sichtbarer Ebenen zählen; der gewählte Pin bleibt einzeln, im PNG stehen alle
+  const buendel = useMemo(() => {
+    if (exportModus || zeig.buendelnAus) return [];
+    const da = new Set(zeig.ebenen.filter((e) => e.sichtbar).map((e) => e.id));
+    const gewaehlt = auswahl?.art === 'pin' ? auswahl.id : '';
+    return pinsBuendeln(zeig.pins.filter((pi) => da.has(pi.ebene)), buendelAbstand(sicht.k, ZELLE), (pi) => pi.id === gewaehlt).filter((b) => b.pins.length > 1);
+  }, [exportModus, zeig.buendelnAus, zeig.ebenen, zeig.pins, sicht.k, auswahl]);
+  const imBuendel = useMemo(() => new Set(buendel.flatMap((b) => b.pins.map((pi) => pi.id))), [buendel]);
+  /** Hineinzoomen, bis das Bündel zerfällt; seine Mitte kommt in die Bildmitte */
+  const buendelOeffnen = (b: Buendel<Pin>) => {
+    buendelZeit.current = Date.now();
+    const k = zoomZumAufloesen(b.pins, sicht.k, ZELLE);
+    setSicht({ k, x: flaeche.w / 2 - b.x * ZELLE * k, y: flaeche.h / 2 - b.y * ZELLE * k });
+  };
+  const reise = useReise({
+    aktiv: werkzeug === 'reise' && !dreiD,
+    zelle: ZELLE,
+    k: sicht.k,
+    kmProZelle: daten.kmProZelle,
+    massstabFehlt: !!daten.massstabFehlt,
+    breite: B,
+    onMassstab: p.nurLesen ? undefined : (km) => (merken(), setDaten(({ massstabFehlt: _f, ...d }) => ({ ...d, kmProZelle: km, vorgabe: 'eigene' }))),
+    onSchliessen: () => setWerkzeug(p.nurLesen ? 'hand' : 'auswahl'),
+  });
+  /** Reisepunkt: rastet auf einem Ort unter dem Zeiger ein */
+  const reiseOrt = (pt: Punkt) => {
+    const ort = zeig.pins
+      .filter((pi) => sichtbar.has(pi.ebene) && !imBuendel.has(pi.id))
+      .reverse()
+      .find((pi) => Math.hypot(pi.x - pt.x, pi.y - pt.y) * ZELLE <= ortRadius(pinArt(pi)) * pinFaktor + 4 / sicht.k);
+    return ort ? { x: ort.x, y: ort.y, ...(ort.name ? { name: ort.name } : {}) } : pt;
+  };
   const istGewaehlt = (art: ObjArt, id: string) => auswahl?.art === art && auswahl.id === id;
   // Ab Stufe mittel (P21): Buchschrift und weicherer, etwas breiterer Halo
   const halo = stufe === 'niedrig'
@@ -727,7 +789,7 @@ export default function Kartenmaler(p: Props) {
           </text>
         ))}
       {zeig.pins
-        .filter((pi) => pi.ebene === eb.id)
+        .filter((pi) => pi.ebene === eb.id && !imBuendel.has(pi.id))
         .map((pi) => (
           <g
             key={pi.id}
@@ -747,6 +809,42 @@ export default function Kartenmaler(p: Props) {
         ))}
     </g>
   );
+
+  /** Bündel über allen Ebenen; bei Werkzeugen, die auf die Karte zeichnen, gehen Klicks hindurch */
+  const dmEbenen = new Set(zeig.ebenen.filter((e) => e.nurDm).map((e) => e.id));
+  const buendelZeichnen = (b: Buendel<Pin>) => {
+    const dm = b.pins.filter((pi) => pi.nurDm || dmEbenen.has(pi.ebene)).length;
+    const namen = b.pins.slice(0, 12).map((pi) => pi.name || 'ohne Namen');
+    const r = 15 * pinFaktor;
+    const text = `${b.pins.length} Orte: ${namen.join(', ')}${b.pins.length > 12 ? ' …' : ''}${dm ? ` (${dm} nur für die Spielleitung)` : ''}`;
+    const klickbar = werkzeug === 'hand' || werkzeug === 'auswahl';
+    return (
+      <g
+        key={b.pins[0].id}
+        className="km-buendel"
+        transform={`translate(${b.x * Z},${b.y * Z})`}
+        opacity={dm === b.pins.length ? 0.55 : undefined}
+        pointerEvents={klickbar ? undefined : 'none'}
+        role="button"
+        tabIndex={klickbar ? 0 : -1}
+        aria-label={`${text}. Hineinzoomen`}
+        onPointerDown={(e) => e.button === 0 && (klick.current = { x: e.clientX, y: e.clientY, buendel: b })}
+        onKeyDown={(e) => {
+          if (e.key !== 'Enter' && e.key !== ' ') return;
+          e.preventDefault();
+          e.stopPropagation();
+          buendelOeffnen(b);
+        }}
+      >
+        <title>{text}</title>
+        <circle className="km-buendel-ring" r={r + 4 * pinFaktor} strokeWidth={3 * pinFaktor} />
+        <circle r={r} strokeWidth={2 * pinFaktor} />
+        <text textAnchor="middle" dominantBaseline="central" fontSize={(b.pins.length > 99 ? 11 : 14) * pinFaktor}>
+          {b.pins.length}
+        </text>
+      </g>
+    );
+  };
 
   const pxProKm = (Z * sicht.k) / daten.kmProZelle;
   // „PNG für Spieler“ nur anbieten, wenn es etwas zu verbergen gibt
@@ -814,6 +912,8 @@ export default function Kartenmaler(p: Props) {
         onPointerLeave={() => setZeiger(null)}
         // Der Zeiger ist auf der Fläche eingefangen, darum kommt der Doppelklick hier an: gewählter Pin/gewählte Region öffnet Ziel oder Karte
         onDoubleClick={(e) => {
+          // Zweiter Klick auf ein gerade geöffnetes Bündel (P31) soll nicht gleich den Pin darunter öffnen
+          if (werkzeug === 'reise' || Date.now() - buendelZeit.current < 600) return;
           if (p.nurLesen) {
             const o = trefferBei(e.clientX, e.clientY);
             if (o) objektOeffnen(o, e);
@@ -835,6 +935,8 @@ export default function Kartenmaler(p: Props) {
               </g>
             )}
             {zeig.ebenen.filter((e) => e.sichtbar).map(ebeneZeichnen)}
+            {buendel.map(buendelZeichnen)}
+            {reise.svg}
             {entwurf && (
               <g className="km-nur-ansicht km-entwurf">
                 {werkzeug === 'region' ? (
@@ -928,12 +1030,12 @@ export default function Kartenmaler(p: Props) {
         )}
 
         {/* Ebenen oder Eigenschaften rechts */}
-        {!panelOffen && !(ausgewaehlt && auswahl) && (
+        {!panelOffen && werkzeug !== 'reise' && !(ausgewaehlt && auswahl) && (
           <button className="km-panel-knopf" onPointerDown={(e) => e.stopPropagation()} onClick={() => setPanelOffen(true)} title="Ebenen-Panel ausklappen">
             ☰ Ebenen
           </button>
         )}
-        {(panelOffen || (ausgewaehlt && auswahl)) && (
+        {werkzeug !== 'reise' && (panelOffen || (ausgewaehlt && auswahl)) && (
         <aside className="km-panel" onPointerDown={(e) => e.stopPropagation()}>
           {ausgewaehlt && auswahl ? (
             <ObjektPanel
@@ -1024,6 +1126,14 @@ export default function Kartenmaler(p: Props) {
                 />{' '}
                 Pergamentgrund
               </label>
+              <label className="mini-check" title="Beim Herauszoomen steht statt vieler naher Orte eine Zahl; ein Klick darauf zoomt hinein">
+                <input
+                  type="checkbox"
+                  checked={!daten.buendelnAus}
+                  onChange={(e) => (merken(), setDaten((d) => ({ ...d, buendelnAus: e.target.checked ? undefined : true })))}
+                />{' '}
+                Nahe Orte bündeln
+              </label>
               <GrafikWahl />
               <p className="leise km-hinweis">
                 {aktiveEbene ? 'Neue Einträge landen in der markierten Ebene (nochmal klicken: automatisch).' : 'Flüsse und Wege, Regionen sowie Orte landen automatisch in ihrer Ebene – Klick auf eine Ebene legt sie fest.'} Mit ↖ Auswählen lassen sich Einträge verschieben und bearbeiten.
@@ -1035,15 +1145,28 @@ export default function Kartenmaler(p: Props) {
         </>
         )}
 
+        {reise.panel}
+
         {/* Maßstab und Zoom */}
         <div className="km-masstab" onPointerDown={(e) => e.stopPropagation()}>
-          <div className="km-masstab-balken" style={{ width: masstabKm * pxProKm }} />
-          <span>
-            {masstabKm.toLocaleString('de-DE')} km · Karte {(B * daten.kmProZelle).toLocaleString('de-DE')} × {(H * daten.kmProZelle).toLocaleString('de-DE')} km
-          </span>
+          {daten.massstabFehlt ? (
+            <span>Kein Maßstab festgelegt</span>
+          ) : (
+            <>
+              <div className="km-masstab-balken" style={{ width: masstabKm * pxProKm }} />
+              <span>
+                {masstabKm.toLocaleString('de-DE')} km · Karte {kmGanz(B * daten.kmProZelle)} × {kmGanz(H * daten.kmProZelle)} km
+              </span>
+            </>
+          )}
         </div>
         <div className="km-zoom" onPointerDown={(e) => e.stopPropagation()}>
-          <button onClick={() => (setAuswahl(null), setEntwurf(null), setDreiD(true))} title="3D-Ansicht: Gelände schräg von oben">
+          {p.nurLesen && (
+            <button className={werkzeug === 'reise' ? 'aktiv' : ''} aria-pressed={werkzeug === 'reise'} onClick={() => setWerkzeug((w) => (w === 'reise' ? 'hand' : 'reise'))} title="Reisezeit zwischen Orten berechnen">
+              🧭
+            </button>
+          )}
+          <button onClick={() => (setAuswahl(null), setEntwurf(null), setWerkzeug((w) => (w !== 'reise' ? w : p.nurLesen ? 'hand' : 'auswahl')), setDreiD(true))} title="3D-Ansicht: Gelände schräg von oben">
             3D
           </button>
           <button onClick={() => zoom(1 / 1.25)} title="Verkleinern">
@@ -1078,7 +1201,7 @@ export default function Kartenmaler(p: Props) {
             merken();
             const { raster: neu, ox, oy } = rasterAnpassen(raster.current, B, H, b, h);
             const sch = <T extends Objekt>(o: T) => verschoben(o, ox, oy);
-            setDaten((d) => ({
+            setDaten(({ massstabFehlt: _f, ...d }) => ({
               ...d,
               breite: b,
               hoehe: h,
@@ -1304,7 +1427,7 @@ function EinstellungenDialog(p: {
   const [vorgabe, setVorgabe] = useState<Vorgabe>(p.daten.vorgabe);
   const [b, setB] = useState(p.daten.breite);
   const [h, setH] = useState(p.daten.hoehe);
-  const [km, setKm] = useState(p.daten.kmProZelle);
+  const [km, setKm] = useState(p.daten.massstabFehlt ? 0 : p.daten.kmProZelle);
   const waehle = (v: Vorgabe) => {
     setVorgabe(v);
     if (v !== 'eigene') {
@@ -1345,7 +1468,7 @@ function EinstellungenDialog(p: {
           </label>
           <label>
             km pro Zelle
-            <input type="number" min={0.01} step="any" value={km} onChange={(e) => (setVorgabe('eigene'), setKm(Number(e.target.value)))} />
+            <input type="number" min={0.01} step="any" value={km || ''} placeholder="fehlt noch" onChange={(e) => (setVorgabe('eigene'), setKm(Number(e.target.value)))} />
           </label>
         </div>
         <p className="leise">

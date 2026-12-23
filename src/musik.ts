@@ -18,7 +18,14 @@ export function lokalLaden(): LokalTon {
     return { lautstaerke: 0.8, stumm: false };
   }
 }
+const beobachter = new Set<(t: LokalTon) => void>();
+/** Änderungen der eigenen Lautstärke mithören (Geräusche der Gefechtskarte, P31); liefert das Abmelden */
+export function lokalBeobachten(fn: (t: LokalTon) => void): () => void {
+  beobachter.add(fn);
+  return () => void beobachter.delete(fn);
+}
 export function lokalSpeichern(t: LokalTon) {
+  for (const fn of beobachter) fn(t);
   try {
     localStorage.setItem(SPEICHER, JSON.stringify(t));
   } catch {

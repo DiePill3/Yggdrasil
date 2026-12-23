@@ -86,7 +86,9 @@ export function useGefechtsSicht(o: SichtEingaben) {
   const sichtbar = (p: { x: number; y: number }) => !editor || imBlick(p, blick, unterDach);
   const sichtbareFiguren = daten.figuren.filter((f) => blickIds?.includes(f.id) || sichtbar(f));
   const sichtbareLichter = daten.lichter.filter(sichtbar);
+  /** Geräuschquellen (P31): „Ansicht wie …“ zeigt nur, was Spieler sähen */
+  const sichtbareGeraeusche = daten.geraeusche.filter((g) => (dachDm || !editor || (g.an && !g.versteckt)) && sichtbar(g));
   const sichtbareStempel = folge.filter((s) => !istGegnerStempel(s.art) || sichtbar(s));
 
-  return { bogenDaten, spielerModus, blick, erkundet, dachDm, offeneDaecher, dachUeberNebel, sichtbareFiguren, sichtbareLichter, sichtbareStempel };
+  return { bogenDaten, spielerModus, blick, erkundet, dachDm, offeneDaecher, dachUeberNebel, sichtbareFiguren, sichtbareLichter, sichtbareGeraeusche, sichtbareStempel };
 }

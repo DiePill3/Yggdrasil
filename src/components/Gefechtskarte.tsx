@@ -4,6 +4,7 @@
 // Sicht der Spielfiguren (N10): Figuren und Lichtquellen setzen, Nebel (sicht.ts), Spieler ziehen ihre eigene Figur.
 // Lineal und Zauberflächen (P4): Messen mit Wegpunkten (live für alle), Figur entlang des Wegs, Flächen in ft (GefechtsMessen.tsx).
 // Zielmodus (P15): 🎲 an Zauber/Angriff zielt hier – Fläche bzw. Einzelziele in Reichweite (Zielmodus.tsx).
+// Geräuschquellen (P31): setzen, Reichweite, „Hören ab …“ (GefechtsGeraeusche.tsx, geraeusche.ts).
 // Mauern frei setzen (P22): Werkzeug „Mauern“ (W), Türen schalten, Figuren und Lineal halten an Mauern (GefechtsMauern.tsx, mauern.ts).
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ChangeEvent, MouseEvent as RMouseEvent, PointerEvent as RPointerEvent } from 'react';
@@ -45,7 +46,11 @@ import { FigurPanel, LichtPanel, SichtPanel } from './GefechtsSichtPanels';
 import type { SpielerEintrag } from './GefechtsSichtPanels';
 import { statusText, useAutoSpeichern } from './useAutoSpeichern';
 import ZeigenKnopf from './ZeigenKnopf';
-import { masseOhneUebergang } from '../verschachtelt';
+import { elternKette, hineinzoomenStil, masseOhneUebergang } from '../verschachtelt';
+import { Brotkrumen } from './Verschachtelt';
+import { MAX_GERAEUSCHE, hoerbar } from '../geraeusche';
+import type { GkGeraeusch } from '../geraeusche';
+import { GeraeuschPanel, GeraeuschSvg, HoerWahl, KartenKlang } from './GefechtsGeraeusche';
 import Kampfleiste, { iniBonus, istGegnerMarker, teilnehmerFuer, teilnehmerName, wertblockTp } from './Kampfleiste';
 import type { KampfAenderung } from './Kampfleiste';
 import type { MenuePunkt } from './KontextMenue';
@@ -109,11 +114,13 @@ interface Props {
   onNeuLaden?: () => void;
   /** Bestiarium (P8): neues Dokument (Wertblock) anlegen und in die Welt übernehmen */
   onDokAnlegen?: (d: Partial<Dokument>) => Promise<Dokument>;
+  /** Editor: übergeordnete Karte öffnen (Brotkrumen, P31) */
+  onDokOeffnen?: (id: string) => void;
 }
 
 type Werkzeug = 'auswahl' | 'hand' | 'messen' | 'setzen' | 'flaeche' | 'mauer' | 'boden' | 'dach' | 'treppe';
 type Sicht = { x: number; y: number; k: number };
-type Ding = 'stempel' | 'figur' | 'licht';
+type Ding = 'stempel' | 'figur' | 'licht' | 'geraeusch';
 type Zug =
   | { art: 'pan'; sx: number; sy: number; x0: number; y0: number }
   | { art: 'schieben'; ding: Ding; id: string; dx: number; dy: number; bewegt: boolean; felder?: Set<string> }
@@ -127,6 +134,9 @@ const MAX_WEGPUNKTE = 60;
 /** Setz-Arten außer Stempeln: „figur“ und „licht:<LICHT_ARTEN-ID>“ */
 const FIGUR = 'figur';
 const LICHT = 'licht:';
+const GERAEUSCH = 'geraeusch';
+/** „Alles“ oder „nichts“ hören gilt für die nächste geöffnete Karte weiter */
+let letztesHoeren = 'alles';
 
 const SKALEN = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4];
 const KLICK_TOLERANZ = 3;
@@ -211,6 +221,8 @@ export default function Gefechtskarte(p: Props) {
   const [sichtPanel, setSichtPanel] = useState(false);
   /** DM: '' = alles, '*' = ganze Gruppe, sonst Figur-ID */
   const [ansichtWie, setAnsichtWie] = useState('');
+  /** Spielleitung hört 'alles', 'nichts' oder ab der Figur mit dieser ID (P31) */
+  const [hoeren, setHoeren] = useState(letztesHoeren);
   const [spielerListe, setSpielerListe] = useState<SpielerEintrag[]>([]);
   // Kampfleiste (P2): offen, solange ein Kampf läuft; „zentrieren“ gilt nur für diese Ansicht
   const [kampfOffen, setKampfOffen] = useState(() => !!gefechtsDaten(p.dokument.daten).kampf);
@@ -396,6 +408,8 @@ export default function Gefechtskarte(p: Props) {
     if (!p.nurLesen) zieleMarkieren(p.dokument.id, markiertesZiel ? [markiertesZiel] : []);
   }, [p.nurLesen, p.dokument.id, markiertesZiel]);
   const gewaehltesLicht = daten.lichter.find((l) => l.id === auswahl) ?? null;
+  const gewaehltesGeraeusch = daten.geraeusche.find((g) => g.id === auswahl) ?? null;
+  const gewaehlteQuelle = gewaehltesLicht ?? gewaehltesGeraeusch;
   const figurAendern = (id: string, a: Partial<GkFigur> & { entfernen?: (keyof GkFigur)[] }) =>
     aendern((d) => ({
       ...d,
@@ -409,6 +423,9 @@ export default function Gefechtskarte(p: Props) {
     }));
   const lichtAendern = (id: string, a: Partial<GkLicht>) => aendern((d) => ({ ...d, lichter: d.lichter.map((l) => (l.id === id ? { ...l, ...a } : l)) }));
 
+  const geraeuschAendern = (id: string, a: Partial<GkGeraeusch>) =>
+    aendernGanz((d) => ({ ...d, geraeusche: d.geraeusche.map((g) => (g.id === id ? { ...g, ...a } : g)) }), `geraeusch-${id}-${Object.keys(a).join()}`);
+
   const setzen = (pt: Punkt) => {
     if (!setzArt) return;
     if (setzArt === FIGUR) {
@@ -418,6 +435,14 @@ export default function Gefechtskarte(p: Props) {
       aendern((d) => ({ ...d, figuren: [...d.figuren, f] }));
       werkzeugWaehlen('auswahl');
       setAuswahl(f.id);
+      return;
+    }
+    if (setzArt === GERAEUSCH) {
+      if (ganz.geraeusche.length >= MAX_GERAEUSCHE) return p.onFehler(new Error(`Mehr als ${MAX_GERAEUSCHE} Geräuschquellen je Karte gehen nicht`));
+      const g: GkGeraeusch = { id: neueId(), datei: '', ...mitteLage(pt), reichweite: 30, lautstaerke: 0.8, an: true };
+      aendern((d) => ({ ...d, geraeusche: [...d.geraeusche, g] }));
+      werkzeugWaehlen('auswahl');
+      setAuswahl(g.id);
       return;
     }
     if (setzArt.startsWith(LICHT)) {
@@ -482,6 +507,7 @@ export default function Gefechtskarte(p: Props) {
       stempel: d.stempel.filter((s) => s.id !== auswahl),
       figuren: d.figuren.filter((f) => f.id !== auswahl),
       lichter: d.lichter.filter((l) => l.id !== auswahl),
+      geraeusche: d.geraeusche.filter((g) => g.id !== auswahl),
       ...(d.kampf ? { kampf: teilnehmerWeg(d.kampf, auswahl) } : {}),
     }));
     if (ansichtWie === auswahl) setAnsichtWie('');
@@ -870,6 +896,13 @@ export default function Gefechtskarte(p: Props) {
       zug.current = { art: 'schieben', ding: 'licht', id: licht.id, dx: pt.x - licht.x, dy: pt.y - licht.y, bewegt: false };
       return;
     }
+    const geraeuschId = ziel.closest('[data-geraeusch]')?.getAttribute('data-geraeusch');
+    const geraeusch = geraeuschId ? daten.geraeusche.find((g) => g.id === geraeuschId) : undefined;
+    if (geraeusch) {
+      setAuswahl(geraeusch.id);
+      zug.current = { art: 'schieben', ding: 'geraeusch', id: geraeusch.id, dx: pt.x - geraeusch.x, dy: pt.y - geraeusch.y, bewegt: false };
+      return;
+    }
     const id = ziel.closest('[data-stempel]')?.getAttribute('data-stempel');
     const s = id ? daten.stempel.find((x) => x.id === id) : undefined;
     if (s) {
@@ -929,6 +962,9 @@ export default function Gefechtskarte(p: Props) {
       } else if (z.ding === 'licht') {
         const lage = mitteLage(ziel);
         setDaten((d) => ({ ...d, lichter: d.lichter.map((l) => (l.id === z.id ? { ...l, ...lage } : l)) }));
+      } else if (z.ding === 'geraeusch') {
+        const lage = mitteLage(ziel);
+        setDaten((d) => ({ ...d, geraeusche: d.geraeusche.map((g) => (g.id === z.id ? { ...g, ...lage } : g)) }));
       } else {
         setDaten((d) => ({
           ...d,
@@ -1068,8 +1104,21 @@ export default function Gefechtskarte(p: Props) {
     dachUeberNebel,
     sichtbareFiguren,
     sichtbareLichter,
+    sichtbareGeraeusche,
     sichtbareStempel,
   } = useGefechtsSicht({ daten, setDaten, folge, ansichtWie, stock, nurLesen: p.nurLesen, spielerId: p.spielerId, dokumente: p.dokumente });
+
+  // ---------- Geräuschquellen (P31): was die Spielleitung hört ----------
+  const hoerFigur = ganz.figuren.find((f) => f.id === hoeren);
+  const hoerWert = hoerFigur || hoeren === 'nichts' ? hoeren : 'alles';
+  const klaenge = useMemo(
+    () => (p.nurLesen || hoerWert === 'nichts' ? [] : hoerbar(ganz.geraeusche, hoerFigur ? [hoerFigur] : null, LAYOUT, ganz.stockwerke)),
+    [p.nurLesen, hoerWert, hoerFigur, ganz.geraeusche, ganz.stockwerke],
+  );
+
+  // ---------- Verschachtelte Karten (P31): Gefechtskarte als Ziel ----------
+  const kette = useMemo(() => (p.nurLesen ? [] : elternKette(p.dokumente ?? [], p.dokument.id)), [p.nurLesen, p.dokumente, p.dokument.id]);
+  const [uebergang] = useState(hineinzoomenStil);
 
   // ---------- Zielmodus (P15) ----------
   const zm = useZielmodus({
@@ -1352,7 +1401,7 @@ export default function Gefechtskarte(p: Props) {
     setStock: setStockWahl,
     werkzeug: !p.nurLesen && (werkzeug === 'dach' || werkzeug === 'treppe') ? werkzeug : null,
     setWerkzeug: (w) => werkzeugWaehlen(w ?? 'auswahl'),
-    offen: !p.nurLesen && stockPanel && !einstellungen && !sichtPanel && !gewaehlteFigur && !gewaehltesLicht && !gewaehlt && werkzeug !== 'mauer' && werkzeug !== 'boden',
+    offen: !p.nurLesen && stockPanel && !einstellungen && !sichtPanel && !gewaehlteFigur && !gewaehlteQuelle && !gewaehlt && werkzeug !== 'mauer' && werkzeug !== 'boden',
     setOffen: setStockPanel,
     setDaten,
     aendernGanz,
@@ -1373,6 +1422,12 @@ export default function Gefechtskarte(p: Props) {
 
   const geist = (() => {
     if (werkzeug !== 'setzen' || !setzArt || !maus) return null;
+    if (setzArt === GERAEUSCH)
+      return (
+        <g className="gk-geist" pointerEvents="none">
+          <GeraeuschSvg g={{ id: 'geist', datei: '', ...mitteLage(maus), reichweite: 30, lautstaerke: 1, an: true }} markiert />
+        </g>
+      );
     if (setzArt === FIGUR || setzArt.startsWith(LICHT)) {
       const m = mitteLage(maus);
       const art = lichtArt(setzArt.slice(LICHT.length));
@@ -1424,7 +1479,7 @@ export default function Gefechtskarte(p: Props) {
     const f = { id: 'geist', form: vorgabeFl.form, winkel: g.winkel, groesse: vorgabeFl.groesse[vorgabeFl.form], breite: vorgabeFl.breite, farbe: vorgabeFl.farbe };
     return <FlaecheSvg f={f} ursprung={g.ursprung} felder={getroffeneFelder(f, g.ursprung, LAYOUT, { breite: daten.breite, hoehe: daten.hoehe }, flaechenFrei)} inv={inv} geist />;
   })();
-  const flaechenSichtbar = flaechenOffen && (p.nurLesen ? flaechenSpieler : !einstellungen && !sichtPanel && !gewaehlteFigur && !gewaehltesLicht && !gewaehlt);
+  const flaechenSichtbar = flaechenOffen && (p.nurLesen ? flaechenSpieler : !einstellungen && !sichtPanel && !gewaehlteFigur && !gewaehlteQuelle && !gewaehlt);
   const kannFigurZiehen = !p.nurLesen || (flaechenSpieler && daten.figuren.some((f) => f.spieler === p.spielerId));
   const vonAuswahl = gewaehlt && mausFeld && werkzeug === 'auswahl' && !zug.current ? abstand(pixelZuHex(gewaehlt, LAYOUT), mausFeld) : null;
 
@@ -1477,7 +1532,7 @@ export default function Gefechtskarte(p: Props) {
         }
       }
       if (zm.aktiv || (werkzeug !== 'hand' && werkzeug !== 'auswahl')) return false;
-      if (el?.closest('[data-figur], [data-stempel], [data-licht], [data-flaeche], [data-mauer]')) return false;
+      if (el?.closest('[data-figur], [data-stempel], [data-licht], [data-geraeusch], [data-flaeche], [data-mauer]')) return false;
       if (sicht.k >= 3) einpassen();
       else zoom(2, cx, cy);
       return true;
@@ -1485,7 +1540,8 @@ export default function Gefechtskarte(p: Props) {
   });
 
   return (
-    <div className={'werkzeug' + (p.nurLesen ? ' gk-lesen' : '')}>
+    <div className={'werkzeug' + uebergang.className + (p.nurLesen ? ' gk-lesen' : '')} style={uebergang.style}>
+      {!p.nurLesen && <KartenKlang welt={p.welt} klaenge={klaenge} />}
       {!p.nurLesen && (
         <div className="werkzeug-kopf">
           <span className="typ-badge">⚔️ Gefechtskarte</span>
@@ -1525,6 +1581,16 @@ export default function Gefechtskarte(p: Props) {
               </button>
             </span>
           )}
+          {ganz.geraeusche.length > 0 && (
+            <HoerWahl
+              wert={hoerWert}
+              figuren={ganz.figuren}
+              onWahl={(w) => {
+                setHoeren(w);
+                if (w === 'alles' || w === 'nichts') letztesHoeren = w;
+              }}
+            />
+          )}
           <button onClick={() => void pngExport()} title="Als PNG-Bild speichern – mit allem, auch „nur DM“">
             🖼️ PNG
           </button>
@@ -1541,6 +1607,7 @@ export default function Gefechtskarte(p: Props) {
           <input ref={dateiWahl} type="file" accept="image/png,image/webp,image/gif,image/jpeg" hidden onChange={eigenesHochladen} />
         </div>
       )}
+      {!p.nurLesen && p.onDokOeffnen && <Brotkrumen kette={kette} aktuell={titel} onOeffnen={p.onDokOeffnen} />}
 
       <div className="werkzeug-rumpf">
         <svg
@@ -1620,6 +1687,9 @@ export default function Gefechtskarte(p: Props) {
             {sichtbareLichter.map((l) => (
               <LichtSvg key={l.id} l={l} markiert={!p.nurLesen && l.id === auswahl} />
             ))}
+            {sichtbareGeraeusche.map((g) => (
+              <GeraeuschSvg key={g.id} g={g} markiert={!p.nurLesen && g.id === auswahl} />
+            ))}
             {flaechenAnzeige.map(({ f, u, felder }) => (
               <FlaecheSvg
                 key={f.id}
@@ -1698,7 +1768,7 @@ export default function Gefechtskarte(p: Props) {
               </label>
             </div>
             <section>
-              <h4>Figuren & Licht</h4>
+              <h4>Figuren, Licht, Geräusche</h4>
               <div className="gk-kacheln">
                 <button className={setzArt === FIGUR ? 'aktiv' : ''} onClick={() => artWaehlen(FIGUR)} title="Spielfigur setzen">
                   <span className="gross gk-figur-kachel">●</span>
@@ -1710,6 +1780,10 @@ export default function Gefechtskarte(p: Props) {
                     <span>{l.name}</span>
                   </button>
                 ))}
+                <button className={setzArt === GERAEUSCH ? 'aktiv' : ''} onClick={() => artWaehlen(GERAEUSCH)} title="Geräuschquelle setzen: Spieler hören sie leiser, je weiter ihre Figur entfernt ist">
+                  <span className="gross">🔊</span>
+                  <span>Geräusch</span>
+                </button>
               </div>
             </section>
             {p.onDokAnlegen && <BestiariumPalette onWaehlen={(m) => void monsterSetzen(m, ansichtsMitte())} />}
@@ -1749,12 +1823,12 @@ export default function Gefechtskarte(p: Props) {
           </aside>
         )}
 
-        {werkzeug === 'setzen' && setzArt && !p.nurLesen && (setzArt === FIGUR || setzArt.startsWith(LICHT)) && (
+        {werkzeug === 'setzen' && setzArt && !p.nurLesen && (setzArt === FIGUR || setzArt === GERAEUSCH || setzArt.startsWith(LICHT)) && (
           <div className="baum-hinweis gk-hinweis">
-            {setzArt === FIGUR ? 'Klick setzt eine Spielfigur auf die Feldmitte' : 'Klick setzt die Lichtquelle (mehrfach möglich)'} · Esc oder Rechtsklick beendet
+            {setzArt === FIGUR ? 'Klick setzt eine Spielfigur auf die Feldmitte' : setzArt === GERAEUSCH ? 'Klick setzt die Geräuschquelle' : 'Klick setzt die Lichtquelle (mehrfach möglich)'} · Esc oder Rechtsklick beendet
           </div>
         )}
-        {werkzeug === 'setzen' && setzArt && !p.nurLesen && setzArt !== FIGUR && !setzArt.startsWith(LICHT) && (
+        {werkzeug === 'setzen' && setzArt && !p.nurLesen && setzArt !== FIGUR && setzArt !== GERAEUSCH && !setzArt.startsWith(LICHT) && (
           <div className="baum-hinweis gk-hinweis">
             {palettenArt?.einrasten === 'kante' && einrasten ? 'Klick setzt auf die nächste Feldkante' : 'Klick setzt den Stempel'} · R dreht um 60° · +/− Größe
             ({Math.round(vorgabe.skala * 100)} %) · Esc oder Rechtsklick beendet
@@ -1832,7 +1906,8 @@ export default function Gefechtskarte(p: Props) {
                 ✨
               </button>
             )}
-            {spielerModus && daten.figuren.some((f) => f.spieler === p.spielerId) && <span className="gk-lese-tipp">Eigene Figur ziehen, um sie zu bewegen</span>}
+            {spielerModus && !p.onZug && <span className="gk-lese-tipp">Nur ansehen: Figuren ziehst du auf der gezeigten Karte</span>}
+            {spielerModus && p.onZug && daten.figuren.some((f) => f.spieler === p.spielerId) && <span className="gk-lese-tipp">Eigene Figur ziehen, um sie zu bewegen</span>}
           </div>
         )}
 
@@ -1864,7 +1939,7 @@ export default function Gefechtskarte(p: Props) {
           spielerId={p.spielerId}
           offen={kampfOffen}
           setOffen={setKampfOffen}
-          neben={flaechenSichtbar || (!p.nurLesen && (werkzeug === 'mauer' || werkzeug === 'boden' || stockPanel || einstellungen || sichtPanel || !!gewaehlteFigur || !!gewaehltesLicht || !!gewaehlt))}
+          neben={flaechenSichtbar || (!p.nurLesen && (werkzeug === 'mauer' || werkzeug === 'boden' || stockPanel || einstellungen || sichtPanel || !!gewaehlteFigur || !!gewaehlteQuelle || !!gewaehlt))}
           zentrieren={zentrieren}
           setZentrieren={setZentrieren}
           kampfAendern={p.nurLesen ? undefined : kampfAendern}
@@ -2050,6 +2125,18 @@ export default function Gefechtskarte(p: Props) {
 
         {!p.nurLesen && gewaehltesLicht && !einstellungen && !sichtPanel && (
           <LichtPanel l={gewaehltesLicht} aendern={(a) => lichtAendern(gewaehltesLicht.id, a)} onEntfernen={entfernen} onSchliessen={() => setAuswahl(null)} />
+        )}
+
+        {!p.nurLesen && gewaehltesGeraeusch && !einstellungen && !sichtPanel && (
+          <GeraeuschPanel
+            key={gewaehltesGeraeusch.id}
+            welt={p.welt}
+            g={gewaehltesGeraeusch}
+            aendern={(a) => geraeuschAendern(gewaehltesGeraeusch.id, a)}
+            onEntfernen={entfernen}
+            onSchliessen={() => setAuswahl(null)}
+            onFehler={p.onFehler}
+          />
         )}
 
         {!p.nurLesen && gewaehlt && !einstellungen && !sichtPanel && (

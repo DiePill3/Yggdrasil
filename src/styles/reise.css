@@ -1,0 +1,36 @@
+/* Reisezeit und Pin-Bündel im Kartenmaler (P31) */
+.km-reise-linie, .km-reise-rand { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.km-reise-linie { stroke: #8a2f1e; }
+.km-reise-rand { stroke: #fbf4e2; stroke-opacity: .85; }
+.km-reise-punkt { fill: #fbf4e2; stroke: #8a2f1e; }
+.km-reise-zahl { fill: #2b2620; stroke: #fbf4e2; paint-order: stroke; stroke-linejoin: round; font-weight: 600; }
+.km-w-reise { cursor: crosshair; }
+
+.km-reise p { margin: 0; font-size: var(--schrift-m); }
+.km-reise-frage { display: flex; flex-direction: column; gap: var(--abstand-2); }
+.km-reise-arten { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--abstand-1); }
+.km-reise-arten button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0; min-width: 0; }
+.km-reise-arten button.aktiv { border-color: var(--akzent); background: var(--akzent-hell); }
+.km-reise-arten small { font-size: .62em; white-space: nowrap; }
+.km-reise-werte { display: grid; grid-template-columns: 1fr 1fr; gap: var(--abstand-2); }
+.km-reise-werte input, .km-reise-frage input { width: 100%; box-sizing: border-box; }
+.km-reise-ergebnis { display: flex; flex-direction: column; gap: 2px; border-top: 1px solid var(--rand); padding-top: var(--abstand-2); font-size: var(--schrift-m); }
+.km-reise-ergebnis b { font-size: 1.25em; }
+
+/* Bündel naher Pins */
+.km-buendel { cursor: zoom-in; }
+.km-buendel circle { fill: #7a3f23; stroke: #fbf4e2; }
+.km-buendel .km-buendel-ring { fill: none; stroke: #7a3f23; stroke-opacity: .45; }
+.km-buendel text { fill: #fff; font-weight: 700; font-family: Georgia, serif; user-select: none; }
+.km-buendel:hover circle:not(.km-buendel-ring) { fill: #96502f; }
+.km-buendel:focus-visible { outline: none; }
+.km-buendel:focus-visible .km-buendel-ring { stroke: var(--fokus); stroke-opacity: 1; }
+
+/* Handy: Das Feld liegt unten über der Karte, damit oben Platz zum Antippen bleibt */
+@media (max-width: 800px), (max-height: 500px) and (max-width: 1000px) {
+  .km-panel.km-reise { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 60%; padding: 8px 10px; }
+  .km-flaeche:has(.km-reise) .km-zoom { bottom: auto; top: 12px; }
+  .km-flaeche:has(.km-reise) .km-masstab { display: none; }
+  .km-reise-arten button { min-height: 44px; }
+  .km-reise .km-panel-kopf button, .km-reise .reihe button { min-height: 40px; min-width: 44px; }
+}

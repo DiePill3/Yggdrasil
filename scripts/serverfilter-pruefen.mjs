@@ -81,6 +81,12 @@ function karte(ich, andere, bogen) {
       { id: 'zz-npc', name: 'zzSpion', ...m(22, 5), groesse: 1, farbe: '#00a' },
     ],
     lichter: [{ id: 'zz-licht', art: 'fackel', ...m(21, 5), hell: 20, daemmrig: 40, an: true, name: 'zzFeuer' }],
+    geraeusche: [
+      { id: 'zz-bach', datei: 'zz-bach.wav', name: 'zzBach', ...m(5, 5), reichweite: 30, lautstaerke: 1, an: true, versteckt: true },
+      { id: 'glocke', datei: 'zz-glocke.wav', name: 'Glocke', ...m(4, 4), reichweite: 30, lautstaerke: 1, an: true },
+      { id: 'zz-fern', datei: 'zz-fern.wav', name: 'zzFern', ...m(20, 6), reichweite: 40, lautstaerke: 1, an: true },
+      { id: 'zz-gruft', datei: 'zz-gruft.wav', ...m(3, 5), reichweite: 500, lautstaerke: 1, an: true, stock: 'zz-keller' },
+    ],
     marken: { goblin: { zustaende: ['vergiftet'] }, 'zz-ork': { zustaende: ['liegend'] } },
     flaechen: [{ id: 'zz-flaeche', form: 'kugel', ...m(22, 8), winkel: 0, groesse: 10, farbe: '#f00', name: 'zzFalle', von: 'dm' }],
     mauern: [
@@ -181,8 +187,15 @@ try {
   const bild = await ruf(null, 'POST', '/bilder', { name: 'zz-drache.png', daten: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==' });
   const roh = karte(ada.id, bo.id, bogen.id);
   roh.eigene[0].bild = bild.d.datei;
+  // Kleinste gültige Tondateien; der Name verrät absichtlich etwas
+  for (const g of roh.geraeusche) {
+    const r = await fetch(`${B}/${W}/audio?name=${g.datei}`, { method: 'POST', body: Buffer.from('RIFF\0\0\0\0WAVE' + g.datei) });
+    g.datei = (await r.json()).datei;
+  }
   const { id } = await dok({ art: 'gefechtskarte', titel: 'Halle', daten: roh });
   const geheim = await dok({ art: 'gefechtskarte', titel: 'zzVersteck', verborgen: true, daten: roh });
+  await dok({ art: 'kartenmaler', titel: 'Land', daten: { pins: [{ id: 'p1', x: 1, y: 1, name: 'Halle', ziel: id }, { id: 'p2', x: 2, y: 2, name: 'Wald', ziel: geheim.id }], regionen: [{ id: 'r1', punkte: [], ziel: geheim.id }] } });
+  await dok({ art: 'bildkarte', titel: 'Dorf', daten: { pins: [{ id: 'p3', x: 1, y: 1, ziel: 'zz-gibts-nicht' }], zonen: [{ id: 'z1', punkte: [], ziel: geheim.id }] } });
   await ruf(null, 'PUT', '/tisch', { gezeigt: id });
   const lesen = async () => (await ruf(null, 'GET', '')).d.dokumente.find((d) => d.id === id);
   const sicht = async (s) => (await ruf(s.cookie, 'GET', '/tisch')).d.dokument.daten;
@@ -226,6 +239,29 @@ try {
   ok((await ruf(ada.cookie, 'GET', `/bilder/${encodeURIComponent(bild.d.datei)}`)).status === 404, 'Bild eines verborgenen Stempels gibt es nicht');
   ok((await ruf(null, 'GET', `/bilder/${encodeURIComponent(bild.d.datei)}`)).status === 200, '… für die Spielleitung schon');
 
+  // ---------- Verschachtelte Ziele (P31) ----------
+  const land = (await ruf(ada.cookie, 'GET', '')).d.dokumente.find((d) => d.titel === 'Land').daten;
+  ok(land.pins[0].ziel === id && !('ziel' in land.pins[1]) && !('ziel' in land.regionen[0]), 'Pin auf die sichtbare Gefechtskarte bleibt, Ziele auf die verborgene fehlen spurlos');
+
+  // ---------- Geräuschquellen (P31) ----------
+  const klaenge = (x) => x.spielersicht.klaenge ?? [];
+  const ton = async (s, k) => (await ruf(s.cookie, 'GET', `/audio/${encodeURIComponent(k)}`)).status;
+  ok(klaenge(a).length === 2 && klaenge(a).every((k) => /^klang-[\w-]{27}$/.test(k.klang) && k.laut > 0 && k.laut <= 1), 'Anna hört Bach und Glocke, nicht das Ferne und nicht die Gruft unter ihr');
+  ok(a.geraeusche.length === 1 && a.geraeusche[0].name === 'Glocke' && !a.geraeusche[0].datei, 'sie sieht nur die Glocke, ohne Dateinamen');
+  ok(!klaenge(b).length && !b.geraeusche.length, 'Ben auf der Empore hört nichts');
+  const [k1] = klaenge(a);
+  ok((await ton(ada, k1.klang)) === 200 && (await ruf(ada.cookie, 'GET', `/audio/${k1.klang}`)).text.startsWith('RIFF'), 'Anna bekommt den Klang zur Kennung');
+  ok((await ton(bo, k1.klang)) === 404, 'Ben mit derselben Kennung nicht');
+  ok((await ton(ada, 'klang-' + 'x'.repeat(27))) === 404 && (await ton(ada, 'klang-../.zugang.json')) !== 200, 'geratene Kennungen: nicht gefunden');
+  ok((await Promise.all(roh.geraeusche.map((g) => ton(ada, g.datei)))).every((s) => s === 404), 'über den echten Dateinamen gibt es nichts');
+  await dm((d) => d.geraeusche.forEach((g) => (g.an = false)));
+  ok((await ton(ada, k1.klang)) === 404 && !klaenge(await sicht(ada)).length && !(await sicht(ada)).geraeusche.length, 'ausgeschaltet: weder Ton noch Symbol, Kennung ungültig');
+  await dm((d) => d.geraeusche.forEach((g) => (g.an = true)));
+  await ruf(null, 'PUT', '/tisch', { gezeigt: null });
+  ok((await ton(ada, k1.klang)) === 404, 'Karte nicht mehr gezeigt: kein Ton');
+  await ruf(null, 'PUT', '/tisch', { gezeigt: id });
+  ok((await ton(ada, k1.klang)) === 200, '… wieder gezeigt: wieder da');
+
   // ---------- Ablehnungen verraten nichts ----------
   const zug = (s, figur, dokId = id) => ruf(s.cookie, 'PUT', '/figur', { dok: dokId, figur }, 'a');
   const wand = await zug(ada, { id: 'ada', ...m(20, 5) });
@@ -254,6 +290,7 @@ try {
   ok((await zug(ada, { id: 'ada', ...m(15, 5) })).status === 200, 'Anna geht hindurch');
   a = await sicht(ada);
   ok(hat(a.stempel, 'zz-ork') && hat(a.stempel, 'truhe-ost') && hat(a.figuren, 'zz-npc') && hat(a.lichter, 'zz-licht') && a.kampf.aktiv === 'zz-ork', 'im Ostteil ist jetzt alles zu sehen');
+  ok(klaenge(a).length === 1 && klaenge(a)[0].klang !== k1.klang && (await ton(ada, k1.klang)) === 404 && hat(a.geraeusche, 'zz-fern'), 'dort klingt das Ferne, der Bach ist verstummt');
   ok(!('bogen' in a.figuren.find((f) => f.id === 'zz-npc')) && a.figuren.find((f) => f.id === 'ada').bogen === bogen.id, 'Bogen nur an der eigenen Figur');
   ok((await ruf(ada.cookie, 'GET', `/bilder/${encodeURIComponent(bild.d.datei)}`)).status === 200, '… und das Bild des Stempels gibt es');
   await zug(ada, { id: 'ada', ...m(9, 5) });
@@ -271,7 +308,7 @@ try {
   });
   a = await sicht(ada);
   ok(hat(a.stempel, 'truhe-ost') && a.erkundet.includes(feld(20, 5)) && !a.spielersicht.ebenen.eg.hell.includes(feld(20, 5)), 'erkundeter Ostteil bleibt grau mit Truhe');
-  ok(!a.stempel.some((s) => s.art === 'gegner' && s.id !== 'goblin') && !hat(a.figuren, 'zz-npc') && !a.lichter.length && !a.flaechen.length, 'neue und alte Gegner im Grauen kommen nicht an');
+  ok(!a.stempel.some((s) => s.art === 'gegner' && s.id !== 'goblin') && !hat(a.figuren, 'zz-npc') && !a.lichter.length && !a.flaechen.length && !hat(a.geraeusche, 'zz-fern'), 'neue und alte Gegner im Grauen kommen nicht an');
   ok(!JSON.stringify([a.kampf, a.marken, a.figuren, a.lichter, a.flaechen]).includes('zz'), 'auch nicht über Kampfleiste, Marken, Lichter, Flächen');
 
   // ---------- Würfe ----------
@@ -328,7 +365,7 @@ try {
 
   // ---------- Nichts verloren ----------
   const zuletzt = (await lesen()).daten;
-  const ids = (d) => ['stempel', 'figuren', 'mauern', 'lichter', 'flaechen', 'treppen', 'daecher', 'ebenen', 'stockwerke', 'eigene'].flatMap((k) => d[k].map((x) => `${k}:${x.id}`));
+  const ids = (d) => ['stempel', 'figuren', 'mauern', 'lichter', 'geraeusche', 'flaechen', 'treppen', 'daecher', 'ebenen', 'stockwerke', 'eigene'].flatMap((k) => d[k].map((x) => `${k}:${x.id}`));
   const da = new Set(ids(zuletzt));
   const weg = ids(roh).filter((x) => !da.has(x));
   ok(!weg.length && zuletzt.kampf.teilnehmer.length === 6 && zuletzt.zzNotiz && !('spielersicht' in zuletzt), 'nach allen Spieleraktionen ist die Karte der Spielleitung vollständig' + weg.join());

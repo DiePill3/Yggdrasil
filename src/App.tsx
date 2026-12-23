@@ -1146,6 +1146,7 @@ export default function App() {
               setDaten((alt) => ({ ...alt, dokumente: [...alt.dokumente, neu] }));
               return neu;
             }}
+            onDokOeffnen={(id) => setAnsicht({ art: 'dok', id, schluessel: id })}
           />
         )}
         {a.art === 'dok' && dok?.art === 'questboard' && (

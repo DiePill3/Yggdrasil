@@ -107,11 +107,17 @@ function eintrag(daten, dokumente) {
 
 const istKarte = (daten) => !!daten && typeof daten === 'object' && !Array.isArray(daten);
 
+/**
+ * Kennung einer Tondatei für Spieler (P31): Dateinamen verraten oft, was da klingt. Gilt bis zum Neustart des Servers.
+ */
+const KLANG_GEHEIM = crypto.randomBytes(32);
+export const klangName = (datei) => 'klang-' + crypto.createHmac('sha256', KLANG_GEHEIM).update(datei).digest('base64url').slice(0, 27);
+
 /** Daten einer Gefechtskarte, wie der Spieler sie bekommt (ohne `spielerId`: was die Gruppe sieht) */
 export function karteFuer(dok, dokumente, spielerId = '') {
   const e = eintrag(istKarte(dok.daten) ? dok.daten : {}, dokumente);
   let s = e.sichten.get(spielerId);
-  if (!s) e.sichten.set(spielerId, (s = gerechnet(dokumente, () => karteFuerSpieler(e.stand, spielerId ? { spielerId } : {}))));
+  if (!s) e.sichten.set(spielerId, (s = gerechnet(dokumente, () => karteFuerSpieler(e.stand, spielerId ? { spielerId, klangName } : {}))));
   return s;
 }
 
@@ -188,4 +194,13 @@ export async function gefilterteWelt(world, spielerId) {
     g.je.set(spielerId, (s = { welt, bilder: () => (namen ??= freieDateien(welt)) }));
   }
   return s;
+}
+
+/** Tondatei zu einer Kennung, wenn dieser Spieler sie auf der Karte `dokId` gerade hört, sonst null (P31) */
+export async function klangDatei(world, spielerId, dokId, klang) {
+  const { welt } = await gefilterteWelt(world, spielerId);
+  const d = welt.dokumente.find((x) => x.id === dokId && x.art === 'gefechtskarte');
+  if (!d?.daten?.spielersicht?.klaenge?.some((k) => k.klang === klang)) return null;
+  const roh = (await grundstand(world).welt).dokumente.find((x) => x.id === dokId);
+  return liste(roh?.daten?.geraeusche).find((g) => typeof g?.datei === 'string' && g.datei && klangName(g.datei) === klang)?.datei ?? null;
 }

@@ -7,6 +7,7 @@ import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../api';
 import type { Zugang } from '../api';
 import type { Card, Dokument } from '../types';
+import type { GefechtsDaten } from '../gefechtskarte';
 import { typInfo } from '../types';
 import { buildBacklinks, buildIndex } from '../links';
 import { typenAnwenden } from '../eigeneTypen';
@@ -45,6 +46,8 @@ const GruppeKnopf = lazy(() => import('./GruppeKnopf'));
 const Kartenmaler = lazy(() => import('./Kartenmaler'));
 const Bildkarte = lazy(() => import('./Bildkarte'));
 const Gefechtskarte = lazy(() => import('./Gefechtskarte'));
+/** Geräusche der gezeigten Gefechtskarte (P31), auch während der Bogen offen ist */
+const KartenKlang = lazy(() => import('./GefechtsGeraeusche').then((m) => ({ default: m.KartenKlang })));
 // Sitzungszentrale (P7): Rückblick-Buch und „Was die Gruppe weiß“
 const Rueckblickbuch = lazy(() => import('./Rueckblicke'));
 const GruppenWissen = lazy(() => import('./GruppenWissen'));
@@ -586,6 +589,7 @@ function Tisch({ welt, id, zugang }: { welt: string; id: string; zugang: Zugang 
               }
             : {})}
         />
+        {spieler && <KartenKlang welt={welt} klaenge={tisch?.art === 'gefechtskarte' ? (tisch.daten as Partial<GefechtsDaten>)?.spielersicht?.klaenge : undefined} />}
         <Musik key={welt} welt={welt} steuern={false} {...(mobil ? { blatt: blatt === 'musik', onBlatt: (o: boolean) => setBlatt(o ? 'musik' : null) } : {})} />
         <GruppeKnopf
           key={'gk' + welt}
