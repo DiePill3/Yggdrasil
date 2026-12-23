@@ -5,8 +5,9 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { ersetzen, schreibeDatei, zwischenDatei } from './dateien.mjs';
-import { HttpError, worldDir, exists, cleanRel, slugify } from './store.mjs';
+import { schreibeDatei } from './dateien.mjs';
+import { stromSpeichern } from './verbrauch.mjs';
+import { HttpError, worldDir, exists, cleanRel, slugify, zeitStempel } from './store.mjs';
 import { musikMelden } from './ereignisse.mjs';
 
 const ORDNER = '.audio';
@@ -48,29 +49,15 @@ async function audioSpeichern(world, roh, strom) {
   if (!(await exists(worldDir(world)))) throw new HttpError(404, 'Welt nicht gefunden');
   const ext = path.extname(String(roh || '')).slice(1).toLowerCase();
   if (!AUDIO_MIME[ext]) throw new HttpError(400, 'Nur MP3, OGG, WAV oder M4A');
-  const datei = `${Date.now()}-${slugify(String(roh).replace(/\.[^.]+$/, '') || 'ton')}.${ext}`;
-  await fs.mkdir(audioDir(world), { recursive: true });
-  const ziel = path.join(audioDir(world), datei);
-  const tmp = zwischenDatei(ziel); // erst vollständig empfangen, dann sichtbar machen (P25)
-  const fh = await fs.open(tmp, 'wx');
-  let groesse = 0;
+  const datei = `${zeitStempel()}-${slugify(String(roh).replace(/\.[^.]+$/, '') || 'ton')}.${ext}`;
   let kopf = Buffer.alloc(0);
-  try {
-    for await (const c of strom) {
-      groesse += c.length;
-      if (groesse > AUDIO_MAX) throw new HttpError(413, `Datei zu groß (höchstens ${AUDIO_MAX / 1024 / 1024} MB)`);
-      if (kopf.length < 12) kopf = Buffer.concat([kopf, c]).subarray(0, 12);
-      await fh.write(c);
-    }
-    if (!groesse) throw new HttpError(400, 'Leere Datei');
-    if (!kopfPasst(ext, kopf)) throw new HttpError(400, `Die Datei ist keine gültige ${ext.toUpperCase()}-Datei`);
-  } catch (err) {
-    await fh.close();
-    await fs.rm(tmp, { force: true });
-    throw err;
-  }
-  await fh.close();
-  await ersetzen(tmp, ziel);
+  const groesse = await stromSpeichern(world, audioDir(world), datei, strom, {
+    max: AUDIO_MAX,
+    jedesStueck: (c) => kopf.length < 12 && (kopf = Buffer.concat([kopf, c]).subarray(0, 12)),
+    amEnde: () => {
+      if (!kopfPasst(ext, kopf)) throw new HttpError(400, `Die Datei ist keine gültige ${ext.toUpperCase()}-Datei`);
+    },
+  });
   const name = String(roh).replace(/\.[^.]+$/, '').trim().slice(0, 120) || anzeigeName(datei);
   await nacheinander(world, async () => {
     const m = await lesen(world);
@@ -273,8 +260,6 @@ export async function musikRoute(req, res, world, { sub, datei, url }, { send, s
     if ((req.method === 'GET' || req.method === 'HEAD') && datei) return sendeMedium(req, res, await audioInfo(world, datei));
     if (req.method === 'GET') return send(res, 200, await audioListe(world));
     if (req.method === 'POST') {
-      const laenge = Number(req.headers['content-length'] || 0);
-      if (laenge > AUDIO_MAX) throw new HttpError(413, `Datei zu groß (höchstens ${AUDIO_MAX / 1024 / 1024} MB)`);
       return send(res, 201, await audioSpeichern(world, url.searchParams.get('name'), req));
     }
     if (req.method === 'DELETE') {

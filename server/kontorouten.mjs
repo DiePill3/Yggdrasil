@@ -11,22 +11,30 @@ import {
   einladungNeu,
   einladungWiderrufen,
   geraeteAbmelden,
+  grenzenVon,
   kontenAktiv,
   kontoFreigeben,
+  kontoGrenzenSetzen,
   kontoMitId,
   kontoPasswortStimmt,
   kontoSperren,
   linkStand,
   passwortAendern,
   passwortZuruecksetzen,
+  protokollTage,
   registrieren,
   registrierungArt,
   registrierungSetzen,
+  reserveBytes,
   ruecksetzLink,
+  standardGrenzen,
+  vorgabenSetzen,
 } from './konten.mjs';
 import { KONTO_PASSWORT_MIN } from './passwort.mjs';
-import { eigeneWelten, kontoLoeschen, mitleitungAnnehmen, umstellen, weltZuordnen, weltenFuer, weltenVerwaltung } from './besitz.mjs';
-import { cookieLoeschen, kontoCookieAusstellen, mitBremse, passwortPruefen, schutzAktiv, zugangStand } from './zugang.mjs';
+import { ZURUECKHOLEN_TAGE, eigeneWelten, geloeschteWelten, kontoLoeschen, korbAktion, mitleitungAnnehmen, umstellen, weltZuordnen, weltenFuer, weltenVerwaltung } from './besitz.mjs';
+import { adresseBremsen, cookieLoeschen, kontoCookieAusstellen, mitBremse, passwortPruefen, schutzAktiv, sitzungsZaehler, zugangStand } from './zugang.mjs';
+import { alleVerbraeuche, kontoVerbrauch, platteStand } from './verbrauch.mjs';
+import { vorgaengeKuerzen, vorgaengeLesen, vorgang } from './vorgaenge.mjs';
 import { verbindungenPruefen } from './ereignisse.mjs';
 import { send, readBody } from './antworten.mjs';
 import { dateienUnter, zipAntwort } from './zip.mjs';
@@ -36,11 +44,12 @@ const alsText = (v) => (typeof v === 'string' ? v : undefined);
 
 /** Eigenes Passwort bestätigen (mit Bremse gegen Raten in einer fremden, offenen Sitzung) */
 async function bestaetigen(req, konto, passwort) {
-  const r = await mitBremse(req, async () => ((await kontoPasswortStimmt(konto.id, passwort)) ? {} : { raten: true }));
+  const r = await mitBremse(req, async () => ((await kontoPasswortStimmt(konto.id, passwort)) ? {} : { raten: true }), { ziel: konto.id, geraet: sitzungsZaehler(req, konto) });
   if (r.raten) throw new HttpError(403, 'Das Passwort stimmt nicht.');
 }
 
 // ---------- ohne Anmeldung ----------
+// Gültige Schlüssel (24 Zufallsbytes) lassen sich nicht erraten: Sie gelten auch, wenn an dieser Adresse gerade jemand rät.
 
 const nurMitKonten = () => {
   if (!kontenAktiv()) throw new HttpError(404, 'Unbekannter Pfad');
@@ -50,10 +59,8 @@ const nurMitKonten = () => {
 export async function linkRoute({ req, res }) {
   nurMitKonten();
   const e = await readBody(req, KLEIN);
-  const r = await mitBremse(req, async () => {
-    const s = linkStand(e.art, e.schluessel);
-    return s.ok ? s : { ...s, raten: true };
-  });
+  const s = linkStand(e.art, e.schluessel);
+  const r = s.ok ? s : await mitBremse(req, async () => ({ ...s, raten: true }));
   return send(res, 200, { ok: r.ok, ...(r.name ? { name: r.name } : {}), min: KONTO_PASSWORT_MIN });
 }
 
@@ -61,9 +68,11 @@ export async function linkRoute({ req, res }) {
 export async function registrierenRoute({ req, res }) {
   nurMitKonten();
   const e = await readBody(req, KLEIN);
+  const einladungGilt = e.einladung !== undefined && linkStand('registrieren', e.einladung).ok;
+  if (!einladungGilt) adresseBremsen(req, 'registrieren');
   let konto;
   let fehler;
-  await mitBremse(req, async () => {
+  const versuchen = async () => {
     try {
       konto = await registrieren({ name: alsText(e.name), anzeige: alsText(e.anzeige), passwort: e.passwort, einladung: e.einladung });
       return {};
@@ -71,8 +80,11 @@ export async function registrierenRoute({ req, res }) {
       fehler = err;
       return { raten: [403, 409].includes(err.status) }; // Einladungen raten, vergebene Namen durchprobieren
     }
-  });
+  };
+  if (!einladungGilt) await mitBremse(req, versuchen);
+  else if ((await versuchen()).raten) await mitBremse(req, async () => ({ raten: true }));
   if (fehler) throw fehler;
+  void vorgang('konto-neu', { wen: konto.id, text: konto.wartet ? 'wartet auf Freigabe' : 'mit Einladung' });
   protokoll(`Konto registriert: ${konto.name}${konto.wartet ? ' (wartet auf Freigabe)' : ''}`);
   if (konto.wartet) return send(res, 202, { wartet: true });
   kontoCookieAusstellen(req, res, konto);
@@ -83,18 +95,9 @@ export async function registrierenRoute({ req, res }) {
 export async function zuruecksetzenRoute({ req, res }) {
   nurMitKonten();
   const e = await readBody(req, KLEIN);
-  let fehler;
-  let konto;
-  await mitBremse(req, async () => {
-    try {
-      konto = await passwortZuruecksetzen(e.schluessel, e.passwort);
-      return {};
-    } catch (err) {
-      fehler = err;
-      return { raten: err.status === 403 };
-    }
-  });
-  if (fehler) throw fehler;
+  if (!linkStand('zuruecksetzen', e.schluessel).ok) await mitBremse(req, async () => ({ raten: true }));
+  const konto = await passwortZuruecksetzen(e.schluessel, e.passwort);
+  void vorgang('passwort-zurueckgesetzt', { wen: konto.id });
   protokoll(`Passwort zurückgesetzt: ${konto.name}`);
   await verbindungenPruefen();
   if (konto.gesperrt || konto.wartet) return send(res, 200, { ok: true, gesperrt: true });
@@ -109,11 +112,12 @@ export async function einrichtenRoute({ req, res }) {
   if (kontenAktiv()) throw new HttpError(409, 'Benutzerkonten sind schon eingeschaltet.');
   const e = await readBody(req, KLEIN);
   if (schutzAktiv()) {
-    const r = await mitBremse(req, async () => ({ raten: !passwortPruefen(e.alt) }));
+    const r = await mitBremse(req, async () => ({ raten: !passwortPruefen(e.alt) }), { ziel: 'dm', geraet: sitzungsZaehler(req) });
     if (r.raten) throw new HttpError(403, 'Das bisherige Passwort stimmt nicht.');
   }
   if (typeof e.passwort !== 'string') throw new HttpError(400, 'Das neue Passwort fehlt.');
   const { konto, welten, sicherung } = await umstellen({ name: alsText(e.name), anzeige: alsText(e.anzeige), passwort: e.passwort });
+  void vorgang('konten-an', { wer: konto.id });
   await verbindungenPruefen(); // alte Anmeldungen der Spielleitung gelten nicht mehr, Spieler bleiben verbunden
   kontoCookieAusstellen(req, res, konto);
   return send(res, 201, { ...zugangStand({ rolle: 'konto', konto }), welten, sicherung: path.basename(sicherung) });
@@ -123,7 +127,27 @@ export async function einrichtenRoute({ req, res }) {
 
 export async function kontoLesen({ res, wer }) {
   const { id, name, anzeige, admin, erstellt } = wer.konto;
-  return send(res, 200, { id, name, anzeige, admin: !!admin, erstellt, min: KONTO_PASSWORT_MIN, eigene: await eigeneWelten(id) });
+  return send(res, 200, {
+    id,
+    name,
+    anzeige,
+    admin: !!admin,
+    erstellt,
+    min: KONTO_PASSWORT_MIN,
+    eigene: await eigeneWelten(id),
+    verbrauch: await kontoVerbrauch(id),
+    grenzen: grenzenVon(wer.konto),
+    geloeschte: await geloeschteWelten(id),
+    frist: ZURUECKHOLEN_TAGE,
+  });
+}
+
+/** POST /api/konto/welten { aktion: zurueckholen | endgueltig, id } – eigene gelöschte Welten (P27) */
+export async function korbRoute({ req, res, wer }) {
+  const { aktion, id } = await readBody(req, KLEIN);
+  const ergebnis = await korbAktion(wer.konto, { aktion, id });
+  void vorgang(aktion === 'endgueltig' ? 'welt-endgueltig' : 'welt-zurueck', { wer: wer.konto.id, welt: ergebnis.id });
+  return send(res, 200, ergebnis);
 }
 
 /** POST /api/konto { aktion: anzeige | passwort | alleAbmelden | loeschen } */
@@ -147,6 +171,7 @@ export async function kontoAktion({ req, res, wer }) {
       await bestaetigen(req, wer.konto, e.passwort);
       const ergebnis = await kontoLoeschen(id, e.welten);
       await verbindungenPruefen();
+      void vorgang('konto-geloescht', { wer: id, wen: id });
       protokoll(`Konto gelöscht: ${wer.konto.name} (${ergebnis.geloescht} Welt(en) gelöscht, ${ergebnis.uebergeben} übergeben)`);
       cookieLoeschen(req, res);
       return send(res, 200, { ok: true, ...ergebnis });
@@ -154,6 +179,11 @@ export async function kontoAktion({ req, res, wer }) {
     default:
       throw new HttpError(400, 'Unbekannte Aktion');
   }
+}
+
+/** Dateien einer Welt für den Download, ohne die Angaben zum Besitz (Konto-IDs anderer) */
+export async function* weltDateien(id) {
+  for await (const d of dateienUnter(worldDir(id), `welten/${id}`)) if (!d.name.endsWith('/.welt.json')) yield d;
 }
 
 /** GET /api/konto/daten – eigene Daten als ZIP: Kontoangaben und alle eigenen Welten mit Bildern, Ton und Versionen */
@@ -172,8 +202,7 @@ export async function datenRoute({ res, wer }) {
       name: 'LIESMICH.txt',
       text: 'Deine Daten aus Yggdrasil: konto.json mit den Angaben zum Konto, darunter welten/<Welt>/ mit allen Karten (Markdown),\nWerkzeug-Dokumenten (.wb.json), Bildern (.bilder), Ton (.audio), Versionen und Papierkorb.\nDie Datei .spieler.json enthält die Einladungslinks deiner Spieler. Nicht weitergeben.\n',
     };
-    for (const w of eigene)
-      for await (const d of dateienUnter(worldDir(w.id), `welten/${w.id}`)) if (!d.name.endsWith('/.welt.json')) yield d; // Konto-IDs anderer
+    for (const w of eigene) yield* weltDateien(w.id);
   }
   return zipAntwort(res, `yggdrasil-${name}-${new Date().toISOString().slice(0, 10)}.zip`, eintraege());
 }
@@ -191,7 +220,7 @@ export async function mitleitungRoute({ req, res, wer }) {
       fehler = err;
       return { raten: err.status === 404 };
     }
-  });
+  }, { geraet: sitzungsZaehler(req, wer.konto) });
   if (fehler) throw fehler;
   return send(res, 200, antwort);
 }
@@ -199,11 +228,15 @@ export async function mitleitungRoute({ req, res, wer }) {
 // ---------- Verwaltung ----------
 
 async function verwaltungStand() {
-  const welten = await weltenVerwaltung();
+  const [welten, verbrauch, platte] = [await weltenVerwaltung(), await alleVerbraeuche(), await platteStand()];
   return {
+    standard: standardGrenzen(),
+    reserve: reserveBytes(),
+    protokollTage: protokollTage(),
+    platte: Number.isFinite(platte.frei) ? platte : null,
     registrierung: registrierungArt(),
     konten: alleKonten().map((k) => {
-      const eigene = welten.filter((w) => w.besitzer === k.id);
+      const v = verbrauch.get(k.id) ?? { belegt: 0, welten: 0, korb: 0 };
       return {
         id: k.id,
         name: k.name,
@@ -213,8 +246,12 @@ async function verwaltungStand() {
         wartet: !!k.wartet,
         ohnePasswort: !k.passwort,
         erstellt: k.erstellt,
-        welten: eigene.length,
-        groesse: eigene.reduce((s, w) => s + w.groesse, 0),
+        zuletzt: k.zuletzt ?? null,
+        welten: v.welten,
+        geloeschte: v.korb,
+        groesse: v.belegt,
+        grenzen: grenzenVon(k),
+        ausnahmen: k.grenzen ?? {},
       };
     }),
     einladungen: alleEinladungen().map(({ id, bis, erstellt, notiz }) => ({ id, bis, erstellt, notiz })),
@@ -224,6 +261,12 @@ async function verwaltungStand() {
 
 export const verwaltungLesen = async ({ res }) => send(res, 200, await verwaltungStand());
 
+/** GET /api/verwaltung/protokoll?vor=<Zeit>&bereich=sicherheit – Vorgänge, neueste zuerst; Namen löst die Oberfläche auf (P27) */
+export async function protokollRoute({ res, url }) {
+  const vor = Number(url.searchParams.get('vor')) || undefined;
+  return send(res, 200, await vorgaengeLesen({ vor, nurSicherheit: url.searchParams.get('bereich') === 'sicherheit' }));
+}
+
 /** POST /api/verwaltung { aktion, … } → { stand, … } */
 export async function verwaltungAktion({ req, res, wer }) {
   const e = await readBody(req, KLEIN);
@@ -232,51 +275,67 @@ export async function verwaltungAktion({ req, res, wer }) {
     if (!k) throw new HttpError(404, 'Konto nicht gefunden');
     return k.name;
   };
-  const notieren = (text) => protokoll(`Verwaltung durch ${wer.konto.name}: ${text}`);
+  const notieren = (text, art, mehr = { wen: e.id }) => {
+    protokoll(`Verwaltung durch ${wer.konto.name}: ${text}`);
+    void vorgang(art, { wer: wer.konto.id, ...mehr });
+  };
   let mehr = {};
   switch (e.aktion) {
     case 'registrierung':
       await registrierungSetzen(e.art);
-      notieren(`Registrierung „${e.art}“`);
+      notieren(`Registrierung „${e.art}“`, 'registrierung', { text: e.art });
       break;
     case 'einladen':
       mehr = { einladung: await einladungNeu({ tage: e.tage, notiz: e.notiz }) };
+      notieren('Einladung zur Registrierung erstellt', 'einladung-neu', {});
       break;
     case 'widerrufen':
       await einladungWiderrufen(e.id);
+      notieren('Einladung zur Registrierung widerrufen', 'einladung-weg', {});
       break;
     case 'sperren':
       wen();
       if (e.id === wer.konto.id) throw new HttpError(409, 'Dich selbst kannst du nicht sperren.');
       await kontoSperren(e.id, true);
-      notieren(`Konto ${wen()} gesperrt`);
+      notieren(`Konto ${wen()} gesperrt`, 'konto-gesperrt');
       break;
     case 'entsperren':
       await kontoSperren(e.id, false);
-      notieren(`Konto ${wen()} entsperrt`);
+      notieren(`Konto ${wen()} entsperrt`, 'konto-entsperrt');
       break;
     case 'freigeben':
       await kontoFreigeben(e.id);
-      notieren(`Konto ${wen()} freigegeben`);
+      notieren(`Konto ${wen()} freigegeben`, 'konto-freigegeben');
       break;
     case 'admin':
       await adminSetzen(e.id, e.an === true);
-      notieren(`Konto ${wen()} ${e.an === true ? 'ist jetzt Admin' : 'ist kein Admin mehr'}`);
+      notieren(`Konto ${wen()} ${e.an === true ? 'ist jetzt Admin' : 'ist kein Admin mehr'}`, e.an === true ? 'admin-an' : 'admin-aus');
       break;
     case 'zuruecksetzen':
       mehr = { link: await ruecksetzLink(e.id) };
-      notieren(`Link zum Zurücksetzen für ${mehr.link.name} erstellt`);
+      notieren(`Link zum Zurücksetzen für ${mehr.link.name} erstellt`, 'ruecksetzlink');
       break;
     case 'loeschen': {
       const name = wen();
       if (e.id === wer.konto.id) throw new HttpError(409, 'Das eigene Konto löschst du auf der Kontoseite.');
       await kontoLoeschen(e.id, {}, { nurOhneWelten: true });
-      notieren(`Konto ${name} gelöscht`);
+      notieren(`Konto ${name} gelöscht`, 'konto-geloescht');
       break;
     }
     case 'zuordnen':
       await weltZuordnen(e.welt, e.id);
-      notieren(`Welt ${e.welt} an ${wen()} gegeben`);
+      notieren(`Welt ${e.welt} an ${wen()} gegeben`, 'welt-zugeordnet', { wen: e.id, welt: e.welt });
+      break;
+    case 'grenzen': {
+      const name = wen();
+      await kontoGrenzenSetzen(e.id, e.grenzen);
+      notieren(`Grenzen von ${name} geändert`, 'grenzen');
+      break;
+    }
+    case 'vorgaben':
+      await vorgabenSetzen(e);
+      await vorgaengeKuerzen();
+      notieren('Standardgrenzen geändert', 'vorgaben', {});
       break;
     default:
       throw new HttpError(400, 'Unbekannte Aktion');

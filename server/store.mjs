@@ -2,20 +2,15 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import YAML from 'yaml';
-import { ersetzen, schreibeDatei, zwischenDatei } from './dateien.mjs';
+import { schreibeDatei } from './dateien.mjs';
+import { DATA_DIR, HttpError } from './basis.mjs';
+import { ordnerBuchen, stromSpeichern } from './verbrauch.mjs';
 import { inPapierkorb } from './arbeitsflaeche.mjs';
 import { fuerSpielerVerborgen } from '../src/sichtbarkeit.mjs';
 import { vorSpeichern, verlaufUmziehen } from './versionen.mjs';
 
-export const DATA_DIR = path.resolve(process.env.YGGDRASIL_DATA || process.env.WELTENBUCH_DATA || 'welten');
+export { DATA_DIR, HttpError };
 export const TRASH = '.papierkorb';
-
-export class HttpError extends Error {
-  constructor(status, message) {
-    super(message);
-    this.status = status;
-  }
-}
 
 export function slugify(s) {
   return (
@@ -170,7 +165,7 @@ export async function loadWorld(world) {
 export async function createFolder(world, pfad) {
   const root = worldDir(world);
   const rel = cleanRel(pfad);
-  await fs.mkdir(path.join(root, rel), { recursive: true });
+  await ordnerBuchen(world, () => fs.mkdir(path.join(root, rel), { recursive: true }));
   return rel;
 }
 
@@ -205,7 +200,7 @@ export async function saveCard(world, card, { versionErzwingen = false } = {}) {
   const inhalt = serializeCard(meta, card.text);
   await vorSpeichern(world, 'karte', oldId, inhalt, { erzwingen: versionErzwingen });
   await fs.mkdir(path.dirname(target), { recursive: true });
-  await schreibeDatei(target, inhalt);
+  await schreibeDatei(target, inhalt, { ersetzt: oldId && oldId !== newId ? path.join(root, `${oldId}.md`) : undefined });
   if (oldId && oldId !== newId) {
     await fs.rm(path.join(root, `${oldId}.md`), { force: true });
     await verlaufUmziehen(world, 'karte', oldId, newId);
@@ -240,7 +235,7 @@ export async function saveDokument(world, dok, { versionErzwingen = false } = {}
   const merker = { ...(dok.angeheftet ? { angeheftet: true } : {}), ...(dok.verborgen ? { verborgen: true } : {}) };
   const inhalt = JSON.stringify({ art: dok.art, titel, ...merker, daten: dok.daten ?? {} }, null, 1);
   await vorSpeichern(world, 'dokument', oldId, inhalt, { erzwingen: versionErzwingen });
-  await schreibeDatei(target, inhalt);
+  await schreibeDatei(target, inhalt, { ersetzt: oldId && oldId !== newId ? path.join(root, oldId + DOK_ENDUNG) : undefined });
   if (oldId && oldId !== newId) {
     await fs.rm(path.join(root, oldId + DOK_ENDUNG), { force: true });
     await verlaufUmziehen(world, 'dokument', oldId, newId);
@@ -263,12 +258,16 @@ export async function deleteDokument(world, id) {
 const BILD_TYPEN = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif' };
 export const BILD_MIME = Object.fromEntries(Object.entries(BILD_TYPEN).map(([m, e]) => [e, m]));
 
+let letzterStempel = 0;
+/** Zeitstempel für Dateinamen, auch bei gleichzeitigen Uploads nie doppelt */
+export const zeitStempel = () => (letzterStempel = Math.max(letzterStempel + 1, Date.now()));
+
 /** Speichert ein Bild aus einer data:-URL im Ordner .bilder der Welt und gibt den Dateinamen zurück. */
 export async function saveImage(world, name, dataUrl) {
   const root = worldDir(world);
   const m = String(dataUrl || '').match(/^data:([\w/+.-]+);base64,(.+)$/);
   if (!m || !BILD_TYPEN[m[1]]) throw new HttpError(400, 'Nur PNG, JPG, WEBP oder GIF');
-  const datei = `${Date.now()}-${slugify(String(name || 'bild').replace(/\.[^.]+$/, ''))}.${BILD_TYPEN[m[1]]}`;
+  const datei = `${zeitStempel()}-${slugify(String(name || 'bild').replace(/\.[^.]+$/, ''))}.${BILD_TYPEN[m[1]]}`;
   const dir = path.join(root, '.bilder');
   await fs.mkdir(dir, { recursive: true });
   await schreibeDatei(path.join(dir, datei), Buffer.from(m[2], 'base64'));
@@ -303,30 +302,8 @@ export async function saveMedium(world, name, strom) {
   const roh = String(name || '');
   const ext = path.extname(roh).slice(1).toLowerCase();
   if (!MEDIEN_MIME[ext]) throw new HttpError(400, 'Nur MP4, WEBM, OGV, MOV, MP3, OGG, OGA, WAV, M4A oder FLAC');
-  const datei = `${Date.now()}-${slugify(roh.replace(/\.[^.]+$/, '') || 'medium')}.${ext}`;
-  const dir = path.join(root, '.bilder');
-  await fs.mkdir(dir, { recursive: true });
-  const ziel = path.join(dir, datei);
-  const tmp = zwischenDatei(ziel); // erst vollständig empfangen, dann sichtbar machen (P25)
-  const fh = await fs.open(tmp, 'wx');
-  let groesse = 0;
-  try {
-    for await (const c of strom) {
-      groesse += c.length;
-      if (groesse > MEDIEN_MAX) throw new HttpError(413, `Datei zu groß (höchstens ${MEDIEN_MAX / 1024 / 1024} MB)`);
-      await fh.write(c);
-    }
-  } catch (err) {
-    await fh.close();
-    await fs.rm(tmp, { force: true });
-    throw err;
-  }
-  await fh.close();
-  if (!groesse) {
-    await fs.rm(tmp, { force: true });
-    throw new HttpError(400, 'Leere Datei');
-  }
-  await ersetzen(tmp, ziel);
+  const datei = `${zeitStempel()}-${slugify(roh.replace(/\.[^.]+$/, '') || 'medium')}.${ext}`;
+  await stromSpeichern(world, path.join(root, '.bilder'), datei, strom, { max: MEDIEN_MAX });
   return datei;
 }
 

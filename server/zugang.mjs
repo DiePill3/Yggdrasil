@@ -17,7 +17,10 @@ import { protokoll } from './protokoll.mjs';
 import { fileURLToPath } from 'node:url';
 import { DATA_DIR, HttpError } from './store.mjs';
 import { spielerListe, spielerZumSchluessel, fingerabdruck } from './spieler.mjs';
-import { KONTEN_DATEI, kontenAktiv, kontenAuffrischen, kontoAnmelden, kontoZurSitzung, registrierungArt } from './konten.mjs';
+import { KONTEN_DATEI, anmeldungMerken, kontenAktiv, kontenAuffrischen, kontoAnmelden, kontoMitId, kontoMitName, kontoZurSitzung, nameNormal, registrierungArt } from './konten.mjs';
+import { adressNetz, adresseGekuerzt, bremsen, versuch } from './bremse.mjs';
+import { vorgang } from './vorgaenge.mjs';
+import { jetzt } from './uhr.mjs';
 
 const DATEI = path.join(DATA_DIR, '.zugang.json');
 const COOKIE = 'wb_zugang';
@@ -26,14 +29,12 @@ const LOKAL = new Set(['127.0.0.1', 'localhost', '::1']);
 /** Kürzestes Passwort, das der Assistent annimmt */
 export const PASSWORT_MIN = 8;
 
-/** Fehlversuche je Adresse: höchstens 10 in 15 Minuten; von außen zusammen höchstens 100. */
-const SPERRE_MS = 15 * 60 * 1000;
-const SPERRE_MAX = 10;
-const AUSSEN_MAX = 100;
-/** Bremse: nach jedem Fehlversuch wartet die Antwort länger (Grundwert × 2^(n−1), höchstens 8 s) */
+/** Bremse: nach jedem Fehlversuch wartet die Antwort länger (Grundwert × 2^(n−1), höchstens 8 s); Grenzen in bremse.mjs */
 const BREMSE_MS = Number(process.env.YGGDRASIL_BREMSE_MS ?? 400);
-const fehlversuche = new Map(); // adresse -> { anzahl, seit }
-let aussen = { anzahl: 0, seit: 0 };
+
+/** Gerätekennung (P27): Dieser Browser hat sich hier schon einmal angemeldet. Sie öffnet nichts, zählt Fehlversuche aber für sich. */
+const GERAET = 'wb_geraet';
+const GERAET_MS = 180 * 24 * 60 * 60 * 1000;
 
 let passwort = null; // { art: 'klartext' | 'scrypt', wert, salz?, hash? }
 let passwortQuelle = null;
@@ -166,8 +167,8 @@ function cookiesLesen(req) {
 }
 
 /** Inhalt des signierten Cookies oder null (fehlt, verfälscht, abgelaufen). */
-function cookieInhalt(req) {
-  const wert = cookiesLesen(req)[COOKIE];
+function cookieInhalt(req, name = COOKIE) {
+  const wert = cookiesLesen(req)[name];
   if (!wert) return null;
   const [inhalt, sig] = wert.split('.');
   if (!inhalt || !sig) return null;
@@ -279,81 +280,95 @@ export function anfragePruefen(req) {
   }
 }
 
-function cookieSetzen(req, res, wert, maxAlterS) {
+function cookieSetzen(req, res, wert, maxAlterS, name = COOKIE) {
   // HttpOnly: kein Skript liest es; SameSite=Lax: fremde Seiten schicken es bei Formularen/Fetch nicht mit;
   // Secure, sobald die Seite über HTTPS läuft (Tunnel, tailscale serve)
-  const teile = [`${COOKIE}=${wert}`, 'Path=/', 'HttpOnly', 'SameSite=Lax', `Max-Age=${maxAlterS}`];
+  const teile = [`${name}=${wert}`, 'Path=/', 'HttpOnly', 'SameSite=Lax', `Max-Age=${maxAlterS}`];
   if (sicher(req)) teile.push('Secure');
-  res.setHeader('Set-Cookie', teile.join('; '));
-}
-
-// ---------- Bremse gegen Raten ----------
-
-function sperreAktiv(adresse, vonDraussen) {
-  const jetzt = Date.now();
-  if (jetzt - aussen.seit > SPERRE_MS) aussen = { anzahl: 0, seit: jetzt };
-  if (vonDraussen && aussen.anzahl >= AUSSEN_MAX) return true;
-  const e = fehlversuche.get(adresse);
-  if (!e) return false;
-  if (jetzt - e.seit > SPERRE_MS) {
-    fehlversuche.delete(adresse);
-    return false;
-  }
-  return e.anzahl >= SPERRE_MAX;
-}
-
-function fehlversuchZaehlen(adresse, vonDraussen) {
-  let e = fehlversuche.get(adresse);
-  if (!e || Date.now() - e.seit > SPERRE_MS) fehlversuche.set(adresse, (e = { anzahl: 1, seit: Date.now() }));
-  else e.anzahl++;
-  if (vonDraussen) aussen.anzahl++;
-  if (fehlversuche.size > 10000) fehlversuche.delete(fehlversuche.keys().next().value); // Speicher begrenzen
-  protokoll(`Anmeldung fehlgeschlagen von ${adresse} (${e.anzahl}. Versuch)${e.anzahl === SPERRE_MAX ? ', 15 Minuten gesperrt' : ''}`);
-}
-
-/** Wartet, je mehr Fehlversuche, desto länger. */
-async function bremsen(adresse) {
-  const ms = Math.min(BREMSE_MS * 2 ** ((fehlversuche.get(adresse)?.anzahl ?? 1) - 1), 8000);
-  if (ms > 0) await new Promise((r) => setTimeout(r, ms));
+  const andere = [res.getHeader('Set-Cookie') ?? []].flat().filter((c) => !String(c).startsWith(name + '='));
+  res.setHeader('Set-Cookie', [...andere, teile.join('; ')]);
 }
 
 export function cookieAusstellen(req, res, inhalt) {
-  const roh = Buffer.from(JSON.stringify({ ...inhalt, bis: Date.now() + LAUFZEIT_MS })).toString('base64url');
-  cookieSetzen(req, res, `${roh}.${signatur(roh)}`, LAUFZEIT_MS / 1000);
+  cookieSetzen(req, res, signiert({ ...inhalt, bis: Date.now() + LAUFZEIT_MS }), LAUFZEIT_MS / 1000);
+}
+function signiert(inhalt) {
+  const roh = Buffer.from(JSON.stringify(inhalt)).toString('base64url');
+  return `${roh}.${signatur(roh)}`;
 }
 
 /** Cookie der Spielleitung neu ausstellen (nach Passwort setzen oder „Alle abmelden“, damit dieser Tab angemeldet bleibt). */
 export const dmCookieAusstellen = (req, res) => cookieAusstellen(req, res, { r: 'dm', p: pwAbdruck() });
 /** Cookie eines Benutzerkontos; `v` wechselt mit Passwort, Sperre und „Alle Geräte abmelden“ */
-export const kontoCookieAusstellen = (req, res, konto) => cookieAusstellen(req, res, { r: 'konto', k: konto.id, v: konto.sitzung });
+export const kontoCookieAusstellen = (req, res, konto) => {
+  cookieAusstellen(req, res, { r: 'konto', k: konto.id, v: konto.sitzung });
+  geraetMerken(req, res, konto.id);
+};
 export const cookieLoeschen = (req, res) => cookieSetzen(req, res, '', 0);
 
+// ---------- Bremse gegen Raten (Regeln in bremse.mjs) ----------
+
+/** Schlüssel fürs Zählen, wenn sich dieser Browser an `ziel` (Konto-ID oder 'dm') schon einmal angemeldet hat, sonst undefined */
+function bekanntesGeraet(req, ziel) {
+  const c = ziel && cookieInhalt(req, GERAET);
+  return c?.r === 'geraet' && Array.isArray(c.k) && c.k.includes(ziel) ? `${c.g}:${ziel}` : undefined;
+}
+function geraetMerken(req, res, ziel) {
+  const c = cookieInhalt(req, GERAET);
+  const alt = c?.r === 'geraet' && Array.isArray(c.k) ? c : { g: crypto.randomBytes(12).toString('base64url'), k: [] };
+  const roh = signiert({ r: 'geraet', g: alt.g, k: [ziel, ...alt.k.filter((x) => x !== ziel)].slice(0, 5), bis: Date.now() + GERAET_MS });
+  cookieSetzen(req, res, roh, GERAET_MS / 1000, GERAET);
+}
+
+/** Meldungen über gesperrte Adressen höchstens so oft je Viertelstunde ins Protokoll der Verwaltung */
+const MELDUNGEN_MAX = 20;
+let meldungen = { anzahl: 0, seit: 0 };
+function melden(r, adresse, ziel) {
+  if (jetzt() - meldungen.seit > 15 * 60_000) meldungen = { anzahl: 0, seit: jetzt() };
+  if (r.gesperrt && meldungen.anzahl++ < MELDUNGEN_MAX) void vorgang('raten-adresse', { text: adresseGekuerzt(adresse) });
+  if (r.viele) void vorgang('raten-viele');
+  if (r.zielNeu && kontoMitId(ziel)) void vorgang('raten-konto', { wen: ziel });
+}
+
 /**
- * Prüfung, die sich zum Raten eignet (Passwort, Einladungsschlüssel): `fn` läuft nur, wenn die Adresse nicht gesperrt ist.
+ * Prüfung, die sich zum Raten eignet (Passwort, Einladungsschlüssel): `fn` läuft nur, wenn hier noch geraten werden darf.
  * Liefert sie { raten: true, … }, zählt das als Fehlversuch, und die Antwort kommt später.
+ * `ziel` = Konto, um das es geht; `geraet` = eigener Zähler für ein bekanntes Gerät oder eine offene Sitzung.
  */
-export async function mitBremse(req, fn) {
+export async function mitBremse(req, fn, { ziel, geraet } = {}) {
   const adresse = besucherAdresse(req);
-  const draussen = vonAussen(req);
-  // Laufende Prüfungen zählen mit, sonst käme man mit vielen gleichzeitigen Anfragen an der Sperre vorbei
-  const offen = laufend.get(adresse) ?? 0;
-  if (sperreAktiv(adresse, draussen) || offen + (fehlversuche.get(adresse)?.anzahl ?? 0) >= SPERRE_MAX)
-    throw new HttpError(429, 'Zu viele Fehlversuche. Bitte in 15 Minuten erneut versuchen.');
-  laufend.set(adresse, offen + 1);
+  const v = versuch({ adresse, aussen: vonAussen(req), ziel, geraet });
   let r;
+  let anzahl = 0;
   try {
     r = await fn();
-    if (r?.raten) fehlversuchZaehlen(adresse, draussen);
+    if (r?.raten) {
+      const f = v.fehlschlag();
+      anzahl = f.anzahl;
+      protokoll(`Anmeldung fehlgeschlagen von ${adresse} (${anzahl}. Versuch)${f.gesperrt ? ', 15 Minuten gesperrt' : ''}`);
+      melden(f, adresse, ziel);
+    } else if (!r?.fehler) v.gelungen();
   } finally {
-    const n = laufend.get(adresse) - 1;
-    n > 0 ? laufend.set(adresse, n) : laufend.delete(adresse);
+    v.ende();
   }
-  if (r?.raten) await bremsen(adresse);
+  const ms = anzahl ? Math.min(BREMSE_MS * 2 ** (anzahl - 1), 8000) : 0;
+  if (ms > 0) await new Promise((fertig) => setTimeout(fertig, ms));
   return r;
 }
-const laufend = new Map(); // Adresse -> Anzahl gerade laufender Prüfungen
-/** Nach einer gelungenen Anmeldung zählt die Adresse wieder von vorn */
-const bremseLoesen = (req) => fehlversuche.delete(besucherAdresse(req));
+/** Eigener Zähler für jemanden, der angemeldet ist: Raten an derselben Adresse sperrt ihn nicht aus */
+export const sitzungsZaehler = (req, konto) => `sitzung:${konto?.id ?? 'dm'}:${besucherAdresse(req)}`;
+
+/** Anfragebremse je Besucheradresse; Anfragen direkt von diesem Rechner sind ausgenommen */
+export function adresseBremsen(req, art = 'adresse') {
+  if (vonAussen(req)) bremsen(art, adressNetz(besucherAdresse(req)));
+}
+/** Wer fragt an, als Schlüssel der Zähler */
+export const personSchluessel = (req, wer) =>
+  wer.rolle === 'spieler' ? `s:${wer.welt}/${wer.spieler.id}` : wer.konto ? `k:${wer.konto.id}` : `dm:${adressNetz(besucherAdresse(req))}`;
+/** Anfragebremse je Person */
+export function personBremsen(req, wer, art = 'person') {
+  if (vonAussen(req)) bremsen(art, personSchluessel(req, wer));
+}
 
 const EINLADUNG_FEHLER = {
   abgelaufen: 'Dieser Einladungslink ist abgelaufen – bitte bei der Spielleitung einen neuen holen.',
@@ -366,34 +381,50 @@ const EINLADUNG_FEHLER = {
  * Einladungslink als Spieler –, DELETE abmelden.
  */
 export async function zugangRoute(req, res, send, readBody) {
-  if (req.method === 'GET') return send(res, 200, zugangStand(await sitzung(req)));
+  if (req.method === 'GET') {
+    const s = await sitzung(req);
+    if (s?.konto) anmeldungMerken(s.konto);
+    return send(res, 200, zugangStand(s));
+  }
   if (req.method === 'POST') {
-    let body;
-    const r = await mitBremse(req, async () => {
-      body = await readBody(req, 16 * 1024);
-      if (body.schluessel !== undefined) {
-        const { spieler, grund } = await spielerZumSchluessel(body.welt, body.schluessel);
-        // Abgelaufene und gesperrte Links sind kein Raten
-        return spieler ? { spieler } : { fehler: EINLADUNG_FEHLER[grund] ?? EINLADUNG_FEHLER.ungueltig, raten: grund === 'ungueltig' };
+    const body = await readBody(req, 16 * 1024);
+    let r;
+    let ziel = 'dm';
+    if (body.schluessel !== undefined) {
+      const { spieler, grund } = await spielerZumSchluessel(body.welt, body.schluessel);
+      // Ein gültiger Schlüssel ist nicht zu erraten: Er gilt auch, wenn an dieser Adresse gerade jemand rät. Abgelaufen und gesperrt ist kein Raten.
+      if (spieler) r = { spieler };
+      else {
+        const fehler = EINLADUNG_FEHLER[grund] ?? EINLADUNG_FEHLER.ungueltig;
+        r = grund === 'ungueltig' ? await mitBremse(req, async () => ({ fehler, raten: true })) : { fehler };
       }
-      if (kontenAktiv()) return kontoAnmelden(body.name, body.passwort);
-      if (!passwort || passwortStimmt(body.passwort)) return { dm: true };
-      return { fehler: 'Passwort falsch', raten: true };
-    });
+    } else {
+      if (kontenAktiv()) ziel = kontoMitName(body.name)?.id ?? 'name:' + nameNormal(body.name).slice(0, 40);
+      const geraet = bekanntesGeraet(req, ziel);
+      if (!geraet) adresseBremsen(req, 'anmelden');
+      r = await mitBremse(
+        req,
+        async () => {
+          if (kontenAktiv()) return kontoAnmelden(body.name, body.passwort, !!geraet);
+          if (!passwort || passwortStimmt(body.passwort)) return { dm: true };
+          return { fehler: 'Passwort falsch', raten: true };
+        },
+        { ziel, geraet },
+      );
+    }
     if (r.fehler) throw new HttpError(r.status ?? 401, r.fehler);
     if (r.spieler) {
-      bremseLoesen(req);
       cookieAusstellen(req, res, { r: 'spieler', w: body.welt, s: r.spieler.id, k: fingerabdruck(r.spieler.schluessel) });
       return send(res, 200, zugangStand({ rolle: 'spieler', welt: body.welt, spieler: r.spieler }));
     }
     if (r.konto) {
-      bremseLoesen(req);
       kontoCookieAusstellen(req, res, r.konto);
+      anmeldungMerken(r.konto);
       return send(res, 200, zugangStand({ rolle: 'konto', konto: r.konto }));
     }
     if (passwort) {
-      bremseLoesen(req);
       dmCookieAusstellen(req, res);
+      geraetMerken(req, res, 'dm');
     }
     return send(res, 200, zugangStand({ rolle: 'dm' }));
   }

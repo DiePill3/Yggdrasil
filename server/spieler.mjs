@@ -12,6 +12,7 @@ import { spielerFlaeche, spielerKampf, spielerMarken, spielerTuer, spielerZug } 
 import { spielerBibliothek } from './bibliothek.mjs';
 import { spielerMusik } from './musik.mjs';
 import { weltAngaben } from './besitz.mjs';
+import { grenzenDerWelt } from './verbrauch.mjs';
 import { namensIndex } from '../src/sichtbarkeit.mjs';
 import { gefilterteWelt, weltVeraltet } from './kartensicht.mjs';
 import { aenderungMelden, figurMelden, messungMelden } from './ereignisse.mjs';
@@ -34,6 +35,15 @@ async function schreiben(world, liste) {
   await schreibeDatei(path.join(worldDir(world), DATEI), JSON.stringify(liste, null, 2) + '\n');
 }
 
+const ketten = new Map(); // Welt → letzter Schreibvorgang
+/** Änderungen an der Spielerliste einer Welt nacheinander, sonst gingen gleichzeitige verloren */
+function nacheinander(world, fn) {
+  const p = (ketten.get(world) ?? Promise.resolve()).then(fn, fn);
+  const ende = p.catch(() => {}).finally(() => ketten.get(world) === ende && ketten.delete(world));
+  ketten.set(world, ende);
+  return p;
+}
+
 const neuerSchluessel = () => crypto.randomBytes(24).toString('base64url');
 /** Längste wählbare Gültigkeit eines Einladungslinks (P18) */
 const LINK_TAGE_MAX = 365;
@@ -44,7 +54,8 @@ const LINK_TAGE_MAX = 365;
  * sich mit dem Link noch anmelden lässt (`linkBis`); `gesperrt: true` sperrt den Link und meldet sofort ab,
  * `false` gibt ihn wieder frei. Ein neuer Link hebt die Sperre auf.
  */
-export async function spielerSpeichern(world, eingabe) {
+export const spielerSpeichern = (world, eingabe) => nacheinander(world, () => speichern(world, eingabe));
+async function speichern(world, eingabe) {
   const root = worldDir(world);
   if (!(await exists(root))) throw new HttpError(404, 'Welt nicht gefunden');
   const name = String(eingabe?.name ?? '').trim();
@@ -54,6 +65,8 @@ export async function spielerSpeichern(world, eingabe) {
   let s = eingabe.id ? liste.find((x) => x.id === eingabe.id) : null;
   if (eingabe.id && !s) throw new HttpError(404, 'Spieler nicht gefunden');
   if (!s) {
+    const max = (await grenzenDerWelt(world))?.spieler ?? Infinity;
+    if (liste.length >= max) throw new HttpError(409, `Mehr als ${max} Spieler sind für diese Welt nicht vorgesehen. Entferne einen oder frag einen Admin.`);
     let id;
     do id = crypto.randomBytes(6).toString('base64url');
     while (liste.some((x) => x.id === id));
@@ -82,16 +95,19 @@ export async function spielerSpeichern(world, eingabe) {
 /** Zieht die Zuordnung mit, wenn eine Karte oder ein Bogen umbenannt/verschoben wurde (die ID ändert sich). */
 export async function spielerUmziehen(world, alt, neu) {
   if (!alt || !neu || alt === neu) return;
-  const liste = await spielerListe(world);
-  if (!liste.some((s) => s.charakter === alt)) return;
-  await schreiben(world, liste.map((s) => (s.charakter === alt ? { ...s, charakter: neu } : s)));
+  await nacheinander(world, async () => {
+    const liste = await spielerListe(world);
+    if (!liste.some((s) => s.charakter === alt)) return;
+    await schreiben(world, liste.map((s) => (s.charakter === alt ? { ...s, charakter: neu } : s)));
+  });
 }
 
-export async function spielerLoeschen(world, id) {
-  const liste = await spielerListe(world);
-  if (!liste.some((s) => s.id === id)) throw new HttpError(404, 'Spieler nicht gefunden');
-  await schreiben(world, liste.filter((s) => s.id !== id));
-}
+export const spielerLoeschen = (world, id) =>
+  nacheinander(world, async () => {
+    const liste = await spielerListe(world);
+    if (!liste.some((s) => s.id === id)) throw new HttpError(404, 'Spieler nicht gefunden');
+    await schreiben(world, liste.filter((s) => s.id !== id));
+  });
 
 const gleich = (a, b) => {
   const x = crypto.createHash('sha256').update(String(a)).digest();

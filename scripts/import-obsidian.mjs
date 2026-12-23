@@ -20,6 +20,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { DATA_DIR, BILD_MIME, MEDIEN_MIME, loadWorld, normalizeMeta, parseCard, saveCard, slugify, worldDir } from '../server/store.mjs';
 import { weltFuerImport } from './import-welt.mjs';
+import { reservieren, verbrauchVeraltet } from '../server/verbrauch.mjs';
 
 const [vault, weltEingabe, ...flags] = process.argv.slice(2);
 if (!vault || !weltEingabe) {
@@ -320,7 +321,14 @@ for (const n of notizen) {
 
 const bilderDir = path.join(root, '.bilder');
 await fs.mkdir(bilderDir, { recursive: true });
-for (const [rel, name] of benutzteDateien) await fs.copyFile(dateien.get(rel), path.join(bilderDir, name));
+for (const [rel, name] of benutzteDateien) {
+  // Zählt zum Speicherplatz des Besitzers (P27); ist er voll, bricht der Import mit der Meldung ab
+  const { size } = await fs.stat(dateien.get(rel));
+  const platz = await reservieren(worldDir(welt), size, 'upload');
+  await fs.copyFile(dateien.get(rel), path.join(bilderDir, name));
+  platz.fertig(size);
+}
+verbrauchVeraltet(welt);
 
 // ---------- Bericht ----------
 

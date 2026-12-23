@@ -3,13 +3,14 @@
 // (besitz.mjs). Passwörter liegen nur als scrypt-Hash, Einladungs- und Rücksetz-Schlüssel nur als SHA-256 vor.
 //
 // Konto: { id, name, anzeige, passwort|null, admin, sitzung, erstellt, gesperrt?, wartet?, ruecksetzen?: { hash, bis } }
+// Dazu (P27): `zuletzt` (Tag der letzten Anmeldung) und `grenzen` mit Ausnahmen von den Standardgrenzen.
 // `sitzung` steht in jedem Anmelde-Cookie; ein neuer Wert meldet alle Geräte des Kontos ab.
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { schreibeDatei } from './dateien.mjs';
 import { protokollFehler } from './protokoll.mjs';
-import { DATA_DIR, HttpError } from './store.mjs';
+import { DATA_DIR, HttpError } from './basis.mjs';
 import { passwortHashen, passwortVergleichen, passwortZulaessig } from './passwort.mjs';
 
 export const KONTEN_DATEI = path.join(DATA_DIR, '.konten.json');
@@ -17,6 +18,14 @@ export const REGISTRIERUNG = ['aus', 'einladung', 'offen'];
 /** So lange gilt ein Link zum Zurücksetzen des Passworts */
 const RUECKSETZEN_MS = 24 * 60 * 60 * 1000;
 const TAG_MS = 24 * 60 * 60 * 1000;
+const MB = 1024 * 1024;
+
+/** Grenzen neuer Konten, solange der Admin nichts anderes einstellt (Bytes bzw. Anzahl); null = unbegrenzt */
+export const GRENZEN_VORGABE = { speicher: 1024 * MB, welten: 10, spieler: 20, datei: 100 * MB, dokument: 10 * MB };
+const GRENZEN_MAX = { speicher: 2 ** 50, welten: 10_000, spieler: 1000, datei: 2 ** 40, dokument: 2 ** 40 };
+/** Mindestens so viel bleibt auf dem Datenträger frei */
+const RESERVE_VORGABE = 2048 * MB;
+const PROTOKOLL_TAGE = 90;
 export const EINLADUNG_TAGE_MAX = 90;
 /** So viele Registrierungen dürfen auf Freigabe warten (offene Registrierung) */
 const WARTEND_MAX = 50;
@@ -29,6 +38,7 @@ export const registrierungArt = () => stand?.registrierung ?? 'aus';
 export const alleKonten = () => stand?.konten ?? [];
 export const alleEinladungen = () => (stand?.einladungen ?? []).filter((e) => e.bis > Date.now());
 export const kontoMitId = (id) => alleKonten().find((k) => k.id === id) ?? null;
+export const kontoMitName = (name) => alleKonten().find((k) => k.name === nameNormal(name)) ?? null;
 export const neueKennung = (bytes = 9) => crypto.randomBytes(bytes).toString('base64url');
 const neuerSchluessel = () => crypto.randomBytes(24).toString('base64url');
 export const schluesselHash = (s) => crypto.createHash('sha256').update('wb-link\0' + String(s)).digest('base64url');
@@ -107,12 +117,59 @@ export async function standAendern(fn) {
 const aendern = (fn) => geordnet(() => standAendern(fn));
 
 /** Ändert ein Konto; 404, wenn es das nicht (mehr) gibt */
-const kontoAendern = (id, fn) =>
+export const kontoAendern = (id, fn) =>
   aendern((neu) => {
     const k = neu.konten.find((x) => x.id === id);
     if (!k) throw new HttpError(404, 'Konto nicht gefunden');
     return fn(k, neu) ?? k;
   });
+
+// ---------- Grenzen (P27) ----------
+
+export const standardGrenzen = () => ({ ...GRENZEN_VORGABE, ...(stand?.grenzen ?? {}) });
+/** Was für dieses Konto gilt: eigene Ausnahme, sonst Admins unbegrenzt, alle anderen der Standard */
+export function grenzenVon(konto) {
+  const standard = standardGrenzen();
+  const aus = {};
+  for (const g of Object.keys(GRENZEN_VORGABE)) aus[g] = konto.grenzen?.[g] !== undefined ? konto.grenzen[g] : konto.admin ? null : standard[g];
+  return aus;
+}
+export const reserveBytes = () => stand?.reserve ?? RESERVE_VORGABE;
+export const protokollTage = () => stand?.protokollTage ?? PROTOKOLL_TAGE;
+
+function grenzenLesen(roh) {
+  const aus = {};
+  for (const [g, max] of Object.entries(GRENZEN_MAX)) {
+    const v = roh?.[g];
+    if (v === undefined) continue;
+    if (v !== null && (!Number.isSafeInteger(v) || v < 0 || v > max)) throw new HttpError(400, 'Diese Grenze ist keine gültige Zahl.');
+    aus[g] = v;
+  }
+  return aus;
+}
+/** Ausnahmen eines Kontos: Was fehlt, folgt dem Standard */
+export function kontoGrenzenSetzen(id, roh) {
+  const g = grenzenLesen(roh);
+  return kontoAendern(id, (k) => void (Object.keys(g).length ? (k.grenzen = g) : delete k.grenzen));
+}
+/** Standard für alle, Reserve des Datenträgers und Aufbewahrung des Protokolls */
+export function vorgabenSetzen({ grenzen, reserve, tage }) {
+  const g = grenzen === undefined ? undefined : grenzenLesen(grenzen);
+  if (reserve !== undefined && (!Number.isSafeInteger(reserve) || reserve < 0 || reserve > 2 ** 50)) throw new HttpError(400, 'Die Reserve ist keine gültige Zahl.');
+  if (tage !== undefined && (!Number.isInteger(tage) || tage < 7 || tage > 365)) throw new HttpError(400, 'Das Protokoll lässt sich 7 bis 365 Tage aufbewahren.');
+  return aendern((neu) => {
+    if (g) neu.grenzen = { ...neu.grenzen, ...g };
+    if (reserve !== undefined) neu.reserve = reserve;
+    if (tage !== undefined) neu.protokollTage = tage;
+  });
+}
+
+/** Merkt sich den Tag der letzten Anmeldung (nur den Tag, höchstens ein Schreibvorgang am Tag) */
+export function anmeldungMerken(konto) {
+  const heute = Math.floor(Date.now() / TAG_MS) * TAG_MS;
+  if (konto.zuletzt === heute) return;
+  void kontoAendern(konto.id, (k) => void (k.zuletzt = heute)).catch(() => {});
+}
 
 // ---------- Namen ----------
 
@@ -156,10 +213,10 @@ const LOGIN_FEHLER = 'Name oder Passwort falsch';
  * → { konto } oder { fehler, status, raten }. Unbekannter Name, falsches Passwort und Konto ohne Passwort sind nicht
  * unterscheidbar. „Gesperrt“ und „wartet auf Freigabe“ erfährt nur, wer das richtige Passwort kennt.
  */
-export async function kontoAnmelden(name, passwort) {
+export async function kontoAnmelden(name, passwort, vorrang = false) {
   const n = nameNormal(name);
   const vorher = alleKonten().find((k) => k.name === n);
-  const stimmt = await passwortVergleichen(passwort, vorher?.passwort);
+  const stimmt = await passwortVergleichen(passwort, vorher?.passwort, vorrang);
   const k = vorher && kontoMitId(vorher.id); // inzwischen geändert?
   if (!stimmt || !k || k.passwort !== vorher.passwort) return { fehler: LOGIN_FEHLER, status: 401, raten: true };
   if (k.wartet) return { fehler: 'Dein Konto wartet noch auf die Freigabe durch einen Admin.', status: 403 };

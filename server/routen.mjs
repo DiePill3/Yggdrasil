@@ -7,6 +7,7 @@
 //   konto      – jedes Benutzerkonto
 //   betreiber  – wer den Server betreibt: Admin-Konto, ohne Konten die Spielleitung
 //   admin      – Admin-Konto
+// Ein viertes Feld nennt die Bremse der Zeile (P27, bremse.mjs): `eimer` = Zahl in kurzer Zeit, `platz` = wie viele zugleich.
 // Pfade mit :welt laufen vorher durch `weltZugriff` (besitz.mjs). Dort sind nur diese drei erlaubt:
 //   dm         – Besitzer und Mitspielleitung der Welt
 //   besitzer   – nur der Besitzer
@@ -25,7 +26,6 @@ import {
   saveImage,
   saveMedium,
   mediumInfo,
-  MEDIEN_MAX,
   listTemplates,
   saveTemplate,
   deleteTemplate,
@@ -37,16 +37,22 @@ import {
   tischSchreiben,
 } from './store.mjs';
 import { listePapierkorb, wiederherstellen, endgueltigLoeschen, ordnerUmbenennen, ordnerLoeschen } from './arbeitsflaeche.mjs';
-import { zugangRoute, sitzung } from './zugang.mjs';
+import { adresseBremsen, personBremsen, personSchluessel, sitzung, vonAussen, zugangRoute } from './zugang.mjs';
+import { platzNehmen } from './bremse.mjs';
+import { verbrauchVeraltet } from './verbrauch.mjs';
+import { bildLoeschen, verlaufLeeren, weltSpeicher } from './weltspeicher.mjs';
+import { vorgang } from './vorgaenge.mjs';
 import { kontenAktiv } from './konten.mjs';
-import { leitungAendern, leitungStand, leitungVerlassen, weltAngaben, weltAnlegen, weltUmbenennen, weltZugriff, weltenFuer } from './besitz.mjs';
+import { leitungAendern, leitungStand, leitungVerlassen, weltAngaben, weltAnlegen, weltArbeit, weltInKorb, weltUmbenennen, weltZugriff, weltenFuer } from './besitz.mjs';
 import {
   datenRoute,
   einrichtenRoute,
   kontoAktion,
   kontoLesen,
+  korbRoute,
   linkRoute,
   mitleitungRoute,
+  protokollRoute,
   registrierenRoute,
   verwaltungAktion,
   verwaltungLesen,
@@ -68,6 +74,7 @@ import { questsRoute, questNotizenUmziehen } from './quests.mjs';
 import { zeigenRoute } from './zeigen.mjs';
 import { send, readBody, sendeMedium } from './antworten.mjs';
 import { dateienUnter, zipAntwort } from './zip.mjs';
+import { weltDateien } from './kontorouten.mjs';
 import { fuerSpielerVerborgen } from '../src/sichtbarkeit.mjs';
 
 const h = { send, readBody, sendeMedium, spielerListe };
@@ -96,8 +103,6 @@ async function dokumentSpeichern({ req, res, welt }) {
 async function bildHochladen({ req, res, url, welt }) {
   // Video/Ton kommen als Rohdaten (?name=…), Bilder weiter als JSON mit data:-URL
   if (url.searchParams.has('name')) {
-    const laenge = Number(req.headers['content-length'] || 0);
-    if (laenge > MEDIEN_MAX) throw new HttpError(413, `Datei zu groß (höchstens ${MEDIEN_MAX / 1024 / 1024} MB)`);
     return send(res, 201, { datei: await saveMedium(welt, url.searchParams.get('name'), req) });
   }
   const { name, daten } = await readBody(req);
@@ -153,7 +158,11 @@ async function gesundheit({ res }) {
   return send(res, ok ? 200 : 503, { ok });
 }
 
-/** [Methode, Pfad, Zugriff] */
+const UPLOAD = { eimer: 'upload', platz: 'upload' };
+const ZIP = { eimer: 'zip', platz: 'zip' };
+const MEDIUM = { eimer: 'medien' };
+
+/** [Methode, Pfad, Zugriff, Bremse?] */
 export const ROUTEN = [
   ['GET', '/gesund', { offen: gesundheit }],
   ...['GET', 'POST', 'DELETE'].map((m) => [m, '/zugang', { offen: ({ req, res }) => zugangRoute(req, res, send, readBody) }]),
@@ -168,10 +177,12 @@ export const ROUTEN = [
   ['POST', '/konto/einrichten', { betreiber: einrichtenRoute }],
   ['GET', '/konto', { konto: kontoLesen }],
   ['POST', '/konto', { konto: kontoAktion }],
-  ['GET', '/konto/daten', { konto: datenRoute }],
+  ['GET', '/konto/daten', { konto: datenRoute }, ZIP],
+  ['POST', '/konto/welten', { konto: korbRoute }], // gelöschte Welten zurückholen (P27)
   ['POST', '/konto/mitleitung', { konto: mitleitungRoute }],
   ['GET', '/verwaltung', { admin: verwaltungLesen }],
   ['POST', '/verwaltung', { admin: verwaltungAktion }],
+  ['GET', '/verwaltung/protokoll', { admin: protokollRoute }],
 
   ['GET', '/welten', { angemeldet: async ({ res, wer }) => send(res, 200, await weltenFuer(wer)) }],
   ['POST', '/welten', {
@@ -179,18 +190,32 @@ export const ROUTEN = [
       if (wer.rolle === 'spieler') throw new HttpError(403, 'Nur die Spielleitung darf das');
       return send(res, 201, await weltAnlegen(wer, (await readBody(req, 16 * 1024)).name));
     },
-  }],
+  }, { eimer: 'welt' }],
 
   ['GET', '/welten/:welt', {
     dm: async ({ res, welt, wer }) => send(res, 200, { ...(await loadWorld(welt)), name: (await weltAngaben(welt)).name, recht: wer.recht }),
     spieler,
   }],
   ['PATCH', '/welten/:welt', { besitzer: async ({ req, res, welt, wer }) => send(res, 200, await weltUmbenennen(welt, wer.konto, (await readBody(req, 16 * 1024)).name)) }],
+  ['DELETE', '/welten/:welt', { // Welt löschen (P27): in den Papierkorb der Welten, zurückholen auf der Kontoseite
+    besitzer: async ({ req, res, welt, wer }) => {
+      const ergebnis = await weltInKorb(welt, wer.konto, (await readBody(req, 16 * 1024)).name);
+      void vorgang('welt-geloescht', { wer: wer.konto.id, welt });
+      await verbindungenPruefen();
+      return send(res, 200, ergebnis);
+    },
+  }],
+  ['GET', '/welten/:welt/daten', { // eine Welt als ZIP (P27)
+    besitzer: ({ res, welt }) => zipAntwort(res, `${welt}-${new Date().toISOString().slice(0, 10)}.zip`, weltDateien(welt)),
+  }, ZIP],
+  ['GET', '/welten/:welt/speicher', { dm: async ({ res, welt, wer }) => send(res, 200, await weltSpeicher(welt, wer)) }, { eimer: 'speicher', platz: 'zip' }],
   // Mitspielleitung (P23)
   ['GET', '/welten/:welt/leitung', { dm: async ({ res, welt, wer }) => send(res, 200, await leitungStand(welt, wer)) }],
   ['POST', '/welten/:welt/leitung', {
     besitzer: async ({ req, res, welt, wer }) => {
-      const ergebnis = await leitungAendern(welt, wer.konto, await readBody(req, 16 * 1024));
+      const eingabe = await readBody(req, 16 * 1024);
+      const ergebnis = await leitungAendern(welt, wer.konto, eingabe);
+      if (eingabe.aktion === 'uebergeben') void vorgang('welt-uebergeben', { wer: wer.konto.id, wen: eingabe.id, welt });
       await verbindungenPruefen();
       return send(res, 200, ergebnis);
     },
@@ -203,7 +228,7 @@ export const ROUTEN = [
     },
   }],
 
-  ['GET', '/welten/:welt/ereignisse', ereignisse], // Live-Abgleich (P1)
+  ['GET', '/welten/:welt/ereignisse', ereignisse, { platz: 'live' }], // Live-Abgleich (P1)
   ['GET', '/welten/:welt/ton', ton], // Ton teilen (P14)
   ['POST', '/welten/:welt/ton', ton],
   ['GET', '/welten/:welt/gruppe', gruppe], // Gruppenkasse (P16)
@@ -229,10 +254,10 @@ export const ROUTEN = [
   ['PUT', '/welten/:welt/musik', { dm: musik }],
   ['POST', '/welten/:welt/musik', { dm: musik }],
   ['GET', '/welten/:welt/audio', { dm: musik }],
-  ['POST', '/welten/:welt/audio', { dm: musik }],
+  ['POST', '/welten/:welt/audio', { dm: musik }, UPLOAD],
   ['DELETE', '/welten/:welt/audio', { dm: musik }],
-  ['GET', '/welten/:welt/audio/:datei', { dm: musik, spieler }],
-  ['HEAD', '/welten/:welt/audio/:datei', { dm: musik, spieler }],
+  ['GET', '/welten/:welt/audio/:datei', { dm: musik, spieler }, MEDIUM],
+  ['HEAD', '/welten/:welt/audio/:datei', { dm: musik, spieler }, MEDIUM],
 
   // Eigene Figur und eigener Bogen der Spieler
   ['GET', '/welten/:welt/bogen', { spieler }],
@@ -276,11 +301,17 @@ export const ROUTEN = [
       return send(res, 200, { ok: true, ...ergebnis });
     },
   }],
-  ['POST', '/welten/:welt/bilder', { dm: bildHochladen }],
+  ['POST', '/welten/:welt/bilder', { dm: bildHochladen }, UPLOAD],
+  ['DELETE', '/welten/:welt/bilder', {
+    dm: async ({ res, url, welt }) => {
+      await bildLoeschen(welt, url.searchParams.get('datei'));
+      return send(res, 200, { ok: true });
+    },
+  }],
   ...['GET', 'HEAD'].map((m) => [m, '/welten/:welt/bilder/:datei', {
     dm: async ({ req, res, welt, datei }) => sendeMedium(req, res, await mediumInfo(welt, datei)),
     spieler,
-  }]),
+  }, MEDIUM]),
   ['GET', '/welten/:welt/papierkorb', { dm: async ({ res, welt }) => send(res, 200, await listePapierkorb(welt)) }],
   ['POST', '/welten/:welt/papierkorb', {
     dm: async ({ req, res, welt }) => {
@@ -336,20 +367,26 @@ export const ROUTEN = [
   }],
   ['GET', '/welten/:welt/versionen', { dm: versionen }],
   ['POST', '/welten/:welt/versionen', { dm: versionen }],
+  ['DELETE', '/welten/:welt/versionen', { // Verlauf der ganzen Welt leeren (P27)
+    besitzer: async ({ res, welt }) => {
+      await verlaufLeeren(welt);
+      return send(res, 200, { ok: true });
+    },
+  }],
   ['GET', '/welten/:welt/export', { // Wiki-Export als ZIP (P23): Mit Konten kommt sonst niemand an den Ordner auf dem Server
     dm: async ({ res, welt }) => {
       const ordner = path.join(DATA_DIR, '.export', welt);
       if (!(await exists(ordner))) throw new HttpError(404, 'Noch kein Export vorhanden');
       return zipAntwort(res, `wiki-${welt}.zip`, dateienUnter(ordner, 'wiki'));
     },
-  }],
+  }, ZIP],
   ['POST', '/welten/:welt/export', {
     dm: async ({ req, res, welt }) => {
       const { dateien, bilder } = await readBody(req);
       const ordner = await exportWiki(welt, dateien, bilder);
       return send(res, 200, kontenAktiv() ? { ordner: '' } : { ordner }); // Pfade des Servers gehen fremde Konten nichts an
     },
-  }],
+  }, { eimer: 'export', platz: 'zip' }],
 ];
 
 // ---------- Tabelle prüfen und benutzen ----------
@@ -371,7 +408,7 @@ export function tabellePruefen(routen) {
 }
 tabellePruefen(ROUTEN);
 
-const TABELLE = ROUTEN.map(([methode, pfad, zugriff]) => ({ methode, teile: pfad.split('/').filter(Boolean), zugriff }));
+const TABELLE = ROUTEN.map(([methode, pfad, zugriff, bremse]) => ({ methode, teile: pfad.split('/').filter(Boolean), zugriff, bremse }));
 
 function passt(teile, muster) {
   if (teile.length !== muster.length) return null;
@@ -384,6 +421,19 @@ function passt(teile, muster) {
 }
 
 const nichtAngemeldet = () => new HttpError(401, 'Bitte anmelden');
+
+/** Zeit ohne Fortschritt, nach der ein Download abgebrochen wird und seinen Platz freigibt */
+const DOWNLOAD_STILL_MS = 120_000;
+
+/** Bremse einer Zeile für angemeldete Besucher (P27); direkt am eigenen Rechner gilt sie nicht */
+function bremseAnwenden({ req, res }, wer, { eimer, platz } = {}) {
+  if (!vonAussen(req)) return;
+  personBremsen(req, wer, eimer === 'medien' ? 'medien' : 'person');
+  if (eimer && eimer !== 'medien') personBremsen(req, wer, eimer);
+  if (!platz || res.destroyed) return;
+  res.once('close', platzNehmen(platz, personSchluessel(req, wer)));
+  if (platz === 'zip') res.setTimeout(DOWNLOAD_STILL_MS, () => res.destroy());
+}
 
 export async function handleApi(req, res, url) {
   const teile = url.pathname.split('/').filter(Boolean).map(decodeURIComponent).slice(1); // ohne „api“
@@ -399,10 +449,17 @@ export async function handleApi(req, res, url) {
     break;
   }
   const k = { req, res, url, param };
-  if (route?.zugriff.offen) return route.zugriff.offen(k);
+  adresseBremsen(req);
+  if (route?.zugriff.offen) {
+    adresseBremsen(req, 'gast');
+    return route.zugriff.offen(k);
+  }
 
   const wer = await sitzung(req);
-  if (!wer) throw nichtAngemeldet();
+  if (!wer) {
+    adresseBremsen(req, 'gast');
+    throw nichtAngemeldet();
+  }
   k.wer = wer;
 
   if (teile[0] === 'welten' && teile.length > 1) {
@@ -414,9 +471,17 @@ export async function handleApi(req, res, url) {
     if (!route) throw new HttpError(405, 'Methode nicht erlaubt');
     const fn = k.wer.rolle === 'spieler' ? route.zugriff.spieler : (route.zugriff.dm ?? (['besitzer', 'alle'].includes(k.wer.recht) ? route.zugriff.besitzer : undefined));
     if (!fn) throw new HttpError(403, k.wer.rolle === 'spieler' ? 'Nur die Spielleitung darf das' : route.zugriff.besitzer ? 'Nur der Besitzer der Welt darf das' : 'Nur Spieler dürfen das');
-    return fn(k);
+    bremseAnwenden(k, k.wer, route.bremse);
+    if (['GET', 'HEAD'].includes(req.method)) return fn(k);
+    if (req.method === 'DELETE' && teile.length === 2) return fn(k); // die Welt selbst: wartet auf alle anderen
+    try {
+      return await weltArbeit(k.welt, () => fn(k));
+    } finally {
+      if (req.method === 'DELETE') verbrauchVeraltet(k.welt);
+    }
   }
 
+  bremseAnwenden(k, wer, route?.bremse);
   if (!route) throw new HttpError(pfadDa ? 405 : 404, pfadDa ? 'Methode nicht erlaubt' : 'Unbekannter Pfad');
   const { angemeldet, konto, betreiber, admin } = route.zugriff;
   const istAdmin = wer.rolle === 'konto' && wer.konto.admin === true;

@@ -6,17 +6,17 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DATA_DIR, HttpError } from './store.mjs';
-import { alleGeschrieben, datenordnerPruefen, resteAufraeumen, schreibFehler } from './dateien.mjs';
+import { alleGeschrieben, datenordnerPruefen } from './dateien.mjs';
 import { proxyEinrichten } from './proxy.mjs';
-import { protokoll, protokollFehler } from './protokoll.mjs';
+import { protokollFehler } from './protokoll.mjs';
 import { beendenEinrichten, beimBeenden } from './beenden.mjs';
 import { zugangLaden, anfragePruefen } from './zugang.mjs';
 import { alleKonten, kontenAktiv, kontenAuffrischen, kontenLaden } from './konten.mjs';
-import { geloeschteAufraeumen } from './besitz.mjs';
+import { pflegeStarten } from './pflege.mjs';
 import { internetEinrichten, devPfadErlaubt } from './internet.mjs';
 import { wuerfeSichern } from './wuerfe.mjs';
 import { alleTrennen } from './ereignisse.mjs';
-import { send } from './antworten.mjs';
+import { fehlerSenden } from './antworten.mjs';
 import { handleApi } from './routen.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -90,14 +90,7 @@ async function anfrage(req, res) {
     }
     return await serveStatic(req, res, url);
   } catch (err) {
-    if (err instanceof URIError) err = new HttpError(400, 'Ungültige Adresse'); // kaputte %-Kodierung
-    const status = err instanceof HttpError ? err.status : 500;
-    const abgebrochen = req.destroyed && !req.complete; // Besucher hat mitten im Senden aufgelegt
-    if (status === 500 && !abgebrochen) protokollFehler(`Fehler bei ${req.method} ${String(req.url).split('?')[0].slice(0, 300)}`, err);
-    if (res.headersSent) return void res.destroy();
-    // Fehler des Dateisystems enthalten Pfade des Servers: Einzelheiten nur ins Protokoll
-    const text = err.syscall ? schreibFehler(err) || 'Interner Fehler – Einzelheiten stehen im Protokoll des Servers.' : err.message;
-    send(res, status, { fehler: text || 'Unbekannter Fehler' });
+    fehlerSenden(req, res, err);
   }
 }
 
@@ -135,6 +128,5 @@ server.listen(PORT, HOST, () => {
   if (kontenAktiv()) console.log(`Zugang mit Benutzerkonten (${alleKonten().length})`);
   else console.log(zugang.schutz ? `Zugang mit Passwort (${zugang.quelle})` : 'Ohne Passwort – nur von diesem Rechner erreichbar');
   if (zugang.kurz) console.warn('Das Passwort ist kürzer als 8 Zeichen – für den Betrieb im Internet ein langes wählen.');
-  void geloeschteAufraeumen();
-  resteAufraeumen(DATA_DIR).then((n) => n && protokoll(`${n} Zwischendatei(en) eines Abbruchs entfernt`));
+  pflegeStarten();
 });

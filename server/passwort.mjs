@@ -1,7 +1,7 @@
 // Passwörter der Benutzerkonten (P23): scrypt mit eigenem Salz, außerhalb des Hauptfadens gerechnet und höchstens zwei
 // gleichzeitig (je Berechnung rund 32 MB), damit viele Anmeldeversuche den Server nicht lahmlegen.
 import crypto from 'node:crypto';
-import { HttpError } from './store.mjs';
+import { HttpError } from './basis.mjs';
 
 /** Kürzestes und längstes Passwort eines Kontos */
 export const KONTO_PASSWORT_MIN = 10;
@@ -15,10 +15,11 @@ const WARTEND_MAX = 40;
 
 let laufend = 0;
 const warteschlange = [];
-async function mitPlatz(fn) {
+/** `vorrang` (P27): bekannte Geräte warten nicht hinter einer Flut fremder Versuche */
+async function mitPlatz(fn, vorrang = false) {
   if (laufend >= GLEICHZEITIG) {
-    if (warteschlange.length >= WARTEND_MAX) throw new HttpError(503, 'Gerade sind zu viele Anmeldungen unterwegs. Bitte gleich noch einmal versuchen.');
-    await new Promise((weiter) => warteschlange.push(weiter)); // der Platz wird direkt weitergereicht
+    if (warteschlange.length >= (vorrang ? 2 : 1) * WARTEND_MAX) throw new HttpError(503, 'Gerade sind zu viele Anmeldungen unterwegs. Bitte gleich noch einmal versuchen.', { 'Retry-After': '5' });
+    await new Promise((weiter) => (vorrang ? warteschlange.unshift(weiter) : warteschlange.push(weiter))); // der Platz wird direkt weitergereicht
   } else laufend++;
   try {
     return await fn();
@@ -45,11 +46,11 @@ export function passwortHashen(pw) {
 const ATTRAPPE = alsText(crypto.randomBytes(16), crypto.randomBytes(32));
 
 /** Stimmt das Passwort? Rechnet immer, auch ohne gespeicherten Hash oder bei unsinniger Eingabe. */
-export async function passwortVergleichen(eingabe, gespeichert) {
+export async function passwortVergleichen(eingabe, gespeichert, vorrang) {
   const brauchbar = typeof eingabe === 'string' && eingabe.length <= KONTO_PASSWORT_MAX && !!gespeichert;
   const m = /^scrypt\$(\d+)\$(\d+)\$(\d+)\$([\w-]+)\$([\w-]+)$/.exec(brauchbar ? gespeichert : ATTRAPPE) ?? /^scrypt\$(\d+)\$(\d+)\$(\d+)\$([\w-]+)\$([\w-]+)$/.exec(ATTRAPPE);
   const soll = Buffer.from(m[5], 'base64url');
-  const ist = await mitPlatz(() => rechnen(brauchbar ? eingabe : 'x', Buffer.from(m[4], 'base64url'), soll.length, Number(m[1]), Number(m[2]), Number(m[3])));
+  const ist = await mitPlatz(() => rechnen(brauchbar ? eingabe : 'x', Buffer.from(m[4], 'base64url'), soll.length, Number(m[1]), Number(m[2]), Number(m[3])), vorrang);
   return crypto.timingSafeEqual(soll, ist) && brauchbar;
 }
 

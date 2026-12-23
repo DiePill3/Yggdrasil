@@ -21,9 +21,16 @@ export async function ersetzen(von, nach) {
   }
 }
 
-/** Wie fs.writeFile (Text als UTF-8), aber ganz oder gar nicht. `modus` setzt die Rechte, sonst bleiben die alten. */
-export function schreibeDatei(ziel, inhalt, { modus } = {}) {
-  const p = schreiben(ziel, inhalt, modus).finally(() => offen.delete(p));
+let buchhalter = null;
+/** P27 (verbrauch.mjs): wird vor jedem Schreiben gefragt (Ziel, Bytes, ersetzte Datei), darf ablehnen und hört danach vom Ausgang */
+export const buchhalterSetzen = (fn) => void (buchhalter = fn);
+
+/**
+ * Wie fs.writeFile (Text als UTF-8), aber ganz oder gar nicht. `modus` setzt die Rechte, sonst bleiben die alten.
+ * `ersetzt`: Datei, die der Aufrufer gleich danach löscht (Umbenennen), für die Rechnung des Speicherplatzes.
+ */
+export function schreibeDatei(ziel, inhalt, { modus, ersetzt } = {}) {
+  const p = gebucht(ziel, inhalt, modus, ersetzt).finally(() => offen.delete(p));
   offen.add(p);
   return p;
 }
@@ -32,6 +39,17 @@ const offen = new Set();
 /** Wartet auf alle noch laufenden Schreibvorgänge (Beenden) */
 export async function alleGeschrieben() {
   while (offen.size) await Promise.allSettled(offen);
+}
+
+async function gebucht(ziel, inhalt, modus, ersetzt) {
+  const abrechnen = await buchhalter?.(ziel, Buffer.byteLength(inhalt), ersetzt);
+  let gelungen = false;
+  try {
+    await schreiben(ziel, inhalt, modus);
+    gelungen = true;
+  } finally {
+    abrechnen?.(gelungen);
+  }
 }
 
 async function schreiben(ziel, inhalt, modus) {
