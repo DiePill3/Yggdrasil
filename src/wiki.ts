@@ -5,6 +5,7 @@ import type { Card } from './types';
 import type { Resolve } from './links';
 import { buildIndex } from './links';
 import { sichtbareKarten } from './sichtbarkeit.mjs';
+import { kartePasst } from './suche';
 import { wikilinksErsetzen } from './wikilinks';
 
 export { gmListe, istGmAbschnitt, istVerborgen } from './sichtbarkeit.mjs';
@@ -50,12 +51,5 @@ export const exportDatei = (c: Card) => c.id.replace(/\//g, '__') + '.html';
 
 /** Volltextsuche im Wiki (nur öffentliche Inhalte). */
 export function wikiTrifft(c: Card, q: string) {
-  const heu = [c.meta.titel, c.meta.untertyp ?? '', ...(c.meta.aliase ?? []), ...(c.meta.tags ?? []), c.text]
-    .join('\n')
-    .toLowerCase();
-  return q
-    .toLowerCase()
-    .split(/\s+/)
-    .filter(Boolean)
-    .every((w) => heu.includes(w));
+  return kartePasst(c, q, { spieler: true });
 }

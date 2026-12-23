@@ -355,6 +355,7 @@ try {
     'PATCH /welten/:welt/ordner': { darf: 'bm', body: { von: 'fehlt', nach: 'fehlt2' }, b: 404, m: 404 },
     'DELETE /welten/:welt/ordner': { darf: 'bm', q: '?pfad=fehlt', b: 404, m: 404 },
     'PUT /welten/:welt/cards': { darf: 'bm', body: { card: { ordner: '', meta: { titel: 'zzNeueKarte', typ: 'ort' }, text: '' } } },
+    'POST /welten/:welt/cards': { darf: 'bm', body: { aenderung: { art: 'tag-dazu', tag: 'zzTag' }, karten: [{ id: 'fehlt', stand: '' }] }, s: 403 },
     'DELETE /welten/:welt/cards': { darf: 'bm', q: '?id=fehlt', b: 404, m: 404 },
     'PUT /welten/:welt/dokumente': { darf: 'bms', body: { dokument: { art: 'notizen', titel: 'zzNeu', ordner: '', daten: {} } }, s: 403 },
     'DELETE /welten/:welt/dokumente': { darf: 'bm', q: '?id=fehlt', b: 404, m: 404 },

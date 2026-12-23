@@ -228,6 +228,9 @@ Die Kürzel wirken nicht, während in ein Eingabefeld getippt wird.
 | `N` | Neue Karte (nicht in einem Werkzeug) |
 | `E` | Angezeigte Karte bearbeiten |
 | `Strg+S` | Karte im Bearbeiten-Modus speichern |
+| `Strg+K` (Mac: `Cmd+K`) | Befehlspalette: Karten, Werkzeuge und Befehle, Suche in allen Texten |
+| `/` im Kartentext | Block einfügen (am Zeilenanfang oder nach einem Leerzeichen) |
+| `@` im Kartentext | Karte erwähnen, fügt einen `[[Link]]` ein |
 | `Esc` | Bearbeiten abbrechen bzw. Auswahl in der Seitenleiste aufheben |
 | `F2` | Gewähltes Element in der Seitenleiste umbenennen |
 | `Entf` | Gewählte Elemente in der Seitenleiste löschen |

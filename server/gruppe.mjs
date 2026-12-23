@@ -4,7 +4,7 @@
 // Verlaufseintrag mit Namen. Regeln (Münzen, Aufteilen, Rechte) in src/gruppe.mjs.
 // Gegenstände an Figuren geben = Gegenstand-Karte mit „Besitzer“ wie bei der Bibliothek (P13), Münzen = Bogen.
 import crypto from 'node:crypto';
-import { HttpError, loadWorld, saveCard, saveDokument, deleteCard, medienNamen } from './store.mjs';
+import { HttpError, kartenNacheinander, loadWorld, saveCard, saveDokument, deleteCard, medienNamen } from './store.mjs';
 import { aenderungMelden } from './ereignisse.mjs';
 import { spielerListe, bogenFuerSpieler } from './spieler.mjs';
 import { besitzerName, gegenstaende, gegenstandAnlegen } from './bibliothek.mjs';
@@ -38,15 +38,6 @@ const neueId = () => crypto.randomBytes(5).toString('hex');
 const norm = (s) => String(s ?? '').trim().toLowerCase();
 
 // ---------- Hilfen ----------
-
-/** Aktionen je Welt nacheinander, damit gleichzeitige Buchungen sich nicht überschreiben */
-const ketten = new Map();
-function nacheinander(world, fn) {
-  const vorher = ketten.get(world) ?? Promise.resolve();
-  const p = vorher.then(fn, fn);
-  ketten.set(world, p.catch(() => {}));
-  return p;
-}
 
 const gruppenVon = (welt, spieler) =>
   welt.dokumente.filter((d) => d.art === ART && !(spieler && d.verborgen)).sort((a, b) => a.id.localeCompare(b.id));
@@ -464,7 +455,7 @@ export async function gruppeRoute(req, res, world, wer, { send, readBody }, url)
   if (req.method === 'GET') return send(res, 200, await standVon(world, wer, url.searchParams.get('dok') || ''));
   if (req.method !== 'POST') throw new HttpError(405, 'Methode nicht erlaubt');
   const eingabe = await readBody(req);
-  const id = await nacheinander(world, () => ausfuehren(req, world, wer, eingabe));
+  const id = await kartenNacheinander(world, () => ausfuehren(req, world, wer, eingabe));
   return send(res, 200, await standVon(world, wer, id));
 }
 

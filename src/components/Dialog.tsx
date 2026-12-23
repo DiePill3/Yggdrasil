@@ -23,11 +23,14 @@ export function useDialog<T extends HTMLElement = HTMLDivElement>(onSchliessen: 
   const ref = useRef<T>(null);
   const schliessen = useRef(onSchliessen);
   schliessen.current = onSchliessen;
+  // Schon beim ersten Zeichnen merken: Im Effekt läge der Fokus durch autoFocus bereits im Dialog
+  const davor = useRef<Element | null | undefined>(undefined);
+  if (davor.current === undefined) davor.current = document.activeElement;
 
   useEffect(() => {
     const ich = {};
     offen.push(ich);
-    const vorher = document.activeElement as HTMLElement | null;
+    const vorher = davor.current as HTMLElement | null;
     const el = ref.current;
     if (el) {
       if (!el.getAttribute('role')) el.setAttribute('role', 'dialog');

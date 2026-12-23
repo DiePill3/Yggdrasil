@@ -65,6 +65,7 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | Grenzen je Konto, Anfragebremse, Admin-Seite mit Protokoll, Welt einzeln löschen und zurückholen | P27 | ✅ |
 | Impressum, Datenschutz, Nutzungsregeln, Zustimmung, Inhalte melden, Welt sperren, Löschliste | P29 | ✅ (Rechtstexte liefert der Betreiber) |
 | Sicherheitsprüfung: Content-Security-Policy, Grenzen für Anfragen und Rechenzeit, sicheres HTML | P28 | ✅ (Bericht `SICHERHEIT.md`; Docker und NAS nicht am Gerät geprüft) |
+| Schreiben und Finden: Befehlspalette Strg+K, „/“-Menü, @-Erwähnung, „als Karte anlegen“, Tabellenansicht mit gemeinsamem Ändern | P30 | ✅ |
 
 ## 2. Aufbau
 
@@ -149,6 +150,9 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | `components/Dialog.tsx` | `useDialog`/`DialogKasten` (P20): Esc schließt den obersten Dialog, Tab bleibt im Dialog, Fokus kehrt zurück |
 | `src/meldungen.ts`, `components/Meldungen.tsx` | Meldungen unten rechts (P20): `melden`, `fehlerMelden` für `.catch` |
 | `src/wikilinks.ts` | `[[…]]` finden und ersetzen, Codeblöcke und Inline-Code ausgenommen (P20) |
+| `src/suche.ts`, `src/befehle.ts`, `components/Befehlspalette.tsx` | Suche ohne Akzente mit Ausschnitt, Befehlspalette (P30) |
+| `src/schreiben.ts`, `src/textfeld.ts`, `components/{Schreibfeld,AlsKarteDialog}.tsx`, `styles/schreiben.css` | „/“- und @-Menü, Einfügen mit Strg+Z, „als Karte anlegen“ (P30) |
+| `src/tabelle.ts`, `src/massenaenderung.mjs` (+ `.d.mts`), `server/massenaenderung.mjs`, `components/{Kartentabelle,KartenAendern}.tsx` | Tabellenansicht, mehrere Karten feldgenau ändern (P30) |
 | `components/useGefechtsSicht.ts`, `components/gefechtsPng.ts` | Aus der Gefechtskarte gelöst (P20): Sicht/Dächer als Hook, PNG-Export |
 | `scripts/pruefen.mjs` | `npm run pruefen`: alle `pruefen:*`-Skripte nacheinander, Gesamtausgabe und Exit-Code |
 | `scripts/import-markdown.mjs` | Markdown-Import |
@@ -166,6 +170,7 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | `#/<Welt>/~/<Dokument-ID>` | Werkzeug-Dokument |
 | `#/<Welt>/~graph[/<Karten-ID>]` | Welt-Graph, optional mit Fokus |
 | `#/<Welt>/~sitzungen` | Sitzungsübersicht der Spielleitung (P7) |
+| `#/<Welt>/~tabelle[/<Typ>]` | Tabellenansicht der Karten eines Typs (P30) |
 | `#/wiki/<Welt>/~rueckblicke`, `…/~wissen` | Wiki: Rückblicke als Seitenfolge, „Was die Gruppe weiß“ (P7) |
 | `#/spiel/<Welt>/~buch`, `…/~wissen` | Spieltisch: Rückblick-Buch, „Was die Gruppe weiß“ (P7) |
 | `#/spiel/<Welt>/~quests` | Spieltisch: Questboard (P17) |
@@ -203,6 +208,7 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 | `…/leitung` | GET, POST, DELETE | Mitspielleitung (P23): anzeigen, einladen, übergeben, entfernen, verlassen |
 | `/api/welten/:w` | GET | ganze Welt laden (für Spieler gefiltert) |
 | `…/cards` | PUT, DELETE `?id=` | Karte speichern, in den Papierkorb |
+| `…/cards` | POST | bis zu 100 Karten gemeinsam ändern, Ergebnis je Karte (P30, nur Spielleitung, eigene Bremse) |
 | `…/dokumente` | PUT, DELETE `?id=` | Werkzeug-Dokument speichern, in den Papierkorb |
 | `…/bilder` | POST, GET `/<Datei>`, DELETE `?datei=` (P27) | Bild (data-URL) oder Video/Ton (Rohdaten, `?name=`, bis 200 MB) hochladen; ausliefern mit Range |
 | `…/ordner` | POST, PATCH, DELETE `?pfad=` | Ordner anlegen, umbenennen/verschieben, löschen |
@@ -410,9 +416,11 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 - **P27 · Grenzen und Verwaltung:** Grenzen je Konto mit Verbrauchsbalken unter 👤; ⚙️ der Welt → „Speicher“ zeigt, was wie viel belegt, und räumt unbenutzte Bilder, Papierkorb und frühere Fassungen auf; „Welt löschen“ mit Download, eingetipptem Namen und 30 Tagen zum Zurückholen. Verwaltung mit den Bereichen Konten (Suche, Verbrauch, letzte Anmeldung, Grenzen, Sperren), Einladungen, Grenzen (Standard, Reserve des Datenträgers), Welten, Sicherung, Protokoll. Dazu Anfragebremse, Grenze für Live-Verbindungen und ein Schutz gegen das Aussperren. Prüffälle: `npm run pruefen:grenzen`.
 - **P29 · Rechtliches und Melden:** Admins füllen Impressum, Datenschutz und Nutzungsregeln in der Verwaltung aus (Gliederung mit Fragen, Vorschau, Fassung, sachliche Liste der gespeicherten Daten); bis dahin bleibt die Registrierung zu. Zustimmung mit Fassung und Zeitpunkt, bei neuer Fassung eine Leiste außerhalb des Spieltischs. „Inhalt melden“ für alle, auch Besucher, mit Eingangsnummer und freiwilligem Kontakt. Bereich „Meldungen“ mit Status, Entscheidung, Notiz und protokollierter Einsicht. Welt sperren mit Begründung, Stellungnahme und Download; Konto sperren wahlweise mit Welten. Beim Löschen steht, wie lange Daten in Sicherungen bleiben; eine Löschliste verhindert, dass Gelöschtes zurückkehrt.
 - **P28 · Sicherheitsprüfung:** alle Rollen und Routen, Sperren, gespeicherter Schadcode, Kopfzeilen, Überlast; Funde behoben, Rest und Checkliste in `SICHERHEIT.md`, Prüffälle `npm run pruefen:sicherheit`.
+- **P30 · Schreiben und Finden:** `Strg+K` (Mac: Cmd+K, Knopf 🔎; am Handy unter „Mehr“) öffnet Karten und Werkzeuge, führt Befehle aus und durchsucht alle Texte ohne Rücksicht auf Akzente, Umlaute und Groß-/Kleinschreibung. Im Karteneditor öffnet `/` am Zeilenanfang oder nach einem Leerzeichen die Blöcke, `@` schlägt Karten nach Titel und anderem Namen vor. Markierter Text wird über „📇 Markierten Text als Karte anlegen“ zur neuen Karte und durch einen Link ersetzt; aus GM-Abschnitten bleibt sie verborgen. „▦ Tabelle“ zeigt die Karten eines Typs mit wählbaren Spalten, Sortieren und Filtern; ausgewählte Karten lassen sich nach einer Vorschau gemeinsam ändern. Prüffälle `npm run pruefen:schreiben`.
 
 ## 8. Bekannte Einschränkungen
 
+- Schreiben und Finden (P30): Wer eine Karte im Editor offen hat, überschreibt beim Speichern weiterhin die ganze Karte, auch eine gemeinsame Änderung aus der Tabelle (die Fassung bleibt im Verlauf). Strg+Z holt nach „als Karte anlegen“ nur den Text zurück, die neue Karte bleibt. Gemeinsames Ändern hat kein gemeinsames Rückgängig, jede Karte wird über ihren Verlauf zurückgeholt.
 - Sicherung (P26): nicht an einem echten Netzlaufwerk, unter Linux oder in Docker geprüft. Sicherungen sind nicht verschlüsselt und Warnungen erscheinen nur in der App. Ist beim Ersetzen ein Browser noch in der Welt offen, kann er alte Fassungen darüber speichern. Gelöschtes bleibt bis zum Ablauf der Stände erhalten.
 - Grenzen (P27): Verbrauch zählt in ganzen 4-kB-Blöcken und liegt über der reinen Dateigröße. Kleine Verwaltungsdateien (Spieler, Tisch, Notizen) dürfen immer geschrieben werden, Änderungen an Vorhandenem bis 5 % (höchstens 5 MB) über die Grenze. Von Hand in den Datenordner Kopiertes zählt erst nach der nächsten Messung (etwa 10 Minuten). Wiki-Exporte zählen nicht und verschwinden mit Konten nach einem Tag. Wer hinter derselben Adresse wie ein Angreifer sitzt und das Gerät noch nie benutzt hat, wartet bis zu 15 Minuten. Zähler der Bremse stehen im Arbeitsspeicher und beginnen nach einem Neustart neu.
 - Rechtliches (P29): Meldungen erscheinen nur in der App, nicht per Mail. Eine Weltsperre hält niemanden davon ab, dieselben Dateien von Hand in eine neue Welt zu laden. Laufende Uploads bricht sie nicht ab. Ein gesperrtes Konto sieht den Grund nicht, weil es sich nicht anmelden kann. Nach dem Zurückholen einer alten Sicherung gelten alte Anmeldungen, Einladungen, Meldungen und Rechtstexte wieder. Weltordner dürfen nicht `impressum`, `datenschutz`, `regeln` oder `melden` heißen (neue Welten bekommen ohnehin eine Kennung).

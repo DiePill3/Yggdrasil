@@ -1,7 +1,19 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent, KeyboardEvent } from 'react';
 import type { Beziehung, Card, Dokument, Eigenschaft, EigenschaftArt, Meta, Typ } from '../types';
 import BlockEinfuegen from './BlockEinfuegen';
+import type { BlockDialog } from './BlockEinfuegen';
+import Schreibfeld from './Schreibfeld';
+import type { BlockEintrag } from './Schreibfeld';
+import AlsKarteDialog from './AlsKarteDialog';
+import type { HinweisStil } from '../bloecke';
+import { HINWEIS_STILE, hinweisBlock } from '../bloecke';
+import type { Ausloeser, Ersatz, Markierung } from '../schreiben';
+import { blockErsatz, blockStattAusloeser, gmMitnehmen, inSpoiler, linkText, markierungErsetzen, markierungGrund, markierungVon } from '../schreiben';
+import { ersetzeImFeld } from '../textfeld';
+import { buildIndex } from '../links';
+import { melden } from '../meldungen';
+import { fuerSpielerVerborgen, istGmAbschnitt } from '../sichtbarkeit.mjs';
 import { EIGENSCHAFT_ARTEN, TYPEN, typInfo } from '../types';
 import type { Abschnitt } from '../abschnitte';
 import { zerlege, zusammen } from '../abschnitte';
@@ -22,6 +34,10 @@ interface Props {
   onVorlagenOeffnen: (anwenden: (v: Vorlage) => void) => void;
   onAlsVorlage: (meta: Meta, text: string) => void;
   onFehler: (e: unknown) => void;
+  /** Neue Karte aus markiertem Text speichern (P30); wirft, wenn es nicht klappt */
+  onKarteAnlegen: (card: Partial<Card>) => Promise<Card>;
+  /** Meldet sich an, damit die Befehlspalette vor dem Verlassen nach ungespeicherten Änderungen fragen kann */
+  ungespeichert?: (geaendert: (() => boolean) | undefined) => void;
   /** Werkzeug-Dokumente der Welt (für „+ Block: Werkzeug“) */
   dokumente?: Dokument[];
 }
@@ -41,55 +57,22 @@ const textZuBez = (s: string): Beziehung[] =>
     .filter((t) => t.length === 2 && t[0].trim() && t[1].trim())
     .map(([art, zu]) => ({ art: art.trim(), zu: zu.trim() }));
 
-/** Textfeld, das mit dem Inhalt mitwächst. */
-function AutoText(props: {
-  value: string;
-  placeholder?: string;
-  onChange: (v: string) => void;
-  minRows?: number;
-  /** Meldet die Schreibmarke (zum Einfügen von Blöcken an dieser Stelle) */
-  onCursor?: (pos: number) => void;
-  /** Gibt das Textfeld nach außen (z. B. um nach einem Block-Dialog den Fokus zurückzugeben) */
-  feldRef?: (el: HTMLTextAreaElement | null) => void;
-}) {
-  const ref = useRef<HTMLTextAreaElement>(null);
-  const { feldRef } = props;
-  useEffect(() => {
-    feldRef?.(ref.current);
-    return () => feldRef?.(null);
-  }, [feldRef]);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    el.style.height = 'auto';
-    el.style.height = el.scrollHeight + 2 + 'px';
-  }, [props.value]);
-  return (
-    <textarea
-      ref={ref}
-      rows={props.minRows ?? 3}
-      value={props.value}
-      placeholder={props.placeholder}
-      onChange={(e) => props.onChange(e.target.value)}
-      onSelect={(e) => props.onCursor?.(e.currentTarget.selectionEnd)}
-    />
-  );
-}
-
-/** Setzt einen Block als eigenen Absatz hinter die Zeile mit der Schreibmarke (ohne Marke: ans Ende). */
-function blockEinsetzen(text: string, block: string, pos?: number) {
-  const ende = pos === undefined ? text.length : text.indexOf('\n', pos) < 0 ? text.length : text.indexOf('\n', pos);
-  const vor = text.slice(0, ende).trimEnd();
-  const nach = text.slice(ende).trimStart();
-  return [vor, block, nach].filter(Boolean).join('\n\n');
-}
-
-/** Schreibmarke direkt hinter dem eingesetzten Block (passend zu blockEinsetzen). */
-function markeNachBlock(text: string, block: string, pos?: number) {
-  const ende = pos === undefined ? text.length : text.indexOf('\n', pos) < 0 ? text.length : text.indexOf('\n', pos);
-  const vor = text.slice(0, ende).trimEnd();
-  return (vor ? vor.length + 2 : 0) + block.length;
-}
+/** Einträge des „/“-Menüs (P30). Zeilenanfänge ersetzen das „/wort“, alles andere wird ein eigener Absatz. */
+const ZEILEN: Record<string, { icon: string; label: string; worte: string; text: string }> = {
+  ueberschrift: { icon: 'H', label: 'Zwischenüberschrift', worte: 'Titel h3', text: '### ' },
+  liste: { icon: '•', label: 'Aufzählung', worte: 'Liste Punkte', text: '- ' },
+  nummern: { icon: '1.', label: 'Nummerierte Liste', worte: 'Aufzählung', text: '1. ' },
+};
+const TABELLE = '| Spalte | Spalte |\n| --- | --- |\n| … |  |';
+const BLOECKE: BlockEintrag[] = [
+  ...(Object.keys(HINWEIS_STILE) as HinweisStil[]).map((s) => ({ id: s, icon: HINWEIS_STILE[s].icon, label: HINWEIS_STILE[s].label, worte: 'Kasten Hinweis' })),
+  { id: 'dok', icon: '🧰', label: 'Werkzeug einbetten', worte: 'Zeitstrahl Bildkarte Dokument Vorschau' },
+  { id: 'medien', icon: '🖼️', label: 'Medien', worte: 'Bild Video Ton Musik hochladen' },
+  { id: 'spoiler', icon: '🫣', label: 'Spoiler', worte: 'verdecken' },
+  ...Object.entries(ZEILEN).map(([id, z]) => ({ id, icon: z.icon, label: z.label, worte: z.worte })),
+  { id: 'tabelle', icon: '▦', label: 'Tabelle', worte: 'Spalten' },
+  { id: 'trennlinie', icon: '―', label: 'Trennlinie', worte: 'Strich' },
+];
 
 function EigenschaftZeile({
   e,
@@ -229,14 +212,98 @@ export default function CardEditor(p: Props) {
   const felder = useRef<(HTMLTextAreaElement | null)[]>([]);
   const feldMerker = useRef<((el: HTMLTextAreaElement | null) => void)[]>([]);
   const feldMerken = (i: number) => (feldMerker.current[i] ??= (el) => (felder.current[i] = el));
-  const feldFokussieren = (i: number, marke?: number) =>
-    // erst nach dem Neuzeichnen: der Dialog ist dann weg und der neue Text steht im Feld
-    requestAnimationFrame(() => {
-      const el = felder.current[i];
-      if (!el) return;
-      el.focus({ preventScroll: true });
-      if (marke !== undefined) el.setSelectionRange(marke, marke);
+  const feldFokussieren = (i: number) =>
+    // erst nach dem Neuzeichnen: der Dialog ist dann weg
+    requestAnimationFrame(() => felder.current[i]?.focus({ preventScroll: true }));
+
+  // ---------- Schreibhilfen (P30) ----------
+  /** Markierter Text und in welchem Abschnitt */
+  const [markiert, setMarkiert] = useState<{ i: number; von: number; bis: number } | null>(null);
+  const [alsKarte, setAlsKarte] = useState<{ i: number; m: Markierung; geheim: string | null } | null>(null);
+  /** „/werkzeug“, „/medien“, „/spoiler“ öffnen den Dialog der Knopfleiste darunter */
+  const [blockDialog, setBlockDialog] = useState<{ i: number; dialog: BlockDialog } | null>(null);
+  const resolve = useMemo(() => buildIndex(p.alleCards), [p.alleCards]);
+
+  /** Block einsetzen; ein Platzhalter „…“ darin ist danach markiert und lässt sich gleich überschreiben */
+  const blockEinsetzen = (i: number, block: string, ersatz: (text: string) => Ersatz) => {
+    const el = felder.current[i];
+    if (!el) return;
+    const e = ersatz(el.value);
+    const luecke = block.startsWith('{{') ? -1 : block.lastIndexOf('…');
+    const marke = luecke < 0 ? e.marke : e.marke - block.length + luecke;
+    ersetzeImFeld(el, { ...e, marke }, luecke < 0 ? marke : marke + 1);
+  };
+
+  const blockGewaehlt = (i: number, id: string, a: Ausloeser) => {
+    const el = felder.current[i];
+    if (!el) return;
+    if (id === 'dok' || id === 'medien' || id === 'spoiler') {
+      ersetzeImFeld(el, { von: a.von, bis: a.von + 1 + a.suche.length, text: '', marke: a.von });
+      cursor.current[i] = a.von;
+      return setBlockDialog({ i, dialog: id });
+    }
+    if (id in ZEILEN) {
+      const vorn = el.value.slice(el.value.lastIndexOf('\n', a.von - 1) + 1, a.von).trim();
+      const text = (vorn ? '\n\n' : '') + ZEILEN[id].text;
+      return ersetzeImFeld(el, { von: a.von, bis: a.von + 1 + a.suche.length, text, marke: a.von + text.length });
+    }
+    const block = id === 'tabelle' ? TABELLE : id === 'trennlinie' ? '---' : hinweisBlock(id as HinweisStil, '', id === 'zitat' ? '„…“' : '…');
+    blockEinsetzen(i, block, (text) => blockStattAusloeser(text, a, block));
+  };
+
+  const alsKarteOeffnen = () => {
+    const el = markiert && felder.current[markiert.i];
+    // Die Markierung aus dem Feld selbst: Sie stimmt auch, wenn Abschnitte inzwischen verschoben wurden
+    const m = el && markierungVon(el.value, el.selectionStart, el.selectionEnd);
+    if (!m) return setMarkiert(null);
+    const grund = markierungGrund(el.value, m);
+    if (grund) return melden(grund);
+    const titel = abschnitte[markiert.i].titel;
+    setAlsKarte({
+      i: markiert.i,
+      m,
+      geheim: fuerSpielerVerborgen(ergebnis().meta)
+        ? 'Diese Karte ist für Spieler verborgen.'
+        : titel && istGmAbschnitt(meta, titel)
+          ? 'Der Abschnitt ist nur für die Spielleitung.'
+          : inSpoiler(el.value, m)
+            ? 'Der Text steht in einem Spoiler.'
+            : null,
     });
+  };
+
+  const karteAnlegen = async (k: { titel: string; typ: Typ; ordner: string; verborgen: boolean }) => {
+    if (!alsKarte) return;
+    const { i, m } = alsKarte;
+    // Kurze Stellen mitten im Satz behalten ihren Wortlaut: [[Titel|markierter Text]]
+    const link = linkText(k.titel, m.text.length <= 60 ? m.text : undefined);
+    const el = felder.current[i];
+    if (!el || !markierungErsetzen(el.value, m, link)) throw new Error('Der markierte Text hat sich inzwischen geändert. Bitte neu markieren.');
+    const geheim = gmMitnehmen(m.text, gm);
+    await p.onKarteAnlegen({
+      ordner: k.ordner,
+      meta: { titel: k.titel, typ: k.typ, ...(k.verborgen ? { verborgen: true } : {}), ...(geheim.length ? { gm: geheim } : {}) },
+      text: m.text === k.titel ? '' : m.text,
+    });
+    setAlsKarte(null);
+    setMarkiert(null);
+    const e = markierungErsetzen(el.value, m, link);
+    if (!e) return melden(`Die Karte „${k.titel}“ ist angelegt, der Text hier ließ sich aber nicht ersetzen.`);
+    ersetzeImFeld(el, e);
+    melden(`Karte „${k.titel}“ angelegt.`);
+  };
+
+  // Für die Rückfrage der Befehlspalette: Stand der Felder beim Öffnen gegen jetzt
+  const stand = () => JSON.stringify([meta, abschnitte, ordner, tags, aliase, verk, bez]);
+  const standRef = useRef(stand);
+  standRef.current = stand;
+  const { ungespeichert } = p;
+  const anmelden = useCallback((f: (() => boolean) | undefined) => ungespeichert?.(f), []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const anfang = standRef.current();
+    anmelden(() => standRef.current() !== anfang);
+    return () => anmelden(undefined);
+  }, [anmelden]);
 
   const typ = typInfo(meta.typ);
   const eig = meta.eigenschaften ?? [];
@@ -330,6 +397,7 @@ export default function CardEditor(p: Props) {
     .slice(0, 4);
 
   return (
+    <>
     <form className="card editor" onSubmit={speichern} onKeyDown={tasten}>
       <div className="card-oben">
         <div className="card-links">
@@ -499,25 +567,40 @@ export default function CardEditor(p: Props) {
                 ✕
               </button>
             </div>
-            <AutoText
+            <Schreibfeld
               value={a.text}
-              placeholder={meta.hinweise?.[a.titel] ?? 'Text … (Markdown, mit [[Name]] verlinken)'}
-              onChange={(t) => setAb(i, { text: t })}
-              onCursor={(pos) => (cursor.current[i] = pos)}
+              label={a.titel ? `Text: ${a.titel}` : 'Text der Einleitung'}
+              placeholder={meta.hinweise?.[a.titel] ?? 'Text … („/“ für Blöcke, „@“ verlinkt eine Karte)'}
+              onChange={(t) => setAbschnitte((alle) => alle.map((x, j) => (j === i ? { ...x, text: t } : x)))}
+              onAuswahl={(von, bis) => {
+                cursor.current[i] = bis;
+                setMarkiert((alt) => (von === bis ? (alt?.i === i ? null : alt) : { i, von, bis }));
+              }}
               feldRef={feldMerken(i)}
+              cards={p.alleCards}
+              resolve={resolve}
+              bloecke={BLOECKE}
+              onBlock={(id, aus) => blockGewaehlt(i, id, aus)}
             />
+            {markiert?.i === i && (
+              <div className="markiert-leiste">
+                {/* Fokus und Markierung bleiben im Text */}
+                <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={alsKarteOeffnen} title="Der markierte Text wird zu einer eigenen Karte, hier bleibt ein Link stehen">
+                  📇 Markierten Text als Karte anlegen …
+                </button>
+              </div>
+            )}
             <BlockEinfuegen
               welt={p.welt}
               dokumente={p.dokumente ?? []}
               text={a.text}
               onFehler={p.onFehler}
-              onEinfuegen={(block) => {
-                const marke = markeNachBlock(a.text, block, cursor.current[i]);
-                setAbschnitte((alle) => alle.map((x, j) => (j === i ? { ...x, text: blockEinsetzen(x.text, block, cursor.current[i]) } : x)));
-                cursor.current[i] = undefined;
-                feldFokussieren(i, marke);
+              wunsch={blockDialog?.i === i ? blockDialog.dialog : null}
+              onEinfuegen={(block) => blockEinsetzen(i, block, (text) => blockErsatz(text, block, cursor.current[i]))}
+              onFertig={() => {
+                setBlockDialog(null);
+                feldFokussieren(i);
               }}
-              onFertig={() => feldFokussieren(i)}
             />
           </div>
         ))}
@@ -559,5 +642,22 @@ export default function CardEditor(p: Props) {
         </button>
       </div>
     </form>
+    {alsKarte && (
+      <AlsKarteDialog
+        text={alsKarte.m.text}
+        ordner={ordner}
+        ordnerListe={p.ordner}
+        alleCards={p.alleCards}
+        eigenerTitel={meta.titel}
+        geheim={alsKarte.geheim}
+        onAnlegen={karteAnlegen}
+        onSchliessen={() => {
+          const { i } = alsKarte;
+          setAlsKarte(null);
+          feldFokussieren(i);
+        }}
+      />
+    )}
+    </>
   );
 }

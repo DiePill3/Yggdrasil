@@ -17,11 +17,13 @@ interface Props {
   text: string;
   onEinfuegen: (block: string) => void;
   onFehler: (e: unknown) => void;
+  /** Vom „/“-Menü gewünschter Dialog (P30) */
+  wunsch?: BlockDialog | null;
   /** Dialog geschlossen (auch ohne Einfügen) – der Editor holt sich den Fokus zurück */
   onFertig?: () => void;
 }
 
-type Dialog = null | 'dok' | 'medien' | 'spoiler';
+export type BlockDialog = 'dok' | 'medien' | 'spoiler';
 
 // Hochladbare Formate – müssen zu BILD_TYPEN/MEDIEN_MIME in server/store.mjs und medienArt() in bloecke.ts passen
 const BILD_ENDUNGEN = ['png', 'jpg', 'jpeg', 'webp', 'gif'];
@@ -31,7 +33,8 @@ const endung = (name: string) => name.split('.').pop()?.toLowerCase() ?? '';
 const ANNEHMEN = [...BILD_ENDUNGEN, ...MEDIEN_ENDUNGEN].map((e) => '.' + e).join(',');
 
 export default function BlockEinfuegen(p: Props) {
-  const [dialog, setDialog] = useState<Dialog>(null);
+  const [eigener, setDialog] = useState<BlockDialog | null>(null);
+  const dialog = eigener ?? p.wunsch ?? null;
   const [filter, setFilter] = useState('');
   const [quelle, setQuelle] = useState('');
   const [unterschrift, setUnterschrift] = useState('');

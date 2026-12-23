@@ -27,6 +27,7 @@ Lokales Worldbuilding-Werkzeug mit offenem Quellcode (Vorbild: vvd.world), Lizen
 - `src/components/` – CardView, CardEditor, Sidebar, Dialoge, Beziehungsbaum (+ BaumEinrichten).
 - `src/baum.ts` – Datenmodell Beziehungsbaum, Vorlagen, Auto-Anordnen, `bezuegeFuerKarte`.
 - `src/vorlagen.ts`, `src/abschnitte.ts`, `src/links.ts` – Kartenvorlagen, `## `-Abschnitte, `[[Wikilinks]]`.
+- `src/suche.ts`, `src/schreiben.ts`, `src/tabelle.ts`, `src/massenaenderung.mjs` + `server/massenaenderung.mjs` – Befehlspalette, „/“- und @-Menü, Tabellenansicht (P30). Karten im Server nur in `kartenNacheinander` (`store.mjs`) lesen-und-schreiben, nie verschachtelt; Prüffälle `npm run pruefen:schreiben`.
 - `src/sicht.ts` – Sicht der Spielfiguren auf der Gefechtskarte (Licht, Dunkelsicht, Wände); Prüffälle `npm run pruefen:sicht`.
 - `src/spielersicht.ts` + `server/kartensicht.mjs` – was Spieler von einer Gefechtskarte bekommen (P24, Positivliste). Neue Kartendaten dort eintragen, sonst erreichen sie Spieler nicht; Prüffälle `npm run pruefen:serverfilter`.
 - `src/sichtbarkeit.mjs` (+ `.d.mts`) – Sichtbarkeitsregeln (verborgen, GM-Abschnitte, „nur DM“, Schwärzen) für Browser und Server; nur hier ändern.

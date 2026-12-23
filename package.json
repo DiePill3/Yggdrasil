@@ -44,6 +44,7 @@
     "pruefen:serverfilter": "node scripts/serverfilter-pruefen.mjs",
     "pruefen:wuerfe": "node scripts/wuerfe-pruefen.mjs",
     "pruefen:links": "node scripts/links-pruefen.mjs",
+    "pruefen:schreiben": "node scripts/schreiben-pruefen.mjs",
     "pruefen:sicherheit": "node scripts/sicherheit-pruefen.mjs"
   },
   "dependencies": {

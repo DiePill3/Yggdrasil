@@ -5,7 +5,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { schreibeDatei } from './dateien.mjs';
 import { fileURLToPath } from 'node:url';
-import { HttpError, worldDir, exists, loadWorld, saveCard } from './store.mjs';
+import { HttpError, worldDir, exists, kartenNacheinander, loadWorld, saveCard } from './store.mjs';
 import { fuerSpielerVerborgen, namensIndex, sichtbareKarten } from '../src/sichtbarkeit.mjs';
 import { aenderungMelden } from './ereignisse.mjs';
 import {
@@ -113,15 +113,18 @@ export async function bibliothekRoute(req, res, world, { send, readBody, spieler
   if (req.method === 'PUT') return send(res, 200, await einstellungSpeichern(world, await readBody(req)));
   if (req.method !== 'POST') throw new HttpError(405, 'Methode nicht erlaubt');
   const wunsch = await readBody(req);
-  const welt = await loadWorld(world);
-  let besitzer = String(wunsch.besitzer ?? '').trim();
-  if (wunsch.spieler) {
-    const s = (await spielerListe(world)).find((x) => x.id === wunsch.spieler);
-    if (!s) throw new HttpError(404, 'Spieler nicht gefunden');
-    besitzer = besitzerName(welt, s.charakter);
-    if (!besitzer) throw new HttpError(400, `${s.name} ist noch kein Charakter oder Bogen zugeordnet`);
-  }
-  return send(res, 201, await gegenstandAnlegen(req, world, welt, wunsch, besitzer));
+  const ergebnis = await kartenNacheinander(world, async () => {
+    const welt = await loadWorld(world);
+    let besitzer = String(wunsch.besitzer ?? '').trim();
+    if (wunsch.spieler) {
+      const s = (await spielerListe(world)).find((x) => x.id === wunsch.spieler);
+      if (!s) throw new HttpError(404, 'Spieler nicht gefunden');
+      besitzer = besitzerName(welt, s.charakter);
+      if (!besitzer) throw new HttpError(400, `${s.name} ist noch kein Charakter oder Bogen zugeordnet`);
+    }
+    return gegenstandAnlegen(req, world, welt, wunsch, besitzer);
+  });
+  return send(res, 201, ergebnis);
 }
 
 /** Spieler: Gegenstand für die eigene Figur. Ein abweichender Besitzer wird abgelehnt. */
@@ -129,6 +132,10 @@ export async function spielerBibliothek(req, res, world, spieler, { send, readBo
   if (req.method === 'GET') return send(res, 200, await bibEinstellung(world));
   if (req.method !== 'POST') throw new HttpError(403, 'Nur die Spielleitung darf das');
   const wunsch = await readBody(req);
+  return send(res, 201, await kartenNacheinander(world, () => fuerEigeneFigur(req, world, spieler, wunsch)));
+}
+
+async function fuerEigeneFigur(req, world, spieler, wunsch) {
   const welt = await loadWorld(world);
   const besitzer = besitzerName(welt, spieler.charakter);
   if (!besitzer) throw new HttpError(403, 'Dir ist noch kein Charakter zugeordnet');
@@ -140,5 +147,5 @@ export async function spielerBibliothek(req, res, world, spieler, { send, readBo
   const { card, neu } = await gegenstandAnlegen(req, world, welt, wunsch, besitzer, { fuerSpieler: true });
   // Wie überall: ohne Abschnitte und Hinweise der Spielleitung
   const sicht = sichtbareKarten([...welt.cards.filter((c) => c.id !== card.id), card]).find((c) => c.id === card.id);
-  return send(res, 201, { card: sicht, neu });
+  return { card: sicht, neu };
 }

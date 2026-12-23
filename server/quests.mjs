@@ -6,7 +6,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { schreibeDatei } from './dateien.mjs';
-import { HttpError, exists, worldDir, loadWorld, saveCard } from './store.mjs';
+import { HttpError, exists, worldDir, loadWorld, saveCard, kartenNacheinander } from './store.mjs';
 import { fuerSpielerVerborgen, sichtbareKarten } from '../src/sichtbarkeit.mjs';
 import { istQuest, notizenStand, notizSetzen, notizenUmziehen, questAendern } from '../src/quests.mjs';
 import { aenderungMelden, anAlle } from './ereignisse.mjs';
@@ -78,17 +78,19 @@ export async function questsRoute(req, res, world, wer, { send, readBody }) {
 
   // Spielleitung: Quest-Karte ändern
   const id = typeof eingabe?.id === 'string' ? eingabe.id : '';
-  const welt = await loadWorld(world);
-  const karte = welt.cards.find((c) => c.id === id);
-  if (!karte) throw new HttpError(404, 'Quest nicht gefunden');
-  if (!istQuest(karte.meta)) throw new HttpError(400, 'Diese Karte ist keine Quest');
-  let meta;
-  try {
-    meta = questAendern(karte.meta, eingabe.aenderung);
-  } catch (e) {
-    throw new HttpError(400, e.message);
-  }
-  const gespeichert = await saveCard(world, { id: karte.id, ordner: karte.ordner, meta, text: karte.text });
-  await aenderungMelden(req, world, { art: 'karte', alt: karte.id, neu: gespeichert.id, verborgen: fuerSpielerVerborgen(gespeichert.meta) });
+  const gespeichert = await kartenNacheinander(world, async () => {
+    const welt = await loadWorld(world);
+    const karte = welt.cards.find((c) => c.id === id);
+    if (!karte) throw new HttpError(404, 'Quest nicht gefunden');
+    if (!istQuest(karte.meta)) throw new HttpError(400, 'Diese Karte ist keine Quest');
+    let meta;
+    try {
+      meta = questAendern(karte.meta, eingabe.aenderung);
+    } catch (e) {
+      throw new HttpError(400, e.message);
+    }
+    return saveCard(world, { id: karte.id, ordner: karte.ordner, meta, text: karte.text });
+  });
+  await aenderungMelden(req, world, { art: 'karte', alt: id, neu: gespeichert.id, verborgen: fuerSpielerVerborgen(gespeichert.meta) });
   return send(res, 200, gespeichert);
 }

@@ -34,8 +34,12 @@ import { fehlerMelden } from '../meldungen';
 import { useGesperrt } from '../recht';
 import type { MeldeZiel } from '../recht';
 import RechtLinks from './RechtLinks';
+import { usePalette } from '../befehle';
+import type { Befehl } from '../befehle';
 
 const WeltGesperrt = lazy(() => import('./WeltGesperrt'));
+// Befehlspalette (P30): sucht hier nur in den für Spieler gefilterten Karten
+const Befehlspalette = lazy(() => import('./Befehlspalette'));
 const Charakterbogen5e = lazy(() => import('./Charakterbogen5e'));
 const Wuerfel = lazy(() => import('./Wuerfel'));
 const Musik = lazy(() => import('./Musik'));
@@ -281,6 +285,18 @@ function Tisch({ welt, id, zugang }: { welt: string; id: string; zugang: Zugang 
         ? { welt, art: 'karte', id: karte.id, titel: karte.meta.titel }
         : { welt, titel: weltName(welt) };
 
+  const [palette, setPalette] = usePalette(!!alle);
+  const gehe = (ziel: string) => () => void (location.hash = spielHref(welt, ziel));
+  const befehle = (): Befehl[] => [
+    ...(tisch ? [{ id: 'karte', icon: '🗺️', label: 'Gezeigte Karte', worte: tisch.titel, tu: gehe(TISCH_ID) }] : []),
+    ...(bogen ? [{ id: 'bogen', icon: '🧙', label: 'Mein Bogen', worte: 'Charakterbogen', tu: gehe(BOGEN_ID) }] : []),
+    ...(meinCharakter ? [{ id: 'charakter', icon: typInfo(meinCharakter.meta.typ).icon, label: 'Mein Charakter', tu: gehe(meinCharakter.id) }] : []),
+    { id: 'start', icon: '🏠', label: 'Start', worte: 'Übersicht', tu: gehe('') },
+    ...(questsDa ? [{ id: 'quests', icon: '🧭', label: 'Quests', worte: 'Aufträge Questboard', tu: gehe(QUESTS_ID) }] : []),
+    ...(rueckblicke.length ? [{ id: 'buch', icon: '📖', label: 'Rückblicke', worte: 'Sitzungen', tu: gehe(BUCH_ID) }] : []),
+    { id: 'wissen', icon: '🧠', label: 'Was wir wissen', worte: 'freigegeben', tu: gehe(WISSEN_ID) },
+  ];
+
   async function abmelden() {
     try {
       await api.abmelden();
@@ -326,6 +342,9 @@ function Tisch({ welt, id, zugang }: { welt: string; id: string; zugang: Zugang 
           </a>
         )}
         <input type="search" placeholder="Suchen …" value={suche} onChange={(e) => setSuche(e.target.value)} />
+        <button className="st-knopf" onClick={() => setPalette(true)} title="Einträge und Seiten suchen (Strg+K)" aria-label="Einträge und Seiten suchen" aria-haspopup="dialog">
+          🔎
+        </button>
         {spieler && (
           <span className="st-wer">
             <span title="Angemeldet als">👤 {zugang.name}</span>
@@ -538,6 +557,16 @@ function Tisch({ welt, id, zugang }: { welt: string; id: string; zugang: Zugang 
         <MobilBlatt titel="Mehr" onZu={() => setBlatt(null)}>
           <div className="mobil-mehr-gitter">
             {mehrLink(spielHref(welt), '🏠 Start', !id)}
+            <button
+              type="button"
+              className="mobil-mehr-knopf"
+              onClick={() => {
+                setBlatt(null);
+                setPalette(true);
+              }}
+            >
+              🔎 Alles durchsuchen
+            </button>
             {meinCharakter && mehrLink(href(meinCharakter), `${typInfo(meinCharakter.meta.typ).icon} Mein Charakter`, karte?.id === meinCharakter.id)}
             <button type="button" className="mobil-mehr-knopf" onClick={() => setBlatt('musik')}>
               🎵 Musik
@@ -571,6 +600,11 @@ function Tisch({ welt, id, zugang }: { welt: string; id: string; zugang: Zugang 
           )}
           <RechtLinks ziel={meldeZiel} />
         </MobilBlatt>
+      )}
+      {palette && (
+        <Suspense fallback={null}>
+          <Befehlspalette spieler cards={cards} befehle={befehle()} onKarte={(kid) => gehe(kid)()} onSchliessen={() => setPalette(false)} />
+        </Suspense>
       )}
       {mobil && <MobilReiter eintraege={reiter} />}
       <Suspense fallback={null}>

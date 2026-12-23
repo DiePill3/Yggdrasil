@@ -219,6 +219,22 @@ export async function createFolder(world, pfad) {
   return rel;
 }
 
+const kartenSchlangen = new Map(); // Welt → Ende der letzten Änderung an einer Karte
+/**
+ * Lesen, Ändern und Speichern einer Karte je Welt nacheinander, sonst ginge eine gleichzeitige Änderung verloren (P30).
+ * Nicht verschachteln: Der innere Aufruf würde ewig warten.
+ */
+export function kartenNacheinander(world, fn) {
+  const lauf = (kartenSchlangen.get(world) ?? Promise.resolve()).then(fn, fn);
+  const ende = lauf.then(
+    () => {},
+    () => {},
+  );
+  kartenSchlangen.set(world, ende);
+  void ende.then(() => kartenSchlangen.get(world) === ende && kartenSchlangen.delete(world));
+  return lauf;
+}
+
 /** Größte Angaben (Frontmatter) einer Karte in Zeichen, so wie sie in der Datei stehen */
 const META_MAX = 128 * 1024;
 
@@ -248,7 +264,8 @@ export async function saveCard(world, card, { versionErzwingen = false } = {}) {
   let newId = ordner ? `${ordner}/${base}` : base;
   if (newId !== oldId) {
     let n = 2;
-    while (await exists(path.join(root, `${newId}.md`))) {
+    // Bei mehreren Karten gleichen Titels behält „name-2“ seine Kennung
+    while (newId !== oldId && (await exists(path.join(root, `${newId}.md`)))) {
       newId = ordner ? `${ordner}/${base}-${n}` : `${base}-${n}`;
       n++;
     }

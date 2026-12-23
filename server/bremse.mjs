@@ -53,6 +53,7 @@ export const EIMER = {
   upload: [200, 1],
   speicher: [60, 0.5],
   welt: [20, 1 / 60],
+  masse: [30, 0.5], // Pakete zu je 100 Karten (P30)
 };
 const eimer = Object.fromEntries(Object.keys(EIMER).map((a) => [a, new Liste(10_000)]));
 

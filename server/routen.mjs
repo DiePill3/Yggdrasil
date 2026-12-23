@@ -21,6 +21,7 @@ import {
   loadWorld,
   createFolder,
   saveCard,
+  kartenNacheinander,
   deleteCard,
   saveDokument,
   deleteDokument,
@@ -83,19 +84,36 @@ import { weltDateien } from './kontorouten.mjs';
 import { mitSchreibschutz } from './schreibsperre.mjs';
 import { eigeneSicherungen, eigeneWiederherstellen, sicherungAktion, sicherungLesen } from './sicherung.mjs';
 import { meldenRoute, meldungBild, meldungenAktion, meldungenLesen } from './meldungen.mjs';
-import { fuerSpielerVerborgen } from '../src/sichtbarkeit.mjs';
+import { massenaenderung } from './massenaenderung.mjs';
+import { fuerSpielerVerborgen, namensIndex } from '../src/sichtbarkeit.mjs';
 
 const h = { send, readBody, sendeMedium, spielerListe };
 
 // ---------- Spielleitung: Karten, Dokumente, Dateien ----------
 
 async function karteSpeichern({ req, res, welt }) {
-  const { card } = await readBody(req, RUMPF.text);
-  const gespeichert = await saveCard(welt, card || {});
-  await spielerUmziehen(welt, card?.id, gespeichert.id); // Zuordnung „Charakter“ zieht beim Umbenennen mit
-  await questNotizenUmziehen(welt, card?.id, gespeichert.id); // Notizen der Spieler an Quests (P17)
+  const { card, nurNeu } = await readBody(req, RUMPF.text);
+  const gespeichert = await kartenNacheinander(welt, async () => {
+    // Markierten Text als Karte anlegen (P30): Gibt es den Namen inzwischen, führte der Link zur falschen Karte
+    if (nurNeu === true && (card?.id || namensIndex((await loadWorld(welt)).cards)(card?.meta?.titel))) throw new HttpError(409, 'Eine Karte mit diesem Namen gibt es schon.');
+    return saveCard(welt, card || {});
+  });
+  await karteUmgezogen(welt, card?.id, gespeichert.id);
   await aenderungMelden(req, welt, { art: 'karte', alt: card?.id, neu: gespeichert.id, verborgen: fuerSpielerVerborgen(gespeichert.meta) });
   return send(res, 200, gespeichert);
+}
+
+/** Zuordnung „Charakter“ (N2) und Notizen der Spieler an Quests (P17) folgen einer geänderten Kennung */
+async function karteUmgezogen(welt, alt, neu) {
+  await spielerUmziehen(welt, alt, neu);
+  await questNotizenUmziehen(welt, alt, neu);
+}
+
+/** Mehrere Karten gemeinsam ändern (P30); ein Ereignis für alle statt eines je Karte */
+async function kartenAendern({ req, res, welt }) {
+  const ergebnisse = await massenaenderung(welt, await readBody(req, RUMPF.text), (alt, neu) => karteUmgezogen(welt, alt, neu));
+  if (ergebnisse.some((e) => e.status === 'geaendert')) await weltMelden(req, welt);
+  return send(res, 200, { ergebnisse });
 }
 
 async function dokumentSpeichern({ req, res, welt }) {
@@ -132,7 +150,7 @@ function versionen({ req, res, url, welt }) {
     wiederherstellen: async (art, id, inhalt) => {
       const ordner = id.includes('/') ? id.slice(0, id.lastIndexOf('/')) : '';
       if (art === 'karte') {
-        const g = await saveCard(welt, { id, ordner, meta: inhalt.meta, text: inhalt.text }, { versionErzwingen: true });
+        const g = await kartenNacheinander(welt, () => saveCard(welt, { id, ordner, meta: inhalt.meta, text: inhalt.text }, { versionErzwingen: true }));
         await spielerUmziehen(welt, id, g.id);
         await aenderungMelden(req, welt, { art: 'karte', alt: id, neu: g.id, verborgen: fuerSpielerVerborgen(g.meta) });
         return g;
@@ -312,9 +330,10 @@ export const ROUTEN = [
     },
   }],
   ['PUT', '/welten/:welt/cards', { dm: karteSpeichern }],
+  ['POST', '/welten/:welt/cards', { dm: kartenAendern }, { eimer: 'masse' }], // Massenbearbeitung (P30)
   ['DELETE', '/welten/:welt/cards', {
     dm: async ({ req, res, url, welt }) => {
-      const ergebnis = await deleteCard(welt, url.searchParams.get('id'));
+      const ergebnis = await kartenNacheinander(welt, () => deleteCard(welt, url.searchParams.get('id')));
       await aenderungMelden(req, welt, { art: 'karte', alt: url.searchParams.get('id') });
       return send(res, 200, { ok: true, ...ergebnis });
     },

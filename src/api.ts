@@ -10,6 +10,7 @@ import { weltNamenMerken } from './ich';
 import type { VerlaufArt, VersionInfo } from './versionen';
 import type { GruppeAktion, GruppeStand } from './gruppe.mjs';
 import type { NotizEintrag, QuestAenderung } from './quests.mjs';
+import type { Aenderung, AenderungErgebnis } from './massenaenderung.mjs';
 
 /** Abgelehnte Anfrage mit dem Statuscode des Servers */
 export class ApiFehler extends Error {
@@ -129,6 +130,11 @@ export const api = {
   welt: (welt: string) => call<Welt>('GET', w(welt)).then((d) => (d.name && weltNamenMerken([{ id: welt, name: d.name }]), d)),
   ordnerAnlegen: (welt: string, pfad: string) => call<{ pfad: string }>('POST', `${w(welt)}/ordner`, { pfad }),
   speichern: (welt: string, card: Partial<Card>) => call<Card>('PUT', `${w(welt)}/cards`, { card }),
+  /** Neue Karte anlegen; 409, wenn es den Namen inzwischen gibt (P30) */
+  karteAnlegen: (welt: string, card: Partial<Card>) => call<Card>('PUT', `${w(welt)}/cards`, { card, nurNeu: true }),
+  /** Mehrere Karten gemeinsam ändern (P30), höchstens 100 je Aufruf */
+  kartenAendern: (welt: string, aenderung: Aenderung, karten: { id: string; stand: string }[]) =>
+    call<{ ergebnisse: AenderungErgebnis[] }>('POST', `${w(welt)}/cards`, { aenderung, karten }),
   loeschen: (welt: string, id: string) =>
     call<{ ok: true; papierkorb: string }>('DELETE', `${w(welt)}/cards?id=${encodeURIComponent(id)}`),
   dokumentSpeichern: (welt: string, dokument: Partial<Dokument>) =>
