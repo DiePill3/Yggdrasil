@@ -11,3 +11,5 @@
   position: fixed; left: 50%; bottom: 72px; transform: translateX(-50%); z-index: 60; max-width: calc(100vw - 32px); min-height: 44px;
   padding: 8px 16px; border: 1px solid var(--akzent); border-radius: var(--radius-xl); background: var(--panel); color: var(--text); box-shadow: var(--schatten-3);
 }
+/* Schmal: Ebenenwahl und Kampf-Knopf liegen sonst über „Klingt“ und dem Schließen-Knopf */
+@media (max-width: 700px) { .gk-geraeusch-panel { z-index: 4; } }
