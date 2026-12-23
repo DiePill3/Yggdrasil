@@ -2,6 +2,7 @@
 // Baut auf dem Wiki auf (Liste, Startseite, Karte im Lesemodus) und hat keine Bearbeitungsknöpfe.
 // Was Spieler sehen dürfen, filtert der Server (server/spieler.mjs); die Spielleitung bekommt hier
 // dieselbe Ansicht als Vorschau, gefiltert mit denselben Regeln im Browser.
+import { weltName } from '../ich';
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../api';
 import type { Zugang } from '../api';
@@ -168,7 +169,7 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
   );
 
   useEffect(() => {
-    document.title = `${welt} – Spieltisch`;
+    document.title = `${weltName(welt)} – Spieltisch`;
     window.scrollTo(0, 0);
   }, [welt, id]);
 
@@ -271,7 +272,7 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
     <div className={'wiki spieltisch' + (mobil ? ' st-mobil' : '')}>
       <header className="wiki-kopf">
         <a className="wiki-name" href={spielHref(welt)}>
-          🎲 {welt}
+          🎲 {weltName(welt)}
         </a>
         <span className="wiki-marke">{spieler ? 'Spieltisch' : 'Spieltisch · Vorschau der Spielleitung'}</span>
         {tisch && (

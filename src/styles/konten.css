@@ -1,0 +1,28 @@
+/* Benutzerkonten (P23): Kontoseite, Verwaltung, Welt verwalten, Konten einschalten */
+.ko-dialog { width: min(720px, 96vw); }
+.ko-dialog h3 { margin: var(--abstand-5) 0 var(--abstand-2); font-size: 1em; }
+.ko-reiter { display: flex; gap: var(--abstand-2); margin-bottom: var(--abstand-3); }
+.ko-form { display: flex; flex-direction: column; gap: var(--abstand-3); align-items: flex-start; max-width: 460px; }
+.ko-form label { display: flex; flex-direction: column; gap: var(--abstand-1); width: 100%; font-weight: 600; }
+.ko-form label input, .ko-form label small, .ko-zeile label input { font-weight: 400; }
+.ko-form p, .ko-form h3 { margin: 0; }
+.ko-zeile { display: flex; flex-wrap: wrap; gap: var(--abstand-2); align-items: flex-end; margin: var(--abstand-2) 0; }
+.ko-zeile label { flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: var(--abstand-1); font-weight: 600; }
+.ko-zeile > input { flex: 1 1 260px; min-width: 0; font-family: ui-monospace, Consolas, monospace; font-size: var(--schrift-m); }
+.ko-liste { list-style: none; margin: var(--abstand-2) 0; padding: 0; }
+.ko-liste li { display: flex; flex-wrap: wrap; gap: var(--abstand-2); align-items: center; padding: var(--abstand-2) 0; border-top: 1px solid var(--rand); }
+.ko-wer { flex: 1 1 220px; min-width: 0; overflow-wrap: anywhere; }
+.ko-wer small { display: block; }
+.ko-marke { display: inline-block; margin-left: var(--abstand-2); padding: 0 var(--abstand-2); border: 1px solid var(--rand); border-radius: var(--radius-rund); font-size: var(--schrift-s); }
+.ko-marke.warnt { border-color: var(--warnung); color: var(--warnung); }
+.ko-fehler { color: var(--fehlt); }
+.ko-ok { color: var(--ok); }
+.ko-warnung { padding: var(--abstand-2) var(--abstand-3); border: 1px solid var(--warnung); border-radius: var(--radius-m); }
+.ko-link { margin: var(--abstand-3) 0; padding: var(--abstand-3); border: 1px solid var(--akzent); border-radius: var(--radius-m); background: var(--akzent-hell); }
+.ko-link p { margin: 0; }
+button.ko-gefahr:not(:disabled) { background: var(--fehlt); border-color: var(--fehlt); color: var(--auf-fehlt); }
+.ko-name { display: inline-block; max-width: 12em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+@media (max-width: 760px) {
+  .ko-dialog button, .ko-dialog .knopf-link { min-height: 40px; }
+  .ko-dialog input, .ko-dialog select { font-size: 16px; min-height: 40px; }
+}

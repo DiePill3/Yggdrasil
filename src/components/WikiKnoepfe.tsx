@@ -24,6 +24,14 @@ export default function WikiKnoepfe({ welt, cards, typen, onTypenGeaendert, onFe
     try {
       const { wikiExportieren } = await import('../wikiExport');
       const r = await wikiExportieren(welt, cards);
+      if (!r.ordner) {
+        // Mit Benutzerkonten: Der Ordner liegt auf dem Server, also als ZIP herunterladen
+        const a = document.createElement('a');
+        a.href = api.wikiZipUrl(welt);
+        a.download = '';
+        a.click();
+        return;
+      }
       alert(`Wiki exportiert: ${r.anzahl} Einträge.\n\nOrdner:\n${r.ordner}\n\nDarin index.html öffnen oder den Ordner weitergeben.`);
     } catch (e) {
       onFehler(e);

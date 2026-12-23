@@ -1,5 +1,6 @@
 // Statischer HTML-Export des Wikis: eine Startseite plus eine Seite pro Karte, alles relativ verlinkt.
 // Die Seiten werden hier erzeugt und vom Server in <Daten>/.export/<Welt>/ geschrieben.
+import { weltName } from './ich';
 import { createElement } from 'react';
 import type { Card } from './types';
 import { buildBacklinks, buildIndex } from './links';
@@ -28,7 +29,7 @@ function seite(welt: string, titel: string, rumpf: string, suche = false, fuss =
 <title>${esc(titel)}</title><link rel="stylesheet" href="wiki.css">
 <style>body{margin:0}</style></head>
 <body><div class="wiki">
-<header class="wiki-kopf"><a class="wiki-name" href="index.html">📖 ${esc(welt)}</a><span class="wiki-marke">Wiki</span>${
+<header class="wiki-kopf"><a class="wiki-name" href="index.html">📖 ${esc(weltName(welt))}</a><span class="wiki-marke">Wiki</span>${
     rueckblicke ? '<a href="~rueckblicke.html">📖 Rückblicke</a>' : ''
   }${
     suche ? '<input type="search" id="suche" placeholder="Suchen …">' : ''
@@ -78,7 +79,7 @@ export async function wikiExportieren(welt: string, alle: Card[]): Promise<{ ord
   );
   // Quellenangabe (CC BY 4.0), sobald Karten aus der Bibliothek stammen (P13)
   const fuss = nutztSrd(cards) ? `<footer class="wk-quelle">${esc(SRD_QUELLE)}</footer>` : '';
-  dateien['index.html'] = seite(welt, `${welt} – Wiki`, start, true, fuss, mitRb);
+  dateien['index.html'] = seite(welt, `${weltName(welt)} – Wiki`, start, true, fuss, mitRb);
   if (mitRb) {
     const rb = renderToStaticMarkup(
       createElement(
@@ -92,7 +93,7 @@ export async function wikiExportieren(welt: string, alle: Card[]): Promise<{ ord
       ),
     );
     // eigener Name mit „~“: Karten-IDs beginnen nie damit, also keine Verwechslung mit einer Karte „Rückblicke“
-    dateien['~rueckblicke.html'] = seite(welt, `Rückblicke – ${welt}`, lokalBilder(rb), false, fuss, true);
+    dateien['~rueckblicke.html'] = seite(welt, `Rückblicke – ${weltName(welt)}`, lokalBilder(rb), false, fuss, true);
   }
 
   for (const c of cards) {
@@ -110,7 +111,7 @@ export async function wikiExportieren(welt: string, alle: Card[]): Promise<{ ord
       ),
     );
     const lokal = lokalBilder(html);
-    dateien[exportDatei(c)] = seite(welt, `${c.meta.titel} – ${welt}`, lokal, false, fuss, mitRb);
+    dateien[exportDatei(c)] = seite(welt, `${c.meta.titel} – ${weltName(welt)}`, lokal, false, fuss, mitRb);
   }
 
   const { ordner } = await api.wikiExport(welt, dateien, [...bilder]);

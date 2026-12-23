@@ -1,3 +1,4 @@
+import { weltName } from '../ich';
 import type { DokArt, Typ, Welt } from '../types';
 import { DOK_ARTEN, TYPEN, typInfo } from '../types';
 import type { Ziel } from '../arbeitsflaeche';
@@ -80,7 +81,7 @@ export default function Startseite(p: Props) {
   return (
     <div className="startseite">
       <header className="start-kopf">
-        <h1>{p.welt}</h1>
+        <h1>{weltName(p.welt)}</h1>
         <p className="leise">
           {daten.cards.length} Karten · {daten.dokumente.length} Werkzeug-Dokumente · {daten.ordner.length} Ordner
         </p>

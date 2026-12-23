@@ -1,5 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from './api';
+import type { WeltInfo } from './api';
 import { buildBacklinks, buildIndex } from './links';
 import type { Card, DokArt, Dokument, Meta, Typ, Welt } from './types';
 import { TYPEN } from './types';
@@ -24,7 +25,8 @@ import type { EigenerTyp } from './eigeneTypen';
 import { typenAnwenden } from './eigeneTypen';
 import { gmListe, istGmAbschnitt } from './wiki';
 import { dokIdsErsetzen } from './bloecke';
-import AbmeldenKnopf from './components/AbmeldenKnopf';
+import KontoKnopf, { WeltKnopf } from './components/KontoKnopf';
+import { istBetreiber, meinKonto, weltName } from './ich';
 import { useLiveAbfrage } from './live';
 import { neueSitzungsKarte } from './sitzungen';
 import { neueQuestKarte } from './questKarte';
@@ -99,7 +101,7 @@ const SCHMAL = '(max-width: 760px)';
 const istSchmal = () => window.matchMedia(SCHMAL).matches;
 
 export default function App() {
-  const [welten, setWelten] = useState<string[]>([]);
+  const [welten, setWelten] = useState<WeltInfo[]>([]);
   const [welt, setWelt] = useState('');
   const [daten, setDaten] = useState<Welt>({ ordner: [], cards: [], dokumente: [] });
   const [eigeneVorlagen, setEigeneVorlagen] = useState<Vorlage[]>([]);
@@ -179,7 +181,7 @@ export default function App() {
       .then((liste) => {
         setWelten(liste);
         const h = readHash();
-        const start = liste.includes(h.welt) ? h.welt : liste[0] || '';
+        const start = liste.some((w) => w.id === h.welt) ? h.welt : liste[0]?.id || '';
         if (start) wechsleWelt(start, (h.id || h.graph || h.sitzungen) && start === h.welt ? ansichtAusHash(h) : undefined);
       })
       .catch(melde);
@@ -247,7 +249,7 @@ export default function App() {
     aktivesDok?.titel ??
     (ansicht.art === 'graph' ? 'Welt-Graph' : ansicht.art === 'papierkorb' ? 'Papierkorb' : ansicht.art === 'sitzungen' ? 'Sitzungen' : '');
   useEffect(() => {
-    document.title = [titelTeil, welt, 'Yggdrasil'].filter(Boolean).join(' – ');
+    document.title = [titelTeil, welt && weltName(welt), 'Yggdrasil'].filter(Boolean).join(' – ');
   }, [titelTeil, welt]);
   const baeume = useMemo(
     () =>
@@ -555,12 +557,18 @@ export default function App() {
     const name = prompt('Name der neuen Welt:')?.trim();
     if (!name) return;
     try {
-      const { name: angelegt } = await api.weltAnlegen(name);
+      const { id } = await api.weltAnlegen(name);
       setWelten(await api.welten());
-      wechsleWelt(angelegt);
+      wechsleWelt(id);
     } catch (e) {
       melde(e);
     }
+  };
+  /** Umbenannt, übergeben oder verlassen (P23): Liste neu holen; ist die offene Welt weg, die nächste öffnen */
+  const weltenNeu = async () => {
+    const liste = await api.welten();
+    setWelten(liste);
+    if (!liste.some((w) => w.id === welt)) wechsleWelt(liste[0]?.id ?? '');
   };
 
   const ordnerAnlegen = async (eltern = '') => {
@@ -1221,11 +1229,20 @@ export default function App() {
         <span className="logo">📖<span className="logo-text"> Yggdrasil</span></span>
         <select value={welt} onChange={(e) => wechsleWelt(e.target.value)} aria-label="Welt wählen">
           {welten.length === 0 && <option value="">– keine Welt –</option>}
-          {welten.map((w) => (
-            <option key={w}>{w}</option>
-          ))}
+          {(['eigene', 'geteilt'] as const).map((gruppe) => {
+            const teil = welten.filter((w) => (w.recht === 'mitleitung') === (gruppe === 'geteilt'));
+            const optionen = teil.map((w) => (
+              <option key={w.id} value={w.id}>
+                {w.name}
+                {w.besitzer ? ` (${w.besitzer})` : ''}
+              </option>
+            ));
+            if (!meinKonto()) return optionen;
+            return teil.length > 0 && <optgroup key={gruppe} label={gruppe === 'eigene' ? 'Meine Welten' : 'Mit mir geteilt'}>{optionen}</optgroup>;
+          })}
         </select>
         <button onClick={weltAnlegen} title="Neue Welt anlegen">+<span className="kopf-text"> Welt</span></button>
+        <WeltKnopf welt={welt} onGeaendert={weltenNeu} />
         <input
           className="suche"
           type="search"
@@ -1265,9 +1282,9 @@ export default function App() {
         )}
         <WikiKnoepfe welt={welt} cards={daten.cards} typen={eigeneTypen} onTypenGeaendert={() => ladeWelt(welt)} onFehler={melde} />
         <SpielerKnopf welt={welt} daten={daten} onFehler={melde} />
-        <InternetKnopf welt={welt} />
+        {istBetreiber() && <InternetKnopf welt={welt} />}
         <BibliothekKnopf welt={welt} boegen={daten.dokumente} onAngelegt={() => ladeWelt(welt)} />
-        <AbmeldenKnopf onFehler={melde} />
+        <KontoKnopf onFehler={melde} />
       </header>
 
       {fehler && (

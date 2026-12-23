@@ -3,6 +3,7 @@ import { Suspense, lazy, useEffect, useState } from 'react';
 import type { Spieler, Welt } from '../types';
 import { DOK_ARTEN } from '../types';
 import { api, internetApi } from '../api';
+import { istBetreiber } from '../ich';
 import { einladungsLink, spielHref } from '../spiel';
 import '../styles/spieler.css';
 import { useDialog } from './Dialog';
@@ -56,6 +57,7 @@ export default function SpielerDialog({ welt, daten, onSchliessen, onFehler }: P
       setListe([]);
     });
     api.zugang().then((z) => setSchutz(z.schutz), () => {});
+    if (!istBetreiber()) return; // P23: Den Internet-Assistenten bedienen nur Admins, Links beginnen dann mit der eigenen Adresse
     internetApi.stand().then(
       (s) => {
         setBasis(s.einladungsBasis);
@@ -266,9 +268,11 @@ export default function SpielerDialog({ welt, daten, onSchliessen, onFehler }: P
           <a className="knopf-link" href={spielHref(welt)} target="_blank" rel="noopener" title="So sehen Spieler die Welt">
             🎲 Spieltisch-Vorschau ↗
           </a>
-          <button onClick={() => setAssistent(true)} title="Spieler außerhalb des eigenen Netzes einladen (Cloudflare-Tunnel oder Tailscale)">
-            🌐 Übers Internet …
-          </button>
+          {istBetreiber() && (
+            <button onClick={() => setAssistent(true)} title="Spieler außerhalb des eigenen Netzes einladen (Cloudflare-Tunnel oder Tailscale)">
+              🌐 Übers Internet …
+            </button>
+          )}
           <span style={{ flex: 1 }} />
           <button onClick={onSchliessen}>Schließen</button>
         </div>

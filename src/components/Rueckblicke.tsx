@@ -1,6 +1,7 @@
 // Rückblicke gespielter Sitzungen (P7): als Buch am Spieltisch (Doppelseite, blättern per Klick, Pfeiltasten,
 // Wischen) und als einfache Seitenfolge im Wiki und im statischen Export. Bekommt nur Karten, die schon nach
 // sichtbarkeit.mjs gefiltert sind – also keine GM-Abschnitte und keine geplanten Sitzungen.
+import { weltName } from '../ich';
 import type { ComponentType, MouseEvent as MausEreignis, PointerEvent as ZeigerEreignis } from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Card, Dokument } from '../types';
@@ -241,7 +242,7 @@ export default function Rueckblickbuch({ welt, liste, ...p }: SeitenProps & { we
             <div className="rb-titelblatt">
               <div className="rb-zier">❦</div>
               <h1>Rückblicke</h1>
-              <p>{welt}</p>
+              <p>{weltName(welt)}</p>
               <p className="wk-leise">
                 {liste.length === 1 ? 'Eine Sitzung' : `${liste.length} Sitzungen`}
                 {liste.length ? ` · ${liste[0].datum || ''}${liste.length > 1 && liste.at(-1)!.datum ? ' – ' + liste.at(-1)!.datum : ''}` : ''}

@@ -96,6 +96,10 @@ export interface Spieler {
 }
 
 export interface Welt {
+  /** Angezeigter Name (P23); die Kennung der Welt kann davon abweichen */
+  name?: string;
+  /** Nur Spielleitung: eigenes Recht an der Welt */
+  recht?: 'besitzer' | 'mitleitung' | 'alle';
   ordner: string[];
   cards: Card[];
   dokumente: Dokument[];

@@ -1,5 +1,6 @@
 // Lesemodus für Mitspieler: #/wiki/<Welt>[/<Karten-ID>]. Keine Bearbeitungsknöpfe,
 // keine verborgenen Karten, keine GM-Abschnitte.
+import { weltName } from '../ich';
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '../api';
 import type { Card, Dokument } from '../types';
@@ -54,7 +55,7 @@ export function WikiStart({ welt, cards, href }: { welt: string; cards: Card[]; 
   const unbekannt = cards.filter((c) => !(c.meta.typ in TYPEN));
   return (
     <div className="wk-start">
-      <h1>{welt}</h1>
+      <h1>{weltName(welt)}</h1>
       <p className="wk-leise">{cards.length} Einträge</p>
       <div className="wk-typen">
         {typen.map((t) => (
@@ -108,7 +109,7 @@ export default function Wiki({ welt, id }: { welt: string; id: string }) {
   }, [welt]);
 
   useEffect(() => {
-    document.title = `${welt} – Wiki`;
+    document.title = `${weltName(welt)} – Wiki`;
     window.scrollTo(0, 0);
   }, [welt, id]);
 
@@ -129,7 +130,7 @@ export default function Wiki({ welt, id }: { welt: string; id: string }) {
     <div className="wiki">
       <header className="wiki-kopf">
         <a className="wiki-name" href={`#/wiki/${encodeURIComponent(welt)}`}>
-          📖 {welt}
+          📖 {weltName(welt)}
         </a>
         <span className="wiki-marke">Wiki · Lesemodus</span>
         {rueckblicke.length > 0 && <a href={seiteHref(RUECKBLICKE_ID)}>📖 Rückblicke</a>}

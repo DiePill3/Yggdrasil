@@ -26,3 +26,5 @@
 .anmelden-fehler { margin: 0; color: var(--fehlt); }
 .anmelden button { padding: 7px 10px; }
 .anmelden button:disabled { opacity: 0.6; cursor: default; }
+.anmelden label small { font-weight: 400; }
+.anmelden-hinweis.klein { font-size: var(--schrift-m); }

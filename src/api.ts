@@ -6,11 +6,12 @@ import type { Wurfkarte, ZielKandidat, Modus } from './wurfkarte.mjs';
 import type { Vorlage } from './vorlagen';
 import type { EigenerTyp } from './eigeneTypen';
 import { TAB_ID } from './live';
+import { weltNamenMerken } from './ich';
 import type { VerlaufArt, VersionInfo } from './versionen';
 import type { GruppeAktion, GruppeStand } from './gruppe.mjs';
 import type { NotizEintrag, QuestAenderung } from './quests.mjs';
 
-function call<T>(method: string, url: string, body?: unknown): Promise<T> {
+export function call<T>(method: string, url: string, body?: unknown): Promise<T> {
   return mitAnmeldung<T>(() =>
     fetch(url, {
       method,
@@ -60,6 +61,11 @@ async function mitAnmeldung<T>(senden: () => Promise<Response>): Promise<T> {
 
 export type Zugang = {
   schutz: boolean;
+  /** Server mit Benutzerkonten (P23) */
+  konten?: boolean;
+  registrierung?: 'aus' | 'einladung' | 'offen';
+  /** Nur mit Benutzerkonto angemeldet */
+  konto?: { id: string; name: string; anzeige: string; admin: boolean };
   angemeldet: boolean;
   rolle: 'dm' | 'spieler' | null;
   /** Nur bei Spielern: ihre Welt, ihr Name und ihr Charakter (Karten- oder Dok-ID) */
@@ -70,17 +76,21 @@ export type Zugang = {
   charakter?: string;
 };
 
+/** Eintrag der Weltliste: `id` = Kennung (Ordner, Adresse), `besitzer` = Anzeigename bei geteilten Welten */
+export type WeltInfo = { id: string; name: string; recht: 'besitzer' | 'mitleitung' | 'alle' | 'spieler'; besitzer?: string };
+
 const w = (welt: string) => `/api/welten/${encodeURIComponent(welt)}`;
 
 export const api = {
   zugang: () => call<Zugang>('GET', '/api/zugang'),
-  anmelden: (passwort: string) => call<Zugang>('POST', '/api/zugang', { passwort }),
+  anmelden: (passwort: string, name?: string) => call<Zugang>('POST', '/api/zugang', { passwort, name }),
   abmelden: () => call<Zugang>('DELETE', '/api/zugang'),
   /** Anmeldung über den Einladungslink #/spiel/<Welt>?s=<schluessel> */
   spielerAnmelden: (welt: string, schluessel: string) => call<Zugang>('POST', '/api/zugang', { welt, schluessel }),
-  welten: () => call<string[]>('GET', '/api/welten'),
-  weltAnlegen: (name: string) => call<{ name: string }>('POST', '/api/welten', { name }),
-  welt: (welt: string) => call<Welt>('GET', w(welt)),
+  welten: () => call<WeltInfo[]>('GET', '/api/welten').then((l) => (weltNamenMerken(l), l)),
+  weltAnlegen: (name: string) => call<{ id: string; name: string }>('POST', '/api/welten', { name }),
+  weltUmbenennen: (welt: string, name: string) => call<{ id: string; name: string }>('PATCH', w(welt), { name }),
+  welt: (welt: string) => call<Welt>('GET', w(welt)).then((d) => (d.name && weltNamenMerken([{ id: welt, name: d.name }]), d)),
   ordnerAnlegen: (welt: string, pfad: string) => call<{ pfad: string }>('POST', `${w(welt)}/ordner`, { pfad }),
   speichern: (welt: string, card: Partial<Card>) => call<Card>('PUT', `${w(welt)}/cards`, { card }),
   loeschen: (welt: string, id: string) =>
@@ -110,6 +120,8 @@ export const api = {
   typenSpeichern: (welt: string, typen: EigenerTyp[]) => call<EigenerTyp[]>('PUT', `${w(welt)}/typen`, { typen }),
   wikiExport: (welt: string, dateien: Record<string, string>, bilder: string[]) =>
     call<{ ordner: string }>('POST', `${w(welt)}/export`, { dateien, bilder }),
+  /** Letzter Export als ZIP (mit Benutzerkonten: der Ordner auf dem Server ist nicht erreichbar) */
+  wikiZipUrl: (welt: string) => `${w(welt)}/export`,
   // Versionsverlauf (P11, nur Spielleitung): Liste, Rohtext einer Fassung bzw. der jetzigen Datei, Wiederherstellen
   versionen: (welt: string, art: VerlaufArt, id: string) =>
     call<VersionInfo[]>('GET', `${w(welt)}/versionen?art=${art}&id=${encodeURIComponent(id)}`),
@@ -337,7 +349,7 @@ export interface InternetStand {
   };
   tunnel: { laeuft: boolean; adresse?: string; seit?: number; fehler?: string; ausgabe?: string[] };
   einstellungen: { weg: '' | 'cloudflare' | 'tailscale'; basis: string; ice: RTCIceServer[] };
-  schutz: { passwort: boolean; quelle: string | null; aenderbar: boolean; min: number };
+  schutz: { passwort: boolean; quelle: string | null; aenderbar: boolean; min: number; konten?: boolean };
   port: number;
   host: string;
   /** Server lauscht nur auf diesem Rechner (127.0.0.1) */
