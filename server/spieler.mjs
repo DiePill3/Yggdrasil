@@ -4,14 +4,15 @@ import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { HttpError, worldDir, exists, loadWorld, listTypes, mediumInfo, tischLesen, saveDokument } from './store.mjs';
-import { wuerfeRoute } from './wuerfe.mjs';
+import { wuerfeRoute, wurfEintragen } from './wuerfe.mjs';
 import { zufallRoute } from './zufall.mjs';
 import { wurfkartenRoute } from './wurfkarten.mjs';
 import { spielerFlaeche, spielerKampf, spielerMarken, spielerTuer, spielerZug } from './gefecht.mjs';
 import { spielerBibliothek } from './bibliothek.mjs';
 import { spielerMusik } from './musik.mjs';
-import { namensIndex, sichtbareWelt } from '../src/sichtbarkeit.mjs';
-import { aenderungMelden, beiAenderung, figurMelden, messungMelden } from './ereignisse.mjs';
+import { namensIndex } from '../src/sichtbarkeit.mjs';
+import { gefilterteWelt, weltVeraltet } from './kartensicht.mjs';
+import { aenderungMelden, figurMelden, messungMelden } from './ereignisse.mjs';
 
 const DATEI = '.spieler.json';
 
@@ -119,32 +120,6 @@ export async function spielerZumSchluessel(world, schluessel) {
 export const fingerabdruck = (schluessel) =>
   crypto.createHash('sha256').update('wb-spieler\0' + schluessel).digest('base64url').slice(0, 16);
 
-// ---------- Was Spieler sehen ----------
-
-/** Die Welt, wie Spieler sie sehen dürfen (Regeln: src/sichtbarkeit.mjs, dieselben wie im Wiki). */
-export function weltFuerSpieler(welt) {
-  const { cards: sichtbar, dokumente: doks } = sichtbareWelt(welt);
-  // Nur Ordner, in denen etwas Sichtbares liegt – Ordnernamen können selbst etwas verraten.
-  const ordner = new Set();
-  for (const x of [...sichtbar, ...doks]) {
-    const teile = x.ordner ? x.ordner.split('/') : [];
-    for (let i = 1; i <= teile.length; i++) ordner.add(teile.slice(0, i).join('/'));
-  }
-  return { ordner: [...ordner].sort((a, b) => a.localeCompare(b, 'de')), cards: sichtbar, dokumente: doks };
-}
-
-// Kurzer Zwischenspeicher: eine Seite lädt die Welt und gleich danach mehrere Bilder.
-const zwischen = new Map(); // welt -> { bis, welt, json }
-beiAenderung((world) => zwischen.delete(world)); // Live-Abgleich (P1): nach Änderungen sofort frisch
-async function gefilterteWelt(world) {
-  const z = zwischen.get(world);
-  if (z && z.bis > Date.now()) return z;
-  const welt = weltFuerSpieler(await loadWorld(world));
-  const neu = { bis: Date.now() + 3000, welt, json: JSON.stringify(welt) };
-  zwischen.set(world, neu);
-  return neu;
-}
-
 // ---------- Eigener Charakterbogen (N4) ----------
 
 /**
@@ -177,7 +152,7 @@ async function bogenSpeichern(world, spieler, dokument) {
   if (!daten || typeof daten !== 'object' || Array.isArray(daten)) throw new HttpError(400, 'Ungültige Daten');
   const karte = bogen.daten && typeof bogen.daten === 'object' ? (bogen.daten.karte ?? '') : '';
   const gespeichert = await saveDokument(world, { ...bogen, daten: { ...daten, karte } });
-  zwischen.delete(world);
+  weltVeraltet(world);
   return gespeichert;
 }
 
@@ -189,12 +164,14 @@ export async function spielerAnfrage(req, res, { world, sub, datei }, sitzung, {
   const lesen = req.method === 'GET' || req.method === 'HEAD';
   if (!world && lesen) return send(res, 200, [sitzung.welt]);
   if (world !== sitzung.welt) throw new HttpError(403, 'Diese Welt ist für dich nicht freigegeben');
-  if (lesen && !sub) return send(res, 200, (await gefilterteWelt(world)).welt);
+  // Alles Weitere geht von der für diesen Spieler gefilterten Welt aus (P24, kartensicht.mjs)
+  const ich = sitzung.spieler.id;
+  if (lesen && !sub) return send(res, 200, (await gefilterteWelt(world, ich)).welt);
   if (lesen && sub === 'typen') return send(res, 200, await listTypes(world));
   if (lesen && sub === 'tisch') {
     // Gezeigte Karte nur, wenn Spieler sie auch sonst sehen dürften – gefiltert wie der Rest der Welt
     const t = await tischLesen(world);
-    const dokument = t.gezeigt ? ((await gefilterteWelt(world)).welt.dokumente.find((d) => d.id === t.gezeigt) ?? null) : null;
+    const dokument = t.gezeigt ? ((await gefilterteWelt(world, ich)).welt.dokumente.find((d) => d.id === t.gezeigt) ?? null) : null;
     return send(res, 200, dokument ? { ...t, dokument } : { gezeigt: null, dokument: null });
   }
   if (lesen && sub === 'bogen') {
@@ -203,7 +180,7 @@ export async function spielerAnfrage(req, res, { world, sub, datei }, sitzung, {
   }
   if (sub === 'wuerfe') return wuerfeRoute(req, res, world, sitzung, { send, readBody }); // Wurfprotokoll (N5.d)
   // Zufallstabellen (P10): nur freigegebene Tabellen, Verweise nur auf freigegebene
-  if (sub === 'zufall') return zufallRoute(req, res, world, sitzung, (await gefilterteWelt(world)).welt, { send, readBody });
+  if (sub === 'zufall') return zufallRoute(req, res, world, sitzung, (await gefilterteWelt(world, ich)).welt, { send, readBody });
   if (sub === 'wurfkarten') return wurfkartenRoute(req, res, world, sitzung, { send, readBody }, datei); // Wurfkarten (P6)
   if (req.method === 'PUT' && sub === 'dokumente') {
     const { dokument } = await readBody(req);
@@ -212,27 +189,27 @@ export async function spielerAnfrage(req, res, { world, sub, datei }, sitzung, {
     return send(res, 200, bogen);
   }
   if (req.method === 'PUT' && sub === 'figur') {
-    // Gefechtskarte (N10): eigene Figur ziehen, erkundete Felder melden
+    // Gefechtskarte (N10): eigene Figur ziehen oder über eine Treppe schicken
     const zug = await readBody(req);
     const ergebnis = await spielerZug(world, sitzung.spieler, zug);
-    zwischen.delete(world);
+    weltVeraltet(world);
     figurMelden(req, world, zug.dok);
     return send(res, 200, ergebnis);
   }
   if (req.method === 'PUT' && sub === 'kampf') {
-    // Kampfleiste (P2): Initiative/TP der eigenen Figur; TP gehen auch in deren 5e-Bogen
+    // Kampfleiste (P2): Initiative der eigenen Figur würfeln oder TP setzen; TP gehen auch in deren 5e-Bogen
     const eingabe = await readBody(req);
-    const { bogen } = await spielerKampf(world, sitzung.spieler, eingabe);
-    zwischen.delete(world);
+    const { bogen, wurf } = await spielerKampf(world, sitzung.spieler, eingabe);
+    weltVeraltet(world);
     if (bogen) await aenderungMelden(req, world, { art: 'dokument', alt: bogen.id, neu: bogen.id, verborgen: bogen.verborgen === true, typ: bogen.art });
     figurMelden(req, world, eingabe.dok);
-    return send(res, 200, { ok: true });
+    return send(res, 200, { ok: true, ...(wurf ? { wurf: wurfEintragen(req, world, sitzung, wurf) } : {}) });
   }
   if (req.method === 'PUT' && sub === 'marken') {
     // Figuren-Schnellmenü (P3): Zustände, Höhe, Haltung der eigenen Figur
     const eingabe = await readBody(req);
     const ergebnis = await spielerMarken(world, sitzung.spieler, eingabe);
-    zwischen.delete(world);
+    weltVeraltet(world);
     figurMelden(req, world, eingabe.dok);
     return send(res, 200, ergebnis);
   }
@@ -240,7 +217,7 @@ export async function spielerAnfrage(req, res, { world, sub, datei }, sitzung, {
     // Zauberflächen (P4): eigene Flächen setzen, ändern, entfernen
     const eingabe = await readBody(req);
     const ergebnis = await spielerFlaeche(world, sitzung.spieler, eingabe);
-    zwischen.delete(world);
+    weltVeraltet(world);
     figurMelden(req, world, eingabe.dok);
     return send(res, 200, ergebnis);
   }
@@ -248,7 +225,7 @@ export async function spielerAnfrage(req, res, { world, sub, datei }, sitzung, {
     // Mauern (P22): Tür neben der eigenen Figur öffnen oder schließen
     const eingabe = await readBody(req);
     const ergebnis = await spielerTuer(world, sitzung.spieler, eingabe);
-    zwischen.delete(world);
+    weltVeraltet(world);
     figurMelden(req, world, eingabe.dok);
     return send(res, 200, ergebnis);
   }
@@ -259,14 +236,14 @@ export async function spielerAnfrage(req, res, { world, sub, datei }, sitzung, {
   }
   if (sub === 'bibliothek') {
     // Standard-Gegenstand für die eigene Figur (P13); die neue Karte gleich sichtbar machen
-    zwischen.delete(world);
-    return spielerBibliothek(req, res, world, sitzung.spieler, { send, readBody }).finally(() => zwischen.delete(world));
+    weltVeraltet(world);
+    return spielerBibliothek(req, res, world, sitzung.spieler, { send, readBody }).finally(() => weltVeraltet(world));
   }
   if (sub === 'musik' || sub === 'audio') return spielerMusik(req, res, world, { sub, datei }, { send, sendeMedium }); // Musik (P9): nur hören
   if (lesen && sub === 'bilder' && datei) {
     // Ganzer Dateiname, nicht nur ein Teil davon („karte.png“ steckt auch in „1702-karte.png“)
     const genau = new RegExp(`(^|[^\\w.-])${datei.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^\\w.-])`);
-    if (!genau.test((await gefilterteWelt(world)).json)) throw new HttpError(404, 'Datei nicht gefunden');
+    if (!genau.test((await gefilterteWelt(world, ich)).json())) throw new HttpError(404, 'Datei nicht gefunden');
     return sendeMedium(req, res, await mediumInfo(world, datei));
   }
   throw new HttpError(403, 'Nur die Spielleitung darf das');

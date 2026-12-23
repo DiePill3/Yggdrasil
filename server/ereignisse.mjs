@@ -3,8 +3,11 @@
 // vorhandenen, für Spieler gefilterten APIs (Gegenstück: src/live.ts). Was Spieler nicht sehen dürfen,
 // erreicht sie auch hier nicht: verdeckte Würfe gehen nur an die Spielleitung, Karten und Dokumente nur,
 // wenn sie für Spieler sichtbar sind oder es bis eben waren (Regel `verborgen` aus src/sichtbarkeit.mjs).
+// Wurfkarten und Messungen richten sich zusätzlich danach, was der einzelne Spieler auf der Gefechtskarte sieht (P24).
 import { HttpError, exists, worldDir, loadWorld, tischLesen } from './store.mjs';
 import { fuerSpielerVerborgen } from '../src/sichtbarkeit.mjs';
+import { feldBekannt } from '../src/spielersicht.ts';
+import { gefilterteWelt, weltVeraltet } from './kartensicht.mjs';
 
 const PING_MS = 25000;
 
@@ -47,13 +50,17 @@ function schreiben(k, daten) {
   }
 }
 
-/** Verteilt ein Ereignis: `dm` an die Spielleitung, `spieler` an Spieler (undefined = Spieler erfahren nichts). */
+/**
+ * Verteilt ein Ereignis: `dm` an die Spielleitung, `spieler` an Spieler (undefined = Spieler erfahren nichts);
+ * als Funktion (spielerId) → Daten bekommt jeder Spieler seine eigene Fassung.
+ */
 function senden(world, art, { dm, spieler }, quelle) {
+  weltVeraltet(world);
   for (const fn of beobachter) fn(world);
   const w = welten.get(world);
   if (!w) return;
   for (const k of w.kunden) {
-    const daten = k.rolle === 'dm' ? dm : spieler;
+    const daten = k.rolle === 'dm' ? dm : typeof spieler === 'function' ? spieler(k.spielerId) : spieler;
     if (daten !== undefined) schreiben(k, { art, ...daten, ...(quelle ? { quelle } : {}) });
   }
 }
@@ -72,15 +79,19 @@ async function tischPruefen(world, quelle, dmMelden) {
 
 // ---------- Meldungen aus den Routen ----------
 
-/** Wurf eingetragen (wurf) oder Protokoll geleert (null). Verdeckte Würfe nur an die Spielleitung. */
-export function wurfMelden(req, world, wurf) {
-  const daten = wurf ? { wurf } : { geleert: true };
-  senden(world, 'wurf', { dm: daten, spieler: wurf?.verdeckt ? undefined : daten }, quelleVon(req));
+/**
+ * Wurf eingetragen (wurf) oder Protokoll geleert (null). Verdeckte Würfe nur an die Spielleitung;
+ * `fuerSpieler` (wurf, spielerId) macht daraus die Fassung für einen Spieler.
+ */
+export function wurfMelden(req, world, wurf, fuerSpieler) {
+  if (!wurf) return senden(world, 'wurf', { dm: { geleert: true }, spieler: { geleert: true } }, quelleVon(req));
+  senden(world, 'wurf', { dm: { wurf }, spieler: wurf.verdeckt ? undefined : (id) => ({ wurf: fuerSpieler(wurf, id) }) }, quelleVon(req));
 }
 
-/** Spieler hat auf der gezeigten (also sichtbaren) Gefechtskarte gezogen oder Felder erkundet. */
+/** Etwas auf einer Gefechtskarte hat sich geändert (Zug, Kampf, Tür …). Spieler hören nur von Karten, die sie sehen dürfen. */
 export function figurMelden(req, world, dok) {
-  senden(world, 'figur', { dm: { dok }, spieler: { dok } }, quelleVon(req));
+  const darf = welten.get(world)?.sichtbar?.has('d:' + dok);
+  senden(world, 'figur', { dm: { dok }, spieler: darf ? { dok } : undefined }, quelleVon(req));
 }
 
 /** Musik (P9): Wiedergabe oder Listen geändert – alle holen den Stand neu (Spieler gefiltert über …/musik). */
@@ -91,7 +102,8 @@ export function musikMelden(req, world) {
 /**
  * Lineal (P4): laufende Messung live an alle anderen Tabs – { dok, punkte: [[q, r], …] | null (= beendet), figur? }.
  * Nicht gespeichert und ohne Beobachter (kommt viele Male je Sekunde). Spieler bekommen nur Messungen auf der
- * gezeigten Karte und dürfen nur dort messen; `wer` = Anzeigename aus der Anmeldung.
+ * gezeigten Karte und dürfen nur dort messen; `wer` = Anzeigename aus der Anmeldung. Führt eine Messung über Felder,
+ * die ein Spieler nicht kennt, oder gehört sie zu einer Figur, die er nicht sieht, endet sie für ihn (P24).
  */
 export function messungMelden(req, world, eingabe, { wer, spieler }) {
   const dok = typeof eingabe?.dok === 'string' && eingabe.dok.length <= 300 ? eingabe.dok : '';
@@ -106,7 +118,28 @@ export function messungMelden(req, world, eingabe, { wer, spieler }) {
   const figur = typeof eingabe.figur === 'string' && /^[\w-]{1,40}$/.test(eingabe.figur) ? eingabe.figur : undefined;
   const quelle = quelleVon(req);
   const daten = { art: 'messung', dok, wer, punkte: roh, ...(figur ? { figur } : {}), ...(quelle ? { quelle } : {}) };
-  for (const k of w.kunden) if (k.rolle === 'dm' || dok === w.tisch) schreiben(k, daten);
+  for (const k of w.kunden) {
+    if (k.rolle === 'dm') schreiben(k, daten);
+    else if (dok === w.tisch) void messungAnSpieler(world, k, daten);
+  }
+}
+
+async function messungAnSpieler(world, k, daten) {
+  k.messungen ??= new Set();
+  let zeigen = false;
+  try {
+    const karte = daten.punkte && (await gefilterteWelt(world, k.spielerId)).welt.dokumente.find((d) => d.id === daten.dok)?.daten;
+    zeigen =
+      !!karte?.spielersicht &&
+      (!daten.figur || karte.figuren.some((f) => f.id === daten.figur)) &&
+      daten.punkte.every(([q, r]) => feldBekannt(karte, `${q},${r}`));
+  } catch {
+    /* im Zweifel nichts zeigen */
+  }
+  if (zeigen) k.messungen.add(daten.wer);
+  else if (!k.messungen.delete(daten.wer)) return; // davon weiß dieser Spieler nichts
+  const { figur: _f, ...ohneFigur } = daten;
+  schreiben(k, zeigen ? daten : { ...ohneFigur, punkte: null });
 }
 
 // ---------- Zeigen und Herholen (P5, server/zeigen.mjs) ----------

@@ -102,7 +102,8 @@ export function GefechtsSvgInhalt({
   stufe?: GrafikStufe;
 }) {
   // Stockwerke (P12): eine Ansicht zeigt ihre Ebene, sonst die erste
-  const d = aufStock(ganz);
+  // (für Spieler gefiltert, P24: die erste, auf der eine der Figuren steht)
+  const d = aufStock(ganz, ganz.spielersicht ? Object.keys(ganz.spielersicht.ebenen)[0] : undefined);
   const verdeckt = !!nebel && d.sicht;
   const offen = useMemo(() => new Set(d.daecher.filter((x) => !nebel && dachOffen(x, d.figuren, LAYOUT)).map((x) => x.id)), [d.daecher, d.figuren, nebel]);
   const erkundet = useMemo(() => new Set(d.erkundet), [d.erkundet]);

@@ -35,7 +35,7 @@ import { zugangLaden, zugangRoute, sitzung, anfragePruefen } from './zugang.mjs'
 import { internetRoute, internetEcho, internetEinrichten, devPfadErlaubt } from './internet.mjs';
 import { spielerListe, spielerSpeichern, spielerLoeschen, spielerAnfrage, spielerUmziehen } from './spieler.mjs';
 import { wuerfeRoute } from './wuerfe.mjs';
-import { gefechtVorSpeichern } from './gefecht.mjs';
+import { gefechtVorSpeichern, nacheinander } from './gefecht.mjs';
 import { ereignisseRoute, aenderungMelden, tischMelden, weltMelden, messungMelden } from './ereignisse.mjs';
 import { bibliothekRoute } from './bibliothek.mjs';
 import { musikRoute } from './musik.mjs';
@@ -169,7 +169,7 @@ async function handleApi(req, res, url) {
       const { dokument } = await readBody(req);
       // Gefechtskarte (N10): inzwischen von Spielern gezogene Figuren und erkundete Felder nicht überschreiben
       // Gruppenkasse (P16): Inhalt ändert nur …/gruppe
-      const gespeichert = await saveDokument(world, await gruppeVorSpeichern(world, await gefechtVorSpeichern(world, dokument || {})));
+      const gespeichert = await nacheinander(world, async () => saveDokument(world, await gruppeVorSpeichern(world, await gefechtVorSpeichern(world, dokument || {}))));
       await spielerUmziehen(world, dokument?.id, gespeichert.id);
       await aenderungMelden(req, world, { art: 'dokument', alt: dokument?.id, neu: gespeichert.id, verborgen: gespeichert.verborgen === true, typ: gespeichert.art });
       return send(res, 200, gespeichert);

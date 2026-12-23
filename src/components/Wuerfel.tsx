@@ -4,9 +4,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { api, eigeneWuerfe } from '../api';
 import { useLiveAbfrage } from '../live';
-import type { ProtokollWurf, WurfMeldung } from '../api';
+import type { ProtokollWurf } from '../api';
 import type { Wurfart, WurfAnfrage, TabellenAnfrage } from '../wuerfel';
-import { TABELLE_ANFRAGE, WUERFEL, WURF_ANFRAGE, artAusKlick, wuerfeln, wurfText } from '../wuerfel';
+import { TABELLE_ANFRAGE, WUERFEL, WURF_ANFRAGE, artAusKlick, wurfLesen } from '../wuerfel';
 import type { Wurfkarte } from '../wurfkarte.mjs';
 import type { WurfkartenVorlage } from '../wurfkarten';
 import { WURFKARTE_NEU, WURFKARTE_VORBEREITEN } from '../wurfkarten';
@@ -14,7 +14,6 @@ import { WurfkarteAnzeige, WurfkarteDialog } from './Wurfkarte';
 import '../styles/wuerfel.css';
 
 const ART_NAME: Record<Wurfart, string> = { normal: 'Normal', vorteil: 'Vorteil', nachteil: 'Nachteil' };
-let lokalZaehler = 0;
 
 const uhrzeit = (t: number) => new Date(t).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
 
@@ -73,8 +72,6 @@ export default function Wuerfel({
   const [eingabe, setEingabe] = useState('');
   const [fehler, setFehler] = useState('');
   const [liste, setListe] = useState<ProtokollWurf[]>([]);
-  /** Server nicht erreichbar: Würfe bleiben nur hier */
-  const [lokal, setLokal] = useState(false);
   const [neuId, setNeuId] = useState('');
   /** Neuester Wurf beim letzten Blick ins Protokoll (für die Zahl am 🎲-Knopf) */
   const [gesehenBis, setGesehenBis] = useState<string | null | undefined>(undefined);
@@ -99,45 +96,30 @@ export default function Wuerfel({
       api.wurfkartenEinstellung(welt).then((e) => weltJetzt.current === welt && setSpielerGegner(e.spielerGegner), () => {});
       const server = await api.wuerfe(welt);
       if (weltJetzt.current !== welt) return;
-      setLokal(false);
-      setListe((alt) => {
-        const ids = new Set(server.map((w) => w.id));
-        return [...alt.filter((w) => w.id.startsWith('lokal-') && !ids.has(w.id)), ...server];
-      });
+      setListe(server);
       setGesehenBis((g) => (g === undefined ? (server[0]?.id ?? null) : g));
     },
     (e) => e.art === 'wurf',
   );
 
-  /** Würfelt, zeigt den Wurf sofort und meldet ihn ans Protokoll. false bei ungültigem Ausdruck. */
-  const wuerfle = (ausdruck: string, titel?: string, vorgabe?: Wurfart, anfrage?: Pick<WurfAnfrage, 'verdeckt' | 'fertig'>) => {
-    const e = wuerfeln(ausdruck, vorgabe ?? einst.current.art);
-    if (!e) {
+  /** Lässt den Server würfeln (P24) und zeigt den Wurf, sobald er da ist. false bei ungültigem Ausdruck. */
+  const wuerfle = (ausdruck: string, titel?: string, vorgabe?: Wurfart, anfrage?: Pick<WurfAnfrage, 'verdeckt'>) => {
+    const art = vorgabe ?? einst.current.art;
+    if (!wurfLesen(ausdruck, art)) {
       setFehler(`„${ausdruck}“ verstehe ich nicht – z. B. 1w20+5, 2W6, d8, 4w6-1, 1w20+3 vorteil`);
       setOffen(true);
       return false;
     }
     setFehler('');
-    const meldung: WurfMeldung = {
-      ausdruck: e.ausdruck,
-      ...(titel ? { titel } : {}),
-      einzeln: wurfText(e),
-      art: e.art,
-      summe: e.summe,
-      ...(e.krit ? { krit: e.krit } : {}),
-      ...(dm && (anfrage?.verdeckt ?? einst.current.verdeckt) ? { verdeckt: true } : {}),
-    };
-    anfrage?.fertig?.(e.summe);
-    const id = `lokal-${++lokalZaehler}`;
-    setListe((l) => [{ ...meldung, id, zeit: Date.now(), wer: dm ? 'Spielleitung' : 'Ich', dm }, ...l].slice(0, 100));
-    setNeuId(id);
+    const verdeckt = dm && (anfrage?.verdeckt ?? einst.current.verdeckt);
     setOffen(true, 'meldung');
-    api.wurfMelden(welt, meldung).then(
+    api.wuerfeln(welt, { ausdruck, art, ...(titel ? { titel } : {}), ...(verdeckt ? { verdeckt } : {}) }).then(
       (w) => {
-        setListe((l) => l.filter((x) => x.id !== w.id).map((x) => (x.id === id ? w : x)));
-        setNeuId((n) => (n === id ? w.id : n));
+        if (weltJetzt.current !== welt) return;
+        setListe((l) => [w, ...l.filter((x) => x.id !== w.id)].slice(0, 100));
+        setNeuId(w.id);
       },
-      () => setLokal(true),
+      (err) => setFehler(`Nicht gewürfelt: ${err instanceof Error ? err.message : String(err)}`),
     );
     return true;
   };
@@ -226,7 +208,7 @@ export default function Wuerfel({
 
   const bis = liste.findIndex((w) => w.id === gesehenBis);
   const ungelesen =
-    offen || gesehenBis === undefined ? 0 : (bis < 0 ? liste : liste.slice(0, bis)).filter((w) => !w.id.startsWith('lokal-') && !eigeneWuerfe.has(w.id)).length;
+    offen || gesehenBis === undefined ? 0 : (bis < 0 ? liste : liste.slice(0, bis)).filter((w) => !eigeneWuerfe.has(w.id)).length;
 
   useEffect(() => onUngelesen?.(ungelesen), [ungelesen, onUngelesen]);
   useEffect(() => {
@@ -312,7 +294,6 @@ export default function Wuerfel({
             </button>
           </form>
           {fehler && <p className="wf-fehler">{fehler}</p>}
-          {lokal && <p className="wf-hinweis">Server nicht erreichbar – Würfe sehen gerade nur Sie.</p>}
           <ol className="wf-protokoll">
             {!liste.length && <li className="wf-leer">Noch keine Würfe.</li>}
             {liste.map((w) => (

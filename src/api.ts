@@ -130,12 +130,12 @@ export const api = {
   tischZeigen: (welt: string, gezeigt: string | null) => call<Tisch>('PUT', `${w(welt)}/tisch`, { gezeigt }),
   /** Nur Spieler: der eigene 5e-Charakterbogen (gespeichert wird mit dokumentSpeichern, der Server prüft die Zuordnung) */
   meinBogen: (welt: string) => call<{ bogen: Dokument | null }>('GET', `${w(welt)}/bogen`),
-  /** Nur Spieler (N10): eigene Figur auf der gezeigten Gefechtskarte ziehen und/oder erkundete Felder melden */
-  figurZiehen: (welt: string, zug: { dok: string; figur?: { id: string; x: number; y: number }; erkundet?: string[] }) =>
+  /** Nur Spieler (N10): eigene Figur auf der gezeigten Gefechtskarte ziehen oder über eine Treppe schicken (P12) */
+  figurZiehen: (welt: string, zug: { dok: string; figur: { id: string; x: number; y: number } | { id: string; treppe: string } }) =>
     call<{ ok: true }>('PUT', `${w(welt)}/figur`, zug),
-  /** Nur Spieler (P2): Initiative und/oder TP der eigenen Figur in der Kampfleiste der gezeigten Gefechtskarte */
-  kampfAktion: (welt: string, aktion: { dok: string; id: string; ini?: number; tp?: number }) =>
-    call<{ ok: true }>('PUT', `${w(welt)}/kampf`, aktion),
+  /** Nur Spieler (P2): TP der eigenen Figur setzen oder ihre Initiative würfeln (würfelt der Server, P24) */
+  kampfAktion: (welt: string, aktion: { dok: string; id: string } & ({ tp: number } | { iniWuerfeln: true })) =>
+    call<{ ok: true; wurf?: ProtokollWurf }>('PUT', `${w(welt)}/kampf`, aktion).then((r) => (r.wurf && eigenerWurf(r.wurf), r)),
   // Figuren-Schnellmenü (P3): Spieler ändern Zustände, Erschöpfung, Höhe, Haltung ihrer eigenen Figur (null = entfernen)
   markenAktion: (welt: string, aktion: { dok: string; id: string } & MarkenAenderung) =>
     call<{ ok: true; marke: Marken }>('PUT', `${w(welt)}/marken`, aktion),
@@ -156,7 +156,8 @@ export const api = {
   bibAnlegen: (welt: string, wunsch: BibWunsch) => call<{ card: Card; neu: boolean }>('POST', `${w(welt)}/bibliothek`, wunsch),
   // Wurfprotokoll (N5.d): alle lesen und würfeln, nur die Spielleitung leert es
   wuerfe: (welt: string) => call<ProtokollWurf[]>('GET', `${w(welt)}/wuerfe`),
-  wurfMelden: (welt: string, wurf: WurfMeldung) => call<ProtokollWurf>('POST', `${w(welt)}/wuerfe`, wurf).then(eigenerWurf),
+  // Freie Würfe und Proben (P24): der Browser schickt nur den Ausdruck, gewürfelt wird auf dem Server
+  wuerfeln: (welt: string, wunsch: WurfWunsch) => call<ProtokollWurf>('POST', `${w(welt)}/wuerfe`, wunsch).then(eigenerWurf),
   wuerfeLeeren: (welt: string) => call<{ ok: true }>('DELETE', `${w(welt)}/wuerfe`),
   // Zufallstabellen (P10): der Server würfelt (Spieler nur auf freigegebenen Tabellen) und trägt ins Protokoll ein
   tabelleWuerfeln: (welt: string, wunsch: TabellenWunsch) =>
@@ -210,7 +211,16 @@ export const api = {
     call<{ ok: true }>('DELETE', `${w(welt)}/papierkorb${name ? '?name=' + encodeURIComponent(name) : ''}`),
 };
 
-/** Ein Wurf, wie ihn der Browser an das Protokoll meldet */
+/** Bestellung eines Wurfs, z. B. { ausdruck: '1w20+5', titel: 'Heimlichkeit' } */
+export interface WurfWunsch {
+  ausdruck: string;
+  titel?: string;
+  art?: 'normal' | 'vorteil' | 'nachteil';
+  /** nur Spielleitung: Spieler sehen den Wurf nicht */
+  verdeckt?: boolean;
+}
+
+/** Ein ausgewerteter Wurf */
 export interface WurfMeldung {
   ausdruck: string;
   titel?: string;

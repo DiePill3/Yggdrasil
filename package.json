@@ -31,6 +31,7 @@
     "pruefen:quests": "node scripts/quests-pruefen.mjs",
     "pruefen:zugang": "node scripts/zugang-pruefen.mjs",
     "pruefen:zeigen": "node scripts/zeigen-pruefen.mjs",
+    "pruefen:serverfilter": "node scripts/serverfilter-pruefen.mjs",
     "pruefen:wuerfe": "node scripts/wuerfe-pruefen.mjs",
     "pruefen:links": "node scripts/links-pruefen.mjs"
   },

@@ -139,20 +139,26 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
   useEffect(() => {
     zuletzt.current = { json: '', id: undefined };
   }, [welt]);
+  const tischHolen = async () => {
+    const t = await api.tisch(welt);
+    // In der Vorschau der Spielleitung zählt eine verborgene Karte wie nicht gezeigt (wie beim Server-Filter)
+    const dok = t.dokument && !t.dokument.verborgen ? t.dokument : null; // gefiltert wird unten (tisch)
+    const json = JSON.stringify(dok);
+    if (json !== zuletzt.current.json) {
+      const vorher = zuletzt.current.id;
+      zuletzt.current = { json, id: dok?.id ?? null };
+      setTisch(dok);
+      if (vorher !== undefined && dok && dok.id !== vorher) location.hash = spielHref(welt, TISCH_ID);
+    }
+  };
+  /** Nach eigenen Aktionen auf der Karte (P24): in jedem Fall den Stand des Servers zeigen, auch wenn er gleich blieb */
+  const tischErneuern = () => {
+    zuletzt.current = { ...zuletzt.current, json: '' };
+    void tischHolen().catch(() => {});
+  };
   useLiveAbfrage(
     welt,
-    async () => {
-      const t = await api.tisch(welt);
-      // In der Vorschau der Spielleitung zählt eine verborgene Karte wie nicht gezeigt (wie beim Server-Filter)
-      const dok = t.dokument && !t.dokument.verborgen ? t.dokument : null; // gefiltert wird unten (tisch)
-      const json = JSON.stringify(dok);
-      if (json !== zuletzt.current.json) {
-        const vorher = zuletzt.current.id;
-        zuletzt.current = { json, id: dok?.id ?? null };
-        setTisch(dok);
-        if (vorher !== undefined && dok && dok.id !== vorher) location.hash = spielHref(welt, TISCH_ID);
-      }
-    },
+    tischHolen,
     (e) =>
       e.art === 'tisch' ||
       e.art === 'welt' ||
@@ -171,7 +177,7 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
   const name = useMemo(() => wikiName(alle ?? [], resolve), [alle, resolve]);
   // Spieler bekommen schon gefilterte Daten vom Server; für die Vorschau der Spielleitung filtert dieselbe Regel hier.
   const doks = useMemo(() => wikiDokumente(dokumente, alle ?? []), [dokumente, alle]);
-  const tisch = useMemo(() => (tischRoh ? wikiDokumente([tischRoh], alle ?? [])[0] : tischRoh), [tischRoh, alle]);
+  const tisch = useMemo(() => (tischRoh ? wikiDokumente([tischRoh], alle ?? [], dokumente)[0] : tischRoh), [tischRoh, alle, dokumente]);
   // Verschachtelte Karten (N6.e): Doppelklick auf Pin/Zone führt in freigegebene Ziel-Karten; Brotkrumen zurück
   const [innen, setInnen] = useState<{ id: string; x: number; y: number }[]>([]);
   useEffect(() => setInnen([]), [tisch?.id]);
@@ -352,9 +358,10 @@ export default function Spieltisch({ welt, id, zugang }: { welt: string; id: str
                           spielerId={spieler ? zugang.id : undefined}
                           onZug={
                             spieler && gezeigt!.id === tisch.id
-                              ? (z) => void api.figurZiehen(welt, { dok: tisch.id, ...z }).catch(fehlerMelden('Zug nicht übernommen'))
+                              ? (z) => void api.figurZiehen(welt, { dok: tisch.id, ...z }).catch(fehlerMelden('Zug nicht übernommen')).finally(tischErneuern)
                               : undefined
                           }
+                          onNeuLaden={spieler && gezeigt!.id === tisch.id ? tischErneuern : undefined}
                           welt={welt}
                           dokument={gezeigt!}
                           cards={cards}

@@ -260,24 +260,29 @@ async function serverFaelle() {
 
   fall2('Server: Treppe hoch (Spieler), Ebene und Zeit gesetzt; ohne Treppe 409', async () => {
     const id = await anlegen(turm());
-    await spielerZug('Probe', p1, { dok: id, figur: { id: 'f1', ...mitte(2, 2), stock: 'og' } });
+    await spielerZug('Probe', p1, { dok: id, figur: { id: 'f1', treppe: 't1' } });
     let f = (await lesen(id)).figuren.find((x) => x.id === 'f1');
     assert.equal(f.stock, 'og');
     assert.ok(f.t > 0);
     // zurück ins Erdgeschoss: Grundebene ausdrücklich
-    await spielerZug('Probe', p1, { dok: id, figur: { id: 'f1', ...mitte(2, 2), stock: 'eg' } });
+    await spielerZug('Probe', p1, { dok: id, figur: { id: 'f1', treppe: 't1' } });
     f = (await lesen(id)).figuren.find((x) => x.id === 'f1');
     assert.equal(stockVon(f, stockListe(await lesen(id))), 'eg');
-    await erwarteFehler(() => spielerZug('Probe', p1, { dok: id, figur: { id: 'f1', ...mitte(5, 5), stock: 'og' } }), 409);
-    await erwarteFehler(() => spielerZug('Probe', p1, { dok: id, figur: { id: 'f1', ...mitte(2, 2), stock: 'mond' } }), 400);
-    await erwarteFehler(() => spielerZug('Probe', p1, { dok: id, figur: { id: 'f2', ...mitte(2, 2), stock: 'eg' } }), 403);
+    await erwarteFehler(() => spielerZug('Probe', p1, { dok: id, figur: { id: 'f1', treppe: 'gibtsnicht' } }), 409);
+    // Eine selbst angegebene Ebene zählt nicht (P24), und ohne Figur an der Treppe geht es nicht
+    await spielerZug('Probe', p1, { dok: id, figur: { id: 'f1', ...mitte(3, 5), stock: 'og' } });
+    f = (await lesen(id)).figuren.find((x) => x.id === 'f1');
+    assert.equal(stockVon(f, stockListe(await lesen(id))), 'eg');
+    await erwarteFehler(() => spielerZug('Probe', p1, { dok: id, figur: { id: 'f1', treppe: 't1' } }), 409);
+    // Die fremde Figur steht auf einer anderen Ebene: für diesen Spieler gibt es sie nicht
+    await erwarteFehler(() => spielerZug('Probe', p1, { dok: id, figur: { id: 'f2', ...mitte(2, 2) } }), 404);
   });
 
   fall2('Server: geheime Treppe („nur DM“) nutzen Spieler nicht', async () => {
     const d = turm();
     d.treppen = [{ ...d.treppen[0], nurDm: true }];
     const id = await anlegen(d);
-    await erwarteFehler(() => spielerZug('Probe', p1, { dok: id, figur: { id: 'f1', ...mitte(2, 2), stock: 'og' } }), 409);
+    await erwarteFehler(() => spielerZug('Probe', p1, { dok: id, figur: { id: 'f1', treppe: 't1' } }), 409);
   });
 
   fall2('Server: Mauern gelten auf der Ebene der Figur', async () => {
@@ -300,7 +305,7 @@ async function serverFaelle() {
     const tuer = { id: 'tuer', art: 'tuer', punkte: [{ x: k.x, y: k.y - 15 }, { x: k.x, y: k.y + 15 }], stock: 'og' };
     d.mauern = [tuer];
     const id = await anlegen(d);
-    await erwarteFehler(() => spielerTuer('Probe', p1, { dok: id, id: 'tuer', zustand: 'offen' }), 403);
+    await erwarteFehler(() => spielerTuer('Probe', p1, { dok: id, id: 'tuer', zustand: 'offen' }), 404);
     await spielerTuer('Probe', { id: 'p2' }, { dok: id, id: 'tuer', zustand: 'offen' });
     assert.equal((await lesen(id)).mauern[0].tuer, 'offen');
   });
@@ -312,9 +317,10 @@ async function serverFaelle() {
     assert.equal(m.figuren[0].stock, 'og');
     assert.deepEqual(m.erkundet.sort(), ['0,0', 'og|3,3']);
     const id = await anlegen(turm());
-    await spielerZug('Probe', p1, { dok: id, erkundet: ['og|4,4', '1,1', 'kaputt|'] });
-    assert.ok((await lesen(id)).erkundet.includes('og|4,4'));
-    assert.ok(!(await lesen(id)).erkundet.includes('kaputt|'));
+    // Gemeldete Felder zählen nicht (P24): der Server rechnet selbst
+    await spielerZug('Probe', p1, { dok: id, figur: { id: 'f1', ...mitte(3, 2) }, erkundet: ['og|999,999', 'kaputt|'] });
+    const e = (await lesen(id)).erkundet;
+    assert.ok(e.length > 0 && !e.includes('og|999,999') && !e.includes('kaputt|'));
   });
 
   fall2('Server: Ziele auf einer anderen Ebene fallen weg (keine Sicht durch Decken)', async () => {

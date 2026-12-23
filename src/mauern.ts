@@ -375,6 +375,29 @@ export function erreichbar(start: Hex, idx: WandIndex, l: HexLayout, raster: { b
   return aus;
 }
 
+/** Kürzester Weg in Schritten zu freien Nachbarfeldern (mit Start und Ziel); null, wenn es keinen gibt */
+export function kuerzesterWeg(start: Hex, ziel: Hex, idx: WandIndex, l: HexLayout, raster: { breite: number; hoehe: number }): Hex[] | null {
+  const ende = hexSchluessel(ziel);
+  const vor = new Map<string, Hex | null>([[hexSchluessel(start), null]]);
+  const schlange: Hex[] = [start];
+  for (let k = 0; k < schlange.length; k++) {
+    const h = schlange[k];
+    if (hexSchluessel(h) === ende) {
+      const weg: Hex[] = [];
+      for (let x: Hex | null = h; x; x = vor.get(hexSchluessel(x)) ?? null) weg.unshift(x);
+      return weg;
+    }
+    const m = hexZuPixel(h, l);
+    for (const n of nachbarn(h)) {
+      const s = hexSchluessel(n);
+      if (vor.has(s) || !imRaster(n, raster.breite, raster.hoehe) || !idx.frei(m, hexZuPixel(n, l))) continue;
+      vor.set(s, h);
+      schlange.push(n);
+    }
+  }
+  return null;
+}
+
 /** Weg Feld für Feld (Lineal „Figur entlang ziehen“, P4) bis vor das erste gesperrte Stück kürzen */
 export function wegKuerzen(felder: Hex[], idx: WandIndex, l: HexLayout): Hex[] {
   if (felder.length < 2) return felder;

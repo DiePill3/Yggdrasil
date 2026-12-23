@@ -41,16 +41,33 @@ async function rufe(m, methode, sitzung, body) {
 }
 
 let m = await modul();
+let gewuerfelt = 0;
 
 await fall('Wurf eintragen setzt Name, Zeit und Kennung', async () => {
-  const r = await rufe(m, 'POST', ANNA, { ausdruck: '1W20+3', summe: 17, titel: 'Angriff' });
+  const r = await rufe(m, 'POST', ANNA, { ausdruck: '1W20+3', titel: 'Angriff' });
   assert.equal(r.status, 201);
+  assert.equal(r.daten.ausdruck, '1w20+3');
+  gewuerfelt = r.daten.summe;
+  assert.ok(r.daten.summe >= 4 && r.daten.summe <= 23);
   assert.equal(r.daten.wer, 'Anna');
   assert.ok(r.daten.id && r.daten.zeit);
 });
 
+await fall('mitgeschicktes Ergebnis zählt nicht, der Server würfelt (P24)', async () => {
+  const x = await modul();
+  const wer = { rolle: 'spieler', spieler: { id: 'b2', name: 'Betrug' } };
+  const antwort = [];
+  for (let i = 0; i < 20; i++) antwort.push(await rufe(x, 'POST', wer, { ausdruck: '1w6', summe: 999, einzeln: '[999]', krit: 'erfolg', ergebnis: 'Schatz', karte: { ziele: [] } }));
+  assert.ok(antwort.every((r) => r.daten.summe >= 1 && r.daten.summe <= 6 && r.daten.einzeln === `[${r.daten.summe}]`));
+  assert.ok(antwort.every((r) => !('krit' in r.daten) && !('ergebnis' in r.daten) && !('karte' in r.daten)));
+  assert.ok(new Set(antwort.map((r) => r.daten.summe)).size > 1, 'es wird wirklich gewürfelt');
+  await assert.rejects(() => rufe(x, 'POST', wer, { ausdruck: 'Quatsch', summe: 5 }), /Würfelausdruck/);
+  await rufe(x, 'DELETE', DM);
+  await x.wuerfeSichern();
+});
+
 await fall('verdeckter Wurf der Spielleitung fehlt bei Spielern', async () => {
-  await rufe(m, 'POST', DM, { ausdruck: '1W20', summe: 4, verdeckt: true });
+  await rufe(m, 'POST', DM, { ausdruck: '4', verdeckt: true });
   const dm = await rufe(m, 'GET', DM);
   const sp = await rufe(m, 'GET', ANNA);
   assert.equal(dm.daten.length, 2);
@@ -69,7 +86,7 @@ await fall('nach dem Neustart sind die Würfe noch da', async () => {
   const dm = await rufe(m, 'GET', DM);
   assert.deepEqual(
     dm.daten.map((w) => w.summe),
-    [4, 17],
+    [4, gewuerfelt],
   );
 });
 
@@ -79,7 +96,7 @@ await fall('neuer Wurf nach dem Neustart kommt vor die alten', async () => {
   const dm = await rufe(m, 'GET', DM);
   assert.deepEqual(
     dm.daten.map((w) => w.summe),
-    [9, 4, 17],
+    [9, 4, gewuerfelt],
   );
 });
 

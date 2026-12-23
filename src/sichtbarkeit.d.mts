@@ -27,5 +27,5 @@ export function schwaerzen<T>(wert: T, geheim: (name: string) => boolean): T;
 export type TpStufe = 'unverletzt' | 'angeschlagen' | 'schwer' | 'besiegt';
 export function tpStufe(tp: number | undefined, max: number | undefined): TpStufe | undefined;
 export function kampfFuerSpieler<T>(daten: T): T;
-export function sichtbaresDokument(d: Dokument, geheim: (name: string) => boolean): Dokument;
-export function sichtbareWelt(welt: { cards: Card[]; dokumente: Dokument[] }): { cards: Card[]; dokumente: Dokument[] };
+export function sichtbaresDokument(d: Dokument, geheim: (name: string) => boolean, karte?: (d: Dokument) => unknown): Dokument;
+export function sichtbareWelt(welt: { cards: Card[]; dokumente: Dokument[] }, karte: (d: Dokument) => unknown): { cards: Card[]; dokumente: Dokument[] };

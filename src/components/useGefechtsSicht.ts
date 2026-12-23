@@ -1,60 +1,65 @@
-// Sicht der Spielfiguren (N10) und Dächer (P12) auf der Gefechtskarte – aus Gefechtskarte.tsx gelöst (P20), Verhalten unverändert.
-// Liefert, wer was sieht (Blick, erkundete Felder), welche Dächer offen sind und welche Figuren, Lichter und Stempel
-// gezeichnet werden. Meldet am Spieltisch neu gesehene Felder an den Server (onZug).
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+// Sicht der Spielfiguren (N10) und Dächer (P12) auf der Gefechtskarte – für das Zeichnen.
+// Am Spieltisch, in Wiki und Vorschau sind die Daten schon gefiltert (P24, src/spielersicht.ts): Der Nebel kommt fertig
+// berechnet in `daten.spielersicht` mit, und alles, was in den Daten steht, darf gezeigt werden. Im Editor rechnet
+// „Ansicht wie …“ hier mit denselben Bausteinen.
+import { useCallback, useEffect, useMemo } from 'react';
 import type { Dokument } from '../types';
-import type { Punkt } from '../hex';
 import type { GefechtsDaten, GkStempel } from '../gefechtskarte';
-import { LAYOUT, augeVon, sichtKarte } from '../gefechtskarte';
-import { beleuchtung, erkundetErgaenzen, feldVon, sichtFelder } from '../sicht';
-import { dachGesehen, dachOffen, erkundetSchluessel, verdeckteFelder } from '../stockwerke';
-import type { GkDach } from '../stockwerke';
-import { istGegnerMarker } from './Kampfleiste';
+import { augeVon, sichtKarte } from '../gefechtskarte';
+import { beleuchtung, erkundetErgaenzen, sichtFelder } from '../sicht';
+import type { Helligkeit } from '../sicht';
+import { dachGesehen } from '../stockwerke';
+import { daecherLage, gruppe, imBlick, istGegnerStempel } from '../spielersicht';
 
 export interface SichtEingaben {
   daten: GefechtsDaten;
   setDaten: (x: GefechtsDaten | ((d: GefechtsDaten) => GefechtsDaten)) => void;
   /** Stempel in Zeichenreihenfolge */
   folge: GkStempel[];
-  /** Editor: „Ansicht wie“ ('' = Spielleitung, '*' = alle Figuren, sonst Figur-ID) */
+  /** Editor: „Ansicht wie“ ('' = Spielleitung, '*' = ganze Gruppe, sonst Figur-ID) */
   ansichtWie: string;
   stock: string;
-  ersteStock: string;
   nurLesen?: boolean;
   spielerId?: string;
   dokumente?: Dokument[];
-  onZug?: (z: { erkundet: string[] }) => void;
 }
 
 export function useGefechtsSicht(o: SichtEingaben) {
-  const { daten, setDaten, folge, ansichtWie, stock, ersteStock } = o;
+  const { daten, setDaten, folge, ansichtWie, stock } = o;
   const bogenDaten = useCallback((id: string) => o.dokumente?.find((x) => x.id === id && x.art === 'charakterbogen5e')?.daten, [o.dokumente]);
   const spielerModus = !!o.nurLesen && !!o.spielerId;
-  /** Wessen Sicht gilt: Spieler = eigene Figuren (ohne eigene: alle), Vorschau = alle, Editor = „Ansicht wie“ */
+  const editor = !o.nurLesen;
+
+  // ---------- Spieltisch und Vorschau: fertige Sicht aus den Daten ----------
+  const fertig = daten.spielersicht?.ebenen[stock];
+  const fertigerBlick = useMemo(() => {
+    if (!o.nurLesen || !daten.sicht) return null;
+    const m = new Map<string, Helligkeit>();
+    for (const k of fertig?.daemmrig ?? []) m.set(k, 1);
+    for (const k of fertig?.hell ?? []) m.set(k, 2);
+    return m;
+  }, [o.nurLesen, daten.sicht, fertig]);
+
+  // ---------- Editor ----------
+  /** Wessen Sicht „Ansicht wie“ zeigt; null = alles (Spielleitung) */
   const blickIds = useMemo(() => {
-    if (!daten.sicht) return null;
-    if (o.nurLesen) {
-      const eigene = o.spielerId ? daten.figuren.filter((f) => f.spieler === o.spielerId) : [];
-      return (eigene.length ? eigene : daten.figuren).map((f) => f.id);
-    }
-    if (!ansichtWie) return null;
-    return ansichtWie === '*' ? daten.figuren.map((f) => f.id) : daten.figuren.some((f) => f.id === ansichtWie) ? [ansichtWie] : null;
-  }, [daten.sicht, daten.figuren, o.nurLesen, o.spielerId, ansichtWie]);
+    if (!editor || !daten.sicht || !ansichtWie) return null;
+    return ansichtWie === '*' ? gruppe(daten.figuren).map((f) => f.id) : daten.figuren.some((f) => f.id === ansichtWie) ? [ansichtWie] : null;
+  }, [editor, daten.sicht, daten.figuren, ansichtWie]);
   const sichtEingabe = useMemo(
-    () => (daten.sicht ? sichtKarte(daten, bogenDaten) : null),
+    () => (editor && daten.sicht ? sichtKarte(daten, bogenDaten) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [daten.sicht, daten.stempel, daten.mauern, daten.lichter, daten.figuren, daten.grundlicht, daten.breite, daten.hoehe, bogenDaten],
+    [editor, daten.sicht, daten.stempel, daten.mauern, daten.lichter, daten.figuren, daten.grundlicht, daten.breite, daten.hoehe, bogenDaten],
   );
   const licht = useMemo(() => (sichtEingabe ? beleuchtung(sichtEingabe) : null), [sichtEingabe]);
-  const blick = useMemo(() => {
+  const editorBlick = useMemo(() => {
     if (!sichtEingabe || !licht || !blickIds) return null;
-    const augen = daten.figuren.filter((f) => blickIds.includes(f.id)).map((f) => augeVon(f, bogenDaten));
-    return sichtFelder(sichtEingabe, augen, licht);
+    return sichtFelder(sichtEingabe, daten.figuren.filter((f) => blickIds.includes(f.id)).map((f) => augeVon(f, bogenDaten)), licht);
   }, [sichtEingabe, licht, blickIds, daten.figuren, bogenDaten]);
-  // Editor: was alle Figuren sehen, gilt als erkundet (ohne Rückgängig-Schritt, wird mitgespeichert)
+  // Was die Figuren der Spieler sehen, gilt als erkundet (ohne Rückgängig-Schritt, wird mitgespeichert); der Server ergänzt es ebenso
   const partyBlick = useMemo(
-    () => (!o.nurLesen && sichtEingabe && licht && daten.figuren.length ? sichtFelder(sichtEingabe, daten.figuren.map((f) => augeVon(f, bogenDaten)), licht) : null),
-    [o.nurLesen, sichtEingabe, licht, daten.figuren, bogenDaten],
+    () => (sichtEingabe && licht && daten.figuren.length ? sichtFelder(sichtEingabe, gruppe(daten.figuren).map((f) => augeVon(f, bogenDaten)), licht) : null),
+    [sichtEingabe, licht, daten.figuren, bogenDaten],
   );
   useEffect(() => {
     if (!partyBlick) return;
@@ -62,63 +67,26 @@ export function useGefechtsSicht(o: SichtEingaben) {
       const neu = erkundetErgaenzen(d.erkundet, partyBlick.keys());
       return neu ? { ...d, erkundet: neu } : d;
     });
-  }, [partyBlick]);
-  // Spieltisch: neu Gesehenes an den Server melden (kurz gesammelt)
-  const gemeldet = useRef({ stand: -1, felder: new Set<string>() });
-  useEffect(() => {
-    if (!spielerModus || !blick || !o.onZug) return;
-    if (gemeldet.current.stand !== daten.erkundetStand) gemeldet.current = { stand: daten.erkundetStand, felder: new Set() };
-    const bekannt = new Set(daten.erkundet);
-    const neu = [...blick.keys()].filter((s) => !bekannt.has(s) && !gemeldet.current.felder.has(s));
-    if (!neu.length) return;
-    const uhr = setTimeout(() => {
-      neu.forEach((s) => gemeldet.current.felder.add(s));
-      // Stockwerke (P12): Felder anderer Ebenen als „<stock>|q,r“
-      o.onZug?.({ erkundet: neu.map((k) => erkundetSchluessel(stock, ersteStock, k)) });
-    }, 400);
-    return () => clearTimeout(uhr);
-  }, [spielerModus, blick, daten.erkundet, daten.erkundetStand, stock]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [partyBlick]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // ---------- Gemeinsam ----------
+  const blick = editor ? editorBlick : fertigerBlick;
   const erkundet = useMemo(() => (blick ? new Set([...daten.erkundet, ...blick.keys()]) : null), [blick, daten.erkundet]);
-  const siehtFeld = (pt: Punkt) => !blick || blick.has(feldVon(pt, LAYOUT));
-  // ---------- Dächer (P12) ----------
-  // Spielleitung (ohne „Ansicht wie“): halbtransparent. Sonst deckend, bis eine eigene (bzw. betrachtete) Figur darunter steht;
-  // was unter einem geschlossenen Dach liegt (fremde Figuren, Gegner, Lichter), bleibt verborgen.
-  const dachDm = !o.nurLesen && !blickIds;
-  const dachAugen = o.nurLesen
-    ? o.spielerId
-      ? daten.figuren.filter((f) => f.spieler === o.spielerId)
-      : daten.figuren
-    : blickIds
-      ? daten.figuren.filter((f) => blickIds.includes(f.id))
-      : daten.figuren;
-  const offeneDaecher = new Set(daten.daecher.filter((d) => dachOffen(d, dachAugen, LAYOUT)).map((d) => d.id));
-  const unterDach = dachDm ? null : verdeckteFelder(daten.daecher, (d: GkDach) => offeneDaecher.has(d.id));
-  const frei = (pt: Punkt) => !unterDach?.size || !unterDach.has(feldVon(pt, LAYOUT));
-  /** Geschlossene Dächer, die man von außen sieht, liegen über dem Nebel (die Hauswände sperren sonst den Blick aufs Dach) */
-  const dachUeberNebel = !dachDm && erkundet ? daten.daecher.filter((d) => !offeneDaecher.has(d.id) && dachGesehen(d, erkundet)) : [];
-  const sichtbareFiguren = daten.figuren.filter(
-    (f) => (!!o.spielerId && f.spieler === o.spielerId) || blickIds?.includes(f.id) || ((!blick || siehtFeld(f)) && frei(f)),
+  // Dächer (P12): Spielleitung halbtransparent; sonst deckend, bis eine eigene (bzw. betrachtete) Figur darunter steht
+  const dachDm = editor && !blickIds;
+  const dach = useMemo(
+    () => (editor ? daecherLage(daten.daecher, blickIds ? daten.figuren.filter((f) => blickIds.includes(f.id)) : daten.figuren) : null),
+    [editor, daten.daecher, daten.figuren, blickIds],
   );
-  const sichtbareLichter = daten.lichter.filter((l) => (o.nurLesen ? l.an : true) && siehtFeld(l) && frei(l));
-  const sichtbareStempel = folge.filter((s) => !istGegnerMarker(s.art) || ((!blick || siehtFeld(s)) && frei(s)));
+  const offeneDaecher = useMemo(() => dach?.offen ?? new Set(fertig?.daecherOffen ?? []), [dach, fertig]);
+  /** Geschlossene Dächer, die man von außen sieht, liegen über dem Nebel (die Hauswände sperren sonst den Blick aufs Dach) */
+  const dachUeberNebel = !dachDm && erkundet ? daten.daecher.filter((d) => !offeneDaecher.has(d.id) && (!editor || dachGesehen(d, erkundet))) : [];
+  // Im Editor filtert „Ansicht wie“; gefilterte Daten enthalten nur Sichtbares
+  const unterDach = dachDm ? null : (dach?.unterDach ?? null);
+  const sichtbar = (p: { x: number; y: number }) => !editor || imBlick(p, blick, unterDach);
+  const sichtbareFiguren = daten.figuren.filter((f) => blickIds?.includes(f.id) || sichtbar(f));
+  const sichtbareLichter = daten.lichter.filter(sichtbar);
+  const sichtbareStempel = folge.filter((s) => !istGegnerStempel(s.art) || sichtbar(s));
 
-
-  return {
-    bogenDaten,
-    spielerModus,
-    blickIds,
-    sichtEingabe,
-    licht,
-    blick,
-    erkundet,
-    siehtFeld,
-    dachDm,
-    offeneDaecher,
-    unterDach,
-    frei,
-    dachUeberNebel,
-    sichtbareFiguren,
-    sichtbareLichter,
-    sichtbareStempel,
-  };
+  return { bogenDaten, spielerModus, blick, erkundet, dachDm, offeneDaecher, dachUeberNebel, sichtbareFiguren, sichtbareLichter, sichtbareStempel };
 }

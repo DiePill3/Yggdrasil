@@ -195,19 +195,21 @@ export function kampfFuerSpieler(daten) {
 }
 
 /**
- * Ein Werkzeug-Dokument, wie Mitspieler es sehen: ohne „nur DM“, Namen verborgener Karten geschwärzt,
- * bei Gefechtskarten die Kampfleiste gefiltert. Ob das Dokument selbst verborgen ist (`verborgen`), prüft der Aufrufer.
+ * Ein Werkzeug-Dokument, wie Mitspieler es sehen: ohne „nur DM“, Namen verborgener Karten geschwärzt.
+ * Gefechtskarten filtert `karte(d)` nach Nebel, Dächern und Ebenen (P24, src/spielersicht.ts); ohne `karte` nur
+ * die Kampfleiste und „nur DM“. Ob das Dokument selbst verborgen ist (`verborgen`), prüft der Aufrufer.
  */
-export const sichtbaresDokument = (d, geheim) => ({
+export const sichtbaresDokument = (d, geheim, karte) => ({
   ...d,
-  daten: schwaerzen(ohneNurDm(d.art === 'gefechtskarte' ? kampfFuerSpieler(d.daten) : d.daten), geheim),
+  daten: schwaerzen(d.art !== 'gefechtskarte' ? ohneNurDm(d.daten) : karte ? karte(d) : ohneNurDm(kampfFuerSpieler(d.daten)), geheim),
 });
 
-/** Die Welt, wie Mitspieler sie sehen: sichtbare Karten und nicht verborgene Dokumente. */
-export function sichtbareWelt({ cards, dokumente }) {
+/** Die Welt, wie Mitspieler sie sehen: sichtbare Karten und nicht verborgene Dokumente. `karte` filtert Gefechtskarten (Pflicht). */
+export function sichtbareWelt({ cards, dokumente }, karte) {
+  if (typeof karte !== 'function') throw new TypeError('sichtbareWelt braucht den Filter für Gefechtskarten');
   const geheim = geheimPruefer(cards);
   return {
     cards: sichtbareKarten(cards),
-    dokumente: dokumente.filter((d) => d.verborgen !== true).map((d) => sichtbaresDokument(d, geheim)),
+    dokumente: dokumente.filter((d) => d.verborgen !== true).map((d) => sichtbaresDokument(d, geheim, karte)),
   };
 }

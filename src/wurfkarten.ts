@@ -37,9 +37,12 @@ export function wurfkarteVorbereiten(v: WurfkartenVorlage): boolean {
  */
 export async function wurfkarteMitZielen(welt: string, wunsch: WurfkartenWunsch): Promise<ProtokollWurf> {
   const wurf = await api.wurfkarte(welt, wunsch);
-  window.dispatchEvent(new CustomEvent(WURFKARTE_NEU, { detail: wurf }));
+  wurfZeigen(wurf);
   return wurf;
 }
+
+/** Eigenen, vom Server gewürfelten Wurf sofort in der Würfelleiste zeigen (falls eine da ist) */
+export const wurfZeigen = (wurf: ProtokollWurf) => void window.dispatchEvent(new CustomEvent(WURFKARTE_NEU, { detail: wurf }));
 
 // ---------- Markierte Figuren auf der Gefechtskarte (Spielleitung) ----------
 
