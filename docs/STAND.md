@@ -64,6 +64,7 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | Automatische Sicherung: täglich, zweites Ziel, Prüfung, Warnung, Wiederherstellen je Welt, Ernstfall per Befehl | P26 | ✅ (Netzlaufwerk und Docker noch ungeprüft) |
 | Grenzen je Konto, Anfragebremse, Admin-Seite mit Protokoll, Welt einzeln löschen und zurückholen | P27 | ✅ |
 | Impressum, Datenschutz, Nutzungsregeln, Zustimmung, Inhalte melden, Welt sperren, Löschliste | P29 | ✅ (Rechtstexte liefert der Betreiber) |
+| Sicherheitsprüfung: Content-Security-Policy, Grenzen für Anfragen und Rechenzeit, sicheres HTML | P28 | ✅ (Bericht `SICHERHEIT.md`; Docker und NAS nicht am Gerät geprüft) |
 
 ## 2. Aufbau
 
@@ -85,6 +86,7 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | `components/{WeltSpeicher,VerwaltungTeile}.tsx` | Verbrauchsbalken, Dateien aufräumen, Welt löschen · Grenzen, Datenträger und Protokoll der Verwaltung (P27) |
 | `server/{rechtliches,meldungen,merkliste,datenliste,ablage}.mjs`, `src/rechtliches.mjs` | Rechtstexte mit Fassungen · Meldungen · Löschliste und Sperren · Liste der gespeicherten Daten · gemeinsame JSON-Ablage · Gliederung, Platzhalter, Fristen für Browser und Server (P29) |
 | `src/recht.ts`, `components/{RechtSeite,RechtLinks,RechtVerwaltung,Melden,ZustimmenLeiste,WeltGesperrt}.tsx`, `styles/recht.css` | Oberfläche dazu (P29) |
+| `server/{rumpf,kopfzeilen}.mjs`, `src/sicheresHtml.ts` | Anfragen mit Grenzen lesen · Kopfzeilen und Content-Security-Policy · einziger Weg von Text zu HTML (P28) |
 | `server/store.mjs` | Dateispeicher: Welten, Karten (`normalizeMeta` stellt alte Karten um), Dokumente, Medien, Vorlagen, Typen, Export |
 | `server/arbeitsflaeche.mjs` | Papierkorb (verschieben, auflisten, wiederherstellen, endgültig löschen), Ordner umbenennen/löschen |
 | `server/zugang.mjs` | Passwort, Anmelde-Cookie (dauerhafter Schlüssel), Bremse/Sperre gegen Raten, Host-/Origin-Prüfung (`anfragePruefen`), `sitzung(req)`; als Skript: `npm run passwort` |
@@ -407,6 +409,7 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 - **P26 · Automatische Sicherung:** jede Nacht (Uhrzeit wählbar, verpasste Termine werden nachgeholt) alle Welten samt Medien, Konten und Zugang in bis zu zwei Ziele; Unverändertes belegt nur einmal Platz; Aufbewahrung 7 Tage, 4 Wochen, 6 Monate; jeder Stand wird mit Prüfsummen nachgelesen; Warnknopf bei Fehlschlag, alter Sicherung oder wenig Platz. Zurückholen je Welt als Kopie oder als Ersatz, der ganze Ordner mit `npm run sicherung -- alles`. Prüffälle: `npm run pruefen:sicherung`.
 - **P27 · Grenzen und Verwaltung:** Grenzen je Konto mit Verbrauchsbalken unter 👤; ⚙️ der Welt → „Speicher“ zeigt, was wie viel belegt, und räumt unbenutzte Bilder, Papierkorb und frühere Fassungen auf; „Welt löschen“ mit Download, eingetipptem Namen und 30 Tagen zum Zurückholen. Verwaltung mit den Bereichen Konten (Suche, Verbrauch, letzte Anmeldung, Grenzen, Sperren), Einladungen, Grenzen (Standard, Reserve des Datenträgers), Welten, Sicherung, Protokoll. Dazu Anfragebremse, Grenze für Live-Verbindungen und ein Schutz gegen das Aussperren. Prüffälle: `npm run pruefen:grenzen`.
 - **P29 · Rechtliches und Melden:** Admins füllen Impressum, Datenschutz und Nutzungsregeln in der Verwaltung aus (Gliederung mit Fragen, Vorschau, Fassung, sachliche Liste der gespeicherten Daten); bis dahin bleibt die Registrierung zu. Zustimmung mit Fassung und Zeitpunkt, bei neuer Fassung eine Leiste außerhalb des Spieltischs. „Inhalt melden“ für alle, auch Besucher, mit Eingangsnummer und freiwilligem Kontakt. Bereich „Meldungen“ mit Status, Entscheidung, Notiz und protokollierter Einsicht. Welt sperren mit Begründung, Stellungnahme und Download; Konto sperren wahlweise mit Welten. Beim Löschen steht, wie lange Daten in Sicherungen bleiben; eine Löschliste verhindert, dass Gelöschtes zurückkehrt.
+- **P28 · Sicherheitsprüfung:** alle Rollen und Routen, Sperren, gespeicherter Schadcode, Kopfzeilen, Überlast; Funde behoben, Rest und Checkliste in `SICHERHEIT.md`, Prüffälle `npm run pruefen:sicherheit`.
 
 ## 8. Bekannte Einschränkungen
 

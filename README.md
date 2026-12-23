@@ -49,7 +49,7 @@ Für eine kleine Runde kann Yggdrasil auf einem eigenen Server oder NAS laufen. 
 
 **Mit Docker** (NAS von Synology, QNAP oder jeder Server, amd64 und arm64): `.env.beispiel` nach `.env` kopieren, ausfüllen,
 `docker compose up -d --build`. Reverse-Proxy, fester Cloudflare-Tunnel, Ordnerrechte und Updates: [docs/NAS.md](docs/NAS.md).
-**Fremde erst einladen, wenn P27–P29 in [docs/AUFGABEN.md](docs/AUFGABEN.md) fertig sind.** Ohne Docker:
+**Vor dem Einladen von Fremden** die Checkliste in [docs/SICHERHEIT.md](docs/SICHERHEIT.md) abarbeiten. Ohne Docker:
 
 1. **Passwort setzen.** Entweder einmalig als scrypt-Hash in `<Datenordner>/.zugang.json` speichern:
 

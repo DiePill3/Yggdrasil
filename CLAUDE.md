@@ -21,6 +21,7 @@ Lokales Worldbuilding-Werkzeug mit offenem Quellcode (Vorbild: vvd.world), Lizen
 - `server/verbrauch.mjs`, `server/bremse.mjs`, `server/vorgaenge.mjs` – Grenzen je Konto, Anfragebremse, Verwaltungsprotokoll (P27). In Welten nur über `schreibeDatei`/`stromSpeichern` schreiben, sonst zählt es nicht; teure Routen bekommen in `ROUTEN` eine Bremse. Prüffälle `npm run pruefen:grenzen`.
 - `server/sicherung*.mjs`, `server/schreibsperre.mjs` – automatische Sicherung (P26); nimmt alles im Datenordner außer `AUSNAHMEN` in `sicherungslauf.mjs`. Prüffälle `npm run pruefen:sicherung`.
 - `server/{rechtliches,meldungen,merkliste,datenliste}.mjs`, `src/rechtliches.mjs` (+ `.d.mts`), `src/recht.ts` – Impressum, Datenschutz, Regeln, Melden, Sperren, Löschliste (P29). Neu gespeicherte Daten, Cookies oder `localStorage` in `datenliste.mjs` eintragen; gesperrte Welten antworten 423, Ausnahmen nur mit `TROTZ_SPERRE` in `ROUTEN`. Prüffälle `npm run pruefen:rechtliches`.
+- `server/{rumpf,kopfzeilen}.mjs`, `src/sicheresHtml.ts` – Anfragen lesen, Kopfzeilen/Content-Security-Policy, Text zu HTML (P28); nur diese Wege nutzen, Welten mit `weltDa` prüfen. Bericht `docs/SICHERHEIT.md`, Prüffälle `npm run pruefen:sicherheit`.
 - `src/types.ts` – Kartentypen (`TYPEN`), Eigenschaften, `Dokument`/`DOK_ARTEN`.
 - `src/App.tsx` – Zustand, Ansichten (`leer|card|bearbeiten|dok`), Adresse `#/<Welt>/<id>` bzw. `#/<Welt>/~/<dok-id>`.
 - `src/components/` – CardView, CardEditor, Sidebar, Dialoge, Beziehungsbaum (+ BaumEinrichten).

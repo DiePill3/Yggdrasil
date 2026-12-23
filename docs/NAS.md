@@ -1,8 +1,14 @@
 # Yggdrasil auf dem NAS betreiben
 
-> **Noch keine Fremden einladen.** Benutzerkonten (P23), der Filter auf dem Server (P24) , Grenzen je Konto (P27)
-> sowie rechtliche Seiten und Melden (P29) sind fertig. Es fehlt noch die Sicherheitsprüfung: die Aufgabe **P28** in [AUFGABEN.md](AUFGABEN.md).
-> Bis dahin nur Leute einladen, die du kennst. Ohne Benutzerkonten sieht und ändert jeder mit dem Passwort **alle** Welten.
+> **Bevor du Fremde einlädst**, muss jeder Punkt erledigt sein. Die Software ist geprüft ([SICHERHEIT.md](SICHERHEIT.md)), dein Betrieb noch nicht:
+>
+> - [ ] Benutzerkonten sind eingeschaltet. Ohne sie sieht und ändert jeder mit dem Passwort **alle** Welten.
+> - [ ] Impressum, Datenschutz und Nutzungsregeln sind ausgefüllt und von einer fachkundigen Person geprüft.
+> - [ ] Der Betrieb am eigenen NAS ist mit einer Testwelt ausprobiert.
+> - [ ] Die Sicherung läuft auf ein zweites Ziel, und das Zurückholen ist einmal geübt.
+> - [ ] Die eigene Runde hat einen Probelauf gemacht.
+>
+> Die ausführliche Checkliste steht in [SICHERHEIT.md](SICHERHEIT.md#checkliste-vor-dem-öffnen).
 
 Stand der Prüfung: Server, Proxy-Auswertung und Inhalt des Images sind ohne Docker getestet. Auf dem Entwicklungsrechner gab es
 kein Docker – **der Bau des Images, `compose.yaml` und die Klickwege der NAS-Oberflächen sind nicht am echten Gerät geprüft.**
