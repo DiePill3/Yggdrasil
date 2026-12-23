@@ -5,6 +5,9 @@
   "license": "SEE LICENSE IN LICENSE",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
     "dev": "node server/index.mjs --dev",
     "build": "tsc --noEmit && vite build",
@@ -30,6 +33,7 @@
     "pruefen:gruppe": "node scripts/gruppe-pruefen.mjs",
     "pruefen:quests": "node scripts/quests-pruefen.mjs",
     "pruefen:zugang": "node scripts/zugang-pruefen.mjs",
+    "pruefen:docker": "node scripts/docker-pruefen.mjs",
     "pruefen:zeigen": "node scripts/zeigen-pruefen.mjs",
     "pruefen:wuerfe": "node scripts/wuerfe-pruefen.mjs",
     "pruefen:links": "node scripts/links-pruefen.mjs"

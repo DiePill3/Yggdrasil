@@ -31,12 +31,16 @@ import {
   tischSchreiben,
 } from './store.mjs';
 import { listePapierkorb, wiederherstellen, endgueltigLoeschen, ordnerUmbenennen, ordnerLoeschen } from './arbeitsflaeche.mjs';
+import { alleGeschrieben, datenordnerPruefen, resteAufraeumen, schreibFehler } from './dateien.mjs';
+import { proxyEinrichten } from './proxy.mjs';
+import { protokoll, protokollFehler } from './protokoll.mjs';
+import { beendenEinrichten, beimBeenden } from './beenden.mjs';
 import { zugangLaden, zugangRoute, sitzung, anfragePruefen } from './zugang.mjs';
 import { internetRoute, internetEcho, internetEinrichten, devPfadErlaubt } from './internet.mjs';
 import { spielerListe, spielerSpeichern, spielerLoeschen, spielerAnfrage, spielerUmziehen } from './spieler.mjs';
-import { wuerfeRoute } from './wuerfe.mjs';
+import { wuerfeRoute, wuerfeSichern } from './wuerfe.mjs';
 import { gefechtVorSpeichern } from './gefecht.mjs';
-import { ereignisseRoute, aenderungMelden, tischMelden, weltMelden, messungMelden } from './ereignisse.mjs';
+import { alleTrennen, ereignisseRoute, aenderungMelden, tischMelden, weltMelden, messungMelden } from './ereignisse.mjs';
 import { bibliothekRoute } from './bibliothek.mjs';
 import { musikRoute } from './musik.mjs';
 import { tonRoute } from './ton.mjs';
@@ -117,9 +121,17 @@ function sendeMedium(req, res, { pfad, mime, groesse }) {
   strom.pipe(res);
 }
 
+/** GET /api/gesund: 200, solange der Server läuft und den Datenordner beschreiben darf; sagt sonst nichts über sich */
+async function gesundheit(res) {
+  const ok = await fs.access(DATA_DIR, fs.constants.R_OK | fs.constants.W_OK).then(() => true, () => false);
+  res.setHeader('Cache-Control', 'no-store');
+  return send(res, ok ? 200 : 503, { ok });
+}
+
 async function handleApi(req, res, url) {
   const parts = url.pathname.split('/').filter(Boolean).map(decodeURIComponent); // ['api','welten',...]
   const [, resource, world, sub, datei] = parts;
+  if (resource === 'gesund' && parts.length === 2) return gesundheit(res); // Healthcheck (P25), ohne Anmeldung
   if (resource === 'zugang' && parts.length === 2) return zugangRoute(req, res, send, readBody);
   if (resource === 'internet' && world === 'echo' && sub && req.method === 'GET') return internetEcho(req, res, sub, send); // Verbindungstest (P18)
   const wer = await sitzung(req);
@@ -314,7 +326,11 @@ async function serveStatic(req, res, url) {
 
 let zugang;
 try {
-  zugang = await zugangLaden(HOST);
+  // Im Container und hinter einem fremden Proxy ist ein Passwort immer Pflicht, auch bei lokalem Host (P25)
+  const { anzahl } = proxyEinrichten();
+  const pflicht = process.env.YGGDRASIL_CONTAINER === '1' ? 'Yggdrasil läuft im Container' : anzahl ? 'YGGDRASIL_PROXY ist gesetzt' : '';
+  await datenordnerPruefen(DATA_DIR);
+  zugang = await zugangLaden(HOST, pflicht);
 } catch (err) {
   console.error(err.message);
   process.exit(1);
@@ -324,13 +340,14 @@ internetEinrichten({ port: PORT, host: HOST, dev: DEV });
 
 let vite = null;
 
-const server = http.createServer(async (req, res) => {
-  const url = new URL(req.url, 'http://localhost');
+async function anfrage(req, res) {
   // Grundschutz für den Betrieb im Netz/Internet (P18): kein Einbetten in fremde Seiten, kein MIME-Raten
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'SAMEORIGIN');
   res.setHeader('Referrer-Policy', 'same-origin');
   try {
+    const url = URL.parse(req.url, 'http://localhost');
+    if (!url) throw new HttpError(400, 'Ungültige Adresse'); // z. B. „//“
     anfragePruefen(req); // ohne Passwort nur lokal; ändernde Anfragen nur von der eigenen Seite
     if (url.pathname.startsWith('/api/')) return await handleApi(req, res, url);
     if (vite) {
@@ -340,11 +357,26 @@ const server = http.createServer(async (req, res) => {
     }
     return await serveStatic(req, res, url);
   } catch (err) {
+    if (err instanceof URIError) err = new HttpError(400, 'Ungültige Adresse'); // kaputte %-Kodierung
     const status = err instanceof HttpError ? err.status : 500;
-    if (status === 500) console.error(err);
-    send(res, status, { fehler: err.message || 'Unbekannter Fehler' });
+    const abgebrochen = req.destroyed && !req.complete; // Besucher hat mitten im Senden aufgelegt
+    if (status === 500 && !abgebrochen) protokollFehler(`Fehler bei ${req.method} ${String(req.url).split('?')[0].slice(0, 300)}`, err);
+    if (res.headersSent) return void res.destroy();
+    // Fehler des Dateisystems enthalten Pfade des Servers: Einzelheiten nur ins Protokoll
+    const text = err.syscall ? schreibFehler(err) || 'Interner Fehler – Einzelheiten stehen im Protokoll des Servers.' : err.message;
+    send(res, status, { fehler: text || 'Unbekannter Fehler' });
   }
-});
+}
+
+const server = http.createServer();
+beendenEinrichten(server, anfrage);
+// Große Uploads über langsame Leitungen (Node bricht sonst nach 5 Minuten ab); Leerlauf länger als bei Proxys üblich,
+// sonst schließt der Server eine Verbindung, die der Proxy gerade wiederverwenden will (gelegentliche 502)
+server.requestTimeout = 60 * 60_000;
+server.keepAliveTimeout = 95_000;
+beimBeenden(alleTrennen, 'anfang');
+beimBeenden(wuerfeSichern);
+beimBeenden(alleGeschrieben);
 
 if (DEV) {
   const { createServer } = await import('vite');
@@ -355,10 +387,19 @@ if (DEV) {
     server: { middlewareMode: true, hmr: { server }, allowedHosts: ['.trycloudflare.com', '.ts.net'] },
     appType: 'spa',
   });
+  beimBeenden(() => vite.close());
 }
+
+server.on('error', (err) => {
+  const grund = err.code === 'EADDRINUSE' ? `Port ${PORT} ist schon belegt.` : err.code === 'EACCES' ? `Port ${PORT} darf dieser Benutzer nicht öffnen.` : err.message;
+  protokollFehler(`Server lässt sich nicht starten: ${grund}`);
+  process.exit(1);
+});
 
 server.listen(PORT, HOST, () => {
   const adresse = HOST === '127.0.0.1' || HOST === '::1' ? 'localhost' : HOST.includes(':') ? `[${HOST}]` : HOST;
   console.log(`Yggdrasil läuft auf http://${adresse}:${PORT}  (Daten: ${DATA_DIR})`);
   console.log(zugang.schutz ? `Zugang mit Passwort (${zugang.quelle})` : 'Ohne Passwort – nur von diesem Rechner erreichbar');
+  if (zugang.kurz) console.warn('Das Passwort ist kürzer als 8 Zeichen – für den Betrieb im Internet ein langes wählen.');
+  resteAufraeumen(DATA_DIR).then((n) => n && protokoll(`${n} Zwischendatei(en) eines Abbruchs entfernt`));
 });

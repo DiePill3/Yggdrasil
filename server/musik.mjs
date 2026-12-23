@@ -5,6 +5,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { ersetzen, schreibeDatei, zwischenDatei } from './dateien.mjs';
 import { HttpError, worldDir, exists, cleanRel, slugify } from './store.mjs';
 import { musikMelden } from './ereignisse.mjs';
 
@@ -50,7 +51,8 @@ async function audioSpeichern(world, roh, strom) {
   const datei = `${Date.now()}-${slugify(String(roh).replace(/\.[^.]+$/, '') || 'ton')}.${ext}`;
   await fs.mkdir(audioDir(world), { recursive: true });
   const ziel = path.join(audioDir(world), datei);
-  const fh = await fs.open(ziel, 'wx');
+  const tmp = zwischenDatei(ziel); // erst vollständig empfangen, dann sichtbar machen (P25)
+  const fh = await fs.open(tmp, 'wx');
   let groesse = 0;
   let kopf = Buffer.alloc(0);
   try {
@@ -64,10 +66,11 @@ async function audioSpeichern(world, roh, strom) {
     if (!kopfPasst(ext, kopf)) throw new HttpError(400, `Die Datei ist keine gültige ${ext.toUpperCase()}-Datei`);
   } catch (err) {
     await fh.close();
-    await fs.rm(ziel, { force: true });
+    await fs.rm(tmp, { force: true });
     throw err;
   }
   await fh.close();
+  await ersetzen(tmp, ziel);
   const name = String(roh).replace(/\.[^.]+$/, '').trim().slice(0, 120) || anzeigeName(datei);
   await nacheinander(world, async () => {
     const m = await lesen(world);
@@ -152,7 +155,7 @@ async function lesen(world) {
   }
 }
 
-const schreiben = (world, m) => fs.writeFile(path.join(worldDir(world), DATEI), JSON.stringify(m, null, 2) + '\n', 'utf8');
+const schreiben = (world, m) => schreibeDatei(path.join(worldDir(world), DATEI), JSON.stringify(m, null, 2) + '\n');
 
 /** Änderungen je Welt nacheinander (zwei Tabs der Spielleitung melden z. B. gleichzeitig das Titelende) */
 const ketten = new Map();

@@ -3,6 +3,7 @@
 // Spieler: nur für die eigene Figur; optional nur gewöhnliche Gegenstände (Einstellung der Spielleitung).
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { schreibeDatei } from './dateien.mjs';
 import { fileURLToPath } from 'node:url';
 import { HttpError, worldDir, exists, loadWorld, saveCard } from './store.mjs';
 import { namensIndex } from '../src/sichtbarkeit.mjs';
@@ -44,7 +45,7 @@ export async function bibEinstellung(world) {
 async function einstellungSpeichern(world, e) {
   if (!(await exists(worldDir(world)))) throw new HttpError(404, 'Welt nicht gefunden');
   const neu = { nurGewoehnlich: e?.nurGewoehnlich === true };
-  await fs.writeFile(path.join(worldDir(world), EINSTELLUNG), JSON.stringify(neu, null, 2) + '\n', 'utf8');
+  await schreibeDatei(path.join(worldDir(world), EINSTELLUNG), JSON.stringify(neu, null, 2) + '\n');
   return neu;
 }
 

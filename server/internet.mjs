@@ -7,6 +7,7 @@ import { execFile, spawn } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { schreibeDatei } from './dateien.mjs';
 import { DATA_DIR, HttpError, worldDir } from './store.mjs';
 import { alleAbmelden, dmCookieAusstellen, passwortSetzen, passwortPruefen, schutzAktiv, schutzStand, sicher, vonAussen, vertrauteHostsSetzen } from './zugang.mjs';
 
@@ -20,6 +21,7 @@ let ort = { port: 5178, host: '127.0.0.1', dev: false };
 /** index.mjs meldet Port, Host und Dev-Modus */
 export function internetEinrichten(o) {
   ort = { ...ort, ...o };
+  void einstellungenLaden(); // die Einladungsadresse gilt schon vor dem ersten Öffnen des Assistenten als eigene Seite
 }
 
 // ---------- Einstellungen ----------
@@ -96,7 +98,7 @@ async function einstellungenSpeichern(eingabe) {
   if (eingabe.basis !== undefined) neu.basis = basisNormalisieren(eingabe.basis);
   if (eingabe.ice !== undefined) neu.ice = iceNormalisieren(eingabe.ice);
   await fs.mkdir(DATA_DIR, { recursive: true });
-  await fs.writeFile(DATEI, JSON.stringify(neu, null, 2) + '\n', { encoding: 'utf8', mode: 0o600 });
+  await schreibeDatei(DATEI, JSON.stringify(neu, null, 2) + '\n', { modus: 0o600 });
   einstellungen = neu;
   return neu;
 }
@@ -197,13 +199,8 @@ let abbauGemeldet = false;
 function beimBeendenAufraeumen() {
   if (abbauGemeldet) return;
   abbauGemeldet = true;
-  const weg = () => tunnel?.kind && !tunnel.kind.killed && tunnel.kind.kill();
-  process.on('exit', weg);
-  for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP'])
-    process.once(sig, () => {
-      weg();
-      process.exit(0);
-    });
+  // Signale behandelt index.mjs (sauberes Beenden, P25) und endet immer über „exit“
+  process.on('exit', () => tunnel?.kind && !tunnel.kind.killed && tunnel.kind.kill());
 }
 
 async function tunnelStarten() {

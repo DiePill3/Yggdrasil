@@ -3,6 +3,7 @@
 // steht in .papierkorb/index.json (ältere Einträge ohne Index werden aus dem Dateinamen erschlossen).
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { schreibeDatei } from './dateien.mjs';
 import { HttpError, TRASH, DOK_ENDUNG, cleanRel, worldDir, exists, parseCard, tischUmziehen, zieleUmziehen } from './store.mjs';
 import { ordnerVerlaufUmziehen, verlaufAufraeumen } from './versionen.mjs';
 
@@ -17,7 +18,7 @@ async function leseIndex(trash) {
 }
 
 async function schreibeIndex(trash, index) {
-  await fs.writeFile(path.join(trash, INDEX), JSON.stringify(index, null, 1), 'utf8');
+  await schreibeDatei(path.join(trash, INDEX), JSON.stringify(index, null, 1));
 }
 
 function artVon(name, istOrdner) {

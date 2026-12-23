@@ -1,0 +1,66 @@
+# Yggdrasil auf dem NAS oder Server. Anleitung: docs/NAS.md
+# 1. .env.beispiel nach .env kopieren und ausfüllen   2. docker compose up -d --build
+#
+# Der Port hängt nur an 127.0.0.1 des NAS: Von außen geht es ausschließlich über den Reverse-Proxy des NAS (HTTPS)
+# oder über den Cloudflare-Tunnel (docker compose --profile tunnel up -d).
+
+name: yggdrasil
+
+services:
+  yggdrasil:
+    build: .
+    image: yggdrasil:${YGGDRASIL_VERSION:-aktuell}
+    restart: unless-stopped
+    user: "${PUID:-1000}:${PGID:-1000}"
+    environment:
+      YGGDRASIL_PASSWORT: ${YGGDRASIL_PASSWORT:-}
+      # Nur diese Adressen dürfen sagen, wer der Besucher ist: das NAS selbst (Gateway) und cloudflared
+      YGGDRASIL_PROXY: ${YGGDRASIL_PROXY:-172.28.78.1,172.28.78.10}
+      YGGDRASIL_PROXY_CLOUDFLARE: ${YGGDRASIL_PROXY_CLOUDFLARE:-}
+      TZ: ${TZ:-Europe/Berlin}
+    volumes:
+      - ${YGGDRASIL_ORDNER:-./daten}:/daten
+    ports:
+      - "127.0.0.1:${YGGDRASIL_PORT:-5178}:5178"
+    networks:
+      netz:
+        ipv4_address: 172.28.78.2
+    # Zeit zum Fertigspeichern, bevor Docker hart beendet
+    stop_grace_period: 30s
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  # Fester Cloudflare-Tunnel, nur mit „--profile tunnel“. Das Token kommt aus .env.
+  cloudflared:
+    image: cloudflare/cloudflared:${CLOUDFLARED_VERSION:-latest}
+    profiles: [tunnel]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    depends_on:
+      yggdrasil:
+        condition: service_healthy
+    networks:
+      netz:
+        ipv4_address: 172.28.78.10
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  netz:
+    ipam:
+      config:
+        - subnet: 172.28.78.0/24
+          gateway: 172.28.78.1

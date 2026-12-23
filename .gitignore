@@ -18,3 +18,10 @@ Panax_Kompendium.md
 vvd_Eingabe.md
 welten/
 .zugang.json
+.internet.json
+/daten/
+
+# Einstellungen und Token für Docker
+.env
+.env.*
+!.env.beispiel

@@ -59,6 +59,7 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | Übers Internet spielen: Cloudflare-Tunnel oder Tailscale, Schutz beim öffentlichen Betrieb, TURN für Ton | P18 | ✅ |
 | Mobilansicht: Spieltisch auf Handy und Tablet mit Reitern unten, Gefechtskarte mit Touch-Gesten, DM-Arbeitsfläche auf dem Tablet | P19 | ✅ |
 | Qualität und Oberfläche: gemeinsame Gestaltungswerte, Kontrast hell/dunkel, Esc und Fokus in allen Dialogen, Meldungen statt stiller Fehler, kleineres Startbündel, `npm run pruefen` | P20 | ✅ |
+| Betrieb auf dem NAS: Docker-Image und Compose, vertrauenswürdige Proxys, sauberes Beenden, Anleitung `docs/NAS.md` | P25 | ✅ (Image-Bau am echten Gerät noch ungeprüft) |
 
 ## 2. Aufbau
 
@@ -75,6 +76,10 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | `server/store.mjs` | Dateispeicher: Welten, Karten (`normalizeMeta` stellt alte Karten um), Dokumente, Medien, Vorlagen, Typen, Export |
 | `server/arbeitsflaeche.mjs` | Papierkorb (verschieben, auflisten, wiederherstellen, endgültig löschen), Ordner umbenennen/löschen |
 | `server/zugang.mjs` | Passwort, Anmelde-Cookie (dauerhafter Schlüssel), Bremse/Sperre gegen Raten, Host-/Origin-Prüfung (`anfragePruefen`), `sitzung(req)`; als Skript: `npm run passwort` |
+| `server/proxy.mjs` | Vertrauenswürdige Proxys (P25): `YGGDRASIL_PROXY`, Adresse des Besuchers aus `X-Forwarded-For` von rechts |
+| `server/dateien.mjs` | Schreiben über Zwischendatei und Umbenennen (`schreibeDatei`), Prüfung des Datenordners (P25) – neue Speicherstellen nutzen diese Funktion |
+| `server/beenden.mjs`, `server/protokoll.mjs` | Sauberes Beenden bei SIGTERM/SIGINT; Protokoll mit geschwärzten Geheimnissen (P25) |
+| `Dockerfile`, `compose.yaml`, `.env.beispiel`, `.dockerignore` | Betrieb auf dem NAS (P25), Anleitung `docs/NAS.md` |
 | `server/internet.mjs`, `components/InternetAssistent.tsx`, `styles/internet.css` | Übers Internet spielen (P18): cloudflared/Tailscale erkennen, Schnellen Tunnel starten/stoppen, Verbindungstest, Einstellungen `.internet.json` (Weg, Einladungsadresse, STUN/TURN), große Bilder; Assistent 🌐 Internet. Anleitung `docs/INTERNET.md`, Prüffälle `npm run pruefen:zugang` |
 | `server/spieler.mjs` | Spieler je Welt, Einladungsschlüssel, Server-Filter `weltFuerSpieler` (Regeln aus `src/sichtbarkeit.mjs`) |
 | `src/main.tsx` | Einstieg: prüft den Zugang, meldet per Einladungslink an, wählt Arbeitsfläche, Wiki oder Spieltisch |
@@ -157,6 +162,7 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 
 | Route | Methoden | Zweck |
 |---|---|---|
+| `/api/gesund` | GET | offen: Healthcheck (P25), `{ok}`; 503, wenn der Datenordner nicht beschreibbar ist |
 | `/api/zugang` | GET, POST, DELETE | Stand abfragen, anmelden (Passwort oder `{welt, schluessel}`), abmelden |
 | `/api/internet` | GET, POST | nur Spielleitung (P18): GET `[?neu=1]` Stand `{werkzeuge, tunnel, einstellungen, schutz, port, host, lokal, dev, einladungsBasis}`; GET `/dateien?welt=` große Bilder; POST `{aktion: passwort {passwort, alt?} \| starten \| stoppen \| testen {adresse} \| einstellungen {weg?, basis?, ice?} \| alleAbmelden}` |
 | `/api/internet/echo/<n>` | GET | offen: Verbindungstest, antwortet nur auf einen gerade erzeugten Zufallswert |
@@ -200,10 +206,12 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
   Sobald es gesetzt ist, gilt der Schutz immer, auch lokal hinter einem Reverse-Proxy.
 - **Cookie** `wb_zugang`: Inhalt plus HMAC mit dauerhaftem Schlüssel `geheim` aus `.zugang.json` (Anmeldungen überstehen
   Neustarts; „Alle Geräte abmelden“ würfelt ihn neu), 30 Tage, HttpOnly, SameSite=Lax, `Secure` bei HTTPS (`X-Forwarded-Proto`
-  nur vom eigenen Rechner). DM-Cookies tragen einen Fingerabdruck des Passworts (neues Passwort meldet die Spielleitung ab).
+  nur vom eigenen Rechner oder aus `YGGDRASIL_PROXY`). DM-Cookies tragen einen Fingerabdruck des Passworts (neues Passwort meldet die Spielleitung ab).
   Bremse: jede falsche Anmeldung antwortet später, nach zehn Fehlversuchen je Adresse (hinter dem Tunnel die weitergereichte) 15 Minuten Sperre.
 - **Übers Internet (P18):** Assistent 🌐 Internet (`docs/INTERNET.md`). Ohne Passwort nur direkte Anfragen mit Host
   localhost/127.0.0.1; ändernde Anfragen nur mit passendem `Origin`. Einladungslinks mit Ablauf (`linkBis`) und Sperre (`gesperrt`).
+- **Hinter einem Proxy (P25):** Weiterleitungs-Köpfe gelten nur von Loopback und `YGGDRASIL_PROXY`, `CF-Connecting-IP` nur mit
+  `YGGDRASIL_PROXY_CLOUDFLARE=1`. Im Container (`YGGDRASIL_CONTAINER=1`) und mit `YGGDRASIL_PROXY` startet der Server nie ohne Passwort.
 - **Spieler** stehen je Welt in `.spieler.json` (`{id, name, schluessel, charakter?}`). Der Einladungslink meldet
   an; das Cookie enthält einen Fingerabdruck des Schlüssels, sodass ein neuer Link oder das Entfernen sofort abmeldet.
 - **Server-Filter** `weltFuerSpieler`: keine verborgenen Karten, keine GM-Abschnitte, keine verborgenen Dokumente,
@@ -334,9 +342,11 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 - **P12 · Dächer und Stockwerke:** Oben links neben der Werkzeugleiste wählt die Ebenenwahl das Stockwerk (Bild↑/Bild↓); 🏢 öffnet „Stockwerke“: Name und Höhe in ft je Ebene, Boden je Ebene (oder durchsichtig ∅), „Ebene darüber“/„Keller“, Ebene löschen (mit allem darauf), „Untere Ebene durchscheinen“ aus · nur Spielleitung · alle, Listen der Treppen (Art, Gegenende, 🔒 nur DM) und Dächer. Werkzeug Treppe: erster Klick setzt das untere Ende, die Ansicht springt zur Zielebene, zweiter Klick setzt das obere (Esc bricht ab); Arten Treppe, Leiter, Falltür. Werkzeug Dach: Pinsel 1 oder 7 Felder, Alt/⌫ radiert, Klick auf ein anderes Dach wählt es; Ziegel, Schiefer, Stroh, Holz. Auf einem Treppenfeld bietet das Schnellmenü „Hoch: …“/„Runter: …“, die Spielleitung zusätzlich „Auf „…“ stellen“. Spieler sehen Dächer von außen geschlossen (auch über dem Nebel, sobald ein Feld daneben gesehen ist); steht eine eigene Figur darunter, verschwindet das Dach. Die Spielleitung sieht Dächer halb durchsichtig. Reichweite und Abstand über Ebenen: Ebenenhöhe + Flughöhe (P3), gezählt wird der größere Wert aus waagerecht und senkrecht.
 - **P19 · Mobilansicht:** Am Spieltisch unter 800 px Breite (Handy hoch und quer, Tablet hoch) eine eigene Anordnung: kompakte Kopfzeile, unten Reiter 🗺️ Karte · 🧙 Bogen · 🎲 Würfeln · 📜 Protokoll (Zahl neuer Würfe) · ☰ Mehr (Start, Mein Charakter, 🎵 Musik, 💰 Gruppe, 📌 Quests, 📖 Rückblicke, 🧠 Was wir wissen, Suche mit allen Einträgen, Abmelden). Würfeln, Protokoll, Musik, Gruppe und Mehr öffnen als Blatt über den Reitern (statt der schwebenden Knöpfe); Würfe aus dem Bogen erscheinen als kurze Meldung über den Reitern. Bogen einspaltig, Würfeln mit großen Knöpfen, Tippflächen ≥ 44 px, Eingaben 16 px (kein Zoom beim Fokus), sichere Ränder (Notch, Home-Leiste), kein waagerechtes Scrollen; Dialoge und das Figuren-Schnellmenü als Vollbild- bzw. Blatt von unten. Gefechtskarte mit dem Finger: ein Finger zieht die eigene Figur bzw. verschiebt die Karte (Werkzeuge wie mit der Maus), zwei Finger zoomen und verschieben, langer Druck öffnet auf einer Figur das Schnellmenü (Treppe, Zustände …) und setzt auf freiem Feld einen Ping, Doppeltipp zoomt auf die Stelle (Spielleitung: Tür öffnen/schließen); Lineal und Zielmodus per Tippen. Questboard mit dem Finger: Status unter jedem Zettel wählen. Tablet der Spielleitung: Zoomleiste und Feld-Info nicht mehr unter 💰🎵🎲, Palette ohne Querlauf.
 - **P5 · Zeigen und Herholen:** Langer Klick (0,5 s ohne Bewegung) oder Alt+Klick im Hand-/Auswahlwerkzeug von Gefechtskarte, Kartenmaler und Bildkarte setzt einen Ping: pulsierender Ring in der Farbe des Absenders mit Namen, bei allen mit derselben Karte, nach 5 s weg, nicht gespeichert. Liegt er außerhalb des eigenen Ausschnitts, zeigt ein Pfeil am Rand die Richtung; Klick darauf springt hin. Die Spielleitung holt mit „📣 Alle hierher“ (Kopfzeile, Mitte des Ausschnitts) oder Umschalt+langem Klick (diese Stelle) alle Spieleransichten auf Stelle und Zoomstufe – auch von anderen Seiten des Spieltischs auf die gezeigte bzw. eine freigegebene verschachtelte Karte. Spieler pingen nur auf Karten, die sie sehen dürfen; Pings im Nebel (N10) erscheinen als Ring, ohne etwas darunter zu enthüllen. Prüffälle: `npm run pruefen:zeigen`.
+- **P25 · Betrieb auf dem NAS:** Docker-Image (Node 26, ohne Root, nur Loopback-Port), Compose-Datei mit optionalem festem Cloudflare-Tunnel, einstellbare vertrauenswürdige Proxys, Healthcheck, sauberes Beenden, Schreiben ohne halbe Dateien, verständliche Fehler bei fehlenden Rechten, Protokoll ohne Geheimnisse; Anleitung `docs/NAS.md`.
 
 ## 8. Bekannte Einschränkungen
 
+- Betrieb auf dem NAS (P25): Bau des Images, `compose.yaml`, NAS-Oberflächen und fester Tunnel sind nicht am echten Gerät geprüft (kein Docker auf dem Entwicklungsrechner). Die Obergrenze von 100 Fehlversuchen „von außen“ gilt hinter dem Proxy für alle zusammen und kann die Anmeldung 15 Minuten sperren (P27).
 - Gruppenkasse (P16): Mitglieder sind 5e-Bögen (ohne Bogen keine Münzen und kein „Geben“); das Freitext-Inventar im Bogen kennt die Gruppenkasse nicht; „zurück in die Gruppe“ einer Bibliothekskarte nimmt Name, Gewicht und Wert aus der Bibliothek; die Verknüpfung Zeile ↔ Karte hängt an der Karten-ID (Umbenennen der Karte löst sie, die Zeile bleibt).
 - `[[Links]]` auf verborgene Karten bleiben im Text für Spieler als Name stehen (wie im Wiki).
 - „Was die Gruppe weiß“ ordnet Karten nur über „Enthüllt“ oder den Freigabetag zu; Karten, die vor P7 freigegeben oder gleich sichtbar angelegt wurden, stehen unter „Schon vorher bekannt“.
