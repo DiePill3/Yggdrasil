@@ -3,6 +3,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { schreibeDatei } from './dateien.mjs';
 import { HttpError, worldDir, exists, loadWorld, listTypes, mediumInfo, tischLesen, saveDokument } from './store.mjs';
 import { wuerfeRoute, wurfEintragen } from './wuerfe.mjs';
 import { zufallRoute } from './zufall.mjs';
@@ -29,7 +30,7 @@ export async function spielerListe(world) {
 }
 
 async function schreiben(world, liste) {
-  await fs.writeFile(path.join(worldDir(world), DATEI), JSON.stringify(liste, null, 2) + '\n', 'utf8');
+  await schreibeDatei(path.join(worldDir(world), DATEI), JSON.stringify(liste, null, 2) + '\n');
 }
 
 const neuerSchluessel = () => crypto.randomBytes(24).toString('base64url');

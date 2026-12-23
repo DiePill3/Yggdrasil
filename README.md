@@ -5,7 +5,7 @@ Alle Daten bleiben auf deinem Rechner – als lesbare Markdown- und JSON-Dateien
 
 ## Starten
 
-Voraussetzung: [Node.js](https://nodejs.org) (LTS).
+Voraussetzung: [Node.js](https://nodejs.org) (LTS, ab 22.18).
 
 ```powershell
 npm install
@@ -30,6 +30,8 @@ Umgebungsvariablen:
 - `YGGDRASIL_DATA` – anderer Datenordner als `welten/`.
 - `YGGDRASIL_HOST` – Adresse, auf der der Server lauscht (Standard `127.0.0.1`).
 - `YGGDRASIL_PASSWORT` – Zugangspasswort (statt `.zugang.json`).
+- `YGGDRASIL_PROXY` – Adressen oder Netze vertrauenswürdiger Reverse-Proxys, durch Komma getrennt (Standard: nur dieser Rechner).
+- `YGGDRASIL_PROXY_CLOUDFLARE=1` – zusätzlich `CF-Connecting-IP` von diesen Proxys glauben (nur, wenn jeder Weg über Cloudflare führt).
 
 Die früheren Namen `WELTENBUCH_DATA`, `WELTENBUCH_HOST` und `WELTENBUCH_PASSWORT` (vor der Umbenennung in Yggdrasil) gelten weiter, wenn die neue Variable nicht gesetzt ist.
 
@@ -43,6 +45,10 @@ $env:PORT = '5190'; $env:YGGDRASIL_DATA = 'C:\Temp\yggdrasil-test'; npm run dev
 
 Für eine kleine Runde kann Yggdrasil auf einem eigenen Server oder NAS laufen. Dafür den Build nutzen
 (`npm run build`, dann `npm start`), nicht den Entwicklungsmodus.
+
+**Mit Docker** (NAS von Synology, QNAP oder jeder Server, amd64 und arm64): `.env.beispiel` nach `.env` kopieren, ausfüllen,
+`docker compose up -d --build`. Reverse-Proxy, fester Cloudflare-Tunnel, Ordnerrechte und Updates: [docs/NAS.md](docs/NAS.md).
+**Fremde erst einladen, wenn P23–P29 in [docs/AUFGABEN.md](docs/AUFGABEN.md) fertig sind.** Ohne Docker:
 
 1. **Passwort setzen.** Entweder einmalig als scrypt-Hash in `<Datenordner>/.zugang.json` speichern:
 
@@ -79,8 +85,9 @@ yggdrasil.example.org {
 }
 ```
 
-Hinter einem Proxy sieht der Server alle Anfragen von der Adresse des Proxys; die Sperre nach Fehlversuchen gilt dann
-für alle gemeinsam. Für Uploads (Video/Ton bis 200 MB) muss der Proxy entsprechend große Anfragen zulassen.
+Läuft der Proxy auf demselben Rechner, liest der Server die Adresse des Besuchers aus `X-Forwarded-For`, und die Sperre nach
+Fehlversuchen gilt je Besucher. Läuft er woanders (anderes Gerät, Docker-Netz), gehört seine Adresse in `YGGDRASIL_PROXY`,
+sonst zählen diese Köpfe nicht. Für Uploads (Video/Ton bis 200 MB) muss der Proxy entsprechend große Anfragen zulassen.
 
 **Übers Internet spielen (ohne Router-Freigabe).** Der Assistent „🌐 Internet“ in der Kopfzeile richtet einen von zwei Wegen ein:
 einen **Cloudflare-Tunnel** (Spieler brauchen nur den Link, Yggdrasil ist dann öffentlich erreichbar) oder **Tailscale**

@@ -8,6 +8,9 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { schreibeDatei } from './dateien.mjs';
+import { besucherAdresse, istLoopback, proxyKopf, vomProxy } from './proxy.mjs';
+import { protokoll } from './protokoll.mjs';
 import { fileURLToPath } from 'node:url';
 import { DATA_DIR, HttpError } from './store.mjs';
 import { spielerListe, spielerZumSchluessel, fingerabdruck } from './spieler.mjs';
@@ -50,13 +53,14 @@ async function dateiLesen() {
     return JSON.parse(await fs.readFile(DATEI, 'utf8'));
   } catch (err) {
     if (err.code === 'ENOENT') return {};
-    throw new Error(`${DATEI} lässt sich nicht lesen: ${err.message}`);
+    // Den Text von JSON.parse nicht zeigen: Er zitiert den Inhalt, also Passwort-Hash und Signierschlüssel
+    throw new Error(`${DATEI} lässt sich nicht lesen: ${err instanceof SyntaxError ? 'kein gültiges JSON' : err.message}`);
   }
 }
 
 async function dateiSchreiben(json) {
   await fs.mkdir(DATA_DIR, { recursive: true });
-  await fs.writeFile(DATEI, JSON.stringify(json, null, 2) + '\n', { encoding: 'utf8', mode: 0o600 });
+  await schreibeDatei(DATEI, JSON.stringify(json, null, 2) + '\n', { modus: 0o600 });
 }
 
 /** Fingerabdruck des Passworts im Cookie der Spielleitung */
@@ -65,8 +69,9 @@ const pwAbdruck = () => (passwort ? crypto.createHash('sha256').update('wb-dm\0'
 /**
  * Lädt Passwort und Signierschlüssel und legt fest, ob der Schutz gilt: immer, wenn ein Passwort gesetzt ist
  * (auch hinter einem Reverse-Proxy oder Tunnel auf demselben Rechner), und Pflicht, sobald der Host nicht lokal ist.
+ * `pflicht` (P25: im Container oder mit YGGDRASIL_PROXY) verlangt es auch bei lokalem Host.
  */
-export async function zugangLaden(host) {
+export async function zugangLaden(host, pflicht = '') {
   const json = await dateiLesen();
   // YGGDRASIL_PASSWORT, ersatzweise der alte Name WELTENBUCH_PASSWORT
   const envName = process.env.YGGDRASIL_PASSWORT ? 'YGGDRASIL_PASSWORT' : process.env.WELTENBUCH_PASSWORT ? 'WELTENBUCH_PASSWORT' : '';
@@ -78,9 +83,9 @@ export async function zugangLaden(host) {
     passwort = lesePasswort(json.passwort);
     if (passwort) passwortQuelle = DATEI;
   }
-  if (!passwort && !LOKAL.has(host)) {
+  if (!passwort && (pflicht || !LOKAL.has(host))) {
     throw new Error(
-      `Der Server soll auf ${host} lauschen, aber es ist kein Passwort gesetzt.\n` +
+      `${pflicht || `Der Server soll auf ${host} lauschen`}, aber es ist kein Passwort gesetzt.\n` +
         `Setze YGGDRASIL_PASSWORT oder lege eines an mit: npm run passwort -- <Passwort>`,
     );
   }
@@ -90,7 +95,7 @@ export async function zugangLaden(host) {
     await dateiSchreiben(json);
   }
   schluessel = Buffer.from(json.geheim, 'base64url');
-  return { schutz: !!passwort, quelle: passwortQuelle };
+  return { schutz: !!passwort, quelle: passwortQuelle, kurz: passwort?.art === 'klartext' && passwort.wert.length < PASSWORT_MIN };
 }
 
 export function schutzAktiv() {
@@ -198,38 +203,22 @@ function stand(s) {
 
 // ---------- Wer fragt an: direkt, über Tunnel/Proxy, von außen (P18) ----------
 
-const ohneV4Praefix = (a) => String(a || '').replace(/^::ffff:/, '');
-const istLoopback = (a) => {
-  const x = ohneV4Praefix(a);
-  return x === '::1' || x.startsWith('127.');
-};
 /** Kopfzeilen, die ein Tunnel oder Proxy auf demselben Rechner setzt (cloudflared, tailscale serve, nginx …) */
-const WEITERGELEITET = ['cf-connecting-ip', 'x-forwarded-for', 'x-real-ip', 'tailscale-user-login', 'forwarded'];
+const WEITERGELEITET = ['cf-connecting-ip', 'x-forwarded-for', 'x-forwarded-host', 'x-forwarded-proto', 'x-real-ip', 'tailscale-user-login', 'forwarded'];
 
 /**
- * Kam die Anfrage über einen Tunnel/Proxy oder aus dem Netz? `X-Forwarded-*` zählen nur, wenn die Verbindung von diesem
- * Rechner kommt (dort läuft cloudflared bzw. tailscale serve) – von anderen Rechnern sind sie beliebig fälschbar.
+ * Kam die Anfrage über einen Tunnel/Proxy oder aus dem Netz? Alles, was nicht direkt von diesem Rechner kommt, ist „außen“,
+ * auch ein vertrauenswürdiger Proxy (P25): Vertrauen heißt nur, dass seine Weiterleitungs-Köpfe gelten (proxy.mjs).
  */
 export function vonAussen(req) {
   if (!istLoopback(req.socket.remoteAddress)) return true;
   return WEITERGELEITET.some((k) => req.headers[k] !== undefined);
 }
 
-/** Adresse des Besuchers für die Bremse: hinter dem lokalen Tunnel die weitergereichte, sonst die der Verbindung. */
-export function besucherAdresse(req) {
-  const roh = ohneV4Praefix(req.socket.remoteAddress) || '?';
-  if (!istLoopback(roh)) return roh;
-  const cf = String(req.headers['cf-connecting-ip'] || '').trim();
-  if (cf) return cf;
-  const xff = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
-  return xff || roh;
-}
-
-/** HTTPS? Direkt verschlüsselt oder `X-Forwarded-Proto: https` vom lokalen Tunnel (nicht von irgendwem im Netz). */
+/** HTTPS? Direkt verschlüsselt oder `X-Forwarded-Proto: https` vom vertrauenswürdigen Proxy (nicht von irgendwem im Netz). */
 export function sicher(req) {
   if (req.socket.encrypted) return true;
-  if (!istLoopback(req.socket.remoteAddress)) return false;
-  return String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim() === 'https';
+  return proxyKopf(req, 'x-forwarded-proto') === 'https';
 }
 
 const LOKALER_HOST = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i;
@@ -257,9 +246,11 @@ export function anfragePruefen(req) {
   if (origin !== undefined) {
     let ok = false;
     try {
-      const o = new URL(String(origin)).host.toLowerCase();
-      const weiter = istLoopback(req.socket.remoteAddress) ? String(req.headers['x-forwarded-host'] || '').toLowerCase() : '';
-      ok = o === host || (!!weiter && o === weiter) || (istLoopback(req.socket.remoteAddress) && vertrauteHosts().includes(o));
+      const u = new URL(String(origin));
+      const o = u.host.toLowerCase();
+      // Manche Proxys hängen den Standardport an den Host an, der Browser lässt ihn im Origin weg
+      const gleich = (h) => !!h && (h === o || h === `${o}:${u.protocol === 'https:' ? 443 : 80}`);
+      ok = gleich(host) || gleich(proxyKopf(req, 'x-forwarded-host')) || (vomProxy(req) && vertrauteHosts().includes(o));
     } catch {
       ok = false; // „null“ (Sandbox, Datei) oder Unsinn
     }
@@ -299,6 +290,7 @@ async function fehlversuch(adresse, vonDraussen) {
   else e.anzahl++;
   if (vonDraussen) aussen.anzahl++;
   if (fehlversuche.size > 10000) fehlversuche.delete(fehlversuche.keys().next().value); // Speicher begrenzen
+  protokoll(`Anmeldung fehlgeschlagen von ${adresse} (${e.anzahl}. Versuch)${e.anzahl === SPERRE_MAX ? ', 15 Minuten gesperrt' : ''}`);
   const ms = Math.min(BREMSE_MS * 2 ** (e.anzahl - 1), 8000);
   if (ms > 0) await new Promise((r) => setTimeout(r, ms));
 }

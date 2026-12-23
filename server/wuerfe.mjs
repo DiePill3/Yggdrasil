@@ -4,6 +4,7 @@
 // einen Neustart (geschrieben kurz nach jeder Änderung, gelesen beim ersten Zugriff).
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { schreibeDatei } from './dateien.mjs';
 import { HttpError, exists, worldDir } from './store.mjs';
 import { wurfMelden } from './ereignisse.mjs';
 import { wuerfeln, wurfText } from '../src/wuerfel.ts';
@@ -53,8 +54,7 @@ function merken(world) {
         await laden(world);
         const liste = protokolle.get(world) ?? [];
         if (!liste.length) return void (await fs.rm(ziel, { force: true }));
-        await fs.writeFile(ziel + '.tmp', JSON.stringify(liste), 'utf8');
-        await fs.rename(ziel + '.tmp', ziel);
+        await schreibeDatei(ziel, JSON.stringify(liste));
       } catch (err) {
         console.error(`Wurfprotokoll von „${world}“ nicht gespeichert:`, err.message);
       }
@@ -62,7 +62,7 @@ function merken(world) {
   );
 }
 
-/** Für Prüfskripte: ausstehendes Schreiben sofort erledigen lassen */
+/** Für Prüfskripte und das Beenden (P25): ausstehendes Schreiben noch anstoßen lassen */
 export async function wuerfeSichern() {
   await new Promise((r) => setTimeout(r, 350));
 }

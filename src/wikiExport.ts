@@ -3,7 +3,8 @@
 import { createElement } from 'react';
 import type { Card } from './types';
 import { buildBacklinks, buildIndex } from './links';
-import { exportDatei, wikiDokumente, wikiKarten, wikiName } from './wiki';
+import { exportDatei, wikiKarten, wikiName } from './wiki';
+import { wikiDokumente } from './wikiDokumente';
 import { api } from './api';
 import { SRD_QUELLE, nutztSrd } from './bibliothek/quelle';
 import gestaltungCss from './styles/gestaltung.css?raw';

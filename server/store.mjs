@@ -2,6 +2,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import YAML from 'yaml';
+import { ersetzen, schreibeDatei, zwischenDatei } from './dateien.mjs';
 import { inPapierkorb } from './arbeitsflaeche.mjs';
 import { fuerSpielerVerborgen } from '../src/sichtbarkeit.mjs';
 import { vorSpeichern, verlaufUmziehen } from './versionen.mjs';
@@ -204,7 +205,7 @@ export async function saveCard(world, card, { versionErzwingen = false } = {}) {
   const inhalt = serializeCard(meta, card.text);
   await vorSpeichern(world, 'karte', oldId, inhalt, { erzwingen: versionErzwingen });
   await fs.mkdir(path.dirname(target), { recursive: true });
-  await fs.writeFile(target, inhalt, 'utf8');
+  await schreibeDatei(target, inhalt);
   if (oldId && oldId !== newId) {
     await fs.rm(path.join(root, `${oldId}.md`), { force: true });
     await verlaufUmziehen(world, 'karte', oldId, newId);
@@ -239,7 +240,7 @@ export async function saveDokument(world, dok, { versionErzwingen = false } = {}
   const merker = { ...(dok.angeheftet ? { angeheftet: true } : {}), ...(dok.verborgen ? { verborgen: true } : {}) };
   const inhalt = JSON.stringify({ art: dok.art, titel, ...merker, daten: dok.daten ?? {} }, null, 1);
   await vorSpeichern(world, 'dokument', oldId, inhalt, { erzwingen: versionErzwingen });
-  await fs.writeFile(target, inhalt, 'utf8');
+  await schreibeDatei(target, inhalt);
   if (oldId && oldId !== newId) {
     await fs.rm(path.join(root, oldId + DOK_ENDUNG), { force: true });
     await verlaufUmziehen(world, 'dokument', oldId, newId);
@@ -270,7 +271,7 @@ export async function saveImage(world, name, dataUrl) {
   const datei = `${Date.now()}-${slugify(String(name || 'bild').replace(/\.[^.]+$/, ''))}.${BILD_TYPEN[m[1]]}`;
   const dir = path.join(root, '.bilder');
   await fs.mkdir(dir, { recursive: true });
-  await fs.writeFile(path.join(dir, datei), Buffer.from(m[2], 'base64'));
+  await schreibeDatei(path.join(dir, datei), Buffer.from(m[2], 'base64'));
   return datei;
 }
 
@@ -306,7 +307,8 @@ export async function saveMedium(world, name, strom) {
   const dir = path.join(root, '.bilder');
   await fs.mkdir(dir, { recursive: true });
   const ziel = path.join(dir, datei);
-  const fh = await fs.open(ziel, 'wx');
+  const tmp = zwischenDatei(ziel); // erst vollständig empfangen, dann sichtbar machen (P25)
+  const fh = await fs.open(tmp, 'wx');
   let groesse = 0;
   try {
     for await (const c of strom) {
@@ -316,14 +318,15 @@ export async function saveMedium(world, name, strom) {
     }
   } catch (err) {
     await fh.close();
-    await fs.rm(ziel, { force: true });
+    await fs.rm(tmp, { force: true });
     throw err;
   }
   await fh.close();
   if (!groesse) {
-    await fs.rm(ziel, { force: true });
+    await fs.rm(tmp, { force: true });
     throw new HttpError(400, 'Leere Datei');
   }
+  await ersetzen(tmp, ziel);
   return datei;
 }
 
@@ -368,7 +371,7 @@ export async function saveTemplate(world, vorlage) {
   const id = vorlage.id ? cleanRel(vorlage.id) : slugify(vorlage.name);
   if (id.includes('/')) throw new HttpError(400, 'Ungültige ID');
   const { id: _weg, ...rest } = vorlage;
-  await fs.writeFile(path.join(dir, `${id}.json`), JSON.stringify(rest, null, 2), 'utf8');
+  await schreibeDatei(path.join(dir, `${id}.json`), JSON.stringify(rest, null, 2));
   return { ...rest, id };
 }
 
@@ -417,7 +420,7 @@ export async function saveTypes(world, typen) {
       .filter(Boolean);
     sauber.push({ id, label, icon: String(t.icon || '').trim() || '🔖', untertypen });
   }
-  await fs.writeFile(path.join(root, '.typen.json'), JSON.stringify(sauber, null, 2), 'utf8');
+  await schreibeDatei(path.join(root, '.typen.json'), JSON.stringify(sauber, null, 2));
   return sauber;
 }
 
@@ -472,7 +475,7 @@ export async function tischSchreiben(world, gezeigt) {
   if (!(await exists(root))) throw new HttpError(404, 'Welt nicht gefunden');
   const t = gezeigt ? { gezeigt: cleanRel(String(gezeigt)), seit: Date.now() } : { gezeigt: null };
   if (t.gezeigt && !(await exists(path.join(root, t.gezeigt + DOK_ENDUNG)))) throw new HttpError(404, 'Dokument nicht gefunden');
-  await fs.writeFile(path.join(root, TISCH), JSON.stringify(t) + '\n', 'utf8');
+  await schreibeDatei(path.join(root, TISCH), JSON.stringify(t) + '\n');
   return t;
 }
 
@@ -496,7 +499,7 @@ export async function zieleUmziehen(world, wechsel) {
     if (!geaendert) continue;
     const datei = path.join(root, d.id + DOK_ENDUNG);
     const j = JSON.parse(await fs.readFile(datei, 'utf8'));
-    await fs.writeFile(datei, JSON.stringify({ ...j, daten }, null, 1), 'utf8');
+    await schreibeDatei(datei, JSON.stringify({ ...j, daten }, null, 1));
   }
 }
 
@@ -505,5 +508,5 @@ export async function tischUmziehen(world, wechsel) {
   const t = await tischLesen(world);
   if (!t.gezeigt) return;
   const neu = wechsel(t.gezeigt);
-  if (neu !== t.gezeigt) await fs.writeFile(path.join(worldDir(world), TISCH), JSON.stringify({ ...t, gezeigt: neu }) + '\n', 'utf8');
+  if (neu !== t.gezeigt) await schreibeDatei(path.join(worldDir(world), TISCH), JSON.stringify({ ...t, gezeigt: neu }) + '\n');
 }

@@ -10,6 +10,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { schreibeDatei } from './dateien.mjs';
 import { fileURLToPath } from 'node:url';
 import { HttpError, exists, loadWorld, saveDokument, tischLesen, worldDir } from './store.mjs';
 import { wurfEintragen, wurfFinden, wurfGeaendert, fuerSpieler, zielSichtbarFuer, laden as wuerfeLaden } from './wuerfe.mjs';
@@ -434,7 +435,7 @@ export async function wurfkartenRoute(req, res, world, sitzung, { send, readBody
     if (!dm) throw new HttpError(403, 'Nur die Spielleitung darf das');
     const body = await readBody(req);
     const e = { spielerGegner: body?.spielerGegner === true };
-    await fs.writeFile(path.join(worldDir(world), EINSTELLUNG), JSON.stringify(e) + '\n', 'utf8');
+    await schreibeDatei(path.join(worldDir(world), EINSTELLUNG), JSON.stringify(e) + '\n');
     return send(res, 200, e);
   }
   if (req.method === 'GET' && teil === 'ziele') {

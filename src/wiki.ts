@@ -2,11 +2,10 @@
 // Server für eingeladene Spieler (server/spieler.mjs), damit Wiki, Export, Spieltisch und Server nie auseinanderlaufen.
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
-import type { Card, Dokument } from './types';
+import type { Card } from './types';
 import type { Resolve } from './links';
 import { buildIndex } from './links';
-import { geheimPruefer, sichtbaresDokument, sichtbareKarten } from './sichtbarkeit.mjs';
-import { gefechtFuerSpieler } from './spielersicht';
+import { sichtbareKarten } from './sichtbarkeit.mjs';
 import { wikilinksErsetzen } from './wikilinks';
 
 export { gmListe, istGmAbschnitt, istVerborgen } from './sichtbarkeit.mjs';
@@ -31,18 +30,6 @@ export const wikiKarten = (cards: Card[]): Card[] => sichtbareKarten(cards);
 export function wikiName(alle: Card[], sichtbar: Resolve) {
   const jede = buildIndex(alle);
   return (name: string): string | null => (sichtbar(name) ? name : jede(name) ? null : name);
-}
-
-/**
- * Werkzeug-Dokumente, wie Mitspieler sie sehen (Wiki, Export, Spieltisch): ohne „nur DM“, Namen verborgener
- * Karten (aus `alle`) zu „…“ geschwärzt – wie der Server. Verborgene Dokumente bleiben in der Liste; die Blöcke
- * zeigen sie als verborgen an. Gefechtskarten (P24): was alle Figuren zusammen sehen; schon vom Server Gefiltertes
- * bleibt unverändert. `boegen` = Dokumente mit den 5e-Bögen der Figuren (Dunkelsicht, Licht).
- */
-export function wikiDokumente(dokumente: Dokument[], alle: Card[], boegen: Dokument[] = dokumente): Dokument[] {
-  const geheim = geheimPruefer(alle);
-  const bogen = (id: string) => boegen.find((x) => x.id === id && x.art === 'charakterbogen5e')?.daten;
-  return dokumente.map((d) => sichtbaresDokument(d, geheim, (k) => gefechtFuerSpieler(k.daten, bogen)));
 }
 
 

@@ -266,6 +266,11 @@ export async function ereignisseRoute(req, res, world, wer, pruefen) {
   });
 }
 
+/** Server fährt herunter (P25): alle Live-Verbindungen schließen; der Browser verbindet sich nach `retry` neu. */
+export function alleTrennen() {
+  for (const w of welten.values()) for (const k of w.kunden) k.res.end();
+}
+
 // Keep-Alive-Kommentar und Zugang erneut prüfen
 setInterval(async () => {
   for (const w of welten.values())

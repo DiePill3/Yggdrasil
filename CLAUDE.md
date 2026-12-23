@@ -15,6 +15,7 @@ Lokales Worldbuilding-Werkzeug mit offenem Quellcode (Vorbild: vvd.world), Lizen
 - `server/store.mjs` – Dateispeicher. Karten: `welten/<Welt>/<ordner>/<slug>.md` (YAML-Frontmatter + Markdown).
   Werkzeug-Dokumente: `<slug>.wb.json` `{art, titel, daten}`. Versteckt: `.papierkorb`, `.bilder`, `.vorlagen`.
   `normalizeMeta` stellt alte Karten beim Laden um.
+- `server/dateien.mjs` – `schreibeDatei` für alles, was dauerhaft gespeichert wird (Zwischendatei + Umbenennen); `server/proxy.mjs` – vertrauenswürdige Proxys; Docker/NAS: `docs/NAS.md`, neue Server-Abhängigkeiten auch ins `Dockerfile` (`npm run pruefen:docker`).
 - `src/types.ts` – Kartentypen (`TYPEN`), Eigenschaften, `Dokument`/`DOK_ARTEN`.
 - `src/App.tsx` – Zustand, Ansichten (`leer|card|bearbeiten|dok`), Adresse `#/<Welt>/<id>` bzw. `#/<Welt>/~/<dok-id>`.
 - `src/components/` – CardView, CardEditor, Sidebar, Dialoge, Beziehungsbaum (+ BaumEinrichten).

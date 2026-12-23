@@ -5,6 +5,7 @@
 // Regeln: src/quests.mjs (Daten) und src/sichtbarkeit.mjs (was Spieler sehen).
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { schreibeDatei } from './dateien.mjs';
 import { HttpError, exists, worldDir, loadWorld, saveCard } from './store.mjs';
 import { fuerSpielerVerborgen, sichtbareKarten } from '../src/sichtbarkeit.mjs';
 import { istQuest, notizenStand, notizSetzen, notizenUmziehen, questAendern } from '../src/quests.mjs';
@@ -31,7 +32,7 @@ function nacheinander(world, fn) {
 }
 
 async function schreiben(world, stand) {
-  await fs.writeFile(path.join(worldDir(world), DATEI), JSON.stringify(stand, null, 2) + '\n', 'utf8');
+  await schreibeDatei(path.join(worldDir(world), DATEI), JSON.stringify(stand, null, 2) + '\n');
 }
 
 /** Einträge ziehen mit, wenn eine Quest umbenannt/verschoben wird (aufgerufen nach dem Speichern einer Karte). */

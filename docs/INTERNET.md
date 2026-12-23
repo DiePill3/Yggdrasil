@@ -55,8 +55,9 @@ Für Spielabende besser den Build nutzen (`npm run build`, dann `npm start`) sta
   „Alle Geräte abmelden“ (Schritt 2) macht alle Anmeldungen ungültig, außer der des eigenen Tabs.
 - **Fremde Seiten:** Ändernde Anfragen (POST/PUT/PATCH/DELETE) nur, wenn `Origin` zur eigenen Adresse passt; dazu
   `X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin`.
-- **Weitergeleitete Köpfe** (`X-Forwarded-For/-Proto`, `CF-Connecting-IP`) gelten nur, wenn die Verbindung von diesem Rechner
-  kommt (dort läuft cloudflared bzw. `tailscale serve`).
+- **Weitergeleitete Köpfe** (`X-Forwarded-For/-Proto/-Host`) gelten nur, wenn die Verbindung von diesem Rechner kommt (dort läuft
+  cloudflared bzw. `tailscale serve`) oder von einem Proxy aus `YGGDRASIL_PROXY`. `CF-Connecting-IP` zählt nur mit
+  `YGGDRASIL_PROXY_CLOUDFLARE=1` (Einzelheiten: [NAS.md](NAS.md)).
 - **Größenlimits:** Anmeldung 16 kB, Assistent 64 kB, JSON/Bilder 30 MB, Video/Ton 200 MB bzw. 100 MB (Musik), jeweils schon beim
   Empfang abgebrochen. Spieler dürfen nichts hochladen.
 - **Entwicklungsmodus:** Vite liefert dort nur Oberflächen-Dateien aus (`/src`, `/node_modules`, `/@vite` …), nichts aus
@@ -79,6 +80,6 @@ etwa 160 kbit/s je Spieler. Bilder landen im Browser-Zwischenspeicher und kosten
 ## Grenzen
 
 - Der Schnelle Tunnel von Cloudflare ist zum Ausprobieren gedacht (ohne Verfügbarkeitszusage); für feste Adressen braucht es
-  einen benannten Tunnel mit Cloudflare-Konto – das richtet der Assistent nicht ein.
+  einen benannten Tunnel mit Cloudflare-Konto – das richtet der Assistent nicht ein, siehe [NAS.md](NAS.md).
 - `tailscale serve` startet der Assistent nicht selbst, er zeigt nur den Befehl.
 - Der Verbindungstest läuft vom eigenen Rechner aus; ob ein bestimmter Spieler durch seine Firewall kommt, zeigt erst dessen Browser.

@@ -7,6 +7,7 @@
 // Verschieben nehmen ihn mit (verlaufUmziehen); endgültiges Löschen räumt ihn weg (verlaufAufraeumen).
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { schreibeDatei } from './dateien.mjs';
 import { HttpError, DOK_ENDUNG, cleanRel, worldDir, exists, parseCard, normalizeMeta } from './store.mjs';
 
 export const VERSIONEN = '.versionen';
@@ -67,7 +68,7 @@ export async function versionAblegen(world, art, id, inhalt, { jetzt = Date.now(
   let name = stempel(jetzt) + ENDUNG[art];
   // gleiche Millisekunde (erzwungen): eine Millisekunde weiter, damit die Reihenfolge stimmt
   for (let t = jetzt + 1; await exists(path.join(ordner, name)); t++) name = stempel(t) + ENDUNG[art];
-  await fs.writeFile(path.join(ordner, name), inhalt, 'utf8');
+  await schreibeDatei(path.join(ordner, name), inhalt);
   await kuerzen(ordner, art);
   return name;
 }
