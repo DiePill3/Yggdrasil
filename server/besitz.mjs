@@ -1,0 +1,382 @@
+// Besitz an Welten (P23). Je Welt liegt <Welt>/.welt.json: { name, besitzer, mitleitung: [Konto-IDs], einladungen: [{ id, hash, bis }] }.
+// `weltZugriff` ist die einzige Stelle, die entscheidet, wer an eine Welt darf; routen.mjs ruft sie vor jeder Welt-Route auf.
+// Ohne gültige Angaben hat niemand Zugriff. Fremde und nicht vorhandene Welten sehen von außen gleich aus (404).
+//
+// Der Ordnername ist die feste Kennung der Welt (Adressen, Einladungslinks). Mit Konten bekommen neue Welten immer einen
+// zufälligen Zusatz: So sind gleiche Namen möglich, und kein Name verrät, ob es die Welt bei jemand anderem schon gibt.
+import crypto from 'node:crypto';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { ersetzen, schreibeDatei } from './dateien.mjs';
+import { protokoll } from './protokoll.mjs';
+import { DATA_DIR, HttpError, createWorld, exists, listWorlds, slugify, worldDir } from './store.mjs';
+import {
+  KONTEN_DATEI,
+  alleKonten,
+  erstesKonto,
+  erstesKontoSpeichern,
+  geordnet,
+  kontenAktiv,
+  kontoMitId,
+  letzterAdminSchutz,
+  neueKennung,
+  schluesselHash,
+  standAendern,
+  textSauber,
+} from './konten.mjs';
+
+const DATEI = '.welt.json';
+const EINLADUNG_TAGE = 7;
+
+// ---------- Angaben je Welt ----------
+
+/** Angaben einer Welt; ohne oder mit kaputter Datei gibt es keinen Besitzer, also auch keinen Zugriff. */
+export async function weltAngaben(world) {
+  let j = null;
+  try {
+    j = JSON.parse(await fs.readFile(path.join(worldDir(world), DATEI), 'utf8'));
+  } catch {
+    /* fehlt oder kaputt */
+  }
+  const ids = Array.isArray(j?.mitleitung) ? j.mitleitung.filter((x) => typeof x === 'string' && x) : [];
+  return {
+    name: (typeof j?.name === 'string' && j.name) || world,
+    besitzer: typeof j?.besitzer === 'string' && j.besitzer ? j.besitzer : null,
+    mitleitung: ids,
+    einladungen: (Array.isArray(j?.einladungen) ? j.einladungen : []).filter((e) => e && typeof e.hash === 'string' && e.bis > Date.now()),
+  };
+}
+
+const angabenSchreiben = (world, a) => schreibeDatei(path.join(worldDir(world), DATEI), JSON.stringify(a, null, 2) + '\n', { modus: 0o600 });
+
+function rechtAn(angaben, kontoId) {
+  if (!kontoId) return null;
+  if (angaben.besitzer === kontoId) return 'besitzer';
+  return angaben.mitleitung.includes(kontoId) ? 'mitleitung' : null;
+}
+
+/**
+ * Die zentrale Prüfung: `wer` aus der Anmeldung (sitzung) → wer er in dieser Welt ist:
+ * { rolle: 'dm', recht: 'besitzer'|'mitleitung'|'alle', konto? } oder { rolle: 'spieler', … }. Alles andere: 404.
+ * Admins haben hier keine Sonderrechte.
+ */
+export async function weltZugriff(wer, world) {
+  const unbekannt = () => new HttpError(404, 'Welt nicht gefunden');
+  let ordner;
+  try {
+    ordner = worldDir(world);
+  } catch {
+    throw unbekannt(); // ungültiger Name
+  }
+  if (wer?.rolle === 'spieler' && wer.welt === world && (await exists(ordner))) return wer;
+  if (wer?.rolle === 'dm' && !kontenAktiv() && (await exists(ordner))) return { rolle: 'dm', recht: 'alle' };
+  if (wer?.rolle === 'konto') {
+    const recht = rechtAn(await weltAngaben(world), wer.konto.id);
+    if (recht) return { rolle: 'dm', recht, konto: wer.konto };
+  }
+  throw unbekannt();
+}
+
+/** Welten, die `wer` öffnen darf: [{ id, name, recht, besitzer? (Anzeigename, bei geteilten) }] */
+export async function weltenFuer(wer) {
+  const aus = [];
+  if (wer.rolle === 'spieler') return [{ id: wer.welt, name: (await weltAngaben(wer.welt)).name, recht: 'spieler' }];
+  for (const id of await listWorlds()) {
+    const a = await weltAngaben(id);
+    if (wer.rolle === 'dm' && !kontenAktiv()) aus.push({ id, name: a.name, recht: 'alle' });
+    else if (wer.rolle === 'konto') {
+      const recht = rechtAn(a, wer.konto.id);
+      if (recht) aus.push({ id, name: a.name, recht, ...(recht === 'mitleitung' ? { besitzer: kontoMitId(a.besitzer)?.anzeige ?? '' } : {}) });
+    }
+  }
+  return aus.sort((a, b) => a.name.localeCompare(b.name, 'de') || a.id.localeCompare(b.id));
+}
+
+// ---------- Anlegen, Umbenennen ----------
+
+function weltName(roh) {
+  const name = textSauber(roh, 80);
+  if (!name) throw new HttpError(400, 'Der Name der Welt fehlt.');
+  return name;
+}
+
+async function nameFrei(kontoId, name, ausser) {
+  for (const id of await listWorlds()) {
+    if (id === ausser) continue;
+    const a = await weltAngaben(id);
+    if (a.besitzer === kontoId && a.name.toLowerCase() === name.toLowerCase()) throw new HttpError(409, 'Du hast schon eine Welt mit diesem Namen.');
+  }
+}
+
+/** Neue Welt; ohne Konten wie bisher (Ordner = Name) → { id, name } */
+export async function weltAnlegen(wer, eingabe) {
+  if (!kontenAktiv()) {
+    const id = await createWorld(eingabe);
+    return { id, name: id };
+  }
+  const name = weltName(eingabe);
+  return geordnet(async () => {
+    if (!kontoMitId(wer.konto.id)) throw new HttpError(401, 'Bitte anmelden');
+    await nameFrei(wer.konto.id, name);
+    const id = await createWorld(`${slugify(name).slice(0, 60)}-${crypto.randomBytes(5).toString('hex')}`);
+    await angabenSchreiben(id, { name, besitzer: wer.konto.id, mitleitung: [], einladungen: [] });
+    return { id, name };
+  });
+}
+
+const nurMitKonten = () => {
+  if (!kontenAktiv()) throw new HttpError(409, 'Das geht nur mit eingeschalteten Benutzerkonten.');
+};
+
+/** Ändert die Angaben, sofern `kontoId` dann noch das verlangte Recht hat (die Prüfung vorab kann überholt sein). */
+function angabenAendern(world, kontoId, fn, erlaubt = ['besitzer']) {
+  nurMitKonten();
+  return geordnet(async () => {
+    const a = await weltAngaben(world);
+    if (!erlaubt.includes(rechtAn(a, kontoId))) throw new HttpError(404, 'Welt nicht gefunden');
+    const ergebnis = await fn(a);
+    await angabenSchreiben(world, a);
+    return ergebnis;
+  });
+}
+
+export function weltUmbenennen(world, konto, roh) {
+  nurMitKonten();
+  const name = weltName(roh);
+  return angabenAendern(world, konto.id, async (a) => {
+    await nameFrei(konto.id, name, world);
+    a.name = name;
+    return { id: world, name };
+  });
+}
+
+// ---------- Mitspielleitung ----------
+
+const kurz = (id) => ({ id, anzeige: kontoMitId(id)?.anzeige ?? 'Unbekannt' });
+
+export async function leitungStand(world, wer) {
+  nurMitKonten();
+  const a = await weltAngaben(world);
+  return {
+    recht: wer.recht,
+    besitzer: kurz(a.besitzer),
+    mitleitung: a.mitleitung.filter(kontoMitId).map(kurz),
+    ...(wer.recht === 'besitzer' ? { einladungen: a.einladungen.map(({ id, bis }) => ({ id, bis })) } : {}),
+  };
+}
+
+/** Aktionen des Besitzers: einladen, widerrufen, entfernen, uebergeben */
+export function leitungAendern(world, konto, { aktion, id, tage }) {
+  return angabenAendern(world, konto.id, (a) => {
+    switch (aktion) {
+      case 'einladen': {
+        const t = Number(tage ?? EINLADUNG_TAGE);
+        if (!Number.isFinite(t) || t <= 0 || t > 30) throw new HttpError(400, 'Eine Einladung gilt 1 bis 30 Tage.');
+        if (a.einladungen.length >= 20) throw new HttpError(409, 'Zu viele offene Einladungen. Erst alte widerrufen.');
+        const schluessel = neueKennung(24);
+        const e = { id: neueKennung(6), hash: schluesselHash(schluessel), bis: Date.now() + t * 864e5 };
+        a.einladungen.push(e);
+        return { id: e.id, bis: e.bis, schluessel };
+      }
+      case 'widerrufen':
+        a.einladungen = a.einladungen.filter((e) => e.id !== id);
+        return { ok: true };
+      case 'entfernen':
+        a.mitleitung = a.mitleitung.filter((x) => x !== id);
+        return { ok: true };
+      case 'uebergeben':
+        if (!a.mitleitung.includes(id) || !kontoMitId(id)) throw new HttpError(400, 'Übergeben geht nur an eine Mitspielleitung.');
+        a.mitleitung = [...a.mitleitung.filter((x) => x !== id), konto.id];
+        a.besitzer = id;
+        return { ok: true };
+      default:
+        throw new HttpError(400, 'Unbekannte Aktion');
+    }
+  });
+}
+
+/** Mitspielleitung verlässt die Welt */
+export const leitungVerlassen = (world, konto) =>
+  angabenAendern(world, konto.id, (a) => {
+    if (a.besitzer === konto.id) throw new HttpError(409, 'Der Besitzer kann die Welt nicht verlassen, nur übergeben.');
+    a.mitleitung = a.mitleitung.filter((x) => x !== konto.id);
+  }, ['besitzer', 'mitleitung']);
+
+/** Einladung zur Mitspielleitung prüfen oder annehmen (`annehmen`); ungültig, abgelaufen und unbekannte Welt sind gleich */
+export function mitleitungAnnehmen(konto, world, schluessel, annehmen) {
+  nurMitKonten();
+  return geordnet(async () => {
+    const weg = () => new HttpError(404, 'Diese Einladung gilt nicht mehr. Bitte um eine neue.');
+    if (typeof world !== 'string' || typeof schluessel !== 'string' || !(await exists(await ordnerOderNichts(world)))) throw weg();
+    const a = await weltAngaben(world);
+    const e = a.einladungen.find((x) => x.hash === schluesselHash(schluessel));
+    if (!e || !a.besitzer) throw weg();
+    const antwort = { id: world, name: a.name, von: kontoMitId(a.besitzer)?.anzeige ?? '', schon: !!rechtAn(a, konto.id) };
+    if (!annehmen || antwort.schon) return antwort;
+    a.einladungen = a.einladungen.filter((x) => x !== e); // einmalig
+    a.mitleitung.push(konto.id);
+    await angabenSchreiben(world, a);
+    return antwort;
+  });
+}
+async function ordnerOderNichts(world) {
+  try {
+    return worldDir(world);
+  } catch {
+    return path.join(DATA_DIR, '.gibt-es-nicht');
+  }
+}
+
+// ---------- Konto löschen ----------
+
+/** Löscht eine Welt endgültig: erst umbenennen (sofort weg, auch bei Abbruch), dann den Inhalt entfernen. */
+async function weltLoeschen(world) {
+  const weg = path.join(DATA_DIR, `.geloescht-${neueKennung(6)}`);
+  await ersetzen(worldDir(world), weg);
+  await fs.rm(path.join(DATA_DIR, '.export', world), { recursive: true, force: true }).catch(() => {});
+  await fs.rm(weg, { recursive: true, force: true, maxRetries: 5 }).catch(() => {}); // Reste räumt der nächste Start weg
+}
+
+/** Beim Start: Reste gelöschter Welten entfernen (Abbruch mitten im Löschen) */
+export async function geloeschteAufraeumen() {
+  for (const n of await fs.readdir(DATA_DIR).catch(() => [])) if (/^\.geloescht-[\w-]+$/.test(n)) await fs.rm(path.join(DATA_DIR, n), { recursive: true, force: true }).catch(() => {});
+}
+
+/** Eigene Welten eines Kontos mit den Mitspielleitungen, die sie übernehmen könnten */
+export async function eigeneWelten(kontoId) {
+  const aus = [];
+  for (const id of await listWorlds()) {
+    const a = await weltAngaben(id);
+    if (a.besitzer === kontoId) aus.push({ id, name: a.name, mitleitung: a.mitleitung.filter(kontoMitId).map(kurz) });
+  }
+  return aus;
+}
+
+/**
+ * Löscht ein Konto. `welten` sagt je eigener Welt, was geschieht: 'loeschen' oder die Konto-ID einer Mitspielleitung, die sie
+ * übernimmt. Welten mit Mitspielleitung brauchen eine ausdrückliche Angabe (409), alle anderen werden mitgelöscht.
+ */
+export function kontoLoeschen(kontoId, welten = {}, { nurOhneWelten = false } = {}) {
+  return geordnet(async () => {
+    letzterAdminSchutz({ konten: alleKonten() }, kontoId);
+    const eigene = await eigeneWelten(kontoId);
+    if (nurOhneWelten && eigene.length) throw new HttpError(409, `Dieses Konto besitzt noch ${eigene.length} Welt(en). Sperren geht, löschen kann es nur die Person selbst.`);
+    const plan = eigene.map((w) => {
+      const wahl = Object.hasOwn(welten ?? {}, w.id) ? welten[w.id] : w.mitleitung.length ? undefined : 'loeschen';
+      if (wahl === undefined) throw new HttpError(409, `Für „${w.name}“ fehlt die Entscheidung: übergeben oder löschen.`);
+      if (wahl !== 'loeschen' && !w.mitleitung.some((m) => m.id === wahl)) throw new HttpError(400, `„${w.name}“ lässt sich nur an eine Mitspielleitung übergeben.`);
+      return { ...w, wahl };
+    });
+    for (const w of plan) {
+      if (w.wahl === 'loeschen') await weltLoeschen(w.id);
+      else {
+        const a = await weltAngaben(w.id);
+        await angabenSchreiben(w.id, { ...a, besitzer: w.wahl, mitleitung: a.mitleitung.filter((x) => x !== w.wahl), einladungen: [] });
+      }
+    }
+    for (const id of await listWorlds()) {
+      const a = await weltAngaben(id);
+      if (a.mitleitung.includes(kontoId)) await angabenSchreiben(id, { ...a, mitleitung: a.mitleitung.filter((x) => x !== kontoId) });
+    }
+    await standAendern((neu) => void (neu.konten = neu.konten.filter((k) => k.id !== kontoId)));
+    return { geloescht: plan.filter((w) => w.wahl === 'loeschen').length, uebergeben: plan.filter((w) => w.wahl !== 'loeschen').length };
+  });
+}
+
+// ---------- Verwaltung (Admins): nur Name, Größe, Besitzer ----------
+
+const groessen = new Map(); // Welt → { bis, wert }
+async function ordnerGroesse(dir) {
+  let summe = 0;
+  for (const e of await fs.readdir(dir, { withFileTypes: true }).catch(() => [])) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) summe += await ordnerGroesse(p);
+    else if (e.isFile()) summe += (await fs.stat(p).catch(() => null))?.size ?? 0;
+  }
+  return summe;
+}
+async function weltGroesse(id) {
+  const g = groessen.get(id);
+  if (g && g.bis > Date.now()) return g.wert;
+  const wert = await ordnerGroesse(worldDir(id));
+  if (groessen.size > 5000) groessen.clear();
+  groessen.set(id, { bis: Date.now() + 60_000, wert });
+  return wert;
+}
+
+export async function weltenVerwaltung() {
+  const aus = [];
+  for (const id of await listWorlds()) {
+    const a = await weltAngaben(id);
+    aus.push({ id, name: a.name, groesse: await weltGroesse(id), besitzer: kontoMitId(a.besitzer) ? a.besitzer : null, mitleitung: a.mitleitung.filter(kontoMitId).length });
+  }
+  return aus.sort((a, b) => a.name.localeCompare(b.name, 'de'));
+}
+
+/** Welt ohne gültigen Besitzer (von Hand in den Datenordner gelegt) einem Konto geben */
+export const weltZuordnen = (world, kontoId) =>
+  geordnet(async () => {
+    if (!(await listWorlds()).includes(world)) throw new HttpError(404, 'Welt nicht gefunden');
+    if (!kontoMitId(kontoId)) throw new HttpError(404, 'Konto nicht gefunden');
+    const a = await weltAngaben(world);
+    if (kontoMitId(a.besitzer)) throw new HttpError(409, 'Diese Welt hat schon einen Besitzer.');
+    await angabenSchreiben(world, { ...a, besitzer: kontoId, mitleitung: a.mitleitung.filter(kontoMitId), einladungen: [] });
+  });
+
+// ---------- Umstellung auf Konten ----------
+
+/** Kopie der Verwaltungsdateien nach <Daten>/.sicherung/konten-<Zeit>/ → Pfad */
+async function verwaltungSichern(welten) {
+  const ziel = path.join(DATA_DIR, '.sicherung', `konten-${new Date().toISOString().replace(/[:.]/g, '-')}-${neueKennung(3)}`);
+  await fs.mkdir(ziel, { recursive: true, mode: 0o700 });
+  const kopieren = async (von, nach) => {
+    try {
+      await fs.mkdir(path.dirname(nach), { recursive: true, mode: 0o700 });
+      await fs.copyFile(von, nach);
+      await fs.chmod(nach, 0o600).catch(() => {});
+    } catch (err) {
+      if (err.code !== 'ENOENT') throw err;
+    }
+  };
+  for (const d of ['.zugang.json', '.internet.json']) await kopieren(path.join(DATA_DIR, d), path.join(ziel, d));
+  for (const w of welten) for (const d of ['.spieler.json', DATEI]) await kopieren(path.join(DATA_DIR, w, d), path.join(ziel, w, d));
+  return ziel;
+}
+
+/**
+ * Schaltet Benutzerkonten ein: Sicherung, dann alle vorhandenen Welten dem neuen Admin zuschreiben, zuletzt .konten.json.
+ * Erst diese letzte Datei schaltet um. Bricht es vorher ab, gilt weiter der alte Zugang, und ein neuer Versuch beginnt von
+ * vorn. Spieler, Einladungslinks und Anmelde-Cookies der Spieler bleiben unberührt.
+ */
+export async function umstellen(angaben) {
+  if (kontenAktiv()) throw new HttpError(409, 'Benutzerkonten sind schon eingeschaltet.');
+  const konto = await erstesKonto(angaben);
+  return geordnet(async () => {
+    if (kontenAktiv() || (await exists(KONTEN_DATEI))) throw new HttpError(409, 'Benutzerkonten sind schon eingeschaltet.');
+    const welten = await listWorlds();
+    const sicherung = await verwaltungSichern(welten);
+    for (const w of welten) await angabenSchreiben(w, { name: (await weltAngaben(w)).name, besitzer: konto.id, mitleitung: [], einladungen: [] });
+    await erstesKontoSpeichern(konto);
+    protokoll(`Benutzerkonten eingeschaltet, ${welten.length} Welt(en) übernommen. Sicherung: ${sicherung}`);
+    return { konto, welten: welten.length, sicherung };
+  });
+}
+
+// ---------- Für die Import-Skripte ----------
+
+/** Welt für einen Import: Kennung oder Name → Kennung. Mit Konten braucht eine neue Welt einen Besitzer (`--konto=<Name>`). */
+export async function weltFuerSkript(eingabe, kontoName) {
+  if (!kontenAktiv()) return eingabe;
+  const besitzer = kontoName ? alleKonten().find((k) => k.name === kontoName.toLowerCase()) : null;
+  if (kontoName && !besitzer) throw new Error(`Ein Konto „${kontoName}“ gibt es nicht. Vorhandene: npm run konten -- liste`);
+  const treffer = [];
+  for (const id of await listWorlds()) {
+    const a = await weltAngaben(id);
+    if ((id === eingabe || a.name === eingabe) && (!besitzer || a.besitzer === besitzer.id)) treffer.push({ id, name: a.name, von: kontoMitId(a.besitzer)?.name ?? 'niemand' });
+  }
+  const genau = treffer.find((t) => t.id === eingabe);
+  if (genau || treffer.length === 1) return (genau ?? treffer[0]).id;
+  if (treffer.length) throw new Error(`Mehrere Welten heißen „${eingabe}“. Bitte die Kennung angeben:\n${treffer.map((t) => `  ${t.id}  (Besitzer: ${t.von})`).join('\n')}`);
+  if (!besitzer) throw new Error(`Eine Welt „${eingabe}“ gibt es nicht. Benutzerkonten sind eingeschaltet: Für eine neue Welt den Besitzer angeben, z. B. --konto=anna`);
+  return (await weltAnlegen({ konto: besitzer }, eingabe)).id;
+}

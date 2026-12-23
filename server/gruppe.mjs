@@ -456,7 +456,6 @@ async function ausfuehren(req, world, wer, eingabe) {
 
 /** GET: Stand (Spieler: nur nicht verborgene Gruppen). POST: eine Aktion { op, dok?, … } → neuer Stand. */
 export async function gruppeRoute(req, res, world, wer, { send, readBody }, url) {
-  if (wer.rolle === 'spieler' && world !== wer.welt) throw new HttpError(403, 'Diese Welt ist für dich nicht freigegeben');
   if (req.method === 'GET') return send(res, 200, await standVon(world, wer, url.searchParams.get('dok') || ''));
   if (req.method !== 'POST') throw new HttpError(405, 'Methode nicht erlaubt');
   const eingabe = await readBody(req);

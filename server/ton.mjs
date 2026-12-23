@@ -64,7 +64,6 @@ function signalDaten(d) {
  * den teilenden Tab. Der Absender-Tab (Kopf X-Tab) muss als Live-Verbindung dieser Sitzung bestehen.
  */
 export async function tonRoute(req, res, world, wer, { send, readBody }) {
-  if (wer.rolle === 'spieler' && world !== wer.welt) throw new HttpError(403, 'Diese Welt ist für dich nicht freigegeben');
   const tab = tabVon(req);
   const f = freigaben.get(world);
   // ice: STUN/TURN aus den Einstellungen (P18), damit Ton auch über das Internet ankommt; leer = nur eigenes Netz

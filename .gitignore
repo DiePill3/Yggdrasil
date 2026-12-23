@@ -19,6 +19,9 @@ vvd_Eingabe.md
 welten/
 .zugang.json
 .internet.json
+.konten.json
+.welt.json
+.sicherung/
 /daten/
 
 # Einstellungen und Token für Docker

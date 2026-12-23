@@ -46,7 +46,6 @@ export async function questNotizenUmziehen(world, alt, neu) {
 }
 
 export async function questsRoute(req, res, world, wer, { send, readBody }) {
-  if (wer.rolle === 'spieler' && world !== wer.welt) throw new HttpError(403, 'Diese Welt ist für dich nicht freigegeben');
   if (!(await exists(worldDir(world)))) throw new HttpError(404, 'Welt nicht gefunden');
   const spieler = wer.rolle === 'spieler' ? wer.spieler : null;
 

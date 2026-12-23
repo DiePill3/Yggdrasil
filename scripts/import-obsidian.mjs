@@ -1,6 +1,6 @@
 // Importiert einen Obsidian-Ordner (Vault) in eine Welt.
 //
-//   npm run import:obsidian -- <vault-ordner> <weltname> [--ersetzen]
+//   npm run import:obsidian -- <vault-ordner> <weltname> [--ersetzen] [--konto=<Anmeldename>]   (--konto: siehe import-markdown.mjs)
 //
 // Was übernommen wird:
 //   Notiz.md (Dateiname = Titel)        -> eine Karte; Unterordner werden zu Ordnern
@@ -19,12 +19,14 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { DATA_DIR, BILD_MIME, MEDIEN_MIME, loadWorld, normalizeMeta, parseCard, saveCard, slugify, worldDir } from '../server/store.mjs';
+import { weltFuerImport } from './import-welt.mjs';
 
-const [vault, welt, ...flags] = process.argv.slice(2);
-if (!vault || !welt) {
-  console.error('Aufruf: npm run import:obsidian -- <vault-ordner> <weltname> [--ersetzen]');
+const [vault, weltEingabe, ...flags] = process.argv.slice(2);
+if (!vault || !weltEingabe) {
+  console.error('Aufruf: npm run import:obsidian -- <vault-ordner> <weltname> [--ersetzen] [--konto=<Anmeldename>]');
   process.exit(1);
 }
+const welt = await weltFuerImport(weltEingabe, flags);
 const ERSETZEN = flags.includes('--ersetzen');
 const VAULT = path.resolve(vault);
 

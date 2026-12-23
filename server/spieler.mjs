@@ -11,6 +11,7 @@ import { wurfkartenRoute } from './wurfkarten.mjs';
 import { spielerFlaeche, spielerKampf, spielerMarken, spielerTuer, spielerZug } from './gefecht.mjs';
 import { spielerBibliothek } from './bibliothek.mjs';
 import { spielerMusik } from './musik.mjs';
+import { weltAngaben } from './besitz.mjs';
 import { namensIndex } from '../src/sichtbarkeit.mjs';
 import { gefilterteWelt, weltVeraltet } from './kartensicht.mjs';
 import { aenderungMelden, figurMelden, messungMelden } from './ereignisse.mjs';
@@ -158,16 +159,14 @@ async function bogenSpeichern(world, spieler, dokument) {
 }
 
 /**
- * Anfragen von Spielern: nur die eigene Welt; lesen gefiltert, schreiben nur den eigenen Charakterbogen.
+ * Anfragen von Spielern an ihre eigene Welt (geprüft in routen.mjs): lesen gefiltert, schreiben nur den eigenen Charakterbogen.
  * Bilder nur, wenn etwas Sichtbares sie benutzt.
  */
 export async function spielerAnfrage(req, res, { world, sub, datei }, sitzung, { send, sendeMedium, readBody }) {
   const lesen = req.method === 'GET' || req.method === 'HEAD';
-  if (!world && lesen) return send(res, 200, [sitzung.welt]);
-  if (world !== sitzung.welt) throw new HttpError(403, 'Diese Welt ist für dich nicht freigegeben');
   // Alles Weitere geht von der für diesen Spieler gefilterten Welt aus (P24, kartensicht.mjs)
   const ich = sitzung.spieler.id;
-  if (lesen && !sub) return send(res, 200, (await gefilterteWelt(world, ich)).welt);
+  if (lesen && !sub) return send(res, 200, { ...(await gefilterteWelt(world, ich)).welt, name: (await weltAngaben(world)).name });
   if (lesen && sub === 'typen') return send(res, 200, await listTypes(world));
   if (lesen && sub === 'tisch') {
     // Gezeigte Karte nur, wenn Spieler sie auch sonst sehen dürften – gefiltert wie der Rest der Welt

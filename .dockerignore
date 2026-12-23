@@ -11,6 +11,8 @@
 !src
 **/.zugang.json
 **/.internet.json
+**/.konten.json
+**/.welt.json
 **/.env*
 **/*.log
 **/.DS_Store

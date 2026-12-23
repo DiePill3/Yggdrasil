@@ -9,7 +9,9 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { schreibeDatei } from './dateien.mjs';
 import { DATA_DIR, HttpError, worldDir } from './store.mjs';
-import { alleAbmelden, dmCookieAusstellen, passwortSetzen, passwortPruefen, schutzAktiv, schutzStand, sicher, vonAussen, vertrauteHostsSetzen } from './zugang.mjs';
+import { weltZugriff } from './besitz.mjs';
+import { verbindungenPruefen } from './ereignisse.mjs';
+import { alleAbmelden, dmCookieAusstellen, kontoCookieAusstellen, passwortSetzen, passwortPruefen, schutzAktiv, schutzStand, sicher, vonAussen, vertrauteHostsSetzen } from './zugang.mjs';
 
 const DATEI = path.join(DATA_DIR, '.internet.json');
 const WEGE = ['cloudflare', 'tailscale', ''];
@@ -361,11 +363,15 @@ async function stand(neu) {
   };
 }
 
-/** /api/internet – nur Spielleitung (index.mjs prüft die Rolle) */
-export async function internetRoute(req, res, url, { send, readBody }) {
+/** /api/internet – nur Spielleitung, mit Benutzerkonten nur Admins (routen.mjs prüft das) */
+export async function internetRoute(req, res, url, wer, { send, readBody }) {
   const teil = url.pathname.split('/').filter(Boolean)[2] ?? '';
   if (req.method === 'GET' && !teil) return send(res, 200, await stand(url.searchParams.get('neu') === '1'));
-  if (req.method === 'GET' && teil === 'dateien') return send(res, 200, await grosseDateien(url.searchParams.get('welt') ?? ''));
+  if (req.method === 'GET' && teil === 'dateien') {
+    const welt = url.searchParams.get('welt') ?? '';
+    await weltZugriff(wer, welt); // auch ein Admin sieht nur Dateien eigener Welten
+    return send(res, 200, await grosseDateien(welt));
+  }
   if (req.method !== 'POST' || teil) throw new HttpError(405, 'Methode nicht erlaubt');
   const eingabe = await readBody(req, 64 * 1024);
   switch (eingabe?.aktion) {
@@ -388,7 +394,8 @@ export async function internetRoute(req, res, url, { send, readBody }) {
       return send(res, 200, await stand(false));
     case 'alleAbmelden':
       await alleAbmelden();
-      dmCookieAusstellen(req, res);
+      wer.konto ? kontoCookieAusstellen(req, res, wer.konto) : dmCookieAusstellen(req, res);
+      await verbindungenPruefen();
       return send(res, 200, { ok: true });
     default:
       throw new HttpError(400, 'Unbekannte Aktion');

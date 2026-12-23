@@ -47,7 +47,6 @@ const tabVon = (req) => {
 export async function zeigenRoute(req, res, world, wer, { send, readBody }) {
   if (req.method !== 'POST') throw new HttpError(405, 'Methode nicht erlaubt');
   const spieler = wer.rolle === 'spieler';
-  if (spieler && world !== wer.welt) throw new HttpError(403, 'Diese Welt ist für dich nicht freigegeben');
   const e = await readBody(req);
   const art = e?.art;
   if (art !== 'ping' && art !== 'herholen') throw new HttpError(400, 'Unbekannte Art');

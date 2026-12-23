@@ -1,6 +1,9 @@
 // Importiert eine Card-Anleitung im Markdown-Format in eine Welt.
 //
-//   npm run import -- <datei.md> <weltname> [--ersetzen]
+//   npm run import -- <datei.md> <weltname> [--ersetzen] [--konto=<Anmeldename>]
+//
+// Mit Benutzerkonten (P23) ist <weltname> der Name oder die Kennung einer vorhandenen Welt; --konto wählt bei gleichen
+// Namen den Besitzer und legt sonst eine neue Welt für dieses Konto an.
 //
 // Erkanntes Format:
 //   ## Abschnitt (Ordner `05`, Kategorie Places)   -> Ordner „05 Abschnitt“, Typ aus der Kategorie
@@ -16,12 +19,14 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { DATA_DIR, loadWorld, saveCard } from '../server/store.mjs';
+import { weltFuerImport } from './import-welt.mjs';
 
-const [datei, welt, ...flags] = process.argv.slice(2);
-if (!datei || !welt) {
-  console.error('Aufruf: npm run import -- <datei.md> <weltname> [--ersetzen]');
+const [datei, weltEingabe, ...flags] = process.argv.slice(2);
+if (!datei || !weltEingabe) {
+  console.error('Aufruf: npm run import -- <datei.md> <weltname> [--ersetzen] [--konto=<Anmeldename>]');
   process.exit(1);
 }
+const welt = await weltFuerImport(weltEingabe, flags);
 const ERSETZEN = flags.includes('--ersetzen');
 
 const KATEGORIE = { People: 'charakter', Places: 'ort', Things: 'gegenstand', Groups: 'fraktion', Events: 'ereignis' };

@@ -234,18 +234,16 @@ export async function weltMelden(req, world) {
 
 /**
  * GET /api/welten/:w/ereignisse – `wer` aus der Anmeldung (Cookie bzw. Einladungslink), ohne gültigen Zugang
- * kommt die Anfrage gar nicht hier an (index.mjs). `pruefen` liefert die Sitzung neu: Spieler, deren Link
- * erneuert oder gelöscht wurde, fliegen beim nächsten Keep-Alive raus.
+ * kommt die Anfrage gar nicht hier an (routen.mjs). `pruefen` prüft Anmeldung und Recht an der Welt neu: Wer beides nicht mehr
+ * hat, fliegt beim nächsten Keep-Alive raus oder sofort über `verbindungenPruefen`.
  */
 export async function ereignisseRoute(req, res, world, wer, pruefen) {
-  if (req.method !== 'GET') throw new HttpError(405, 'Methode nicht erlaubt');
-  if (wer.rolle === 'spieler' && world !== wer.welt) throw new HttpError(403, 'Diese Welt ist für dich nicht freigegeben');
   if (!(await exists(worldDir(world)))) throw new HttpError(404, 'Welt nicht gefunden');
   let w = welten.get(world);
   if (!w) welten.set(world, (w = { kunden: new Set(), sichtbar: null, tisch: null }));
   // Kennung des Tabs (src/live.ts hängt ?tab= an), damit gezielte Nachrichten (P14) genau diesen Tab erreichen
   const tab = new URL(req.url, 'http://x').searchParams.get('tab') ?? '';
-  const kunde = { res, rolle: wer.rolle, spielerId: wer.spieler?.id, pruefen, tab: /^[\w-]{1,40}$/.test(tab) ? tab : '' };
+  const kunde = { res, rolle: wer.rolle, spielerId: wer.spieler?.id, kontoId: wer.konto?.id, pruefen, tab: /^[\w-]{1,40}$/.test(tab) ? tab : '' };
   if (kunde.rolle === 'spieler' && !mitSpielern(w)) await sichtbarLaden(world, w);
   req.socket.setTimeout(0);
   req.socket.setNoDelay(true);
@@ -258,6 +256,7 @@ export async function ereignisseRoute(req, res, world, wer, pruefen) {
   res.write('retry: 2000\n\n');
   w.kunden.add(kunde);
   schreiben(kunde, { art: 'hallo', rolle: wer.rolle });
+  void kundePruefen(w, kunde); // Sperre oder Passwortwechsel genau während des Verbindens
   res.on('close', () => {
     w.kunden.delete(kunde);
     if (!mitSpielern(w)) w.sichtbar = w.tisch = null;
@@ -271,16 +270,25 @@ export function alleTrennen() {
   for (const w of welten.values()) for (const k of w.kunden) k.res.end();
 }
 
+/** Hat diese Verbindung noch das Recht an der Welt? Sonst schließen → false */
+async function kundePruefen(w, k) {
+  const s = await k.pruefen().catch(() => null);
+  if (s && s.rolle === k.rolle && s.spieler?.id === k.spielerId && s.konto?.id === k.kontoId) return true;
+  w.kunden.delete(k);
+  k.res.end();
+  return false;
+}
+
+/** Nach Passwortwechsel, Sperre, Rechteänderung (P23): alle Live-Verbindungen sofort neu prüfen */
+export async function verbindungenPruefen() {
+  await Promise.all([...welten.values()].flatMap((w) => [...w.kunden].map((k) => kundePruefen(w, k))));
+}
+
 // Keep-Alive-Kommentar und Zugang erneut prüfen
 setInterval(async () => {
   for (const w of welten.values())
     for (const k of w.kunden) {
-      const s = await k.pruefen().catch(() => null);
-      if (!s || s.rolle !== k.rolle || (k.rolle === 'spieler' && s.spieler?.id !== k.spielerId)) {
-        w.kunden.delete(k);
-        k.res.end();
-        continue;
-      }
+      if (!(await kundePruefen(w, k))) continue;
       try {
         k.res.write(': ping\n\n');
       } catch {
