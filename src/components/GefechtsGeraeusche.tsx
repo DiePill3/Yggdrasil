@@ -73,7 +73,7 @@ export function GeraeuschPanel(p: {
   };
   const fehlt = !!g.datei && !!dateien && !dateien.some((d) => d.datei === g.datei);
   return (
-    <aside className="gk-panel gk-geraeusch-panel">
+    <aside className="gk-panel">
       <div className="gk-panel-kopf">
         <h3>Geräuschquelle</h3>
         <button onClick={p.onSchliessen} title="Auswahl aufheben (Esc)">
