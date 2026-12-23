@@ -8,10 +8,12 @@ import { gefechtFuerSpieler } from './spielersicht';
  * Werkzeug-Dokumente, wie Mitspieler sie sehen (Wiki, Export, Spieltisch): ohne „nur DM“, Namen verborgener
  * Karten (aus `alle`) zu „…“ geschwärzt – wie der Server. Verborgene Dokumente bleiben in der Liste; die Blöcke
  * zeigen sie als verborgen an. Gefechtskarten (P24): was die Gruppe sieht; schon vom Server Gefiltertes
- * bleibt unverändert. `boegen` = Dokumente mit den 5e-Bögen der Figuren (Dunkelsicht, Licht).
+ * bleibt unverändert. `welt` = alle Dokumente der Welt: 5e-Bögen der Figuren (Dunkelsicht, Licht) und
+ * Ziele verschachtelter Karten (auf verborgene zeigt nichts).
  */
-export function wikiDokumente(dokumente: Dokument[], alle: Card[], boegen: Dokument[] = dokumente): Dokument[] {
+export function wikiDokumente(dokumente: Dokument[], alle: Card[], welt: Dokument[] = dokumente): Dokument[] {
   const geheim = geheimPruefer(alle);
-  const bogen = (id: string) => boegen.find((x) => x.id === id && x.art === 'charakterbogen5e')?.daten;
-  return dokumente.map((d) => sichtbaresDokument(d, geheim, (k) => gefechtFuerSpieler(k.daten, bogen)));
+  const bogen = (id: string) => welt.find((x) => x.id === id && x.art === 'charakterbogen5e')?.daten;
+  const offen = new Set<unknown>(welt.filter((d) => !d.verborgen).map((d) => d.id));
+  return dokumente.map((d) => sichtbaresDokument(d, geheim, (k) => gefechtFuerSpieler(k.daten, bogen), (id) => offen.has(id)));
 }

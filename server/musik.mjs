@@ -86,7 +86,7 @@ async function audioListe(world) {
 }
 
 /** Pfad, MIME und Größe zum Ausliefern mit Range (sendeMedium in index.mjs) */
-async function audioInfo(world, datei) {
+export async function audioInfo(world, datei) {
   const { name, ext } = dateiName(datei);
   const pfad = path.join(audioDir(world), name);
   try {

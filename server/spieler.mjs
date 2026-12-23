@@ -10,11 +10,11 @@ import { zufallRoute } from './zufall.mjs';
 import { wurfkartenRoute } from './wurfkarten.mjs';
 import { spielerFlaeche, spielerKampf, spielerMarken, spielerTuer, spielerZug } from './gefecht.mjs';
 import { spielerBibliothek } from './bibliothek.mjs';
-import { spielerMusik } from './musik.mjs';
+import { audioInfo, spielerMusik } from './musik.mjs';
 import { weltAngaben } from './besitz.mjs';
 import { grenzenDerWelt } from './verbrauch.mjs';
 import { namensIndex } from '../src/sichtbarkeit.mjs';
-import { gefilterteWelt, weltVeraltet } from './kartensicht.mjs';
+import { gefilterteWelt, klangDatei, weltVeraltet } from './kartensicht.mjs';
 import { aenderungMelden, figurMelden, messungMelden } from './ereignisse.mjs';
 
 const DATEI = '.spieler.json';
@@ -248,6 +248,13 @@ export async function spielerAnfrage(req, res, { world, sub, datei }, sitzung, {
     // Standard-Gegenstand für die eigene Figur (P13); die neue Karte gleich sichtbar machen
     weltVeraltet(world);
     return spielerBibliothek(req, res, world, sitzung.spieler, { send, readBody }).finally(() => weltVeraltet(world));
+  }
+  if (lesen && sub === 'audio' && datei?.startsWith('klang-')) {
+    // Geräuschquelle (P31): nur, was die eigenen Figuren auf der gezeigten Karte gerade hören
+    const { gezeigt } = await tischLesen(world);
+    const ton = gezeigt ? await klangDatei(world, ich, gezeigt, datei) : null;
+    if (!ton) throw new HttpError(404, 'Datei nicht gefunden');
+    return sendeMedium(req, res, await audioInfo(world, ton));
   }
   if (sub === 'musik' || sub === 'audio') return spielerMusik(req, res, world, { sub, datei }, { send, sendeMedium }); // Musik (P9): nur hören
   if (lesen && sub === 'bilder' && datei) {

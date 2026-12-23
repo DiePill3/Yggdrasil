@@ -30,6 +30,7 @@ Lokales Worldbuilding-Werkzeug mit offenem Quellcode (Vorbild: vvd.world), Lizen
 - `src/suche.ts`, `src/schreiben.ts`, `src/tabelle.ts`, `src/massenaenderung.mjs` + `server/massenaenderung.mjs` – Befehlspalette, „/“- und @-Menü, Tabellenansicht (P30). Karten im Server nur in `kartenNacheinander` (`store.mjs`) lesen-und-schreiben, nie verschachtelt; Prüffälle `npm run pruefen:schreiben`.
 - `src/sicht.ts` – Sicht der Spielfiguren auf der Gefechtskarte (Licht, Dunkelsicht, Wände); Prüffälle `npm run pruefen:sicht`.
 - `src/spielersicht.ts` + `server/kartensicht.mjs` – was Spieler von einer Gefechtskarte bekommen (P24, Positivliste). Neue Kartendaten dort eintragen, sonst erreichen sie Spieler nicht; Prüffälle `npm run pruefen:serverfilter`.
+- `src/{pinbuendel,reisezeit,geraeusche,klangkulisse}.ts` – Pins bündeln, Reisezeit, Geräuschquellen der Gefechtskarte (P31); Spieler bekommen Klänge nur als Kennung (`server/kartensicht.mjs`). Prüffälle `npm run pruefen:kartenfein`.
 - `src/sichtbarkeit.mjs` (+ `.d.mts`) – Sichtbarkeitsregeln (verborgen, GM-Abschnitte, „nur DM“, Schwärzen) für Browser und Server; nur hier ändern.
 - `src/wurfkarte.mjs` (+ `.d.mts`) – 5e-Regeln der Wurfkarten (Angriff, Krit, Rettungswurf, Schaden mit Resistenzen, Rechte) für Browser und Server; Prüffälle `npm run pruefen:wurfkarten`.
 - `src/bloecke.ts` + `components/Bloecke.tsx`, `DokVorschau.tsx`, `BlockEinfuegen.tsx` – Blöcke im Kartentext

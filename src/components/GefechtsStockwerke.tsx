@@ -383,7 +383,7 @@ export function useStockWerkzeug(o: Optionen) {
     o.setStock(neu.id);
   };
   const stockWeg = (s: GkStock) => {
-    const anzahl = ['stempel', 'mauern', 'lichter', 'figuren', 'daecher'].reduce(
+    const anzahl = ['stempel', 'mauern', 'lichter', 'geraeusche', 'figuren', 'daecher'].reduce(
       (n, k) => n + ((o.ganz as unknown as Record<string, { stock?: string }[]>)[k] ?? []).filter((x) => (x.stock ?? liste[0].id) === s.id).length,
       0,
     );

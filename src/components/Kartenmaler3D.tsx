@@ -12,6 +12,7 @@ import { gemessen, useGrafikStufe, zeichenZeiten } from '../grafik';
 import type { GrafikStufe } from '../grafik';
 import { GrafikWahl } from './GrafikWahl';
 import { baeumeUndFelsen, koernungZeichnen, tageslicht, wasserFlaeche } from './kartenmaler3dSzene';
+import { pinsBuendeln } from '../pinbuendel';
 import '../styles/kartenmaler3d.css';
 
 interface Props {
@@ -53,6 +54,10 @@ interface Welt {
   u: number;
   schilder: Schild[];
   pins: THREE.Sprite[];
+  /** Bündel naher Pins (P31): Schilder mit Zahl, `stand` = Kameralage und Pins, für die sie gelten */
+  buendel: THREE.Group;
+  buendelStand: string;
+  buendelAus: boolean;
   bedarf: boolean;
   gehen: null | { yaw: number; pitch: number; zurueck: { pos: THREE.Vector3; ziel: THREE.Vector3 } };
   tasten: Set<string>;
@@ -312,6 +317,70 @@ function randGeometrie(feld: Float32Array, B: number, H: number, U: number) {
   return g;
 }
 
+/** Bündel naher Pins: Scheibe mit Zahl in fester Bildschirmgröße */
+const BUENDEL_PX = 40;
+function buendelSprite(anzahl: number, deckkraft: number) {
+  const F = 2;
+  const c = document.createElement('canvas');
+  c.width = c.height = BUENDEL_PX * F;
+  const ctx = c.getContext('2d')!;
+  ctx.scale(F, F);
+  const m = BUENDEL_PX / 2;
+  const kreis = (r: number, farbe: string) => {
+    ctx.beginPath();
+    ctx.arc(m, m, r, 0, Math.PI * 2);
+    ctx.fillStyle = farbe;
+    ctx.fill();
+  };
+  kreis(19.5, '#7a3f2373');
+  kreis(17, '#fbf4e2');
+  kreis(15, '#7a3f23');
+  ctx.fillStyle = '#fff';
+  ctx.font = `bold ${anzahl > 99 ? 11 : 14}px Georgia, serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(String(anzahl), m, m + 1);
+  const s = spriteAus(c, true, deckkraft);
+  s.renderOrder = 6;
+  return s;
+}
+/** So nah (Bildpunkte) dürfen sich zwei Ortsschilder kommen */
+const BUENDEL_NAH = 30;
+/** Näher als so viele Zellen heran wird nicht mehr gebündelt: Jeder Ort lässt sich erreichen */
+const BUENDEL_ENDE = 6;
+
+/** Pins, die auf dem Bildschirm zu nah beieinander stehen, durch eine Zahl ersetzen; rechnet nur, wenn sich die Kamera bewegt hat */
+function pinsZusammenfassen(w: Welt) {
+  const k = w.kamera;
+  const { clientWidth: b, clientHeight: h } = w.renderer.domElement;
+  const stand = [...k.position.toArray(), ...k.quaternion.toArray(), k.fov, b, h, w.u, !!w.gehen, w.buendelAus].join(' ');
+  if (stand === w.buendelStand) return;
+  w.buendelStand = stand;
+  const aus = w.buendelAus || !!w.gehen || k.position.distanceTo(w.steuerung.target) < BUENDEL_ENDE;
+  k.updateMatrixWorld();
+  const v = new THREE.Vector3();
+  const punkte = w.pins.flatMap((sprite) => {
+    v.copy(sprite.position).project(k);
+    return v.z > 1 ? [] : [{ id: sprite.uuid, x: ((v.x + 1) / 2) * b, y: ((1 - v.y) / 2) * h, sprite }];
+  });
+  const gruppen = aus ? [] : pinsBuendeln(punkte, BUENDEL_NAH).filter((g) => g.pins.length > 1);
+  for (const s of w.pins) s.visible = true;
+  freigeben(w.buendel);
+  w.buendel.clear();
+  const proPx = (2 * Math.tan(THREE.MathUtils.degToRad(k.fov / 2))) / (h || 1);
+  for (const g of gruppen) {
+    const mitte = new THREE.Vector3();
+    for (const p of g.pins) {
+      p.sprite.visible = false;
+      mitte.add(p.sprite.position);
+    }
+    const s = buendelSprite(g.pins.length, g.pins.every((p) => (p.sprite.material as THREE.SpriteMaterial).opacity < 1) ? 0.55 : 1);
+    s.position.copy(mitte.divideScalar(g.pins.length));
+    s.scale.set(BUENDEL_PX * proPx, BUENDEL_PX * proPx, 1);
+    w.buendel.add(s);
+  }
+}
+
 /** Gibt Geometrien, Materialien und Texturen eines Teilbaums frei (Sprite-Geometrie ist geteilt und bleibt) */
 function freigeben(o: THREE.Object3D) {
   o.traverse((k) => {
@@ -454,6 +523,8 @@ export default function Kartenmaler3D(p: Props) {
     sonne.position.set(-1, 1.6, -0.8);
     szene.add(sonne);
     szene.add(sonne.target);
+    const buendel = new THREE.Group();
+    szene.add(buendel);
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     const steuerung = new OrbitControls(kamera, renderer.domElement);
     steuerung.enableDamping = true;
@@ -478,6 +549,9 @@ export default function Kartenmaler3D(p: Props) {
       u: UEBERHOEHUNG,
       schilder: [],
       pins: [],
+      buendel,
+      buendelStand: '',
+      buendelAus: false,
       bedarf: true,
       gehen: null,
       tasten: new Set(),
@@ -557,12 +631,14 @@ export default function Kartenmaler3D(p: Props) {
         }
         pos.y = Math.max(0, hoeheBei(w.feld, w.b, w.h, pos.x + w.b / 2, pos.z + w.h / 2)) * w.u + AUGE;
         kamera.rotation.set(g.pitch, g.yaw, 0, 'YXZ');
+        if (w.buendel.children.length) pinsZusammenfassen(w);
         renderer.render(szene, kamera);
         return;
       }
       if (steuerung.update() || w.bedarf) {
         w.bedarf = false;
         gemalt = t;
+        pinsZusammenfassen(w);
         gemessen('3d-bild', () => renderer.render(szene, kamera));
       }
     };
@@ -616,6 +692,8 @@ export default function Kartenmaler3D(p: Props) {
     w.h = H;
     w.schilder = [];
     w.pins = [];
+    w.buendelAus = !!d.buendelnAus;
+    w.buendelStand = '';
 
     // Gelände: eine Ecke je Höhenwert
     const W = B + 1;
@@ -749,6 +827,7 @@ export default function Kartenmaler3D(p: Props) {
     w.gehen = null;
     w.tasten.clear();
     for (const s of w.schilder) s.sprite.visible = true;
+    w.buendelStand = '';
     w.steuerung.enabled = true;
     w.kamera.lookAt(w.steuerung.target);
     w.steuerung.update();
@@ -758,18 +837,35 @@ export default function Kartenmaler3D(p: Props) {
   const umsehen = useRef<{ x: number; y: number } | null>(null);
 
   // ---------- Pins treffen (Doppelklick öffnet, Zeiger zeigt Hand) ----------
-  const pinBei = (cx: number, cy: number): Pin | undefined => {
+  const trefferBei = (cx: number, cy: number): THREE.Object3D | undefined => {
     const w = welt.current;
     if (!w || w.gehen || !w.pins.length) return undefined;
     const r = w.renderer.domElement.getBoundingClientRect();
     const ndc = new THREE.Vector2(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
     const strahl = new THREE.Raycaster();
     strahl.setFromCamera(ndc, w.kamera);
-    const treffer = strahl.intersectObjects(w.pins, false);
-    // Sprites ohne Tiefentest: der vorderste (nächste) zählt
-    const pin = treffer[0]?.object.userData.pin as Pin | undefined;
+    // Sprites ohne Tiefentest: der vorderste (nächste) zählt; Pins in einem Bündel (P31) sind nicht zu greifen
+    return strahl.intersectObjects([...w.buendel.children, ...w.pins.filter((s) => s.visible)], false)[0]?.object;
+  };
+  const pinBei = (cx: number, cy: number): Pin | undefined => {
+    const pin = trefferBei(cx, cy)?.userData.pin as Pin | undefined;
     return pin && props.current.kannOeffnen?.(pin) ? pin : undefined;
   };
+  const buendelBei = (cx: number, cy: number): THREE.Object3D | undefined => {
+    const o = trefferBei(cx, cy);
+    return o && o.parent === welt.current?.buendel ? o : undefined;
+  };
+  /** Klick auf ein Bündel: mit gleichem Blickwinkel näher heran */
+  const heranfliegen = (o: THREE.Object3D) => {
+    const w = welt.current;
+    if (!w) return;
+    const richtung = w.kamera.position.clone().sub(w.steuerung.target);
+    const nachZiel = o.position.clone();
+    const nachPos = nachZiel.clone().add(richtung.setLength(Math.max(BUENDEL_ENDE * 0.8, richtung.length() * 0.5)));
+    w.flug = { vonPos: w.kamera.position.clone(), vonZiel: w.steuerung.target.clone(), nachPos, nachZiel, t0: performance.now() };
+  };
+  const klick = useRef<{ x: number; y: number; o: THREE.Object3D } | null>(null);
+  const herangeflogen = useRef(0);
 
   const oeffenbare = p.daten.pins.some((pi) => p.kannOeffnen?.(pi));
 
@@ -780,6 +876,8 @@ export default function Kartenmaler3D(p: Props) {
       tabIndex={-1}
       onPointerDown={(e) => {
         e.stopPropagation();
+        const o = e.button === 0 && (e.target as HTMLElement).tagName === 'CANVAS' ? buendelBei(e.clientX, e.clientY) : undefined;
+        klick.current = o ? { x: e.clientX, y: e.clientY, o } : null;
         if (gehen && e.button === 0) {
           umsehen.current = { x: e.clientX, y: e.clientY };
           (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
@@ -792,14 +890,21 @@ export default function Kartenmaler3D(p: Props) {
           w.gehen.yaw -= (e.clientX - umsehen.current.x) * 0.004;
           w.gehen.pitch = klemmen(w.gehen.pitch - (e.clientY - umsehen.current.y) * 0.004, -1.3, 1.3);
           umsehen.current = { x: e.clientX, y: e.clientY };
-        } else if (oeffenbare && e.buttons === 0) setZeigerHand(!!pinBei(e.clientX, e.clientY));
+        } else if (e.buttons === 0) setZeigerHand(!!buendelBei(e.clientX, e.clientY) || (oeffenbare && !!pinBei(e.clientX, e.clientY)));
       }}
       onPointerUp={(e) => {
         e.stopPropagation();
         umsehen.current = null;
+        const kl = klick.current;
+        klick.current = null;
+        if (kl && Math.hypot(e.clientX - kl.x, e.clientY - kl.y) < 5) {
+          herangeflogen.current = Date.now();
+          heranfliegen(kl.o);
+        }
       }}
       onDoubleClick={(e) => {
         e.stopPropagation();
+        if (Date.now() - herangeflogen.current < 600) return;
         const pin = pinBei(e.clientX, e.clientY);
         if (pin) props.current.onOeffnen?.(pin, e);
       }}

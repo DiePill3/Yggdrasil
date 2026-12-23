@@ -21,4 +21,3 @@ P12 (Stockwerke, Dächer), P19 (Mobil), P20 (Qualität, Fundliste `QUALITAET.md`
 ### Öffentlicher Betrieb auf dem NAS (Entscheidung Sean-Paul, 2026-12-23: auch für Fremde)
 P23 bis P29 sind fertig, siehe `TECHNIK.md` und `SICHERHEIT.md`. Offen ist nur, was der Betreiber selbst tun muss: Rechtstexte ausfüllen und prüfen lassen, Bau und Betrieb am eigenen NAS prüfen, Zurückholen einer Sicherung üben, Probelauf mit der eigenen Runde (Checkliste in `SICHERHEIT.md`). Der Betrieb am eigenen Rechner ohne Konten bleibt unverändert möglich.
 
-Kleinere Verbesserungen (je S, einzeln oder gebündelt): Pins im Kartenmaler beim Herauszoomen bündeln · Reisezeit zwischen zwei Punkten im Kartenmaler · Gefechtskarte als Ziel verschachtelter Karten · ~~`[[…]]` in Codeblöcken nicht verlinken~~ (P20) · Geräuschquelle auf der Gefechtskarte mit Reichweite in ft, leiser mit Abstand zur eigenen Figur (Rest von P9; Abspielen über `src/musik.ts`, Daten in der Gefechtskarte).

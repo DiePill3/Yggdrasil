@@ -9,6 +9,8 @@
 //     Nur wenn keine einzige Figur einem Spieler gehört, zählen alle.
 //   – Nur Ebenen, auf denen eines der Augen steht. Von anderen bleibt an einer Treppe nur „weiter oben/unten“.
 //   – Bewegliches (Figuren, Gegner, Lichter, fremde Flächen, Marken): nur auf gerade gesehenen Feldern. Im Grauen nicht.
+//   – Geräuschquellen (P31): Symbol wie Bewegliches (nicht `versteckt`), ohne Datei, Reichweite und Lautstärke. Was die Augen hören,
+//     steht getrennt davon in `spielersicht.klaenge` – ohne Ort und Namen, und nur, wenn der Server Kennungen vergibt.
 //   – Festes (Boden, Mauern, Türen, Treppen, Einrichtung, Dächer): auf gesehenen oder erkundeten Feldern;
 //     lange Mauern werden an der Grenze des Bekannten abgeschnitten.
 //   – Unter geschlossenen Dächern nichts, auch nicht ohne Nebel (`sicht` aus).
@@ -22,6 +24,7 @@ import type { Helligkeit, SichtKarte } from './sicht.ts';
 import { stempelArt } from './stempel.ts';
 import { flaechenUrsprung, getroffeneFelder } from './messen.ts';
 import { segmente } from './mauern.ts';
+import { hoerbar, klaengeFuerSpieler } from './geraeusche.ts';
 import type { GkMauer } from './mauern.ts';
 import { aufStock, dachGesehen, dachOffen, erkundetSchluessel, stockDarunter, stockVon, verdeckteFelder } from './stockwerke.ts';
 import type { GkDach, GkStock, GkTreppe, TreppenEnde } from './stockwerke.ts';
@@ -197,6 +200,8 @@ export interface FilterOptionen {
   spielerId?: string;
   /** PNG-Export der Spielleitung: diese Ebene mitnehmen, auch wenn keine Figur darauf steht */
   stock?: string;
+  /** Server: Kennung einer Tondatei (P31); fehlt = keine Klänge (Vorschau, Wiki, Export) */
+  klangName?: (datei: string) => string;
 }
 
 /** Gefechtskarte, wie ein Spieler sie bekommt. Ergebnis ist neu gebaut: Was hier nicht steht, geht nicht hinaus. */
@@ -230,6 +235,7 @@ export function karteFuerSpieler(stand: KartenStand, o: FilterOptionen = {}): Ge
     eigene: [],
     figuren: [],
     lichter: [],
+    geraeusche: [],
     grundlicht: d.grundlicht,
     sicht: d.sicht,
     erkundet: [],
@@ -276,6 +282,9 @@ export function karteFuerSpieler(stand: KartenStand, o: FilterOptionen = {}): Ge
     // Bewegliches
     for (const f of v.figuren) if (eigen(f) || augenIds.has(f.id) || imBlick(f, blick, unterDach)) n.figuren.push(eigen(f) ? f : fremdeFigur(f));
     for (const l of v.lichter) if (l.an && imBlick(l, blick, unterDach)) n.lichter.push(l);
+    for (const g of v.geraeusche)
+      if (g.an && !g.versteckt && imBlick(g, blick, unterDach))
+        n.geraeusche.push({ id: g.id, datei: '', ...(g.name ? { name: g.name } : {}), x: g.x, y: g.y, reichweite: 0, lautstaerke: 0, an: true, ...(g.stock ? { stock: g.stock } : {}) });
     if (gesehen) for (const k of gesehen) if (!unterDach.has(k)) n.erkundet.push(erkundetSchluessel(st.id, erste, k));
     const hell: string[] = [];
     const daemmrig: string[] = [];
@@ -318,6 +327,10 @@ export function karteFuerSpieler(stand: KartenStand, o: FilterOptionen = {}): Ge
       .map((t) => (da.has(t.id) ? t : { ...t, name: d.figuren.find((f) => f.id === t.id)?.name ?? t.name }));
     const { aktiv, ...rest } = d.kampf;
     n.kampf = { ...rest, teilnehmer, ...(teilnehmer.some((t) => t.id === aktiv) ? { aktiv } : {}) };
+  }
+  if (o.klangName) {
+    const klaenge = klaengeFuerSpieler(hoerbar(d.geraeusche, augen, LAYOUT, liste), o.klangName);
+    if (klaenge.length) spielersicht.klaenge = klaenge;
   }
   n.spielersicht = spielersicht;
   return n;

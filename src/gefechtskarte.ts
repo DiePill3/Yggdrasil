@@ -20,6 +20,8 @@ import { BODEN_ARTEN, bodenKachelnDaten } from './bodenkacheln.ts';
 import type { BodenArt } from './bodenkacheln.ts';
 import { ERKUNDET, daecherDaten, durchscheinenDaten, stockwerkeDaten, treppenDaten } from './stockwerke.ts';
 import type { Durchscheinen, GkDach, GkStock, GkTreppe } from './stockwerke.ts';
+import { geraeuscheDaten } from './geraeusche.ts';
+import type { GkGeraeusch, Klang } from './geraeusche.ts';
 
 /** Mitte → Ecke eines Feldes in Bildpunkten bei Zoom 1 (Feldbreite ≈ 52 px = 5 ft) */
 export const HEX_GROESSE = 30;
@@ -82,6 +84,8 @@ export interface GefechtsDaten {
   figuren: GkFigur[];
   /** Lichtquellen auf der Karte (N10) */
   lichter: GkLicht[];
+  /** Geräuschquellen (P31); Hörregeln in geraeusche.ts */
+  geraeusche: GkGeraeusch[];
   grundlicht: Grundlicht;
   /** Sicht der Figuren aktiv: Spieler sehen nur, was ihre Figur sieht */
   sicht: boolean;
@@ -123,6 +127,8 @@ export interface GefechtsDaten {
 export interface SpielerSicht {
   /** Je Ebene mit eigener Figur: hell/dämmrig gesehene Felder „q,r“ und offene Dächer */
   ebenen: Record<string, { hell: string[]; daemmrig: string[]; daecherOffen: string[] }>;
+  /** Was die Figuren des Spielers gerade hören (P31): Kennungen statt Dateinamen; nur vom Server */
+  klaenge?: Klang[];
 }
 
 /** Spielfigur (N10): Position in Bildpunkten (Feldmitte), Größe in Feldern */
@@ -194,6 +200,7 @@ export function neueGefechtskarte(): GefechtsDaten {
     eigene: [],
     figuren: [],
     lichter: [],
+    geraeusche: [],
     grundlicht: 'hell',
     sicht: false,
     erkundet: [],
@@ -294,6 +301,7 @@ export function gefechtsDaten(roh: unknown): GefechtsDaten {
     ...d,
     figuren,
     lichter,
+    geraeusche: geraeuscheDaten(d.geraeusche),
     grundlicht: d.grundlicht === 'dunkel' || d.grundlicht === 'daemmrig' ? d.grundlicht : 'hell',
     sicht: d.sicht === true,
     erkundet: Array.isArray(d.erkundet) ? (d.erkundet as unknown[]).filter((x): x is string => typeof x === 'string' && ERKUNDET.test(x)) : [],
