@@ -25,6 +25,7 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | README auf aktuellem Stand | K5, L7 | ✅ |
 | Blöcke in Karten (Werkzeug-Vorschauen, Medien, Hinweiskästen) | J, L4–L6 | ✅ |
 | Im Netz erreichbar, Passwortschutz, Abmelden | N1 | ✅ |
+| Benutzerkonten, Besitz an Welten, Mitspielleitung | P23 | ✅ |
 | Rollen Spielleitung/Spieler, Einladungslink, Spieltisch | N2 | ✅ |
 | Karte für Spieler freigeben, Ebenen und Einträge „nur DM“ | N3 | ✅ |
 | Sichtbarkeitsregeln nur einmal im Code | L8 | ✅ |
@@ -72,7 +73,10 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 
 | Pfad | Inhalt |
 |---|---|
-| `server/index.mjs` | HTTP-Server, Routen, Zugriffsprüfung je Anfrage, Auslieferung von Medien mit Range-Anfragen |
+| `server/index.mjs` | HTTP-Server: Start, Host-/Origin-Prüfung, Oberfläche ausliefern; die API übernimmt `routen.mjs` |
+| `server/routen.mjs`, `server/antworten.mjs` | Tabelle aller API-Routen mit den erlaubten Rollen und die zentrale Prüfung davor (P23); Antworten und Medien mit Range-Anfragen |
+| `server/{konten,besitz,passwort,kontorouten,zip,konten-befehl}.mjs` | Benutzerkonten, Besitz und Umstellung, scrypt, Konto-Routen, ZIP der eigenen Daten, `npm run konten` (P23) |
+| `src/ich.ts`, `src/konten.ts`, `components/{KontoDialog,KontenVerwaltung,WeltDialog,KontoLinks,KontenEinrichten,KontoKnopf}.tsx`, `styles/konten.css` | Wer ist angemeldet, Weltnamen, Konto- und Verwaltungsseiten (P23) |
 | `server/store.mjs` | Dateispeicher: Welten, Karten (`normalizeMeta` stellt alte Karten um), Dokumente, Medien, Vorlagen, Typen, Export |
 | `server/arbeitsflaeche.mjs` | Papierkorb (verschieben, auflisten, wiederherstellen, endgültig löschen), Ordner umbenennen/löschen |
 | `server/zugang.mjs` | Passwort, Anmelde-Cookie (dauerhafter Schlüssel), Bremse/Sperre gegen Raten, Host-/Origin-Prüfung (`anfragePruefen`), `sitzung(req)`; als Skript: `npm run passwort` |
@@ -164,10 +168,16 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 | Route | Methoden | Zweck |
 |---|---|---|
 | `/api/gesund` | GET | offen: Healthcheck (P25), `{ok}`; 503, wenn der Datenordner nicht beschreibbar ist |
-| `/api/zugang` | GET, POST, DELETE | Stand abfragen, anmelden (Passwort oder `{welt, schluessel}`), abmelden |
-| `/api/internet` | GET, POST | nur Spielleitung (P18): GET `[?neu=1]` Stand `{werkzeuge, tunnel, einstellungen, schutz, port, host, lokal, dev, einladungsBasis}`; GET `/dateien?welt=` große Bilder; POST `{aktion: passwort {passwort, alt?} \| starten \| stoppen \| testen {adresse} \| einstellungen {weg?, basis?, ice?} \| alleAbmelden}` |
+| `/api/zugang` | GET, POST, DELETE | Stand abfragen, anmelden (Passwort, `{name, passwort}` oder `{welt, schluessel}`), abmelden |
+| `/api/konto/{link,registrieren,zuruecksetzen}` | POST | offen (P23): Link prüfen, Konto anlegen, Passwort neu setzen |
+| `/api/konto/einrichten` | POST | nur Betreiber (P23): Konten einschalten |
+| `/api/konto` | GET, POST | eigenes Konto; `{aktion: anzeige \| passwort \| alleAbmelden \| loeschen}`; `/daten` GET: ZIP; `/mitleitung` POST: Einladung annehmen |
+| `/api/verwaltung` | GET, POST | nur Admins: Konten, Welten (Name, Größe, Besitzer), Einladungen; `{aktion: registrierung \| einladen \| widerrufen \| sperren \| entsperren \| freigeben \| admin \| zuruecksetzen \| loeschen \| zuordnen}` |
+| `/api/internet` | GET, POST | nur Spielleitung, mit Konten nur Admins (P18): GET `[?neu=1]` Stand `{werkzeuge, tunnel, einstellungen, schutz, port, host, lokal, dev, einladungsBasis}`; GET `/dateien?welt=` große Bilder; POST `{aktion: passwort {passwort, alt?} \| starten \| stoppen \| testen {adresse} \| einstellungen {weg?, basis?, ice?} \| alleAbmelden}` |
 | `/api/internet/echo/<n>` | GET | offen: Verbindungstest, antwortet nur auf einen gerade erzeugten Zufallswert |
-| `/api/welten` | GET, POST | Welten auflisten, anlegen |
+| `/api/welten` | GET, POST | eigene und geteilte Welten `[{id, name, recht, …}]`, anlegen |
+| `/api/welten/:w` | PATCH | nur Besitzer (P23): umbenennen |
+| `…/leitung` | GET, POST, DELETE | Mitspielleitung (P23): anzeigen, einladen, übergeben, entfernen, verlassen |
 | `/api/welten/:w` | GET | ganze Welt laden (für Spieler gefiltert) |
 | `…/cards` | PUT, DELETE `?id=` | Karte speichern, in den Papierkorb |
 | `…/dokumente` | PUT, DELETE `?id=` | Werkzeug-Dokument speichern, in den Papierkorb |
@@ -197,7 +207,7 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 | `…/ton` | GET, POST | Ton teilen (P14), Spielleitung und Spieler: GET `{aktiv, id?, seit?, hoeren, hier}`; POST `{aktion: start\|stopp}` nur Spielleitung (meldet `ton` an alle), `{aktion: 'bereit', id}` nur Spieler, `{aktion: 'signal', id, an, daten: {typ: angebot\|antwort, sdp}}` – Spielleitung nur vom teilenden Tab an einen verbundenen Spieler-Tab, Spieler nur an den teilenden Tab (Ereignis `tonsignal`). Absender-Tab (Kopf `X-Tab`) muss live verbunden sein (sonst 409) |
 | `…/bibliothek` | GET, PUT, POST | Einstellung „Spieler nur gewöhnliche Gegenstände“ lesen/setzen (PUT nur Spielleitung); Gegenstand anlegen `{id, variante?, basis?, anzahl?, besitzer?/spieler?}` → Karte im Ordner „Gegenstände“ oder Anzahl erhöht. Spieler: nur für die eigene Figur |
 | `…/quests` | GET, POST | Questboard (P17): GET Notizen/Sterne (Spieler nur eigene `{notizen}`, Spielleitung `{alle, spieler}`); POST Spielleitung `{id, aenderung: {art: status\|prioritaet\|ziel\|spur\|alleFrei\|freigeben, …}}` ändert die Quest-Karte (meldet `karte`), Spieler `{quest, notiz?, stern?}` nur an sichtbaren Quests (meldet `quests`); Spieler-Änderungen an Quests 403 |
-| `…/export` | POST | Wiki-Export schreiben |
+| `…/export` | POST, GET | Wiki-Export schreiben; GET mit Konten als ZIP (P23) |
 
 ## 5. Zugang, Rollen und Spieltisch (N1–N4)
 
@@ -213,6 +223,9 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
   localhost/127.0.0.1; ändernde Anfragen nur mit passendem `Origin`. Einladungslinks mit Ablauf (`linkBis`) und Sperre (`gesperrt`).
 - **Hinter einem Proxy (P25):** Weiterleitungs-Köpfe gelten nur von Loopback und `YGGDRASIL_PROXY`, `CF-Connecting-IP` nur mit
   `YGGDRASIL_PROXY_CLOUDFLARE=1`. Im Container (`YGGDRASIL_CONTAINER=1`) und mit `YGGDRASIL_PROXY` startet der Server nie ohne Passwort.
+- **Benutzerkonten (P23):** aktiv, sobald `.konten.json` existiert; dann gilt das gemeinsame Passwort nicht mehr. Jede Welt hat einen Besitzer und
+  beliebig viele Mitspielleitungen (`.welt.json`). Vor jeder Welt-Route steht dieselbe Prüfung: nicht angemeldet 401, kein Recht an der Welt 404
+  (wie nicht vorhanden), falsche Rolle 403. Sperre, Passwortwechsel und Entzug beenden auch offene Live-Verbindungen. Einzelheiten in `TECHNIK.md`.
 - **Spieler** stehen je Welt in `.spieler.json` (`{id, name, schluessel, charakter?}`). Der Einladungslink meldet
   an; das Cookie enthält einen Fingerabdruck des Schlüssels, sodass ein neuer Link oder das Entfernen sofort abmeldet.
 - **Server-Filter** `weltFuerSpieler`: keine verborgenen Karten, keine GM-Abschnitte, keine verborgenen Dokumente,
@@ -272,11 +285,14 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 ```
 <Daten>/                       Standard welten/, sonst YGGDRASIL_DATA (per .gitignore ausgeschlossen)
   .zugang.json                 Passwort-Hash (optional) und Signierschlüssel der Anmelde-Cookies
+  .konten.json                 Benutzerkonten (P23): Passwort-Hashes, Einladungen, Einstellung der Registrierung
+  .sicherung/konten-<Zeit>/    Kopie der Verwaltungsdateien vor dem Einschalten der Konten
   .internet.json               Übers Internet spielen (P18): Weg, Einladungsadresse, STUN/TURN-Server
   .export/<Welt>/              statischer Wiki-Export
   <Welt>/
     <ordner>/<slug>.md         Karte: YAML-Frontmatter + Markdown, Blöcke als eigene Zeilen
     <ordner>/<slug>.wb.json    Werkzeug-Dokument: { art, titel, daten, angeheftet?, verborgen? }
+    .welt.json                 Name, Besitzer, Mitspielleitungen, offene Einladungen (P23)
     .papierkorb/               Gelöschtes + index.json mit dem ursprünglichen Pfad
     .versionen/karten/<id>~/<zeit>.md       frühere Fassungen einer Karte (P11), höchstens 50
     .versionen/dokumente/<id>~/<zeit>.json  frühere Fassungen eines Werkzeug-Dokuments
@@ -350,10 +366,12 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 - **P5 · Zeigen und Herholen:** Langer Klick (0,5 s ohne Bewegung) oder Alt+Klick im Hand-/Auswahlwerkzeug von Gefechtskarte, Kartenmaler und Bildkarte setzt einen Ping: pulsierender Ring in der Farbe des Absenders mit Namen, bei allen mit derselben Karte, nach 5 s weg, nicht gespeichert. Liegt er außerhalb des eigenen Ausschnitts, zeigt ein Pfeil am Rand die Richtung; Klick darauf springt hin. Die Spielleitung holt mit „📣 Alle hierher“ (Kopfzeile, Mitte des Ausschnitts) oder Umschalt+langem Klick (diese Stelle) alle Spieleransichten auf Stelle und Zoomstufe – auch von anderen Seiten des Spieltischs auf die gezeigte bzw. eine freigegebene verschachtelte Karte. Spieler pingen nur auf Karten, die sie sehen dürfen; Pings im Nebel (N10) erscheinen als Ring, ohne etwas darunter zu enthüllen. Prüffälle: `npm run pruefen:zeigen`.
 - **P25 · Betrieb auf dem NAS:** Docker-Image (Node 26, ohne Root, nur Loopback-Port), Compose-Datei mit optionalem festem Cloudflare-Tunnel, einstellbare vertrauenswürdige Proxys, Healthcheck, sauberes Beenden, Schreiben ohne halbe Dateien, verständliche Fehler bei fehlenden Rechten, Protokoll ohne Geheimnisse; Anleitung `docs/NAS.md`.
 - **P24 · Verborgenes auf dem Server filtern:** gemeinsame Sichtberechnung für Server und Browser, Karte und Live-Ereignisse je Spieler gefiltert, Erkundetes und alle Würfe auf dem Server, neutrale Fehlermeldungen; „PNG für Spieler“ nutzt denselben Filter. Prüffälle: `npm run pruefen:serverfilter`.
+- **P23 · Benutzerkonten und Besitz an Welten:** freiwillig einschaltbar; Anmeldung mit Name und Passwort, Kontoseite 👤, Verwaltung für Admins, ⚙️ je Welt (umbenennen, Mitspielleitung, übergeben), Weltauswahl nach „Meine Welten“ und „Mit mir geteilt“, Einladungs- und Passwort-Links, Umstellung alter Datenordner, `npm run konten`. Prüffälle: `npm run pruefen:konten`.
 
 ## 8. Bekannte Einschränkungen
 
 - Betrieb auf dem NAS (P25): Bau des Images, `compose.yaml`, NAS-Oberflächen und fester Tunnel sind nicht am echten Gerät geprüft (kein Docker auf dem Entwicklungsrechner). Die Obergrenze von 100 Fehlversuchen „von außen“ gilt hinter dem Proxy für alle zusammen und kann die Anmeldung 15 Minuten sperren (P27).
+- Benutzerkonten (P23): Ein Browser hat nur eine Anmeldung – öffnet eine Spielleitung einen Spieler-Einladungslink, ist sie danach dieser Spieler. Eine einzelne Welt löschen geht nur mit dem ganzen Konto. Wird ein Konto gesperrt, spielen Spieler und Mitspielleitungen seiner Welten weiter (Welt sperren: P29). Keine Grenzen für Speicherplatz (P27). Größen in der Verwaltung sind bis zu 60 s alt. Zurück zum gemeinsamen Passwort geht es nur von Hand.
 - Gruppenkasse (P16): Mitglieder sind 5e-Bögen (ohne Bogen keine Münzen und kein „Geben“); das Freitext-Inventar im Bogen kennt die Gruppenkasse nicht; „zurück in die Gruppe“ einer Bibliothekskarte nimmt Name, Gewicht und Wert aus der Bibliothek; die Verknüpfung Zeile ↔ Karte hängt an der Karten-ID (Umbenennen der Karte löst sie, die Zeile bleibt).
 - `[[Links]]` auf verborgene Karten bleiben im Text für Spieler als Name stehen (wie im Wiki).
 - „Was die Gruppe weiß“ ordnet Karten nur über „Enthüllt“ oder den Freigabetag zu; Karten, die vor P7 freigegeben oder gleich sichtbar angelegt wurden, stehen unter „Schon vorher bekannt“.

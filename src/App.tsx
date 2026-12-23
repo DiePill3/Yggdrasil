@@ -26,6 +26,7 @@ import { typenAnwenden } from './eigeneTypen';
 import { gmListe, istGmAbschnitt } from './wiki';
 import { dokIdsErsetzen } from './bloecke';
 import KontoKnopf, { WeltKnopf } from './components/KontoKnopf';
+import { kontoLinkAusAdresse } from './konten';
 import { istBetreiber, meinKonto, weltName } from './ich';
 import { useLiveAbfrage } from './live';
 import { neueSitzungsKarte } from './sitzungen';
@@ -222,7 +223,7 @@ export default function App() {
 
   useEffect(() => {
     const onPop = () => {
-      if (location.hash.startsWith('#/wiki/')) return; // Wiki-Ansicht übernimmt (main.tsx)
+      if (location.hash.startsWith('#/wiki/') || kontoLinkAusAdresse()) return; // übernimmt main.tsx
       const h = readHash();
       if (h.welt && h.welt !== welt) wechsleWelt(h.welt, ansichtAusHash(h));
       else setAnsicht(ansichtAusHash(h));

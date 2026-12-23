@@ -23,6 +23,10 @@
 button.ko-gefahr:not(:disabled) { background: var(--fehlt); border-color: var(--fehlt); color: var(--auf-fehlt); }
 .ko-name { display: inline-block; max-width: 12em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
 @media (max-width: 760px) {
+  .ko-dialog { padding-bottom: 84px; } /* Platz für die schwebenden Knöpfe */
   .ko-dialog button, .ko-dialog .knopf-link { min-height: 40px; }
   .ko-dialog input, .ko-dialog select { font-size: 16px; min-height: 40px; }
 }
+/* Die Dialoge hängen in der Kopfzeile; deren enge Auswahlfelder gelten hier nicht */
+.kopf .ko-dialog select { max-width: 100%; }
+.ko-dialog button:disabled, .ko-einrichten button:disabled { opacity: 0.55; cursor: default; }

@@ -11,7 +11,8 @@ Lokales Worldbuilding-Werkzeug mit offenem Quellcode (Vorbild: vvd.world), Lizen
 - `npm run import:obsidian -- <vault-ordner> <Welt> [--ersetzen]` – Obsidian-Import.
 
 ## Aufbau
-- `server/index.mjs` – HTTP-Routen `/api/welten/:w/{cards,ordner,dokumente,bilder,vorlagen}`.
+- `server/index.mjs` – HTTP-Server. **Alle API-Routen stehen in der Tabelle `server/routen.mjs`** (P23): je Methode und Pfad die erlaubten Rollen (`dm|besitzer|spieler`), alles andere wird abgelehnt. Neue Route = Zeile dort + Fall in `scripts/konten-pruefen.mjs`, sonst scheitert `npm run pruefen:konten`.
+- `server/konten.mjs`, `server/besitz.mjs`, `server/kontorouten.mjs` – Benutzerkonten, Besitz an Welten, Umstellung; Oberfläche: `src/ich.ts`, `src/konten.ts`, `components/{KontoDialog,KontenVerwaltung,WeltDialog}.tsx`. Ordnername = feste Kennung der Welt, zum Anzeigen `weltName(welt)`.
 - `server/store.mjs` – Dateispeicher. Karten: `welten/<Welt>/<ordner>/<slug>.md` (YAML-Frontmatter + Markdown).
   Werkzeug-Dokumente: `<slug>.wb.json` `{art, titel, daten}`. Versteckt: `.papierkorb`, `.bilder`, `.vorlagen`.
   `normalizeMeta` stellt alte Karten beim Laden um.

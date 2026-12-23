@@ -28,6 +28,8 @@ Für Spielabende besser den Build nutzen (`npm run build`, dann `npm start`) sta
 2. **Passwort setzen.** Pflicht für beide Wege: Ohne Passwort ist jeder Besucher Spielleitung. Der Assistent speichert es als
    scrypt-Hash in `<Daten>/.zugang.json` (mindestens 8 Zeichen; ändern nur mit dem bisherigen Passwort). Der Tab bleibt angemeldet,
    Spieler bleiben angemeldet. Kommt das Passwort aus `YGGDRASIL_PASSWORT`, lässt es sich nur dort ändern.
+   Leiten mehrere Personen auf diesem Server, schaltest du hier stattdessen **Benutzerkonten** ein (README „Benutzerkonten“).
+   Danach ist der Assistent nur noch für Admins sichtbar.
 3. **Verbinden.**
    - *Cloudflare:* „▶ Tunnel starten“ ruft `cloudflared tunnel --no-autoupdate --url http://127.0.0.1:<Port>` auf und liest die
      Adresse `https://….trycloudflare.com` aus der Ausgabe. Der Tunnel läuft, bis du „Tunnel stoppen“ drückst oder Yggdrasil beendest.
@@ -45,6 +47,7 @@ Für Spielabende besser den Build nutzen (`npm run build`, dann `npm start`) sta
 
 - **Passwort** für die Spielleitung (siehe oben). Ohne Passwort beantwortet Yggdrasil Anfragen über einen Tunnel/Proxy und mit
   fremdem Host-Namen gar nicht (403) – auch nicht, wenn jemand einen Tunnel von Hand startet.
+- **Benutzerkonten (P23, freiwillig):** Jedes Konto sieht nur eigene und mit ihm geteilte Welten; fremde antworten wie nicht vorhanden.
 - **Einladungslinks mit Ablauf und Sperre:** je Spieler „Link gültig: unbegrenzt / 1 Tag / 7 Tage / 30 Tage“ (ab jetzt).
   Abgelaufen heißt: mit dem Link meldet sich niemand mehr neu an; wer schon angemeldet ist, bleibt es. „🚫 Sperren“ meldet
   sofort ab und lehnt den Link ab, bis „✓ Freigeben“ oder ein neuer Link (↻). „✕“ entfernt den Spieler.

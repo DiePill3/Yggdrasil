@@ -1,9 +1,8 @@
 # Yggdrasil auf dem NAS betreiben
 
-> **Noch keine Fremden einladen.** Zurzeit gibt es ein gemeinsames Passwort für die Spielleitung und keine Benutzerkonten:
-> Wer das Passwort hat, sieht und ändert **alle** Welten. Für die eigene Runde ist das in Ordnung. Fremde erst einladen,
-> wenn die Aufgaben **P23–P29** in [AUFGABEN.md](AUFGABEN.md) erledigt sind (Konten, Filter auf dem Server, Sicherung,
-> Grenzen, Sicherheitsprüfung, Rechtliches).
+> **Noch keine Fremden einladen.** Benutzerkonten (P23) und der Filter auf dem Server (P24) sind fertig. Es fehlen noch Sicherung,
+> Grenzen je Konto, die Sicherheitsprüfung und die rechtlichen Seiten: die Aufgaben **P26–P29** in [AUFGABEN.md](AUFGABEN.md).
+> Bis dahin nur Leute einladen, die du kennst. Ohne Benutzerkonten sieht und ändert jeder mit dem Passwort **alle** Welten.
 
 Stand der Prüfung: Server, Proxy-Auswertung und Inhalt des Images sind ohne Docker getestet. Auf dem Entwicklungsrechner gab es
 kein Docker – **der Bau des Images, `compose.yaml` und die Klickwege der NAS-Oberflächen sind nicht am echten Gerät geprüft.**
@@ -22,7 +21,7 @@ kein Docker – **der Bau des Images, `compose.yaml` und die Klickwege der NAS-O
 
    | Eintrag | Bedeutung |
    |---|---|
-   | `YGGDRASIL_PASSWORT` | Passwort der Spielleitung, Pflicht. Lang wählen, in einfache Anführungszeichen setzen. |
+   | `YGGDRASIL_PASSWORT` | Passwort der Spielleitung, Pflicht bis zum Einschalten der Benutzerkonten. Lang wählen, in einfache Anführungszeichen setzen. |
    | `YGGDRASIL_ORDNER` | Ordner mit den Welten, z. B. `/volume1/yggdrasil` |
    | `PUID`, `PGID` | Benutzer und Gruppe, denen der Ordner gehört (siehe „Ordnerrechte“) |
    | `YGGDRASIL_PORT` | Port auf dem NAS, nur unter `127.0.0.1` erreichbar |
@@ -52,6 +51,19 @@ docker compose up -d
 ```
 
 Der Hash liegt dann in `.zugang.json` im Datenordner. Der Befehl bleibt im Verlauf der Shell stehen.
+
+## Benutzerkonten einschalten
+
+Im Browser mit dem bisherigen Passwort anmelden, „🌐 Internet“ → Schritt „Schutz“ → Benutzerkonten. Oder auf dem NAS:
+
+```sh
+docker compose exec yggdrasil node server/konten-befehl.mjs einrichten <Anmeldename>
+```
+
+Der Befehl gibt einen einmaligen Link aus, mit dem du das Passwort setzt. Vorhandene Welten gehören danach diesem Admin-Konto, Spieler
+bleiben angemeldet, das gemeinsame Passwort gilt nicht mehr und kann aus `.env` entfallen. Yggdrasil kopiert vorher seine
+Verwaltungsdateien nach `.sicherung/`; eine eigene Sicherung des Ordners (siehe „Aktualisieren“) ist trotzdem ratsam.
+Weitere Konten lädst du unter 👤 → „Verwaltung“ ein. Passwort des Admins vergessen: derselbe Befehl mit `passwort <Anmeldename>`; `liste` zeigt alle Konten.
 
 **Auf einem anderen Rechner bauen** (schwaches NAS): dort `docker buildx build --platform linux/arm64 -t yggdrasil:aktuell --load .`
 (bzw. `linux/amd64`), dann `docker save yggdrasil:aktuell | ssh nas docker load`, auf dem NAS `docker compose up -d --no-build`.

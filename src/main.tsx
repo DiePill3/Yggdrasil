@@ -53,7 +53,9 @@ function useAdresse() {
   const lies = () => ({ spiel: spielAdresse(), wiki: wikiAdresse() });
   const [adresse, setAdresse] = useState(lies);
   useEffect(() => {
-    const neu = () => setAdresse(lies());
+    const neu = () => {
+      if (!kontoLinkAusAdresse()) setAdresse(lies()); // sonst käme die Umleitung der Spieler dem Neuladen zuvor
+    };
     window.addEventListener('hashchange', neu);
     window.addEventListener('popstate', neu);
     return () => {

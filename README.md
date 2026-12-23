@@ -23,6 +23,7 @@ Dann im Browser <http://localhost:5178> öffnen. Der Server lauscht standardmä�
 | `npm run import -- <datei.md> <Welt> [--ersetzen]` | Markdown-Import, siehe unten |
 | `npm run import:obsidian -- <Vault-Ordner> <Welt> [--ersetzen]` | Obsidian-Import, siehe unten |
 | `npm run passwort -- <Passwort>` | Zugangspasswort setzen, siehe [Auf Server/NAS betreiben](#auf-servernas-betreiben) |
+| `npm run konten -- einrichten\|passwort\|liste` | Benutzerkonten einschalten, Passwort-Link erzeugen, Konten anzeigen, siehe [Benutzerkonten](#benutzerkonten) |
 
 Umgebungsvariablen:
 
@@ -48,7 +49,7 @@ Für eine kleine Runde kann Yggdrasil auf einem eigenen Server oder NAS laufen. 
 
 **Mit Docker** (NAS von Synology, QNAP oder jeder Server, amd64 und arm64): `.env.beispiel` nach `.env` kopieren, ausfüllen,
 `docker compose up -d --build`. Reverse-Proxy, fester Cloudflare-Tunnel, Ordnerrechte und Updates: [docs/NAS.md](docs/NAS.md).
-**Fremde erst einladen, wenn P23–P29 in [docs/AUFGABEN.md](docs/AUFGABEN.md) fertig sind.** Ohne Docker:
+**Fremde erst einladen, wenn P26–P29 in [docs/AUFGABEN.md](docs/AUFGABEN.md) fertig sind.** Ohne Docker:
 
 1. **Passwort setzen.** Entweder einmalig als scrypt-Hash in `<Datenordner>/.zugang.json` speichern:
 
@@ -95,6 +96,23 @@ einen **Cloudflare-Tunnel** (Spieler brauchen nur den Link, Yggdrasil ist dann �
 (lädt selbst nichts herunter), setzt das Pflicht-Passwort, startet/stoppt den Tunnel, testet die Erreichbarkeit und
 stellt die Adresse ein, mit der die Einladungslinks beginnen. Dazu: Links mit Ablauf und Sperre, eigener TURN-Server für
 „Ton teilen“, Hinweise zur Bandbreite. Ausführliche Anleitung: [docs/INTERNET.md](docs/INTERNET.md).
+
+### Benutzerkonten
+
+Leiten mehrere Personen auf demselben Server, bekommt jede ein eigenes Konto und sieht nur ihre Welten. Am eigenen Rechner
+allein sind Konten nicht nötig; ohne sie bleibt alles wie bisher.
+
+- **Einschalten:** „🌐 Internet“ → Schritt „Schutz“ → Benutzerkonten, oder `npm run konten -- einrichten <Anmeldename>`. Das geht nur mit
+  dem bisherigen Passwort oder direkt am Rechner. Das erste Konto ist Admin und übernimmt alle vorhandenen Welten. Vorher legt
+  Yggdrasil eine Kopie der Verwaltungsdateien nach `<Datenordner>/.sicherung/`. Einladungslinks und angemeldete Spieler bleiben gültig,
+  das gemeinsame Passwort gilt danach nicht mehr. Zurück geht es nur von Hand mit dieser Kopie.
+- **Weitere Konten:** 👤 → „Verwaltung“ (nur Admins). Registrierung aus, nur mit Einladung (Standard) oder offen mit Freigabe.
+  Dort lassen sich Konten auch sperren und Links zum Zurücksetzen des Passworts erzeugen (einmalig, 24 Stunden, kein Mailversand).
+- **Welten:** Jede Welt gehört einem Konto. ⚙️ neben der Weltauswahl benennt um, lädt Mitspielleitungen ein (sie dürfen alles in der
+  Welt außer umbenennen, übergeben und einladen) und übergibt die Welt. Admins sehen Name, Größe und Besitzer fremder Welten, öffnen sie aber nicht.
+- **Eigenes Konto:** 👤 → Anzeigename, Passwort, andere Geräte abmelden, eigene Welten als ZIP herunterladen, Konto löschen.
+- **Admin-Passwort vergessen:** `npm run konten -- passwort <Anmeldename>` gibt einen einmaligen Link aus.
+- **Import:** Mit Konten brauchen die Importbefehle `--konto=<Anmeldename>` für eine neue Welt.
 
 **Spieler einladen.** „🎲 Spieler“ in der Kopfzeile legt Spieler an. Jeder bekommt einen eigenen Einladungslink
 (`#/spiel/<Welt>?s=<Schlüssel>`); wer ihn öffnet, ist als dieser Spieler angemeldet (Cookie wie oben, 30 Tage) und
@@ -281,7 +299,8 @@ Wird ein eingebettetes Dokument umbenannt oder verschoben (auch mit seinem Ordne
 
 Der Wiki-Export landet in `<Datenordner>/.export/<Welt>/`.
 
-Im Datenordner selbst liegt gegebenenfalls `.zugang.json` mit dem Zugangspasswort (als scrypt-Hash).
+Im Datenordner selbst liegt gegebenenfalls `.zugang.json` mit dem Zugangspasswort (als scrypt-Hash). Mit Benutzerkonten kommen
+`.konten.json` (Konten, Passwörter als scrypt-Hash) und je Welt `.welt.json` (Name, Besitzer, Mitspielleitungen) dazu.
 
 `welten/` ist per `.gitignore` vom Repo ausgeschlossen, damit private Kampagnen nicht versehentlich veröffentlicht werden.
 
