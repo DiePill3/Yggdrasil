@@ -96,6 +96,7 @@
 .start-kopf p { margin: 0 0 8px; }
 .startseite section { margin-top: 18px; }
 .start-raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: var(--abstand-2); }
+.start-raster.breit { grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); }
 .start-kachel { display: flex; align-items: center; gap: 10px; text-align: left; padding: 8px 12px; min-width: 0; }
 .start-kachel-icon { font-size: 1.4em; flex: none; }
 .start-kachel-text { display: flex; flex-direction: column; min-width: 0; }

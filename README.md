@@ -215,6 +215,7 @@ Beziehungsbäumen, mit Filtern, Suche und Fokus auf Nachbarn.
 ### Wiki für Mitspieler
 - Lesemodus unter `#/wiki/<Welt>` (Knopf in der Kopfzeile öffnet ihn in einem neuen Tab): Navigation und Suche,
   ohne Bearbeitungsknöpfe, ohne verborgene Karten und ohne Spielleitungs-Abschnitte.
+- **⇄ Import/Export** (Kopfzeile, Startseite, `Strg+K`): einen Vault aus Obsidian übernehmen, eine Welt für Obsidian, als Wiki-Seiten oder ganz als ZIP herunterladen, siehe [Obsidian](#obsidian).
 - Statischer HTML-Export des Wikis nach `<Datenordner>/.export/<Welt>/`, mit den benutzten Bildern.
 
 ## Tastenkürzel
@@ -322,7 +323,15 @@ npm run import -- meine-anleitung.md MeineWelt
 
 Liest eine Karten-Anleitung im Markdown-Format (Abschnitte mit `### Name`, `- **Tags:**`, Text-Codeblock, oder Tabellen mit den Spalten Titel, Tags, Text, Verknüpfungen, Liegt in, Besitzer, Datum; Beziehungen als Tabelle Von / Beziehung / Zu). Vorhandene Karten bleiben unberührt, außer mit `--ersetzen`. Details im Kopf von `scripts/import-markdown.mjs`.
 
-### Obsidian-Ordner
+### Obsidian
+
+**Übernehmen:** `⇄ Import/Export` → „Aus Obsidian übernehmen“ (auch beim Anlegen einer Welt). Den Ordner des Vaults auswählen oder ein ZIP davon (am Handy nur ZIP, höchstens 500 MB). Eine Vorschau zeigt, was ankommt, was nicht und welche Karten es schon gibt; danach wählst du eine neue oder eine vorhandene Welt und ob vorhandene Karten bleiben oder ersetzt werden. Der alte Text einer ersetzten Karte bleibt unter „Verlauf“. Abbrechen nimmt alles zurück.
+
+**Herunterladen:** als Vault mit allem (für dich selbst, enthält auch Verborgenes) oder nur mit dem, was Spieler sehen dürfen. Karten werden Notizen, Bilder und Töne liegen im Ordner `Medien`. Karten, Zeitstrahlen, 5e-Bögen und andere Werkzeuge erscheinen als Textfassung. Übernimmst du den Vault später wieder, kommen Titel, Typ, Schlagwörter, Eigenschaften, Text, Links und Bilder unverändert an. Als vollständige Sicherung nimm „Ganze Welt als ZIP“.
+
+**Nicht übernommen** werden Zeichnungen (Excalidraw, Canvas), PDF- und SVG-Dateien, Einstellungen und Erweiterungen, der Papierkorb des Vaults, Kommentare zwischen `%%` und Bilder, die keine Notiz benutzt.
+
+Mit Benutzerkonten übernehmen Besitzer und Mitspielleitung; den Vault mit allem lädt nur der Besitzer herunter. Dasselbe geht als Befehl:
 
 ```powershell
 npm run import:obsidian -- C:\Pfad\zu\MeinemVault MeineWelt

@@ -56,6 +56,7 @@ interface Leitung {
   teilen: () => void;
   neuerTab: () => void;
   weltWechseln: (id: string) => void;
+  austausch: (was: 'uebersicht' | 'import') => void;
 }
 
 /** Alle Befehle der Spielleitung */
@@ -93,6 +94,8 @@ export function befehleLeitung(p: Leitung): Befehl[] {
     { id: 'teilen', icon: '◫', label: p.geteilt ? 'Geteilte Ansicht beenden' : 'Geteilte Ansicht', worte: 'nebeneinander zwei', tu: p.teilen },
     { id: 'seite', icon: '☰', label: 'Seitenleiste ein- oder ausklappen', tu: p.seitenleiste },
     { id: 'wiki', icon: '📖', label: 'Wiki öffnen', worte: 'Lesemodus neuer Tab', tu: () => void window.open(`#/wiki/${w}`, '_blank', 'noopener') },
+    { id: 'import-obsidian', icon: '⇄', label: 'Aus Obsidian übernehmen …', worte: 'Import importieren Vault Markdown Notizen', tu: () => p.austausch('import') },
+    { id: 'austausch', icon: '⇄', label: 'Import und Export …', worte: 'exportieren herunterladen Obsidian Vault Markdown Wiki-Seiten ZIP Sicherung', tu: () => p.austausch('uebersicht') },
     { id: 'spieltisch', icon: '🎲', label: 'Spieltisch-Vorschau öffnen', worte: 'Spieler Sicht neuer Tab', tu: () => void window.open(`#/spiel/${w}`, '_blank', 'noopener') },
     ...p.welten.filter((x) => x.id !== p.welt).map((x) => ({ id: 'welt-' + x.id, icon: '🌍', label: `Zur Welt „${x.name}“`, worte: 'wechseln', tu: () => p.weltWechseln(x.id) })),
   ];

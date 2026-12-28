@@ -12,7 +12,7 @@ import { WeltLoeschen, WeltSpeicher } from './WeltSpeicher';
 import EigeneSicherungen from './EigeneSicherungen';
 import '../styles/konten.css';
 
-export default function WeltDialog({ welt, eintrag, onSchliessen, onGeaendert }: { welt: string; eintrag?: MeldeZiel; onSchliessen: () => void; onGeaendert: () => Promise<void> }) {
+export default function WeltDialog({ welt, eintrag, onSchliessen, onGeaendert, onAustausch }: { welt: string; eintrag?: MeldeZiel; onSchliessen: () => void; onGeaendert: () => Promise<void>; onAustausch: () => void }) {
   const ref = useDialog(onSchliessen, 'Welt verwalten');
   const [l, setL] = useState<Leitung | null>(null);
   const [name, setName] = useState(weltName(welt));
@@ -166,6 +166,8 @@ export default function WeltDialog({ welt, eintrag, onSchliessen, onGeaendert }:
                 <MeldeKnopf ziel={eintrag ?? { welt, titel: weltName(welt) }} />
               </>
             )}
+            <h3>Import und Export</h3>
+            <button onClick={onAustausch}>Aus Obsidian übernehmen, Welt herunterladen …</button>
             <h3>Speicher</h3>
             <WeltSpeicher welt={welt} besitzer={besitzer} />
             {besitzer && (

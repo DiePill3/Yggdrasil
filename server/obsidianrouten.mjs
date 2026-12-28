@@ -23,7 +23,7 @@ import { protokollFehler } from './protokoll.mjs';
 import { questNotizenUmziehen } from './quests.mjs';
 import { nochErlaubt, stuecke } from './rumpf.mjs';
 import { spielerUmziehen } from './spieler.mjs';
-import { MEDIEN_MAX, WELT_TEXT_MAX, dateiSlug, kartenNacheinander, listTypes, loadWorld, saveCard, saveTypes, serializeCard, typenSauber, worldDir } from './store.mjs';
+import { MEDIEN_MAX, WELT_TEXT_MAX, dateiSlug, kartenNacheinander, listTypes, loadWorld, saveCard, saveTypes, serializeCard, slugify, typenSauber, worldDir } from './store.mjs';
 import { belegung, grenzenDerWelt, groesseText, platzFuerExport, reservieren, stromSpeichern, verbrauchVeraltet, weltBuchen } from './verbrauch.mjs';
 import { verlaufUmziehen } from './versionen.mjs';
 import { entpacken, entpackeGanz, zipVerzeichnis } from './ziplesen.mjs';
@@ -279,7 +279,7 @@ async function auswerten(imp, { welt = null, id = 'neu', grenzen, pause, melden 
   const medien = [...v.medien].filter(([rel]) => !wieder.has(rel)).map(([rel, name]) => ({ rel, name, e: dateien.get(rel) }));
   const medienBytes = medien.reduce((s, m) => s + m.e.groesse, 0);
   if (medienBytes > VAULT_GRENZEN.medien) throw new HttpError(413, `Bilder und Medien sind zusammen zu groß (${groesseText(medienBytes)}, höchstens ${groesseText(VAULT_GRENZEN.medien)}).`);
-  if (a.angaben?.umfang === 'spieler') v.warnungen.unshift('Dieser Vault stammt aus einem Export nur für Spieler. Verborgenes fehlt darin. Ersetzt du damit Karten, verlieren sie ihre geheimen Teile; der alte Stand liegt unter „Versionen“.');
+  if (a.angaben?.umfang === 'spieler') v.warnungen.unshift('Dieser Vault stammt aus einem Export nur für Spieler. Verborgenes fehlt darin. Ersetzt du damit Karten, verlieren sie ihre geheimen Teile; der alte Stand liegt unter „Verlauf“.');
   return { ...v, uebersprungen, bestand, medien, medienBytes, leere: a.leere.map(sauber), typen: a.angaben?.typen ?? [], eigen: !!a.angaben, wurzel: a.wurzel };
 }
 
@@ -590,5 +590,5 @@ const weltLaeuft = new Set();
 /** GET /api/welten/:welt/obsidian (nur für Spieler Sichtbares) und …/obsidian/alles */
 export const vaultHerunterladen = (umfang) => async ({ res, welt }) => {
   const { name } = await weltAngaben(welt);
-  return zipAntwort(res, `obsidian-${sichererName(name, 'welt')}${umfang === 'spieler' ? '-spieler' : ''}.zip`, vaultDateien(welt, { umfang, name }));
+  return zipAntwort(res, `obsidian-${slugify(name)}${umfang === 'spieler' ? '-spieler' : ''}.zip`, vaultDateien(welt, { umfang, name }));
 };

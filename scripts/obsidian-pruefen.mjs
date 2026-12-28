@@ -221,7 +221,7 @@ try {
   const vault = await auspacken(alles);
   const pfade = [...vault.keys()];
   const text = (teil) => vault.get(pfade.find((p) => p.includes(teil)))?.toString() ?? '';
-  ok(r.status === 200 && /obsidian-Quelle\.zip/.test(r.kopf['content-disposition']) && pfade.every((p) => p.startsWith('Quelle/')), 'Export „alles“ ist ein ZIP mit einem Ordner', pfade);
+  ok(r.status === 200 && /obsidian-quelle\.zip/.test(r.kopf['content-disposition']) && pfade.every((p) => p.startsWith('Quelle/')), 'Export „alles“ ist ein ZIP mit einem Ordner', pfade);
   ok(pfade.every((p) => !/[\\:*?"<>|]/.test(p)) && new Set(pfade.map((p) => p.toLowerCase())).size === pfade.length, 'Alle Pfade sind unter Windows gültig und eindeutig');
   ok(text('Hafen Alt.md').includes('> [!warning] Achtung') && text('Hafen Alt.md').includes(`![[${bild}|Das Bild]]`) && text('Hafen Alt.md').includes('![[Zettel (Notizen)]]') && vault.has(`Quelle/Medien/${bild}`), 'Kästen, Medien und Werkzeuge in Obsidian-Schreibweise');
   ok(text('Hafen Alt.md').includes('[[Quelle') === false && text('Hafen Alt.md').includes('[[Personen/Ilse|der Käptnin]]'), 'Gleiche Namen: Link mit Ordner');

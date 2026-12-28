@@ -43,7 +43,7 @@ export default function KontoKnopf({ onFehler }: { onFehler: (e: unknown) => voi
 }
 
 /** Welt umbenennen und Mitspielleitungen verwalten; nur mit Benutzerkonten */
-export function WeltKnopf({ welt, eintrag, onGeaendert }: { welt: string; eintrag?: MeldeZiel; onGeaendert: () => Promise<void> }) {
+export function WeltKnopf({ welt, eintrag, onGeaendert, onAustausch }: { welt: string; eintrag?: MeldeZiel; onGeaendert: () => Promise<void>; onAustausch: () => void }) {
   const [offen, setOffen] = useState(false);
   if (!welt || !meinKonto()) return null;
   return (
@@ -53,7 +53,7 @@ export function WeltKnopf({ welt, eintrag, onGeaendert }: { welt: string; eintra
       </button>
       {offen && (
         <Suspense fallback={null}>
-          <WeltDialog key={welt} welt={welt} eintrag={eintrag} onSchliessen={() => setOffen(false)} onGeaendert={onGeaendert} />
+          <WeltDialog key={welt} welt={welt} eintrag={eintrag} onSchliessen={() => setOffen(false)} onGeaendert={onGeaendert} onAustausch={() => (setOffen(false), onAustausch())} />
         </Suspense>
       )}
     </>

@@ -14,6 +14,7 @@ interface Props {
   onNeueKarte: (typ: Typ) => void;
   onWerkzeug: (art: DokArt) => void;
   onPapierkorb: () => void;
+  onAustausch: (was: 'uebersicht' | 'import') => void;
 }
 
 interface Kachel {
@@ -78,6 +79,28 @@ export default function Startseite(p: Props) {
 
   const anzahlDoks = (art: DokArt) => daten.dokumente.filter((d) => d.art === art).length;
 
+  const austausch = (
+    <section>
+      <h3>⇄ Import und Export</h3>
+      <div className="start-raster breit">
+        <button className="start-kachel" onClick={() => p.onAustausch('import')}>
+          <span className="start-kachel-text">
+            <b>Aus Obsidian übernehmen</b>
+            <small>Notizen eines Vaults werden Karten</small>
+          </span>
+        </button>
+        <button className="start-kachel" onClick={() => p.onAustausch('uebersicht')}>
+          <span className="start-kachel-text">
+            <b>Welt herunterladen</b>
+            <small>Für Obsidian, als Wiki-Seiten oder als ZIP</small>
+          </span>
+        </button>
+      </div>
+    </section>
+  );
+  // In einer leeren Welt ist der Import der naheliegende erste Schritt, sonst steht er unten
+  const leer = !daten.cards.length;
+
   return (
     <div className="startseite">
       <header className="start-kopf">
@@ -86,6 +109,8 @@ export default function Startseite(p: Props) {
           {daten.cards.length} Karten · {daten.dokumente.length} Werkzeug-Dokumente · {daten.ordner.length} Ordner
         </p>
       </header>
+
+      {leer && austausch}
 
       {angeheftet.length > 0 && (
         <section>
@@ -132,6 +157,8 @@ export default function Startseite(p: Props) {
           ))}
         </div>
       </section>
+
+      {!leer && austausch}
 
       <p className="leise start-tipps">
         <kbd>N</kbd> neue Karte · <kbd>E</kbd> bearbeiten · <kbd>Strg</kbd>+<kbd>S</kbd> speichern · Rechtsklick in der

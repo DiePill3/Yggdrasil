@@ -72,6 +72,8 @@ const Sitzungsuebersicht = lazy(() => import('./components/Sitzungsuebersicht'))
 const Verlauf = lazy(() => import('./components/Verlauf'));
 const Questboard = lazy(() => import('./components/Questboard'));
 // Selten gebrauchte Dialoge erst beim Öffnen laden (P20: kleinerer Start-Chunk)
+const Austausch = lazy(() => import('./components/Austausch'));
+const NeueWelt = lazy(() => import('./components/Austausch').then((m) => ({ default: m.NeueWelt })));
 const VorlagenDialog = lazy(() => import('./components/VorlagenDialog'));
 // Schreiben und Finden (P30)
 const Befehlspalette = lazy(() => import('./components/Befehlspalette'));
@@ -568,16 +570,14 @@ export default function App() {
     }
   };
 
-  const weltAnlegen = async () => {
-    const name = prompt('Name der neuen Welt:')?.trim();
-    if (!name) return;
-    try {
-      const { id } = await api.weltAnlegen(name);
-      setWelten(await api.welten());
-      wechsleWelt(id);
-    } catch (e) {
-      melde(e);
-    }
+  /** Offener Dialog: neue Welt, Import und Export oder gleich der Import aus Obsidian (P33) */
+  const [austausch, setAustausch] = useState<'neueWelt' | 'uebersicht' | 'import' | null>(null);
+  const weltAnlegen = () => setAustausch('neueWelt');
+  const weltAnlegenMit = async (name: string) => {
+    const { id } = await api.weltAnlegen(name);
+    setWelten(await api.welten());
+    setAustausch(null);
+    wechsleWelt(id);
   };
   /** Umbenannt, übergeben oder verlassen (P23): Liste neu holen; ist die offene Welt weg, die nächste öffnen */
   const weltenNeu = async () => {
@@ -947,6 +947,7 @@ export default function App() {
       teilen: teilenUmschalten,
       neuerTab: () => neuerTab(),
       weltWechseln: (id) => wechsleWelt(id),
+      austausch: setAustausch,
     }).map((b) => (['seite', 'wiki', 'spieltisch'].includes(b.id) ? b : { ...b, tu: () => darfWeg() && b.tu() }));
 
   // ---------- Darstellung einer Fläche ----------
@@ -990,6 +991,7 @@ export default function App() {
             onNeueKarte={(t) => neueCardAnlegen(t)}
             onWerkzeug={werkzeugAnlegen}
             onPapierkorb={() => setAnsicht({ art: 'papierkorb' })}
+            onAustausch={setAustausch}
           />
         )}
         {a.art === 'papierkorb' && (
@@ -1323,6 +1325,7 @@ export default function App() {
               : aktivesDok && { welt, art: 'dokument', id: aktivesDok.id, titel: aktivesDok.titel }
           }
           onGeaendert={weltenNeu}
+          onAustausch={() => setAustausch('uebersicht')}
         />
         <input
           className="suche"
@@ -1375,7 +1378,7 @@ export default function App() {
             ▦<span className="kopf-text"> Tabelle</span>
           </button>
         )}
-        <WikiKnoepfe welt={offeneWelt} cards={daten.cards} typen={eigeneTypen} onTypenGeaendert={() => ladeWelt(welt)} onFehler={melde} />
+        <WikiKnoepfe welt={offeneWelt} cards={daten.cards} typen={eigeneTypen} onTypenGeaendert={() => ladeWelt(welt)} onAustausch={() => setAustausch('uebersicht')} onFehler={melde} />
         <SpielerKnopf welt={offeneWelt} daten={daten} onFehler={melde} />
         {istBetreiber() && <InternetKnopf welt={offeneWelt} />}
         {istBetreiber() && <SicherungKnopf />}
@@ -1428,7 +1431,10 @@ export default function App() {
             <div className="leer">
               <h2>Willkommen bei Yggdrasil</h2>
               <p>Lege eine erste Welt an, um loszulegen.</p>
-              <button onClick={weltAnlegen}>+ Welt anlegen</button>
+              <div className="leer-knoepfe">
+                <button onClick={weltAnlegen}>+ Welt anlegen</button>
+                <button onClick={() => setAustausch('import')}>Aus Obsidian übernehmen</button>
+              </div>
             </div>
           </main>
         ) : (
@@ -1449,6 +1455,30 @@ export default function App() {
         )}
       </div>
 
+      {austausch && (
+        <Suspense fallback={null}>
+          {austausch === 'neueWelt' ? (
+            <NeueWelt onAnlegen={weltAnlegenMit} onImport={() => setAustausch('import')} onSchliessen={() => setAustausch(null)} />
+          ) : (
+            <Austausch
+              welt={offeneWelt}
+              welten={welten}
+              cards={daten.cards}
+              gleichImport={austausch === 'import'}
+              onSchliessen={() => setAustausch(null)}
+              onImportiert={async (id) => {
+                setWelten(await api.welten());
+                if (id === welt) await ladeWelt(welt);
+              }}
+              onOeffnen={(id) => {
+                setAustausch(null);
+                if (id !== welt) wechsleWelt(id);
+                else setAnsicht({ art: 'leer' });
+              }}
+            />
+          )}
+        </Suspense>
+      )}
       {neueKarte && (
         <NeueKarteDialog onWaehlen={neueCardAnlegen} onWerkzeug={werkzeugAnlegen} onSchliessen={() => setNeueKarte(null)} />
       )}

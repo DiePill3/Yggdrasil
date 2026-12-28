@@ -30,7 +30,8 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | Karte für Spieler freigeben, Ebenen und Einträge „nur DM“ | N3 | ✅ |
 | Sichtbarkeitsregeln nur einmal im Code | L8 | ✅ |
 | Anfrage nach Neuanmeldung wiederholen | L9 | ✅ |
-| Import eines Obsidian-Ordners | M1 | ✅ |
+| Import eines Obsidian-Ordners (Befehl) | M1 | ✅ |
+| Obsidian in der Oberfläche: Import mit Vorschau, Export als Vault | P33 | ✅ |
 | Daggerheart, Call of Cthulhu (vorerst nicht gebraucht) | M2, M3 | ⬜ |
 | Eigener Charakterbogen und Gegenstände am Spieltisch | N4 | ✅ |
 | Verschachtelte Karten (Land › Dorf › Haus), auch am Spieltisch | N6 | ✅ |
@@ -161,7 +162,9 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | `scripts/import-markdown.mjs` | Markdown-Import |
 | `scripts/hoehenfeld-pruefen.mjs` | Prüffälle für `src/hoehenfeld.ts` |
 | `scripts/hex-pruefen.mjs` | Prüffälle für `src/hex.ts` (Node lädt die `.ts`-Datei direkt) |
-| `scripts/import-obsidian.mjs`, `scripts/beispiele/obsidian-vault/` | Import eines Obsidian-Ordners (nutzt `slugify`/`normalizeMeta`/`saveCard` aus `server/store.mjs`); kleiner Beispiel-Vault zum Ausprobieren |
+| `scripts/import-obsidian.mjs`, `scripts/beispiele/obsidian-vault/` | Befehl zum Import eines Obsidian-Ordners (Logik: `server/obsidian.mjs`); kleiner Beispiel-Vault zum Ausprobieren |
+| `server/obsidian.mjs`, `obsidianexport.mjs`, `obsidianrouten.mjs`, `ziplesen.mjs` | Obsidian (P33): Notizen → Karten (auch für den Befehl), Welt → Vault, Routen und Zwischenablage, sicheres Lesen fremder ZIPs |
+| `src/obsidian.ts`, `components/{Austausch,ObsidianImport}.tsx`, `styles/austausch.css` | Dialog „Import und Export“, „Neue Welt“, Import mit Vorschau und Fortschritt |
 
 ## 3. Adressen
 
@@ -239,6 +242,8 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 | `…/ton` | GET, POST | Ton teilen (P14), Spielleitung und Spieler: GET `{aktiv, id?, seit?, hoeren, hier}`; POST `{aktion: start\|stopp}` nur Spielleitung (meldet `ton` an alle), `{aktion: 'bereit', id}` nur Spieler, `{aktion: 'signal', id, an, daten: {typ: angebot\|antwort, sdp}}` – Spielleitung nur vom teilenden Tab an einen verbundenen Spieler-Tab, Spieler nur an den teilenden Tab (Ereignis `tonsignal`). Absender-Tab (Kopf `X-Tab`) muss live verbunden sein (sonst 409) |
 | `…/bibliothek` | GET, PUT, POST | Einstellung „Spieler nur gewöhnliche Gegenstände“ lesen/setzen (PUT nur Spielleitung); Gegenstand anlegen `{id, variante?, basis?, anzahl?, besitzer?/spieler?}` → Karte im Ordner „Gegenstände“ oder Anzahl erhöht. Spieler: nur für die eigene Figur |
 | `…/quests` | GET, POST | Questboard (P17): GET Notizen/Sterne (Spieler nur eigene `{notizen}`, Spielleitung `{alle, spieler}`); POST Spielleitung `{id, aenderung: {art: status\|prioritaet\|ziel\|spur\|alleFrei\|freigeben, …}}` ändert die Quest-Karte (meldet `karte`), Spieler `{quest, notiz?, stern?}` nur an sichtbaren Quests (meldet `quests`); Spieler-Änderungen an Quests 403 |
+| `/api/import/obsidian`, `…/:id` | POST; GET, POST, DELETE | Vault hochladen; Vorschau, neue Welt daraus, verwerfen (P33) |
+| `…/obsidian`, `…/obsidian/alles`, `…/obsidian/vorschau` | GET, POST; GET; GET | Vault für Spieler herunterladen, hochgeladenen Vault übernehmen; Vault mit allem (nur Besitzer); Vorschau (P33) |
 | `…/export` | POST, GET | Wiki-Export schreiben; GET mit Konten als ZIP (P23) |
 
 ## 5. Zugang, Rollen und Spieltisch (N1–N4)
@@ -344,6 +349,7 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
   .weltpapierkorb/<Kennung>/   gelöschte Welten (P27), 30 Tage zurückholbar; Frist in .geloescht.json
   .internet.json               Übers Internet spielen (P18): Weg, Einladungsadresse, STUN/TURN-Server
   .export/<Welt>/              statischer Wiki-Export
+  .import/<Kennung>/           hochgeladener Obsidian-Vault, höchstens eine Stunde nach der letzten Benutzung (P33)
   <Welt>/
     <ordner>/<slug>.md         Karte: YAML-Frontmatter + Markdown, Blöcke als eigene Zeilen
     <ordner>/<slug>.wb.json    Werkzeug-Dokument: { art, titel, daten, angeheftet?, verborgen? }

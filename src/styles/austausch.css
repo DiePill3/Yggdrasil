@@ -1,0 +1,37 @@
+/* Import und Export (P33) */
+.au-dialog { width: min(680px, 96vw); }
+.au-dialog h3 { margin: var(--abstand-5) 0 var(--abstand-2); font-size: 1em; }
+.au-dialog h4 { margin: 0; font-size: 1em; }
+.au-dialog p { margin: var(--abstand-1) 0; overflow-wrap: anywhere; }
+.au-weg { display: flex; gap: var(--abstand-4); align-items: center; padding: var(--abstand-3) 0; border-top: 1px solid var(--rand); }
+.au-weg > div { flex: 1; min-width: 0; }
+.au-weg > button, .au-weg > .knopf-link { flex: none; min-width: 11em; text-align: center; }
+.au-import { display: flex; flex-direction: column; gap: var(--abstand-3); }
+.au-import progress { width: 100%; accent-color: var(--akzent); }
+.au-import fieldset { margin: 0; padding: var(--abstand-2) var(--abstand-3); border: 1px solid var(--rand); border-radius: var(--radius-m); min-width: 0; }
+.au-import legend { font-weight: 600; padding: 0 var(--abstand-1); }
+.au-haken { display: flex; gap: var(--abstand-2); align-items: center; min-height: 32px; }
+.au-haken input { flex: none; min-height: 0; }
+.au-feld { display: flex; flex-direction: column; gap: var(--abstand-1); font-weight: 600; margin: var(--abstand-1) 0; }
+.au-feld input, .au-feld select { font-weight: 400; width: 100%; }
+.au-wahl { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--abstand-3); }
+.au-datei { position: relative; display: flex; flex-direction: column; gap: var(--abstand-1); padding: var(--abstand-4); border: 1px solid var(--rand); border-radius: var(--radius-m); background: var(--bg); cursor: pointer; }
+.au-datei:hover { border-color: var(--akzent); }
+.au-datei:focus-within { outline: 2px solid var(--fokus); outline-offset: 2px; }
+.au-datei input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.au-datei small { color: var(--leise); }
+.au-knoepfe { display: flex; flex-wrap: wrap; gap: var(--abstand-2); justify-content: flex-end; }
+.au-liste { border-top: 1px solid var(--rand); padding-top: var(--abstand-2); }
+.au-liste summary { cursor: pointer; }
+.au-liste ul { margin: var(--abstand-2) 0 0; padding-left: 1.2em; max-height: 220px; overflow: auto; font-size: var(--schrift-m); overflow-wrap: anywhere; }
+.au-fehler { color: var(--fehlt); }
+.au-ok { color: var(--ok); }
+.au-dialog .au-warnung { padding: var(--abstand-2) var(--abstand-3); border: 1px solid var(--warnung); border-radius: var(--radius-m); }
+.au-dialog button:disabled { opacity: 0.55; cursor: default; }
+@media (max-width: 760px) {
+  .au-dialog { padding-bottom: 84px; } /* Platz für die schwebenden Knöpfe */
+  .au-weg { flex-direction: column; align-items: stretch; gap: var(--abstand-2); }
+  .au-dialog button, .au-dialog .knopf-link, .au-haken { min-height: 40px; }
+  .au-dialog .knopf-link { display: flex; align-items: center; justify-content: center; }
+  .au-dialog input:not([type='radio'], [type='checkbox']), .au-dialog select { font-size: 16px; min-height: 40px; }
+}
