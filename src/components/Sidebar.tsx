@@ -260,7 +260,7 @@ export default function Sidebar(p: Props) {
   return (
     <nav className="seite">
       <div className="seite-aktionen">
-        <button onClick={() => onNeueCard()}>+ Karte</button>
+        <button data-hilfe="karte-neu" onClick={() => onNeueCard()}>+ Karte</button>
         <button onClick={onNeuerOrdner}>+ Ordner</button>
         <button onClick={() => p.onNeuerBaum()} title="Neuer Beziehungsbaum">
           + 🌳

@@ -20,8 +20,3 @@ P12 (Stockwerke, Dächer), P19 (Mobil), P20 (Qualität, Fundliste `QUALITAET.md`
 
 ### Öffentlicher Betrieb auf dem NAS (Entscheidung Sean-Paul, 2026-12-23: auch für Fremde)
 P23 bis P29 sind fertig, siehe `TECHNIK.md` und `SICHERHEIT.md`. Offen ist nur, was der Betreiber selbst tun muss: Rechtstexte ausfüllen und prüfen lassen, Bau und Betrieb am eigenen NAS prüfen, Zurückholen einer Sicherung üben, Probelauf mit der eigenen Runde (Checkliste in `SICHERHEIT.md`). Der Betrieb am eigenen Rechner ohne Konten bleibt unverändert möglich.
-
-### Wünsche vom 2026-12-28 (Sean-Paul)
-P32 und P33 sind fertig (siehe `TECHNIK.md`). Offen ist P34 (erklärt die fertige Oberfläche).
-
-- **P34 · Kleines Tutorial (M):** Kurze Einführung für neue Spielleitungen und Spieler, überspringbar und jederzeit wieder aufrufbar.

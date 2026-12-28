@@ -23,6 +23,7 @@ button:hover { border-color: var(--akzent); }
 input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offset: 0; }
 .dialog:focus-visible { outline: none; }
 button.primaer { background: var(--akzent); color: var(--auf-akzent); border-color: var(--akzent); }
+.nur-vorlesen { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 button.gefahr:hover { border-color: var(--fehlt); }
 
 input, select, textarea {

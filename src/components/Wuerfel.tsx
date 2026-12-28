@@ -349,6 +349,7 @@ export default function Wuerfel({
       )}
       {!blattModus && (
         <button
+          data-hilfe="wuerfeln"
           className={'wf-knopf' + (offen ? ' aktiv' : '')}
           onClick={() => setOffen((o) => !o)}
           title={offen ? 'Würfelleiste schließen' : 'Würfeln'}

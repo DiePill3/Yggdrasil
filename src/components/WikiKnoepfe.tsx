@@ -21,10 +21,10 @@ export default function WikiKnoepfe({ welt, cards, typen, onTypenGeaendert, onAu
 
   return (
     <>
-      <a className="knopf-link" href={`#/wiki/${encodeURIComponent(welt)}`} target="_blank" rel="noopener" title="Wiki (Lesemodus für Mitspieler) in neuem Tab öffnen">
+      <a className="knopf-link" data-hilfe="wiki" href={`#/wiki/${encodeURIComponent(welt)}`} target="_blank" rel="noopener" title="Wiki (Lesemodus für Mitspieler) in neuem Tab öffnen">
         📖<span className="wiki-knopf-text"> Wiki</span>
       </a>
-      <button onClick={onAustausch} title="Import und Export: Obsidian, Wiki-Seiten, ganze Welt" aria-haspopup="dialog">
+      <button data-hilfe="austausch" onClick={onAustausch} title="Import und Export: Obsidian, Wiki-Seiten, ganze Welt" aria-haspopup="dialog">
         ⇄<span className="wiki-knopf-text"> Import/Export</span>
       </button>
       <button onClick={() => setDialog(true)} title="Eigene Kartentypen dieser Welt">

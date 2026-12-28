@@ -390,6 +390,16 @@ Kurzfassung erledigter Pakete (früher in `AUFGABEN.md`). Funktionsstand: [BAUPL
 - **`kartenNacheinander(welt, fn)`** (`store.mjs`) reiht Lesen-und-Schreiben von Karten je Welt auf: Speichern, Löschen, Wiederherstellen, Quests, Gruppenkasse, Bibliothek und gemeinsames Ändern. Nicht verschachteln, sonst wartet die Schlange auf sich selbst.
 - **Dialoge:** `useDialog` merkt sich den Fokus schon beim ersten Zeichnen, damit er trotz `autoFocus` beim Schließen zurückkehrt.
 
+## Einführung und Hilfe (P34, `src/{hilfe,fuehrung,beispielwelt}.ts`, `components/{Fuehrung,HilfeDialog,HilfeExtras,Einstieg}.tsx`, `styles/hilfe.css`)
+- **Ziele** sind Elemente mit `data-hilfe="<Name>"`. Ein Schritt nennt mehrere der Reihe nach, das erste sichtbare gilt; ist keines da, entfällt er samt Zählung. So passt die Führung zu Rolle, Ansicht, eingeklappter Seitenleiste und Handy ohne eigene Fälle. Neuer Schritt = Eintrag in `SCHRITTE` + Attribut im Code, sonst scheitert `npm run pruefen:hilfe`.
+- **Lage:** Alle 200 ms wird nachgemessen, weil Ziele auch durch Live-Änderungen und Zoomen wandern. `lageNeben` hält die Erklärkarte im Fenster und neben dem Ziel, bei sehr großen Zielen unten darin.
+- **Zwei Arten:** Arbeitsfläche als Dialog über abgedunkelter Seite. Am Spieltisch eine freie Karte ohne Fokusfang, unter der man weiterspielt; sie verschwindet, solange ein Blatt, Feld oder Dialog offen ist (`PAUSE`). Schritt „Grau und Schwarz“ nur, wenn die gezeigte Karte Sicht benutzt.
+- **Vorrang:** `HilfeBereit` (`main.tsx`) ist aus, solange Anmeldung oder Zustimmung zu neuen Regeln offen sind; in gesperrten Welten und ohne Welt gibt es keine Führung.
+- **Gemerkt** wird nur in `localStorage` (`yggdrasil:hilfe`): je Rolle der Schritt oder „fertig“, je Welt die Liste. Gesperrter Speicher: gilt bis zum Neuladen. Die Vorschau der Spielleitung am Spieltisch merkt nichts.
+- **Erste Schritte** haken sich nach Karten, Rückverweisen, Landkarten und Spielerzahl ab; ab 30 Karten erscheint die Liste nicht mehr von selbst.
+- **Tastenkürzel** in `KUERZEL` werden gegen die Tastenabfragen im Code geprüft. Neue Taste in Kartenmaler oder Leinwand → auch dort eintragen.
+- **Beispielwelt** nur mit Benutzerkonto, weil sich nur dort Welten in der Oberfläche löschen lassen. Sie entsteht über die normalen Aufrufe, also mit allen Grenzen des Kontos; misslingt etwas, wird sie wieder gelöscht.
+
 ## Karten-Feinheiten (P31, `src/{pinbuendel,reisezeit,geraeusche,klangkulisse}.ts`, `components/{Reise,GefechtsGeraeusche}.tsx`)
 - Bündeln: `pinsBuendeln` fasst Punkte unter `buendelAbstand(k)` zusammen und wiederholt das über die Bündelmitten, damit keine Zahl einen einzelnen Pin überdeckt. Ab größtem Zoom (`MAX_ZOOM`) wird nicht gebündelt, jeder Pin bleibt erreichbar. Gewählter Pin und PNG bleiben einzeln, abschaltbar mit `buendelnAus`. Gezählt wird nur, was der Browser hat; Verborgenes entfernt der Server vorher.
 - 3D: `pinsZusammenfassen` rechnet beim Zeichnen in Bildpunkten, nur nach Kamerabewegung; Klick fliegt heran. Die Treffer brauchen ein gezeichnetes Bild: In einem Browser, der keine Bilder zeichnet (verdeckter Tab, Testbrowser ohne Mausbewegung), trifft ein Klick direkt nach dem Umschalten nichts.
