@@ -2,7 +2,7 @@
 // Zuflüsse, Kreuzungen, Brücken, Täler und dass Verborgenes nichts verrät. Aufruf: `npm run pruefen:linien`.
 import assert from 'node:assert/strict';
 import { MEER, karteDaten, kodieren, pfadPunkte } from '../src/kartenmaler.ts';
-import { TAL_MAX, bandPfad, belegt, bruecken, gleichmaessig, maeanderWeite, mitTaelern, verlaeufe } from '../src/kartenlinien.ts';
+import { TAL_MAX, bandPfad, belegt, bruecken, gleichmaessig, maeanderWeite, mitTaelern, uferPunkt, verlaeufe } from '../src/kartenlinien.ts';
 import { hoeheBei, hoehenfeld } from '../src/hoehenfeld.ts';
 import { sichtbareWelt } from '../src/sichtbarkeit.mjs';
 
@@ -115,6 +115,42 @@ fall('Zufluss vom Hauptfluss aus gezeichnet wird umgedreht', () => {
   assert.equal(v.umgedreht, true);
   assert.equal(v.ende, 'linie');
 });
+const haupt = linie('haupt', 'fluss', [19.2, 22, 44.8, 33, 64, 27.5, 88, 35.2, 108.8, 30.8, 134.4, 39.6], { breite: 1.4 });
+const land160 = { breite: 160, hoehe: 110, gelaende: kodieren(new Uint8Array(160 * 110).fill(1)) };
+const auf160 = (...l) => verlaeufe(karteDaten({ kmProZelle: 1, linien: l, ...land160 }));
+fall('Überstand hinter dem Hauptfluss wird gekappt, eine echte Kreuzung bleibt', () => {
+  for (const [art, name] of [['fluss', 'Zufluss'], ['weg', 'Weg']]) {
+    const h = { ...haupt, art };
+    const z = linie('zu', art, [80, 6.6, 84.8, 19.8, 89.6, 35.2], { breite: 0.8 });
+    const vorher = structuredClone(z);
+    for (const l of [z, { ...z, punkte: [89.6, 35.2, 84.8, 19.8, 80, 6.6] }]) {
+      const [vh, vz] = auf160(h, l);
+      const [x, y] = art === 'fluss' || l === z ? ende(vz) : [vz.p[0], vz.p[1]];
+      assert.ok(abstand(vh.p, x, y) < 0.03, name + ' endet nicht im Hauptlauf');
+      // Kein Punkt liegt jenseits: unterhalb der Hauptlinie gäbe es sonst einen Stummel
+      for (let i = 0; i < vz.p.length; i += 2) {
+        const k = vh.p.findIndex((v, n) => !(n % 2) && v >= vz.p[i]);
+        assert.ok(vz.p[i + 1] <= vh.p[k + 1] + 0.25, name + ' ragt hinaus');
+      }
+    }
+    assert.deepEqual(z, vorher, 'gespeicherte Punkte bleiben');
+    const quer = auf160(h, linie('quer', art, [80, 6.6, 84.8, 19.8, 94, 50], { breite: 0.8 }))[1];
+    assert.equal(quer.ende, 'frei');
+    assert.ok(quer.p.at(-1) > 49);
+  }
+});
+fall('Mündung endet am Ufer: beide Seiten an der Küste, nichts auf dem offenen See', () => {
+  const r = new Uint8Array(160 * 110).fill(1);
+  for (let y = 0; y < 110; y++) for (let x = 0; x < 160; x++) if (Math.hypot(x + 0.5 - 67, y + 0.5 - 68) < 7) r[y * 160 + x] = MEER;
+  const [v] = verlaeufe(karteDaten({ ...land160, kmProZelle: 1, gelaende: kodieren(r), linien: [linie('see', 'fluss', [24, 49.5, 40, 60.5, 67.2, 68.2])] }));
+  assert.equal(v.ende, 'wasser');
+  assert.equal(v.stuecke.length, 1);
+  const s = v.stuecke[0];
+  for (const [seite, stelle] of [[-1, s.kuesteBis.links], [0, s.kuesteBis.mitte], [1, s.kuesteBis.rechts]]) {
+    const d = 7 - Math.hypot(uferPunkt(s.p, s.halb, stelle, seite)[0] - 67, uferPunkt(s.p, s.halb, stelle, seite)[1] - 68);
+    assert.ok(d > -0.6 && d < 0.9, `Seite ${seite} endet ${d.toFixed(2)} Zellen hinter dem Ufer`);
+  }
+});
 fall('Zuflüsse im Kreis und doppelte Linien hängen nicht', () => {
   const a = linie('a', 'fluss', [20, 30, 25, 30, 30, 30]);
   const b = linie('b', 'fluss', [30, 30, 28, 34, 25, 30.2]);
@@ -193,6 +229,13 @@ fall('Ausgeblendete Ebenen beeinflussen andere Linien nicht', () => {
   const ebenen = [{ id: 'gewaesser', name: 'a', sichtbar: true }, { id: 'aus', name: 'b', sichtbar: false }];
   const z = linie('zu', 'fluss', [30, 34, 31, 28, 30.4, 21.3]);
   assert.deepEqual(alle([z, { ...zumMeer, ebene: 'aus' }], { ebenen }), alle([z], { ebenen }));
+});
+
+fall('Überstand über einer „nur DM“-Linie wird für Spieler nicht gekappt', () => {
+  const z = linie('zu', 'fluss', [80, 6.6, 84.8, 19.8, 89.6, 35.2], { breite: 0.8 });
+  const [dok] = sichtbareWelt({ cards: [], dokumente: [{ id: 'k', art: 'kartenmaler', titel: 'K', daten: karteDaten({ kmProZelle: 1, ...land160, linien: [{ ...haupt, nurDm: true }, z] }) }] }, () => ({})).dokumente;
+  assert.deepEqual(verlaeufe(karteDaten(dok.daten)), auf160(z));
+  assert.equal(auf160(z)[0].ende, 'frei');
 });
 
 // ---------- Umgebung ----------

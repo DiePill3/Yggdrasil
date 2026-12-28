@@ -483,8 +483,8 @@ function KartenmalerVorschau({ dok, ziel }: VorschauProps) {
         })}
       {d.ebenen
         .filter((e) => e.sichtbar)
-        .map((e, i) => (
-          <LinienSvg key={e.id} liste={linien.filter((l) => l.ebene === e.id)} stufe={stufe} id={`${id}-l${i}`} ueberWasser={d.brueckenAus} fern={fern} />
+        .map((e) => (
+          <LinienSvg key={e.id} liste={linien.filter((l) => l.ebene === e.id)} stufe={stufe} ueberWasser={d.brueckenAus} fern={fern} />
         ))}
       <BrueckenSvg liste={bruecken(d, raster, linien)} />
       {d.beschriftungen
