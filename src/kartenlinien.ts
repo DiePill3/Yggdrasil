@@ -15,10 +15,17 @@ export const OHNE_GRUND = 255;
 export type EndArt = 'frei' | 'wasser' | 'linie' | 'rand';
 
 /** Zusammenhängendes Stück an Land; an einer offenen Seite reicht es als Mündung ins Wasser hinein. */
+/** Stellen als Punktnummern mit Bruchteil; links und rechts in Laufrichtung der Punkte */
+export interface Kuestenschnitt {
+  links: number;
+  mitte: number;
+  rechts: number;
+}
+
 export interface Stueck {
-  /** Punkte, bis zu denen das Wasser voll ist; dahinter läuft die Mündung aus (sonst Anfang und Ende) */
-  vollVon: number;
-  vollBis: number;
+  /** Mündungen (nur Flüsse): wo die gezeichnete Küste Mitte und Ufer schneidet */
+  kuesteVon?: Kuestenschnitt;
+  kuesteBis?: Kuestenschnitt;
   /** Mittellinie in Zellen, flach x0, y0, x1, y1 … */
   p: number[];
   /** Halbe Breite je Punkt in Zellen */
@@ -218,12 +225,42 @@ function anschluss(alle: Roh[], ich: number, x: number, y: number, spiel: number
   return best;
 }
 
+/** Höchstens so viele Zellen hinter der Mitte der anderen Linie gelten als Überstand, mehr ist eine Kreuzung */
+const UEBERSTAND = 2.5;
+
+/** Endet die Linie `p` kurz hinter einer anderen? Wie beim Zeichnen von Hand üblich ist dann eine Einmündung gemeint */
+function ueberstand(alle: Roh[], ich: number, p: number[]) {
+  const hoechstens = laenge(p) * 0.35;
+  let best: { j: number; d: number; ende: null } | null = null;
+  alle.forEach((o, j) => {
+    if (j === ich) return;
+    const grenze = Math.min(hoechstens, UEBERSTAND + o.H);
+    let s = 0;
+    for (let i = p.length - 4; i >= 0 && s < (best?.d ?? grenze); i -= 2) {
+      const [ax, ay, bx, by] = [p[i], p[i + 1], p[i + 2], p[i + 3]];
+      const l = Math.hypot(bx - ax, by - ay);
+      const [x0, y0, x1, y1] = o.kasten;
+      if (Math.max(ax, bx) >= x0 && Math.min(ax, bx) <= x1 && Math.max(ay, by) >= y0 && Math.min(ay, by) <= y1) {
+        let nah = -1;
+        for (let k = 0; k < o.p.length - 2; k += 2) nah = Math.max(nah, schnitt(ax, ay, bx, by, o.p[k], o.p[k + 1], o.p[k + 2], o.p[k + 3])?.t ?? -1);
+        const d = s + l * (1 - nah);
+        if (nah >= 0) {
+          if (d <= grenze && (!best || d < best.d)) best = { j, d, ende: null };
+          break;
+        }
+      }
+      s += l;
+    }
+  });
+  return best as { j: number; d: number; ende: null } | null;
+}
+
 /** Letztes Stück an die Linie `ziel` anschließen: Überstand abschneiden, im Bogen in deren Mitte einlaufen */
 function einmuenden(p: number[], ziel: number[], zielHalb: number, voraus: number, schritt: number): number[] {
   let q = p;
   // Übers Ziel hinaus gezeichnet: am ersten Schnitt auf den letzten Zellen kappen
   let rest = 0;
-  for (let i = q.length - 4; i >= 0 && rest < zielHalb + 2.5; i -= 2) {
+  for (let i = q.length - 4; i >= 0 && rest < zielHalb + UEBERSTAND + 1; i -= 2) {
     let kappen = -1;
     for (let j = 0; j < ziel.length - 2; j += 2) {
       const s = schnitt(q[i], q[i + 1], q[i + 2], q[i + 3], ziel[j], ziel[j + 1], ziel[j + 2], ziel[j + 3]);
@@ -341,7 +378,7 @@ function verkehrt(alle: Roh[], i: number, f: LinienFeld): boolean {
   const n = p.length;
   const wert = (x: number, y: number) => {
     if (wasserNahe(f, x, y, NAHES_WASSER)) return 3;
-    const a = anschluss(alle, i, x, y, 0.6);
+    const a = anschluss(alle, i, x, y, 0.6) ?? ueberstand(alle, i, x === p[0] && y === p[1] ? umdrehen(p) : p);
     if (a && a.ende === null) return 2;
     return x < 0.6 || y < 0.6 || x > f.b - 0.6 || y > f.h - 0.6 ? 1 : 0;
   };
@@ -359,6 +396,30 @@ function verkehrt(alle: Roh[], i: number, f: LinienFeld): boolean {
     if (Math.abs(gefaelle) > 0.4) return gefaelle > 0;
   }
   return a > b;
+}
+
+/** Landanteil an einer Stelle, weich zwischen den Zellmitten – unter 0,35 liegt sie hinter der gezeichneten Küste */
+function landAnteil(f: LinienFeld, x: number, y: number) {
+  const gx = Math.floor(x - 0.5);
+  const gy = Math.floor(y - 0.5);
+  const tx = x - 0.5 - gx;
+  const ty = y - 0.5 - gy;
+  const land = (i: number, j: number) => (artBei(f, i + 0.5, j + 0.5) === MEER ? 0 : 1);
+  return (land(gx, gy) * (1 - tx) + land(gx + 1, gy) * tx) * (1 - ty) + (land(gx, gy + 1) * (1 - tx) + land(gx + 1, gy + 1) * tx) * ty;
+}
+
+/** Punkt neben der Mittellinie an einer Stelle mit Bruchteil; `seite` −1 = links, 0 = Mitte, 1 = rechts */
+export function uferPunkt(p: number[], halb: number[], stelle: number, seite: number): [number, number] {
+  const m = halb.length;
+  const i = klemmen(Math.floor(stelle), 0, m - 2);
+  const t = stelle - i;
+  const a = Math.max(0, i - 1) * 2;
+  const b = Math.min(m - 1, i + 2) * 2;
+  const dx = p[b] - p[a];
+  const dy = p[b + 1] - p[a + 1];
+  const l = Math.hypot(dx, dy) || 1;
+  const h = (halb[i] + (halb[i + 1] - halb[i]) * t) * seite;
+  return [p[i * 2] + (p[i * 2 + 2] - p[i * 2]) * t - (dy / l) * h, p[i * 2 + 1] + (p[i * 2 + 3] - p[i * 2 + 1]) * t + (dx / l) * h];
 }
 
 /** Zerlegt den Verlauf in Stücke an Land (mit Mündungen) und Strecken im Wasser */
@@ -389,7 +450,7 @@ function zerlegen(p: number[], halb: number[], nass: boolean[], f: LinienFeld, a
       if (b > a) wasser.push(p.slice(a * 2, b * 2 + 2));
       return;
     }
-    const st: Stueck = { p: p.slice(l.von * 2, l.bis * 2 + 2), halb: halb.slice(l.von, l.bis + 1), grund: [], von: 0, bis: l.bis - l.von, vollVon: 0, vollBis: l.bis - l.von };
+    const st: Stueck = { p: p.slice(l.von * 2, l.bis * 2 + 2), halb: halb.slice(l.von, l.bis + 1), grund: [], von: 0, bis: l.bis - l.von };
     // Mündungen: dem Verlauf ins Wasser folgen, notfalls geradeaus weiter
     const verlaengern = (vorn: boolean) => {
       const q: number[] = [];
@@ -438,44 +499,20 @@ function zerlegen(p: number[], halb: number[], nass: boolean[], f: LinienFeld, a
       };
       if (k < laeufe.length - 1) offen(st.bis, 1);
       if (k > 0) offen(st.von, -1);
-      const seitenNass = (i: number, anteil: number) => {
-        const a = Math.max(0, i - 1);
-        const b = Math.min(m - 1, i + 1);
-        const dx = st.p[b * 2] - st.p[a * 2];
-        const dy = st.p[b * 2 + 1] - st.p[a * 2 + 1];
-        const l = Math.hypot(dx, dy) || 1;
-        const frei = (r: number) => artBei(f, st.p[i * 2] - (dy / l) * r, st.p[i * 2 + 1] + (dx / l) * r) === MEER;
-        return frei(st.halb[i] * anteil) && frei(-st.halb[i] * anteil);
+      // Wo Mitte und beide Ufer die gezeichnete Küste erreichen: dort endet der Fluss, schräg wie das Ufer
+      const kueste = (kante: number, r: number): Kuestenschnitt => {
+        const schnittBei = (seite: number) => {
+          const ab = klemmen(kante - r * 2, 0, m - 1);
+          const letzte = klemmen(kante + r * 3, 0, m - 1);
+          for (let x = ab; r > 0 ? x <= letzte : x >= letzte; x += r * 0.1) if (landAnteil(f, ...uferPunkt(st.p, st.halb, x, seite)) < 0.35) return x;
+          return klemmen(kante + r, 0, m - 1);
+        };
+        const mitte = schnittBei(0);
+        const nah = (x: number) => klemmen(x, Math.max(0, mitte - 2.5), Math.min(m - 1, mitte + 2.5));
+        return { links: nah(schnittBei(-1)), mitte, rechts: nah(schnittBei(1)) };
       };
-      // Volles Wasser, bis beide Ufer im Wasser liegen (an schrägen Küsten später als die Mitte), danach läuft es aus
-      const voll = (kante: number, r: number) => {
-        const letzte = r > 0 ? m - 1 : 0;
-        const nah = (i: number, w: number) => Math.abs(t[i] - t[kante]) <= w;
-        let v = kante;
-        for (let i = kante + r; i !== letzte && i >= 0 && i < m && nah(i, 1.6); i += r)
-          if (seitenNass(i, 1.15)) {
-            v = i + r === letzte ? i : i + r; // die gezeichnete Küste ist runder als die Zellen
-            break;
-          }
-        // Enge Bucht oder schräge Küste: ein gutes Stück hinter der Küste
-        if (v === kante) while (v !== letzte && nah(v + r, 1.3)) v += r;
-        let ende = v;
-        while (ende !== letzte && Math.abs(t[ende] - t[v]) < 1.1) ende += r;
-        // Dahinter nicht seitlich aufs Land ragen (schmale Buchten)
-        for (let i = v + r; r > 0 ? i <= ende : i >= ende; i += r) {
-          const mind = st.halb[i] * 0.5;
-          while (st.halb[i] > mind && !seitenNass(i, 1)) st.halb[i] *= 0.88;
-        }
-        return { v, ende };
-      };
-      const hinten = k < laeufe.length - 1 ? voll(st.bis, 1) : { v: m - 1, ende: m - 1 };
-      const vorn = k > 0 ? voll(st.von, -1) : { v: 0, ende: 0 };
-      st.p = st.p.slice(vorn.ende * 2, hinten.ende * 2 + 2);
-      st.halb = st.halb.slice(vorn.ende, hinten.ende + 1);
-      st.von -= vorn.ende;
-      st.bis -= vorn.ende;
-      st.vollVon = vorn.v - vorn.ende;
-      st.vollBis = hinten.v - vorn.ende;
+      if (k < laeufe.length - 1) st.kuesteBis = kueste(st.bis, 1);
+      if (k > 0) st.kuesteVon = kueste(st.von, -1);
     }
     let letzter = OHNE_GRUND;
     const anzahl = st.halb.length;
@@ -575,8 +612,8 @@ function flussVerlaeufe(alle: Roh[], f: LinienFeld): Fertig[] {
     const r = alle[i];
     const n0 = r.p.length;
     const amRand = (x: number, y: number) => x < 0.6 || y < 0.6 || x > f.b - 0.6 || y > f.h - 0.6;
-    const an = anschluss(alle, i, r.p[0], r.p[1], 0.6);
-    const zu = anschluss(alle, i, r.p[n0 - 2], r.p[n0 - 1], 0.6);
+    const an = anschluss(alle, i, r.p[0], r.p[1], 0.6) ?? ueberstand(alle, i, umdrehen(r.p));
+    const zu = anschluss(alle, i, r.p[n0 - 2], r.p[n0 - 1], 0.6) ?? ueberstand(alle, i, r.p);
     let p = maeandern(r.p, linienBreite(r.l), r.saat, r.umgedreht);
     let H = r.H;
     let anfang: EndArt = 'frei';
@@ -642,7 +679,7 @@ function wegVerlaeufe(alle: Roh[], f: LinienFeld): Fertig[] {
     let anfang: EndArt = 'frei';
     let ende: EndArt = 'frei';
     const verbinden = (q: number[]) => {
-      const a = anschluss(alle, i, q[q.length - 2], q[q.length - 1], r.H + 0.5);
+      const a = anschluss(alle, i, q[q.length - 2], q[q.length - 1], r.H + 0.5) ?? ueberstand(alle, i, q);
       if (!a) return null;
       // Ende an Ende: nur einer der beiden rückt nach
       return a.ende !== null && a.j > i ? q : einmuenden(q, alle[a.j].p, alle[a.j].H, 0, r.schritt);
@@ -686,7 +723,7 @@ export function mittelPfad(p: number[], von = 0, bis = p.length / 2 - 1): string
  * Umriss eines Bandes mit wechselnder Breite als geschlossener SVG-Pfad, immer im Uhrzeigersinn – so lassen sich
  * mehrere Bänder in einen Pfad legen (Füllregel nonzero) und verschmelzen ohne Naht.
  */
-export function bandPfad(p: number[], halb: (i: number) => number, von: number, bis: number, rundVon: boolean, rundBis: boolean, schritt = 1): string {
+export function bandPfad(p: number[], halb: (i: number) => number, von: number, bis: number, rundVon: boolean, rundBis: boolean, schritt = 1, kuesteVon?: Kuestenschnitt, kuesteBis?: Kuestenschnitt): string {
   if (bis <= von) return '';
   const idx: number[] = [];
   for (let i = von; i < bis; i += schritt) idx.push(i);
@@ -719,6 +756,38 @@ export function bandPfad(p: number[], halb: (i: number) => number, von: number, 
     const ny = dx / l;
     oben.push(p[i * 2] - nx * ho, p[i * 2 + 1] - ny * ho);
     unten.push(p[i * 2] + nx * hu, p[i * 2 + 1] + ny * hu);
+  }
+  if (kuesteVon || kuesteBis) {
+    // Mündung: jede Seite endet an ihrer eigenen Stelle, dazwischen ein flacher Bogen durch die Mitte
+    const stelle = (x: number) => klemmen(x, von, bis);
+    const teil = (seite: number[], a: number, b: number) => {
+      const bei = (x: number) => {
+        let k = 0;
+        while (k < m - 2 && idx[k + 1] < x) k++;
+        const t = klemmen((x - idx[k]) / (idx[k + 1] - idx[k]));
+        return [0, 1].map((c) => seite[k * 2 + c] + (seite[k * 2 + 2 + c] - seite[k * 2 + c]) * t);
+      };
+      const aus = bei(a);
+      for (let k = 0; k < m; k++) if (idx[k] > a + 0.05 && idx[k] < b - 0.05) aus.push(seite[k * 2], seite[k * 2 + 1]);
+      aus.push(...bei(b));
+      return aus;
+    };
+    const o = teil(oben, stelle(kuesteVon?.links ?? von), stelle(kuesteBis?.links ?? bis));
+    const u = umdrehen(teil(unten, stelle(kuesteVon?.rechts ?? von), stelle(kuesteBis?.rechts ?? bis)));
+    const bogen = (x: number, ax: number, ay: number, bx: number, by: number) => {
+      const [mx, my] = uferPunkt(p, new Array(p.length / 2).fill(0), stelle(x), 0);
+      return `Q${z1(2 * mx - (ax + bx) / 2)} ${z1(2 * my - (ay + by) / 2)} ${z1(bx)} ${z1(by)}`;
+    };
+    const n = o.length;
+    const w = u.length;
+    const rund = (r: number, x: number, y: number) => `A${z1(r)} ${z1(r)} 0 0 1 ${z1(x)} ${z1(y)}`;
+    return (
+      mittelPfad(o) +
+      (kuesteBis ? bogen(kuesteBis.mitte, o[n - 2], o[n - 1], u[0], u[1]) : rundBis ? rund(halb(bis), u[0], u[1]) : `L${z1(u[0])} ${z1(u[1])}`) +
+      mittelPfad(u).replace(/^M[^QL]*/, '') +
+      (kuesteVon ? bogen(kuesteVon.mitte, u[w - 2], u[w - 1], o[0], o[1]) : rundVon ? rund(halb(von), o[0], o[1]) : '') +
+      'Z'
+    );
   }
   const zurueck = umdrehen(unten);
   const rb = z1(halb(bis));

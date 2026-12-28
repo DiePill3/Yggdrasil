@@ -20,3 +20,8 @@ P12 (Stockwerke, Dächer), P19 (Mobil), P20 (Qualität, Fundliste `QUALITAET.md`
 
 ### Öffentlicher Betrieb auf dem NAS (Entscheidung Sean-Paul, 2026-12-23: auch für Fremde)
 P23 bis P29 sind fertig, siehe `TECHNIK.md` und `SICHERHEIT.md`. Offen ist nur, was der Betreiber selbst tun muss: Rechtstexte ausfüllen und prüfen lassen, Bau und Betrieb am eigenen NAS prüfen, Zurückholen einer Sicherung üben, Probelauf mit der eigenen Runde (Checkliste in `SICHERHEIT.md`). Der Betrieb am eigenen Rechner ohne Konten bleibt unverändert möglich.
+
+### Wünsche vom 2026-12-28 (Sean-Paul)
+P32 bis P34 sind fertig (siehe `TECHNIK.md`). Offen ist P35.
+
+- **P35 · Spieler immer auf der Karte (M):** Auf jeder Gefechtskarte steht automatisch für jeden Spieler der Welt eine Figur, ohne doppelte und ohne Zutun der Spielleitung. Auf der Weltkarte steht die ganze Gruppe als ein gemeinsamer, verschiebbarer Marker.

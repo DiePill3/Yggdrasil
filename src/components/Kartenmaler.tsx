@@ -778,7 +778,7 @@ export default function Kartenmaler(p: Props) {
           );
         })}
       {/* Flüsse und Wege (P32): Grafik gemeinsam je Ebene, darunter je Linie Trefferfläche, Auswahl und Name */}
-      <LinienSvg liste={linienJeEbene.get(eb.id) ?? KEINE_LINIEN} stufe={stufe} id={'km-fw-' + eb.id} ueberWasser={zeig.brueckenAus} fern={exportModus ? 0 : fernBreite(sicht.k)} />
+      <LinienSvg liste={linienJeEbene.get(eb.id) ?? KEINE_LINIEN} stufe={stufe} ueberWasser={zeig.brueckenAus} fern={exportModus ? 0 : fernBreite(sicht.k)} />
       {zeig.linien
         .filter((l) => l.ebene === eb.id)
         .map((l) => {
@@ -995,7 +995,7 @@ export default function Kartenmaler(p: Props) {
                     <circle cx={entwurf[0] * Z} cy={entwurf[1] * Z} r={5 / sicht.k} fill="#8a4b2a" />
                   </>
                 ) : (
-                  entwurfListe && <LinienSvg liste={entwurfListe} stufe={stufe} id="km-entwurf" ueberWasser fern={fernBreite(sicht.k)} />
+                  entwurfListe && <LinienSvg liste={entwurfListe} stufe={stufe} ueberWasser fern={fernBreite(sicht.k)} />
                 )}
               </g>
             )}

@@ -1,10 +1,10 @@
 // Aussehen der Flüsse und Wege im Kartenmaler (P32): macht aus den Verläufen (kartenlinien.ts) eine Liste flacher
 // Schichten von unten nach oben. SVG (Editor, PNG, Vorschau, Export) und Leinwand (Geländetextur in 3D) zeichnen
 // dieselbe Liste. Gleiche Schichten aller Linien liegen in einem Pfad – so verschmelzen Zuflüsse und Kreuzungen.
-import { GELAENDE, ZELLE, hash } from './kartenmaler';
+import { GELAENDE, hash } from './kartenmaler';
 import type { GrafikStufe } from './grafik';
 import { bandPfad, mittelPfad, saatVon } from './kartenlinien';
-import type { Stueck, Verlauf } from './kartenlinien';
+import type { Kuestenschnitt, Stueck, Verlauf } from './kartenlinien';
 import { TINTE, mischen } from './kartenstil';
 
 export interface Schicht {
@@ -15,8 +15,6 @@ export interface Schicht {
   staerke?: number;
   strichelung?: number[];
   deckkraft?: number;
-  /** Mündung: Farbe geht von (x0, y0) nach (x1, y1) in `farbe` über und läuft ins Durchsichtige aus */
-  auslauf?: { x0: number; y0: number; x1: number; y1: number; farbe: string };
 }
 
 export interface LinienPalette {
@@ -130,14 +128,31 @@ class Sammler {
 function baender(ziel: Sammler, s: Stueck, farben: string[], halb: (i: number) => number, schritt = 1, ueberlappen = true) {
   const a = abschnitte(s);
   const uebergaenge: [string, string][] = [];
+  // Offene Seiten eines Flusses folgen der Küste; dafür reicht das letzte Band über sie hinaus
+  const m = s.halb.length - 1;
   a.forEach((x, k) => {
-    const von = k && ueberlappen ? Math.max(s.von, x.von - 1) : k ? x.von - 1 : x.von;
-    // an offenen Seiten gerade abschneiden: dort beginnt das Wasser
-    ziel.dazu(farben[stelle(x.art)], bandPfad(s.p, halb, von, x.bis, k === 0 && s.von === 0, k === a.length - 1 && s.bis === s.halb.length - 1, schritt));
+    const kv = k ? undefined : s.kuesteVon;
+    const kb = k < a.length - 1 ? undefined : s.kuesteBis;
+    const von = kv ? 0 : k && ueberlappen ? Math.max(s.von, x.von - 1) : k ? x.von - 1 : x.von;
+    ziel.dazu(farben[stelle(x.art)], bandPfad(s.p, halb, von, kb ? m : x.bis, k === 0 && s.von === 0, k === a.length - 1 && s.bis === m, schritt, kv, kb));
     // Übergang zwischen zwei Untergründen in Mischfarbe
     if (k && ueberlappen) uebergaenge.push([mischen(farben[stelle(a[k - 1].art)], farben[stelle(x.art)], 0.5), bandPfad(s.p, halb, Math.max(s.von, x.von - 2), Math.min(x.bis, x.von + 1), false, false)]);
   });
   for (const [farbe, d] of uebergaenge) ziel.dazu(farbe, d);
+}
+
+/**
+ * Mündung: jenseits der Küste noch hauchdünne Lagen, jede reicht weniger weit (Zellen). Sie enden alle vor der ersten
+ * Tiefenlinie (1 Zelle) – der Fluss läuft im hellen Ufersaum aus und liegt nirgends auf dem offenen Wasser.
+ */
+const AUSLAUF = [0.8, 0.68, 0.56, 0.44, 0.32];
+
+/** Küstenschnitt um `zellen` ins Wasser hinaus schieben */
+function hinausschieben(s: Stueck, k: Kuestenschnitt | undefined, r: number, zellen: number): Kuestenschnitt | undefined {
+  if (!k) return undefined;
+  const i = Math.max(1, Math.min(s.halb.length - 1, Math.round(k.mitte)));
+  const d = (r * zellen) / (Math.hypot(s.p[i * 2] - s.p[i * 2 - 2], s.p[i * 2 + 1] - s.p[i * 2 - 1]) || 1);
+  return { links: k.links + d, mitte: k.mitte + d, rechts: k.rechts + d };
 }
 
 function fluesse(liste: Verlauf[], f: LinienPalette, fein: boolean): Schicht[] {
@@ -149,7 +164,7 @@ function fluesse(liste: Verlauf[], f: LinienPalette, fein: boolean): Schicht[] {
   const hell = new Sammler();
   const dunkel = new Sammler();
   const im = new Sammler();
-  const muendungen: Schicht[] = [];
+  const muendungen = AUSLAUF.map(() => new Sammler());
   for (const v of liste) {
     const saat = saatVon({ id: v.id, punkte: v.p });
     if (!v.stuecke.length) {
@@ -166,20 +181,21 @@ function fluesse(liste: Verlauf[], f: LinienPalette, fein: boolean): Schicht[] {
         baender(aue2, s, f.aue, (i) => kreis(i, 0.5), 2, false);
         baender(aue1, s, f.aue, (i) => kreis(i, 0.24), 2, false);
       }
-      // Volles Wasser reicht, bis beide Ufer im Wasser liegen, dann läuft es aus; die Uferlinie wird bis dahin dünner
-      const a = offenVon ? s.vollVon : 0;
-      const b = offenBis ? s.vollBis : m - 1;
-      const duenner = (i: number) => (i > s.bis ? (b - i) / (b - s.bis) : i < s.von ? (i - a) / (s.von - a) : 1);
-      baender(ufer, { ...s, von: a, bis: b }, f.ufer, (i) => kreis(i, (0.045 + s.halb[i] * 0.1) * duenner(i)));
-      wasser.dazu(f.wasser, bandPfad(s.p, (i) => s.halb[i], a, b, !offenVon, !offenBis));
-      const auslauf = (kante: number, spitze: number, d: string) =>
-        d && muendungen.push({ d, fuellung: f.wasser, auslauf: { x0: s.p[kante * 2] * ZELLE, y0: s.p[kante * 2 + 1] * ZELLE, x1: s.p[spitze * 2] * ZELLE, y1: s.p[spitze * 2 + 1] * ZELLE, farbe: f.seicht } });
-      if (offenBis) auslauf(b, m - 1, bandPfad(s.p, (i) => s.halb[i], Math.max(0, b - 1), m - 1, false, true));
-      if (offenVon) auslauf(a, 0, bandPfad(s.p, (i) => s.halb[i], 0, Math.min(m - 1, a + 1), true, false));
+      baender(ufer, s, f.ufer, (i) => kreis(i, 0.045 + s.halb[i] * 0.1));
+      const band = (h: (i: number) => number, zellen: number) => bandPfad(s.p, h, 0, m - 1, !offenVon, !offenBis, 1, hinausschieben(s, s.kuesteVon, -1, zellen), hinausschieben(s, s.kuesteBis, 1, zellen));
+      // Etwas über die Küstenlinie hinaus, damit ihre Tinte die Mündung nicht absperrt
+      wasser.dazu(f.wasser, band((i) => s.halb[i], 0.14));
+      if (offenVon || offenBis)
+        AUSLAUF.forEach((zellen, n) => {
+          const vorn = s.kuesteVon?.mitte ?? -Infinity;
+          const hinten = s.kuesteBis?.mitte ?? Infinity;
+          // Weiter draußen schmaler: weiche Seiten statt einer Kante
+          muendungen[n].dazu(mischen(f.wasser, f.seicht, zellen), band((i) => s.halb[i] * (i < vorn || i > hinten ? 1.1 - zellen * 0.4 : 1), zellen));
+        });
       if (!fein) continue;
       // Tiefe Rinne: in Kurven gleichmäßig, zur Mündung hin auslaufend
-      const rinne = (i: number) => s.halb[i] * 0.56 * Math.min(1, offenBis ? Math.max(0.05, (b - 1 - i) / 5) : 1, offenVon ? Math.max(0.05, (i - a - 1) / 5) : 1);
-      tiefe.dazu(f.tiefe, bandPfad(s.p, rinne, a, b, true, true));
+      const rinne = (i: number) => s.halb[i] * 0.56 * Math.min(1, offenBis ? Math.max(0.05, ((s.kuesteBis?.mitte ?? m) - i) / 5) : 1, offenVon ? Math.max(0.05, (i - (s.kuesteVon?.mitte ?? 0)) / 5) : 1);
+      tiefe.dazu(f.tiefe, bandPfad(s.p, rinne, s.von, s.bis, true, true));
       // Strömung: kurze Linien längs des Laufs, nur wo Platz ist
       for (let i = s.von + 1; i + 3 < s.bis; i += 3) {
         if (s.halb[i] < 0.13) continue;
@@ -203,7 +219,7 @@ function fluesse(liste: Verlauf[], f: LinienPalette, fein: boolean): Schicht[] {
     ...aue2.flaechen(0.16),
     ...aue1.flaechen(0.26),
     ...ufer.flaechen(fein ? undefined : 0.75),
-    ...muendungen,
+    ...muendungen.flatMap((x) => x.flaechen(0.3)),
     ...wasser.flaechen(),
     ...tiefe.flaechen(0.75),
     ...dunkel.striche(0.35, 0.4),
@@ -302,13 +318,7 @@ export function schichtenMalen(ctx: CanvasRenderingContext2D, gruppen: LinienGru
       ctx.globalAlpha = (s.deckkraft ?? 1) * deckkraft * (g.dm ? 0.55 : 1);
       const pfad = new Path2D(s.d);
       if (s.fuellung) {
-        if (s.auslauf) {
-          const v = ctx.createLinearGradient(s.auslauf.x0, s.auslauf.y0, s.auslauf.x1, s.auslauf.y1);
-          v.addColorStop(0, s.fuellung);
-          v.addColorStop(0.4, s.auslauf.farbe + '78');
-          v.addColorStop(1, s.auslauf.farbe + '00');
-          ctx.fillStyle = v;
-        } else ctx.fillStyle = s.fuellung;
+        ctx.fillStyle = s.fuellung;
         ctx.fill(pfad);
       }
       if (s.strich) {
