@@ -30,7 +30,7 @@ export async function* dateienUnter(wurzel, vorsatz) {
   }
 }
 
-/** Schreibt die Einträge ({ name, pfad } oder { name, text }) als ZIP in `aus`; endet still, wenn der Empfänger auflegt. */
+/** Schreibt die Einträge ({ name, pfad }, { name, text } oder nur { name: "Ordner/" }) als ZIP in `aus`; endet still, wenn der Empfänger auflegt. */
 export async function zipSenden(aus, eintraege) {
   let ort = 0;
   const schreiben = async (b) => {
@@ -48,13 +48,18 @@ export async function zipSenden(aus, eintraege) {
     const kopf = Buffer.alloc(30);
     kopf.writeUInt32LE(0x04034b50, 0);
     kopf.writeUInt16LE(20, 4);
-    kopf.writeUInt16LE(0x0808, 6); // Größen folgen hinter den Daten, Name in UTF-8
-    kopf.writeUInt16LE(8, 8);
+    const leer = e.name.endsWith('/'); // Ordner: ohne Inhalt, unverpackt
+    kopf.writeUInt16LE(leer ? 0x0800 : 0x0808, 6); // Größen folgen hinter den Daten, Name in UTF-8
+    kopf.writeUInt16LE(leer ? 0 : 8, 8);
     kopf.writeUInt16LE(zeit, 10);
     kopf.writeUInt16LE(datum, 12);
     kopf.writeUInt16LE(name.length, 26);
     await schreiben(kopf);
     await schreiben(name);
+    if (leer) {
+      verzeichnis.push({ name, zeit, datum, crc: 0, klein: 0, gross: 0, start, leer });
+      continue;
+    }
     let crc = 0;
     let gross = 0;
     let klein = 0;
@@ -98,8 +103,8 @@ export async function zipSenden(aus, eintraege) {
     b.writeUInt32LE(0x02014b50, 0);
     b.writeUInt16LE(weit ? 45 : 20, 4);
     b.writeUInt16LE(weit ? 45 : 20, 6);
-    b.writeUInt16LE(0x0808, 8);
-    b.writeUInt16LE(8, 10);
+    b.writeUInt16LE(v.leer ? 0x0800 : 0x0808, 8);
+    b.writeUInt16LE(v.leer ? 0 : 8, 10);
     b.writeUInt16LE(v.zeit, 12);
     b.writeUInt16LE(v.datum, 14);
     b.writeUInt32LE(v.crc, 16);

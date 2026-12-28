@@ -5,6 +5,7 @@ import { DATA_DIR } from './basis.mjs';
 import { geloeschteAufraeumen, korbAufraeumen } from './besitz.mjs';
 import { resteAufraeumen } from './dateien.mjs';
 import { kontenAktiv } from './konten.mjs';
+import { importeAufraeumen } from './obsidianrouten.mjs';
 import { meldungenAufraeumen } from './meldungen.mjs';
 import { protokoll, protokollFehler } from './protokoll.mjs';
 import { vorgaengeKuerzen } from './vorgaenge.mjs';
@@ -28,6 +29,7 @@ export async function pflege({ start = false } = {}) {
     vorgaengeKuerzen,
     exporteAufraeumen,
     meldungenAufraeumen,
+    importeAufraeumen,
     ...(start ? [geloeschteAufraeumen, async () => { const n = await resteAufraeumen(DATA_DIR); if (n) protokoll(`${n} Zwischendatei(en) eines Abbruchs entfernt`); }] : []),
   ])
     await Promise.resolve(fn()).catch((err) => protokollFehler('Aufräumen fehlgeschlagen', err));

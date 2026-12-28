@@ -28,6 +28,12 @@ export function slugify(s) {
   );
 }
 
+/** Slug als Dateiname: „con.md“ oder „aux.md“ ließen sich unter Windows weder öffnen noch löschen (P33) */
+export function dateiSlug(titel) {
+  const s = slugify(titel);
+  return /^(con|prn|aux|nul|com\d|lpt\d)$/.test(s) ? `${s}-karte` : s;
+}
+
 /** Prüft einen relativen Pfad (Ordner oder Card-ID) und gibt ihn in POSIX-Form zurück. */
 export function cleanRel(rel, { allowEmpty = false } = {}) {
   const parts = String(rel ?? '')
@@ -260,7 +266,7 @@ export async function saveCard(world, card, { versionErzwingen = false } = {}) {
     if (vorher && fuerSpielerVerborgen(vorher)) meta.freigegeben = new Date().toISOString().slice(0, 10);
   }
 
-  const base = slugify(meta.titel);
+  const base = dateiSlug(meta.titel);
   let newId = ordner ? `${ordner}/${base}` : base;
   if (newId !== oldId) {
     let n = 2;
@@ -487,11 +493,8 @@ export async function listTypes(world) {
   }
 }
 
-/** Ersetzt die Liste der eigenen Typen: [{ id, label, icon, untertypen }] */
-export async function saveTypes(world, typen) {
-  const root = worldDir(world);
-  if (!(await exists(root))) throw new HttpError(404, 'Welt nicht gefunden');
-  if (!Array.isArray(typen)) throw new HttpError(400, 'Liste erwartet');
+/** Bringt eine Liste eigener Typen in Form: gültige, eindeutige Kennungen, nur Text */
+export function typenSauber(typen) {
   const ids = new Set();
   const sauber = [];
   for (const t of typen) {
@@ -506,6 +509,15 @@ export async function saveTypes(world, typen) {
       .filter(Boolean);
     sauber.push({ id, label, icon: String(t.icon || '').trim() || '🔖', untertypen });
   }
+  return sauber;
+}
+
+/** Ersetzt die Liste der eigenen Typen: [{ id, label, icon, untertypen }] */
+export async function saveTypes(world, typen) {
+  const root = worldDir(world);
+  if (!(await exists(root))) throw new HttpError(404, 'Welt nicht gefunden');
+  if (!Array.isArray(typen)) throw new HttpError(400, 'Liste erwartet');
+  const sauber = typenSauber(typen);
   await schreibeDatei(path.join(root, '.typen.json'), JSON.stringify(sauber, null, 2));
   return sauber;
 }

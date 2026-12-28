@@ -54,6 +54,7 @@ export const EIMER = {
   speicher: [60, 0.5],
   welt: [20, 1 / 60],
   masse: [30, 0.5], // Pakete zu je 100 Karten (P30)
+  vault: [30, 1 / 20], // Obsidian: hochladen, ansehen, übernehmen (P33)
 };
 const eimer = Object.fromEntries(Object.keys(EIMER).map((a) => [a, new Liste(10_000)]));
 
@@ -76,9 +77,9 @@ export function bremsen(art, schluessel) {
 }
 
 /** Zugleich laufende teure Arbeiten: je Person und insgesamt */
-const GLEICHZEITIG = { upload: [6, 60], zip: [2, 12], live: [24, 2000] };
-const laufend = { upload: new Map(), zip: new Map(), live: new Map() };
-const gesamt = { upload: 0, zip: 0, live: 0 };
+const GLEICHZEITIG = { upload: [6, 60], zip: [2, 12], live: [24, 2000], vault: [1, 4] };
+const laufend = { upload: new Map(), zip: new Map(), live: new Map(), vault: new Map() };
+const gesamt = { upload: 0, zip: 0, live: 0, vault: 0 };
 /** Belegt einen Platz oder wirft 429 → Rückruf zum Freigeben (mehrfach aufrufen schadet nicht) */
 export function platzNehmen(art, person) {
   const [je, alle] = GLEICHZEITIG[art];

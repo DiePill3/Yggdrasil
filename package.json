@@ -46,6 +46,7 @@
     "pruefen:wuerfe": "node scripts/wuerfe-pruefen.mjs",
     "pruefen:links": "node scripts/links-pruefen.mjs",
     "pruefen:schreiben": "node scripts/schreiben-pruefen.mjs",
+    "pruefen:obsidian": "node scripts/obsidian-pruefen.mjs",
     "pruefen:sicherheit": "node scripts/sicherheit-pruefen.mjs"
   },
   "dependencies": {

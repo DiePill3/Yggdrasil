@@ -79,6 +79,7 @@ import { gruppeRoute, gruppeVorSpeichern } from './gruppe.mjs';
 import { questsRoute, questNotizenUmziehen } from './quests.mjs';
 import { zeigenRoute } from './zeigen.mjs';
 import { RUMPF, send, readBody, sendeMedium } from './antworten.mjs';
+import { importInWelt, importNeu, vaultHerunterladen, vaultHochladen, vaultVerwerfen, vorschauNeu, vorschauWelt } from './obsidianrouten.mjs';
 import { dateienUnter, zipAntwort } from './zip.mjs';
 import { weltDateien } from './kontorouten.mjs';
 import { mitSchreibschutz } from './schreibsperre.mjs';
@@ -187,6 +188,7 @@ async function gesundheit({ res }) {
 const UPLOAD = { eimer: 'upload', platz: 'upload' };
 const ZIP = { eimer: 'zip', platz: 'zip' };
 const MEDIUM = { eimer: 'medien' };
+const VAULT = { eimer: 'vault', platz: 'vault' };
 
 const TROTZ_SPERRE = { trotzSperre: true };
 
@@ -234,6 +236,12 @@ export const ROUTEN = [
     },
   }, { eimer: 'welt' }],
 
+  // Aus Obsidian übernehmen (P33): hochladen, ansehen, als neue Welt anlegen; Spieler lehnen die Funktionen selbst ab
+  ['POST', '/import/obsidian', { angemeldet: vaultHochladen }, VAULT],
+  ['GET', '/import/obsidian/:id', { angemeldet: vorschauNeu }, VAULT],
+  ['POST', '/import/obsidian/:id', { angemeldet: importNeu }, VAULT],
+  ['DELETE', '/import/obsidian/:id', { angemeldet: vaultVerwerfen }],
+
   ['GET', '/welten/:welt', {
     dm: async ({ res, welt, wer }) => send(res, 200, { ...(await loadWorld(welt)), name: (await weltAngaben(welt)).name, recht: wer.recht }),
     spieler,
@@ -250,6 +258,11 @@ export const ROUTEN = [
   ['GET', '/welten/:welt/daten', { // eine Welt als ZIP (P27)
     besitzer: ({ res, welt }) => zipAntwort(res, `${welt}-${new Date().toISOString().slice(0, 10)}.zip`, weltDateien(welt)),
   }, ZIP, TROTZ_SPERRE],
+  // Obsidian (P33): in diese Welt übernehmen; als Vault herunterladen, mit Verborgenem nur der Besitzer wie beim ZIP der Welt
+  ['GET', '/welten/:welt/obsidian/vorschau', { dm: vorschauWelt }, VAULT],
+  ['POST', '/welten/:welt/obsidian', { dm: importInWelt }, VAULT],
+  ['GET', '/welten/:welt/obsidian', { dm: vaultHerunterladen('spieler') }, ZIP],
+  ['GET', '/welten/:welt/obsidian/alles', { besitzer: vaultHerunterladen('alles') }, ZIP],
   ['GET', '/welten/:welt/sperre', { besitzer: sperreRoute }, undefined, TROTZ_SPERRE], // Grund und Stellungnahme (P29)
   ['POST', '/welten/:welt/sperre', { besitzer: sperreRoute }, { eimer: 'welt' }, TROTZ_SPERRE],
   ['GET', '/welten/:welt/speicher', { dm: async ({ res, welt, wer }) => send(res, 200, await weltSpeicher(welt, wer)) }, { eimer: 'speicher', platz: 'zip' }],

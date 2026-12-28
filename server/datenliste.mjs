@@ -6,6 +6,7 @@ import { ZURUECKHOLEN_TAGE } from './besitz.mjs';
 import { COOKIE_TAGE, GERAET_TAGE } from './zugang.mjs';
 import { SPERRE_MINUTEN } from './bremse.mjs';
 import { MERK_TAGE } from './merkliste.mjs';
+import { IMPORT_MINUTEN } from './obsidianrouten.mjs';
 import { MAX_VERSIONEN } from './versionen.mjs';
 import { WUERFE_MAX } from './wuerfe.mjs';
 import { MELDUNG_FRISTEN, aufbewahrungText } from '../src/rechtliches.mjs';
@@ -25,6 +26,7 @@ export function datenliste(aufbewahrung) {
     { bereich: 'Besucheradressen', was: 'Gekürzte Adresse (IPv4 ohne letzte Stelle, IPv6 /48) bei gesperrten Adressen; Kennungen von Konten und Welten bei Verwaltungs- und Sicherheitsvorgängen', zweck: 'Nachvollziehen von Verwaltung und Angriffen', ort: 'Server: .protokoll.jsonl', dauer: `${tage(protokollTage())} (Einstellung der Verwaltung)`, beleg: 'server/vorgaenge.mjs' },
     { bereich: 'Welten', was: 'Name der Welt, Besitzer, Mitspielleitungen, offene Einladungen (nur als Hash)', zweck: 'Zugriff regeln', ort: 'Server: <Welt>/.welt.json', dauer: 'Bis die Welt gelöscht wird', beleg: 'server/besitz.mjs' },
     { bereich: 'Welten', was: 'Alles, was Nutzer eingeben oder hochladen: Karten, Werkzeuge, Bilder, Ton, Vorlagen, frühere Fassungen, Papierkorb', zweck: 'Kern der Anwendung', ort: 'Server: Ordner der Welt', dauer: `Bis zum Löschen durch die Nutzer. Frühere Fassungen: höchstens ${MAX_VERSIONEN} je Eintrag, die älteste fällt weg`, beleg: 'server/store.mjs, server/versionen.mjs' },
+    { bereich: 'Welten', was: 'Hochgeladener Vault aus Obsidian (ZIP), bis er übernommen ist', zweck: 'Vorschau und Import', ort: 'Server: .import', dauer: `Bis zum Ende des Imports oder zum Abbrechen, sonst ${IMPORT_MINUTEN} Minuten nach der letzten Benutzung, spätestens beim Neustart. Kommt nicht in die Sicherung`, beleg: 'server/obsidianrouten.mjs' },
     { bereich: 'Spieler ohne Konto', was: 'Name, zugeordneter Charakter und Schlüssel des Einladungslinks (im Klartext, damit die Spielleitung den Link erneut zeigen kann)', zweck: 'Teilnahme am Spieltisch', ort: 'Server: <Welt>/.spieler.json', dauer: 'Bis die Spielleitung den Spieler oder die Welt entfernt', beleg: 'server/spieler.mjs' },
     { bereich: 'Spieler ohne Konto', was: 'Würfe mit Name und Zeit, Notizen an Quests, Bogen und Figur', zweck: 'Spielbetrieb', ort: 'Server: Ordner der Welt', dauer: `Würfe: die letzten ${WUERFE_MAX}. Übriges bis zum Löschen durch die Spielleitung oder mit der Welt`, beleg: 'server/wuerfe.mjs, server/quests.mjs' },
     { bereich: 'Konto', was: 'Einmalige Kopie der Verwaltungsdateien von vor dem Einschalten der Konten (Einladungslinks der Spieler, altes Passwort als Hash)', zweck: 'Rückweg bei Problemen der Umstellung', ort: 'Server: .sicherung/konten-<Zeit>', dauer: 'Yggdrasil löscht sie nicht, der Betreiber kann es jederzeit', beleg: 'server/besitz.mjs' },

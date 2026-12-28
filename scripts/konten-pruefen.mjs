@@ -313,6 +313,10 @@ try {
     'DELETE /welten/:welt': { darf: 'b', body: { name: 'falscher Name' }, b: 400 },
     'GET /welten/:welt/daten': { darf: 'b' },
     'GET /welten/:welt/speicher': { darf: 'bm' },
+    'GET /welten/:welt/obsidian': { darf: 'bm' },
+    'GET /welten/:welt/obsidian/alles': { darf: 'b' },
+    'GET /welten/:welt/obsidian/vorschau': { darf: 'bm', q: '?id=fehlt', b: 404, m: 404 },
+    'POST /welten/:welt/obsidian': { darf: 'bm', body: { id: 'fehlt', ersetzen: true }, b: 404, m: 404 },
     'GET /welten/:welt/sperre': { darf: 'b' },
     'POST /welten/:welt/sperre': { darf: 'b', body: { text: 'zzStellungnahme' }, b: 409 },
     'GET /welten/:welt/leitung': { darf: 'bm' },
@@ -419,6 +423,10 @@ try {
     'POST /konto/sicherungen': 'ka',
     'GET /welten': 'ksa',
     'POST /welten': 'ka',
+    'POST /import/obsidian': 'ka',
+    'GET /import/obsidian/:id': 'ka',
+    'POST /import/obsidian/:id': 'ka',
+    'DELETE /import/obsidian/:id': 'ka',
   };
   const tabelle = new Map(ROUTEN.map(([m, p, z]) => [`${m} ${p}`, z]));
   const ohneFall = [...tabelle.keys()].filter((k) => !FAELLE[k] && !ALLGEMEIN[k]);
