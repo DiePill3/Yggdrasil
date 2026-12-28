@@ -201,10 +201,12 @@ function Tisch({ welt, id, zugang }: { welt: string; id: string; zugang: Zugang 
   const name = useMemo(() => wikiName(alle ?? [], resolve), [alle, resolve]);
   // Spieler bekommen schon gefilterte Daten vom Server; für die Vorschau der Spielleitung filtert dieselbe Regel hier.
   const doks = useMemo(() => wikiDokumente(dokumente, alle ?? []), [dokumente, alle]);
-  const tisch = useMemo(() => (tischRoh ? wikiDokumente([tischRoh], alle ?? [], dokumente)[0] : tischRoh), [tischRoh, alle, dokumente]);
+  const tisch = useMemo(() => (tischRoh ? wikiDokumente([tischRoh], alle ?? [], dokumente, true)[0] : tischRoh), [tischRoh, alle, dokumente]);
   // Verschachtelte Karten (N6.e): Doppelklick auf Pin/Zone führt in freigegebene Ziel-Karten; Brotkrumen zurück
   const [innen, setInnen] = useState<{ id: string; x: number; y: number }[]>([]);
   useEffect(() => setInnen([]), [tisch?.id]);
+  // Gruppenmarker (P35): Die Spielleitung zieht ihn auch hier, Spieler nur, wo sie es erlaubt hat
+  const gruppeZiehen = !spieler || !!(tisch?.daten as { gruppe?: { frei?: boolean } } | null)?.gruppe?.frei;
   // Zielmodus (P15): 🎲 im eigenen Bogen springt zur gezeigten Gefechtskarte, wenn dort die eigene Figur steht
   const eigeneFigurAufTisch =
     spieler &&
@@ -387,6 +389,7 @@ function Tisch({ welt, id, zugang }: { welt: string; id: string; zugang: Zugang 
                         <Kartenmaler
                           key={gezeigt!.id}
                           nurLesen
+                          gruppeZiehen={gruppeZiehen}
                           welt={welt}
                           dokument={gezeigt!}
                           cards={cards}
@@ -422,6 +425,7 @@ function Tisch({ welt, id, zugang }: { welt: string; id: string; zugang: Zugang 
                         <Bildkarte
                           key={gezeigt!.id}
                           nurLesen
+                          gruppeZiehen={gruppeZiehen}
                           welt={welt}
                           dokument={gezeigt!}
                           cards={cards}

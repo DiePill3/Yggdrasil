@@ -17,7 +17,7 @@ import { useZeigen } from './Zeigen';
 import { handlerVerbinden, useKartenTouch } from './KartenTouch';
 import { useGrob } from '../mobil';
 import { geheimPruefer, ohneNurDm, schwaerzen } from '../sichtbarkeit.mjs';
-import { abstand, FT_PRO_FELD, hexGleich, hexPfad, hexZuPixel, hexZuVersatz, imRaster, naechsteKante, pixelZuHex } from '../hex';
+import { abstand, FT_PRO_FELD, hexGleich, hexPfad, hexZuPixel, hexZuVersatz, imRaster, naechsteKante, pixelZuHex, umkreis } from '../hex';
 import type { Hex, Punkt } from '../hex';
 import {
   BOEDEN,
@@ -83,9 +83,10 @@ import type { TreppenEnde } from '../stockwerke';
 import { DachSvg, StockUmschalter, TreppenSvg, treppenZiele, useStockWerkzeug } from './GefechtsStockwerke';
 import '../styles/gefechtskarte.css';
 import '../styles/sicht.css';
-import { fehlerMelden } from '../meldungen';
+import { fehlerMelden, melden } from '../meldungen';
 import { useGefechtsSicht } from './useGefechtsSicht';
 import { gefechtFuerSpieler } from '../spielersicht';
+import { START_RADIUS_MAX, abwesendSetzen, figurenVomServer, zurueckholen } from '../spielerfiguren';
 import { gefechtskartePng } from './gefechtsPng';
 
 /** Zug eines Spielers (N10): eigene Figur auf ein Feld ihrer Ebene oder über eine Treppe (P12); was sie dort sieht, berechnet der Server (P24) */
@@ -118,7 +119,7 @@ interface Props {
   onDokOeffnen?: (id: string) => void;
 }
 
-type Werkzeug = 'auswahl' | 'hand' | 'messen' | 'setzen' | 'flaeche' | 'mauer' | 'boden' | 'dach' | 'treppe';
+type Werkzeug = 'auswahl' | 'hand' | 'messen' | 'setzen' | 'flaeche' | 'mauer' | 'boden' | 'dach' | 'treppe' | 'start';
 type Sicht = { x: number; y: number; k: number };
 type Ding = 'stempel' | 'figur' | 'licht' | 'geraeusch';
 type Zug =
@@ -155,7 +156,8 @@ function mitNeuenMarken(d: GefechtsDaten, aktuell: GefechtsDaten): GefechtsDaten
   const t = Date.now();
   let n = d.marken === aktuell.marken ? d : { ...d, marken: markenNeuStempeln(d.marken, aktuell.marken, t) };
   if (d.flaechen !== aktuell.flaechen || d.flaechenWeg !== aktuell.flaechenWeg) n = { ...n, ...flaechenNachRueckgaengig(d, aktuell, t) };
-  return n;
+  // Spielerfiguren (P35), die der Server inzwischen ergänzt hat, bleiben stehen
+  return figurenVomServer(n, aktuell);
 }
 
 export default function Gefechtskarte(p: Props) {
@@ -500,8 +502,26 @@ export default function Gefechtskarte(p: Props) {
     return weltPunkt(r.left + r.width / 2, r.top + r.height / 2);
   };
 
+  /** Figur eines Spielers ausblenden bzw. zurückholen (P35): ganze Daten, sie kann auf jeder Ebene stehen */
+  const abwesend = (id: string) => {
+    aendernGanz((d) => abwesendSetzen(d, id));
+    if (ansichtWie === id) setAnsichtWie('');
+    if (auswahl === id) setAuswahl(null);
+    melden('Die Figur ist ausgeblendet. Zurückholen kannst du sie unter „👁 Sicht der Figuren“.');
+  };
+  const zurueckVonAbwesend = (id: string) => {
+    const d = zurueckholen(ganzRef.current, id);
+    aendernGanz(() => d);
+    const f = d.figuren.find((x) => x.id === id);
+    if (f) setStockWahl(stockVon(f, d.stockwerke));
+  };
+
   const entfernen = useCallback(() => {
     if (!auswahl) return;
+    // Jeder Spieler hat immer eine Figur (P35): Der Server setzt seine letzte gleich wieder ein
+    const f = ganzRef.current.figuren.find((x) => x.id === auswahl);
+    if (f?.spieler && spielerListe.some((s) => s.id === f.spieler && !s.gesperrt) && ![...ganzRef.current.figuren, ...ganzRef.current.abwesend].some((x) => x.id !== f.id && x.spieler === f.spieler))
+      melden(`„${f.name}“ gehört einem Spieler und kommt deshalb wieder. Fehlt er heute, wähle an der Figur „Abwesend“.`);
     aendern((d) => ({
       ...d,
       stempel: d.stempel.filter((s) => s.id !== auswahl),
@@ -512,7 +532,7 @@ export default function Gefechtskarte(p: Props) {
     }));
     if (ansichtWie === auswahl) setAnsichtWie('');
     setAuswahl(null);
-  }, [auswahl, aendern, ansichtWie]);
+  }, [auswahl, aendern, ansichtWie, spielerListe]);
 
   const drehen = useCallback(
     (schritt: number) => {
@@ -848,6 +868,16 @@ export default function Gefechtskarte(p: Props) {
       }
     }
     if (e.button === 1 || werkzeug === 'hand') return pan();
+    // Startbereich der Spieler (P35)
+    if (werkzeug === 'start' && e.button === 0) {
+      const feld = pixelZuHex(pt, LAYOUT);
+      if (imRaster(feld, daten.breite, daten.hoehe)) {
+        const m = hexZuPixel(feld, LAYOUT);
+        aendern((d) => ({ ...d, start: aufEbene({ x: r1(m.x), y: r1(m.y), r: d.start?.r ?? 2 }, stockRef.current, ganzRef.current.stockwerke) }));
+      }
+      werkzeugWaehlen('auswahl');
+      return;
+    }
     if (werkzeug === 'setzen') {
       setzen(pt);
       return;
@@ -1146,10 +1176,30 @@ export default function Gefechtskarte(p: Props) {
     },
   });
 
-  // Editor: Spielerliste für die Zuordnung; Figuren, die Spieler gezogen haben, vom Server übernehmen
+  /** Stand vom Server: erst ergänzte Spielerfiguren (P35), damit ihre Marken erhalten bleiben, dann alles Übrige */
+  const mitServer = (d: GefechtsDaten, server: GefechtsDaten): GefechtsDaten => {
+    const f = figurenVomServer(d, server);
+    return vomServerMischen(f, server) ?? f;
+  };
+  // Editor: Beim Öffnen und wenn sich die Spieler ändern, ergänzt der Server fehlende Figuren (P35); dazu die Spielerliste
+  useLiveAbfrage(
+    p.welt,
+    async () => {
+      const [r, l] = await Promise.all([api.karteOeffnen(p.welt, p.dokument.id), api.spieler(p.welt)]);
+      setSpielerListe(l.map((s) => ({ id: s.id, name: s.name, ...(s.gesperrt ? { gesperrt: true } : {}) })));
+      const server = gefechtsDaten(r.dokument.daten);
+      setGanz((d) => mitServer(d, server));
+    },
+    (e) => e.art === 'spieler',
+    { aktiv: !p.nurLesen, nurLive: true },
+  );
+  // Antwort nach dem Speichern: Darin steht, was der Server ergänzt hat (z. B. eine gelöschte Spielerfigur)
   useEffect(() => {
-    if (!p.nurLesen) api.spieler(p.welt).then((l) => setSpielerListe(l.map((s) => ({ id: s.id, name: s.name }))), () => {});
-  }, [p.nurLesen, p.welt]);
+    if (p.nurLesen) return;
+    const server = gefechtsDaten(p.dokument.daten);
+    setGanz((d) => figurenVomServer(d, server));
+  }, [p.nurLesen, p.dokument.daten]);
+  // Figuren, die Spieler gezogen haben, vom Server übernehmen
   // Live-Abgleich (P1): bei jedem Spielerzug auf dieser Karte, ohne Verbindung alle 3 s
   const mitSpielerFiguren = !p.nurLesen && ganz.figuren.some((f) => f.spieler);
   useLiveAbfrage(
@@ -1159,9 +1209,9 @@ export default function Gefechtskarte(p: Props) {
       if (t.dokument && t.dokument.id === p.dokument.id) {
         const server = gefechtsDaten(t.dokument.daten);
         setGanz((d) => {
-          const neu = vomServerMischen(d, server);
+          const neu = mitServer(d, server);
           // Kampfleiste (P2): würfeln Spieler vor dem Start selbst, gleich neu sortieren
-          if (!neu?.kampf || neu.kampf === d.kampf || neu.kampf.runde > 0) return neu ?? d;
+          if (!neu.kampf || neu.kampf === d.kampf || neu.kampf.runde > 0) return neu;
           return { ...neu, kampf: { ...neu.kampf, teilnehmer: ordnen(neu.kampf.teilnehmer, (x) => iniBonus(x, neu, p.dokumente ?? []).wert) } };
         });
       }
@@ -1327,6 +1377,7 @@ export default function Gefechtskarte(p: Props) {
     if (ding && ganz.stockwerke.length > 1)
       for (const s of [...stockFolge(ganz.stockwerke)].reverse())
         if (s.id !== stock) punkte.push({ label: `Auf „${s.name}“ stellen (gleiches Feld)`, icon: '🏢', onClick: () => treppeNehmen(m, { stock: s.id, x: ding.x, y: ding.y }) });
+    if (ding && 'spieler' in ding && ding.spieler) punkte.push({ label: 'Abwesend (ausblenden)', icon: '💤', onClick: () => abwesend(m.id) });
     const t = daten.kampf?.teilnehmer.find((x) => x.id === m.id);
     const offeneGegner = daten.stempel.filter((x) => istGegnerMarker(x.art) && !daten.kampf?.teilnehmer.some((y) => y.id === x.id));
     if (!t)
@@ -1674,6 +1725,16 @@ export default function Gefechtskarte(p: Props) {
             <BodenSvg d={daten} />
             {daten.raster && <RasterSvg breite={daten.breite} hoehe={daten.hoehe} pfad={pfad} deckkraft={rasterDeckkraft(daten, stufe)} />}
             {bw.vorschau}
+            {/* Startbereich der Spieler (P35): nur beim Einstellen der Karte zu sehen */}
+            {!p.nurLesen && ganz.start && (einstellungen || werkzeug === 'start') && stockVon(ganz.start, ganz.stockwerke) === stock && (
+              <g className="gk-start" pointerEvents="none">
+                {umkreis(pixelZuHex(ganz.start, LAYOUT), ganz.start.r)
+                  .filter((h) => imRaster(h, daten.breite, daten.hoehe))
+                  .map((h) => (
+                    <path key={hexSchluessel(h)} d={hexPfad(h, LAYOUT)} strokeWidth={1.5 * inv} />
+                  ))}
+              </g>
+            )}
             {mausFeld && mausImRaster && werkzeug !== 'hand' && werkzeug !== 'mauer' && werkzeug !== 'boden' && werkzeug !== 'dach' && werkzeug !== 'treppe' && !p.nurLesen && (
               <path className="gk-feld-hover" d={hexPfad(mausFeld, LAYOUT)} strokeWidth={2 * inv} pointerEvents="none" />
             )}
@@ -2061,6 +2122,27 @@ export default function Gefechtskarte(p: Props) {
               </label>
             )}
             <GrafikWahl />
+            <h4>Startbereich der Spieler</h4>
+            <p className="leise gk-klein">Hier erscheinen die Figuren neuer Spieler. Ohne Startbereich sucht die Karte selbst einen freien Platz.</p>
+            <div className="gk-zeile">
+              <button className={werkzeug === 'start' ? 'aktiv' : ''} aria-pressed={werkzeug === 'start'} onClick={() => werkzeugWaehlen(werkzeug === 'start' ? 'auswahl' : 'start')}>
+                {ganz.start ? 'Verlegen' : 'Festlegen'}
+              </button>
+              {ganz.start && <button onClick={() => aendernGanz((d) => ({ ...d, start: undefined }))}>Entfernen</button>}
+            </div>
+            {ganz.start && (
+              <label>
+                Größe (Felder um die Mitte)
+                <input
+                  type="range"
+                  min={0}
+                  max={START_RADIUS_MAX}
+                  value={ganz.start.r}
+                  aria-valuetext={`${ganz.start.r} Felder`}
+                  onChange={(e) => aendernGanz((d) => (d.start ? { ...d, start: { ...d.start, r: Number(e.target.value) } } : d), 'start')}
+                />
+              </label>
+            )}
             <h4>Ebenen</h4>
             <ul className="gk-ebenen">
               {daten.ebenen.map((eb) => (
@@ -2098,6 +2180,7 @@ export default function Gefechtskarte(p: Props) {
               setAuswahl(id);
               setSichtPanel(false);
             }}
+            onZurueck={zurueckVonAbwesend}
             onSchliessen={() => setSichtPanel(false)}
           />
         )}
@@ -2118,6 +2201,7 @@ export default function Gefechtskarte(p: Props) {
                 throw err;
               }
             }}
+            onAbwesend={() => abwesend(gewaehlteFigur.id)}
             onEntfernen={entfernen}
             onSchliessen={() => setAuswahl(null)}
           />

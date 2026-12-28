@@ -8,7 +8,7 @@ import { stempelArt } from './stempel.ts';
 import { bogenSicht, lichtArt } from './sicht.ts';
 import type { Auge, Grundlicht, Lichtquelle, SichtKarte } from './sicht.ts';
 import { kampfDaten, kampfMischen } from './kampf.ts';
-import type { KampfDaten } from './kampf.ts';
+import type { KampfDaten, KampfTeilnehmer } from './kampf.ts';
 import { dingIds, markenDaten, markenMischen } from './marken.mjs';
 import type { Marken } from './marken.mjs';
 import { flaechenDaten, flaechenMischen, wegDaten } from './flaechen.mjs';
@@ -82,6 +82,10 @@ export interface GefechtsDaten {
   eigene: GkEigenerStempel[];
   /** Spielfiguren (N10) */
   figuren: GkFigur[];
+  /** Ausgeblendete Spielfiguren (P35): nicht auf der Karte, bis sie zurückgeholt werden; Regeln in spielerfiguren.ts */
+  abwesend: GkFigur[];
+  /** Startbereich (P35): dort setzt der Server fehlende Spielerfiguren; fehlt = sinnvoller freier Platz */
+  start?: GkStart;
   /** Lichtquellen auf der Karte (N10) */
   lichter: GkLicht[];
   /** Geräuschquellen (P31); Hörregeln in geraeusche.ts */
@@ -154,6 +158,18 @@ export interface GkFigur {
   t?: number;
   /** Stockwerk (P12); fehlt = erste Ebene. Wechselt mit der Position (gleiches `t`) */
   stock?: string;
+  /** Vom Server verwaltet (P35): automatisch eingetragene Werte ('' = nichts), `weg` = ausgeblendet, weil der Spieler fehlt */
+  auto?: { name?: string; bild?: string; bogen?: string; weg?: boolean };
+  /** Nur in `abwesend` (P35): Platz in der Zugfolge für die Rückkehr */
+  pause?: KampfTeilnehmer;
+}
+
+/** Startbereich (P35): Mitte in Bildpunkten, Radius in Feldern */
+export interface GkStart {
+  x: number;
+  y: number;
+  r: number;
+  stock?: string;
 }
 
 /** Lichtquelle (N10): Radien in ft */
@@ -199,6 +215,7 @@ export function neueGefechtskarte(): GefechtsDaten {
     stempel: [],
     eigene: [],
     figuren: [],
+    abwesend: [],
     lichter: [],
     geraeusche: [],
     grundlicht: 'hell',
@@ -223,6 +240,24 @@ const stockFeld = (v: unknown) => (typeof v === 'string' && /^[\w-]{1,40}$/.test
 const zahl = (v: unknown, std: number, min: number, max: number) =>
   typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : std;
 const text = (v: unknown) => (typeof v === 'string' && v ? v : undefined);
+
+/** Verwaltungsangaben einer Spielerfigur (P35) */
+function autoFeld(roh: unknown): { auto?: NonNullable<GkFigur['auto']> } {
+  if (!roh || typeof roh !== 'object' || Array.isArray(roh)) return {};
+  const a = roh as Record<string, unknown>;
+  const auto: NonNullable<GkFigur['auto']> = {};
+  for (const k of ['name', 'bild', 'bogen'] as const) if (typeof a[k] === 'string') auto[k] = a[k];
+  if (a.weg === true) auto.weg = true;
+  return { auto };
+}
+
+/** Startbereich (P35) bereinigen; undefined = keiner */
+export function startDaten(roh: unknown): GkStart | undefined {
+  if (!roh || typeof roh !== 'object') return undefined;
+  const s = roh as Record<string, unknown>;
+  if (typeof s.x !== 'number' || typeof s.y !== 'number' || !Number.isFinite(s.x) || !Number.isFinite(s.y)) return undefined;
+  return { x: zahl(s.x, 0, -1e5, 1e5), y: zahl(s.y, 0, -1e5, 1e5), r: Math.round(zahl(s.r, 2, 0, 10)), ...stockFeld(s.stock) };
+}
 
 /** Gespeicherte (auch alte oder fremde) Daten auf das aktuelle Modell bringen */
 export function gefechtsDaten(roh: unknown): GefechtsDaten {
@@ -259,8 +294,8 @@ export function gefechtsDaten(roh: unknown): GefechtsDaten {
         .filter((e) => e && typeof e.id === 'string' && typeof e.bild === 'string')
         .map((e) => ({ id: e.id!, name: text(e.name) ?? 'Eigener Stempel', bild: e.bild!, b: zahl(e.b, 1, 0.1, 20), h: zahl(e.h, 1, 0.1, 20) }))
     : [];
-  const figuren: GkFigur[] = Array.isArray(d.figuren)
-    ? (d.figuren as Partial<GkFigur>[])
+  const figurenVon = (liste: unknown): GkFigur[] =>
+    (Array.isArray(liste) ? (liste as Partial<GkFigur>[]) : [])
         .filter((f) => f && typeof f.id === 'string')
         .map((f) => ({
           id: f.id!,
@@ -276,8 +311,17 @@ export function gefechtsDaten(roh: unknown): GefechtsDaten {
           ...(text(f.licht) ? { licht: f.licht } : {}),
           ...(typeof f.t === 'number' ? { t: f.t } : {}),
           ...stockFeld(f.stock),
-        }))
-    : [];
+          ...autoFeld(f.auto),
+        }));
+  const figuren = figurenVon(d.figuren);
+  const da = new Set(figuren.map((f) => f.id));
+  const abwesend = figurenVon(d.abwesend)
+    .filter((f) => !da.has(f.id))
+    .map((f) => {
+      const pause = kampfDaten({ teilnehmer: [(d.abwesend as Partial<GkFigur>[]).find((x) => x?.id === f.id)?.pause] })?.teilnehmer[0];
+      return pause?.id === f.id ? { ...f, pause } : f;
+    });
+  const start = startDaten(d.start);
   const lichter: GkLicht[] = Array.isArray(d.lichter)
     ? (d.lichter as Partial<GkLicht>[])
         .filter((l) => l && typeof l.id === 'string')
@@ -300,6 +344,8 @@ export function gefechtsDaten(roh: unknown): GefechtsDaten {
   return {
     ...d,
     figuren,
+    abwesend,
+    start,
     lichter,
     geraeusche: geraeuscheDaten(d.geraeusche),
     grundlicht: d.grundlicht === 'dunkel' || d.grundlicht === 'daemmrig' ? d.grundlicht : 'hell',
@@ -315,7 +361,7 @@ export function gefechtsDaten(roh: unknown): GefechtsDaten {
     stempel,
     eigene,
     kampf: kampfDaten(d.kampf),
-    marken: markenDaten(d.marken, dingIds({ figuren, stempel })),
+    marken: markenDaten(d.marken, dingIds({ figuren, abwesend, stempel })),
     flaechen: flaechenDaten(d.flaechen),
     flaechenWeg: wegDaten(d.flaechenWeg),
     mauern: mauernDaten(d.mauern),

@@ -16,11 +16,17 @@ import type { GrafikStufe } from '../grafik';
 import { GrafikWahl } from './GrafikWahl';
 import { baeumeUndFelsen, brueckenModelle, koernungZeichnen, tageslicht, wasserFlaeche } from './kartenmaler3dSzene';
 import { pinsBuendeln } from '../pinbuendel';
+import { gruppenName } from '../gruppenmarker';
+import type { GruppenMarker } from '../gruppenmarker';
+import { GRUPPE_HOCH, gruppeMalen } from '../gruppenzeichen';
 import '../styles/kartenmaler3d.css';
 
 interface Props {
   /** Daten wie im 2D-Editor angezeigt (dort schon für Spieler gefiltert, wenn nötig) */
   daten: KarteDaten;
+  /** Gruppenmarker (P35), wenn er zu sehen ist, und wer dazugehört */
+  gruppe?: GruppenMarker;
+  gruppeNamen?: string[];
   /** Doppelklick auf einen Pin: lässt er sich öffnen? */
   kannOeffnen?: (pin: Pin) => boolean;
   onOeffnen?: (pin: Pin, e: { clientX: number; clientY: number }) => void;
@@ -57,6 +63,8 @@ interface Welt {
   u: number;
   schilder: Schild[];
   pins: THREE.Sprite[];
+  /** Gruppenmarker (P35): eigenes Schild, nie in einem Bündel */
+  gruppe: THREE.Sprite | null;
   /** Bündel naher Pins (P31): Schilder mit Zahl, `stand` = Kameralage und Pins, für die sie gelten */
   buendel: THREE.Group;
   buendelStand: string;
@@ -252,6 +260,42 @@ function pinSprite(pin: Pin, deckkraft: number): { sprite: THREE.Sprite; px: [nu
   sprite.center.set(0.5, 0);
   sprite.userData.pin = pin;
   return { sprite, px: [w, h] };
+}
+
+/** Gruppenmarker (P35) neu setzen; Position und Größe folgen mit den übrigen Schildern */
+function gruppeSetzen(w: Welt, g: GruppenMarker | undefined) {
+  if (w.gruppe) {
+    const alt = w.gruppe;
+    w.schilder = w.schilder.filter((s) => s.sprite !== alt);
+    alt.removeFromParent();
+    freigeben(alt);
+    w.gruppe = null;
+  }
+  if (!g || !w.inhalt) return;
+  const name = gruppenName(g);
+  const schrift = 'bold 14px Georgia, serif';
+  const messen = leinwand(1, 1, 1).ctx;
+  messen.font = schrift;
+  const b = Math.max(44, messen.measureText(name).width + 10);
+  const h = GRUPPE_HOCH + 24;
+  const { c, ctx } = leinwand(b, h, 2);
+  ctx.font = schrift;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#fff6e0';
+  ctx.lineWidth = 4;
+  ctx.strokeText(name, b / 2, 10);
+  ctx.fillStyle = '#5c1420';
+  ctx.fillText(name, b / 2, 10);
+  ctx.translate(b / 2, h - 3);
+  gruppeMalen(ctx);
+  const sprite = spriteAus(c, true, g.nurDm ? 0.6 : 1);
+  sprite.center.set(0.5, 0);
+  sprite.renderOrder = 12;
+  w.schilder.push({ sprite, x: g.x, y: g.y, ueber: 0.05, px: [b, h] });
+  w.gruppe = sprite;
+  w.inhalt.add(sprite);
 }
 
 /** Text, der mit der Welt wächst; `groesse` = Schrifthöhe in Zellen */
@@ -460,13 +504,16 @@ export default function Kartenmaler3D(p: Props) {
       w.rand.geometry.dispose();
       w.rand.geometry = randGeometrie(feld, B, H, U);
     }
-    for (const s of w.schilder) s.sprite.position.set(s.x - B / 2, Math.max(0, hoeheBei(feld, B, H, s.x, s.y)) * U + s.ueber, s.y - H / 2);
+    schilderSetzen(w);
     w.deko?.setzen(feld, U);
     w.bruecken?.setzen(feld, U);
     w.bedarf = true;
   };
 
   /** Schilder mit fester Bildschirmgröße an Fensterhöhe und Blickwinkel anpassen */
+  const schilderSetzen = (w: Welt) => {
+    for (const s of w.schilder) s.sprite.position.set(s.x - w.b / 2, Math.max(0, hoeheBei(w.feld, w.b, w.h, s.x, s.y)) * w.u + s.ueber, s.y - w.h / 2);
+  };
   const schilderSkalieren = (w: Welt) => {
     const hoehe = w.renderer.domElement.clientHeight || 1;
     const proPx = (2 * Math.tan(THREE.MathUtils.degToRad(w.kamera.fov / 2))) / hoehe;
@@ -539,6 +586,7 @@ export default function Kartenmaler3D(p: Props) {
       h: 1,
       u: UEBERHOEHUNG,
       schilder: [],
+      gruppe: null,
       pins: [],
       buendel,
       buendelStand: '',
@@ -686,6 +734,7 @@ export default function Kartenmaler3D(p: Props) {
     w.h = H;
     w.schilder = [];
     w.pins = [];
+    w.gruppe = null;
     w.buendelAus = !!d.buendelnAus;
     w.buendelStand = '';
 
@@ -772,6 +821,7 @@ export default function Kartenmaler3D(p: Props) {
         inhalt.add(sprite);
       }
     }
+    gruppeSetzen(w, props.current.gruppe);
     if (w.gehen) for (const s of w.schilder) if (!s.px) s.sprite.visible = false;
     w.szene.add(inhalt);
     hoehenAnwenden(w);
@@ -780,6 +830,16 @@ export default function Kartenmaler3D(p: Props) {
     else lichtAnwenden(w);
     zeichenZeiten['3d-aufbau'] = Math.round((performance.now() - t0) * 10) / 10;
   }, [p.daten, stufe]);
+
+  // Gruppenmarker (P35) bewegt oder umbenannt: nur sein Schild neu, nicht das Gelände
+  useEffect(() => {
+    const w = welt.current;
+    if (!w?.inhalt) return;
+    gruppeSetzen(w, p.gruppe);
+    schilderSetzen(w);
+    schilderSkalieren(w);
+    w.bedarf = true;
+  }, [p.gruppe?.x, p.gruppe?.y, p.gruppe?.name, p.gruppe?.nurDm]);
 
   // Tageszeit und Dunst
   useEffect(() => {
@@ -836,13 +896,13 @@ export default function Kartenmaler3D(p: Props) {
   // ---------- Pins treffen (Doppelklick öffnet, Zeiger zeigt Hand) ----------
   const trefferBei = (cx: number, cy: number): THREE.Object3D | undefined => {
     const w = welt.current;
-    if (!w || w.gehen || !w.pins.length) return undefined;
+    if (!w || w.gehen || !(w.pins.length || w.gruppe)) return undefined;
     const r = w.renderer.domElement.getBoundingClientRect();
     const ndc = new THREE.Vector2(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
     const strahl = new THREE.Raycaster();
     strahl.setFromCamera(ndc, w.kamera);
     // Sprites ohne Tiefentest: der vorderste (nächste) zählt; Pins in einem Bündel (P31) sind nicht zu greifen
-    return strahl.intersectObjects([...w.buendel.children, ...w.pins.filter((s) => s.visible)], false)[0]?.object;
+    return strahl.intersectObjects([...(w.gruppe ? [w.gruppe] : []), ...w.buendel.children, ...w.pins.filter((s) => s.visible)], false)[0]?.object;
   };
   const pinBei = (cx: number, cy: number): Pin | undefined => {
     const pin = trefferBei(cx, cy)?.userData.pin as Pin | undefined;
@@ -860,6 +920,16 @@ export default function Kartenmaler3D(p: Props) {
     const nachZiel = o.position.clone();
     const nachPos = nachZiel.clone().add(richtung.setLength(Math.max(BUENDEL_ENDE * 0.8, richtung.length() * 0.5)));
     w.flug = { vonPos: w.kamera.position.clone(), vonZiel: w.steuerung.target.clone(), nachPos, nachZiel, t0: performance.now() };
+  };
+  /** Namen der Gruppe (P35) beim Draufzeigen oder Antippen, Stelle in der Ansicht */
+  const [namenBei, setNamenBei] = useState<{ x: number; y: number } | null>(null);
+  const gruppeBei = (cx: number, cy: number) => {
+    const o = trefferBei(cx, cy);
+    return !!o && o === welt.current?.gruppe;
+  };
+  const namenZeigen = (e: { clientX: number; clientY: number }) => {
+    const r = huelle.current!.getBoundingClientRect();
+    setNamenBei(gruppeBei(e.clientX, e.clientY) ? { x: e.clientX - r.left, y: e.clientY - r.top } : null);
   };
   const klick = useRef<{ x: number; y: number; o: THREE.Object3D } | null>(null);
   const herangeflogen = useRef(0);
@@ -887,10 +957,14 @@ export default function Kartenmaler3D(p: Props) {
           w.gehen.yaw -= (e.clientX - umsehen.current.x) * 0.004;
           w.gehen.pitch = klemmen(w.gehen.pitch - (e.clientY - umsehen.current.y) * 0.004, -1.3, 1.3);
           umsehen.current = { x: e.clientX, y: e.clientY };
-        } else if (e.buttons === 0) setZeigerHand(!!buendelBei(e.clientX, e.clientY) || (oeffenbare && !!pinBei(e.clientX, e.clientY)));
+        } else if (e.buttons === 0) {
+          if (e.pointerType === 'mouse') namenZeigen(e);
+          setZeigerHand(!!buendelBei(e.clientX, e.clientY) || (oeffenbare && !!pinBei(e.clientX, e.clientY)));
+        }
       }}
       onPointerUp={(e) => {
         e.stopPropagation();
+        if (e.pointerType !== 'mouse' && (e.target as HTMLElement).tagName === 'CANVAS') namenZeigen(e);
         umsehen.current = null;
         const kl = klick.current;
         klick.current = null;
@@ -909,6 +983,11 @@ export default function Kartenmaler3D(p: Props) {
     >
       <div ref={buehne} className="km3d-buehne" />
       {fehler && <div className="km3d-fehler">{fehler}</div>}
+      {namenBei && !gehen && !!p.gruppeNamen?.length && (
+        <div className="km3d-namen" style={{ left: namenBei.x, top: namenBei.y }}>
+          {p.gruppeNamen.join(', ')}
+        </div>
+      )}
       <div className="km3d-tipp">
         {gehen
           ? 'W A S D / Pfeile: gehen · Umschalt: schneller · Ziehen: umsehen · Esc: zurück'

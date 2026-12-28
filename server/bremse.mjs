@@ -53,6 +53,7 @@ export const EIMER = {
   upload: [200, 1],
   speicher: [60, 0.5],
   welt: [20, 1 / 60],
+  karte: [120, 2], // Gruppenmarker und Spielerfiguren (P35): schreibt jedes Mal die ganze Karte
   masse: [30, 0.5], // Pakete zu je 100 Karten (P30)
   vault: [30, 1 / 20], // Obsidian: hochladen, ansehen, übernehmen (P33)
 };

@@ -11,6 +11,7 @@ import type { Grundlicht } from '../sicht';
 export interface SpielerEintrag {
   id: string;
   name: string;
+  gesperrt?: boolean;
 }
 
 const lichtText = (id: string | undefined) => lichtArt(id)?.name ?? 'kein Licht';
@@ -37,6 +38,8 @@ export function SichtPanel(p: {
   setAnsichtWie: (v: string) => void;
   bogenDaten: (id: string) => unknown;
   onWaehlen: (id: string) => void;
+  /** Abwesende Figur (P35) wieder auf die Karte stellen */
+  onZurueck: (id: string) => void;
   onSchliessen: () => void;
 }) {
   const { daten: d } = p;
@@ -92,6 +95,21 @@ export function SichtPanel(p: {
       ) : (
         <p className="leise gk-klein">Noch keine Figuren – „Figur“ in der Palette wählen und aufs Feld klicken.</p>
       )}
+      {d.abwesend.length > 0 && (
+        <>
+          <h4>Abwesend</h4>
+          <ul className="gk-liste">
+            {d.abwesend.map((f) => (
+              <li key={f.id} className="gk-abwesend">
+                <span className="gk-liste-name">
+                  <span className="gk-punkt" style={{ background: f.farbe }} /> {f.name}
+                </span>
+                <button onClick={() => p.onZurueck(f.id)}>Zurückholen</button>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       <h4>Lichtquellen</h4>
       {d.lichter.length ? (
         <ul className="gk-liste">
@@ -126,6 +144,8 @@ export function FigurPanel(p: {
   boegen: Dokument[];
   bogenDaten: (id: string) => unknown;
   onBildHochladen: (datei: File) => Promise<string>;
+  /** Figur eines Spielers ausblenden, solange er fehlt (P35) */
+  onAbwesend: () => void;
   onEntfernen: () => void;
   onSchliessen: () => void;
 }) {
@@ -242,6 +262,11 @@ export function FigurPanel(p: {
         Wirksam: {sichtText(wirk)}
         {f.bogen && !wirk.ausBogen && ' (Bogen nicht gefunden)'}
       </p>
+      {f.spieler && (
+        <button onClick={p.onAbwesend} title="Nimmt die Figur von der Karte und aus dem Kampf, bis du sie zurückholst">
+          💤 Abwesend
+        </button>
+      )}
       <button className="gefahr" onClick={p.onEntfernen}>
         Entfernen <small>(Entf)</small>
       </button>

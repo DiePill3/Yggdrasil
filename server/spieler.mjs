@@ -16,6 +16,7 @@ import { grenzenDerWelt } from './verbrauch.mjs';
 import { namensIndex } from '../src/sichtbarkeit.mjs';
 import { gefilterteWelt, klangDatei, weltVeraltet } from './kartensicht.mjs';
 import { aenderungMelden, figurMelden, messungMelden } from './ereignisse.mjs';
+import { markerAendern } from './spielerfiguren.mjs';
 
 const DATEI = '.spieler.json';
 
@@ -239,6 +240,8 @@ export async function spielerAnfrage(req, res, { world, sub, datei }, sitzung, {
     figurMelden(req, world, eingabe.dok);
     return send(res, 200, ergebnis);
   }
+  // Gruppenmarker (P35): verschieben, wo die Spielleitung es erlaubt
+  if (req.method === 'PUT' && sub === 'marker') return send(res, 200, await markerAendern(req, world, await readBody(req), { dm: false }));
   if (req.method === 'PUT' && sub === 'messung') {
     // Lineal (P4): laufende Messung live zeigen (nur auf der gezeigten Karte)
     messungMelden(req, world, await readBody(req), { wer: sitzung.spieler.name, spieler: true });

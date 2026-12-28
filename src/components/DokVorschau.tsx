@@ -15,6 +15,9 @@ import { fernBreite } from '../linienstil';
 import { useGrafikStufe } from '../grafik';
 import { gelaendeFormen } from '../kartenstil';
 import { BrueckenSvg } from './Bruecken';
+import { GruppeZeichen } from './Gruppenmarker';
+import { markerDaten } from '../gruppenmarker';
+import type { GruppenMarker } from '../gruppenmarker';
 import { GelaendeSvg, PinGrafik } from './KartenstilSvg';
 import { LinienSvg } from './LinienSvg';
 import { GefechtsSvgInhalt } from './GefechtsSvg';
@@ -316,7 +319,19 @@ function BildkartenVorschau({ dok, bildUrl, name, ziel }: VorschauProps) {
             )}
           </g>
         ))}
+      <GruppeVorschau gruppe={d.gruppe} f={s / 22} />
     </svg>
+  );
+}
+
+/** Gruppenmarker (P35); Spieler bekommen ihn nur auf der gezeigten Karte */
+function GruppeVorschau({ gruppe, f, z = 1 }: { gruppe?: GruppenMarker; f: number; z?: number }) {
+  const m = markerDaten(gruppe);
+  if (!m || m.aus) return null;
+  return (
+    <g transform={`translate(${m.x * z} ${m.y * z})`} opacity={m.nurDm ? 0.6 : undefined}>
+      <GruppeZeichen marker={m} f={f} />
+    </g>
   );
 }
 
@@ -502,6 +517,7 @@ function KartenmalerVorschau({ dok, ziel }: VorschauProps) {
             <PinGrafik pin={p} f={pf} />
           </g>
         ))}
+      <GruppeVorschau gruppe={d.gruppe} f={pf} z={Z} />
     </svg>
   );
 }

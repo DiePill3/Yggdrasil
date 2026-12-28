@@ -1,5 +1,7 @@
 /** Datenmodell der Bildkarte: ein hochgeladenes Bild mit Pins und Zonen auf Ebenen. */
 
+import type { GruppenMarker } from './gruppenmarker';
+
 export interface Ebene {
   id: string;
   name: string;
@@ -47,6 +49,8 @@ export interface BildkartenDaten {
   ebenen: Ebene[];
   pins: Pin[];
   zonen: Zone[];
+  /** Gruppenmarker (P35); ändert nur der Server über …/marker, siehe gruppenmarker.ts */
+  gruppe?: GruppenMarker;
 }
 
 export type Markierung = ({ art: 'pin' } & Pin) | ({ art: 'zone' } & Zone);
@@ -78,6 +82,7 @@ export function bildkartenDaten(roh: unknown): BildkartenDaten {
     zonen: (Array.isArray(d.zonen) ? d.zonen : [])
       .filter((z) => Array.isArray(z.punkte) && z.punkte.length >= 3)
       .map((z) => ({ ...z, ebene: ebeneVon(z.ebene) })),
+    ...(d.gruppe && typeof d.gruppe === 'object' ? { gruppe: d.gruppe } : {}),
   };
 }
 

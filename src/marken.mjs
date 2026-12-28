@@ -93,10 +93,10 @@ export function markenMischen(alt, neu, ids) {
   return aus;
 }
 
-/** IDs aller Figuren und Stempel einer Gefechtskarte. */
+/** IDs aller Figuren (auch abwesender, P35) und Stempel einer Gefechtskarte. */
 export function dingIds(daten) {
   const ids = new Set();
-  for (const k of ['figuren', 'stempel']) for (const x of Array.isArray(daten?.[k]) ? daten[k] : []) if (istObjekt(x) && typeof x.id === 'string') ids.add(x.id);
+  for (const k of ['figuren', 'abwesend', 'stempel']) for (const x of Array.isArray(daten?.[k]) ? daten[k] : []) if (istObjekt(x) && typeof x.id === 'string') ids.add(x.id);
   return ids;
 }
 

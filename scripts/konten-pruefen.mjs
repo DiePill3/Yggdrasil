@@ -380,6 +380,8 @@ try {
     'DELETE /welten/:welt/spieler': { darf: 'bm', q: '?id=fehlt', b: 404, m: 404 },
     'GET /welten/:welt/tisch': { darf: 'bms' },
     'PUT /welten/:welt/tisch': { darf: 'bm', body: { gezeigt: inhalt.dok } },
+    'POST /welten/:welt/karte': { darf: 'bm', body: { dok: inhalt.dok }, s: 403 },
+    'PUT /welten/:welt/marker': { darf: 'bms', body: { dok: inhalt.dok }, b: 404, m: 404, s: 403 },
     'PUT /welten/:welt/messung': { darf: 'bms', body: { dok: inhalt.dok, punkte: null }, s: 403 },
     'GET /welten/:welt/versionen': { darf: 'bm', q: `?art=karte&id=${K}` },
     'POST /welten/:welt/versionen': { darf: 'bm', q: `?art=karte&id=${K}`, body: {}, b: 400, m: 400 },

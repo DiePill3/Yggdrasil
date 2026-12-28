@@ -6,8 +6,9 @@ import { performance } from 'node:perf_hooks';
 import { HttpError } from './basis.mjs';
 import { kontenAktiv } from './konten.mjs';
 import { jetzt } from './uhr.mjs';
-import { loadWorld, medienNamen, weltDerDokumente } from './store.mjs';
-import { sichtbareWelt } from '../src/sichtbarkeit.mjs';
+import { loadWorld, medienNamen, tischLesen, weltDerDokumente } from './store.mjs';
+import { spielerListe } from './spieler.mjs'; // Kreis-Import ist unkritisch: nur zur Laufzeit benutzt
+import { gruppeFuerSpieler, sichtbareWelt } from '../src/sichtbarkeit.mjs';
 import { kartenStand, karteFuerSpieler, neuErkundet } from '../src/spielersicht.ts';
 
 // ---------- Aufwand (P28) ----------
@@ -141,9 +142,13 @@ export function unterwegsErkundet(daten, dokumente, id, stellen, mitLage) {
 
 // ---------- Welt je Spieler ----------
 
-/** Die Welt, wie dieser Spieler sie sehen darf. Ordner nur, wenn etwas Sichtbares darin liegt – ihre Namen können selbst etwas verraten. */
-export function weltFuerSpieler(welt, spielerId) {
-  const { cards, dokumente } = sichtbareWelt(welt, (d) => karteFuer(d, welt.dokumente, spielerId));
+/**
+ * Die Welt, wie dieser Spieler sie sehen darf. Ordner nur, wenn etwas Sichtbares darin liegt – ihre Namen können selbst etwas verraten.
+ * Den Gruppenmarker (P35) trägt nur die gezeigte Karte (`gezeigt`), mit den `namen` der Spieler.
+ */
+export function weltFuerSpieler(welt, spielerId, { gezeigt, namen = [] } = {}) {
+  const gruppe = (d) => (gezeigt && d.id === gezeigt ? gruppeFuerSpieler(d.daten?.gruppe, namen) : undefined);
+  const { cards, dokumente } = sichtbareWelt(welt, (d) => karteFuer(d, welt.dokumente, spielerId), gruppe);
   const ordner = new Set();
   for (const x of [...cards, ...dokumente]) {
     const teile = x.ordner ? x.ordner.split('/') : [];
@@ -168,7 +173,7 @@ function freieDateien({ cards, dokumente }) {
   return namen;
 }
 
-/** Welt → { bis, welt: Promise der ungefilterten Welt, je: Spieler-ID → { welt, bilder() } } */
+/** Welt → { bis, welt: Promise der ungefilterten Welt, gruppe: Promise { gezeigt, namen }, je: Spieler-ID → { welt, bilder() } } */
 const zwischen = new Map();
 
 /** Nach jeder Änderung: ein noch laufendes Laden wird damit nicht mehr benutzt, weil sein Eintrag weg ist */
@@ -177,7 +182,9 @@ export const weltVeraltet = (world) => void zwischen.delete(world);
 function grundstand(world) {
   const z = zwischen.get(world);
   if (z && z.bis > Date.now()) return z;
-  const neu = { bis: Date.now() + HALTBAR_MS, welt: loadWorld(world), je: new Map() };
+  const gruppe = Promise.all([tischLesen(world), spielerListe(world)]).then(([t, l]) => ({ gezeigt: t.gezeigt, namen: l.filter((s) => !s.gesperrt).map((s) => s.name) }));
+  const neu = { bis: Date.now() + HALTBAR_MS, welt: loadWorld(world), gruppe, je: new Map() };
+  gruppe.catch(() => {});
   neu.welt.catch(() => zwischen.get(world) === neu && zwischen.delete(world));
   zwischen.set(world, neu);
   return neu;
@@ -186,11 +193,11 @@ function grundstand(world) {
 /** Kurz gemerkte, gefilterte Welt eines Spielers: eine Seite lädt die Welt und gleich danach mehrere Bilder */
 export async function gefilterteWelt(world, spielerId) {
   const g = grundstand(world);
-  const roh = await g.welt;
+  const [roh, gruppe] = await Promise.all([g.welt, g.gruppe]);
   let s = g.je.get(spielerId);
   if (!s) {
     let namen;
-    const welt = weltFuerSpieler(roh, spielerId);
+    const welt = weltFuerSpieler(roh, spielerId, gruppe);
     g.je.set(spielerId, (s = { welt, bilder: () => (namen ??= freieDateien(welt)) }));
   }
   return s;

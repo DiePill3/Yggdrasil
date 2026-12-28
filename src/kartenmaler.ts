@@ -2,6 +2,7 @@
 // Das Gelände ist ein Raster aus Zellen; gespeichert wird es lauflängenkodiert als Text.
 
 import type { PinArt } from './ortsgrafiken';
+import type { GruppenMarker } from './gruppenmarker';
 
 export const ZELLE = 10; // Bildpunkte pro Zelle bei Zoom 1 (und im PNG-Export)
 
@@ -115,6 +116,8 @@ export interface KarteDaten {
   pergamentAus?: boolean;
   /** Nahe Pins beim Herauszoomen nicht zu einer Zahl zusammenfassen (P31) */
   buendelnAus?: boolean;
+  /** Gruppenmarker (P35); ändert nur der Server über …/marker, siehe gruppenmarker.ts */
+  gruppe?: GruppenMarker;
   /** Niemand hat einen Maßstab festgelegt: `kmProZelle` ist nur ein Platzhalter (P31) */
   massstabFehlt?: boolean;
 }
