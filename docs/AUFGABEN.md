@@ -22,7 +22,6 @@ P12 (Stockwerke, Dächer), P19 (Mobil), P20 (Qualität, Fundliste `QUALITAET.md`
 P23 bis P29 sind fertig, siehe `TECHNIK.md` und `SICHERHEIT.md`. Offen ist nur, was der Betreiber selbst tun muss: Rechtstexte ausfüllen und prüfen lassen, Bau und Betrieb am eigenen NAS prüfen, Zurückholen einer Sicherung üben, Probelauf mit der eigenen Runde (Checkliste in `SICHERHEIT.md`). Der Betrieb am eigenen Rechner ohne Konten bleibt unverändert möglich.
 
 ### Wünsche vom 2026-12-28 (Sean-Paul)
-Reihenfolge: P32, danach P34 (erklärt die fertige Oberfläche).
+P32 und P33 sind fertig (siehe `TECHNIK.md`). Offen ist P34 (erklärt die fertige Oberfläche).
 
-- **P32 · Flüsse und Wege als Teil der Karte (M):** Im Kartenmaler wirken Flüsse und Wege wie aufgemalte Linien. Sie sollen im Gelände liegen: Flüsse mit natürlichem Verlauf, Ufer, wechselnder Breite, Zuflüssen und sauberer Mündung in Wasser; Wege mit Rand, Belag und sauberen Kreuzungen, passend zum Untergrund. In 2D, 3D, Vorschau und Export; vorhandene Karten sehen ohne Zutun besser aus.
 - **P34 · Kleines Tutorial (M):** Kurze Einführung für neue Spielleitungen und Spieler, überspringbar und jederzeit wieder aufrufbar.

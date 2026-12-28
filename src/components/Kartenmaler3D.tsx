@@ -5,13 +5,16 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import type { KarteDaten, Pin } from '../kartenmaler';
-import { GELAENDE, MEER, ZELLE, dekodieren, glatterPfad, linienBreite, schwerpunkt } from '../kartenmaler';
+import { GELAENDE, MEER, ZELLE, dekodieren, glatterPfad, schwerpunkt } from '../kartenmaler';
+import { belegt, bruecken, mitTaelern, verlaeufe } from '../kartenlinien';
+import type { Verlauf } from '../kartenlinien';
+import { linienSchichten, schichtenMalen } from '../linienstil';
 import { ORT_GROESSE, ortMalen, pinArt } from '../ortsgrafiken';
 import { hoeheBei, hoehenfeld } from '../hoehenfeld';
 import { gemessen, useGrafikStufe, zeichenZeiten } from '../grafik';
 import type { GrafikStufe } from '../grafik';
 import { GrafikWahl } from './GrafikWahl';
-import { baeumeUndFelsen, koernungZeichnen, tageslicht, wasserFlaeche } from './kartenmaler3dSzene';
+import { baeumeUndFelsen, brueckenModelle, koernungZeichnen, tageslicht, wasserFlaeche } from './kartenmaler3dSzene';
 import { pinsBuendeln } from '../pinbuendel';
 import '../styles/kartenmaler3d.css';
 
@@ -68,6 +71,7 @@ interface Welt {
   stufe: GrafikStufe;
   wasser: ReturnType<typeof wasserFlaeche> | null;
   deko: ReturnType<typeof baeumeUndFelsen> | null;
+  bruecken: ReturnType<typeof brueckenModelle> | null;
   flug: { vonPos: THREE.Vector3; vonZiel: THREE.Vector3; nachPos: THREE.Vector3; nachZiel: THREE.Vector3; t0: number } | null;
 }
 
@@ -84,7 +88,8 @@ const mischen = (a: number[], b: number[], t: number) => a.map((v, i) => v + (b[
 const klemmen = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 
 /** Geländetextur: Farben je Zelle weich vergrößert, darauf Regionen, Flüsse und Wege */
-function texturMalen(d: KarteDaten, raster: Uint8Array, feld: Float32Array, fein = false) {
+function texturMalen(d: KarteDaten, raster: Uint8Array, feld: Float32Array, linien: Verlauf[], stufe: GrafikStufe) {
+  const fein = stufe !== 'niedrig';
   const { breite: B, hoehe: H } = d;
   const S = Math.max(4, Math.min(16, Math.floor(4096 / Math.max(B, H))));
   const klein = document.createElement('canvas');
@@ -141,25 +146,10 @@ function texturMalen(d: KarteDaten, raster: Uint8Array, feld: Float32Array, fein
     ctx.stroke(pfad);
   }
   ctx.setLineDash([]);
-  const linien = d.linien.filter((l) => sichtbar.has(l.ebene) && l.punkte.length >= 4);
-  for (const l of linien.filter((l) => l.art === 'fluss')) {
-    ctx.globalAlpha = alpha(l);
-    ctx.strokeStyle = '#3a6c9f';
-    ctx.lineWidth = (linienBreite(l) / ZELLE) * S;
-    ctx.stroke(new Path2D(glatterPfad(l.punkte, S)));
-  }
-  for (const l of linien.filter((l) => l.art === 'weg')) {
-    const pfad = new Path2D(glatterPfad(l.punkte, S));
-    const bw = (linienBreite(l) / ZELLE) * S;
-    ctx.globalAlpha = alpha(l);
-    ctx.setLineDash([]);
-    ctx.strokeStyle = '#fffdf999';
-    ctx.lineWidth = bw + S * 0.2;
-    ctx.stroke(pfad);
-    ctx.setLineDash([bw * 3, bw * 2]);
-    ctx.strokeStyle = '#7a4f2a';
-    ctx.lineWidth = bw;
-    ctx.stroke(pfad);
+  for (const e of d.ebenen) {
+    if (!e.sichtbar) continue;
+    const gruppen = linienSchichten(linien.filter((l) => l.ebene === e.id), stufe, 'gelaende', d.brueckenAus);
+    schichtenMalen(ctx, gruppen, S / ZELLE, e.nurDm ? 0.55 : 1);
   }
   ctx.globalAlpha = 1;
   ctx.setLineDash([]);
@@ -472,6 +462,7 @@ export default function Kartenmaler3D(p: Props) {
     }
     for (const s of w.schilder) s.sprite.position.set(s.x - B / 2, Math.max(0, hoeheBei(feld, B, H, s.x, s.y)) * U + s.ueber, s.y - H / 2);
     w.deko?.setzen(feld, U);
+    w.bruecken?.setzen(feld, U);
     w.bedarf = true;
   };
 
@@ -561,6 +552,7 @@ export default function Kartenmaler3D(p: Props) {
       stufe: 'niedrig',
       wasser: null,
       deko: null,
+      bruecken: null,
       flug: null,
     };
     welt.current = w;
@@ -676,7 +668,9 @@ export default function Kartenmaler3D(p: Props) {
     const t0 = performance.now();
     const { breite: B, hoehe: H } = d;
     const raster = dekodieren(d.gelaende, B * H);
-    const feld = hoehenfeld(raster, B, H);
+    // Flüsse und Wege (P32): dieselben Verläufe wie in 2D; Flüsse graben sich ein Tal
+    const linien = verlaeufe(d, raster);
+    const feld = mitTaelern(hoehenfeld(raster, B, H), B, H, linien);
     const neuesFormat = w.b !== B || w.h !== H || !w.start;
     const fein = stufe !== 'niedrig';
     w.stufe = stufe;
@@ -717,7 +711,7 @@ export default function Kartenmaler3D(p: Props) {
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     geo.setIndex(index);
-    const tex = new THREE.CanvasTexture(texturMalen(d, raster, feld, fein));
+    const tex = new THREE.CanvasTexture(texturMalen(d, raster, feld, linien, stufe));
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = w.renderer.capabilities.getMaxAnisotropy();
     w.boden = new THREE.Mesh(geo, fein ? new THREE.MeshStandardMaterial({ map: tex, roughness: 0.93, metalness: 0 }) : new THREE.MeshLambertMaterial({ map: tex }));
@@ -742,8 +736,11 @@ export default function Kartenmaler3D(p: Props) {
       inhalt.add(wasser);
     }
     // Bäume und Felsen als instanzierte Modelle
-    w.deko = fein ? baeumeUndFelsen(raster, B, H, stufe) : null;
+    w.deko = fein ? baeumeUndFelsen(raster, B, H, stufe, belegt(linien, B, H)) : null;
     if (w.deko) inhalt.add(w.deko.gruppe);
+    const dmEbenen = new Set(d.ebenen.filter((e) => e.nurDm).map((e) => e.id));
+    w.bruecken = brueckenModelle(bruecken(d, raster, linien), B, H, (b) => !!b.nurDm || dmEbenen.has(b.ebene));
+    inhalt.add(w.bruecken.gruppe);
 
     // Schilder: Regionsnamen, Beschriftungen, Pins (in Ebenen-Reihenfolge, nur sichtbare Ebenen)
     const ebenen = d.ebenen.filter((e) => e.sichtbar);

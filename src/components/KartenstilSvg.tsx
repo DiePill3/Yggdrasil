@@ -2,7 +2,7 @@
 // Gelände für die Vorschau (Wiki, statischer Export – ohne JavaScript lauffähig).
 import type { Pin } from '../kartenmaler';
 import { ZELLE } from '../kartenmaler';
-import type { GelaendeFormen } from '../kartenstil';
+import type { Belegt, GelaendeFormen } from '../kartenstil';
 import { PAPIER, STIL, STIL_FARBE, TINTE, mischen, musterZeichen, zeichenFarben, zeichenForm } from '../kartenstil';
 import { ORT_GROESSE, ORT_MASS, ORT_TINTE, ortRadius, ortSchichten, pinArt } from '../ortsgrafiken';
 import { MEER } from '../kartenmaler';
@@ -48,7 +48,7 @@ export function PinGrafik({ pin, f = 1, halo = true }: { pin: Pin; f?: number; h
 }
 
 /** Gelände im handgezeichneten Stil als SVG (Vorschau). `id` macht Verweise innerhalb der Seite eindeutig. */
-export function GelaendeSvg({ formen, gelaende, id }: { formen: GelaendeFormen; gelaende: boolean; id: string }) {
+export function GelaendeSvg({ formen, gelaende, id, belegt }: { formen: GelaendeFormen; gelaende: boolean; id: string; belegt?: Belegt }) {
   const Z = ZELLE;
   const { b, h } = formen;
   const W = b * Z;
@@ -56,7 +56,7 @@ export function GelaendeSvg({ formen, gelaende, id }: { formen: GelaendeFormen; 
   const mitLand = gelaende && !!formen.land;
   // Sehr große Karten: Muster ausdünnen, damit die Seite schlank bleibt
   const zellen = b * h;
-  const zeichen = mitLand ? musterZeichen(formen.raster, b, h, 0, 0, b, h, Math.min(1, 12000 / zellen)) : [];
+  const zeichen = mitLand ? musterZeichen(formen.raster, b, h, 0, 0, b, h, Math.min(1, 12000 / zellen), belegt) : [];
   const vorlagen = new Map<string, (typeof zeichen)[number]>();
   for (const z of zeichen) {
     const k = `${z.muster}${z.variante}-${z.art}`;

@@ -1,7 +1,9 @@
 // Zusätze der 3D-Ansicht (P21): Licht nach Tageszeit, bewegtes Wasser, Bäume und Felsen als instanzierte Modelle.
 // Nur in den 3D-Chunk geladen (Kartenmaler3D.tsx); alles aus dem Raster berechnet, nichts gespeichert.
 import * as THREE from 'three';
-import { GELAENDE } from '../kartenmaler';
+import { GELAENDE, ZELLE } from '../kartenmaler';
+import type { Bruecke } from '../kartenmaler';
+import type { Belegt } from '../kartenstil';
 import { hoeheBei } from '../hoehenfeld';
 import type { GrafikStufe } from '../grafik';
 
@@ -161,7 +163,7 @@ const DICHTE: Record<Exclude<GrafikStufe, 'niedrig'>, { baum: number; fels: numb
   hoch: { baum: 1.4, fels: 0.7, max: 45000 },
 };
 
-function streuen(raster: Uint8Array, B: number, H: number, arten: number[], dichte: number, saat: number, max: number): Ding[] {
+function streuen(raster: Uint8Array, B: number, H: number, arten: number[], dichte: number, saat: number, max: number, belegt?: Belegt): Ding[] {
   const aus: Ding[] = [];
   const set = new Set(arten);
   for (let y = 0; y < H && aus.length < max; y++)
@@ -170,13 +172,18 @@ function streuen(raster: Uint8Array, B: number, H: number, arten: number[], dich
       // Zellen am Waldrand etwas lichter
       const n = dichte * (0.7 + hash(x + saat, y) * 0.6);
       const ganz = Math.floor(n) + (hash(x * 3 - saat, y * 7) < n - Math.floor(n) ? 1 : 0);
-      for (let k = 0; k < ganz; k++)
+      for (let k = 0; k < ganz; k++) {
+        const px = x + 0.12 + hash(x * 13 + k, y * 5 + saat) * 0.76;
+        const py = y + 0.12 + hash(x * 7 - saat, y * 11 + k) * 0.76;
+        // Flüsse und Wege bleiben frei (P32)
+        if (belegt && (belegt(px, py) || belegt(px - 0.15, py) || belegt(px + 0.15, py) || belegt(px, py - 0.15) || belegt(px, py + 0.15))) continue;
         aus.push({
-          x: x + 0.12 + hash(x * 13 + k, y * 5 + saat) * 0.76,
-          y: y + 0.12 + hash(x * 7 - saat, y * 11 + k) * 0.76,
+          x: px,
+          y: py,
           s: 0.75 + hash(x + k * 17, y - saat) * 0.5,
           dreh: hash(x - k, y + saat * 3) * Math.PI * 2,
         });
+      }
     }
   return aus;
 }
@@ -193,7 +200,7 @@ interface Teil {
  * Bäume (Laub-, Nadel-, Dschungelbaum) und Felsen auf den passenden Geländezellen.
  * `setzen(feld, U)` stellt sie auf das Gelände (bei Überhöhungs-Änderung erneut aufrufen).
  */
-export function baeumeUndFelsen(raster: Uint8Array, B: number, H: number, stufe: Exclude<GrafikStufe, 'niedrig'>) {
+export function baeumeUndFelsen(raster: Uint8Array, B: number, H: number, stufe: Exclude<GrafikStufe, 'niedrig'>, belegt?: Belegt) {
   const d = DICHTE[stufe];
   const gruppe = new THREE.Group();
   const teile: Teil[] = [];
@@ -216,10 +223,10 @@ export function baeumeUndFelsen(raster: Uint8Array, B: number, H: number, stufe:
     teile.push({ mesh, dinge, dy, sy });
   };
 
-  const laub = streuen(raster, B, H, [WALD], d.baum, 3, d.max);
-  const nadel = streuen(raster, B, H, [NADEL], d.baum * 1.1, 5, d.max);
-  const dschungel = streuen(raster, B, H, [DSCHUNGEL], d.baum * 0.9, 7, d.max);
-  const fels = streuen(raster, B, H, [BERG, OEDLAND, TUNDRA].filter((i) => i >= 0), d.fels, 11, d.max).map((f) => ({
+  const laub = streuen(raster, B, H, [WALD], d.baum, 3, d.max, belegt);
+  const nadel = streuen(raster, B, H, [NADEL], d.baum * 1.1, 5, d.max, belegt);
+  const dschungel = streuen(raster, B, H, [DSCHUNGEL], d.baum * 0.9, 7, d.max, belegt);
+  const fels = streuen(raster, B, H, [BERG, OEDLAND, TUNDRA].filter((i) => i >= 0), d.fels, 11, d.max, belegt).map((f) => ({
     ...f,
     s: f.s * (raster[Math.floor(f.y) * B + Math.floor(f.x)] === BERG ? 1.3 : 0.7),
   }));
@@ -250,6 +257,65 @@ export function baeumeUndFelsen(raster: Uint8Array, B: number, H: number, stufe:
         });
         t.mesh.instanceMatrix.needsUpdate = true;
         t.mesh.computeBoundingSphere();
+      }
+    },
+  };
+}
+
+/**
+ * Brücken und Fähren (N9) als einfache Modelle: Fahrbahn mit zwei Geländern bzw. Reihe kurzer Bohlen auf dem Wasser.
+ * Liegen auf dem höheren der beiden Ufer; `dm` = halb durchsichtig wie in 2D.
+ */
+export function brueckenModelle(liste: Bruecke[], B: number, H: number, dm: (b: Bruecke) => boolean) {
+  const gruppe = new THREE.Group();
+  const wuerfel = new THREE.BoxGeometry(1, 1, 1);
+  const stoff = (color: string, zart: boolean) => new THREE.MeshLambertMaterial({ color, transparent: zart, opacity: zart ? 0.55 : 1 });
+  const mat = [false, true].map((z) => ({ holz: stoff('#b98f5e', z), kante: stoff('#6b4526', z) }));
+  const teile: { o: THREE.Object3D; b: Bruecke }[] = [];
+  const balken = (o: THREE.Object3D, m: THREE.Material, x: number, y: number, z: number, l: number, h: number, w: number) => {
+    const k = new THREE.Mesh(wuerfel, m);
+    k.position.set(x, y, z);
+    k.scale.set(l, h, w);
+    k.castShadow = k.receiveShadow = true;
+    o.add(k);
+  };
+  for (const b of liste) {
+    const { holz, kante } = mat[dm(b) ? 1 : 0];
+    const o = new THREE.Group();
+    if (b.faehre) {
+      const q = b.punkte ?? [];
+      let s = 0;
+      for (let i = 2; i < q.length; i += 2) {
+        const l = Math.hypot(q[i] - q[i - 2], q[i + 1] - q[i - 1]);
+        s += l;
+        if (s < 0.9) continue;
+        s = 0;
+        const strich = new THREE.Group();
+        strich.position.set(q[i] - B / 2, 0.04, q[i + 1] - H / 2);
+        strich.rotation.y = -Math.atan2(q[i + 1] - q[i - 1], q[i] - q[i - 2]);
+        balken(strich, holz, 0, 0, 0, 0.45, 0.02, 0.1);
+        gruppe.add(strich);
+      }
+      continue;
+    }
+    const w = b.breite / ZELLE;
+    balken(o, holz, 0, 0, 0, b.laenge, 0.05, w);
+    for (const seite of [-1, 1]) {
+      balken(o, kante, 0, 0.13, (seite * w) / 2, b.laenge, 0.03, 0.04);
+      for (const x of [-0.5, 0, 0.5]) balken(o, kante, x * (b.laenge - 0.05), 0.06, (seite * w) / 2, 0.05, 0.16, 0.05);
+    }
+    o.rotation.y = -b.winkel;
+    gruppe.add(o);
+    teile.push({ o, b });
+  }
+  return {
+    gruppe,
+    setzen(feld: Float32Array, U: number) {
+      for (const { o, b } of teile) {
+        const dx = (Math.cos(b.winkel) * b.laenge) / 2;
+        const dy = (Math.sin(b.winkel) * b.laenge) / 2;
+        const h = Math.max(0.02, hoeheBei(feld, B, H, b.x - dx, b.y - dy), hoeheBei(feld, B, H, b.x + dx, b.y + dy), hoeheBei(feld, B, H, b.x, b.y));
+        o.position.set(b.x - B / 2, h * U + 0.05, b.y - H / 2);
       }
     },
   };
