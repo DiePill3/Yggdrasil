@@ -140,6 +140,10 @@ als „…“. Ist die Karte vor dem Wiki verborgen, sehen Spieler sie nicht (�
 Ebenen (🔓/🔒) und einzelne Einträge („🔒 Nur für die Spielleitung“) lassen sich als „nur DM“ markieren: Spieler, Wiki
 und Export sehen sie nicht, im Werkzeug erscheinen sie halb durchsichtig. Der PNG-Export des Kartenmalers enthält sie.
 
+**Spieler auf der Karte.** Auf jeder Gefechtskarte steht für jeden Spieler automatisch eine Figur, die er selbst zieht. Wo neue
+Figuren erscheinen, legt „⚙️ Karte“ → Startbereich fest. Fehlt jemand, blendet „💤 Abwesend“ die Figur aus, bis sie unter
+„👁 Sicht“ zurückgeholt wird. Auf Karten des Kartenmalers steht die ganze Gruppe als ein Marker, auf Bildkarten setzt ihn 👥+.
+
 **Sicht der Spielfiguren.** Auf der Gefechtskarte setzt die Spielleitung Figuren (Palette „Figuren & Licht“) und ordnet sie
 einem Spieler und optional einem 5e-Bogen zu (Dunkelsicht und getragenes Licht kommen aus dem Bogen – „Dunkelsicht 60 ft“
 oder das Volk, „Licht: Fackel“ in Merkmalen/Notizen – oder werden an der Figur eingestellt). Dazu Lichtquellen (Kerze 5/10 ft,

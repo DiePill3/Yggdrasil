@@ -8,5 +8,7 @@
 .gm-griff:focus-visible .gm-gewaehlt, .gm-griff:focus-visible > circle:first-child { stroke: var(--akzent); stroke-width: 2px; vector-effect: non-scaling-stroke; }
 .gm-namen rect { fill: var(--panel); stroke: var(--rand); }
 .gm-namen text { fill: var(--text); font-size: 13px; }
+.gm-kopf { display: flex; justify-content: space-between; align-items: center; }
+.gm-kopf h3 { margin: 0; }
 .gm-hinweis { margin: 0; font-size: var(--schrift-s); }
 @media (prefers-reduced-motion: reduce) { .gm { transition: none; } }

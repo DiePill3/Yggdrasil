@@ -68,6 +68,7 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | Sicherheitsprüfung: Content-Security-Policy, Grenzen für Anfragen und Rechenzeit, sicheres HTML | P28 | ✅ (Bericht `SICHERHEIT.md`; Docker und NAS nicht am Gerät geprüft) |
 | Schreiben und Finden: Befehlspalette Strg+K, „/“-Menü, @-Erwähnung, „als Karte anlegen“, Tabellenansicht mit gemeinsamem Ändern | P30 | ✅ |
 | Karten-Feinheiten: Pins bündeln, Reisezeit, Gefechtskarte als Ziel, Geräuschquellen mit Reichweite | P31 | ✅ |
+| Spieler immer auf der Karte: Figuren auf Gefechtskarten, Gruppenmarker auf Weltkarten | P35 | ✅ |
 
 ## 2. Aufbau
 
@@ -144,6 +145,8 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | `src/spielersicht.ts`, `server/kartensicht.mjs` | Serverfilter (P24): was Spieler von einer Gefechtskarte bekommen (Regeln gemeinsam mit dem Browser); Zwischenspeicher je Kartenstand auf dem Server |
 | `src/pinbuendel.ts`, `src/reisezeit.ts`, `src/components/Reise.tsx`, `styles/reise.css` | Kartenmaler (P31): nahe Pins zu einer Zahl bündeln (2D und 3D), Reisezeit aus Strecke, Tempo und Stunden je Tag; Prüffälle `npm run pruefen:kartenfein` |
 | `src/geraeusche.ts`, `src/klangkulisse.ts`, `src/components/GefechtsGeraeusche.tsx`, `styles/geraeusche.css` | Geräuschquellen der Gefechtskarte (P31): Lautstärke nach Abstand (Browser und Server), Abspielen mit sanften Übergängen, Panel, „Was höre ich“, Klang am Spieltisch |
+| `src/spielerfiguren.ts`, `server/spielerfiguren.mjs` | Figuren der Spieler (P35): erkennen, ergänzen, freien Platz suchen, abwesend und zurück; der Server schreibt, der Browser mischt. Prüffälle `npm run pruefen:spielerfiguren` |
+| `src/gruppenmarker.ts`, `src/gruppenzeichen.ts`, `src/components/Gruppenmarker.tsx`, `styles/gruppenmarker.css` | Gruppenmarker (P35): Daten, eigene Zeichnung für SVG, PNG und 3D, Ziehen, Panel |
 | `src/mauern.ts`, `components/GefechtsMauern.tsx`, `styles/mauern.css` | Mauern frei setzen (P22): Datenmodell `GkMauer`, Arten, Sperrstrecken für Sicht/Bewegung (mit alten Stempeln), Einrasten, Raum/Turm, Segmente bearbeiten, Wegsuche `erreichbar`/`wegKuerzen`, Sichtlinie, Spieler-Türen, Mischen (Browser und Server); Zeichnen-Werkzeug als Hook der Gefechtskarte mit Seitenleiste. Wandraster `WandIndex` in `sicht.ts`. Prüffälle `npm run pruefen:mauern` |
 | `src/grafik.ts`, `components/GrafikWahl.tsx` | Grafikstufe (P21) niedrig/mittel/hoch je Gerät (`localStorage` `yggdrasil-grafik`), Hook `useGrafikStufe`, Zeitmessung `gemessen` |
 | `src/kartenrelief.ts`, `src/kartenstil.ts` | Kartenmaler-Grafik (P21): Küstenabstand, Meerestiefe, Schummerung, Geländetexturen, Wellenzeichen; `gelaendeMalen(…, stufe, pergament)` |
@@ -226,6 +229,8 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 | `…/spieler` | GET, PUT, DELETE `?id=` | Spieler verwalten (nur Spielleitung; `neuerSchluessel: true` macht den alten Link ungültig, `linkTage` setzt den Ablauf, `gesperrt` sperrt/gibt frei) |
 | `…/tisch` | GET, PUT | gezeigte Karte: Spielleitung setzt sie, Spieler bekommen das gefilterte Dokument oder `gezeigt: null` |
 | `…/figur` | PUT | nur Spieler (N10): eigene Figur auf der gezeigten Gefechtskarte ziehen `{dok, figur: {id, x, y, stock?}}` (P12: Ebenenwechsel nur über eine Treppe an Start und Ziel, sonst 409) oder über eine Treppe gehen `{dok, figur: {id, treppe}}` (P24: das Ziel kennt nur der Server). Erkundetes rechnet der Server, mitgeschicktes `erkundet` wird ignoriert |
+| `…/karte` | POST | nur Spielleitung (P35): Karte `{dok}` beim Öffnen bereitstellen – ergänzt fehlende Figuren der Spieler, schreibt nur, wenn etwas fehlt; Antwort mit Dokument und Namen der Gruppe |
+| `…/marker` | PUT | Gruppenmarker (P35) `{dok, x, y, name?, aus?, nurDm?, frei?}`; Spieler nur `x`/`y`, nur auf der gezeigten Karte und nur, wenn die Spielleitung es dort erlaubt |
 | `…/marken` | PUT | nur Spieler (P3): Zustände, Erschöpfung, Höhe, Haltung der eigenen Figur auf der gezeigten Gefechtskarte `{dok, id, zustaende?, erschoepfung?, hoehe?, haltung?}`, `null` entfernt |
 | `…/flaechen` | PUT | nur Spieler (P4): eigene Zauberfläche auf der gezeigten Gefechtskarte setzen/ändern `{dok, flaeche}` oder entfernen `{dok, loeschen: id}`; fremde Flächen, Anheften an fremde Figuren und „nur DM“ abgelehnt |
 | `…/messung` | PUT | Lineal (P4), Spielleitung und Spieler: laufende Messung `{dok, punkte: [[q, r], …] \| null, figur?}` live an alle anderen (Ereignis `messung`), nicht gespeichert; Spieler nur auf der gezeigten Karte |
@@ -319,6 +324,14 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 - **Reisezeit und Bündel (P31):** 🧭 im Kartenmaler misst eine Strecke mit Zwischenpunkten und rechnet Tage und Stunden aus (auch für Spieler).
   Alte Karten ohne Maßstab fragen erst nach der Breite in km. Nahe Pins fassen sich beim Herauszoomen zu einer Zahl zusammen; bei Spielern zählt
   sie nur, was sie sehen dürfen.
+- **Figuren der Spieler (P35):** Auf jeder Gefechtskarte steht für jeden Spieler genau eine Figur, sobald die Spielleitung die Karte anlegt,
+  öffnet oder zeigt; kommt jemand dazu, auch auf der gezeigten Karte. Name, Bild und Bogen kommen vom verknüpften Charakter und ziehen nach,
+  solange niemand sie von Hand geändert hat. Von Hand gesetzte Figuren werden erkannt, stehende nie verschoben. „⚙️ Karte“ → Startbereich
+  legt fest, wo neue Figuren erscheinen. Gelöschte Figuren kommen wieder; „💤 Abwesend“ (Rechtsklick oder Figur-Panel) nimmt jemanden aus Karte,
+  Sicht und Kampf, „👁 Sicht“ → Zurückholen bringt ihn samt Platz in der Initiative zurück. Gesperrte und entfernte Spieler werden abwesend, nicht gelöscht.
+- **Gruppenmarker (P35):** Auf Karten des Kartenmalers steht die Gruppe als ein Marker, auf Bildkarten setzt ihn 👥+. Die Spielleitung zieht ihn mit Maus
+  oder Finger, alle am Spieltisch sehen es live; Antippen zeigt die Namen. Im Panel: Name, „Spieler dürfen ihn bewegen“ (sonst nur die
+  Spielleitung), „Nur für die Spielleitung“, Ausblenden, „Zur Gruppe springen“. 🧭 Reisezeit kann bei der Gruppe beginnen. Spieler sehen ihn nur auf der gezeigten Karte.
 - **Kampfleiste (P2):** Die Spielleitung nimmt Figuren und Gegner-Marker in den Kampf (Rechtsklick oder ＋ mit Auswahl),
   würfelt Initiative (alle / nur NSC) und schaltet Züge weiter. Spieler sehen am Spieltisch Reihenfolge, Runde und die
   Figur am Zug (Ring auf der Karte), aber keine verborgenen Gegner und von Gegnern nur grobe TP-Stufen; gefiltert in
@@ -437,6 +450,7 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 - **P31 · Karten-Feinheiten:** Pins bündeln (2D/3D), Reisezeit, Gefechtskarte als Ziel verschachtelter Karten samt Rückweg, Geräuschquellen mit Reichweite; Prüffälle `npm run pruefen:kartenfein`.
 - **P32 · Flüsse und Wege:** liegen im Gelände statt darauf. Flüsse schlängeln sich leicht, werden zur Mündung hin breiter, haben Ufer und Strömung, laufen in Meer und Seen aus und nehmen Zuflüsse auf; die Richtung wird erkannt. Wege haben Belag und Rand je nach Gelände, breite werden zur gepflasterten Straße; Kreuzungen und Abzweige gehen ineinander über. In 3D mit Tälern und Brücken. Bestehende Karten brauchen keine Änderung; Prüffälle `npm run pruefen:linien`.
 - **P33 · Obsidian sichtbar:** „⇄ Import/Export“ (Kopfzeile, Startseite, ⚙️ Welt, `Strg+K`, „Neue Welt“) bündelt vier Wege mit je einem Satz: aus Obsidian übernehmen, für Obsidian herunterladen (alles oder nur für Spieler Sichtbares), Wiki-Seiten, ganze Welt als ZIP. Import aus Ordner oder ZIP mit Vorschau, neuer oder vorhandener Welt, behalten oder ersetzen, Fortschritt, Abbrechen ohne Rest, Bericht. Prüffälle: `npm run pruefen:obsidian`.
+- **P35 · Spieler immer auf der Karte:** Figuren der Spieler auf jeder Gefechtskarte, Startbereich, „Abwesend“; die Gruppe als ein Marker auf Kartenmaler- und Bildkarten. Dabei geschlossen: Einträge mit „nur DM“ gingen an Spieler, wenn einer Karte die Ebenenliste fehlte. Prüffälle `npm run pruefen:spielerfiguren`.
 
 ## 8. Bekannte Einschränkungen
 
@@ -465,6 +479,7 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 - Wiki und statischer Export zeigen Karten als SVG-Vorschau, nicht in der Darstellung des Editors. „🖼️ PNG“ in Kartenmaler und Gefechtskarte enthält auch „nur DM“-Inhalte; „PNG für Spieler“ lässt sie weg.
 - Ton teilen (P14): Tab-Ton nur in Chrome/Edge (Firefox eingeschränkt, Safari nicht); Freigabe je Sitzung neu bestätigen; ohne STUN/TURN nur im eigenen Netz; kurze Verzögerung; kein Teilen über HTTP auf einer Netzadresse (`getDisplayMedia` braucht HTTPS oder localhost – die Spielleitung öffnet Yggdrasil am Server-Rechner über localhost). Lädt die Spielleitung neu, endet die Freigabe nach 15 s.
 - Geräuschquellen (P31): Mauern und Dächer dämpfen nicht; in der Tondatei gespeicherte Angaben (ID3) bleiben lesbar; Schleifen laufen nicht im Gleichtakt; die Spielervorschau der Spielleitung bleibt stumm. Eine über einen Pin geöffnete Gefechtskarte können Spieler nur ansehen.
+- Spielerfiguren (P35): Ist die Karte ganz voll, stehen neue Figuren notfalls auf anderen. Spieler sehen den Gruppenmarker nur auf der gezeigten Karte, nicht in eingebetteten Vorschauen oder im Wiki. Touch nur im Browser nachgestellt.
 - Obsidian (P33): Zeichnungen (Excalidraw, Canvas), PDF und SVG werden nicht übernommen; Werkzeuge gibt es im Vault nur als Textfassung, Musik, Spieler, Würfe, Vorlagen und frühere Fassungen gar nicht. In einem Vault gelöschte Notizen löschen beim Import keine Karten.
 - Musik (P9): Weitergeschaltet wird am Titelende vom Browser der Spielleitung. Ist kein Tab der Spielleitung offen, endet die Musik nach dem laufenden Titel (Wiederholen „Titel“ läuft weiter). Mehrere offene Tabs der Spielleitung spielen jeweils mit. Geräuschquellen auf der Gefechtskarte (leiser mit Abstand) gibt es noch nicht.
 - Mobil (P19): nur mit Viewport- und Touch-Emulation im Browser getestet, nicht auf echten Geräten (iOS-Safari, Android-Chrome); die Arbeitsfläche der Spielleitung ist auf dem Handy nicht eigens angeordnet (Tablet: bedienbar, Palette liegt über der Karte); Wiki (#/wiki) und Kartenmaler/Bildkarte haben keine eigenen Touch-Gesten über die vorhandenen hinaus.

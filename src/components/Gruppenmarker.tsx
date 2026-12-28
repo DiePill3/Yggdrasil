@@ -230,7 +230,7 @@ export function GruppenPanel(p: { gruppe: Gruppe; mitte: () => Punkt; onHin: () 
   const nameFertig = () => name.trim() !== (m?.name ?? '') && aendern({ name: name.trim() });
   return (
     <>
-      <div className="km-panel-kopf">
+      <div className="gm-kopf">
         <h3>Gruppe</h3>
         <button onClick={p.onSchliessen} title="Schließen" aria-label="Schließen">
           ✕
