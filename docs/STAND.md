@@ -32,6 +32,7 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | Anfrage nach Neuanmeldung wiederholen | L9 | ✅ |
 | Import eines Obsidian-Ordners (Befehl) | M1 | ✅ |
 | Obsidian in der Oberfläche: Import mit Vorschau, Export als Vault | P33 | ✅ |
+| Kleine Einführung für Spielleitung und Spieler, Hilfe-Knopf | P34 | ✅ |
 | Daggerheart, Call of Cthulhu (vorerst nicht gebraucht) | M2, M3 | ⬜ |
 | Eigener Charakterbogen und Gegenstände am Spieltisch | N4 | ✅ |
 | Verschachtelte Karten (Land › Dorf › Haus), auch am Spieltisch | N6 | ✅ |
@@ -125,6 +126,7 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | `src/verschachtelt.ts`, `components/Verschachtelt.tsx` | Verschachtelte Karten: Ziele, Elternkette, Brotkrumen, Auswahl „Führt zu Karte …“, Hineinzoomen |
 | `src/baum.ts`, `zeitstrahl.ts`, `bildkarte.ts`, `leinwand.ts`, `kartenmaler.ts`, `dnd5e.ts`, `graph.ts` | Datenmodell und Rechenlogik je Werkzeug |
 | `src/vorlagen.ts`, `abschnitte.ts`, `links.ts`, `eigeneTypen.ts`, `arbeitsflaeche.ts` | Kartenvorlagen, `## `-Abschnitte, `[[Wikilinks]]`, eigene Typen, Arbeitsflächen-Hilfen |
+| `src/hilfe.ts`, `fuehrung.ts`, `beispielwelt.ts`, `src/components/{Fuehrung,HilfeDialog,HilfeExtras,Einstieg}.tsx` | Einführung (P34): gemerkter Stand und Fortschritt; Schritte, Lage und Tastenkürzel als Daten; Beispielwelt; Anzeige. Prüffälle `npm run pruefen:hilfe` |
 | `src/components/` | Oberfläche (Karten, Seitenleiste, Dialoge, Werkzeuge, `DokVorschau`, `Bloecke`, Wiki, Spieltisch, Anmelden) |
 | `src/components/useAutoSpeichern.ts` | Autospeichern der Werkzeuge: nicht beim bloßen Öffnen, sofort beim Schließen |
 | `src/components/ZeigenKnopf.tsx`, `ZoomFlaeche.tsx` | „Den Spielern zeigen“ in Bildkarte/Kartenmaler; zoom- und verschiebbare Fläche am Spieltisch (für andere Werkzeuge als Bildkarte/Kartenmaler) |
@@ -450,6 +452,7 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 - **P31 · Karten-Feinheiten:** Pins bündeln (2D/3D), Reisezeit, Gefechtskarte als Ziel verschachtelter Karten samt Rückweg, Geräuschquellen mit Reichweite; Prüffälle `npm run pruefen:kartenfein`.
 - **P32 · Flüsse und Wege:** liegen im Gelände statt darauf. Flüsse schlängeln sich leicht, werden zur Mündung hin breiter, haben Ufer und Strömung, laufen in Meer und Seen aus und nehmen Zuflüsse auf; die Richtung wird erkannt. Wege haben Belag und Rand je nach Gelände, breite werden zur gepflasterten Straße; Kreuzungen und Abzweige gehen ineinander über. In 3D mit Tälern und Brücken. Bestehende Karten brauchen keine Änderung; Prüffälle `npm run pruefen:linien`.
 - **P33 · Obsidian sichtbar:** „⇄ Import/Export“ (Kopfzeile, Startseite, ⚙️ Welt, `Strg+K`, „Neue Welt“) bündelt vier Wege mit je einem Satz: aus Obsidian übernehmen, für Obsidian herunterladen (alles oder nur für Spieler Sichtbares), Wiki-Seiten, ganze Welt als ZIP. Import aus Ordner oder ZIP mit Vorschau, neuer oder vorhandener Welt, behalten oder ersetzen, Fortschritt, Abbrechen ohne Rest, Bericht. Prüffälle: `npm run pruefen:obsidian`.
+- **P34 · Einführung:** Die Startseite bietet neuen Spielleitungen einmal eine Führung an (Welt, Karten, Suche, Werkzeuge, Spieler, Sichtbarkeit, Import/Export, Hilfe) und zeigt „Erste Schritte“, die sich nach dem Inhalt der Welt abhaken. Spieler bekommen am Spieltisch eine Zeile „Neu am Spieltisch?“ mit bis zu 5 Schritten; das Spiel läuft dabei weiter. Beides steht unter „?“ und in der Befehlspalette, dort auch die Tasten der offenen Ansicht. Mit Benutzerkonto gibt es eine Beispielwelt.
 - **P35 · Spieler immer auf der Karte:** Figuren der Spieler auf jeder Gefechtskarte, Startbereich, „Abwesend“; die Gruppe als ein Marker auf Kartenmaler- und Bildkarten. Dabei geschlossen: Einträge mit „nur DM“ gingen an Spieler, wenn einer Karte die Ebenenliste fehlte. Prüffälle `npm run pruefen:spielerfiguren`.
 
 ## 8. Bekannte Einschränkungen

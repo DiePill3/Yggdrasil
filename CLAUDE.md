@@ -28,6 +28,7 @@ Lokales Worldbuilding-Werkzeug mit offenem Quellcode (Vorbild: vvd.world), Lizen
 - `src/baum.ts` – Datenmodell Beziehungsbaum, Vorlagen, Auto-Anordnen, `bezuegeFuerKarte`.
 - `src/vorlagen.ts`, `src/abschnitte.ts`, `src/links.ts` – Kartenvorlagen, `## `-Abschnitte, `[[Wikilinks]]`.
 - `src/suche.ts`, `src/schreiben.ts`, `src/tabelle.ts`, `src/massenaenderung.mjs` + `server/massenaenderung.mjs` – Befehlspalette, „/“- und @-Menü, Tabellenansicht (P30). Karten im Server nur in `kartenNacheinander` (`store.mjs`) lesen-und-schreiben, nie verschachtelt; Prüffälle `npm run pruefen:schreiben`.
+- `src/hilfe.ts`, `src/fuehrung.ts`, `src/beispielwelt.ts`, `components/{Fuehrung,HilfeDialog,Einstieg}.tsx` – Einführung und Hilfe (P34); Ziele sind `data-hilfe`-Attribute, neue Tastenkürzel auch in `KUERZEL` eintragen. Prüffälle `npm run pruefen:hilfe`.
 - `server/{obsidian,obsidianexport,obsidianrouten,ziplesen}.mjs`, `src/obsidian.ts`, `components/{Austausch,ObsidianImport}.tsx` – Import und Export für Obsidian (P33); neue Kartenangaben überstehen den Rückweg von selbst (`rest`), neue Werkzeuge brauchen eine Textfassung in `WERKZEUG_TEXT`. Prüffälle `npm run pruefen:obsidian`.
 - `src/sicht.ts` – Sicht der Spielfiguren auf der Gefechtskarte (Licht, Dunkelsicht, Wände); Prüffälle `npm run pruefen:sicht`.
 - `src/spielersicht.ts` + `server/kartensicht.mjs` – was Spieler von einer Gefechtskarte bekommen (P24, Positivliste). Neue Kartendaten dort eintragen, sonst erreichen sie Spieler nicht; Prüffälle `npm run pruefen:serverfilter`.

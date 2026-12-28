@@ -3,7 +3,7 @@
 // Was Spieler sehen dürfen, filtert der Server (server/spieler.mjs); die Spielleitung bekommt hier
 // dieselbe Ansicht als Vorschau, gefiltert mit denselben Regeln im Browser.
 import { weltName } from '../ich';
-import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../api';
 import type { Zugang } from '../api';
 import type { Card, Dokument } from '../types';
@@ -35,12 +35,18 @@ import { fehlerMelden } from '../meldungen';
 import { useGesperrt } from '../recht';
 import type { MeldeZiel } from '../recht';
 import RechtLinks from './RechtLinks';
-import { usePalette } from '../befehle';
+import { hilfeBefehle, usePalette } from '../befehle';
+import { FERTIG, HilfeBereit, hilfeMerken, useHilfeStand } from '../hilfe';
+import type { HilfeArt } from '../hilfe';
+import '../styles/hilfe.css';
 import type { Befehl } from '../befehle';
 
 const WeltGesperrt = lazy(() => import('./WeltGesperrt'));
 // Befehlspalette (P30): sucht hier nur in den für Spieler gefilterten Karten
 const Befehlspalette = lazy(() => import('./Befehlspalette'));
+// Einführung (P34)
+const Fuehrung = lazy(() => import('./Fuehrung'));
+const HilfeDialog = lazy(() => import('./HilfeDialog'));
 const Charakterbogen5e = lazy(() => import('./Charakterbogen5e'));
 const Wuerfel = lazy(() => import('./Wuerfel'));
 const Musik = lazy(() => import('./Musik'));
@@ -270,10 +276,21 @@ function Tisch({ welt, id, zugang }: { welt: string; id: string; zugang: Zugang 
   }, [mobil]);
   useTastaturAbstand(mobil);
   const blattUm = (b: MobilBlattArt) => setBlatt((alt) => (alt === b ? null : b));
+  // Einführung (P34): angeboten nur Spielern, als Zeile unter der Kopfzeile, die nichts verdeckt
+  const [hilfe, setHilfe] = useState<HilfeArt>(null);
+  const hilfeBereit = useContext(HilfeBereit);
+  const gesehen = useHilfeStand().spieler;
+  const fuehren = () => {
+    setHilfe('fuehrung');
+    setBlatt(null);
+    // Die Schritte zu Figur und Sicht gibt es nur auf der Karte
+    if (eigeneFigurAufTisch && !aufTisch) location.hash = spielHref(welt, TISCH_ID);
+  };
+  const mitSicht = aufTisch && gezeigt?.art === 'gefechtskarte' && (gezeigt.daten as Partial<GefechtsDaten>)?.sicht === true;
   const reiter = [
-    { id: 'karte', icon: '🗺️', name: 'Karte', href: spielHref(welt, TISCH_ID), aktiv: aufTisch && !blatt, onTippen: () => setBlatt(null) },
-    { id: 'bogen', icon: '🧙', name: 'Bogen', href: spielHref(welt, BOGEN_ID), aktiv: aufBogen && !blatt, onTippen: () => setBlatt(null) },
-    { id: 'wuerfeln', icon: '🎲', name: 'Würfeln', aktiv: blatt === 'wuerfeln', onTippen: () => blattUm('wuerfeln') },
+    { id: 'karte', hilfe: 'tisch-karte', icon: '🗺️', name: 'Karte', href: spielHref(welt, TISCH_ID), aktiv: aufTisch && !blatt, onTippen: () => setBlatt(null) },
+    { id: 'bogen', hilfe: bogen ? 'bogen' : undefined, icon: '🧙', name: 'Bogen', href: spielHref(welt, BOGEN_ID), aktiv: aufBogen && !blatt, onTippen: () => setBlatt(null) },
+    { id: 'wuerfeln', hilfe: 'wuerfeln', icon: '🎲', name: 'Würfeln', aktiv: blatt === 'wuerfeln', onTippen: () => blattUm('wuerfeln') },
     { id: 'protokoll', icon: '📜', name: 'Protokoll', aktiv: blatt === 'protokoll', zahl: neueWuerfe, onTippen: () => blattUm('protokoll') },
     { id: 'mehr', icon: '☰', name: 'Mehr', aktiv: blatt === 'mehr' || blatt === 'musik' || blatt === 'gruppe', onTippen: () => blattUm('mehr') },
   ];
@@ -300,6 +317,7 @@ function Tisch({ welt, id, zugang }: { welt: string; id: string; zugang: Zugang 
     ...(questsDa ? [{ id: 'quests', icon: '🧭', label: 'Quests', worte: 'Aufträge Questboard', tu: gehe(QUESTS_ID) }] : []),
     ...(rueckblicke.length ? [{ id: 'buch', icon: '📖', label: 'Rückblicke', worte: 'Sitzungen', tu: gehe(BUCH_ID) }] : []),
     { id: 'wissen', icon: '🧠', label: 'Was wir wissen', worte: 'freigegeben', tu: gehe(WISSEN_ID) },
+    ...hilfeBefehle((was) => (was === 'fuehrung' ? fuehren() : setHilfe(was))),
   ];
 
   async function abmelden() {
@@ -319,7 +337,7 @@ function Tisch({ welt, id, zugang }: { welt: string; id: string; zugang: Zugang 
         </a>
         <span className="wiki-marke">{spieler ? 'Spieltisch' : 'Spieltisch · Vorschau der Spielleitung'}</span>
         {tisch && (
-          <a className={`st-knopf st-tisch-knopf${aufTisch ? ' aktiv' : ''}`} href={spielHref(welt, TISCH_ID)} title={`Gezeigte Karte: ${tisch.titel}`}>
+          <a data-hilfe="tisch-karte" className={`st-knopf st-tisch-knopf${aufTisch ? ' aktiv' : ''}`} href={spielHref(welt, TISCH_ID)} title={`Gezeigte Karte: ${tisch.titel}`}>
             🗺️ Gezeigte Karte
           </a>
         )}
@@ -329,7 +347,7 @@ function Tisch({ welt, id, zugang }: { welt: string; id: string; zugang: Zugang 
           </a>
         )}
         {bogen && (
-          <a className={`st-knopf${aufBogen ? ' aktiv' : ''}`} href={spielHref(welt, BOGEN_ID)} title={`Charakterbogen: ${bogen.titel}`}>
+          <a data-hilfe="bogen" className={`st-knopf${aufBogen ? ' aktiv' : ''}`} href={spielHref(welt, BOGEN_ID)} title={`Charakterbogen: ${bogen.titel}`}>
             🧙 Mein Bogen
           </a>
         )}
@@ -350,6 +368,9 @@ function Tisch({ welt, id, zugang }: { welt: string; id: string; zugang: Zugang 
         <button className="st-knopf" onClick={() => setPalette(true)} title="Einträge und Seiten suchen (Strg+K)" aria-label="Einträge und Seiten suchen" aria-haspopup="dialog">
           🔎
         </button>
+        <button data-hilfe="hilfe" className="st-knopf hi-knopf" onClick={() => setHilfe('uebersicht')} title="Hilfe: Einführung und Tasten" aria-label="Hilfe" aria-haspopup="dialog">
+          ?
+        </button>
         {spieler && (
           <span className="st-wer">
             <span title="Angemeldet als">👤 {zugang.name}</span>
@@ -362,6 +383,17 @@ function Tisch({ welt, id, zugang }: { welt: string; id: string; zugang: Zugang 
       {!spieler && (
         <div className="st-hinweis">
           So sehen eingeladene Spieler diese Welt: ohne verborgene Karten, GM-Abschnitte und verborgene Dokumente.
+        </div>
+      )}
+      {spieler && hilfeBereit && gesehen !== FERTIG && hilfe !== 'fuehrung' && (
+        <div className="st-hinweis hi-angebot">
+          <span>Neu am Spieltisch?</span>
+          <button className="st-knopf" onClick={fuehren}>
+            Kurz zeigen
+          </button>
+          <button className="st-knopf" onClick={() => hilfeMerken({ spieler: FERTIG })} title="Nicht mehr anbieten" aria-label="Einführung nicht mehr anbieten">
+            ✕
+          </button>
         </div>
       )}
       <div className="wiki-rumpf">
@@ -383,7 +415,7 @@ function Tisch({ welt, id, zugang }: { welt: string; id: string; zugang: Zugang 
                   onOeffnen={(id) => setInnen((alt) => alt.slice(0, alt.findIndex((i) => i.id === id) + 1))}
                 />
                 {gezeigt!.art === 'kartenmaler' || gezeigt!.art === 'bildkarte' || gezeigt!.art === 'gefechtskarte' ? (
-                  <div className="st-werkzeug">
+                  <div className="st-werkzeug" data-hilfe={mitSicht ? 'sicht' : undefined}>
                     <Suspense fallback={<p className="wk-leer">Lade …</p>}>
                       {gezeigt!.art === 'kartenmaler' ? (
                         <Kartenmaler
@@ -607,6 +639,16 @@ function Tisch({ welt, id, zugang }: { welt: string; id: string; zugang: Zugang 
           )}
           <RechtLinks ziel={meldeZiel} />
         </MobilBlatt>
+      )}
+      {hilfe === 'uebersicht' && (
+        <Suspense fallback={null}>
+          <HilfeDialog rolle="spieler" ansicht={aufTisch && gezeigt?.art === 'gefechtskarte' ? 'tischGefecht' : aufBuch ? 'tischBuch' : ''} onFuehrung={fuehren} onSchliessen={() => setHilfe(null)} />
+        </Suspense>
+      )}
+      {hilfe === 'fuehrung' && hilfeBereit && (
+        <Suspense fallback={null}>
+          <Fuehrung rolle="spieler" merken={spieler} onEnde={() => setHilfe(null)} />
+        </Suspense>
       )}
       {palette && (
         <Suspense fallback={null}>

@@ -23,12 +23,11 @@ export function InternetKnopf({ welt }: { welt: string }) {
 }
 
 /** Knopf „Spieler“ für die Kopfzeile der Arbeitsfläche. */
-export function SpielerKnopf({ welt, daten, onFehler }: { welt: string; daten: Welt; onFehler: (e: unknown) => void }) {
-  const [offen, setOffen] = useState(false);
+export function SpielerKnopf({ welt, daten, offen, onOffen: setOffen, onFehler }: { welt: string; daten: Welt; offen: boolean; onOffen: (o: boolean) => void; onFehler: (e: unknown) => void }) {
   if (!welt) return null;
   return (
     <>
-      <button onClick={() => setOffen(true)} title="Spieler einladen und verwalten">
+      <button data-hilfe="spieler" onClick={() => setOffen(true)} title="Spieler einladen und verwalten">
         👥<span className="wiki-knopf-text"> Spieler</span>
       </button>
       {offen && (

@@ -149,7 +149,7 @@ export function FigurSvg({ f, bildUrl, markiert, eigen }: { f: GkFigur; bildUrl:
   const clip = 'gkf-' + f.id.replace(/[^\w-]/g, '');
   const schrift = Math.max(10, r * 0.62);
   return (
-    <g transform={`translate(${r1(f.x)},${r1(f.y)})`} className={'gk-figur' + (eigen ? ' gk-figur-eigen' : '')} data-figur={f.id}>
+    <g transform={`translate(${r1(f.x)},${r1(f.y)})`} className={'gk-figur' + (eigen ? ' gk-figur-eigen' : '')} data-figur={f.id} data-hilfe={eigen ? 'figur' : undefined}>
       <SchattenSvg r={r} />
       {(markiert || eigen) && <circle r={r1(r + 5)} className={markiert ? 'gk-figur-ring' : 'gk-figur-ring-eigen'} pointerEvents="none" />}
       <circle r={r1(r)} fill={f.farbe} stroke={TINTE} strokeWidth={2.6} />

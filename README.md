@@ -171,6 +171,12 @@ Weitergeschaltet wird vom Browser der Spielleitung – bleibt ihr Tab offen, lä
 
 ## Funktionen
 
+### Einstieg
+- Kurze Führung für neue Spielleitungen (8 Schritte) und für Spieler am Spieltisch (bis zu 5), einmal angeboten und jederzeit überspringbar.
+- Liste „Erste Schritte“ auf der Startseite, die sich von selbst abhakt.
+- Knopf „?“ (auch über `Strg+K`): Führung erneut starten, wichtigste Tasten der offenen Ansicht.
+- Mit Benutzerkonto: kleine Beispielwelt zum Ausprobieren, in der Oberfläche wieder löschbar.
+
 ### Arbeitsfläche
 - Mehrere Welten, Seitenleiste mit Ordnern und Dokumentsuche, ein-/ausklappbar für schmale Fenster.
 - Startseite der Welt mit angehefteten und zuletzt geöffneten Einträgen und Schnellzugriff auf die Werkzeuge.
@@ -249,8 +255,8 @@ Die Kürzel wirken nicht, während in ein Eingabefeld getippt wird.
 | Zeitstrahl | `V` Auswahl · `H` Hand |
 | Bildkarte | `V` Auswahl · `H` Hand · `P` Pin · `Z` Zone · `Enter` schließt die Zone |
 | Leinwand | `V` Auswahl · `H` Hand (oder Leertaste halten) · `P` Stift · `N` Notizzettel · `T` Text · `R` Rechteck · `O` Ellipse · `D` Raute · `A` Pfeil · `F` Rahmen · `I` Bild · `K` Karten-Kachel · `Enter` bearbeiten · Pfeiltasten verschieben (mit Umschalt weiter) · `Strg+Z`/`Strg+Y` Rückgängig/Wiederholen · `Strg+D` Duplizieren · `Strg+A` alles wählen · `Strg+C`/`Strg+X` Kopieren/Ausschneiden |
-| Kartenmaler | `V` Auswahl · `H` Hand · `B` Pinsel · `E` Radierer · `G` Füllen · `F` Fluss · `W` Weg · `P` Pin · `R` Region · `T` Beschriftung · `[`/`]` Pinselgröße · `Enter` schließt die Region · `Strg+Z`/`Strg+Y` Rückgängig/Wiederholen |
-| Gefechtskarte | `V` Auswahl · `H` Hand · `M` Messen · `R`/`Umschalt+R` drehen (60°) · `+`/`−` Größe · `Alt` gedrückt = ohne Einrasten · `Strg+D` Kopie · `Entf` löschen · `Esc` Setzen beenden · `Strg+Z`/`Strg+Y` Rückgängig/Wiederholen |
+| Kartenmaler | `V` Auswahl · `H` Hand · `B` Pinsel · `E` Radierer · `G` Füllen · `F` Fluss · `W` Weg · `P` Pin · `R` Region · `T` Beschriftung · `Z` Reisezeit · `[`/`]` Pinselgröße · `Enter` schließt die Region · `Strg+Z`/`Strg+Y` Rückgängig/Wiederholen |
+| Gefechtskarte | `V` Auswahl · `H` Hand · `M` Messen · `F` Zauberfläche · `W` Mauern · `B` Boden · `Bild↑`/`Bild↓` Stockwerk · `R`/`Umschalt+R` drehen (60°) · `+`/`−` Größe · `Alt` gedrückt = ohne Einrasten · `Strg+D` Kopie · `Entf` löschen · `Esc` Setzen beenden · `Strg+Z`/`Strg+Y` Rückgängig/Wiederholen |
 | Notizen | `Strg+Enter` fügt die Notiz hinzu |
 | Welt-Graph | `Esc` hebt den Fokus auf |
 

@@ -22,6 +22,7 @@ Legende: ✅ fertig · 🚧 in Arbeit · ⬜ geplant · ➖ bewusst weggelassen 
 | Seitenleiste ein-/ausklappbar (schmale Fenster) | – | ✅ |
 | Import „von überall“ | ja | ✅ Markdown-Anleitung (Befehl), Obsidian-Vault als Ordner oder ZIP in der Oberfläche mit Vorschau (M1, P33) |
 | Export für Obsidian (Vault-ZIP, alles oder nur für Spieler Sichtbares), verlustfrei zurück | – | ✅ P33 |
+| Einführung: kurze Führung für Spielleitung und Spieler, „Erste Schritte“, Hilfe mit Tasten, Beispielwelt | – | ✅ P34 |
 | Wiki-Ansicht (Lesemodus für Spieler) | ja | ✅ `#/wiki/<Welt>`, Suche, ohne verborgene Karten und GM-Abschnitte |
 | Statischer HTML-Export des Wikis | – | ✅ nach `<Daten>/.export/<Welt>/` |
 | Mitspieler einladen (Spieltisch, siehe Abschnitt 4) | ja | ✅ Einladungslink je Spieler, Spieltisch `#/spiel/<Welt>` (N1–N2) |

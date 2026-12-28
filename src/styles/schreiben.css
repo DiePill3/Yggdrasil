@@ -1,6 +1,5 @@
 /* Schreiben und Finden (P30): Befehlspalette, Menüs für „/“ und „@“ im Editor, „als Karte anlegen“, Kartentabelle.
    Am Spieltisch und im Wiki gelten dieselben Farben (--w-* und die Grundwerte sind gleich). */
-.nur-vorlesen { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ---------- Befehlspalette ---------- */
 .palette-grund { z-index: 1200; }

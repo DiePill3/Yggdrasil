@@ -10,6 +10,7 @@ import { kontoLinkAusAdresse } from './konten';
 import type { KontoLink } from './konten';
 import { personVon, zugangMerken } from './ich';
 import { seiteAusAdresse } from './recht';
+import { HilfeBereit } from './hilfe';
 import './styles.css';
 // Mobilansicht (P19): sichere Ränder, Blätter, Tippflächen – für Spieltisch und Arbeitsfläche
 import './styles/mobil.css';
@@ -166,14 +167,15 @@ function Wurzel() {
     );
   // Als Spieler angemeldet: Mitleiten geht nur mit einem Konto
   const kontoNoetig = !!link && !!zugang?.konten;
+  const zustimmen = stand === 'frei' && !kontoNoetig && !spiel && !spaeter && zugang?.konto?.zustimmen;
   return (
     <>
-      {(stand === 'frei' || warFrei) && zugang && !kontoNoetig && <Inhalt zugang={zugang} />}
+      <HilfeBereit.Provider value={stand === 'frei' && !zustimmen}>{(stand === 'frei' || warFrei) && zugang && !kontoNoetig && <Inhalt zugang={zugang} />}</HilfeBereit.Provider>
       <Meldungen />
       {/* Neue Regeln (P29): fragt am Rand, nie am Spieltisch */}
-      {stand === 'frei' && !kontoNoetig && !spiel && !spaeter && zugang?.konto?.zustimmen && (
+      {zustimmen && (
         <Suspense fallback={null}>
-          <ZustimmenLeiste neu={zugang.konto.zustimmen} onFertig={() => setSpaeter(true)} />
+          <ZustimmenLeiste neu={zustimmen} onFertig={() => setSpaeter(true)} />
         </Suspense>
       )}
       {(stand === 'anmelden' || kontoNoetig) && (

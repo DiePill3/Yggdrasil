@@ -4,6 +4,8 @@ import { DOK_ARTEN, TYPEN, typInfo } from '../types';
 import type { Ziel } from '../arbeitsflaeche';
 import { zielAusSchluessel } from '../arbeitsflaeche';
 import '../styles/arbeitsflaeche.css';
+import Einstieg from './Einstieg';
+import type { EinstiegProps } from './Einstieg';
 
 interface Props {
   welt: string;
@@ -15,6 +17,7 @@ interface Props {
   onWerkzeug: (art: DokArt) => void;
   onPapierkorb: () => void;
   onAustausch: (was: 'uebersicht' | 'import') => void;
+  einstieg: Omit<EinstiegProps, 'welt' | 'daten'>;
 }
 
 interface Kachel {
@@ -110,6 +113,8 @@ export default function Startseite(p: Props) {
         </p>
       </header>
 
+      <Einstieg key={p.welt} welt={p.welt} daten={daten} {...p.einstieg} />
+
       {leer && austausch}
 
       {angeheftet.length > 0 && (
@@ -128,7 +133,7 @@ export default function Startseite(p: Props) {
         )}
       </section>
 
-      <section>
+      <section data-hilfe="werkzeuge">
         <h3>🧰 Werkzeuge</h3>
         <div className="start-knoepfe links">
           {(Object.keys(DOK_ARTEN) as DokArt[]).map((art) => (
@@ -146,7 +151,7 @@ export default function Startseite(p: Props) {
         </div>
       </section>
 
-      <section>
+      <section data-hilfe="kartentypen">
         <h3>✨ Neue Karte</h3>
         <div className="start-knoepfe links">
           {(Object.keys(TYPEN) as Typ[]).map((t) => (

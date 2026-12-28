@@ -7,6 +7,7 @@ import { DOK_ARTEN, typInfo } from '../types';
 import type { TextTeil } from '../suche';
 import { dokPasst, kartenSuchen, markieren, namenSuchen, suchWoerter } from '../suche';
 import type { Befehl } from '../befehle';
+import { istMac } from '../befehle';
 import { useDialog } from './Dialog';
 import '../styles/schreiben.css';
 
@@ -41,7 +42,6 @@ interface Gruppe {
 
 const MAX_NAMEN = 12;
 const MAX_TEXT = 20;
-const istMac = /Mac|iPhone|iPad/.test(navigator.userAgent);
 export const PALETTE_TASTE = istMac ? '⌘K' : 'Strg+K';
 
 const Teile = ({ teile }: { teile: TextTeil[] }) => <>{teile.map((t, i) => (t.treffer ? <mark key={i}>{t.text}</mark> : t.text))}</>;
