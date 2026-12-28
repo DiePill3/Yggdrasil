@@ -25,3 +25,4 @@ P23 bis P29 sind fertig, siehe `TECHNIK.md` und `SICHERHEIT.md`. Offen ist nur, 
 P32 und P33 sind fertig (siehe `TECHNIK.md`). Offen ist P34 (erklärt die fertige Oberfläche).
 
 - **P34 · Kleines Tutorial (M):** Kurze Einführung für neue Spielleitungen und Spieler, überspringbar und jederzeit wieder aufrufbar.
+- **P35 · Spieler immer auf der Karte (M):** Auf jeder Gefechtskarte steht automatisch für jeden Spieler der Welt eine Figur, ohne doppelte und ohne Zutun der Spielleitung. Auf der Weltkarte steht die ganze Gruppe als ein gemeinsamer, verschiebbarer Marker.
