@@ -142,3 +142,4 @@
   .flaechen.geteilt { flex-direction: column; }
   .flaechen.geteilt > .inhalt + .inhalt { border-left: none; border-top: 1px solid var(--rand); }
 }
+.start-raster.breit small { white-space: normal; }
