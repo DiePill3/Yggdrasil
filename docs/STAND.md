@@ -128,6 +128,7 @@ Aufgabenliste: `git show a76ae2b:docs/AUFGABEN.md`.
 | `src/components/ZeigenKnopf.tsx`, `ZoomFlaeche.tsx` | „Den Spielern zeigen“ in Bildkarte/Kartenmaler; zoom- und verschiebbare Fläche am Spieltisch (für andere Werkzeuge als Bildkarte/Kartenmaler) |
 | `src/components/useSchmal.ts` | misst die Breite der Zeichenfläche, klappt Panels in schmalen Flächen ein |
 | `src/hoehenfeld.ts`, `src/components/Kartenmaler3D.tsx` | 3D-Ansicht des Kartenmalers: Höhe je Geländeart → geglättetes Höhenfeld (Prüffälle `npm run pruefen:hoehe`); three.js-Ansicht, per Knopf „3D“ nachgeladen |
+| `src/kartenlinien.ts`, `src/linienstil.ts`, `src/components/LinienSvg.tsx` | Flüsse und Wege des Kartenmalers (P32): Verlauf, Richtung, Mündungen, Zuflüsse, Brücken, Täler; Farbschichten; Zeichnung als SVG; Prüffälle `npm run pruefen:linien` |
 | `src/components/Bruecken.tsx` | Brücken und Fähren des Kartenmalers als SVG (Editor, PNG, Vorschau) |
 | `src/kartenstil.ts`, `src/ortsgrafiken.ts`, `src/components/KartenstilSvg.tsx` | Handgezeichneter Stil des Kartenmalers (N12): Raster → geglättete Geländeformen, Muster, Pergament auf der Leinwand (Editor, PNG) und als SVG (Vorschau); Ortsgrafiken je Pin-Art (Stadt, Dorf, Festung, Dungeon, Hafen, Tempel, Turm, Ruine, Höhle) |
 | `src/hex.ts` | Hexfeld-Mathematik (Achsenkoordinaten, Feld ↔ Pixel, Nachbarn, Abstand in Feldern/ft, Linie, Kanten); Prüffälle `npm run pruefen:hex` |
@@ -428,6 +429,7 @@ Spieler dürfen nur lesen (siehe Abschnitt 5), alles andere beantwortet der Serv
 - **P28 · Sicherheitsprüfung:** alle Rollen und Routen, Sperren, gespeicherter Schadcode, Kopfzeilen, Überlast; Funde behoben, Rest und Checkliste in `SICHERHEIT.md`, Prüffälle `npm run pruefen:sicherheit`.
 - **P30 · Schreiben und Finden:** `Strg+K` (Mac: Cmd+K, Knopf 🔎; am Handy unter „Mehr“) öffnet Karten und Werkzeuge, führt Befehle aus und durchsucht alle Texte ohne Rücksicht auf Akzente, Umlaute und Groß-/Kleinschreibung. Im Karteneditor öffnet `/` am Zeilenanfang oder nach einem Leerzeichen die Blöcke, `@` schlägt Karten nach Titel und anderem Namen vor. Markierter Text wird über „📇 Markierten Text als Karte anlegen“ zur neuen Karte und durch einen Link ersetzt; aus GM-Abschnitten bleibt sie verborgen. „▦ Tabelle“ zeigt die Karten eines Typs mit wählbaren Spalten, Sortieren und Filtern; ausgewählte Karten lassen sich nach einer Vorschau gemeinsam ändern. Prüffälle `npm run pruefen:schreiben`.
 - **P31 · Karten-Feinheiten:** Pins bündeln (2D/3D), Reisezeit, Gefechtskarte als Ziel verschachtelter Karten samt Rückweg, Geräuschquellen mit Reichweite; Prüffälle `npm run pruefen:kartenfein`.
+- **P32 · Flüsse und Wege:** liegen im Gelände statt darauf. Flüsse schlängeln sich leicht, werden zur Mündung hin breiter, haben Ufer und Strömung, laufen in Meer und Seen aus und nehmen Zuflüsse auf; die Richtung wird erkannt. Wege haben Belag und Rand je nach Gelände, breite werden zur gepflasterten Straße; Kreuzungen und Abzweige gehen ineinander über. In 3D mit Tälern und Brücken. Bestehende Karten brauchen keine Änderung; Prüffälle `npm run pruefen:linien`.
 
 ## 8. Bekannte Einschränkungen
 

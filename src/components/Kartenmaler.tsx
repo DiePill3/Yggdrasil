@@ -12,7 +12,6 @@ import {
   PIN_SYMBOLE,
   VORGABEN,
   ZELLE,
-  bruecken,
   dekodieren,
   fuellen,
   glatterPfad,
@@ -26,6 +25,9 @@ import {
   stempeln,
   zufallsLand,
 } from '../kartenmaler';
+import { belegt, bruecken, mittelPfad, verlaeufe } from '../kartenlinien';
+import type { Verlauf } from '../kartenlinien';
+import { fernBreite } from '../linienstil';
 import type { GelaendeBild } from '../kartenstil';
 import { STIL_FARBE, gelaendeBild, gelaendeFormen, gelaendeMalen } from '../kartenstil';
 import { gemessen, useGrafikStufe } from '../grafik';
@@ -42,6 +44,7 @@ import ZeigenKnopf from './ZeigenKnopf';
 import { useZeigen } from './Zeigen';
 import { Brotkrumen, ZielWahl } from './Verschachtelt';
 import { BrueckenSvg } from './Bruecken';
+import { LinienSvg } from './LinienSvg';
 import { elternKette, hineinzoomenSetzen, hineinzoomenStil, masseOhneUebergang, zielKarten } from '../verschachtelt';
 import { geheimPruefer, ohneNurDm, schwaerzen } from '../sichtbarkeit.mjs';
 import '../styles/kartenmaler.css';
@@ -70,6 +73,7 @@ interface Props {
 }
 
 type Werkzeug = 'auswahl' | 'hand' | 'pinsel' | 'radierer' | 'fuellen' | 'fluss' | 'weg' | 'pin' | 'region' | 'text' | 'reise';
+const KEINE_LINIEN: Verlauf[] = [];
 const LISTE = { linie: 'linien', pin: 'pins', region: 'regionen', text: 'beschriftungen' } as const;
 type ObjArt = keyof typeof LISTE;
 type Auswahl = { art: ObjArt; id: string } | null;
@@ -131,6 +135,8 @@ export default function Kartenmaler(p: Props) {
   const [aktiveEbene, setAktiveEbene] = useState('');
   const [rasterLinien, setRasterLinien] = useState(false);
   const [entwurf, setEntwurf] = useState<number[] | null>(null);
+  /** Kennung der Linie, die gerade gezeichnet wird: gleiche Kennung = gleicher Verlauf wie danach (P32) */
+  const [entwurfId, setEntwurfId] = useState('');
   const [zeiger, setZeiger] = useState<Punkt | null>(null);
   const [einstellungen, setEinstellungen] = useState(false);
   const [dreiD, setDreiD] = useState(false);
@@ -145,11 +151,11 @@ export default function Kartenmaler(p: Props) {
   const [exportModus, setExportModus] = useState(false);
   const geheim = useMemo(() => geheimPruefer(p.cards), [p.cards]);
   /** Daten wie für Spieler (dieselbe Regel wie Server und Wiki); das Gelände ist nie geheim */
-  const fuerSpieler = (d: KarteDaten): Omit<KarteDaten, 'gelaende'> => {
+  const fuerSpielerDaten = (d: KarteDaten): Omit<KarteDaten, 'gelaende'> => {
     const { gelaende: _g, ...rest } = d;
     return schwaerzen(ohneNurDm(rest), geheim);
   };
-  const zeig = useMemo(() => (spielerSicht ? karteDaten({ ...fuerSpieler(daten), gelaende: daten.gelaende }) : daten), [spielerSicht, daten, geheim]);
+  const zeig = useMemo(() => (spielerSicht ? karteDaten({ ...fuerSpielerDaten(daten), gelaende: daten.gelaende }) : daten), [spielerSicht, daten, geheim]);
 
   const rumpf = useRef<HTMLDivElement>(null);
   // Schmale Fläche: Gelände-Palette und Ebenen-Panel eingeklappt starten (bei Breitenwechsel neu gesetzt)
@@ -171,7 +177,7 @@ export default function Kartenmaler(p: Props) {
   const zug = useRef<
     | { art: 'pan'; sx: number; sy: number; x0: number; y0: number }
     | { art: 'malen'; letzter: Punkt; wert: number }
-    | { art: 'linie'; punkte: number[] }
+    | { art: 'linie'; id: string; punkte: number[] }
     | { art: 'objekt'; start: Punkt; orig: Objekt; objArt: ObjArt; bewegt: boolean }
     | { art: 'reise'; i: number }
     | null
@@ -204,6 +210,40 @@ export default function Kartenmaler(p: Props) {
     setDaten(nach);
   }, []);
 
+  // ---------- Flüsse und Wege: Verläufe aus den Linien (P32) ----------
+  /** Gelände wie in `zeig` gespeichert; während eines Pinselstrichs noch der Stand davor */
+  const linienRaster = useMemo(() => dekodieren(zeig.gelaende, zeig.breite * zeig.hoehe), [zeig.gelaende, zeig.breite, zeig.hoehe]);
+  const linienListe = useMemo(
+    () => gemessen('linien', () => verlaeufe(zeig, linienRaster)),
+    [zeig.linien, zeig.ebenen, linienRaster, zeig.gelaendeSichtbar],
+  );
+  const linienBelegt = useMemo(() => belegt(linienListe, B, H), [linienListe, B, H]);
+  const linienJeEbene = useMemo(() => {
+    const m = new Map<string, Verlauf[]>();
+    for (const v of linienListe) m.set(v.ebene, [...(m.get(v.ebene) ?? []), v]);
+    return m;
+  }, [linienListe]);
+  /** Mittellinien für Auswahl und Beschriftung; Schrift läuft immer von links nach rechts */
+  const linienPfade = useMemo(
+    () =>
+      new Map(
+        linienListe.map((v) => {
+          const n = v.p.length;
+          const mitte = mittelPfad(v.p);
+          if (!v.name || v.p[0] <= v.p[n - 2]) return [v.id, { mitte, schrift: mitte }];
+          const q: number[] = [];
+          for (let i = n - 2; i >= 0; i -= 2) q.push(v.p[i], v.p[i + 1]);
+          return [v.id, { mitte, schrift: mittelPfad(q) }];
+        }),
+      ),
+    [linienListe],
+  );
+  const entwurfListe = useMemo(() => {
+    if (!entwurf || entwurf.length < 4 || (werkzeug !== 'fluss' && werkzeug !== 'weg')) return null;
+    const linie: Linie = { id: entwurfId, ebene: 'e', art: werkzeug, punkte: entwurf, breite: 1 };
+    return verlaeufe({ ...zeig, ebenen: [{ id: 'e', name: '', sichtbar: true }], linien: [linie] }, linienRaster);
+  }, [entwurf, entwurfId, werkzeug, linienRaster, zeig.gelaendeSichtbar]);
+
   // ---------- Gelände: Raster → geglättete Formen → Leinwand in Bildschirmauflösung (N12) ----------
   /** Geglättete Formen des aktuellen Rasters; null = neu berechnen */
   const formen = useRef<GelaendeBild | null>(null);
@@ -213,8 +253,8 @@ export default function Kartenmaler(p: Props) {
   const [flaeche, setFlaeche] = useState({ w: 0, h: 0 });
   const stufe = useGrafikStufe();
   const pergament = !daten.pergamentAus;
-  const zeichenStand = useRef({ sicht, flaeche, gelaende: daten.gelaendeSichtbar, stufe, pergament });
-  zeichenStand.current = { sicht, flaeche, gelaende: daten.gelaendeSichtbar, stufe, pergament };
+  const zeichenStand = useRef({ sicht, flaeche, gelaende: daten.gelaendeSichtbar, stufe, pergament, belegt: linienBelegt });
+  zeichenStand.current = { sicht, flaeche, gelaende: daten.gelaendeSichtbar, stufe, pergament, belegt: linienBelegt };
   useLayoutEffect(() => {
     const st = rasterStand.current;
     if (st && st.text === daten.gelaende && st.b === B && st.h === H) return;
@@ -234,7 +274,7 @@ export default function Kartenmaler(p: Props) {
   /** Sichtbaren Ausschnitt neu zeichnen: Zoom × devicePixelRatio */
   const zeichnen = useCallback(() => {
     const c = leinwand.current;
-    const { sicht: s, flaeche: f, gelaende, stufe: st, pergament: pg } = zeichenStand.current;
+    const { sicht: s, flaeche: f, gelaende, stufe: st, pergament: pg, belegt: bl } = zeichenStand.current;
     if (!c || !f.w || !f.h) return;
     const dpr = window.devicePixelRatio || 1;
     const w = Math.round(f.w * dpr);
@@ -259,9 +299,9 @@ export default function Kartenmaler(p: Props) {
       zusatzAlt.current = null;
     }
     const bild = formen.current;
-    gemessen('kartenmaler', () => gelaendeMalen(ctx, bild, { k: s.k * dpr, dx: s.x * dpr, dy: s.y * dpr, w, h, gelaende, dpr, stufe: st, pergament: pg }));
+    gemessen('kartenmaler', () => gelaendeMalen(ctx, bild, { k: s.k * dpr, dx: s.x * dpr, dy: s.y * dpr, w, h, gelaende, dpr, stufe: st, pergament: pg, belegt: bl }));
   }, [B, H]);
-  useLayoutEffect(zeichnen, [zeichnen, sicht, flaeche, daten.gelaendeSichtbar, daten.gelaende, stufe, pergament]);
+  useLayoutEffect(zeichnen, [zeichnen, sicht, flaeche, daten.gelaendeSichtbar, daten.gelaende, stufe, pergament, linienBelegt]);
   /** Beim Malen: Formen neu und höchstens einmal je Bild zeichnen */
   const bildAnfrage = useRef(0);
   const neuZeichnen = () => {
@@ -436,7 +476,9 @@ export default function Kartenmaler(p: Props) {
         rasterUebernehmen();
       } else verlauf.current.pop();
     } else if (werkzeug === 'fluss' || werkzeug === 'weg') {
-      zug.current = { art: 'linie', punkte: [pt.x, pt.y] };
+      const id = neueId();
+      zug.current = { art: 'linie', id, punkte: [pt.x, pt.y] };
+      setEntwurfId(id);
       setEntwurf([pt.x, pt.y]);
     } else if (werkzeug === 'pin' && drin) {
       objektHinzu('pin', { id: neueId(), ebene: zielEbene('pin'), x: r1(pt.x), y: r1(pt.y), name: 'Neuer Ort', symbol: '📍', art: 'dorf', farbe: FARBEN[0] });
@@ -504,7 +546,7 @@ export default function Kartenmaler(p: Props) {
       setEntwurf(null);
       if (z.punkte.length >= 4) {
         const art: LinienArt = werkzeug === 'weg' ? 'weg' : 'fluss';
-        objektHinzu('linie', { id: neueId(), ebene: zielEbene('linie'), art, punkte: z.punkte.map(r1), breite: 1 });
+        objektHinzu('linie', { id: z.id, ebene: zielEbene('linie'), art, punkte: z.punkte.map(r1), breite: 1 });
       }
     }
   };
@@ -566,7 +608,9 @@ export default function Kartenmaler(p: Props) {
     c.height = Math.round(Hh * f);
     const ctx = c.getContext('2d')!;
     const bild = formen.current ?? gelaendeBild(gelaendeFormen(raster.current, B, H));
-    gelaendeMalen(ctx, bild, { k: f, dx: 0, dy: 0, w: c.width, h: c.height, gelaende: daten.gelaendeSichtbar, dpr: f, stufe, pergament });
+    // Auch die Lücken im Bewuchs dürfen keine „nur DM“-Linie verraten
+    const frei = fuerSpieler ? belegt(verlaeufe({ ...karteDaten(fuerSpielerDaten(daten)), gelaende: daten.gelaende }, raster.current), B, H) : linienBelegt;
+    gelaendeMalen(ctx, bild, { k: f, dx: 0, dy: 0, w: c.width, h: c.height, gelaende: daten.gelaendeSichtbar, dpr: f, stufe, pergament, belegt: frei });
     // Synchron in Exportgröße (Ortsgrafiken wie bei Zoom 1) und für Spieler mit gefilterten Daten zeichnen,
     // kopieren und zurückschalten – vor dem nächsten Bild
     flushSync(() => {
@@ -699,8 +743,8 @@ export default function Kartenmaler(p: Props) {
   const dmDeckkraft = (o: { nurDm?: boolean }) => (o.nurDm ? 0.55 : undefined);
   // Brücken (N9): nur berechnet, nie gespeichert
   const brueckenListe = useMemo(
-    () => bruecken(zeig),
-    [zeig.linien, zeig.ebenen, zeig.gelaende, zeig.gelaendeSichtbar, zeig.brueckenAus, zeig.breite, zeig.hoehe, zeig.kmProZelle],
+    () => bruecken(zeig, linienRaster, linienListe),
+    [linienListe, linienRaster, zeig.gelaendeSichtbar, zeig.brueckenAus, zeig.kmProZelle],
   );
   const ebeneZeichnen = (eb: Ebene) => (
     <g key={eb.id} opacity={eb.nurDm ? 0.55 : undefined}>
@@ -733,34 +777,17 @@ export default function Kartenmaler(p: Props) {
             </g>
           );
         })}
+      {/* Flüsse und Wege (P32): Grafik gemeinsam je Ebene, darunter je Linie Trefferfläche, Auswahl und Name */}
+      <LinienSvg liste={linienJeEbene.get(eb.id) ?? KEINE_LINIEN} stufe={stufe} id={'km-fw-' + eb.id} ueberWasser={zeig.brueckenAus} fern={exportModus ? 0 : fernBreite(sicht.k)} />
       {zeig.linien
         .filter((l) => l.ebene === eb.id)
         .map((l) => {
-          const d = glatterPfad(l.punkte, Z);
-          const fluss = l.art === 'fluss';
-          const bw = linienBreite(l);
+          const d = linienPfade.get(l.id);
+          if (!d) return null;
           return (
             <g key={l.id} opacity={dmDeckkraft(l)} onPointerDown={(e) => objektRunter(e, 'linie', l)}>
-              <path className="km-nur-ansicht km-treffer" d={d} fill="none" stroke="transparent" strokeWidth={Math.max(12, bw + 8)} />
-              {istGewaehlt('linie', l.id) && <path className="km-nur-ansicht km-markiert" d={d} fill="none" strokeWidth={bw + 6} />}
-              {!fluss && <path d={d} fill="none" stroke="#fffdf9" strokeOpacity={0.6} strokeWidth={bw + 2} strokeLinecap="round" strokeLinejoin="round" />}
-              <path
-                id={'km-l-' + l.id}
-                d={d}
-                fill="none"
-                stroke={fluss ? '#3a6c9f' : '#7a4f2a'}
-                strokeWidth={bw}
-                strokeDasharray={fluss ? undefined : `${bw * 3} ${bw * 2}`}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              {l.name && (
-                <text fontFamily={schrift} fontStyle="italic" fontSize={11} fill={fluss ? '#24507d' : '#5b3a1e'} dy={-bw - 2} {...halo}>
-                  <textPath href={'#km-l-' + l.id} startOffset="50%" textAnchor="middle">
-                    {l.name}
-                  </textPath>
-                </text>
-              )}
+              <path className="km-nur-ansicht km-treffer" d={d.mitte} fill="none" stroke="transparent" strokeWidth={Math.max(12, linienBreite(l) + 8)} />
+              {istGewaehlt('linie', l.id) && <path className="km-nur-ansicht km-markiert" d={d.mitte} />}
             </g>
           );
         })}
@@ -768,6 +795,18 @@ export default function Kartenmaler(p: Props) {
       <g pointerEvents="none">
         <BrueckenSvg liste={brueckenListe.filter((b) => b.ebene === eb.id)} dm />
       </g>
+      {zeig.linien
+        .filter((l) => l.ebene === eb.id && l.name && linienPfade.has(l.id))
+        .map((l) => (
+          <g key={l.id} opacity={dmDeckkraft(l)} pointerEvents="none">
+            <path id={'km-l-' + l.id} d={linienPfade.get(l.id)!.schrift} fill="none" />
+            <text fontFamily={schrift} fontStyle="italic" fontSize={11} fill={l.art === 'fluss' ? '#2f5f6e' : '#5b3a1e'} dy={-linienBreite(l) / 2 - 4} {...halo}>
+              <textPath href={'#km-l-' + l.id} startOffset="50%" textAnchor="middle">
+                {l.name}
+              </textPath>
+            </text>
+          </g>
+        ))}
       {zeig.beschriftungen
         .filter((t) => t.ebene === eb.id)
         .map((t) => (
@@ -856,7 +895,7 @@ export default function Kartenmaler(p: Props) {
   const mitDm = useMemo(() => {
     if (p.nurLesen) return false;
     const { gelaende: _g, ...rest } = daten;
-    return JSON.stringify(fuerSpieler(daten)) !== JSON.stringify(rest);
+    return JSON.stringify(fuerSpielerDaten(daten)) !== JSON.stringify(rest);
   }, [p.nurLesen, daten, geheim]);
   const masstabKm = schoeneLaenge(120 / pxProKm);
   const pinselKm = r1(pinsel * daten.kmProZelle);
@@ -956,7 +995,7 @@ export default function Kartenmaler(p: Props) {
                     <circle cx={entwurf[0] * Z} cy={entwurf[1] * Z} r={5 / sicht.k} fill="#8a4b2a" />
                   </>
                 ) : (
-                  <path d={glatterPfad(entwurf, Z)} fill="none" stroke={werkzeug === 'weg' ? '#7a4f2a' : '#3a6c9f'} strokeWidth={3} strokeLinecap="round" />
+                  entwurfListe && <LinienSvg liste={entwurfListe} stufe={stufe} id="km-entwurf" ueberWasser fern={fernBreite(sicht.k)} />
                 )}
               </g>
             )}
