@@ -12,7 +12,7 @@ das Risiko, beweist aber nicht, dass es keine Lücken gibt.
 - **Rechte:** jede Route ohne Anmeldung, als Spieler, Mitspielleitung, fremdes und gesperrtes Konto; Kennungen im Rumpf;
   abgewandelte Weltnamen; Rechteentzug, während eine Anfrage läuft; Wettläufe bei Einladungen und Konten; letzter Admin.
 - **Sperren und Melden:** Umgehen einer Sperre über Sicherung, Papierkorb, Übergabe und bestehende Verbindungen.
-- **Gespeicherter Schadcode:** Kartentexte, Notizblöcke, Links, Titel, Farben, Rechtstexte, Import (Markdown, Obsidian),
+- **Gespeicherter Schadcode:** Kartentexte, Notizblöcke, Links, Titel, Farben, Rechtstexte, Import (Markdown, Obsidian, auch als hochgeladenes ZIP, P33),
   Export, hochgeladene Dateien. Mit harmlosen Testmarken im Browser nachgewiesen.
 - **Kopfzeilen, fremde Seiten, Proxys, Pfade, ZIP-Namen, Fehlermeldungen, Protokolle.**
 - **Überlast:** große und langsame Anfragen, Passwortprüfung, Sichtberechnung, reguläre Ausdrücke, verschachtelte Daten.

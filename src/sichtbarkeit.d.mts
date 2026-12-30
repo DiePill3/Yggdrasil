@@ -1,5 +1,6 @@
 // Typen zu sichtbarkeit.mjs (die Datei läuft unverändert in Vite und Node, darum JavaScript + Typdatei).
 import type { Card, Dokument, Meta } from './types';
+import type { GruppenMarker } from './gruppenmarker';
 
 export interface Abschnitt {
   titel: string;
@@ -28,5 +29,6 @@ export function schwaerzen<T>(wert: T, geheim: (name: string) => boolean): T;
 export type TpStufe = 'unverletzt' | 'angeschlagen' | 'schwer' | 'besiegt';
 export function tpStufe(tp: number | undefined, max: number | undefined): TpStufe | undefined;
 export function kampfFuerSpieler<T>(daten: T): T;
-export function sichtbaresDokument(d: Dokument, geheim: (name: string) => boolean, karte?: (d: Dokument) => unknown, zielDa?: (id: unknown) => boolean): Dokument;
-export function sichtbareWelt(welt: { cards: Card[]; dokumente: Dokument[] }, karte: (d: Dokument) => unknown): { cards: Card[]; dokumente: Dokument[] };
+export function sichtbaresDokument(d: Dokument, geheim: (name: string) => boolean, karte?: (d: Dokument) => unknown, zielDa?: (id: unknown) => boolean, gruppe?: (d: Dokument) => GruppenMarker | undefined): Dokument;
+export function gruppeFuerSpieler(gruppe: unknown, namen?: string[]): GruppenMarker | undefined;
+export function sichtbareWelt(welt: { cards: Card[]; dokumente: Dokument[] }, karte: (d: Dokument) => unknown, gruppe?: (d: Dokument) => GruppenMarker | undefined): { cards: Card[]; dokumente: Dokument[] };

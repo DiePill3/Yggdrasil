@@ -10,6 +10,7 @@ import { weltNamenMerken } from './ich';
 import type { VerlaufArt, VersionInfo } from './versionen';
 import type { GruppeAktion, GruppeStand } from './gruppe.mjs';
 import type { NotizEintrag, QuestAenderung } from './quests.mjs';
+import type { GruppenMarker } from './gruppenmarker';
 import type { Aenderung, AenderungErgebnis } from './massenaenderung.mjs';
 
 /** Abgelehnte Anfrage mit dem Statuscode des Servers */
@@ -199,6 +200,11 @@ export const api = {
   // Mauern (P22): Spieler öffnet/schließt eine Tür neben der eigenen Figur
   tuerAktion: (welt: string, aktion: { dok: string; id: string; zustand: 'offen' | 'zu' }) => call<{ ok: true }>('PUT', `${w(welt)}/tuer`, aktion),
   // Lineal (P4): laufende Messung live zeigen (punkte = null: beendet); Spielleitung und Spieler
+  /** Spielleitung hat eine Karte geöffnet (P35): Der Server ergänzt fehlende Spielerfiguren; `namen` für den Gruppenmarker */
+  karteOeffnen: (welt: string, dok: string) => call<{ dokument: Dokument; geaendert: boolean; namen: string[] }>('POST', `${w(welt)}/karte`, { dok }),
+  /** Gruppenmarker (P35) setzen, verschieben, einstellen; Spieler nur x/y */
+  markerAendern: (welt: string, m: { dok: string } & Partial<Pick<GruppenMarker, 'x' | 'y' | 'name' | 'aus' | 'nurDm' | 'frei'>>) =>
+    call<{ gruppe?: GruppenMarker }>('PUT', `${w(welt)}/marker`, m),
   messung: (welt: string, m: { dok: string; punkte: [number, number][] | null; figur?: string }) => call<{ ok: true }>('PUT', `${w(welt)}/messung`, m),
   // Zeigen und Herholen (P5): Ping an einer Stelle bzw. (nur Spielleitung) alle Spieleransichten herholen; nur live
   zeigen: (welt: string, z: { art: 'ping' | 'herholen'; dok: string; x: number; y: number; k?: number }) =>

@@ -23,6 +23,7 @@ export const AUSNAHMEN = [
   { grund: 'halb geschriebene Zwischendateien (dateien.mjs)', passt: (p) => p.endsWith('.ygg-tmp') },
   { grund: 'Welten, die gerade gelöscht oder ausgetauscht werden', passt: (p) => /^\.(geloescht|ersetzt|wiederherstellung)-[^/]+$/.test(p) },
   { grund: 'Wiki-Exporte, jederzeit neu erzeugbar', passt: (p) => p === '.export' },
+  { grund: 'hochgeladene Vaults, die auf ihren Import warten (obsidianrouten.mjs)', passt: (p) => p === '.import' },
   { grund: 'die Sicherungen selbst', passt: (p) => path.basename(p) === UNTERORDNER && p.startsWith('.') },
   { grund: 'Vorschaubilder und Papierkorb des NAS, Ordnerdateien von Windows und macOS', passt: (p) => /(^|\/)(@eaDir|#recycle|@Recycle|\.DS_Store|Thumbs\.db)$/.test(p) },
 ];

@@ -14,6 +14,7 @@
 //   – Festes (Boden, Mauern, Türen, Treppen, Einrichtung, Dächer): auf gesehenen oder erkundeten Feldern;
 //     lange Mauern werden an der Grenze des Bekannten abgeschnitten.
 //   – Unter geschlossenen Dächern nichts, auch nicht ohne Nebel (`sicht` aus).
+//   – Abwesende Figuren (P35) und der Startbereich gehen nie hinaus; auch in der Zugfolge stehen Abwesende nicht.
 //   – „Nur DM“, ausgeblendete Zeichenebenen, unsichtbare Wände und unbekannte Felder der Datei gehen nie hinaus.
 import { hexSchluessel, pixelZuHex } from './hex.ts';
 import type { Punkt } from './hex.ts';
@@ -234,6 +235,7 @@ export function karteFuerSpieler(stand: KartenStand, o: FilterOptionen = {}): Ge
     stempel: [],
     eigene: [],
     figuren: [],
+    abwesend: [],
     lichter: [],
     geraeusche: [],
     grundlicht: d.grundlicht,
@@ -280,7 +282,7 @@ export function karteFuerSpieler(stand: KartenStand, o: FilterOptionen = {}): Ge
     if (!dabei) continue;
 
     // Bewegliches
-    for (const f of v.figuren) if (eigen(f) || augenIds.has(f.id) || imBlick(f, blick, unterDach)) n.figuren.push(eigen(f) ? f : fremdeFigur(f));
+    for (const f of v.figuren) if (eigen(f) || augenIds.has(f.id) || imBlick(f, blick, unterDach)) n.figuren.push(eigen(f) ? eigeneFigur(f) : fremdeFigur(f));
     for (const l of v.lichter) if (l.an && imBlick(l, blick, unterDach)) n.lichter.push(l);
     for (const g of v.geraeusche)
       if (g.an && !g.versteckt && imBlick(g, blick, unterDach))
@@ -347,7 +349,14 @@ export function feldBekannt(d: GefechtsDaten, k: string): boolean {
 
 /** Fremde Figur: ohne Verweis auf den Bogen und ohne Sichtwerte */
 function fremdeFigur(f: GkFigur): GkFigur {
-  const { bogen: _b, dunkelsicht: _d, licht: _l, t: _t, ...rest } = f;
+  const { bogen: _b, dunkelsicht: _d, licht: _l, t: _t, auto: _a, ...rest } = f;
+  return rest;
+}
+
+/** Eigene Figur: ohne die Verwaltungsangaben des Servers (P35) */
+function eigeneFigur(f: GkFigur): GkFigur {
+  if (!f.auto) return f;
+  const { auto: _a, ...rest } = f;
   return rest;
 }
 

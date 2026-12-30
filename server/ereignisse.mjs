@@ -98,6 +98,15 @@ export function figurMelden(req, world, dok) {
   senden(world, 'figur', { dm: { dok }, spieler: darf ? { dok } : undefined }, quelleVon(req));
 }
 
+/** Gruppenmarker (P35) geändert. Spieler hören davon nur, wenn sie ihn sehen (`fuerSpieler`) und die Karte gerade gezeigt wird. */
+export function markerMelden(req, world, dok, fuerSpieler) {
+  const darf = fuerSpieler && welten.get(world)?.tisch === dok;
+  senden(world, 'figur', { dm: { dok }, spieler: darf ? { dok } : undefined }, quelleVon(req));
+}
+
+/** Spielerliste geändert (P35): nur für die Spielleitung, auch im eigenen Tab */
+export const spielerMelden = (world) => senden(world, 'spieler', { dm: {} });
+
 /** Musik (P9): Wiedergabe oder Listen geändert – alle holen den Stand neu (Spieler gefiltert über …/musik). */
 export function musikMelden(req, world) {
   senden(world, 'musik', { dm: {}, spieler: {} }, quelleVon(req));

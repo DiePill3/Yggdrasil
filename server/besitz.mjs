@@ -16,7 +16,7 @@ import { jetzt } from './uhr.mjs';
 import { gemerkt, merken, merkliste, sperreFuer, sperrenFuer } from './merkliste.mjs';
 import { SPERRGRUND_MAX, STELLUNGNAHMEN_MAX, STELLUNGNAHME_MAX } from '../src/rechtliches.mjs';
 import { wuerfeSichern } from './wuerfe.mjs';
-import { DATA_DIR, HttpError, createWorld, exists, listWorlds, slugify, weltDa, worldDir } from './store.mjs';
+import { DATA_DIR, HttpError, cleanRel, createWorld, exists, listWorlds, slugify, weltDa, worldDir } from './store.mjs';
 import {
   KONTEN_DATEI,
   alleKonten,
@@ -152,6 +152,49 @@ export async function weltAnlegen(wer, eingabe) {
     return { id, name };
   });
 }
+
+/**
+ * Welt aus einem Import (P33), erster Schritt: Ist der Name frei und noch eine Welt erlaubt? → { id, name }. Die Kennung steht schon
+ * jetzt fest, weil die Bildadressen im Kartentext sie enthalten. Angelegt wird noch nichts.
+ */
+export async function importVorbereiten(wer, eingabe) {
+  const name = weltName(eingabe);
+  if (!kontenAktiv()) {
+    // Ohne Konten heißt der Ordner wie die Welt; Punkte am Ende ließe Windows still weg
+    if (name.endsWith('.')) throw new HttpError(400, 'Der Name der Welt darf nicht mit einem Punkt enden.');
+    if (await exists(worldDir(cleanRel(name)))) throw new HttpError(409, 'Diese Welt gibt es schon');
+    return { id: path.basename(worldDir(cleanRel(name))), name };
+  }
+  return geordnet(async () => {
+    if (!kontoMitId(wer.konto.id)) throw new HttpError(401, 'Bitte anmelden');
+    await nameFrei(wer.konto.id, name);
+    await weltFrei(wer.konto.id);
+    return { id: `${slugify(name).slice(0, 60)}-${crypto.randomBytes(5).toString('hex')}`, name };
+  });
+}
+
+/** Zweiter Schritt: macht aus dem fertigen Ordner die Welt, ganz oder gar nicht. `darfNoch` wirft, wenn abgebrochen wurde. */
+export const importEinhaengen = (ordner, wer, { id, name }, darfNoch) =>
+  geordnet(async () => {
+    const ziel = worldDir(id);
+    if (await exists(ziel)) throw new HttpError(409, 'Diese Welt gibt es schon');
+    let zurueck = () => {};
+    if (kontenAktiv()) {
+      if (!kontoMitId(wer.konto?.id)) throw new HttpError(401, 'Bitte anmelden');
+      await nameFrei(wer.konto.id, name);
+      await weltFrei(wer.konto.id);
+      await schreibeDatei(path.join(ordner, DATEI), JSON.stringify({ name, besitzer: wer.konto.id, mitleitung: [], einladungen: [] }, null, 2) + '\n', { modus: 0o600 });
+      zurueck = await weltBuchen(ziel, wer.konto.id, await ordnerGroesse(ordner));
+    }
+    try {
+      darfNoch();
+      await ersetzen(ordner, ziel);
+    } catch (err) {
+      zurueck();
+      throw err;
+    }
+    return { id, name };
+  });
 
 const nurMitKonten = () => {
   if (!kontenAktiv()) throw new HttpError(409, 'Das geht nur mit eingeschalteten Benutzerkonten.');

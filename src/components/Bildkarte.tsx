@@ -20,6 +20,7 @@ import { useSchmal } from './useSchmal';
 import ZeigenKnopf from './ZeigenKnopf';
 import { useZeigen } from './Zeigen';
 import { Brotkrumen, ZielWahl } from './Verschachtelt';
+import { GruppeSvg, GruppenPanel, useGruppenmarker } from './Gruppenmarker';
 import { elternKette, hineinzoomenSetzen, hineinzoomenStil, masseOhneUebergang, zielKarten } from '../verschachtelt';
 
 interface Props {
@@ -36,6 +37,8 @@ interface Props {
   onFehler: (e: unknown) => void;
   /** Spieltisch (N11): nur ansehen – ohne Werkzeuge, Liste, Panel, Kopfzeile und Speichern; neue `dokument`-Stände werden übernommen */
   nurLesen?: boolean;
+  /** Spieltisch (P35): Der Gruppenmarker lässt sich hier ziehen */
+  gruppeZiehen?: boolean;
 }
 
 type Werkzeug = 'auswahl' | 'hand' | 'pin' | 'zone';
@@ -79,6 +82,19 @@ export default function Bildkarte(p: Props) {
   const rumpf = useRef<HTMLDivElement>(null);
   const schmal = useSchmal(rumpf);
   useEffect(() => setListeOffen(!schmal), [schmal]);
+  // Gruppenmarker (P35): eigener Zustand, nicht Teil von `daten`
+  const gruppe = useGruppenmarker({
+    welt: p.welt,
+    dok: p.dokument.id,
+    gruppe: (p.dokument.daten as Partial<BildkartenDaten> | null)?.gruppe,
+    nurLesen: !!p.nurLesen,
+    ziehbar: !p.nurLesen || !!p.gruppeZiehen,
+    flaeche: daten.breite && daten.hoehe ? { b: daten.breite, h: daten.hoehe } : null,
+  });
+  const [gruppeOffen, setGruppeOffen] = useState(false);
+  useEffect(() => {
+    if (auswahl) setGruppeOffen(false);
+  }, [auswahl]);
   const dateiWahl = useRef<HTMLInputElement>(null);
   const zug = useRef<Zug | null>(null);
 
@@ -306,7 +322,10 @@ export default function Bildkarte(p: Props) {
       const letzter = entwurf[entwurf.length - 1];
       if (letzter && Math.hypot((letzter[0] - w.x) * sicht.k, (letzter[1] - w.y) * sicht.k) < 4) return;
       setEntwurf((x) => [...x, [Math.round(w.x), Math.round(w.y)]]);
-    } else setAuswahl(null);
+    } else {
+      setAuswahl(null);
+      setGruppeOffen(false);
+    }
   };
 
   const markierungDown = (e: RPointerEvent, m: Markierung) => {
@@ -595,10 +614,11 @@ export default function Bildkarte(p: Props) {
   };
 
   // Schmal: Liste und Eigenschaften-Panel nie gleichzeitig, sonst decken sie die Karte ab
-  const listeSichtbar = listeOffen && !(schmal && gewaehlt);
+  const listeSichtbar = listeOffen && !(schmal && (gewaehlt || gruppeOffen));
   const listeUmschalten = () => {
-    if (schmal && gewaehlt) {
+    if (schmal && (gewaehlt || gruppeOffen)) {
       setAuswahl(null);
+      setGruppeOffen(false);
       setListeOffen(true);
     } else setListeOffen(!listeOffen);
   };
@@ -738,6 +758,17 @@ export default function Bildkarte(p: Props) {
             {gewaehlteZone && sichtbar.has(gewaehlteZone.ebene) && werkzeug === 'auswahl' && zonenGriffe(gewaehlteZone)}
             {daten.pins.filter((x) => sichtbar.has(x.ebene)).map(pinZeichnen)}
             {entwurfZeichnen()}
+            {daten.bild && (
+              <GruppeSvg
+                gruppe={gruppe}
+                f={inv}
+                k={sicht.k}
+                durchlaessig={werkzeug === 'pin' || werkzeug === 'zone'}
+                gewaehlt={gruppeOffen}
+                punkt={weltPunkt}
+                onKlick={p.nurLesen ? undefined : () => (setAuswahl(null), setGruppeOffen(true))}
+              />
+            )}
           </g>
           {zg.ebene}
         </svg>
@@ -895,9 +926,33 @@ export default function Bildkarte(p: Props) {
             <button onClick={einpassen} title="Ganzes Bild zeigen">
               ⛶
             </button>
+            {gruppe.marker && !gruppe.marker.aus && (
+              <button onClick={() => zentrieren(gruppe.marker!.x, gruppe.marker!.y)} title="Zur Gruppe springen" aria-label="Zur Gruppe springen">
+                👥
+              </button>
+            )}
+            {!p.nurLesen && (!gruppe.marker || gruppe.marker.aus) && (
+              <button onClick={() => (setAuswahl(null), setGruppeOffen(true))} title="Marker für die Gruppe setzen" aria-label="Marker für die Gruppe setzen">
+                👥+
+              </button>
+            )}
           </div>
         )}
 
+        {gruppeOffen && !gewaehlt && !p.nurLesen && (
+          <aside className="baum-panel">
+            <GruppenPanel
+              gruppe={gruppe}
+              mitte={() => {
+                const r = flaeche.current!.getBoundingClientRect();
+                const w = weltPunkt(r.left + r.width / 2, r.top + r.height / 2);
+                return { x: Math.min(daten.breite!, Math.max(0, w.x)), y: Math.min(daten.hoehe!, Math.max(0, w.y)) };
+              }}
+              onHin={() => gruppe.marker && zentrieren(gruppe.marker.x, gruppe.marker.y)}
+              onSchliessen={() => setGruppeOffen(false)}
+            />
+          </aside>
+        )}
         {gewaehlt && !p.nurLesen && (
           <aside className="baum-panel">
             {gewaehlterPin && (

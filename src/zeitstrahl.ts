@@ -3,7 +3,7 @@
 // Jahre sind absolute Ganzzahlen (auch negativ); Zeitalter bestimmen nur die Anzeige.
 
 import type { Card } from './types';
-import { neueId } from './baum';
+import { neueId } from './baum.ts'; // mit Endung: läuft auch im Server (P33)
 
 export type Genauigkeit = 'jahr' | 'monat' | 'tag';
 

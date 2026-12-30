@@ -267,6 +267,9 @@ const MUSTER_MASS: Record<Muster, { s: number; abstand: number; anteil: number }
   duenen: { s: 1.2, abstand: 2.0, anteil: 0.7 },
 };
 
+/** Liegt an der Stelle (Zellen) ein Fluss oder Weg? Siehe `belegt` in kartenlinien.ts */
+export type Belegt = (x: number, y: number) => boolean;
+
 export interface MusterZeichen {
   /** Geländeart */
   art: number;
@@ -283,9 +286,9 @@ export interface MusterZeichen {
 /**
  * Alle Musterzeichen im Bereich [x0,x1]×[y0,y1] (Zellen), von hinten nach vorn sortiert.
  * Jede Muster-Art hat ihr eigenes Streuraster (versetzte Reihen, gezittert) – unabhängig vom Zellraster.
- * `dichte` < 1 dünnt aus (z. B. für sehr große Karten in der Vorschau).
+ * `dichte` < 1 dünnt aus (z. B. für sehr große Karten in der Vorschau). `belegt`: Flüsse und Wege bleiben frei (P32).
  */
-export function musterZeichen(raster: Uint8Array, b: number, h: number, x0 = 0, y0 = 0, x1 = b, y1 = h, dichte = 1): MusterZeichen[] {
+export function musterZeichen(raster: Uint8Array, b: number, h: number, x0 = 0, y0 = 0, x1 = b, y1 = h, dichte = 1, belegt?: Belegt): MusterZeichen[] {
   const da = new Set<number>();
   for (let i = 0; i < raster.length; i++) da.add(raster[i]);
   const muster = new Set<Muster>();
@@ -318,6 +321,8 @@ export function musterZeichen(raster: Uint8Array, b: number, h: number, x0 = 0, 
         const gr = s * (0.82 + hash(gx - 5, gy + 17 * mi) * 0.36);
         // Große Zeichen nur, wo auch der Raum darüber und daneben dasselbe Gelände ist
         if (gr > 1.2 && (art(x, y - gr * 0.55) !== v || art(x - gr * 0.4, y - 0.2) !== v || art(x + gr * 0.4, y - 0.2) !== v)) continue;
+        // Kein Zeichen, dessen Fuß, Seiten oder Krone in einem Fluss oder Weg läge
+        if (belegt && (belegt(x, y) || belegt(x, y - gr * 0.45) || belegt(x, y - gr * 0.8) || belegt(x - gr * 0.3, y - gr * 0.25) || belegt(x + gr * 0.3, y - gr * 0.25))) continue;
         aus.push({ art: v, muster: m, variante: (r * 997) % ZEICHEN[m].length | 0, x, y, s: gr, spiegeln: hash(gy * 7, gx * 11) < 0.5 });
       }
     }
@@ -421,6 +426,8 @@ export interface MalOptionen {
   stufe?: GrafikStufe;
   /** Pergamentkörnung und vergilbte Ränder (Standard an) */
   pergament?: boolean;
+  /** Flüsse und Wege: dort keine Bäume, Berge und Halme (P32) */
+  belegt?: Belegt;
 }
 
 /** Zeichnet Pergament und Gelände in den sichtbaren Ausschnitt der Leinwand. */
@@ -554,7 +561,7 @@ export function gelaendeMalen(ctx: CanvasRenderingContext2D, bild: GelaendeBild,
     ctx.restore();
     // Muster im sichtbaren Bereich – erst ab gut 1,5 px je Zelle
     if (o.k * Z >= 1.6 * dpr) {
-      const liste = musterZeichen(bild.raster, b, h, vx0 / Z, vy0 / Z, vx1 / Z, vy1 / Z);
+      const liste = musterZeichen(bild.raster, b, h, vx0 / Z, vy0 / Z, vx1 / Z, vy1 / Z, 1, o.belegt);
       for (const z of liste) {
         const f = zeichenFarben(z.art);
         const p = zeichenPfad(z);

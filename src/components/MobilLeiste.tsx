@@ -14,6 +14,8 @@ export type MobilReiterEintrag = {
   aktiv: boolean;
   zahl?: number;
   onTippen?: () => void;
+  /** Ziel der Einführung (P34) */
+  hilfe?: string;
 };
 
 export function MobilReiter({ eintraege }: { eintraege: MobilReiterEintrag[] }) {
@@ -31,11 +33,11 @@ export function MobilReiter({ eintraege }: { eintraege: MobilReiterEintrag[] }) 
         );
         const cls = 'mobil-reiter-knopf' + (e.aktiv ? ' aktiv' : '');
         return e.href ? (
-          <a key={e.id} className={cls} href={e.href} onClick={e.onTippen} aria-current={e.aktiv ? 'page' : undefined}>
+          <a key={e.id} data-hilfe={e.hilfe} className={cls} href={e.href} onClick={e.onTippen} aria-current={e.aktiv ? 'page' : undefined}>
             {inhalt}
           </a>
         ) : (
-          <button key={e.id} type="button" className={cls} onClick={e.onTippen} aria-pressed={e.aktiv}>
+          <button key={e.id} data-hilfe={e.hilfe} type="button" className={cls} onClick={e.onTippen} aria-pressed={e.aktiv}>
             {inhalt}
           </button>
         );

@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { ApiFehler, api } from './api';
 import type { WeltInfo } from './api';
 import { buildBacklinks, buildIndex } from './links';
@@ -33,6 +33,9 @@ import SicherungKnopf from './components/SicherungKnopf';
 import { kontoLinkAusAdresse } from './konten';
 import { istBetreiber, meinKonto, weltName } from './ich';
 import { useLiveAbfrage } from './live';
+import { HilfeBereit } from './hilfe';
+import { melden } from './meldungen';
+import type { HilfeArt } from './hilfe';
 import { neueSitzungsKarte } from './sitzungen';
 import { neueQuestKarte } from './questKarte';
 import { KartenKontext } from './kartenKontext';
@@ -72,10 +75,16 @@ const Sitzungsuebersicht = lazy(() => import('./components/Sitzungsuebersicht'))
 const Verlauf = lazy(() => import('./components/Verlauf'));
 const Questboard = lazy(() => import('./components/Questboard'));
 // Selten gebrauchte Dialoge erst beim Öffnen laden (P20: kleinerer Start-Chunk)
+const Austausch = lazy(() => import('./components/Austausch'));
+const NeueWelt = lazy(() => import('./components/Austausch').then((m) => ({ default: m.NeueWelt })));
 const VorlagenDialog = lazy(() => import('./components/VorlagenDialog'));
 // Schreiben und Finden (P30)
 const Befehlspalette = lazy(() => import('./components/Befehlspalette'));
 const Kartentabelle = lazy(() => import('./components/Kartentabelle'));
+// Einführung (P34)
+const Fuehrung = lazy(() => import('./components/Fuehrung'));
+const HilfeDialog = lazy(() => import('./components/HilfeDialog'));
+const HilfeExtras = lazy(() => import('./components/HilfeExtras'));
 const BaumEinrichten = lazy(() => import('./components/BaumEinrichten'));
 
 const Laedt = () => (
@@ -130,6 +139,14 @@ export default function App() {
   const [menue, setMenue] = useState<{ x: number; y: number; punkte: MenuePunkt[] } | null>(null);
   const [umbenennen, setUmbenennen] = useState<string | null>(null);
   const [verschieben, setVerschieben] = useState<Ziel[] | null>(null);
+  /** Hilfe und Führung (P34) */
+  const [hilfe, setHilfe] = useState<HilfeArt>(null);
+  const hilfeBereit = useContext(HilfeBereit);
+  // Selbst gestartet, während die Zustimmung zu neuen Regeln aussteht: sagen, worauf die Führung wartet
+  useEffect(() => {
+    if (hilfe === 'fuehrung' && !hilfeBereit) melden('Die Führung startet, sobald du bei den neuen Regeln gewählt hast.');
+  }, [hilfe, hilfeBereit]);
+  const [spielerOffen, setSpielerOffen] = useState(false);
   /** Versionsverlauf (P11) einer Karte oder eines Werkzeug-Dokuments */
   const [verlauf, setVerlauf] = useState<{ art: 'karte' | 'dokument'; id: string; titel: string } | null>(null);
   const [rueckgaengig, setRueckgaengig] = useState<{ text: string; namen: string[] } | null>(null);
@@ -568,16 +585,20 @@ export default function App() {
     }
   };
 
-  const weltAnlegen = async () => {
-    const name = prompt('Name der neuen Welt:')?.trim();
-    if (!name) return;
-    try {
-      const { id } = await api.weltAnlegen(name);
-      setWelten(await api.welten());
-      wechsleWelt(id);
-    } catch (e) {
-      melde(e);
-    }
+  /** Offener Dialog: neue Welt, Import und Export oder gleich der Import aus Obsidian (P33) */
+  const [austausch, setAustausch] = useState<'neueWelt' | 'uebersicht' | 'import' | null>(null);
+  const weltAnlegen = () => setAustausch('neueWelt');
+  const weltAnlegenMit = async (name: string) => {
+    const { id } = await api.weltAnlegen(name);
+    setWelten(await api.welten());
+    setAustausch(null);
+    wechsleWelt(id);
+  };
+  /** Beispielwelt (P34): schon da oder gerade angelegt, dann öffnen */
+  const beispielOeffnen = async (id: string) => {
+    setWelten(await api.welten());
+    setHilfe(null);
+    wechsleWelt(id);
   };
   /** Umbenannt, übergeben oder verlassen (P23): Liste neu holen; ist die offene Welt weg, die nächste öffnen */
   const weltenNeu = async () => {
@@ -947,7 +968,9 @@ export default function App() {
       teilen: teilenUmschalten,
       neuerTab: () => neuerTab(),
       weltWechseln: (id) => wechsleWelt(id),
-    }).map((b) => (['seite', 'wiki', 'spieltisch'].includes(b.id) ? b : { ...b, tu: () => darfWeg() && b.tu() }));
+      austausch: setAustausch,
+      hilfe: setHilfe,
+    }).map((b) => (['seite', 'wiki', 'spieltisch', 'hilfe', 'fuehrung'].includes(b.id) ? b : { ...b, tu: () => darfWeg() && b.tu() }));
 
   // ---------- Darstellung einer Fläche ----------
 
@@ -990,6 +1013,22 @@ export default function App() {
             onNeueKarte={(t) => neueCardAnlegen(t)}
             onWerkzeug={werkzeugAnlegen}
             onPapierkorb={() => setAnsicht({ art: 'papierkorb' })}
+            onAustausch={setAustausch}
+            einstieg={{
+              verlinkt: backlinks.size > 0,
+              onFuehrung: () => setHilfe('fuehrung'),
+              onKarte: () => setNeueKarte({ ordner: '' }),
+              // Weiterschreiben, wo zuletzt gearbeitet wurde; ohne Karte erst eine anlegen
+              onLink: () => {
+                const offen = zuletzt.map((z) => daten.cards.find((c) => zielSchluessel({ art: 'karte', id: c.id }) === z)).find(Boolean);
+                const card = offen ?? daten.cards[0];
+                if (card) setAnsicht({ art: 'bearbeiten', card });
+                else setNeueKarte({ ordner: '' });
+              },
+              onLandkarte: () => werkzeugAnlegen('kartenmaler'),
+              onSpieler: () => setSpielerOffen(true),
+              onWeltWeg: weltenNeu,
+            }}
           />
         )}
         {a.art === 'papierkorb' && (
@@ -1291,6 +1330,7 @@ export default function App() {
         {offeneWelt && (
           <button
             className="seite-knopf"
+            data-hilfe="menue"
             onClick={() => setSeiteOffen((o) => !o)}
             title={seiteOffen ? 'Seitenleiste einklappen' : 'Seitenleiste ausklappen'}
             aria-expanded={seiteOffen}
@@ -1299,7 +1339,7 @@ export default function App() {
           </button>
         )}
         <span className="logo">📖<span className="logo-text"> Yggdrasil</span></span>
-        <select value={welt} onChange={(e) => wechsleWelt(e.target.value)} aria-label="Welt wählen">
+        <select data-hilfe="welt" value={welt} onChange={(e) => wechsleWelt(e.target.value)} aria-label="Welt wählen">
           {welten.length === 0 && <option value="">– keine Welt –</option>}
           {(['eigene', 'geteilt'] as const).map((gruppe) => {
             const teil = welten.filter((w) => (w.recht === 'mitleitung') === (gruppe === 'geteilt'));
@@ -1323,6 +1363,7 @@ export default function App() {
               : aktivesDok && { welt, art: 'dokument', id: aktivesDok.id, titel: aktivesDok.titel }
           }
           onGeaendert={weltenNeu}
+          onAustausch={() => setAustausch('uebersicht')}
         />
         <input
           className="suche"
@@ -1335,7 +1376,7 @@ export default function App() {
           }}
         />
         {offeneWelt && (
-          <button onClick={() => setPalette(true)} title="Suchen und Befehle (Strg+K)" aria-label="Suchen und Befehle" aria-haspopup="dialog">
+          <button data-hilfe="befehle" onClick={() => setPalette(true)} title="Suchen und Befehle (Strg+K)" aria-label="Suchen und Befehle" aria-haspopup="dialog">
             🔎<span className="kopf-text"> Befehle</span>
           </button>
         )}
@@ -1375,11 +1416,14 @@ export default function App() {
             ▦<span className="kopf-text"> Tabelle</span>
           </button>
         )}
-        <WikiKnoepfe welt={offeneWelt} cards={daten.cards} typen={eigeneTypen} onTypenGeaendert={() => ladeWelt(welt)} onFehler={melde} />
-        <SpielerKnopf welt={offeneWelt} daten={daten} onFehler={melde} />
+        <WikiKnoepfe welt={offeneWelt} cards={daten.cards} typen={eigeneTypen} onTypenGeaendert={() => ladeWelt(welt)} onAustausch={() => setAustausch('uebersicht')} onFehler={melde} />
+        <SpielerKnopf welt={offeneWelt} daten={daten} offen={spielerOffen} onOffen={setSpielerOffen} onFehler={melde} />
         {istBetreiber() && <InternetKnopf welt={offeneWelt} />}
         {istBetreiber() && <SicherungKnopf />}
         <BibliothekKnopf welt={offeneWelt} boegen={daten.dokumente} onAngelegt={() => ladeWelt(welt)} />
+        <button data-hilfe="hilfe" onClick={() => setHilfe('uebersicht')} title="Hilfe: Führung und Tasten" aria-label="Hilfe" aria-haspopup="dialog">
+          ?
+        </button>
         <KontoKnopf onFehler={melde} />
       </header>
 
@@ -1427,8 +1471,16 @@ export default function App() {
           <main className="inhalt">
             <div className="leer">
               <h2>Willkommen bei Yggdrasil</h2>
-              <p>Lege eine erste Welt an, um loszulegen.</p>
-              <button onClick={weltAnlegen}>+ Welt anlegen</button>
+              <p>Hier sammelst du alles zu deiner Kampagne: Personen, Orte, Karten und Sitzungen. Lege eine erste Welt an, um loszulegen.</p>
+              <div className="leer-knoepfe">
+                <button onClick={weltAnlegen}>+ Welt anlegen</button>
+                <button onClick={() => setAustausch('import')}>Aus Obsidian übernehmen</button>
+              </div>
+              {meinKonto() && (
+                <Suspense fallback={null}>
+                  <HilfeExtras welten={welten} onOeffnen={beispielOeffnen} />
+                </Suspense>
+              )}
             </div>
           </main>
         ) : (
@@ -1449,6 +1501,30 @@ export default function App() {
         )}
       </div>
 
+      {austausch && (
+        <Suspense fallback={null}>
+          {austausch === 'neueWelt' ? (
+            <NeueWelt onAnlegen={weltAnlegenMit} onImport={() => setAustausch('import')} onSchliessen={() => setAustausch(null)} />
+          ) : (
+            <Austausch
+              welt={offeneWelt}
+              welten={welten}
+              cards={daten.cards}
+              gleichImport={austausch === 'import'}
+              onSchliessen={() => setAustausch(null)}
+              onImportiert={async (id) => {
+                setWelten(await api.welten());
+                if (id === welt) await ladeWelt(welt);
+              }}
+              onOeffnen={(id) => {
+                setAustausch(null);
+                if (id !== welt) wechsleWelt(id);
+                else setAnsicht({ art: 'leer' });
+              }}
+            />
+          )}
+        </Suspense>
+      )}
       {neueKarte && (
         <NeueKarteDialog onWaehlen={neueCardAnlegen} onWerkzeug={werkzeugAnlegen} onSchliessen={() => setNeueKarte(null)} />
       )}
@@ -1493,6 +1569,19 @@ export default function App() {
             onDok={(id, tab) => darfWeg() && oeffneZiel({ art: 'dok', id }, tab ? 'tab' : 'hier')}
             onSchliessen={() => setPalette(false)}
           />
+        </Suspense>
+      )}
+      {hilfe === 'uebersicht' && (
+        <Suspense fallback={null}>
+          <HilfeDialog rolle="leitung" ansicht={aktivesDok?.art ?? ansicht.art} onFuehrung={offeneWelt ? () => setHilfe('fuehrung') : undefined} onSchliessen={() => setHilfe(null)}>
+            <HilfeExtras welt={offeneWelt} anzahlKarten={daten.cards.length} welten={welten} onOeffnen={beispielOeffnen} />
+          </HilfeDialog>
+        </Suspense>
+      )}
+      {/* Anmeldung, neue Regeln und Sperrhinweis gehen vor */}
+      {hilfe === 'fuehrung' && hilfeBereit && offeneWelt && (
+        <Suspense fallback={null}>
+          <Fuehrung rolle="leitung" onEnde={() => setHilfe(null)} />
         </Suspense>
       )}
       {menue && <KontextMenue x={menue.x} y={menue.y} punkte={menue.punkte} onSchliessen={() => setMenue(null)} />}

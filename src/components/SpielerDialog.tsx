@@ -7,6 +7,7 @@ import { istBetreiber } from '../ich';
 import { einladungsLink, spielHref } from '../spiel';
 import '../styles/spieler.css';
 import { useDialog } from './Dialog';
+import { SPIELER_ANZAHL } from './Einstieg';
 
 // Assistent „Übers Internet spielen“ (P18) – nur nachladen, wenn ihn jemand öffnet
 const InternetAssistent = lazy(() => import('./InternetAssistent'));
@@ -67,6 +68,11 @@ export default function SpielerDialog({ welt, daten, onSchliessen, onFehler }: P
     );
   }, [welt, assistent]); // eslint-disable-line react-hooks/exhaustive-deps
 
+
+  // „Erste Schritte“ auf der Startseite (P34)
+  useEffect(() => {
+    if (liste) window.dispatchEvent(new CustomEvent(SPIELER_ANZAHL, { detail: { welt, anzahl: liste.length } }));
+  }, [welt, liste]);
 
   const charaktere = daten.cards
     .filter((c) => c.meta.typ === 'charakter' || liste?.some((s) => s.charakter === c.id))

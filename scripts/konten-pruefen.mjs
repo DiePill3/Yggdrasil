@@ -313,6 +313,10 @@ try {
     'DELETE /welten/:welt': { darf: 'b', body: { name: 'falscher Name' }, b: 400 },
     'GET /welten/:welt/daten': { darf: 'b' },
     'GET /welten/:welt/speicher': { darf: 'bm' },
+    'GET /welten/:welt/obsidian': { darf: 'bm' },
+    'GET /welten/:welt/obsidian/alles': { darf: 'b' },
+    'GET /welten/:welt/obsidian/vorschau': { darf: 'bm', q: '?id=fehlt', b: 404, m: 404 },
+    'POST /welten/:welt/obsidian': { darf: 'bm', body: { id: 'fehlt', ersetzen: true }, b: 404, m: 404 },
     'GET /welten/:welt/sperre': { darf: 'b' },
     'POST /welten/:welt/sperre': { darf: 'b', body: { text: 'zzStellungnahme' }, b: 409 },
     'GET /welten/:welt/leitung': { darf: 'bm' },
@@ -376,6 +380,8 @@ try {
     'DELETE /welten/:welt/spieler': { darf: 'bm', q: '?id=fehlt', b: 404, m: 404 },
     'GET /welten/:welt/tisch': { darf: 'bms' },
     'PUT /welten/:welt/tisch': { darf: 'bm', body: { gezeigt: inhalt.dok } },
+    'POST /welten/:welt/karte': { darf: 'bm', body: { dok: inhalt.dok }, s: 403 },
+    'PUT /welten/:welt/marker': { darf: 'bms', body: { dok: inhalt.dok }, b: 404, m: 404, s: 403 },
     'PUT /welten/:welt/messung': { darf: 'bms', body: { dok: inhalt.dok, punkte: null }, s: 403 },
     'GET /welten/:welt/versionen': { darf: 'bm', q: `?art=karte&id=${K}` },
     'POST /welten/:welt/versionen': { darf: 'bm', q: `?art=karte&id=${K}`, body: {}, b: 400, m: 400 },
@@ -419,6 +425,10 @@ try {
     'POST /konto/sicherungen': 'ka',
     'GET /welten': 'ksa',
     'POST /welten': 'ka',
+    'POST /import/obsidian': 'ka',
+    'GET /import/obsidian/:id': 'ka',
+    'POST /import/obsidian/:id': 'ka',
+    'DELETE /import/obsidian/:id': 'ka',
   };
   const tabelle = new Map(ROUTEN.map(([m, p, z]) => [`${m} ${p}`, z]));
   const ohneFall = [...tabelle.keys()].filter((k) => !FAELLE[k] && !ALLGEMEIN[k]);

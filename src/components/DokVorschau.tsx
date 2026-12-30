@@ -9,10 +9,17 @@ import type { BeziehungsArt, Blatt } from '../baum';
 import { bildkartenDaten, markierungName as markierungNameRoh, zonenMitte } from '../bildkarte';
 import { leinwandDaten, farbeVon, NOTIZ_FARBEN, pfeilPunkte, stiftPfad, umriss } from '../leinwand';
 import type { Objekt } from '../leinwand';
-import { bruecken, dekodieren, glatterPfad, karteDaten, linienBreite, schwerpunkt, ZELLE } from '../kartenmaler';
+import { dekodieren, glatterPfad, karteDaten, schwerpunkt, ZELLE } from '../kartenmaler';
+import { belegt, bruecken, verlaeufe } from '../kartenlinien';
+import { fernBreite } from '../linienstil';
+import { useGrafikStufe } from '../grafik';
 import { gelaendeFormen } from '../kartenstil';
 import { BrueckenSvg } from './Bruecken';
+import { GruppeZeichen } from './Gruppenmarker';
+import { markerDaten } from '../gruppenmarker';
+import type { GruppenMarker } from '../gruppenmarker';
 import { GelaendeSvg, PinGrafik } from './KartenstilSvg';
+import { LinienSvg } from './LinienSvg';
 import { GefechtsSvgInhalt } from './GefechtsSvg';
 import { gefechtsDaten, kartenPixel } from '../gefechtskarte';
 import { eintragZeitText, jahrText, nachbarAbstaende, tageProJahr, tagNach, tagVon, zeitstrahlDaten } from '../zeitstrahl';
@@ -312,7 +319,19 @@ function BildkartenVorschau({ dok, bildUrl, name, ziel }: VorschauProps) {
             )}
           </g>
         ))}
+      <GruppeVorschau gruppe={d.gruppe} f={s / 22} />
     </svg>
+  );
+}
+
+/** Gruppenmarker (P35); Spieler bekommen ihn nur auf der gezeigten Karte */
+function GruppeVorschau({ gruppe, f, z = 1 }: { gruppe?: GruppenMarker; f: number; z?: number }) {
+  const m = markerDaten(gruppe);
+  if (!m || m.aus) return null;
+  return (
+    <g transform={`translate(${m.x * z} ${m.y * z})`} opacity={m.nurDm ? 0.6 : undefined}>
+      <GruppeZeichen marker={m} f={f} />
+    </g>
   );
 }
 
@@ -451,11 +470,16 @@ function KartenmalerVorschau({ dok, ziel }: VorschauProps) {
   // Handgezeichneter Stil (N12): geglättete Formen, Muster, Pergament – reines SVG
   const formen = gelaendeFormen(raster, d.breite, d.hoehe);
   const id = 'kmv' + useId().replace(/[^a-zA-Z0-9]/g, '');
+  // Flüsse und Wege im Gelände (P32)
+  const stufe = useGrafikStufe();
+  const linien = verlaeufe(d, raster);
+  // Die Vorschau ist etwa 700 Bildpunkte groß
+  const fern = fernBreite(700 / (Math.max(d.breite, d.hoehe) * Z));
   // Ortsgrafiken wachsen mit großen Karten, damit sie in der verkleinerten Vorschau lesbar bleiben
   const pf = Math.max(1, Math.min(2.2, Math.sqrt((Math.max(d.breite, d.hoehe) * Z) / 1200)));
   return (
     <svg className="blk-svg" viewBox={`0 0 ${d.breite * Z} ${d.hoehe * Z}`} preserveAspectRatio="xMidYMid meet" role="img">
-      <GelaendeSvg formen={formen} gelaende={d.gelaendeSichtbar} id={id} />
+      <GelaendeSvg formen={formen} gelaende={d.gelaendeSichtbar} id={id} belegt={belegt(linien, d.breite, d.hoehe)} />
       {d.regionen
         .filter((r) => sichtbar.has(r.ebene) && r.punkte.length >= 6)
         .map((r) => {
@@ -472,25 +496,12 @@ function KartenmalerVorschau({ dok, ziel }: VorschauProps) {
             </g>
           );
         })}
-      {d.linien
-        .filter((l) => sichtbar.has(l.ebene))
-        .map((l) => {
-          const fluss = l.art === 'fluss';
-          const bw = linienBreite(l);
-          return (
-            <path
-              key={l.id}
-              d={glatterPfad(l.punkte, Z)}
-              fill="none"
-              stroke={fluss ? '#3a6c9f' : '#7a4f2a'}
-              strokeWidth={bw}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeDasharray={fluss ? undefined : `${bw * 3} ${bw * 2}`}
-            />
-          );
-        })}
-      <BrueckenSvg liste={bruecken(d, raster)} />
+      {d.ebenen
+        .filter((e) => e.sichtbar)
+        .map((e) => (
+          <LinienSvg key={e.id} liste={linien.filter((l) => l.ebene === e.id)} stufe={stufe} ueberWasser={d.brueckenAus} fern={fern} />
+        ))}
+      <BrueckenSvg liste={bruecken(d, raster, linien)} />
       {d.beschriftungen
         .filter((t) => sichtbar.has(t.ebene))
         .map((t) => (
@@ -506,6 +517,7 @@ function KartenmalerVorschau({ dok, ziel }: VorschauProps) {
             <PinGrafik pin={p} f={pf} />
           </g>
         ))}
+      <GruppeVorschau gruppe={d.gruppe} f={pf} z={Z} />
     </svg>
   );
 }

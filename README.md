@@ -140,6 +140,10 @@ als „…“. Ist die Karte vor dem Wiki verborgen, sehen Spieler sie nicht (�
 Ebenen (🔓/🔒) und einzelne Einträge („🔒 Nur für die Spielleitung“) lassen sich als „nur DM“ markieren: Spieler, Wiki
 und Export sehen sie nicht, im Werkzeug erscheinen sie halb durchsichtig. Der PNG-Export des Kartenmalers enthält sie.
 
+**Spieler auf der Karte.** Auf jeder Gefechtskarte steht für jeden Spieler automatisch eine Figur, die er selbst zieht. Wo neue
+Figuren erscheinen, legt „⚙️ Karte“ → Startbereich fest. Fehlt jemand, blendet „💤 Abwesend“ die Figur aus, bis sie unter
+„👁 Sicht“ zurückgeholt wird. Auf Karten des Kartenmalers steht die ganze Gruppe als ein Marker, auf Bildkarten setzt ihn 👥+.
+
 **Sicht der Spielfiguren.** Auf der Gefechtskarte setzt die Spielleitung Figuren (Palette „Figuren & Licht“) und ordnet sie
 einem Spieler und optional einem 5e-Bogen zu (Dunkelsicht und getragenes Licht kommen aus dem Bogen – „Dunkelsicht 60 ft“
 oder das Volk, „Licht: Fackel“ in Merkmalen/Notizen – oder werden an der Figur eingestellt). Dazu Lichtquellen (Kerze 5/10 ft,
@@ -166,6 +170,12 @@ bei Bedarf „🔈 Ton an“. Jeder stellt seine eigene Lautstärke ein oder sch
 Weitergeschaltet wird vom Browser der Spielleitung – bleibt ihr Tab offen, läuft die Liste durch.
 
 ## Funktionen
+
+### Einstieg
+- Kurze Führung für neue Spielleitungen (8 Schritte) und für Spieler am Spieltisch (bis zu 5), einmal angeboten und jederzeit überspringbar.
+- Liste „Erste Schritte“ auf der Startseite, die sich von selbst abhakt.
+- Knopf „?“ (auch über `Strg+K`): Führung erneut starten, wichtigste Tasten der offenen Ansicht.
+- Mit Benutzerkonto: kleine Beispielwelt zum Ausprobieren, in der Oberfläche wieder löschbar.
 
 ### Arbeitsfläche
 - Mehrere Welten, Seitenleiste mit Ordnern und Dokumentsuche, ein-/ausklappbar für schmale Fenster.
@@ -215,6 +225,7 @@ Beziehungsbäumen, mit Filtern, Suche und Fokus auf Nachbarn.
 ### Wiki für Mitspieler
 - Lesemodus unter `#/wiki/<Welt>` (Knopf in der Kopfzeile öffnet ihn in einem neuen Tab): Navigation und Suche,
   ohne Bearbeitungsknöpfe, ohne verborgene Karten und ohne Spielleitungs-Abschnitte.
+- **⇄ Import/Export** (Kopfzeile, Startseite, `Strg+K`): einen Vault aus Obsidian übernehmen, eine Welt für Obsidian, als Wiki-Seiten oder ganz als ZIP herunterladen, siehe [Obsidian](#obsidian).
 - Statischer HTML-Export des Wikis nach `<Datenordner>/.export/<Welt>/`, mit den benutzten Bildern.
 
 ## Tastenkürzel
@@ -244,8 +255,8 @@ Die Kürzel wirken nicht, während in ein Eingabefeld getippt wird.
 | Zeitstrahl | `V` Auswahl · `H` Hand |
 | Bildkarte | `V` Auswahl · `H` Hand · `P` Pin · `Z` Zone · `Enter` schließt die Zone |
 | Leinwand | `V` Auswahl · `H` Hand (oder Leertaste halten) · `P` Stift · `N` Notizzettel · `T` Text · `R` Rechteck · `O` Ellipse · `D` Raute · `A` Pfeil · `F` Rahmen · `I` Bild · `K` Karten-Kachel · `Enter` bearbeiten · Pfeiltasten verschieben (mit Umschalt weiter) · `Strg+Z`/`Strg+Y` Rückgängig/Wiederholen · `Strg+D` Duplizieren · `Strg+A` alles wählen · `Strg+C`/`Strg+X` Kopieren/Ausschneiden |
-| Kartenmaler | `V` Auswahl · `H` Hand · `B` Pinsel · `E` Radierer · `G` Füllen · `F` Fluss · `W` Weg · `P` Pin · `R` Region · `T` Beschriftung · `[`/`]` Pinselgröße · `Enter` schließt die Region · `Strg+Z`/`Strg+Y` Rückgängig/Wiederholen |
-| Gefechtskarte | `V` Auswahl · `H` Hand · `M` Messen · `R`/`Umschalt+R` drehen (60°) · `+`/`−` Größe · `Alt` gedrückt = ohne Einrasten · `Strg+D` Kopie · `Entf` löschen · `Esc` Setzen beenden · `Strg+Z`/`Strg+Y` Rückgängig/Wiederholen |
+| Kartenmaler | `V` Auswahl · `H` Hand · `B` Pinsel · `E` Radierer · `G` Füllen · `F` Fluss · `W` Weg · `P` Pin · `R` Region · `T` Beschriftung · `Z` Reisezeit · `[`/`]` Pinselgröße · `Enter` schließt die Region · `Strg+Z`/`Strg+Y` Rückgängig/Wiederholen |
+| Gefechtskarte | `V` Auswahl · `H` Hand · `M` Messen · `F` Zauberfläche · `W` Mauern · `B` Boden · `Bild↑`/`Bild↓` Stockwerk · `R`/`Umschalt+R` drehen (60°) · `+`/`−` Größe · `Alt` gedrückt = ohne Einrasten · `Strg+D` Kopie · `Entf` löschen · `Esc` Setzen beenden · `Strg+Z`/`Strg+Y` Rückgängig/Wiederholen |
 | Notizen | `Strg+Enter` fügt die Notiz hinzu |
 | Welt-Graph | `Esc` hebt den Fokus auf |
 
@@ -322,7 +333,15 @@ npm run import -- meine-anleitung.md MeineWelt
 
 Liest eine Karten-Anleitung im Markdown-Format (Abschnitte mit `### Name`, `- **Tags:**`, Text-Codeblock, oder Tabellen mit den Spalten Titel, Tags, Text, Verknüpfungen, Liegt in, Besitzer, Datum; Beziehungen als Tabelle Von / Beziehung / Zu). Vorhandene Karten bleiben unberührt, außer mit `--ersetzen`. Details im Kopf von `scripts/import-markdown.mjs`.
 
-### Obsidian-Ordner
+### Obsidian
+
+**Übernehmen:** `⇄ Import/Export` → „Aus Obsidian übernehmen“ (auch beim Anlegen einer Welt). Den Ordner des Vaults auswählen oder ein ZIP davon (am Handy nur ZIP, höchstens 500 MB). Eine Vorschau zeigt, was ankommt, was nicht und welche Karten es schon gibt; danach wählst du eine neue oder eine vorhandene Welt und ob vorhandene Karten bleiben oder ersetzt werden. Der alte Text einer ersetzten Karte bleibt unter „Verlauf“. Abbrechen nimmt alles zurück.
+
+**Herunterladen:** als Vault mit allem (für dich selbst, enthält auch Verborgenes) oder nur mit dem, was Spieler sehen dürfen. Karten werden Notizen, Bilder und Töne liegen im Ordner `Medien`. Karten, Zeitstrahlen, 5e-Bögen und andere Werkzeuge erscheinen als Textfassung. Übernimmst du den Vault später wieder, kommen Titel, Typ, Schlagwörter, Eigenschaften, Text, Links und Bilder unverändert an. Als vollständige Sicherung nimm „Ganze Welt als ZIP“.
+
+**Nicht übernommen** werden Zeichnungen (Excalidraw, Canvas), PDF- und SVG-Dateien, Einstellungen und Erweiterungen, der Papierkorb des Vaults, Kommentare zwischen `%%` und Bilder, die keine Notiz benutzt.
+
+Mit Benutzerkonten übernehmen Besitzer und Mitspielleitung; den Vault mit allem lädt nur der Besitzer herunter. Dasselbe geht als Befehl:
 
 ```powershell
 npm run import:obsidian -- C:\Pfad\zu\MeinemVault MeineWelt

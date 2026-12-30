@@ -28,6 +28,8 @@ export function useReise(o: {
   massstabFehlt: boolean;
   /** Breite in Zellen – daraus wird der Maßstab, wenn die Spielleitung die Breite in km nennt */
   breite: number;
+  /** Gruppenmarker (P35) als möglicher Start */
+  start?: ReisePunkt;
   /** Fehlt am Spieltisch: Dort legt niemand den Maßstab fest */
   onMassstab?: (kmProZelle: number) => void;
   onSchliessen: () => void;
@@ -168,6 +170,7 @@ export function useReise(o: {
               </span>
             </div>
           )}
+          {!punkte.length && o.start && <button onClick={() => setPunkte([o.start!])}>Ab der Gruppe starten</button>}
           {punkte.length > 0 && (
             <div className="reihe">
               <button onClick={() => setPunkte((p) => p.slice(0, -1))} title="Letzten Punkt entfernen (⌫)">

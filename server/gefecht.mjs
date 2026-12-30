@@ -11,6 +11,7 @@
 // Zauberflächen (P4): Spieler setzen/entfernen eigene Flächen (`spielerFlaeche`); beim Speichern gewinnt je Fläche
 // das neuere `t`, Entferntes bleibt über `flaechenWeg` weg (`flaechenMischen` in src/flaechen.mjs, auch im Browser).
 import { HttpError, loadWorld, saveDokument, tischLesen } from './store.mjs';
+import { mitSpielerfiguren } from './spielerfiguren.mjs'; // Kreis-Import ist unkritisch: nur zur Laufzeit benutzt
 import { karteFuer, karteZuGross, mitErkundet, rasterVon, unterwegsErkundet } from './kartensicht.mjs';
 import { wurfAuswerten } from './wuerfe.mjs';
 import { bogenWerte, charakterbogen } from '../src/dnd5e.ts';
@@ -231,16 +232,18 @@ export function zugWeg(daten, von, nach) {
 }
 export const zugErlaubt = (daten, von, nach) => zugWeg(daten, von, nach) !== null;
 
-/** Beim Speichern durch die Spielleitung (PUT dokumente): Stand auf dem Server einbeziehen. */
+/** Beim Speichern durch die Spielleitung (PUT dokumente): Stand auf dem Server einbeziehen, fehlende Spielerfiguren ergänzen (P35). */
 export async function gefechtVorSpeichern(world, dokument) {
   if (dokument?.art !== 'gefechtskarte' || !istObjekt(dokument.daten)) return dokument;
   if (karteZuGross(dokument.daten)) throw new HttpError(413, 'Diese Gefechtskarte hat zu viele Mauern, Figuren, Lichter oder Stempel. Teile sie auf mehrere Karten auf.');
-  if (!dokument.id) return dokument;
-  const { dokumente } = await loadWorld(world);
-  const alt = dokumente.find((d) => d.id === dokument.id);
+  const welt = await loadWorld(world);
+  const { dokumente } = welt;
+  const alt = dokument.id ? dokumente.find((d) => d.id === dokument.id) : undefined;
+  // Vor dem Mischen: Eine wieder eingesetzte Figur behält so auch ihre Marken
+  const neu = await mitSpielerfiguren(world, welt, dokument.daten, { alt: alt?.daten });
   // Nur für die Anzeige berechnete Felder gehören nicht in die Datei
-  const { spielersicht: _s, stockAnsicht: _a, ...daten } = alt ? gefechtMischen(alt.daten, dokument.daten) : dokument.daten;
-  return { ...dokument, daten: mitErkundet(daten, dokumente) };
+  const { spielersicht: _s, stockAnsicht: _a, ...daten } = alt ? gefechtMischen(alt.daten, neu) : neu;
+  return { ...dokument, daten: dokument.id || neu !== dokument.daten ? mitErkundet(daten, dokumente) : daten };
 }
 
 /** So viele Felder unterwegs zählen höchstens fürs Erkunden (gleichmäßig über den Weg verteilt) */

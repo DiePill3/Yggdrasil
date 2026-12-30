@@ -68,7 +68,8 @@ import { internetRoute, internetEcho } from './internet.mjs';
 import { spielerListe, spielerSpeichern, spielerLoeschen, spielerAnfrage, spielerUmziehen } from './spieler.mjs';
 import { wuerfeRoute } from './wuerfe.mjs';
 import { gefechtVorSpeichern, nacheinander } from './gefecht.mjs';
-import { ereignisseRoute, aenderungMelden, tischMelden, verbindungenPruefen, weltMelden, messungMelden } from './ereignisse.mjs';
+import { gezeigteBereitstellen, gruppenNamen, karteBereitstellen, markerAendern, markerVorSpeichern, spielerGeaendert } from './spielerfiguren.mjs';
+import { ereignisseRoute, aenderungMelden, figurMelden, tischMelden, verbindungenPruefen, weltMelden, messungMelden } from './ereignisse.mjs';
 import { bibliothekRoute } from './bibliothek.mjs';
 import { musikRoute } from './musik.mjs';
 import { tonRoute } from './ton.mjs';
@@ -79,6 +80,7 @@ import { gruppeRoute, gruppeVorSpeichern } from './gruppe.mjs';
 import { questsRoute, questNotizenUmziehen } from './quests.mjs';
 import { zeigenRoute } from './zeigen.mjs';
 import { RUMPF, send, readBody, sendeMedium } from './antworten.mjs';
+import { importInWelt, importNeu, vaultHerunterladen, vaultHochladen, vaultVerwerfen, vorschauNeu, vorschauWelt } from './obsidianrouten.mjs';
 import { dateienUnter, zipAntwort } from './zip.mjs';
 import { weltDateien } from './kontorouten.mjs';
 import { mitSchreibschutz } from './schreibsperre.mjs';
@@ -119,10 +121,14 @@ async function kartenAendern({ req, res, welt }) {
 async function dokumentSpeichern({ req, res, welt }) {
   const { dokument } = await readBody(req, RUMPF.bild); // große Gefechtskarten und Leinwände
   // Gefechtskarte (N10): inzwischen von Spielern gezogene Figuren und erkundete Felder nicht überschreiben
-  // Gruppenkasse (P16): Inhalt ändert nur …/gruppe
-  const gespeichert = await nacheinander(welt, async () => saveDokument(welt, await gruppeVorSpeichern(welt, await gefechtVorSpeichern(welt, dokument || {}))));
+  // Gruppenkasse (P16): Inhalt ändert nur …/gruppe, den Gruppenmarker (P35) nur …/marker
+  const gespeichert = await nacheinander(welt, async () =>
+    saveDokument(welt, await markerVorSpeichern(welt, await gruppeVorSpeichern(welt, await gefechtVorSpeichern(welt, dokument || {})))),
+  );
   await spielerUmziehen(welt, dokument?.id, gespeichert.id);
   await aenderungMelden(req, welt, { art: 'dokument', alt: dokument?.id, neu: gespeichert.id, verborgen: gespeichert.verborgen === true, typ: gespeichert.art });
+  // Umbenannter Bogen: seine Figur auf der gezeigten Karte zieht nach (P35)
+  if (gespeichert.art === 'charakterbogen5e' && dokument?.id && dokument.id !== gespeichert.id) await gezeigteBereitstellen(welt);
   return send(res, 200, gespeichert);
 }
 
@@ -138,7 +144,9 @@ async function bildHochladen({ req, res, url, welt }) {
 /** Gezeigte Karte am Spieltisch; liefert das Dokument gleich mit (die Spieltisch-Vorschau fragt alle paar Sekunden) */
 async function tischZeigen({ res, welt }) {
   const t = await tischLesen(welt);
-  const dokument = t.gezeigt ? ((await loadWorld(welt)).dokumente.find((d) => d.id === t.gezeigt) ?? null) : null;
+  let dokument = t.gezeigt ? ((await loadWorld(welt)).dokumente.find((d) => d.id === t.gezeigt) ?? null) : null;
+  // Gruppenmarker (P35): wer dazugehört, steht nicht in der Karte
+  if (dokument?.daten?.gruppe) dokument = { ...dokument, daten: { ...dokument.daten, gruppe: { ...dokument.daten.gruppe, namen: await gruppenNamen(welt) } } };
   return send(res, 200, { ...t, gezeigt: dokument ? t.gezeigt : null, dokument });
 }
 
@@ -155,7 +163,8 @@ function versionen({ req, res, url, welt }) {
         await aenderungMelden(req, welt, { art: 'karte', alt: id, neu: g.id, verborgen: fuerSpielerVerborgen(g.meta) });
         return g;
       }
-      const g = await saveDokument(welt, { ...inhalt, id, ordner }, { versionErzwingen: true });
+      const g = await nacheinander(welt, () => saveDokument(welt, { ...inhalt, id, ordner }, { versionErzwingen: true }));
+      if ((await tischLesen(welt)).gezeigt === g.id) await gezeigteBereitstellen(welt); // ältere Fassung ohne neue Spieler (P35)
       await spielerUmziehen(welt, id, g.id);
       await aenderungMelden(req, welt, { art: 'dokument', alt: id, neu: g.id, verborgen: g.verborgen === true, typ: g.art });
       return g;
@@ -187,6 +196,7 @@ async function gesundheit({ res }) {
 const UPLOAD = { eimer: 'upload', platz: 'upload' };
 const ZIP = { eimer: 'zip', platz: 'zip' };
 const MEDIUM = { eimer: 'medien' };
+const VAULT = { eimer: 'vault', platz: 'vault' };
 
 const TROTZ_SPERRE = { trotzSperre: true };
 
@@ -234,6 +244,12 @@ export const ROUTEN = [
     },
   }, { eimer: 'welt' }],
 
+  // Aus Obsidian übernehmen (P33): hochladen, ansehen, als neue Welt anlegen; Spieler lehnen die Funktionen selbst ab
+  ['POST', '/import/obsidian', { angemeldet: vaultHochladen }, VAULT],
+  ['GET', '/import/obsidian/:id', { angemeldet: vorschauNeu }, VAULT],
+  ['POST', '/import/obsidian/:id', { angemeldet: importNeu }, VAULT],
+  ['DELETE', '/import/obsidian/:id', { angemeldet: vaultVerwerfen }],
+
   ['GET', '/welten/:welt', {
     dm: async ({ res, welt, wer }) => send(res, 200, { ...(await loadWorld(welt)), name: (await weltAngaben(welt)).name, recht: wer.recht }),
     spieler,
@@ -250,6 +266,11 @@ export const ROUTEN = [
   ['GET', '/welten/:welt/daten', { // eine Welt als ZIP (P27)
     besitzer: ({ res, welt }) => zipAntwort(res, `${welt}-${new Date().toISOString().slice(0, 10)}.zip`, weltDateien(welt)),
   }, ZIP, TROTZ_SPERRE],
+  // Obsidian (P33): in diese Welt übernehmen; als Vault herunterladen, mit Verborgenem nur der Besitzer wie beim ZIP der Welt
+  ['GET', '/welten/:welt/obsidian/vorschau', { dm: vorschauWelt }, VAULT],
+  ['POST', '/welten/:welt/obsidian', { dm: importInWelt }, VAULT],
+  ['GET', '/welten/:welt/obsidian', { dm: vaultHerunterladen('spieler') }, ZIP],
+  ['GET', '/welten/:welt/obsidian/alles', { besitzer: vaultHerunterladen('alles') }, ZIP],
   ['GET', '/welten/:welt/sperre', { besitzer: sperreRoute }, undefined, TROTZ_SPERRE], // Grund und Stellungnahme (P29)
   ['POST', '/welten/:welt/sperre', { besitzer: sperreRoute }, { eimer: 'welt' }, TROTZ_SPERRE],
   ['GET', '/welten/:welt/speicher', { dm: async ({ res, welt, wer }) => send(res, 200, await weltSpeicher(welt, wer)) }, { eimer: 'speicher', platz: 'zip' }],
@@ -388,10 +409,17 @@ export const ROUTEN = [
     },
   }],
   ['GET', '/welten/:welt/spieler', { dm: async ({ res, welt }) => send(res, 200, await spielerListe(welt)) }],
-  ['PUT', '/welten/:welt/spieler', { dm: async ({ req, res, welt }) => send(res, 200, await spielerSpeichern(welt, (await readBody(req)).spieler || {})) }],
+  ['PUT', '/welten/:welt/spieler', {
+    dm: async ({ req, res, welt }) => {
+      const s = await spielerSpeichern(welt, (await readBody(req)).spieler || {});
+      await spielerGeaendert(welt); // Figuren auf der gezeigten Karte (P35)
+      return send(res, 200, s);
+    },
+  }],
   ['DELETE', '/welten/:welt/spieler', {
     dm: async ({ res, url, welt }) => {
       await spielerLoeschen(welt, url.searchParams.get('id'));
+      await spielerGeaendert(welt, { entfernt: url.searchParams.get('id') });
       return send(res, 200, { ok: true });
     },
   }],
@@ -399,10 +427,25 @@ export const ROUTEN = [
   ['PUT', '/welten/:welt/tisch', {
     dm: async ({ req, res, welt }) => {
       const ergebnis = await tischSchreiben(welt, (await readBody(req)).gezeigt);
+      await gezeigteBereitstellen(welt, { zeigen: true }); // alle Spieler stehen auf der Karte (P35)
       await tischMelden(req, welt);
       return send(res, 200, ergebnis);
     },
   }],
+  // Spieler auf den Karten (P35): Karte geöffnet → fehlende Figuren ergänzen; Gruppenmarker setzen und bewegen
+  ['POST', '/welten/:welt/karte', {
+    dm: async ({ req, res, welt }) => {
+      const { dok: id } = await readBody(req, 16 * 1024);
+      const { dok, geaendert } = await karteBereitstellen(welt, typeof id === 'string' ? id : '');
+      if (!dok) throw new HttpError(404, 'Karte nicht gefunden');
+      if (geaendert) figurMelden(req, welt, dok.id);
+      return send(res, 200, { dokument: dok, geaendert, namen: await gruppenNamen(welt) });
+    },
+  }, { eimer: 'karte' }],
+  ['PUT', '/welten/:welt/marker', {
+    dm: async ({ req, res, welt }) => send(res, 200, await markerAendern(req, welt, await readBody(req, 16 * 1024), { dm: true })),
+    spieler,
+  }, { eimer: 'karte' }],
   ['PUT', '/welten/:welt/messung', { // Lineal (P4), nur live
     dm: async ({ req, res, welt }) => {
       messungMelden(req, welt, await readBody(req), { wer: 'Spielleitung', spieler: false });

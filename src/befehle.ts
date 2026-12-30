@@ -5,6 +5,9 @@ import type { DokArt, Typ, Welt } from './types';
 import { DOK_ARTEN, TYPEN } from './types';
 import type { WeltInfo } from './api';
 
+/** Für die Anzeige von Kürzeln: ⌘ statt Strg */
+export const istMac = /Mac|iPhone|iPad/.test(navigator.userAgent);
+
 export interface Befehl {
   id: string;
   icon: string;
@@ -56,7 +59,15 @@ interface Leitung {
   teilen: () => void;
   neuerTab: () => void;
   weltWechseln: (id: string) => void;
+  austausch: (was: 'uebersicht' | 'import') => void;
+  hilfe: (was: 'uebersicht' | 'fuehrung') => void;
 }
+
+/** Hilfe (P34), am Spieltisch genauso */
+export const hilfeBefehle = (hilfe: Leitung['hilfe']): Befehl[] => [
+  { id: 'hilfe', icon: '❓', label: 'Hilfe und Tasten', worte: 'Tastenkürzel Anleitung Erklärung', tu: () => hilfe('uebersicht') },
+  { id: 'fuehrung', icon: '👋', label: 'Führung starten', worte: 'Tutorial Einführung Hilfe Anleitung', tu: () => hilfe('fuehrung') },
+];
 
 /** Alle Befehle der Spielleitung */
 export function befehleLeitung(p: Leitung): Befehl[] {
@@ -93,7 +104,10 @@ export function befehleLeitung(p: Leitung): Befehl[] {
     { id: 'teilen', icon: '◫', label: p.geteilt ? 'Geteilte Ansicht beenden' : 'Geteilte Ansicht', worte: 'nebeneinander zwei', tu: p.teilen },
     { id: 'seite', icon: '☰', label: 'Seitenleiste ein- oder ausklappen', tu: p.seitenleiste },
     { id: 'wiki', icon: '📖', label: 'Wiki öffnen', worte: 'Lesemodus neuer Tab', tu: () => void window.open(`#/wiki/${w}`, '_blank', 'noopener') },
+    { id: 'import-obsidian', icon: '⇄', label: 'Aus Obsidian übernehmen …', worte: 'Import importieren Vault Markdown Notizen', tu: () => p.austausch('import') },
+    { id: 'austausch', icon: '⇄', label: 'Import und Export …', worte: 'exportieren herunterladen Obsidian Vault Markdown Wiki-Seiten ZIP Sicherung', tu: () => p.austausch('uebersicht') },
     { id: 'spieltisch', icon: '🎲', label: 'Spieltisch-Vorschau öffnen', worte: 'Spieler Sicht neuer Tab', tu: () => void window.open(`#/spiel/${w}`, '_blank', 'noopener') },
+    ...hilfeBefehle(p.hilfe),
     ...p.welten.filter((x) => x.id !== p.welt).map((x) => ({ id: 'welt-' + x.id, icon: '🌍', label: `Zur Welt „${x.name}“`, worte: 'wechseln', tu: () => p.weltWechseln(x.id) })),
   ];
 }

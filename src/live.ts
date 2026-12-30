@@ -4,7 +4,7 @@
 // fragt `useLiveAbfrage` wie früher alle 3 s nach.
 import { useEffect, useRef } from 'react';
 
-export type LiveArt = 'hallo' | 'tisch' | 'wurf' | 'figur' | 'karte' | 'dokument' | 'welt' | 'musik' | 'messung' | 'ton' | 'tonsignal' | 'quests' | 'zeigen' | 'herholen';
+export type LiveArt = 'hallo' | 'tisch' | 'wurf' | 'figur' | 'karte' | 'dokument' | 'welt' | 'musik' | 'messung' | 'ton' | 'tonsignal' | 'quests' | 'zeigen' | 'herholen' | 'spieler';
 
 export type LiveEreignis = {
   art: LiveArt;
@@ -15,6 +15,7 @@ export type LiveEreignis = {
   alt?: string;
   /** dokument: Werkzeug-Art */
   typ?: string;
+  // spieler (P35, nur Spielleitung): Spielerliste geändert
   /** quests (P17): Notiz/Stern eines Spielers geändert (dessen Kennung) – jeder holt die eigenen neu */
   spieler?: string;
   /** messung (Lineal, P4): Wegpunkte [q, r] (null = beendet), Anzeigename, mitgezogene Figur */

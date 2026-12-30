@@ -1,4 +1,4 @@
-// Knöpfe in der Kopfzeile: Wiki öffnen, Wiki exportieren, eigene Typen verwalten.
+// Knöpfe in der Kopfzeile: Wiki öffnen, Import und Export, eigene Typen verwalten.
 import { Suspense, lazy, useState } from 'react';
 import type { Card } from '../types';
 import type { EigenerTyp } from '../eigeneTypen';
@@ -11,43 +11,21 @@ interface Props {
   cards: Card[];
   typen: EigenerTyp[];
   onTypenGeaendert: () => void;
+  onAustausch: () => void;
   onFehler: (e: unknown) => void;
 }
 
-export default function WikiKnoepfe({ welt, cards, typen, onTypenGeaendert, onFehler }: Props) {
+export default function WikiKnoepfe({ welt, cards, typen, onTypenGeaendert, onAustausch, onFehler }: Props) {
   const [dialog, setDialog] = useState(false);
-  const [laeuft, setLaeuft] = useState(false);
   if (!welt) return null;
-
-  const exportieren = async () => {
-    setLaeuft(true);
-    try {
-      const { wikiExportieren } = await import('../wikiExport');
-      const r = await wikiExportieren(welt, cards);
-      if (!r.ordner) {
-        // Mit Benutzerkonten: Der Ordner liegt auf dem Server, also als ZIP herunterladen
-        const a = document.createElement('a');
-        a.href = api.wikiZipUrl(welt);
-        a.download = '';
-        a.click();
-        return;
-      }
-      alert(`Wiki exportiert: ${r.anzahl} Einträge.\n\nOrdner:\n${r.ordner}\n\nDarin index.html öffnen oder den Ordner weitergeben.`);
-    } catch (e) {
-      onFehler(e);
-    } finally {
-      setLaeuft(false);
-    }
-  };
 
   return (
     <>
-      <a className="knopf-link" href={`#/wiki/${encodeURIComponent(welt)}`} target="_blank" rel="noopener" title="Wiki (Lesemodus für Mitspieler) in neuem Tab öffnen">
+      <a className="knopf-link" data-hilfe="wiki" href={`#/wiki/${encodeURIComponent(welt)}`} target="_blank" rel="noopener" title="Wiki (Lesemodus für Mitspieler) in neuem Tab öffnen">
         📖<span className="wiki-knopf-text"> Wiki</span>
       </a>
-      <button onClick={exportieren} disabled={laeuft} title="Wiki als statische HTML-Seiten exportieren">
-        {laeuft ? '…' : '⇩'}
-        <span className="wiki-knopf-text"> Export</span>
+      <button data-hilfe="austausch" onClick={onAustausch} title="Import und Export: Obsidian, Wiki-Seiten, ganze Welt" aria-haspopup="dialog">
+        ⇄<span className="wiki-knopf-text"> Import/Export</span>
       </button>
       <button onClick={() => setDialog(true)} title="Eigene Kartentypen dieser Welt">
         🏷️<span className="wiki-knopf-text"> Typen</span>

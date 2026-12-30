@@ -125,7 +125,13 @@ export function sichtbareKarten(cards) {
  * `nurDm` oder auf so einer Ebene. Objekte ohne gültige Ebene zählen zur ersten (wie beim Laden der Werkzeuge).
  */
 export function ohneNurDm(daten) {
-  if (!daten || typeof daten !== 'object' || !Array.isArray(daten.ebenen) || !daten.ebenen.length) return daten;
+  if (!daten || typeof daten !== 'object') return daten;
+  // Ohne Ebenen (alte, leere oder fremde Daten) fallen einzelne „nur DM“-Einträge trotzdem weg (P35)
+  if (!Array.isArray(daten.ebenen) || !daten.ebenen.length) {
+    const dmEintrag = (o) => !!o && typeof o === 'object' && o.nurDm === true;
+    if (Array.isArray(daten) || !Object.values(daten).some((v) => Array.isArray(v) && v.some(dmEintrag))) return daten;
+    return Object.fromEntries(Object.entries(daten).map(([k, v]) => [k, Array.isArray(v) ? v.filter((o) => !dmEintrag(o)) : v]));
+  }
   const ebenen = daten.ebenen;
   const ids = new Set(ebenen.map((e) => e?.id));
   const dm = new Set(ebenen.filter((e) => e?.nurDm === true).map((e) => e.id));
@@ -156,6 +162,28 @@ export function zieleFuerSpieler(daten, zielDa) {
       });
   return aus;
 }
+
+/**
+ * Gruppenmarker (P35) für Spieler: ohne Verwaltungsangaben; undefined, wenn ausgeblendet oder nur für die Spielleitung.
+ * `namen` = Namen der Spieler (ohne gesperrte). Mehrfach anwendbar.
+ */
+export function gruppeFuerSpieler(gruppe, namen) {
+  if (!gruppe || typeof gruppe !== 'object' || gruppe.aus === true || gruppe.nurDm === true || !Number.isFinite(gruppe.x) || !Number.isFinite(gruppe.y)) return undefined;
+  const wer = Array.isArray(namen) ? namen : gruppe.namen;
+  return {
+    x: gruppe.x,
+    y: gruppe.y,
+    ...(typeof gruppe.name === 'string' && gruppe.name ? { name: gruppe.name } : {}),
+    ...(gruppe.frei === true ? { frei: true } : {}),
+    ...(Array.isArray(wer) ? { namen: wer.filter((n) => typeof n === 'string') } : {}),
+  };
+}
+
+const ohneGruppe = (daten) => {
+  if (!daten || typeof daten !== 'object' || Array.isArray(daten) || !('gruppe' in daten)) return daten;
+  const { gruppe: _g, ...rest } = daten;
+  return rest;
+};
 
 /** Ersetzt in Werkzeug-Daten jeden Text, der genau eine verborgene Karte benennt, durch „…“. */
 export function schwaerzen(wert, geheim) {
@@ -215,20 +243,24 @@ export function kampfFuerSpieler(daten) {
  * Ein Werkzeug-Dokument, wie Mitspieler es sehen: ohne „nur DM“, Namen verborgener Karten geschwärzt.
  * Gefechtskarten filtert `karte(d)` nach Nebel, Dächern und Ebenen (P24, src/spielersicht.ts); ohne `karte` nur
  * die Kampfleiste und „nur DM“. `zielDa` sagt, welche Dokumente es für Spieler gibt (Pflicht außerhalb der Prüfskripte). Ob das Dokument selbst verborgen ist (`verborgen`), prüft der Aufrufer.
+ * Der Gruppenmarker (P35) fehlt, außer `gruppe(d)` liefert ihn: Wo die Gruppe ist, zeigt nur die Karte am Spieltisch.
  */
-export const sichtbaresDokument = (d, geheim, karte, zielDa = () => false) => ({
-  ...d,
-  daten: schwaerzen(d.art !== 'gefechtskarte' ? zieleFuerSpieler(ohneNurDm(d.daten), zielDa) : karte ? karte(d) : ohneNurDm(kampfFuerSpieler(d.daten)), geheim),
-});
+export const sichtbaresDokument = (d, geheim, karte, zielDa = () => false, gruppe = () => undefined) => {
+  if (d.art === 'gefechtskarte') return { ...d, daten: schwaerzen(karte ? karte(d) : ohneNurDm(kampfFuerSpieler(d.daten)), geheim) };
+  const daten = schwaerzen(zieleFuerSpieler(ohneNurDm(ohneGruppe(d.daten)), zielDa), geheim);
+  const g = d.art === 'kartenmaler' || d.art === 'bildkarte' ? gruppe(d) : undefined;
+  if (!g || !daten || typeof daten !== 'object') return { ...d, daten };
+  return { ...d, daten: { ...daten, gruppe: { ...g, ...(g.name ? { name: schwaerzen(g.name, geheim) } : {}) } } };
+};
 
-/** Die Welt, wie Mitspieler sie sehen: sichtbare Karten und nicht verborgene Dokumente. `karte` filtert Gefechtskarten (Pflicht). */
-export function sichtbareWelt({ cards, dokumente }, karte) {
+/** Die Welt, wie Mitspieler sie sehen: sichtbare Karten und nicht verborgene Dokumente. `karte` filtert Gefechtskarten (Pflicht), `gruppe` siehe `sichtbaresDokument`. */
+export function sichtbareWelt({ cards, dokumente }, karte, gruppe) {
   if (typeof karte !== 'function') throw new TypeError('sichtbareWelt braucht den Filter für Gefechtskarten');
   const geheim = geheimPruefer(cards);
   const offen = dokumente.filter((d) => d.verborgen !== true);
   const ids = new Set(offen.map((d) => d.id));
   return {
     cards: sichtbareKarten(cards),
-    dokumente: offen.map((d) => sichtbaresDokument(d, geheim, karte, (id) => ids.has(id))),
+    dokumente: offen.map((d) => sichtbaresDokument(d, geheim, karte, (id) => ids.has(id), gruppe)),
   };
 }

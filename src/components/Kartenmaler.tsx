@@ -12,7 +12,6 @@ import {
   PIN_SYMBOLE,
   VORGABEN,
   ZELLE,
-  bruecken,
   dekodieren,
   fuellen,
   glatterPfad,
@@ -26,6 +25,9 @@ import {
   stempeln,
   zufallsLand,
 } from '../kartenmaler';
+import { belegt, bruecken, mittelPfad, verlaeufe } from '../kartenlinien';
+import type { Verlauf } from '../kartenlinien';
+import { fernBreite } from '../linienstil';
 import type { GelaendeBild } from '../kartenstil';
 import { STIL_FARBE, gelaendeBild, gelaendeFormen, gelaendeMalen } from '../kartenstil';
 import { gemessen, useGrafikStufe } from '../grafik';
@@ -42,6 +44,7 @@ import ZeigenKnopf from './ZeigenKnopf';
 import { useZeigen } from './Zeigen';
 import { Brotkrumen, ZielWahl } from './Verschachtelt';
 import { BrueckenSvg } from './Bruecken';
+import { LinienSvg } from './LinienSvg';
 import { elternKette, hineinzoomenSetzen, hineinzoomenStil, masseOhneUebergang, zielKarten } from '../verschachtelt';
 import { geheimPruefer, ohneNurDm, schwaerzen } from '../sichtbarkeit.mjs';
 import '../styles/kartenmaler.css';
@@ -50,6 +53,8 @@ import { useGrob } from '../mobil';
 import { MAX_ZOOM, buendelAbstand, pinFaktorBei, pinsBuendeln, zoomZumAufloesen } from '../pinbuendel';
 import type { Buendel } from '../pinbuendel';
 import { useReise } from './Reise';
+import { GruppeSvg, GruppeZeichen, GruppenPanel, useGruppenmarker } from './Gruppenmarker';
+import { gruppenName } from '../gruppenmarker';
 
 /** 3D-Ansicht (N8) mit three.js – eigener Chunk, erst beim Umschalten geladen */
 const Kartenmaler3D = lazy(() => import('./Kartenmaler3D'));
@@ -67,9 +72,12 @@ interface Props {
   onLoeschen: () => void;
   /** Spieltisch (N11): nur ansehen – ohne Werkzeuge, Panels, Kopfzeile und Speichern; neue `dokument`-Stände werden übernommen */
   nurLesen?: boolean;
+  /** Spieltisch (P35): Der Gruppenmarker lässt sich hier ziehen */
+  gruppeZiehen?: boolean;
 }
 
 type Werkzeug = 'auswahl' | 'hand' | 'pinsel' | 'radierer' | 'fuellen' | 'fluss' | 'weg' | 'pin' | 'region' | 'text' | 'reise';
+const KEINE_LINIEN: Verlauf[] = [];
 const LISTE = { linie: 'linien', pin: 'pins', region: 'regionen', text: 'beschriftungen' } as const;
 type ObjArt = keyof typeof LISTE;
 type Auswahl = { art: ObjArt; id: string } | null;
@@ -131,6 +139,8 @@ export default function Kartenmaler(p: Props) {
   const [aktiveEbene, setAktiveEbene] = useState('');
   const [rasterLinien, setRasterLinien] = useState(false);
   const [entwurf, setEntwurf] = useState<number[] | null>(null);
+  /** Kennung der Linie, die gerade gezeichnet wird: gleiche Kennung = gleicher Verlauf wie danach (P32) */
+  const [entwurfId, setEntwurfId] = useState('');
   const [zeiger, setZeiger] = useState<Punkt | null>(null);
   const [einstellungen, setEinstellungen] = useState(false);
   const [dreiD, setDreiD] = useState(false);
@@ -145,11 +155,11 @@ export default function Kartenmaler(p: Props) {
   const [exportModus, setExportModus] = useState(false);
   const geheim = useMemo(() => geheimPruefer(p.cards), [p.cards]);
   /** Daten wie für Spieler (dieselbe Regel wie Server und Wiki); das Gelände ist nie geheim */
-  const fuerSpieler = (d: KarteDaten): Omit<KarteDaten, 'gelaende'> => {
+  const fuerSpielerDaten = (d: KarteDaten): Omit<KarteDaten, 'gelaende'> => {
     const { gelaende: _g, ...rest } = d;
     return schwaerzen(ohneNurDm(rest), geheim);
   };
-  const zeig = useMemo(() => (spielerSicht ? karteDaten({ ...fuerSpieler(daten), gelaende: daten.gelaende }) : daten), [spielerSicht, daten, geheim]);
+  const zeig = useMemo(() => (spielerSicht ? karteDaten({ ...fuerSpielerDaten(daten), gelaende: daten.gelaende }) : daten), [spielerSicht, daten, geheim]);
 
   const rumpf = useRef<HTMLDivElement>(null);
   // Schmale Fläche: Gelände-Palette und Ebenen-Panel eingeklappt starten (bei Breitenwechsel neu gesetzt)
@@ -171,7 +181,7 @@ export default function Kartenmaler(p: Props) {
   const zug = useRef<
     | { art: 'pan'; sx: number; sy: number; x0: number; y0: number }
     | { art: 'malen'; letzter: Punkt; wert: number }
-    | { art: 'linie'; punkte: number[] }
+    | { art: 'linie'; id: string; punkte: number[] }
     | { art: 'objekt'; start: Punkt; orig: Objekt; objArt: ObjArt; bewegt: boolean }
     | { art: 'reise'; i: number }
     | null
@@ -183,6 +193,19 @@ export default function Kartenmaler(p: Props) {
   const buendelZeit = useRef(0);
 
   const { breite: B, hoehe: H } = daten;
+  // Gruppenmarker (P35): eigener Zustand, nicht Teil von `daten`
+  const gruppe = useGruppenmarker({
+    welt: p.welt,
+    dok: p.dokument.id,
+    gruppe: (p.dokument.daten as Partial<KarteDaten> | null)?.gruppe,
+    nurLesen: !!p.nurLesen,
+    ziehbar: !p.nurLesen || !!p.gruppeZiehen,
+    flaeche: { b: B, h: H },
+  });
+  const [gruppeOffen, setGruppeOffen] = useState(false);
+  useEffect(() => {
+    if (auswahl) setGruppeOffen(false);
+  }, [auswahl]);
 
   // ---------- Rückgängig ----------
   const merken = useCallback(() => {
@@ -204,6 +227,40 @@ export default function Kartenmaler(p: Props) {
     setDaten(nach);
   }, []);
 
+  // ---------- Flüsse und Wege: Verläufe aus den Linien (P32) ----------
+  /** Gelände wie in `zeig` gespeichert; während eines Pinselstrichs noch der Stand davor */
+  const linienRaster = useMemo(() => dekodieren(zeig.gelaende, zeig.breite * zeig.hoehe), [zeig.gelaende, zeig.breite, zeig.hoehe]);
+  const linienListe = useMemo(
+    () => gemessen('linien', () => verlaeufe(zeig, linienRaster)),
+    [zeig.linien, zeig.ebenen, linienRaster, zeig.gelaendeSichtbar],
+  );
+  const linienBelegt = useMemo(() => belegt(linienListe, B, H), [linienListe, B, H]);
+  const linienJeEbene = useMemo(() => {
+    const m = new Map<string, Verlauf[]>();
+    for (const v of linienListe) m.set(v.ebene, [...(m.get(v.ebene) ?? []), v]);
+    return m;
+  }, [linienListe]);
+  /** Mittellinien für Auswahl und Beschriftung; Schrift läuft immer von links nach rechts */
+  const linienPfade = useMemo(
+    () =>
+      new Map(
+        linienListe.map((v) => {
+          const n = v.p.length;
+          const mitte = mittelPfad(v.p);
+          if (!v.name || v.p[0] <= v.p[n - 2]) return [v.id, { mitte, schrift: mitte }];
+          const q: number[] = [];
+          for (let i = n - 2; i >= 0; i -= 2) q.push(v.p[i], v.p[i + 1]);
+          return [v.id, { mitte, schrift: mittelPfad(q) }];
+        }),
+      ),
+    [linienListe],
+  );
+  const entwurfListe = useMemo(() => {
+    if (!entwurf || entwurf.length < 4 || (werkzeug !== 'fluss' && werkzeug !== 'weg')) return null;
+    const linie: Linie = { id: entwurfId, ebene: 'e', art: werkzeug, punkte: entwurf, breite: 1 };
+    return verlaeufe({ ...zeig, ebenen: [{ id: 'e', name: '', sichtbar: true }], linien: [linie] }, linienRaster);
+  }, [entwurf, entwurfId, werkzeug, linienRaster, zeig.gelaendeSichtbar]);
+
   // ---------- Gelände: Raster → geglättete Formen → Leinwand in Bildschirmauflösung (N12) ----------
   /** Geglättete Formen des aktuellen Rasters; null = neu berechnen */
   const formen = useRef<GelaendeBild | null>(null);
@@ -213,8 +270,8 @@ export default function Kartenmaler(p: Props) {
   const [flaeche, setFlaeche] = useState({ w: 0, h: 0 });
   const stufe = useGrafikStufe();
   const pergament = !daten.pergamentAus;
-  const zeichenStand = useRef({ sicht, flaeche, gelaende: daten.gelaendeSichtbar, stufe, pergament });
-  zeichenStand.current = { sicht, flaeche, gelaende: daten.gelaendeSichtbar, stufe, pergament };
+  const zeichenStand = useRef({ sicht, flaeche, gelaende: daten.gelaendeSichtbar, stufe, pergament, belegt: linienBelegt });
+  zeichenStand.current = { sicht, flaeche, gelaende: daten.gelaendeSichtbar, stufe, pergament, belegt: linienBelegt };
   useLayoutEffect(() => {
     const st = rasterStand.current;
     if (st && st.text === daten.gelaende && st.b === B && st.h === H) return;
@@ -234,7 +291,7 @@ export default function Kartenmaler(p: Props) {
   /** Sichtbaren Ausschnitt neu zeichnen: Zoom × devicePixelRatio */
   const zeichnen = useCallback(() => {
     const c = leinwand.current;
-    const { sicht: s, flaeche: f, gelaende, stufe: st, pergament: pg } = zeichenStand.current;
+    const { sicht: s, flaeche: f, gelaende, stufe: st, pergament: pg, belegt: bl } = zeichenStand.current;
     if (!c || !f.w || !f.h) return;
     const dpr = window.devicePixelRatio || 1;
     const w = Math.round(f.w * dpr);
@@ -259,9 +316,9 @@ export default function Kartenmaler(p: Props) {
       zusatzAlt.current = null;
     }
     const bild = formen.current;
-    gemessen('kartenmaler', () => gelaendeMalen(ctx, bild, { k: s.k * dpr, dx: s.x * dpr, dy: s.y * dpr, w, h, gelaende, dpr, stufe: st, pergament: pg }));
+    gemessen('kartenmaler', () => gelaendeMalen(ctx, bild, { k: s.k * dpr, dx: s.x * dpr, dy: s.y * dpr, w, h, gelaende, dpr, stufe: st, pergament: pg, belegt: bl }));
   }, [B, H]);
-  useLayoutEffect(zeichnen, [zeichnen, sicht, flaeche, daten.gelaendeSichtbar, daten.gelaende, stufe, pergament]);
+  useLayoutEffect(zeichnen, [zeichnen, sicht, flaeche, daten.gelaendeSichtbar, daten.gelaende, stufe, pergament, linienBelegt]);
   /** Beim Malen: Formen neu und höchstens einmal je Bild zeichnen */
   const bildAnfrage = useRef(0);
   const neuZeichnen = () => {
@@ -299,6 +356,12 @@ export default function Kartenmaler(p: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [B, H]);
 
+  /** Stelle der Karte in der Bildmitte, für einen neuen Gruppenmarker */
+  const bildMitte = () => ({
+    x: Math.min(B, Math.max(0, (flaeche.w / 2 - sicht.x) / (sicht.k * ZELLE))),
+    y: Math.min(H, Math.max(0, (flaeche.h / 2 - sicht.y) / (sicht.k * ZELLE))),
+  });
+
   const zoom = (faktor: number, cx?: number, cy?: number) => {
     const r = rumpf.current!.getBoundingClientRect();
     const mx = (cx ?? r.left + r.width / 2) - r.left;
@@ -318,6 +381,14 @@ export default function Kartenmaler(p: Props) {
     el.addEventListener('wheel', rad, { passive: false });
     return () => el.removeEventListener('wheel', rad);
   });
+
+  /** Gruppenmarker in die Bildmitte holen */
+  const zurGruppe = () => {
+    const m = gruppe.marker;
+    if (!m || m.aus) return;
+    const k = Math.max(sicht.k, 1);
+    setSicht({ k, x: flaeche.w / 2 - m.x * ZELLE * k, y: flaeche.h / 2 - m.y * ZELLE * k });
+  };
 
   /** Bildschirmpunkt → Zellen-Koordinaten */
   const zellPunkt = (cx: number, cy: number): Punkt => {
@@ -420,7 +491,10 @@ export default function Kartenmaler(p: Props) {
       klick.current = drin ? { x: e.clientX, y: e.clientY } : null;
     }
     if (e.button === 1 || werkzeug === 'hand' || werkzeug === 'auswahl' || werkzeug === 'reise') {
-      if (werkzeug === 'auswahl') setAuswahl(null);
+      if (werkzeug === 'auswahl') {
+        setAuswahl(null);
+        setGruppeOffen(false);
+      }
       zug.current = { art: 'pan', sx: e.clientX, sy: e.clientY, x0: sicht.x, y0: sicht.y };
       return;
     }
@@ -436,7 +510,9 @@ export default function Kartenmaler(p: Props) {
         rasterUebernehmen();
       } else verlauf.current.pop();
     } else if (werkzeug === 'fluss' || werkzeug === 'weg') {
-      zug.current = { art: 'linie', punkte: [pt.x, pt.y] };
+      const id = neueId();
+      zug.current = { art: 'linie', id, punkte: [pt.x, pt.y] };
+      setEntwurfId(id);
       setEntwurf([pt.x, pt.y]);
     } else if (werkzeug === 'pin' && drin) {
       objektHinzu('pin', { id: neueId(), ebene: zielEbene('pin'), x: r1(pt.x), y: r1(pt.y), name: 'Neuer Ort', symbol: '📍', art: 'dorf', farbe: FARBEN[0] });
@@ -504,7 +580,7 @@ export default function Kartenmaler(p: Props) {
       setEntwurf(null);
       if (z.punkte.length >= 4) {
         const art: LinienArt = werkzeug === 'weg' ? 'weg' : 'fluss';
-        objektHinzu('linie', { id: neueId(), ebene: zielEbene('linie'), art, punkte: z.punkte.map(r1), breite: 1 });
+        objektHinzu('linie', { id: z.id, ebene: zielEbene('linie'), art, punkte: z.punkte.map(r1), breite: 1 });
       }
     }
   };
@@ -566,7 +642,9 @@ export default function Kartenmaler(p: Props) {
     c.height = Math.round(Hh * f);
     const ctx = c.getContext('2d')!;
     const bild = formen.current ?? gelaendeBild(gelaendeFormen(raster.current, B, H));
-    gelaendeMalen(ctx, bild, { k: f, dx: 0, dy: 0, w: c.width, h: c.height, gelaende: daten.gelaendeSichtbar, dpr: f, stufe, pergament });
+    // Auch die Lücken im Bewuchs dürfen keine „nur DM“-Linie verraten
+    const frei = fuerSpieler ? belegt(verlaeufe({ ...karteDaten(fuerSpielerDaten(daten)), gelaende: daten.gelaende }, raster.current), B, H) : linienBelegt;
+    gelaendeMalen(ctx, bild, { k: f, dx: 0, dy: 0, w: c.width, h: c.height, gelaende: daten.gelaendeSichtbar, dpr: f, stufe, pergament, belegt: frei });
     // Synchron in Exportgröße (Ortsgrafiken wie bei Zoom 1) und für Spieler mit gefilterten Daten zeichnen,
     // kopieren und zurückschalten – vor dem nächsten Bild
     flushSync(() => {
@@ -656,6 +734,8 @@ export default function Kartenmaler(p: Props) {
   };
   /** Ortsgrafiken wachsen mit dem Zoom, aber gebremst (Wurzel); im PNG Grundgröße */
   const pinFaktor = exportModus ? 1 : pinFaktorBei(sicht.k);
+  /** Der Gruppenmarker (P35) bleibt auch weit herausgezoomt gut zu sehen */
+  const gruppenFaktor = Math.max(pinFaktor, 0.8 / sicht.k);
   // Nahe Pins bündeln (P31): nur Pins sichtbarer Ebenen zählen; der gewählte Pin bleibt einzeln, im PNG stehen alle
   const buendel = useMemo(() => {
     if (exportModus || zeig.buendelnAus) return [];
@@ -677,11 +757,15 @@ export default function Kartenmaler(p: Props) {
     kmProZelle: daten.kmProZelle,
     massstabFehlt: !!daten.massstabFehlt,
     breite: B,
+    start: gruppe.marker && !gruppe.marker.aus ? { x: gruppe.marker.x, y: gruppe.marker.y, name: gruppenName(gruppe.marker) } : undefined,
     onMassstab: p.nurLesen ? undefined : (km) => (merken(), setDaten(({ massstabFehlt: _f, ...d }) => ({ ...d, kmProZelle: km, vorgabe: 'eigene' }))),
     onSchliessen: () => setWerkzeug(p.nurLesen ? 'hand' : 'auswahl'),
   });
   /** Reisepunkt: rastet auf einem Ort unter dem Zeiger ein */
   const reiseOrt = (pt: Punkt) => {
+    // Der Gruppenmarker (P35) liegt obenauf: sein Tropfen oder seine Spitze
+    const m = gruppe.marker;
+    if (m && !m.aus && Math.hypot(m.x - pt.x, m.y - (27 * gruppenFaktor) / ZELLE - pt.y) * ZELLE <= 18 * gruppenFaktor + 4 / sicht.k) return { x: m.x, y: m.y, name: gruppenName(m) };
     const ort = zeig.pins
       .filter((pi) => sichtbar.has(pi.ebene) && !imBuendel.has(pi.id))
       .reverse()
@@ -699,8 +783,8 @@ export default function Kartenmaler(p: Props) {
   const dmDeckkraft = (o: { nurDm?: boolean }) => (o.nurDm ? 0.55 : undefined);
   // Brücken (N9): nur berechnet, nie gespeichert
   const brueckenListe = useMemo(
-    () => bruecken(zeig),
-    [zeig.linien, zeig.ebenen, zeig.gelaende, zeig.gelaendeSichtbar, zeig.brueckenAus, zeig.breite, zeig.hoehe, zeig.kmProZelle],
+    () => bruecken(zeig, linienRaster, linienListe),
+    [linienListe, linienRaster, zeig.gelaendeSichtbar, zeig.brueckenAus, zeig.kmProZelle],
   );
   const ebeneZeichnen = (eb: Ebene) => (
     <g key={eb.id} opacity={eb.nurDm ? 0.55 : undefined}>
@@ -733,34 +817,17 @@ export default function Kartenmaler(p: Props) {
             </g>
           );
         })}
+      {/* Flüsse und Wege (P32): Grafik gemeinsam je Ebene, darunter je Linie Trefferfläche, Auswahl und Name */}
+      <LinienSvg liste={linienJeEbene.get(eb.id) ?? KEINE_LINIEN} stufe={stufe} ueberWasser={zeig.brueckenAus} fern={exportModus ? 0 : fernBreite(sicht.k)} />
       {zeig.linien
         .filter((l) => l.ebene === eb.id)
         .map((l) => {
-          const d = glatterPfad(l.punkte, Z);
-          const fluss = l.art === 'fluss';
-          const bw = linienBreite(l);
+          const d = linienPfade.get(l.id);
+          if (!d) return null;
           return (
             <g key={l.id} opacity={dmDeckkraft(l)} onPointerDown={(e) => objektRunter(e, 'linie', l)}>
-              <path className="km-nur-ansicht km-treffer" d={d} fill="none" stroke="transparent" strokeWidth={Math.max(12, bw + 8)} />
-              {istGewaehlt('linie', l.id) && <path className="km-nur-ansicht km-markiert" d={d} fill="none" strokeWidth={bw + 6} />}
-              {!fluss && <path d={d} fill="none" stroke="#fffdf9" strokeOpacity={0.6} strokeWidth={bw + 2} strokeLinecap="round" strokeLinejoin="round" />}
-              <path
-                id={'km-l-' + l.id}
-                d={d}
-                fill="none"
-                stroke={fluss ? '#3a6c9f' : '#7a4f2a'}
-                strokeWidth={bw}
-                strokeDasharray={fluss ? undefined : `${bw * 3} ${bw * 2}`}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              {l.name && (
-                <text fontFamily={schrift} fontStyle="italic" fontSize={11} fill={fluss ? '#24507d' : '#5b3a1e'} dy={-bw - 2} {...halo}>
-                  <textPath href={'#km-l-' + l.id} startOffset="50%" textAnchor="middle">
-                    {l.name}
-                  </textPath>
-                </text>
-              )}
+              <path className="km-nur-ansicht km-treffer" d={d.mitte} fill="none" stroke="transparent" strokeWidth={Math.max(12, linienBreite(l) + 8)} />
+              {istGewaehlt('linie', l.id) && <path className="km-nur-ansicht km-markiert" d={d.mitte} />}
             </g>
           );
         })}
@@ -768,6 +835,18 @@ export default function Kartenmaler(p: Props) {
       <g pointerEvents="none">
         <BrueckenSvg liste={brueckenListe.filter((b) => b.ebene === eb.id)} dm />
       </g>
+      {zeig.linien
+        .filter((l) => l.ebene === eb.id && l.name && linienPfade.has(l.id))
+        .map((l) => (
+          <g key={l.id} opacity={dmDeckkraft(l)} pointerEvents="none">
+            <path id={'km-l-' + l.id} d={linienPfade.get(l.id)!.schrift} fill="none" />
+            <text fontFamily={schrift} fontStyle="italic" fontSize={11} fill={l.art === 'fluss' ? '#2f5f6e' : '#5b3a1e'} dy={-linienBreite(l) / 2 - 4} {...halo}>
+              <textPath href={'#km-l-' + l.id} startOffset="50%" textAnchor="middle">
+                {l.name}
+              </textPath>
+            </text>
+          </g>
+        ))}
       {zeig.beschriftungen
         .filter((t) => t.ebene === eb.id)
         .map((t) => (
@@ -856,8 +935,8 @@ export default function Kartenmaler(p: Props) {
   const mitDm = useMemo(() => {
     if (p.nurLesen) return false;
     const { gelaende: _g, ...rest } = daten;
-    return JSON.stringify(fuerSpieler(daten)) !== JSON.stringify(rest);
-  }, [p.nurLesen, daten, geheim]);
+    return !!gruppe.marker?.nurDm || JSON.stringify(fuerSpielerDaten(daten)) !== JSON.stringify(rest);
+  }, [p.nurLesen, daten, geheim, gruppe.marker?.nurDm]);
   const masstabKm = schoeneLaenge(120 / pxProKm);
   const pinselKm = r1(pinsel * daten.kmProZelle);
   const malWerkzeug = werkzeug === 'pinsel' || werkzeug === 'radierer' || werkzeug === 'fuellen';
@@ -941,6 +1020,24 @@ export default function Kartenmaler(p: Props) {
             )}
             {zeig.ebenen.filter((e) => e.sichtbar).map(ebeneZeichnen)}
             {buendel.map(buendelZeichnen)}
+            {exportModus
+              ? gruppe.marker && !gruppe.marker.aus && !(spielerSicht && gruppe.marker.nurDm) && (
+                  <g transform={`translate(${gruppe.marker.x * Z} ${gruppe.marker.y * Z})`} opacity={gruppe.marker.nurDm ? 0.6 : undefined}>
+                    <GruppeZeichen marker={spielerSicht ? schwaerzen(gruppe.marker, geheim) : gruppe.marker} />
+                  </g>
+                )
+              : (
+                  <GruppeSvg
+                    gruppe={gruppe}
+                    zelle={Z}
+                    f={gruppenFaktor}
+                    k={sicht.k}
+                    durchlaessig={werkzeug !== 'hand' && werkzeug !== 'auswahl'}
+                    gewaehlt={gruppeOffen}
+                    punkt={zellPunkt}
+                    onKlick={p.nurLesen ? undefined : () => (setAuswahl(null), setGruppeOffen(true))}
+                  />
+                )}
             {reise.svg}
             {entwurf && (
               <g className="km-nur-ansicht km-entwurf">
@@ -956,7 +1053,7 @@ export default function Kartenmaler(p: Props) {
                     <circle cx={entwurf[0] * Z} cy={entwurf[1] * Z} r={5 / sicht.k} fill="#8a4b2a" />
                   </>
                 ) : (
-                  <path d={glatterPfad(entwurf, Z)} fill="none" stroke={werkzeug === 'weg' ? '#7a4f2a' : '#3a6c9f'} strokeWidth={3} strokeLinecap="round" />
+                  entwurfListe && <LinienSvg liste={entwurfListe} stufe={stufe} ueberWasser fern={fernBreite(sicht.k)} />
                 )}
               </g>
             )}
@@ -1035,12 +1132,12 @@ export default function Kartenmaler(p: Props) {
         )}
 
         {/* Ebenen oder Eigenschaften rechts */}
-        {!panelOffen && werkzeug !== 'reise' && !(ausgewaehlt && auswahl) && (
+        {!panelOffen && werkzeug !== 'reise' && !gruppeOffen && !(ausgewaehlt && auswahl) && (
           <button className="km-panel-knopf" onPointerDown={(e) => e.stopPropagation()} onClick={() => setPanelOffen(true)} title="Ebenen-Panel ausklappen">
             ☰ Ebenen
           </button>
         )}
-        {werkzeug !== 'reise' && (panelOffen || (ausgewaehlt && auswahl)) && (
+        {werkzeug !== 'reise' && (panelOffen || gruppeOffen || (ausgewaehlt && auswahl)) && (
         <aside className="km-panel" onPointerDown={(e) => e.stopPropagation()}>
           {ausgewaehlt && auswahl ? (
             <ObjektPanel
@@ -1057,6 +1154,8 @@ export default function Kartenmaler(p: Props) {
               onEntfernen={entfernen}
               onSchliessen={() => setAuswahl(null)}
             />
+          ) : gruppeOffen ? (
+            <GruppenPanel gruppe={gruppe} mitte={() => bildMitte()} onHin={zurGruppe} onSchliessen={() => setGruppeOffen(false)} />
           ) : (
             <>
               <div className="km-panel-kopf">
@@ -1101,6 +1200,18 @@ export default function Kartenmaler(p: Props) {
                     </li>
                   );
                 })}
+                <li>
+                  <input
+                    type="checkbox"
+                    checked={!!gruppe.marker && !gruppe.marker.aus}
+                    onChange={(e) => gruppe.aendern(e.target.checked ? (gruppe.marker ? { aus: false } : bildMitte()) : { aus: true })}
+                    title="Marker der Gruppe zeigen"
+                    aria-label="Marker der Gruppe zeigen"
+                  />
+                  <button className="km-ebenen-name" onClick={() => setGruppeOffen(true)} title="Marker der Gruppe einstellen">
+                    Gruppe{gruppe.marker?.nurDm ? ' 🔒' : ''}
+                  </button>
+                </li>
                 <li className="km-ebene-gelaende">
                   <input
                     type="checkbox"
@@ -1184,6 +1295,11 @@ export default function Kartenmaler(p: Props) {
           <button onClick={einpassen} title="Ganze Karte zeigen">
             ⤢
           </button>
+          {gruppe.marker && !gruppe.marker.aus && (
+            <button onClick={zurGruppe} title="Zur Gruppe springen" aria-label="Zur Gruppe springen">
+              👥
+            </button>
+          )}
         </div>
         {!dreiD && <svg className="zg-svg">{zg.ebene}</svg>}
         {werkzeug === 'region' && (
@@ -1193,7 +1309,7 @@ export default function Kartenmaler(p: Props) {
         )}
         {dreiD && (
           <Suspense fallback={<div className="km-tipp">3D-Ansicht wird geladen …</div>}>
-            <Kartenmaler3D daten={zeig} kannOeffnen={(pi) => !!oeffenbar(pi)} onOeffnen={objektOeffnen} onZweiD={() => setDreiD(false)} />
+            <Kartenmaler3D daten={zeig} gruppe={gruppe.marker && !gruppe.marker.aus ? gruppe.marker : undefined} gruppeNamen={gruppe.namen} kannOeffnen={(pi) => !!oeffenbar(pi)} onOeffnen={objektOeffnen} onZweiD={() => setDreiD(false)} />
           </Suspense>
         )}
       </div>
